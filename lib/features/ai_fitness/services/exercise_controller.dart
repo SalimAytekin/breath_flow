@@ -95,7 +95,7 @@ class ExerciseController extends ChangeNotifier {
   RepQuality? get lastRepQuality => _lastRepQuality;
 
   ExerciseController({ExerciseConfig? config})
-      : _config = config ?? ExerciseConfig.bicepsCurlRight() {
+      : _config = config ?? ExerciseConfig.shoulderStretch() {
     _validator = _createValidator(_config.type);
   }
 

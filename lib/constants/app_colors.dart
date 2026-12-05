@@ -383,4 +383,201 @@ class AdaptiveColors {
         ? LightAppColors.shadowMedium
         : AppColors.shadowMedium;
   }
-} 
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 🏋️ BODY MODE COLOR SYSTEM
+// BreathFlow — Beden Modu Renk Paleti
+//
+// Tasarım ilkesi:
+//   • Ana vurgu: Teal (#00C9A7) — enerjik, sağlık hissi, premium
+//   • Yardımcı sıcak: Amber (#C4956A) — Mind ile akrabalık köprüsü
+//   • Zemin: Neredeyse siyah ama soğuk değil (#131318)
+//   • Tüm değerler AppColors ile bilinçli uyumluluk gözetilerek seçildi
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// 🏋️ Body Mode Colors
+/// Tüm Body ekranları bu class'tan renk alır.
+/// Mind tarafının AppColors'ı ile birebir örtüşmez ama yabancı da değil.
+class BodyColors {
+  BodyColors._();
+
+  // ─── BACKGROUND SYSTEM ─────────────────────────────────────────────────────
+
+  /// Ana zemin — neredeyse siyah, hafif mor-gri undertone.
+  /// AppColors.primaryBackground (#1C1917) ile kardeş ama farklı.
+  static const Color background = Color(0xFF131318);
+
+  /// Kart yüzeyi — zemine göre +1 elevation. Hafif mor-gri.
+  static const Color surface = Color(0xFF1C1C24);
+
+  /// Yükseltilmiş yüzey — ikinci kart katmanı, modal, bottom sheet.
+  static const Color surfaceHigh = Color(0xFF252532);
+
+  /// Çok hafif ayrım için kullanılabilecek üçüncü zemin katmanı.
+  static const Color surfaceOverlay = Color(0xFF2E2E3E);
+
+  // ─── ACCENT SYSTEM ─────────────────────────────────────────────────────────
+
+  /// Ana vurgu — Teal. CTA butonlar, aktif border, progress.
+  static const Color accentPrimary = Color(0xFF00C9A7);
+
+  /// Teal'ın açık tonu — disabled state, subtle highlight.
+  static const Color accentPrimaryLight = Color(0xFF4DDEC8);
+
+  /// Teal'ın koyu tonu — pressed state, gölge rengi.
+  static const Color accentPrimaryDark = Color(0xFF009E84);
+
+  /// Yardımcı sıcak amber — Mind ile köprü. Postür kategorisi,
+  /// seconday action, warm detaylar.
+  /// NOT: AppColors.primaryAccent ile birebir aynı — bilinçli karar.
+  static const Color accentWarm = Color(0xFFC4956A);
+
+  /// Akşam/rahatlama kategorisi rengi — Mind'daki sleep tonu ile örtüşür.
+  /// Body ↔ Mind geçiş noktalarında kullanılır (örn. Akşam Esneme programı).
+  static const Color accentEvening = Color(0xFF8BA5C4);
+
+  // ─── CATEGORY COLORS ───────────────────────────────────────────────────────
+  // Her Body kategorisi belirli bir renk ile renk-kodlanmıştır.
+  // Kart border, ikon, badge bu renkten alır.
+
+  /// Güçlenme & Fitness — ana teal.
+  static const Color categoryStrength = Color(0xFF00C9A7);
+
+  /// Mobilite & Esneklik — yumuşak sage-teal.
+  static const Color categoryMobility = Color(0xFF7EB8A4);
+
+  /// Postür & Duruş — warm amber (Mind köprüsü).
+  static const Color categoryPosture = Color(0xFFC4956A);
+
+  /// Form Kontrol & AI — soft lavender.
+  static const Color categoryFormControl = Color(0xFF9B8EC4);
+
+  /// Sabah Rutini — warm gold.
+  static const Color categoryMorning = Color(0xFFE8B86D);
+
+  /// Akşam & Rahatlama — soft indigo (Mind sleep tonu).
+  static const Color categoryEvening = Color(0xFF8BA5C4);
+
+  /// Core & Karın — warm coral.
+  static const Color categoryCore = Color(0xFFD4826A);
+
+  // ─── TEXT COLORS ───────────────────────────────────────────────────────────
+
+  /// Ana metin — neredeyse beyaz, hafif sıcak undertone.
+  /// Saf #FFFFFF değil — soğuk hissettirmesin.
+  static const Color textPrimary = Color(0xFFF2F2F7);
+
+  /// İkincil metin — orta gri, nötr.
+  static const Color textSecondary = Color(0xFF9999AA);
+
+  /// Üçüncül metin — soluk, hint ve disabled.
+  static const Color textMuted = Color(0xFF55556A);
+
+  /// Vurgulu metin — teal accent rengi ile.
+  static const Color textAccent = Color(0xFF00C9A7);
+
+  // ─── UI ELEMENTS ───────────────────────────────────────────────────────────
+
+  /// Kart border — teal'ın çok düşük opacity'li hali.
+  static const Color cardBorder = Color(0x2000C9A7); // teal @ 12%
+
+  /// Aktif/seçili border — daha belirgin.
+  static const Color activeBorder = Color(0x6600C9A7); // teal @ 40%
+
+  /// Pasif kenarlık — içerik ayrımı için.
+  static const Color mutedBorder = Color(0xFF2E2E3E);
+
+  /// Genel ayırıcı çizgi rengi — liste elemanları veya kart içi bölümler arası.
+  static const Color divider = Color(0xFF2E2E3E);
+
+  /// Glassmorphism highlight — kart üst kenarı için ince ışık çizgisi.
+  static const Color glassHighlight = Color(0x14F2F2F7); // white @ 8%
+
+  /// Glassmorphism border — cam efekti kenarı.
+  static const Color glassBorder = Color(0x1AF2F2F7); // white @ 10%
+
+  // ─── STATUS COLORS ─────────────────────────────────────────────────────────
+  // Mind tarafındakilerle aynı semantic anlam, Body paletiyle uyumlu tonlar.
+
+  static const Color success = Color(0xFF4DDEC8);  // teal-green
+  static const Color warning = Color(0xFFE8B86D);  // warm gold
+  static const Color error   = Color(0xFFE07A6A);  // soft coral-red
+
+  // ─── SHADOW COLORS ─────────────────────────────────────────────────────────
+
+  /// Teal glow — aktif kart ve buton gölgesi.
+  static const Color accentShadow = Color(0x4000C9A7); // teal @ 25%
+
+  /// Genel gölge.
+  static const Color shadowDark = Color(0x80000000);  // black @ 50%
+}
+
+/// 🎨 Body Mode Gradients
+/// Tüm Body gradyan tanımları merkezi olarak burada.
+class BodyGradients {
+  BodyGradients._();
+
+  /// Ana CTA gradient — teal koyu → teal açık.
+  static const LinearGradient primaryButton = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF009E84), Color(0xFF00C9A7)],
+  );
+
+  /// Teal ambient gradient — arka plan için çok hafif ambient.
+  static const LinearGradient backgroundAmbient = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF131318), Color(0xFF161B22)],
+  );
+
+  /// Güçlenme kategori kartı.
+  static const LinearGradient strength = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF006B5A), Color(0xFF00C9A7)],
+  );
+
+  /// Mobilite kategori kartı.
+  static const LinearGradient mobility = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF3A6B5E), Color(0xFF7EB8A4)],
+  );
+
+  /// Postür kategori kartı — amber warm (Mind köprüsü).
+  static const LinearGradient posture = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF7A4E30), Color(0xFFC4956A)],
+  );
+
+  /// Form kontrol / AI kategori kartı — lavender.
+  static const LinearGradient formControl = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF4A4080), Color(0xFF9B8EC4)],
+  );
+
+  /// Sabah rutini — warm gold.
+  static const LinearGradient morning = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF8B6B2A), Color(0xFFE8B86D)],
+  );
+
+  /// Akşam & rahatlama — soft indigo (Mind sleep ile köprü).
+  static const LinearGradient evening = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF3A5070), Color(0xFF8BA5C4)],
+  );
+
+  /// Core kategori kartı.
+  static const LinearGradient core = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF7A3A2A), Color(0xFFD4826A)],
+  );
+}

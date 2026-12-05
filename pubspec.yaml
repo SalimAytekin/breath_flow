@@ -179,6 +179,7 @@ flutter:
     - assets/images/explore/
     - assets/images/home/
     - assets/images/moods/
+    - assets/images/fitness/
 
     - assets/audio/
     - assets/lottie/

@@ -1,411 +1,757 @@
 import 'package:flutter/material.dart';
-import 'package:animate_do/animate_do.dart';
 import '../../../constants/app_colors.dart';
-import '../models/exercise_config.dart';
-import 'positioning_guide_screen.dart';
+import '../../../constants/app_spacing.dart';
+import '../../../constants/app_typography.dart';
+import '../models/fitness_exercise.dart';
+import '../widgets/shared/body_scaffold.dart';
+import '../widgets/shared/body_button.dart';
+import '../widgets/shared/body_sticky_bottom_action.dart';
+import '../widgets/shared/body_badge.dart';
+import 'active_exercise_screen.dart';
 
-/// 📄 Egzersiz Detay Ekranı
-///
-/// Seçilen egzersizin detaylı bilgilerini, form talimatlarını
-/// ve başlatma butonunu gösterir.
+/// Beden Modu — Egzersiz Detay Ekranı (MVP Phase 2A)
 class ExerciseDetailScreen extends StatelessWidget {
-  final ExerciseConfig config;
+  final FitnessExercise exercise;
+  final String? sourceProgramName;
 
-  const ExerciseDetailScreen({super.key, required this.config});
+  const ExerciseDetailScreen({
+    super.key,
+    required this.exercise,
+    this.sourceProgramName,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.primaryBackground,
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Üst bar
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
-              child: Row(
-                children: [
-                  GestureDetector(
-                    onTap: () => Navigator.pop(context),
-                    child: Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(
-                        color: AppColors.cardBackground,
-                        borderRadius: BorderRadius.circular(12),
-                        border: Border.all(color: AppColors.glassBorder),
-                      ),
-                      child: const Icon(
-                        Icons.chevron_left,
-                        color: AppColors.textPrimary,
-                        size: 24,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Text(
-                      config.displayName,
-                      style: const TextStyle(
-                        color: AppColors.textPrimary,
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-
-            // İçerik
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Hero banner — ikon + gradient
-                    FadeInDown(
-                      duration: const Duration(milliseconds: 500),
-                      child: Container(
-                        width: double.infinity,
-                        padding: const EdgeInsets.symmetric(vertical: 36),
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: config.gradientColors,
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                          ),
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                        child: Column(
-                          children: [
-                            Icon(
-                              config.iconData,
-                              color: Colors.white,
-                              size: 56,
-                            ),
-                            const SizedBox(height: 12),
-                            Text(
-                              config.displayName,
-                              style: const TextStyle(
-                                color: Colors.white,
-                                fontSize: 24,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              config.targetMuscle,
-                              style: TextStyle(
-                                color: Colors.white.withOpacity(0.8),
-                                fontSize: 14,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 20),
-
-                    // Bilgi kartları satırı
-                    FadeInUp(
-                      duration: const Duration(milliseconds: 400),
-                      delay: const Duration(milliseconds: 100),
-                      child: Row(
-                        children: [
-                          _buildInfoCard(
-                            Icons.timer_outlined,
-                            '${config.estimatedDuration.inMinutes} dk',
-                            'Süre',
-                            const Color(0xFFD4A574),
-                          ),
-                          const SizedBox(width: 10),
-                          _buildInfoCard(
-                            Icons.speed,
-                            config.difficulty.displayName,
-                            'Zorluk',
-                            config.difficulty.color,
-                          ),
-                          const SizedBox(width: 10),
-                          _buildInfoCard(
-                            Icons.local_fire_department_outlined,
-                            '${config.estimatedCalories}',
-                            'Kalori',
-                            const Color(0xFFD98B8B),
-                          ),
-                          const SizedBox(width: 10),
-                          _buildInfoCard(
-                            Icons.repeat,
-                            '${config.targetReps}',
-                            'Tekrar',
-                            const Color(0xFF8BA5C4),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    // Açıklama
-                    FadeInUp(
-                      duration: const Duration(milliseconds: 400),
-                      delay: const Duration(milliseconds: 200),
-                      child: Text(
-                        config.description,
-                        style: const TextStyle(
-                          color: AppColors.textSecondary,
-                          fontSize: 15,
-                          height: 1.5,
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 24),
-
-                    // Nasıl Yapılır
-                    if (config.instructions.isNotEmpty) ...[
-                      FadeInUp(
-                        duration: const Duration(milliseconds: 400),
-                        delay: const Duration(milliseconds: 300),
-                        child: _buildSection(
-                          icon: Icons.format_list_numbered,
-                          title: 'Nasıl Yapılır?',
-                          child: Column(
-                            children: List.generate(
-                              config.instructions.length,
-                              (i) => _buildInstructionRow(
-                                  i + 1, config.instructions[i]),
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                    ],
-
-                    // Telefon Konumlandırma
-                    FadeInUp(
-                      duration: const Duration(milliseconds: 400),
-                      delay: const Duration(milliseconds: 400),
-                      child: _buildSection(
-                        icon: Icons.phone_android,
-                        title: 'Telefon Pozisyonu',
-                        child: Row(
-                          children: [
-                            Container(
-                              width: 44,
-                              height: 44,
-                              decoration: BoxDecoration(
-                                color:
-                                    AppColors.primaryAccent.withOpacity(0.12),
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              child: Icon(
-                                config.phonePosition.icon,
-                                color: AppColors.primaryAccent,
-                                size: 22,
-                              ),
-                            ),
-                            const SizedBox(width: 14),
-                            Expanded(
-                              child: Text(
-                                config.phonePosition.instruction,
-                                style: const TextStyle(
-                                  color: AppColors.textSecondary,
-                                  fontSize: 14,
-                                  height: 1.4,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 100), // CTA butonu için boşluk
-                  ],
+    return BodyScaffold(
+      appBar: _buildAppBar(context),
+      bottomNavigationBar: BodyStickyBottomAction(
+        child: BodyButton(
+          text: 'Start Guided Exercise',
+          onPressed: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => ActiveExerciseScreen(
+                  exercise: exercise,
+                  exerciseIndex: 0,
+                  totalExercises: 1,
+                  programName: sourceProgramName ?? 'Single Exercise',
+                  onExerciseComplete: () => Navigator.pop(context),
                 ),
               ),
-            ),
-          ],
+            );
+          },
         ),
       ),
-
-      // CTA butonu — sabit alt
-      bottomNavigationBar: Container(
-        padding: EdgeInsets.fromLTRB(
-          20,
-          16,
-          20,
-          MediaQuery.of(context).padding.bottom + 16,
-        ),
-        decoration: BoxDecoration(
-          color: AppColors.primaryBackground,
-          border: Border(
-            top: BorderSide(color: AppColors.glassBorder),
-          ),
-        ),
-        child: FadeInUp(
-          duration: const Duration(milliseconds: 500),
-          delay: const Duration(milliseconds: 500),
-          child: GestureDetector(
-            onTap: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => PositioningGuideScreen(config: config),
-                ),
-              );
-            },
-            child: Container(
-              height: 56,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: config.gradientColors,
-                  begin: Alignment.centerLeft,
-                  end: Alignment.centerRight,
-                ),
-                borderRadius: BorderRadius.circular(16),
-                boxShadow: [
-                  BoxShadow(
-                    color: config.gradientColors.first.withOpacity(0.3),
-                    blurRadius: 16,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: const Center(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(Icons.play_arrow_rounded,
-                        color: Colors.white, size: 28),
-                    SizedBox(width: 8),
-                    Text(
-                      'Egzersize Başla',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 17,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _buildInfoCard(
-      IconData icon, String value, String label, Color color) {
-    return Expanded(
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-        decoration: BoxDecoration(
-          color: color.withOpacity(0.08),
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: color.withOpacity(0.15)),
-        ),
+      child: SingleChildScrollView(
+        physics: const BouncingScrollPhysics(),
+        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageHorizontal),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, color: color, size: 20),
-            const SizedBox(height: 6),
-            Text(
-              value,
-              style: const TextStyle(
-                color: AppColors.textPrimary,
-                fontSize: 15,
-                fontWeight: FontWeight.w700,
-              ),
+            const SizedBox(height: AppSpacing.medium),
+            
+            // ─── HERO CARD ──────────────────────────────────────────
+            _HeroCard(exercise: exercise),
+            
+            const SizedBox(height: BodySpacing.sectionGap),
+
+            // ─── WHY THIS EXERCISE ──────────────────────────────────
+            _InfoSection(
+              icon: Icons.lightbulb_outline,
+              title: 'Why this exercise',
+              content: _getWhyItWorksText(),
             ),
-            const SizedBox(height: 2),
-            Text(
-              label,
-              style: const TextStyle(
-                color: AppColors.textTertiary,
-                fontSize: 11,
-              ),
+
+            const SizedBox(height: BodySpacing.sectionGap),
+
+            // ─── HOW TO DO IT ───────────────────────────────────────
+            _ListSection(
+              title: 'How to do it',
+              items: _getHowToDoItItems(),
             ),
+
+            const SizedBox(height: BodySpacing.sectionGap),
+
+            // ─── COMMON MISTAKES ────────────────────────────────────
+            _ListSection(
+              title: 'Common mistakes',
+              items: _getCommonMistakesItems(),
+            ),
+
+            const SizedBox(height: BodySpacing.sectionGap),
+
+            // ─── PHONE POSITIONING ──────────────────────────────────
+            _PhonePositioningSection(),
+
+            const SizedBox(height: BodySpacing.sectionGap),
+
+            // ─── USED IN PROGRAMS ───────────────────────────────────
+            if (sourceProgramName != null || exercise.id == 'chin_tuck')
+              _UsedInProgramSection(
+                programName: sourceProgramName ?? 'Posture Reset',
+              ),
+
+            const SizedBox(height: BodySpacing.sectionGap),
           ],
         ),
       ),
     );
   }
 
-  Widget _buildSection({
-    required IconData icon,
-    required String title,
-    required Widget child,
-  }) {
+  PreferredSizeWidget _buildAppBar(BuildContext context) {
+    return AppBar(
+      backgroundColor: Colors.transparent,
+      elevation: 0,
+      centerTitle: true,
+      leading: IconButton(
+        icon: const Icon(Icons.chevron_left, color: BodyColors.textPrimary, size: 28),
+        onPressed: () => Navigator.pop(context),
+      ),
+      title: Text(
+        exercise.name,
+        style: AppTypography.titleLarge.copyWith(
+          color: BodyColors.textPrimary,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+      actions: [
+        IconButton(
+          icon: const Icon(Icons.notifications_none, color: BodyColors.textSecondary),
+          onPressed: () {},
+        ),
+      ],
+    );
+  }
+
+  // MVP Content Mocks (in a real app, this would come from the model or CMS)
+  String _getWhyItWorksText() {
+    if (exercise.id == 'chin_tuck') {
+      return 'Helps you notice head and neck alignment.\nSupports a more balanced posture after long screen time.';
+    }
+    return exercise.description;
+  }
+
+  List<String> _getHowToDoItItems() {
+    if (exercise.id == 'chin_tuck') {
+      return [
+        'Sit or stand tall',
+        'Gently draw your chin backward',
+        'Keep your gaze level',
+        'Hold briefly, then relax',
+      ];
+    }
+    return ['Follow the guided instructions on the next screen.'];
+  }
+
+  List<String> _getCommonMistakesItems() {
+    if (exercise.id == 'chin_tuck') {
+      return [
+        'Lifting the chin upward',
+        'Tensing the shoulders',
+        'Moving too fast',
+      ];
+    }
+    return ['Rushing through the movement', 'Holding your breath'];
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// LOCAL WIDGETS
+// ─────────────────────────────────────────────────────────────────────────────
+
+class _HeroCard extends StatelessWidget {
+  final FitnessExercise exercise;
+
+  const _HeroCard({required this.exercise});
+
+  @override
+  Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(16),
+      height: 200,
+      clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        color: AppColors.cardBackground,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.glassBorder),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.5),
+            blurRadius: 28,
+            offset: const Offset(0, 8),
+          ),
+          BoxShadow(
+            color: const Color(0xFFC4956A).withValues(alpha: 0.04),
+            blurRadius: 40,
+            offset: const Offset(0, 12),
+          ),
+        ],
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+      child: Stack(
         children: [
-          Row(
-            children: [
-              Icon(icon, color: AppColors.primaryAccent, size: 18),
-              const SizedBox(width: 8),
-              Text(
-                title,
-                style: const TextStyle(
-                  color: AppColors.textPrimary,
-                  fontSize: 15,
-                  fontWeight: FontWeight.w600,
+          // Base warm gradient
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Color(0xFF1E1A17),
+                    Color(0xFF2A2420),
+                    Color(0xFF352D27),
+                  ],
                 ),
               ),
-            ],
+            ),
           ),
-          const SizedBox(height: 14),
-          child,
+          // Ambient warm glow right side (image placeholder area)
+          Positioned(
+            right: -20,
+            top: -30,
+            bottom: -30,
+            width: 200,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: RadialGradient(
+                  center: Alignment.center,
+                  radius: 0.9,
+                  colors: [
+                    const Color(0xFFC4956A).withValues(alpha: 0.12),
+                    const Color(0xFF6B5040).withValues(alpha: 0.06),
+                    Colors.transparent,
+                  ],
+                  stops: const [0.0, 0.5, 1.0],
+                ),
+              ),
+            ),
+          ),
+          // Ambient exercise silhouette placeholder
+          Positioned(
+            right: 24,
+            bottom: 16,
+            child: Icon(
+              Icons.accessibility_new_rounded,
+              size: 100,
+              color: const Color(0xFFC4956A).withValues(alpha: 0.07),
+            ),
+          ),
+          // Top edge highlight
+          Positioned(
+            top: 0, left: 0, right: 0, height: 1,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.transparent,
+                    Colors.white.withValues(alpha: 0.06),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+          ),
+          // Content
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 22, 24, 22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  exercise.name,
+                  style: AppTypography.displayMedium.copyWith(
+                    color: const Color(0xFFF2EDE8),
+                    fontWeight: FontWeight.w700,
+                    fontSize: 26,
+                    height: 1.15,
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFC4956A).withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(color: const Color(0xFFC4956A).withValues(alpha: 0.08)),
+                  ),
+                  child: Text(
+                    exercise.muscleGroup,
+                    style: AppTypography.labelMedium.copyWith(
+                      color: const Color(0xFFC4956A).withValues(alpha: 0.8),
+                      fontSize: 12,
+                      letterSpacing: 0.3,
+                    ),
+                  ),
+                ),
+                const Spacer(),
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF2A2420),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(
+                          color: const Color(0xFF3A2F28).withValues(alpha: 0.6),
+                        ),
+                      ),
+                      child: Text(
+                        _getDifficultyText(exercise.difficulty),
+                        style: AppTypography.labelMedium.copyWith(
+                          color: const Color(0xFFF2EDE8).withValues(alpha: 0.75),
+                          fontSize: 13,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Text(
+                      '${exercise.durationLabel} • 3 sec hold',
+                      style: AppTypography.bodyMedium.copyWith(
+                        color: BodyColors.textSecondary.withValues(alpha: 0.55),
+                        fontSize: 14,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
 
-  Widget _buildInstructionRow(int number, String text) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  String _getDifficultyText(DifficultyLevel level) {
+    switch (level) {
+      case DifficultyLevel.beginner: return 'Beginner';
+      case DifficultyLevel.intermediate: return 'Intermediate';
+      case DifficultyLevel.advanced: return 'Advanced';
+    }
+  }
+}
+
+class _InfoSection extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String content;
+
+  const _InfoSection({
+    required this.icon,
+    required this.title,
+    required this.content,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.35),
+            blurRadius: 16,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Stack(
         children: [
-          Container(
-            width: 24,
-            height: 24,
-            decoration: BoxDecoration(
-              color: AppColors.primaryAccent.withOpacity(0.12),
-              shape: BoxShape.circle,
-            ),
-            child: Center(
-              child: Text(
-                '$number',
-                style: const TextStyle(
-                  color: AppColors.primaryAccent,
-                  fontSize: 12,
-                  fontWeight: FontWeight.w700,
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFF1E1A17), Color(0xFF1A1714)],
                 ),
               ),
             ),
           ),
-          const SizedBox(width: 12),
+          Positioned(
+            top: 0, left: 0, right: 0, height: 1,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.transparent,
+                    Colors.white.withValues(alpha: 0.05),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFC4956A).withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xFFC4956A).withValues(alpha: 0.08)),
+                      ),
+                      child: Icon(icon, color: const Color(0xFFC4956A).withValues(alpha: 0.7), size: 18),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      title,
+                      style: AppTypography.titleMedium.copyWith(
+                        color: const Color(0xFFF2EDE8),
+                        fontWeight: FontWeight.w700,
+                        fontSize: 17,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 14),
+                Text(
+                  content,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: BodyColors.textSecondary.withValues(alpha: 0.65),
+                    height: 1.6,
+                    fontSize: 14,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ListSection extends StatelessWidget {
+  final String title;
+  final List<String> items;
+
+  const _ListSection({
+    required this.title,
+    required this.items,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: AppTypography.titleMedium.copyWith(
+            color: const Color(0xFFF2EDE8),
+            fontWeight: FontWeight.w700,
+            fontSize: 17,
+          ),
+        ),
+        const SizedBox(height: 14),
+        Container(
+          width: double.infinity,
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.35),
+                blurRadius: 16,
+                offset: const Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Stack(
+            children: [
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: const BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [Color(0xFF1E1A17), Color(0xFF1A1714)],
+                    ),
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 0, left: 0, right: 0, height: 1,
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Colors.transparent,
+                        Colors.white.withValues(alpha: 0.05),
+                        Colors.transparent,
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(22),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: items.map((item) => Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.only(top: 2),
+                          child: Icon(Icons.check, color: const Color(0xFFC4956A).withValues(alpha: 0.6), size: 16),
+                        ),
+                        const SizedBox(width: AppSpacing.small),
+                        Expanded(
+                          child: Text(
+                            item,
+                            style: AppTypography.bodyMedium.copyWith(
+                              color: BodyColors.textSecondary.withValues(alpha: 0.65),
+                              height: 1.55,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  )).toList(),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PhonePositioningSection extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.35),
+            blurRadius: 16,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFF1E1A17), Color(0xFF1A1714)],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 0, left: 0, right: 0, height: 1,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.transparent,
+                    Colors.white.withValues(alpha: 0.05),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF2A2420),
+                        borderRadius: BorderRadius.circular(10),
+                        border: Border.all(color: const Color(0xFF3A2F28).withValues(alpha: 0.5)),
+                      ),
+                      child: Icon(Icons.phone_android, color: const Color(0xFFC4956A).withValues(alpha: 0.6), size: 18),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      'Phone Positioning',
+                      style: AppTypography.titleMedium.copyWith(
+                        color: const Color(0xFFF2EDE8),
+                        fontWeight: FontWeight.w700,
+                        fontSize: 17,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 18),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        children: [
+                          _buildCheckItem('Side view works best'),
+                          _buildCheckItem('Keep head, neck, and shoulders visible'),
+                          _buildCheckItem('Place phone at upper-body height'),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Container(
+                      width: 80,
+                      height: 80,
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF2A2420),
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(
+                          color: const Color(0xFF3A2F28).withValues(alpha: 0.5),
+                        ),
+                      ),
+                      child: Icon(
+                        Icons.person,
+                        color: const Color(0xFFC4956A).withValues(alpha: 0.15),
+                        size: 40,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCheckItem(String text) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            margin: const EdgeInsets.only(top: 2),
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              color: const Color(0xFFC4956A).withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(Icons.check, color: const Color(0xFFC4956A).withValues(alpha: 0.7), size: 12),
+          ),
+          const SizedBox(width: 6),
           Expanded(
             child: Text(
               text,
-              style: const TextStyle(
-                color: AppColors.textSecondary,
-                fontSize: 14,
-                height: 1.4,
+              style: AppTypography.bodySmall.copyWith(
+                color: BodyColors.textSecondary.withValues(alpha: 0.65),
+                height: 1.5,
+                fontSize: 13,
               ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _UsedInProgramSection extends StatelessWidget {
+  final String programName;
+
+  const _UsedInProgramSection({required this.programName});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(20),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.35),
+            blurRadius: 16,
+            offset: const Offset(0, 5),
+          ),
+        ],
+      ),
+      child: Stack(
+        children: [
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFF1E1A17), Color(0xFF1A1714)],
+                ),
+              ),
+            ),
+          ),
+          Positioned(
+            top: 0, left: 0, right: 0, height: 1,
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [
+                    Colors.transparent,
+                    Colors.white.withValues(alpha: 0.05),
+                    Colors.transparent,
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(22),
+            child: Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(10),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF2A2420),
+                    shape: BoxShape.circle,
+                    border: Border.all(color: const Color(0xFF3A2F28).withValues(alpha: 0.5)),
+                  ),
+                  child: Icon(Icons.layers, color: const Color(0xFFC4956A).withValues(alpha: 0.6), size: 20),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Used in Programs',
+                        style: AppTypography.labelMedium.copyWith(
+                          color: BodyColors.textSecondary.withValues(alpha: 0.5),
+                          fontSize: 12,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        programName,
+                        style: AppTypography.titleSmall.copyWith(
+                          color: const Color(0xFFF2EDE8),
+                          fontWeight: FontWeight.w600,
+                          fontSize: 15,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Icon(
+                  Icons.chevron_right,
+                  color: BodyColors.textSecondary.withValues(alpha: 0.3),
+                  size: 20,
+                ),
+              ],
             ),
           ),
         ],

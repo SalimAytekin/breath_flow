@@ -135,4 +135,99 @@ class AppSpacing {
     horizontal: 16.0,  // 2x
     vertical: 14.0,    // 1.75x
   );
-} 
+
+  // ─────────────────────────────────────────────────────────────────────────────
+  // 📱 SCREEN-LEVEL LAYOUT HELPERS
+  // Tüm ekranların kullanacağı standart sayfa düzeni sabitleri.
+  // Bu değerler kullanılarak home_screen / ai_fitness gibi ekranlardaki
+  // inline MediaQuery.padding.top + 72 gibi hesaplar kaldırılacak.
+  // ─────────────────────────────────────────────────────────────────────────────
+
+  /// Yatay sayfa kenar boşluğu — tüm ekranlarda standart.
+  /// Eski kod: bazı yerlerde 20, bazı yerlerde 24 kullanılıyordu. Artık 24.
+  static const double pageHorizontal = 24.0;
+
+  /// Yükseklik: floating mode toggle çubuğu (AppModeToggle widget'ı).
+  /// Ana ekranlarda içerik bu yüksekliğin altından başlar.
+  static const double toggleBarHeight = 72.0;
+
+  /// Yükseklik: bottom navigation bar (floating pill tasarım).
+  /// İçerik scroll'u bu yükseklik + safe area kadar alt boşluk bırakmalı.
+  static const double navBarHeight = 120.0;
+
+  /// Sayfa üst boşluğu: safe area + toggle çubuğu.
+  /// Kullanım: `SizedBox(height: AppSpacing.topSafe(context))`
+  /// Mind ve Body home ekranlarında geçerli.
+  static double topSafe(BuildContext context) =>
+      MediaQuery.of(context).padding.top + toggleBarHeight;
+
+  /// Sayfa alt boşluğu: nav bar yüksekliği + safe area.
+  /// Kullanım: `SizedBox(height: AppSpacing.bottomSafe(context))`
+  /// Tüm scroll edilen sayfalarda son eleman padding'i olarak kullanılır.
+  static double bottomSafe(BuildContext context) =>
+      navBarHeight + MediaQuery.of(context).padding.bottom;
+
+  // ─────────────────────────────────────────────────────────────────────────────
+  // 🃏 CARD LAYOUT CONSTANTS
+  // Kart boyutları için sabitler — ekranlar arası tutarlılık için.
+  // ─────────────────────────────────────────────────────────────────────────────
+
+  /// Hero kart yüksekliği — Home ekranındaki büyük CTA kartları.
+  static const double heroCardHeight = 186.0;
+
+  /// Orta boy kart yüksekliği — Mood banner, ses kartı vb.
+  static const double mediumCardHeight = 120.0;
+
+  /// Küçük eylem kartı yüksekliği — Hızlı Erişim 3'lü satır.
+  static const double quickTileHeight = 130.0;
+
+  /// Yatay scroll kart genişliği — Horizontal listeler.
+  static const double horizontalCardWidth = 180.0;
+
+  /// Yatay scroll kart yüksekliği.
+  static const double horizontalCardHeight = 148.0;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 🏋️ BODY MODE SPACING
+// Body ekranlarına özel spacing değerleri.
+// AppSpacing'den miras alan ve Body'nin yapısal düzenine uygun ekler içerir.
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Body Mode Spacing — Body ekranlarının özel spacing sabitleri.
+/// AppSpacing değerleri geçerliliğini korur; bu class sadece ek sabitler içerir.
+class BodySpacing {
+  BodySpacing._();
+
+  // ─── SECTION SPACING ───────────────────────────────────────────────────────
+
+  /// Bölümler arası dikey boşluk — Body ekranlarında daha sık, yapısal düzen.
+  static const double sectionGap = 28.0;
+
+  /// Bölüm başlığı ile içerik arası boşluk.
+  static const double sectionLabelGap = 14.0;
+
+  /// Kart listesinde kartlar arası boşluk.
+  static const double cardGap = 12.0;
+
+  // ─── CARD INTERNAL SPACING ────────────────────────────────────────────────
+
+  /// Body kart iç padding — yapısal, nefes alabilir.
+  static const EdgeInsets cardPadding = EdgeInsets.all(20.0);
+
+  /// Body kart iç padding — yatay ağırlıklı (yatay liste kartları için).
+  static const EdgeInsets cardPaddingH = EdgeInsets.fromLTRB(20, 16, 14, 16);
+
+  // ─── PROGRAM / EXERCISE SCREEN SPACING ────────────────────────────────────
+
+  /// Egzersiz adımları arası boşluk.
+  static const double exerciseStepGap = 16.0;
+
+  /// Süre / zorluk meta satırı yüksekliği.
+  static const double metaRowHeight = 36.0;
+
+  // ─── SECTION LABEL TYPOGRAPHY SPACING ─────────────────────────────────────
+
+  /// Body bölüm etiketlerinde letter spacing (ALL CAPS label'lar için).
+  static const double labelLetterSpacing = 1.4;
+}

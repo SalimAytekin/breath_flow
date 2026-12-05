@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
 import '../../../constants/app_colors.dart';
-import '../models/exercise_config.dart';
+import '../data/fitness_content.dart';
+import '../models/fitness_exercise.dart';
 import 'exercise_detail_screen.dart';
 
 /// 🏋️ Egzersiz Kataloğu — Premium grid görünümü
@@ -13,9 +14,9 @@ class ExerciseCatalogScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final exercises = ExerciseConfig.allExercises();
-    final active = exercises.where((e) => !e.isLocked).toList();
-    final locked = exercises.where((e) => e.isLocked).toList();
+    final exercises = FitnessContent.allExercises;
+    final active = exercises.where((e) => e.isAiEnabled).toList();
+    final locked = exercises.where((e) => !e.isAiEnabled).toList();
 
     return Scaffold(
       backgroundColor: AppColors.primaryBackground,
@@ -193,13 +194,13 @@ class ExerciseCatalogScreen extends StatelessWidget {
                       duration: const Duration(milliseconds: 400),
                       delay: Duration(milliseconds: index * 100),
                       child: _ExerciseCard(
-                        config: active[index],
+                        exercise: active[index],
                         onTap: () {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
                               builder: (_) => ExerciseDetailScreen(
-                                config: active[index],
+                                exercise: active[index],
                               ),
                             ),
                           );
@@ -255,7 +256,7 @@ class ExerciseCatalogScreen extends StatelessWidget {
                         duration: const Duration(milliseconds: 400),
                         delay: Duration(milliseconds: (active.length + index) * 100),
                         child: _ExerciseCard(
-                          config: locked[index],
+                          exercise: locked[index],
                           onTap: null,
                         ),
                       );
@@ -276,14 +277,50 @@ class ExerciseCatalogScreen extends StatelessWidget {
 
 /// Tek bir egzersiz kartı
 class _ExerciseCard extends StatelessWidget {
-  final ExerciseConfig config;
+  final FitnessExercise exercise;
   final VoidCallback? onTap;
 
-  const _ExerciseCard({required this.config, required this.onTap});
+  const _ExerciseCard({required this.exercise, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    final isLocked = config.isLocked;
+    // Kategori renklerini belirle
+    Color getCategoryColor() {
+      switch (exercise.category) {
+        case FitnessCategory.fatBurn:
+          return const Color(0xFF64FFDA);
+        case FitnessCategory.muscle:
+          return const Color(0xFFFF8A00);
+        case FitnessCategory.posture:
+          return const Color(0xFFEA80FC);
+      }
+    }
+
+    // Zorluk seviyesi rengi
+    Color getDifficultyColor() {
+      switch (exercise.difficulty) {
+        case DifficultyLevel.beginner:
+          return const Color(0xFF4CAF50);
+        case DifficultyLevel.intermediate:
+          return const Color(0xFFFF9800);
+        case DifficultyLevel.advanced:
+          return const Color(0xFFF44336);
+      }
+    }
+
+    // Zorluk seviyesi ismi
+    String getDifficultyName() {
+      switch (exercise.difficulty) {
+        case DifficultyLevel.beginner:
+          return 'Başlangıç';
+        case DifficultyLevel.intermediate:
+          return 'Orta';
+        case DifficultyLevel.advanced:
+          return 'İleri';
+      }
+    }
+
+    final categoryColor = getCategoryColor();
 
     return GestureDetector(
       onTap: onTap,
@@ -292,23 +329,16 @@ class _ExerciseCard extends StatelessWidget {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: isLocked
-                ? [
-                    AppColors.cardBackground.withOpacity(0.5),
-                    AppColors.surfaceElevated.withOpacity(0.5),
-                  ]
-                : [
-                    config.gradientColors.first.withOpacity(0.15),
-                    config.gradientColors.last.withOpacity(0.08),
-                  ],
+            colors: [
+              categoryColor.withOpacity(0.15),
+              categoryColor.withOpacity(0.08),
+            ],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isLocked
-                ? AppColors.glassBorder.withOpacity(0.3)
-                : config.gradientColors.first.withOpacity(0.3),
+            color: categoryColor.withOpacity(0.3),
           ),
         ),
         child: Row(
@@ -318,19 +348,19 @@ class _ExerciseCard extends StatelessWidget {
               width: 52,
               height: 52,
               decoration: BoxDecoration(
-                gradient: isLocked
-                    ? null
-                    : LinearGradient(
-                        colors: config.gradientColors,
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
-                color: isLocked ? AppColors.textDisabled.withOpacity(0.3) : null,
+                gradient: LinearGradient(
+                  colors: [
+                    categoryColor,
+                    categoryColor.withOpacity(0.7),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(
-                isLocked ? Icons.lock_outline : config.iconData,
-                color: isLocked ? AppColors.textDisabled : Colors.white,
+              child: const Icon(
+                Icons.fitness_center,
+                color: Colors.white,
                 size: 24,
               ),
             ),
@@ -342,11 +372,9 @@ class _ExerciseCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    config.displayName,
-                    style: TextStyle(
-                      color: isLocked
-                          ? AppColors.textDisabled
-                          : AppColors.textPrimary,
+                    exercise.name,
+                    style: const TextStyle(
+                      color: AppColors.textPrimary,
                       fontSize: 16,
                       fontWeight: FontWeight.w600,
                     ),
@@ -355,23 +383,21 @@ class _ExerciseCard extends StatelessWidget {
                   Row(
                     children: [
                       _buildTag(
-                        config.difficulty.displayName,
-                        isLocked
-                            ? AppColors.textDisabled
-                            : config.difficulty.color,
-                        isLocked,
+                        getDifficultyName(),
+                        getDifficultyColor(),
+                        false,
                       ),
                       const SizedBox(width: 8),
                       _buildInfoChip(
                         Icons.timer_outlined,
-                        '${config.estimatedDuration.inMinutes} dk',
-                        isLocked,
+                        exercise.durationLabel,
+                        false,
                       ),
                       const SizedBox(width: 8),
                       _buildInfoChip(
-                        Icons.local_fire_department_outlined,
-                        '${config.estimatedCalories} cal',
-                        isLocked,
+                        Icons.access_time,
+                        exercise.muscleGroup,
+                        false,
                       ),
                     ],
                   ),
@@ -379,29 +405,12 @@ class _ExerciseCard extends StatelessWidget {
               ),
             ),
 
-            // Ok veya "Yakında" etiketi
-            if (isLocked)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.textDisabled.withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: const Text(
-                  'Yakında',
-                  style: TextStyle(
-                    color: AppColors.textDisabled,
-                    fontSize: 11,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              )
-            else
-              Icon(
-                Icons.chevron_right,
-                color: AppColors.textTertiary,
-                size: 22,
-              ),
+            // Ok ikonu
+            const Icon(
+              Icons.chevron_right,
+              color: AppColors.textSecondary,
+              size: 24,
+            ),
           ],
         ),
       ),

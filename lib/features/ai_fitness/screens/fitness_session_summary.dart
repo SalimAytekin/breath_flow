@@ -5,6 +5,7 @@ import '../models/rep_result.dart';
 import '../models/exercise_phase.dart';
 import '../models/exercise_config.dart';
 import 'exercise_catalog_screen.dart';
+import '../widgets/shared/body_scaffold.dart';
 
 /// Egzersiz oturumu özet ekranı.
 ///
@@ -22,9 +23,8 @@ class FitnessSessionSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFF0F172A),
-      body: Stack(
+    return BodyScaffold(
+      child: Stack(
         children: [
           // Confetti animasyonu
           Positioned(
@@ -77,21 +77,21 @@ class FitnessSessionSummary extends StatelessWidget {
                     icon: Icons.repeat,
                     label: 'Toplam',
                     value: '${result.totalReps}',
-                    color: Colors.blue,
+                    color: const Color(0xFF9B8EC4),
                   ),
                   const SizedBox(width: 12),
                   _buildStatCard(
                     icon: Icons.check_circle,
                     label: 'Başarı',
                     value: '${result.successRate.toStringAsFixed(0)}%',
-                    color: Colors.green,
+                    color: BodyColors.accentPrimary,
                   ),
                   const SizedBox(width: 12),
                   _buildStatCard(
                     icon: Icons.timer,
                     label: 'Süre',
                     value: _formatDuration(result.totalDuration),
-                    color: Colors.orange,
+                    color: const Color(0xFFFBBF24),
                   ),
                 ],
               ),
@@ -121,13 +121,13 @@ class FitnessSessionSummary extends StatelessWidget {
                     ),
                     const SizedBox(height: 16),
                     _buildQualityRow('Mükemmel', result.perfectReps,
-                        result.totalReps, Colors.green),
+                        result.totalReps, BodyColors.accentPrimary),
                     const SizedBox(height: 10),
                     _buildQualityRow('Kabul Edilebilir', result.acceptableReps,
-                        result.totalReps, Colors.orange),
+                        result.totalReps, const Color(0xFFFBBF24)),
                     const SizedBox(height: 10),
                     _buildQualityRow('Yanlış Form', result.badReps,
-                        result.totalReps, Colors.red),
+                        result.totalReps, const Color(0xFFFF6B6B)),
                   ],
                 ),
               ),
@@ -244,7 +244,7 @@ class FitnessSessionSummary extends StatelessWidget {
                         icon: const Icon(Icons.replay, size: 18),
                         label: const Text('Tekrar Yap'),
                         style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF3B82F6),
+                          backgroundColor: BodyColors.accentPrimary,
                           foregroundColor: Colors.white,
                           padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(

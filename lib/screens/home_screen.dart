@@ -24,6 +24,7 @@ import '../models/premium_trigger.dart';
 import '../features/ai_fitness/screens/ai_fitness_home_view.dart';
 import '../providers/app_mode_provider.dart';
 import '../widgets/app_mode_toggle.dart';
+import '../widgets/shared/mode_section_label.dart';
 
 /// 🏠 Professional Home Screen
 /// Warm Night Comfort teması — sıcak, samimi, kişisel
@@ -132,7 +133,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           if (_lastSleepMood != null)
                             SliverToBoxAdapter(
                               child: Padding(
-                                padding: AppSpacing.pagePadding.copyWith(top: 12),
+                                padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageHorizontal).copyWith(top: 12),
                                 child: _buildSleepMoodCard(),
                               ),
                             ),
@@ -140,7 +141,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           // ▶ HERO CARD — Hızlı Başla
                           SliverToBoxAdapter(
                             child: Padding(
-                              padding: AppSpacing.pagePadding.copyWith(top: AppSpacing.large),
+                              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageHorizontal).copyWith(top: AppSpacing.large),
                               child: _buildHeroCard(context, hour),
                             ),
                           ),
@@ -148,7 +149,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           // 🎧 HEMEN RAHATLA
                           SliverToBoxAdapter(
                             child: Padding(
-                              padding: AppSpacing.pagePadding.copyWith(top: 14),
+                              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageHorizontal).copyWith(top: 14),
                               child: _buildInstantRelaxBanner(context, hour),
                             ),
                           ),
@@ -156,7 +157,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           // 🎭 NASIL HİSSEDİYORSUN — Dikey büyük kartlar
                           SliverToBoxAdapter(
                             child: Padding(
-                              padding: AppSpacing.pagePadding.copyWith(top: AppSpacing.large),
+                              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageHorizontal).copyWith(top: AppSpacing.large),
                               child: _buildMoodSection(context),
                             ),
                           ),
@@ -226,19 +227,20 @@ class _HomeScreenState extends State<HomeScreen> {
                 end: Alignment.bottomCenter,
                 colors: hour < 5 || hour >= 22
                     ? [
-                        // Gece: daha koyu overlay
-                        Colors.black.withOpacity(0.5),
-                        Colors.black.withOpacity(0.65),
-                        Colors.black.withOpacity(0.8),
-                        const Color(0xFF1A1510).withOpacity(0.98),
+                        // Gece: overlay daha soft geçişli ve dibe doğru yoğunlaşan
+                        Colors.black.withValues(alpha: 0.1),
+                        Colors.black.withValues(alpha: 0.4),
+                        Colors.black.withValues(alpha: 0.8),
+                        const Color(0xFF1A1510), // Solid at the very bottom
                       ]
                     : [
-                        Colors.black.withOpacity(0.3),
-                        Colors.black.withOpacity(0.5),
-                        Colors.black.withOpacity(0.7),
-                        const Color(0xFF1A1510).withOpacity(0.95),
+                        // Gündüz: daha yumuşak
+                        Colors.black.withValues(alpha: 0.05),
+                        Colors.black.withValues(alpha: 0.25),
+                        Colors.black.withValues(alpha: 0.65),
+                        const Color(0xFF1A1510),
                       ],
-                stops: const [0.0, 0.3, 0.6, 1.0],
+                stops: const [0.0, 0.4, 0.8, 1.0], // Daha uzun erimli geçiş
               ),
             ),
           ),
@@ -393,11 +395,12 @@ class _HomeScreenState extends State<HomeScreen> {
         width: double.infinity,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.08), width: 1),
           boxShadow: [
             BoxShadow(
-              color: gradientColors.first.withOpacity(0.5),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
+              color: gradientColors.first.withValues(alpha: 0.5),
+              blurRadius: 24,
+              offset: const Offset(0, 10),
             ),
           ],
         ),
@@ -852,14 +855,7 @@ class _HomeScreenState extends State<HomeScreen> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         // Başlık
-        Text(
-          AppStrings.homeMoodSectionTitle,
-          style: AppTypography.titleMedium.copyWith(
-            fontWeight: FontWeight.w700,
-            fontSize: 18,
-            color: AppColors.textPrimary,
-          ),
-        ),
+        ModeSectionLabel(text: AppStrings.homeMoodSectionTitle),
         const SizedBox(height: 4),
         // Alt başlık
         Text(

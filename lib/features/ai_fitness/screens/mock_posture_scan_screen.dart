@@ -29,7 +29,7 @@ class _MockPostureScanScreenState extends State<MockPostureScanScreen>
     _PostureIssue('Forward Head Posture', 'Baş öne düşmüş', Colors.orangeAccent),
     _PostureIssue('Rounded Shoulders', 'Yuvarlak omuzlar', Colors.orangeAccent),
   ];
-  final _mockProgram = FitnessContent.posture21DayReset;
+  final _mockProgram = FitnessContent.deskWorkerReset;
 
   @override
   void initState() {

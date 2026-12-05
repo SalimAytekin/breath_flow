@@ -20,6 +20,7 @@ import 'sleep_hub_screen.dart';
 import '../features/ai_fitness/screens/exercise_catalog_screen.dart';
 import '../features/ai_fitness/screens/ai_fitness_explore_view.dart';
 import '../providers/app_mode_provider.dart';
+import '../widgets/shared/body_mode_label.dart';
 
 /// 🧭 Keşfet Ekranı — Premium, yetişkin, sıcak tasarım
 /// ChatGPT mockup'ına birebir: 4 büyük mood kartı + 3 küçük kare kart
@@ -46,11 +47,19 @@ class ExploreScreen extends StatelessWidget {
         child: SafeArea(
           child: SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.symmetric(horizontal: 20),
+            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.pageHorizontal),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 8),
+                const SizedBox(height: 12),
+
+                // Mod değiştirme hapı (sadece BodyModeLabel, top-right)
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: const BodyModeLabel(),
+                ),
+                
+                const SizedBox(height: 16),
 
                 // ✨ Başlık Banner
                 _buildHeaderBanner(),
@@ -191,6 +200,7 @@ class ExploreScreen extends StatelessWidget {
         width: double.infinity,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.08), width: 1),
           boxShadow: [
             BoxShadow(
               color: gradientColors.first.withOpacity(0.4),
@@ -360,6 +370,7 @@ class ExploreScreen extends StatelessWidget {
         height: 130,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: Colors.white.withValues(alpha: 0.08), width: 1),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withOpacity(0.3),

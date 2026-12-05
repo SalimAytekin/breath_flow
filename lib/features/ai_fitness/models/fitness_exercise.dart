@@ -4,13 +4,16 @@ import 'package:flutter/material.dart';
 // ENUM'LAR
 // ─────────────────────────────────────────────
 
-enum FitnessCategory { posture, strength, mobility, quick }
+enum FitnessCategory { fatBurn, muscle, posture }
 
 /// Kullanıcının onboarding'de seçtiği ana hedef.
 /// Recommendation mantığının temelidir.
-enum UserGoal { posture, strength, mobility, quick }
+enum UserGoal { fatBurn, muscle, posture }
 
 enum DifficultyLevel { beginner, intermediate, advanced }
+
+/// Fiziksel hassasiyetler/kısıtlamalar.
+enum PhysicalLimitation { none, kneePain, backPain, lowMobility }
 
 // ─────────────────────────────────────────────
 // FitnessExercise
@@ -27,6 +30,7 @@ class FitnessExercise {
   final String muscleGroup;
   final bool isAiEnabled;
   final String? nativeExerciseKey;
+  final bool isRepBased;
 
   const FitnessExercise({
     required this.id,
@@ -39,6 +43,7 @@ class FitnessExercise {
     required this.muscleGroup,
     this.isAiEnabled = false,
     this.nativeExerciseKey,
+    this.isRepBased = true,
   });
 }
 
@@ -58,6 +63,7 @@ class FitnessProgram {
   final int weekCount;           // Kaç haftalık program (0 = tek seferlik)
   final DifficultyLevel difficulty;
   final String icon;
+  final String? imageUrl;        // Arkaplan görseli (Opsiyonel)
   final bool isNew;
   final bool isPremium;
   final bool isFeatured;         // Kategori sayfasında öne çıkar
@@ -74,6 +80,7 @@ class FitnessProgram {
     this.weekCount = 0,
     this.difficulty = DifficultyLevel.beginner,
     required this.icon,
+    this.imageUrl,
     this.isNew = false,
     this.isPremium = false,
     this.isFeatured = false,
@@ -84,19 +91,17 @@ class FitnessProgram {
 
   String get categoryLabel {
     switch (category) {
-      case FitnessCategory.posture:   return 'POSTURE';
-      case FitnessCategory.strength:  return 'STRENGTH';
-      case FitnessCategory.mobility:  return 'MOBILITY';
-      case FitnessCategory.quick:     return 'QUICK';
+      case FitnessCategory.fatBurn: return 'YAĞ YAKIMI';
+      case FitnessCategory.muscle:  return 'KAS GELİŞİMİ';
+      case FitnessCategory.posture: return 'POSTÜR';
     }
   }
 
   Color get categoryColor {
     switch (category) {
-      case FitnessCategory.posture:   return const Color(0xFF64FFDA);
-      case FitnessCategory.strength:  return const Color(0xFFFF8A00);
-      case FitnessCategory.mobility:  return const Color(0xFFEA80FC);
-      case FitnessCategory.quick:     return const Color(0xFF448AFF);
+      case FitnessCategory.fatBurn: return const Color(0xFFFF4B4B);
+      case FitnessCategory.muscle:  return const Color(0xFFFF8A00);
+      case FitnessCategory.posture: return const Color(0xFF64FFDA);
     }
   }
 
@@ -108,3 +113,4 @@ class FitnessProgram {
     }
   }
 }
+

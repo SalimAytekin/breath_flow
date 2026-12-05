@@ -11,6 +11,7 @@ import 'package:breathe_flow/providers/journal_provider.dart';
 import 'package:breathe_flow/providers/auth_provider.dart';
 import 'package:breathe_flow/providers/app_mode_provider.dart';
 import 'package:breathe_flow/features/ai_fitness/providers/user_goal_provider.dart';
+import 'package:breathe_flow/features/ai_fitness/providers/fitness_progress_provider.dart';
 
 import 'package:breathe_flow/screens/onboarding_screen.dart';
 import 'package:breathe_flow/screens/main_navigation_screen.dart';
@@ -178,6 +179,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => AuthProvider()),
         // 🏋️ AI Fitness — Kullanıcı Hedef Yönetimi
         ChangeNotifierProvider(create: (_) => UserGoalProvider()),
+        ChangeNotifierProvider(create: (_) => FitnessProgressProvider()),
 
       ],
       child: Consumer<ThemeProvider>(

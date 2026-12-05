@@ -25,7 +25,7 @@ class BicepsCurlValidator implements IExerciseValidator {
   double _maxAngleInRep = 0;
 
   BicepsCurlValidator({ExerciseConfig? config})
-      : config = config ?? ExerciseConfig.bicepsCurlRight();
+      : config = config ?? ExerciseConfig.shoulderStretch();
 
   @override
   bool canValidate(List<LandmarkPoint> landmarks) {
