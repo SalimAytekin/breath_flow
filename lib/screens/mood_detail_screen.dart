@@ -7,13 +7,11 @@ import '../constants/app_colors.dart';
 import '../constants/app_strings.dart';
 import '../constants/app_typography.dart';
 import '../widgets/global_background.dart';
-import '../ui/components/ad_container.dart';
 import '../data/mood_presets.dart';
 import '../models/breathing_exercise.dart';
 import '../models/sound_item.dart';
 import '../providers/breathing_provider.dart';
 import '../providers/audio_provider.dart';
-import '../providers/exercise_tracking_provider.dart';
 import '../providers/user_preferences_provider.dart';
 import 'breathing_screen.dart';
 import 'immersive_sound_player_screen.dart';
@@ -91,9 +89,6 @@ class _MoodDetailScreenState extends State<MoodDetailScreen> {
   void _navigateToBreathing(BreathingExercise exercise, {String? soundId}) {
     final cycles = _minutesToCycles(exercise);
     final breathingProvider = context.read<BreathingProvider>();
-    final exerciseTrackingProvider = context.read<ExerciseTrackingProvider>();
-
-    exerciseTrackingProvider.onExerciseStarted();
     breathingProvider.setExercise(exercise, customCycles: cycles);
 
     if (soundId != null) {
@@ -296,12 +291,6 @@ class _MoodDetailScreenState extends State<MoodDetailScreen> {
                             duration: const Duration(milliseconds: 400),
                             delay: const Duration(milliseconds: 300),
                             child: _buildSoundsSection(),
-                          ),
-
-                          // 🎯 Banner Reklam
-                          const Padding(
-                            padding: EdgeInsets.only(top: 24, bottom: 24),
-                            child: AdContainer(placement: 'mood_detail_bottom'),
                           ),
 
                           const SizedBox(height: 100),

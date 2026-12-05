@@ -22,12 +22,10 @@ class ABTestService {
   // Test konfigürasyonları
   static const String _pricingTestKey = 'pricing_ab_test';
   static const String _triggerTestKey = 'trigger_ab_test';
-  static const String _adFrequencyTestKey = 'ad_frequency_ab_test';
 
   // Test varyantları
   static const List<String> _pricingVariants = ['A', 'B', 'C'];
   static const List<String> _triggerVariants = ['early', 'medium', 'late'];
-  static const List<String> _adFrequencyVariants = ['low', 'medium', 'high'];
 
   /// Kullanıcı için test varyantını belirle
   Future<String> getVariant(String testKey, List<String> variants) async {
@@ -61,11 +59,6 @@ class ABTestService {
   /// Premium tetikleyici testi varyantını al
   Future<String> getTriggerVariant() async {
     return await getVariant(_triggerTestKey, _triggerVariants);
-  }
-
-  /// Reklam sıklığı testi varyantını al
-  Future<String> getAdFrequencyVariant() async {
-    return await getVariant(_adFrequencyTestKey, _adFrequencyVariants);
   }
 
   /// Fiyatlandırma varyantına göre fiyat al
@@ -140,38 +133,6 @@ class ABTestService {
     }
   }
 
-  /// Reklam sıklığı varyantına göre ayarları al
-  Future<Map<String, dynamic>> getAdFrequencySettings() async {
-    final variant = await getAdFrequencyVariant();
-    
-    switch (variant) {
-      case 'low':
-        return {
-          'interstitialInterval': 8, // Her 8 seans sonrası
-          'maxInterstitialsPerDay': 3,
-          'bannerRefreshMinutes': 10,
-        };
-      case 'medium':
-        return {
-          'interstitialInterval': 5, // Her 5 seans sonrası
-          'maxInterstitialsPerDay': 5,
-          'bannerRefreshMinutes': 5,
-        };
-      case 'high':
-        return {
-          'interstitialInterval': 3, // Her 3 seans sonrası
-          'maxInterstitialsPerDay': 8,
-          'bannerRefreshMinutes': 3,
-        };
-      default:
-        return {
-          'interstitialInterval': 5,
-          'maxInterstitialsPerDay': 5,
-          'bannerRefreshMinutes': 5,
-        };
-    }
-  }
-
   /// Test sonuçlarını kaydet
   Future<void> recordTestResult({
     required String testName,
@@ -237,7 +198,6 @@ class ABTestService {
   Future<void> resetAllTests() async {
     await resetTestVariant(_pricingTestKey);
     await resetTestVariant(_triggerTestKey);
-    await resetTestVariant(_adFrequencyTestKey);
     if (kDebugMode) print('🧪 Tüm A/B Testler sıfırlandı');
   }
 }
@@ -248,16 +208,13 @@ class ABTestProvider extends ChangeNotifier {
   
   Map<String, String> _pricing = {};
   Map<String, dynamic> _triggerConditions = {};
-  Map<String, dynamic> _adFrequencySettings = {};
 
   Map<String, String> get pricing => _pricing;
   Map<String, dynamic> get triggerConditions => _triggerConditions;
-  Map<String, dynamic> get adFrequencySettings => _adFrequencySettings;
 
   Future<void> initialize() async {
     _pricing = await _abTestService.getPricingForVariant();
     _triggerConditions = await _abTestService.getTriggerConditions();
-    _adFrequencySettings = await _abTestService.getAdFrequencySettings();
     notifyListeners();
   }
 

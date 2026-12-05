@@ -65,12 +65,8 @@ class AudioProvider with ChangeNotifier {
     return (rawVolume * normFactor).clamp(0.0, 1.0);
   }
 
-  // --- REKLAM TAKİP SİSTEMİ ---
+  // --- SES DİNLEME SÜRESİ ---
   DateTime? _lastSoundStartTime;
-  int _soundSessionCount = 0;
-  DateTime? _lastSoundInterstitialTime;
-  Duration _totalSoundListeningTime = Duration.zero;
-  bool _shouldShowExitInterstitial = false; // Çıkışta interstitial gösterilmeli mi?
   
   // 🎵 SES DİNLEME TAKİBİ
   Timer? _soundListeningTimer;
@@ -97,9 +93,6 @@ class AudioProvider with ChangeNotifier {
   int get timerDuration => _timerDurationMinutes;
   int get remainingSeconds => _remainingSeconds;
   int get remainingTime => _remainingSeconds > 0 ? (_remainingSeconds / 60).ceil() : 0;
-  
-  // Ad logic getter
-  int get sessionCount => _soundSessionCount;
 
   AudioProvider() {
     for (var sound in SoundItem.allSounds) {
@@ -167,8 +160,6 @@ class AudioProvider with ChangeNotifier {
       await stopAllSounds();
     }
     
-    // Increment session count for ad logic
-    _soundSessionCount++;
     notifyListeners();
     
     if (_mixerSoundIds.contains(sound.id)) {
@@ -260,7 +251,6 @@ class AudioProvider with ChangeNotifier {
   /// Ses dinleme oturumu başladı
   void _trackSoundSession() {
     _lastSoundStartTime = DateTime.now();
-    _soundSessionCount++;
   }
 
   Future<AudioPlayer?> _createAndPlay(SoundItem sound) async {
@@ -690,54 +680,9 @@ class AudioProvider with ChangeNotifier {
     final listeningDuration = DateTime.now().difference(_lastSoundStartTime!);
     final listeningMinutes = (listeningDuration.inSeconds / 60).ceil(); // En az 1 dakika
     
-    // Toplam dinleme süresini güncelle
-    _totalSoundListeningTime += listeningDuration;
-    
     _userPrefsProvider?.recordSoundSession(listeningMinutes);
-    
-    // 🎯 Ses dinleme süre kontrolü
-    _checkSoundDurationInterstitial();
-    
-    // 📊 Session sayısını artır (Süreye bakmaksızın)
-    _soundSessionCount++;
-    if (kDebugMode) debugPrint('📊 Audio Session Count: $_soundSessionCount');
   }
   
-  /// Ses dinleme süre kontrolü - 2 dakika sonrası çıkışta interstitial reklam flag'i
-  /// NOT: Ses ortasında reklam göstermez, sadece flag set eder.
-  /// Kullanıcı sesten çıkınca _exitScreen'de kontrol edilir.
-  // Ad Thresholds
-  static const Duration soundInterstitialThreshold = Duration(minutes: 1);
-  static const int sessionCountThreshold = 3;
-
-    
-  void _checkSoundDurationInterstitial() {
-    
-    // Rate limiting kontrolü (5 dakika)
-    final now = DateTime.now();
-    if (_lastSoundInterstitialTime != null) {
-      final timeSinceLastAd = now.difference(_lastSoundInterstitialTime!);
-      if (timeSinceLastAd < const Duration(minutes: 5)) {
-        return;
-      }
-    }
-    
-    // Toplam dinleme süresi kontrolü - flag set et, reklam gösterme
-    if (_totalSoundListeningTime >= soundInterstitialThreshold) {
-      _shouldShowExitInterstitial = true;
-    }
-  }
-  
-  /// Çıkışta interstitial gösterilmeli mi? (ImmersiveSoundPlayerScreen tarafından kullanılır)
-  bool get shouldShowExitInterstitial => _shouldShowExitInterstitial;
-  
-  /// Çıkış interstitial flag'ini sıfırla ve rate limit zamanını güncelle
-  void consumeExitInterstitial() {
-    _shouldShowExitInterstitial = false;
-    _lastSoundInterstitialTime = DateTime.now();
-    _totalSoundListeningTime = Duration.zero;
-  }
-
   @override
   void dispose() {
     // 🛡️ CRITICAL: Ensure all resources are cleaned up

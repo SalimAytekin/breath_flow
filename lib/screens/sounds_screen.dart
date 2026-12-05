@@ -13,7 +13,6 @@ import '../constants/app_spacing.dart';
 import '../widgets/global_background.dart';
 import '../constants/app_typography.dart';
 import '../screens/immersive_sound_player_screen.dart';
-import '../ui/components/ad_container.dart';
 
 class SoundsScreen extends StatefulWidget {
   final String? customTitle;
@@ -138,22 +137,9 @@ class _SoundsScreenState extends State<SoundsScreen> {
                 left: 0,
                 right: 0,
               ),
-              itemCount: categories.length + 1, // +1 for banner ad
+              itemCount: categories.length,
               itemBuilder: (context, index) {
-                // İlk item banner reklam
-                if (index == 0) {
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 0, vertical: AppSpacing.small),
-                    child: const AdContainer(
-                      placement: 'sounds_screen',
-                      margin: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
-                    ),
-                  );
-                }
-                
-                // Diğer itemlar kategori bölümleri
-                final categoryIndex = index - 1;
-                final category = categories[categoryIndex];
+                final category = categories[index];
                 if (category.sounds.isEmpty) return const SizedBox.shrink();
                 return _CategorySection(
                   category: category,

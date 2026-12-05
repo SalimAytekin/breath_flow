@@ -6,7 +6,7 @@ import 'package:breathe_flow/core/analytics/analytics_service.dart';
 
 // Mock sınıfları generate et
 @GenerateMocks([FirebaseAnalytics])
-import 'analytics_service_test.mocks.dart';
+import 'analytics_service_simple_test.mocks.dart';
 
 void main() {
   group('AnalyticsService Tests', () {

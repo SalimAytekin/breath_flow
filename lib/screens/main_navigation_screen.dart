@@ -8,7 +8,6 @@ import '../constants/app_colors.dart';
 import '../constants/app_spacing.dart';
 import '../constants/app_typography.dart';
 import '../providers/audio_provider.dart';
-import '../ui/components/ad_container.dart';
 import '../providers/premium_provider.dart';
 import '../services/payment_service.dart';
 import '../widgets/smart_premium_dialog.dart';
@@ -315,15 +314,6 @@ Widget build(BuildContext context) {
     bottomNavigationBar: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // ⚡ OPTIMIZED: Tek banner tüm ekranlar için - 3x memory tasarrufu
-        RepaintBoundary(
-          child: AdContainer(
-            key: const ValueKey('main_navigation_banner'),
-            placement: 'main_navigation',
-            height: 50.0,
-            margin: const EdgeInsets.symmetric(horizontal: 0, vertical: 8),
-          ),
-        ),
         _buildBottomNavBar(Theme.of(context).brightness == Brightness.dark),
       ],
     ),

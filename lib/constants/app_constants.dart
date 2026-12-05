@@ -28,12 +28,6 @@ class AppConstants {
   static const double defaultVolume = 0.5;
   static const double masterVolumeDefault = 1.0;
   
-  /// AdMob Configuration
-  static const int soundSessionsForAd = 3;
-  static const int breathSessionsForAd = 4;
-  static const int maxInterstitialsPerDay = 8;
-  static const int minMinutesBetweenAds = 5;
-  
   /// Data Management
   static const int maxWeeklyActivityDays = 30; // Keep 30 days of history
   static const int dataBackupIntervalDays = 7;

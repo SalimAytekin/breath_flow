@@ -10,8 +10,6 @@ import '../providers/sleep_provider.dart';
 import '../providers/user_preferences_provider.dart';
 import '../widgets/global_background.dart';
 import 'sleep_analytics_screen.dart';
-import '../core/ads/ad_manager.dart';
-import '../providers/premium_provider.dart';
 
 
 class SleepInputScreen extends StatefulWidget {
@@ -80,14 +78,6 @@ class _SleepInputScreenState extends State<SleepInputScreen>
     
     // Start animations
     _animationController.forward();
-    
-    // 🎯 Reklam ön yükleme
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      final premiumProvider = context.read<PremiumProvider>();
-      if (!premiumProvider.canAccessFeature('ad_free')) {
-        AdManager.instance.preloadInterstitial(placement: 'sleep_save');
-      }
-    });
   }
 
   @override
@@ -826,21 +816,6 @@ class _SleepInputScreenState extends State<SleepInputScreen>
                 sleepProvider.addSleepEntry(entry);
                 
                 prefsProvider.recordSleepSession(duration.inMinutes / 60.0);
-                
-                // 🎯 Reklam Gösterimi (Save sonrası)
-                final premiumProvider = context.read<PremiumProvider>();
-                if (!premiumProvider.canAccessFeature('ad_free')) {
-                  // Reklam yüklü değilse biraz bekle (max 2sn)
-                  if (!AdManager.instance.isInterstitialLoaded) {
-                     int retries = 0;
-                     while (!AdManager.instance.isInterstitialLoaded && retries < 10) {
-                       await Future.delayed(const Duration(milliseconds: 50));
-                       retries++;
-                     }
-                  }
-                  
-                  await AdManager.instance.showInterstitial(placement: 'sleep_save');
-                }
 
                 setState(() => _isSaving = false);
 

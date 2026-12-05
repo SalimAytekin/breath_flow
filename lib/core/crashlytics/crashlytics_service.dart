@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 /// 🚨 Crashlytics Service - Kritik hataları yakalar ve raporlar
 /// 
 /// Bu service, uygulamanın kritik hatalarını Firebase Crashlytics'e gönderir.
-/// AdManager, MediaPlayer ve Network call'ları için özel error handling sağlar.
+/// MediaPlayer ve Network call'ları için özel error handling sağlar.
 class CrashlyticsService {
   static final CrashlyticsService _instance = CrashlyticsService._internal();
   factory CrashlyticsService() => _instance;
@@ -81,31 +81,6 @@ class CrashlyticsService {
     } catch (e) {
       debugPrint('🚨 Crashlytics recordError failed: $e');
     }
-  }
-
-  // ========================================
-  // 🎯 REKLAM ERROR HANDLING
-  // ========================================
-
-  /// AdManager hatalarını kaydet
-  Future<void> recordAdError({
-    required String errorType, // load_failed, show_failed, etc.
-    required String placement,
-    required String errorMessage,
-    dynamic originalError,
-    StackTrace? stackTrace,
-  }) async {
-    await recordError(
-      originalError ?? Exception('Ad Error: $errorMessage'),
-      stackTrace,
-      reason: 'AdManager Error',
-      additionalData: {
-        'error_type': errorType,
-        'placement': placement,
-        'error_message': errorMessage,
-        'component': 'AdManager',
-      },
-    );
   }
 
   // ========================================

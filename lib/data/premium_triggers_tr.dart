@@ -206,6 +206,6 @@ class PremiumTriggersData {
     conditions: {},
     priority: 5,
     cooldown: Duration(hours: 12),
-    targetFeatures: ['ad_free', 'all_exercises', 'premium_sounds'],
+    targetFeatures: ['all_exercises', 'premium_sounds'],
   );
 }

@@ -20,9 +20,6 @@ import '../constants/app_typography.dart';
 import 'exercise_list_screen.dart'; // Bu dosya bir sonraki adımda oluşturulacak
 import '../providers/audio_provider.dart';
 import '../models/sound_item.dart';
-import '../providers/exercise_tracking_provider.dart';
-import '../core/ads/ad_manager.dart';
-import '../core/ads/admob_provider.dart';
 import '../widgets/global_background.dart';
 import '../widgets/smart_premium_dialog.dart';
 import '../models/premium_trigger.dart';
@@ -41,7 +38,6 @@ class BreathingScreen extends StatefulWidget {
 class _BreathingScreenState extends State<BreathingScreen> {
   late final ScrollController _scrollController;
   String? selectedSoundId;
-  bool _isLoadingInterstitial = false; // Interstisial yüklenirken loading
   final ValueNotifier<bool> _exerciseCompleted = ValueNotifier(false); // ⚡ ValueNotifier - optimized rebuild
   
   // Auto-hide kontrol paneli
@@ -70,9 +66,6 @@ class _BreathingScreenState extends State<BreathingScreen> {
       breathingProvider.setOnSessionCompleted(() {
         _onSessionCompleted(breathingProvider);
       });
-      
-      // Reklamı erkenden yükle
-      _preloadInterstitialAd();
     });
   }
 
@@ -106,24 +99,8 @@ class _BreathingScreenState extends State<BreathingScreen> {
     _scrollController.dispose();
     _exerciseCompleted.dispose(); // ⚡ Dispose ValueNotifier
     
-    // 🎯 Egzersizden çıkış kontrolü - 3 egzersiz başlatıp çıkarsa interstitial reklam göster
     if (mounted) {
       try {
-        final exerciseTrackingProvider = Provider.of<ExerciseTrackingProvider>(context, listen: false);
-        final premiumProvider = Provider.of<PremiumProvider>(context, listen: false);
-        
-        // Premium kullanıcılar için reklam gösterme
-        if (!premiumProvider.canAccessFeature('ad_free')) {
-          if (exerciseTrackingProvider.shouldShowExitInterstitial()) {
-            // Async olarak interstitial reklam göster
-            AdManager.instance.showInterstitial(placement: 'breathing_exit_control').then((adShown) {
-              if (adShown) {
- if (kDebugMode) debugPrint('✅ Egzersiz çıkış kontrolü interstitial reklamı gösterildi');
-              }
-            });
-          }
-        }
-        
         Provider.of<AudioProvider>(context, listen: false).stopAllSounds();
       } catch (e) {
         // Provider'a erişilemezse sessizce geç
@@ -131,19 +108,6 @@ class _BreathingScreenState extends State<BreathingScreen> {
       }
     }
     super.dispose();
-  }
-
-  /// Reklamı önceden yükle - gecikme olmasın
-  void _preloadInterstitialAd() async {
-    try {
-      final premiumProvider = context.read<PremiumProvider>();
-      if (!premiumProvider.canAccessFeature('ad_free')) {
-        // Yeni API ile preload
-        AdManager.instance.preloadInterstitial(placement: 'breathing_session_complete');
-      }
-    } catch (e) {
- if (kDebugMode) debugPrint('❌ Reklam önceden yüklenemedi: $e');
-    }
   }
 
   void _onSessionCompleted(BreathingProvider provider) async {
@@ -190,83 +154,7 @@ class _BreathingScreenState extends State<BreathingScreen> {
       //   },
       // );
 
-      // 🎯 Egzersiz bitiminde reklam göster
-      bool adShown = false;
-      if (!premiumProvider.canAccessFeature('ad_free')) {
-        final exerciseTrackingProvider = context.read<ExerciseTrackingProvider>();
-        
-        if (kDebugMode) debugPrint('🎯 Egzersiz tamamlandı - Reklam kontrolü başlıyor...');
-        
-        // Egzersiz tamamlanınca HER ZAMAN reklam kontrolü yap (Rate limit AdManager içinde zaten var)
-        // Ancak kullanıcı deneyimi için sadece belirli durumlarda göster
-        // Burada: Egzersiz tamamen bittiği için gösterim yapıyoruz.
-        
-        if (exerciseTrackingProvider.shouldShowCompletionInterstitial()) {
-           if (kDebugMode) debugPrint('✅ Reklam gösterim onayı alındı - Loading ekranı gösteriliyor...');
-           
-           // Loading ekranını göster
-           if (mounted) {
-             setState(() {
-               _isLoadingInterstitial = true;
-             });
-           }
- 
-           // 🛠️ FIX: Reklamı göstermeden ÖNCE callback'i ayarla
-           final adProvider = AdManager.instance.provider;
-           if (adProvider is AdMobProvider) {
-             adProvider.setInterstitialDismissedCallback(() {
-               if (mounted) {
-                 if (kDebugMode) debugPrint('🎊 Reklam kapatıldı, tebrikler dialog\'u gösteriliyor...');
-                 // Tebrikler dialog'unu göster
-                 Future.delayed(const Duration(milliseconds: 300), () {
-                   if (mounted) {
-                     SessionCompletionDialog.show(
-                       context,
-                       sessionType: sessionName,
-                       duration: sessionDurationMin,
-                     ).then((_) {
-                       if (mounted) {
-                         try { context.read<AudioProvider>().stopAllSounds(); } catch (_) {}
-                         context.read<BreathingProvider>().stop();
-                       }
-                     });
-                   }
-                 });
-               }
-             });
-           }
-           
-           // Kısa bir gecikme
-           await Future.delayed(const Duration(milliseconds: 500));
-           
-           if (kDebugMode) debugPrint('✅ Interstitial yükleniyor...');
-           adShown = await AdManager.instance.showInterstitial(placement: 'breathing_session_complete');
-           
-           // Loading ekranını kapat
-           if (mounted) {
-             setState(() {
-               _isLoadingInterstitial = false;
-             });
-           }
-           
-           if (adShown) {
-             if (kDebugMode) debugPrint('🎉 Nefes egzersizi interstitial reklamı başarıyla gösterildi!');
-             // Provider'a reklam gösterildiğini bildir
-             exerciseTrackingProvider.markAdShown();
-           } else {
-             if (kDebugMode) debugPrint('❌ Interstitial reklamı gösterilemedi');
-           }
-        } else {
-          if (kDebugMode) debugPrint('⏰ Rate limiting nedeniyle reklam gösterilmiyor');
-        }
-      } else {
-        if (kDebugMode) debugPrint('💎 Premium kullanıcı - Reklam gösterilmiyor');
-      }
-
-      // ✅ Reklam GÖSTERİLMEDİYSE popup'ı hemen göster
-      // Reklam gösterildiyse, yukarıdaki callback çalışacak
-      if (mounted && !adShown) {
-        if (kDebugMode) debugPrint('🎊 Reklam gösterilmedi (veya gerekmedi), tebrikler dialog\'u gösteriliyor...');
+      if (mounted) {
         // Tebrikler dialog'unu göster
         Future.delayed(const Duration(milliseconds: 300), () {
           if (mounted) {
@@ -337,31 +225,6 @@ class _BreathingScreenState extends State<BreathingScreen> {
         // Egzersiz bittiyse immersive modu kapat
         if (_isImmersive) {
           _exitImmersiveMode();
-        }
-        
-        // Interstisial loading ekranı
-        if (_isLoadingInterstitial) {
-          return Scaffold(
-            backgroundColor: Colors.black,
-            body: Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  CircularProgressIndicator(
-                    valueColor: AlwaysStoppedAnimation<Color>(AppColors.primary),
-                    strokeWidth: 3,
-                  ),
-                  const SizedBox(height: 24),
-                  Text(
-                    AppStrings.loadingAd,
-                    style: AppTypography.bodyLarge.copyWith(
-                      color: Colors.white70,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          );
         }
         
         // Kategori seçimi sırasında genel arkaplan kullanılır

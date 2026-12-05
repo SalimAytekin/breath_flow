@@ -257,7 +257,6 @@ class AppStrings {
   static String get upgradeToPremium => 'upgradeToPremium'.tr();
   static String get premiumFeatures => 'premiumFeatures'.tr();
   static String get unlockAllFeatures => 'unlockAllFeatures'.tr();
-  static String get adFree => 'adFree'.tr();
   static String get moreSounds => 'moreSounds'.tr();
   static String get advancedBreathing => 'advancedBreathing'.tr();
   static String get aiRecommendations => 'aiRecommendations'.tr();
@@ -522,8 +521,6 @@ class AppStrings {
   static String get storedDataList => 'storedDataList'.tr();
   static String get notificationsTitle => 'notificationsTitle'.tr();
   static String get notificationsDesc => 'notificationsDesc'.tr();
-  static String get adsTitle => 'adsTitle'.tr();
-  static String get adsDesc => 'adsDesc'.tr();
   
   // Terms of Service
   static String get serviceUsage => 'serviceUsage'.tr();
@@ -745,7 +742,6 @@ class AppStrings {
   static String get renewsMonthly => 'renewsMonthly'.tr();
   static String get yearlySavings => 'yearlySavings'.tr();
   static String get bestValueBadge => 'bestValueBadge'.tr();
-  static String get featureAdFree => 'featureAdFree'.tr();
   static String get featureAllExercises => 'featureAllExercises'.tr();
   static String get featurePremiumSounds => 'featurePremiumSounds'.tr();
   static String get featureAdvancedAnalytics => 'featureAdvancedAnalytics'.tr();
@@ -988,7 +984,6 @@ class AppStrings {
 
   
   // Breathing Screen - Additional (localized getters)
-  static String get loadingAd => 'loadingAd'.tr();
   static String get breathingExerciseDefault => 'breathingExerciseDefault'.tr();
   static String get selectYourNeed => 'selectYourNeed'.tr();
   static String todaySessionsCount(int count) => 'todaySessionsCount'.tr(args: [count.toString()]);
@@ -1225,7 +1220,6 @@ class AppStrings {
   static const String priceTrial7Days = '7 gün ücretsiz';
   
   // Ad Container (const)
-  static String get adPlaceholder => 'adPlaceholder'.tr();
   
   // Sleep Analytics Screen - Additional (const)
   static const String sleepTrackingFormat = '{days} gün aktif • {total} toplam kayıt';

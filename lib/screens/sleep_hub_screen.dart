@@ -10,7 +10,6 @@ import '../constants/app_typography.dart';
 import '../providers/sleep_provider.dart';
 import '../widgets/global_background.dart';
 import '../widgets/professional_app_bar.dart';
-import '../ui/components/ad_container.dart';
 import 'sleep_input_screen.dart';
 import 'sleep_analytics_screen.dart';
 import 'sleep_journal_screen.dart';
@@ -91,9 +90,6 @@ class _SleepHubScreenState extends State<SleepHubScreen> {
               _buildRecentEntries(sleepProvider),
 
               const SizedBox(height: 20),
-              
-              // 🎯 Banner Reklam
-              const AdContainer(placement: 'sleep_hub_bottom'),
             ],
           ),
         ),

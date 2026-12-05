@@ -11,7 +11,6 @@ import '../models/breathing_exercise.dart';
 import '../models/sound_item.dart';
 import '../providers/breathing_provider.dart';
 import '../constants/app_strings.dart';
-import '../providers/exercise_tracking_provider.dart';
 import '../services/asset_manager.dart';
 import '../data/mood_presets.dart';
 import '../providers/audio_provider.dart';
@@ -1108,8 +1107,6 @@ class _HomeScreenState extends State<HomeScreen> {
     final cyclesFor1Min = (60 / exercise.totalCycleTime).ceil().clamp(1, 10);
     
     final breathingProvider = Provider.of<BreathingProvider>(context, listen: false);
-    final exerciseTrackingProvider = Provider.of<ExerciseTrackingProvider>(context, listen: false);
-    exerciseTrackingProvider.onExerciseStarted();
     breathingProvider.setExercise(exercise, customCycles: cyclesFor1Min);
     
     // Arka plan sesini başlat
@@ -1282,8 +1279,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       child: ElevatedButton(
                         onPressed: () {
                           // Egzersiz tracking
-                          final exerciseTrackingProvider = Provider.of<ExerciseTrackingProvider>(context, listen: false);
-                          exerciseTrackingProvider.onExerciseStarted();
                           
                           // Egzersizi set et ve başlat
                           breathingProvider.setExercise(exercise, customCycles: selectedCycles);

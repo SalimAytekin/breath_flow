@@ -6,7 +6,6 @@ import 'package:breathe_flow/providers/breathing_provider.dart';
 import 'package:breathe_flow/providers/premium_provider.dart';
 import 'package:breathe_flow/providers/sleep_provider.dart';
 import 'package:breathe_flow/providers/user_preferences_provider.dart';
-import 'package:breathe_flow/providers/exercise_tracking_provider.dart';
 import 'package:breathe_flow/providers/journal_provider.dart';
 import 'package:breathe_flow/providers/auth_provider.dart';
 import 'package:breathe_flow/providers/app_mode_provider.dart';
@@ -30,8 +29,6 @@ import 'package:breathe_flow/firebase_options.dart';
 import 'package:breathe_flow/providers/theme_provider.dart';
 // 📦 FUTURE: Auth sistemi için
 // import 'package:breathe_flow/providers/auth_provider.dart';
-import 'package:breathe_flow/core/ads/ad_manager.dart';
-import 'package:breathe_flow/services/ad_config.dart';
 import 'package:breathe_flow/core/analytics/analytics_service.dart';
 import 'package:breathe_flow/core/crashlytics/crashlytics_service.dart';
 import 'package:breathe_flow/services/payment_service.dart';
@@ -163,7 +160,6 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => SleepProvider()),
         ChangeNotifierProvider(create: (_) => JournalProvider()),
         ChangeNotifierProvider(create: (_) => PremiumProvider()),
-        ChangeNotifierProvider(create: (_) => ExerciseTrackingProvider()),
         // ChangeNotifierProvider(create: (_) {
         //   final provider = AnalyticsProvider();
         //   provider.initialize();
@@ -389,15 +385,10 @@ class _AppInitializerState extends State<AppInitializer> {
           PerformanceOptimizer.optimizeForMediaPlayback(),
           PerformanceOptimizer.preWarmAudioSystem(),
           PerformanceOptimizer.preWarmVideoSystem(),
-          AdManager.instance.initialize(),
           PaymentService.instance.initialize(),
           ABTestService.instance.initialize(),
           NotificationService.instance.initialize(),
         ]);
-        
-        if (kDebugMode) {
-          AdConfig.printConfig();
-        }
         
         debugPrint('✅ Arka plan servisleri hazır!');
         

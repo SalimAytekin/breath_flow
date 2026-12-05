@@ -16,7 +16,6 @@ import '../providers/journal_provider.dart';
 import '../models/journal_entry.dart';
 import '../widgets/smart_premium_dialog.dart';
 import '../models/premium_trigger.dart';
-import '../ui/components/ad_container.dart';
 
 /// 📝 Premium Uyku Günlüğü Ekranı
 /// Kullanıcıların uyku notları, rüyalar ve gözlemlerini kaydetmesini sağlar
@@ -211,15 +210,6 @@ class _SleepJournalScreenState extends State<SleepJournalScreen>
                       
                       // 🔥 Streak + Mood İstatistikleri
                       _buildStreakCard(),
-                      
-                      const SizedBox(height: AppSpacing.large),
-                      
-                      // 💰 Banner Reklam - Natural placement (header sonrası)
-                      // Kullanıcı engage olmuş, eCPM daha yüksek olacak
-                      const AdContainer(
-                        placement: 'sleep_journal',
-                        margin: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
-                      ),
                       
                       const SizedBox(height: AppSpacing.large),
                       

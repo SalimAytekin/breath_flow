@@ -12,7 +12,6 @@ import '../providers/breathing_provider.dart';
 import '../data/mood_presets.dart';
 import '../providers/audio_provider.dart';
 import '../models/sound_item.dart';
-import '../providers/exercise_tracking_provider.dart';
 import 'breathing_screen.dart';
 import 'mood_detail_screen.dart';
 import 'sounds_screen.dart';
@@ -587,8 +586,6 @@ class ExploreScreen extends StatelessWidget {
                       width: double.infinity,
                       child: ElevatedButton(
                         onPressed: () {
-                          final exerciseTrackingProvider = Provider.of<ExerciseTrackingProvider>(context, listen: false);
-                          exerciseTrackingProvider.onExerciseStarted();
 
                           breathingProvider.setExercise(exercise, customCycles: selectedCycles);
                           breathingProvider.start();

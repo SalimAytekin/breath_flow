@@ -124,8 +124,6 @@ class SmartPremiumDialog extends StatefulWidget {
                   ),
                   child: Column(
                     children: [
-                      _buildShowcaseFeature(Icons.block_rounded, AppStrings.featureAdFree),
-                      const SizedBox(height: 10),
                       _buildShowcaseFeature(Icons.fitness_center_rounded, AppStrings.featureAllExercises),
                       const SizedBox(height: 10),
                       _buildShowcaseFeature(Icons.music_note_rounded, AppStrings.featurePremiumSounds),
@@ -558,7 +556,6 @@ class _SmartPremiumDialogState extends State<SmartPremiumDialog>
   
   Widget _buildCompactFeaturesList(BuildContext context) {
     final features = [
-      AppStrings.featureAdFree,
       AppStrings.featureAllExercises,
       AppStrings.featurePremiumSounds,
       AppStrings.featureAdvancedAnalytics,
@@ -1164,8 +1161,6 @@ class _PremiumCelebrationDialogState extends State<PremiumCelebrationDialog>
                           ),
                         ),
                         const SizedBox(height: 12),
-                        _buildCelebrationFeature(AppStrings.featureAdFree),
-                        const SizedBox(height: 8),
                         _buildCelebrationFeature(AppStrings.featureAllExercises),
                         const SizedBox(height: 8),
                         _buildCelebrationFeature(AppStrings.featurePremiumSounds),

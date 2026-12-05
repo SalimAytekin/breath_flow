@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart'; // kDebugMode için
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:flutter_feather_icons/flutter_feather_icons.dart';
@@ -9,9 +8,7 @@ import '../providers/audio_provider.dart';
 import '../providers/user_preferences_provider.dart';
 import '../constants/app_colors.dart';
 import '../constants/app_typography.dart';
-import '../core/ads/ad_manager.dart';
 import '../utils/performance_utils.dart';
-import '../providers/premium_provider.dart';
 
 class ImmersiveSoundPlayerScreen extends StatefulWidget {
   final SoundItem sound;
@@ -108,14 +105,6 @@ class _ImmersiveSoundPlayerScreenState extends State<ImmersiveSoundPlayerScreen>
     // Start animations
     _fadeController.forward();
     _breathController.repeat(reverse: true);
-    
-    // 🎯 Preload Ad
-    if (mounted) {
-      final premiumProvider = Provider.of<PremiumProvider>(context, listen: false);
-      if (!premiumProvider.canAccessFeature('ad_free')) {
-        AdManager.instance.preloadInterstitial(placement: 'sound_session_complete');
-      }
-    }
     
     // Start audio and timer
     await Future.delayed(const Duration(milliseconds: 200));
@@ -223,35 +212,6 @@ class _ImmersiveSoundPlayerScreenState extends State<ImmersiveSoundPlayerScreen>
       try {
         final userPrefsProvider = Provider.of<UserPreferencesProvider>(context, listen: false);
         userPrefsProvider.recordSoundSession(_elapsed.inMinutes);
-      } catch (e) {
-        // Hata sessizce yoksayılır
-      }
-    }
-    
-    // 🎯 Çıkışta interstitial reklam göster (2dk+ dinleme VEYA 3. oturum)
-    if (mounted) {
-      try {
-        final premiumProvider = Provider.of<PremiumProvider>(context, listen: false);
-        final audioProvider = Provider.of<AudioProvider>(context, listen: false);
-        
-        // 1. Süre kontrolü
-        final durationThresholdMet = _elapsed >= AudioProvider.soundInterstitialThreshold;
-        
-        // 2. Oturum sayısı kontrolü (Şimdiki oturumu da saymak için +1)
-        final sessionCount = audioProvider.sessionCount + 1;
-        final sessionThresholdMet = sessionCount > 0 && (sessionCount % AudioProvider.sessionCountThreshold == 0);
-        
-        if (kDebugMode){
-          print('Ad Logic Check:');
-          print('- Duration: ${_elapsed.inSeconds}s >= ${AudioProvider.soundInterstitialThreshold.inSeconds}s -> $durationThresholdMet');
-          print('- Session (current included): $sessionCount % ${AudioProvider.sessionCountThreshold} == 0 -> $sessionThresholdMet');
-        }
-
-        if (!premiumProvider.canAccessFeature('ad_free') && 
-            (audioProvider.shouldShowExitInterstitial || durationThresholdMet || sessionThresholdMet)) {
-          audioProvider.consumeExitInterstitial();
-          await AdManager.instance.showInterstitial(placement: 'sound_session_complete');
-        }
       } catch (e) {
         // Hata sessizce yoksayılır
       }

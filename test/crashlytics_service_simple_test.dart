@@ -6,7 +6,7 @@ import 'package:breathe_flow/core/crashlytics/crashlytics_service.dart';
 
 // Mock sınıfları generate et
 @GenerateMocks([FirebaseCrashlytics])
-import 'crashlytics_service_test.mocks.dart';
+import 'crashlytics_service_simple_test.mocks.dart';
 
 void main() {
   group('CrashlyticsService Tests', () {
@@ -50,41 +50,6 @@ void main() {
           stackTrace,
           reason: 'Test reason',
           fatal: true,
-          information: anyNamed('information'),
-        )).called(1);
-      });
-
-      test('should record ad error with correct parameters', () async {
-        // Arrange
-        when(mockCrashlytics.recordError(
-          any,
-          any,
-          reason: anyNamed('reason'),
-          fatal: anyNamed('fatal'),
-          information: anyNamed('information'),
-        )).thenAnswer((_) async => {});
-
-        final exception = Exception('Ad load failed');
-        final stackTrace = StackTrace.current;
-
-        // Act - Mock crashlytics instance'ı set et
-        crashlyticsService.crashlytics = mockCrashlytics;
-        crashlyticsService.isInitialized = true;
-
-        await crashlyticsService.recordAdError(
-          errorType: 'load_failed',
-          placement: 'home_screen',
-          errorMessage: 'Ad load failed',
-          originalError: exception,
-          stackTrace: stackTrace,
-        );
-
-        // Assert
-        verify(mockCrashlytics.recordError(
-          exception,
-          stackTrace,
-          reason: 'AdManager Error',
-          fatal: false,
           information: anyNamed('information'),
         )).called(1);
       });

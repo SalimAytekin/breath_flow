@@ -17,7 +17,6 @@ import '../providers/user_preferences_provider.dart';
 import '../widgets/professional_app_bar.dart';
 import '../widgets/global_background.dart';
 import 'breathing_screen.dart';
-import '../ui/components/ad_container.dart';
 
 class ExerciseListScreen extends StatefulWidget {
   final BreathingCategory? category;
@@ -209,17 +208,6 @@ class _ExerciseListScreenState extends State<ExerciseListScreen> {
                           ),
                         ),
                     ],
-                  ),
-                ),
-              ),
-              
-              // 📺 Banner Reklam - Kategori açıklamasından sonra
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 0, vertical: AppSpacing.medium),
-                  child: const AdContainer(
-                    placement: 'exercise_list_screen',
-                    margin: EdgeInsets.symmetric(horizontal: 0, vertical: 8),
                   ),
                 ),
               ),

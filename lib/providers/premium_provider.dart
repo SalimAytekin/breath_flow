@@ -86,7 +86,6 @@ class PremiumProvider extends ChangeNotifier {
   static const String featureSleepAnalytics = 'sleep_analytics';
   static const String featureSleepJournal = 'sleep_journal';
   static const String featureAdvancedStats = 'advanced_stats';
-  static const String featureNoAds = 'ad_free';
   
   /// Mix limiti (ücretsiz kullanıcılar için)
   static const int freeMixLimit = 2;
@@ -104,7 +103,6 @@ class PremiumProvider extends ChangeNotifier {
       case featureSleepAnalytics:
       case featureSleepJournal:
       case featureAdvancedStats:
-      case featureNoAds:
         return false;
       default:
         return true; // Bilinmeyen özellikler varsayılan olarak açık
