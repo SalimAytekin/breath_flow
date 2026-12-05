@@ -49,7 +49,9 @@ android {
         // For more information, see: https://docs.flutter.dev/deployment/android#reviewing-the-build-configuration.
         // ⚠️ AI Fitness (flutter_pose_detection / MediaPipe) minSdk 31 gerektirir
         minSdkVersion(31)
-        targetSdkVersion(flutter.targetSdkVersion)
+        // Google Play (31 Ağu 2026+): güncelleme için Android 16 / API 36 hedefi zorunlu.
+        // Flutter 3.29.2 varsayılanı hâlâ 35; bu yüzden açıkça 36 set edilir.
+        targetSdk = 36
         versionCode = flutter.versionCode.toInt()
         versionName = flutter.versionName
     }
