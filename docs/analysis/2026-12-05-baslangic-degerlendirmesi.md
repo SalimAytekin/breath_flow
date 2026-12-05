@@ -30,6 +30,8 @@
 
    Bu değişiklikler hiçbir yerde yedeklenmemiş. İlk iş olarak bunları ayrı branch'lere alıp GitHub'a göndermeyi öneriyorum (onayınla).
 
+   **Güncelleme (6 Aralık, yedekleme):** Yedekleme tamamlandı. Nisan çalışması ve `1.1.2+10` / `targetSdk 36` değişikliği `master` dalına commit edilip GitHub'a gönderildi; Nisan çalışmasının kopyası ayrıca `backup/2026-04-body-redesign` dalında. Diğer iki yerel kopya artık yok; tek kopya `C:\breath\breath_flow`. Ürün kararları: [`docs/decisions/2026-12-06-urun-kararlari.md`](../decisions/2026-12-06-urun-kararlari.md).
+
    **Güncelleme (6 Aralık):** En ileri kod `C:\breath\breath_flow`. Bu kopya derlenip emülatörde ayrıca incelendi; sonuçlar ve hangi bulguların değiştiği **16. bölümde**. Bölüm 3–5'teki Beden arayüzü bulguları GitHub sürümüne aittir.
 
 3. **Bahsettiğin "indirme artışı" Play Console verilerinde görünmüyor.** ✅ Ayrıntılar 6. bölümde. Kullanıcıların yaklaşık %97'si, reklam yaptığın Şubat ve Mart 2026'da geldi. Sonrasında ayda 3–14 yeni kullanıcı geliyor. Artışı hangi ekranda gördüğünü söylersen oraya da bakarım.
