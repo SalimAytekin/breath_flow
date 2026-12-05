@@ -20,7 +20,7 @@ const List<_ExploreFilter> _exploreFilters = [
   _ExploreFilter(label: 'Önerilenler', category: null),
   _ExploreFilter(label: 'Yağ Yakımı', category: FitnessCategory.fatBurn),
   _ExploreFilter(label: 'Kas Gelişimi', category: FitnessCategory.muscle),
-  _ExploreFilter(label: 'Postür & Ağrı', category: FitnessCategory.posture),
+  _ExploreFilter(label: 'Postür & Mobilite', category: FitnessCategory.posture),
 ];
 
 /// Beden Modu — Keşfet Ekranı

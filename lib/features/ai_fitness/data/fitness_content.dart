@@ -164,7 +164,7 @@ class FitnessContent {
     durationLabel: '15 Tekrar',
     icon: '🏋️',
     muscleGroup: 'Bacak, Glute',
-    isAiEnabled: true,
+    isAiEnabled: false, // Kamera koçluğu doğruluk eşiğini geçince açılır
     nativeExerciseKey: 'squat',
     isRepBased: true,
   );
@@ -190,7 +190,7 @@ class FitnessContent {
     durationLabel: '12 Tekrar',
     icon: '🚶‍♂️',
     muscleGroup: 'Bacak, Denge',
-    isAiEnabled: true,
+    isAiEnabled: false, // Kamera koçluğu doğruluk eşiğini geçince açılır
     nativeExerciseKey: 'lunge',
     isRepBased: true,
   );
@@ -252,7 +252,7 @@ class FitnessContent {
     durationLabel: '10-15 Tekrar',
     icon: '💪',
     muscleGroup: 'Göğüs, Arka Kol, Omuz',
-    isAiEnabled: true,
+    isAiEnabled: false, // Kamera koçluğu doğruluk eşiğini geçince açılır
     nativeExerciseKey: 'pushup',
     isRepBased: true,
   );
@@ -381,7 +381,7 @@ class FitnessContent {
   static const chinTuck = FitnessExercise(
     id: 'e_chin_tuck',
     name: 'Chin Tuck',
-    description: 'Boynu geriye doğru çekerek omurgayı hizalama.',
+    description: 'Başı düz bir çizgide geriye çekerek boynun arka kaslarını çalıştırma.',
     category: FitnessCategory.posture,
     difficulty: DifficultyLevel.beginner,
     durationLabel: '12 Tekrar',
@@ -423,7 +423,7 @@ class FitnessContent {
     durationLabel: '10 Tekrar',
     icon: '👼',
     muscleGroup: 'Sırt, Omuz Mobilite',
-    isAiEnabled: true,
+    isAiEnabled: false, // Kamera koçluğu doğruluk eşiğini geçince açılır
     nativeExerciseKey: 'wall_angel',
     isRepBased: true,
   );
@@ -743,9 +743,9 @@ class FitnessContent {
   static const neckAndShoulder = FitnessProgram(
     id: 'p_posture_neck',
     name: 'Boyun ve Omuz Postürü',
-    subtitle: 'Ağrılara Son',
-    description: 'Öne baş postürü ve yuvarlak omuzları düzeltmek için özel reçete.',
-    whyItWorks: 'Kısalmış göğüs kaslarını esnetir, zayıflamış arka boyun kaslarını güçlendirir.',
+    subtitle: 'Duruş Farkındalığı',
+    description: 'Öne eğik baş ve yuvarlak omuz duruşuna karşı boyun ve omuz hareketliliği serisi.',
+    whyItWorks: 'Göğüs kaslarını esnetir, boynun ve üst sırtın arka kaslarını çalıştırır.',
     category: FitnessCategory.posture,
     difficulty: DifficultyLevel.beginner,
     totalDuration: '12 dk',
@@ -759,7 +759,7 @@ class FitnessContent {
     name: 'Sırt ve Kürek Kemiği',
     subtitle: 'Sırt Kontrolü',
     description: 'Üst sırtı güçlendirmek ve kürek kemiği kontrolünü artırmak için ideal.',
-    whyItWorks: 'Kamburluğa sebep olan zayıf sırt kaslarını (rhomboids) aktif hale getirir.',
+    whyItWorks: 'Kürek kemiklerini toplayan üst sırt kaslarını (rhomboidler) çalıştırarak dik duruşu destekler.',
     category: FitnessCategory.posture,
     difficulty: DifficultyLevel.intermediate,
     totalDuration: '15 dk',
@@ -772,9 +772,9 @@ class FitnessContent {
   static const coreAndPelvis = FitnessProgram(
     id: 'p_posture_core',
     name: 'Core ve Pelvis Hizalama',
-    subtitle: 'Bel Sağlığı',
-    description: 'Bel, core ve pelvis hattını düzelterek alt sırt ağrılarını azaltır.',
-    whyItWorks: 'Gereksiz bel çukurunu (anterior pelvic tilt) düzeltip omurga dengesini kurar.',
+    subtitle: 'Core Kontrolü',
+    description: 'Bel, core ve pelvis hattında kontrol ve hareketlilik için bir seri.',
+    whyItWorks: 'Pelvisin öne ve arkaya hareketini (pelvic tilt) fark etmeyi ve core kaslarıyla kontrol etmeyi çalıştırır.',
     category: FitnessCategory.posture,
     difficulty: DifficultyLevel.intermediate,
     totalDuration: '16 dk',
@@ -786,9 +786,9 @@ class FitnessContent {
 
   static const deskWorkerReset = FitnessProgram(
     id: 'p_posture_desk',
-    name: 'Masa Başı Duruş Düzeltme',
+    name: 'Masa Başı Duruş Molası',
     subtitle: 'Ofis Çalışanlarına Özel',
-    description: 'Uzun süre oturan kullanıcılar için gün içi veya gün sonu düzeltici seri.',
+    description: 'Uzun süre oturanlar için gün içi veya gün sonu hareket molası.',
     whyItWorks: 'Sürekli oturmanın getirdiği kısalmaları ve katılıkları hızlıca açar.',
     category: FitnessCategory.posture,
     difficulty: DifficultyLevel.beginner,
@@ -802,9 +802,9 @@ class FitnessContent {
   static const fullBodyPostureReset = FitnessProgram(
     id: 'p_posture_fullbody',
     name: 'Full Body Posture Reset',
-    subtitle: 'Tüm Vücut Hizalama',
-    description: 'Boyun, omuz, sırt, core ve kalça hattını bir bütün olarak düzelten ana program.',
-    whyItWorks: 'Vücudun tüm kinetik zincirini aynı seansta onararak kalıcı diklik sağlar.',
+    subtitle: 'Tüm Vücut Duruş Serisi',
+    description: 'Boyun, omuz, sırt, core ve kalça hattını bir arada çalıştıran ana program.',
+    whyItWorks: 'Tüm kinetik zinciri aynı seansta çalıştırarak duruş farkındalığını ve hareketliliği destekler.',
     category: FitnessCategory.posture,
     difficulty: DifficultyLevel.beginner,
     totalDuration: '20 dk',

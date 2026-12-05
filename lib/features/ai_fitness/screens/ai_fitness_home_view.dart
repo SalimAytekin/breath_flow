@@ -362,7 +362,7 @@ class _GreetingSection extends StatelessWidget {
           ),
         ),
         Text(
-          'AI duruş analizi ve sana özel programlarla hedefine ulaş. Bugün senin günün.',
+          'Sana özel programlarla hareket et, nefes al, dengeni bul. Bugün senin günün.',
           style: AppTypography.bodyMedium.copyWith(
             color: BodyColors.accentPrimary.withOpacity(0.9),
             fontWeight: FontWeight.w500,
@@ -1069,13 +1069,17 @@ class _AIFormCheckCard extends StatelessWidget {
                       children: [
                         Row(
                           children: [
-                            Text(
-                              'AI FORM ANALİZİ',
-                              style: AppTypography.labelSmall.copyWith(
-                                color: const Color(0xFF9B8EC4),
-                                fontWeight: FontWeight.w800,
-                                letterSpacing: 1.0,
-                                fontSize: 10,
+                            Flexible(
+                              child: Text(
+                                'KAMERA',
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.labelSmall.copyWith(
+                                  color: const Color(0xFF9B8EC4),
+                                  fontWeight: FontWeight.w800,
+                                  letterSpacing: 1.0,
+                                  fontSize: 10,
+                                ),
                               ),
                             ),
                             const SizedBox(width: 6),
@@ -1088,7 +1092,7 @@ class _AIFormCheckCard extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(4),
                               ),
                               child: Text(
-                                'YENİ',
+                                'YAKINDA',
                                 style: AppTypography.labelSmall.copyWith(
                                   color: const Color(0xFF9B8EC4),
                                   fontWeight: FontWeight.w700,
@@ -1100,7 +1104,7 @@ class _AIFormCheckCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Formunu İyileştir',
+                          'Kamerayla Form Kontrolü',
                           style: AppTypography.titleMedium.copyWith(
                             color: BodyColors.textPrimary,
                             fontWeight: FontWeight.w700,
@@ -1109,7 +1113,7 @@ class _AIFormCheckCard extends StatelessWidget {
                         ),
                         const SizedBox(height: 4),
                         Text(
-                          'Kamera ile durak ve tekrar analizi — gerçek zamanlı',
+                          'Hazırlanıyor: doğruluğu test edilen egzersizlerde açılacak',
                           style: AppTypography.bodySmall.copyWith(
                             color: BodyColors.textSecondary,
                             fontSize: 12,

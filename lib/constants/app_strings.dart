@@ -1181,7 +1181,7 @@ class AppStrings {
   // Notification Service (const)
   static const String notifBreathingTitle = 'Nefes Egzersizi Hatırlatması';
   static const String notifSleepTitle = 'Uyku Verisi Hatırlatması';
-  static const String notifTestTitle = 'Breathe Flow Test';
+  static const String notifTestTitle = 'Evenly Test';
   static const String notifChannelBreathing = 'Nefes Hatırlatmaları';
   static const String notifChannelBreathingDesc = 'Günlük nefes egzersizi hatırlatmaları';
   static const String notifChannelSleep = 'Uyku Verisi Hatırlatmaları';

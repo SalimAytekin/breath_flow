@@ -514,7 +514,7 @@ class _AIWorkoutSummaryScreenState extends State<AIWorkoutSummaryScreen>
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Text(
-                'Try Form Check',
+                'Form Check — coming soon',
                 style: AppTypography.labelMedium.copyWith(
                   color: _textSecondary.withOpacity(0.45),
                   fontSize: 13,

@@ -164,7 +164,7 @@ class PremiumOffer {
   static final Map<PremiumOfferType, PremiumOffer> offers = {
     PremiumOfferType.fullPremium: PremiumOffer(
       id: 'full_premium',
-      title: 'BreatheFlow Premium',
+      title: 'Evenly Premium',
       subtitle: 'Tüm özelliklere sınırsız erişim',
       description: 'Stres yönetiminde bir sonraki seviyeye çık',
       features: [

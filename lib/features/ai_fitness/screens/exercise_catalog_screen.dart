@@ -8,15 +8,16 @@ import 'exercise_detail_screen.dart';
 /// 🏋️ Egzersiz Kataloğu — Premium grid görünümü
 ///
 /// Kullanıcı buradan egzersiz seçer.
-/// Aktif egzersizler tıklanabilir, kilitli olanlar "Yakında" etiketi taşır.
+/// Her egzersiz detay ekranına açılır (kamerasız, rehberli).
 class ExerciseCatalogScreen extends StatelessWidget {
   const ExerciseCatalogScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
     final exercises = FitnessContent.allExercises;
-    final active = exercises.where((e) => e.isAiEnabled).toList();
-    final locked = exercises.where((e) => !e.isAiEnabled).toList();
+    // Kamera koçluğu henüz hiçbir egzersizde açık değil; hepsi rehberli detay olarak listelenir.
+    final active = exercises;
+    final locked = <FitnessExercise>[];
 
     return Scaffold(
       backgroundColor: AppColors.primaryBackground,
@@ -49,7 +50,7 @@ class ExerciseCatalogScreen extends StatelessWidget {
                     const SizedBox(width: 16),
                     const Expanded(
                       child: Text(
-                        'AI Fitness Koçu',
+                        'Egzersiz Kataloğu',
                         style: TextStyle(
                           color: AppColors.textPrimary,
                           fontSize: 22,
@@ -113,7 +114,7 @@ class ExerciseCatalogScreen extends StatelessWidget {
                           borderRadius: BorderRadius.circular(14),
                         ),
                         child: const Icon(
-                          Icons.camera_alt_outlined,
+                          Icons.menu_book_outlined,
                           color: AppColors.primaryAccent,
                           size: 24,
                         ),
@@ -124,7 +125,7 @@ class ExerciseCatalogScreen extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Kameranla Egzersiz Yap',
+                              'Hareketleri Keşfet',
                               style: TextStyle(
                                 color: AppColors.textPrimary,
                                 fontSize: 16,
@@ -133,7 +134,7 @@ class ExerciseCatalogScreen extends StatelessWidget {
                             ),
                             SizedBox(height: 4),
                             Text(
-                              'AI koçun formunu analiz etsin, seni yönlendirsin',
+                              'Her hareketin nasıl yapıldığını adım adım gör',
                               style: TextStyle(
                                 color: AppColors.textTertiary,
                                 fontSize: 13,
@@ -173,7 +174,7 @@ class ExerciseCatalogScreen extends StatelessWidget {
                     ),
                     const Spacer(),
                     Text(
-                      '${active.length} aktif',
+                      '${active.length} egzersiz',
                       style: const TextStyle(
                         color: AppColors.textTertiary,
                         fontSize: 13,
