@@ -1,6 +1,6 @@
 # Beden Bölümü: Sıfırdan Yeniden Tasarım Planı – 6 Aralık 2026
 
-**Durum:** Öneri. Bölüm 13'teki kararlar verilmeden uygulamaya başlanmaz.
+**Durum:** Altı karar 6 Aralık 2026'da verildi (bölüm 13). Navigasyon ve hareket görsellerinin üretim yöntemi bilinçli olarak açık bırakıldı. Sıradaki iş: Evenly'nin **tam kapsamlı tasarımı** (bölüm 12); ilk sürümün kapsamı ondan sonra seçilecek.
 **Ekran taslakları:** [Evenly – Beden yeniden tasarım taslakları](https://claude.ai/artifact/Q4MSWbo9NKKr1YRU1PRT66) (6 ekran; ekranlar arası bağlantılar çalışıyor, oynatıcıdaki duraklatma ve seans sonundaki seçim de tıklanabiliyor).
 **Dayandığı belgeler:** [Ürün kararları](../decisions/2026-12-06-urun-kararlari.md), [başlangıç değerlendirmesi](../analysis/2026-12-05-baslangic-degerlendirmesi.md).
 
@@ -14,7 +14,7 @@ Bu plan, mevcut Beden kodunu bir başlangıç noktası olarak değil, yalnızca 
 2. **Her seans nefesle başlar ve nefesle biter.** Isınma ve soğuma bölümleri Zihin'in nefes içeriğini kullanır. "Hareket + nefes" vaadi burada somutlaşır.
 3. **Programlar gerçek planlara dönüşür.** "4 hafta" etiketi yerine haftadan haftaya ilerleyen seanslar ve kullanıcının "Nasıl geçti?" cevabına göre ayarlanan yoğunluk.
 4. **Her hareket kendini anlatır.** Kısa döngü video, adım adım talimat, "nerede hissetmelisin", sık hatalar, kolay ve zor versiyon, fizyoterapist notu. "Fizyoterapist tasarımı" iddiası ekranda görünür hâle gelir.
-5. **Kamera bir katmandır, ürünün kendisi değil.** Ürün kamerasız eksiksiz çalışır. Kamera, doğruluk eşiğini geçen hareketlerde "kamerayla say" seçeneği olarak eklenir.
+5. **AI hareket koçu ana farklılaşma noktasıdır, ama dürüst kalır.** Koç, doğruluk eşiğini geçmiş hareketlerde ürünün en görünür özelliği olur. Ürün kamerasız da eksiksiz çalışır; eşiği geçmemiş harekette AI iddiası yapılmaz (bölüm 9).
 
 ---
 
@@ -27,7 +27,7 @@ Bu plan, mevcut Beden kodunu bir başlangıç noktası olarak değil, yalnızca 
 | Talimat yok | 47 hareketin hiçbirinde adım adım talimat ya da görsel yok; ikonlar emoji. | Yeni başlayan, hareketi yanlış ya da hiç yapamıyor. Güvenlik ve güven sorunu. |
 | Elle tekrar sayma | Oynatıcı her tekrarda ekrana dokunmayı istiyor. | Telefon yerdeyken ya da 2 m uzaktayken kullanılamıyor. |
 | Isınma ve soğuma yok | Seans doğrudan ana harekete giriyor. | Hem güvenlik hem de "nefes" vaadi eksik. |
-| Kategoriler dar ve vaat odaklı | Yağ yakımı / Kas / Postür. | 50+ ve "güvenli başlangıç" kitlesine yer yok. "Yağ yakımı" bir sonuç vaadi. |
+| Hedef ve kategori karışık | Yağ yakımı / Kas / Postür hem kullanıcının hedefi hem egzersizin türü olarak kullanılıyor; bir hareket yalnızca bir kategoriye ait. | 50+ ve "güvenli başlangıç" kitlesine yer yok; bir hareket birden fazla hedefe hizmet edemiyor. |
 | Dil karışık | Ekranların bir kısmı İngilizce, içerik Türkçe, hareket adları İngilizce. Metinler koda gömülü. | Profesyonellik algısı düşüyor; dört dil desteği Beden'de çalışmıyor. |
 | İki ayrı uygulama hissi | Zihin ve Beden ayrı ana ekran, ayrı katalog, ayrı renk sistemi. | Evenly'nin "hareket + nefes" mesajıyla çelişiyor. |
 | Büyük yazıda bozulma | Yazı ölçeği 1.3'te taşmalar var. | 50+ kitle için doğrudan engel. |
@@ -51,7 +51,7 @@ Bu plan, mevcut Beden kodunu bir başlangıç noktası olarak değil, yalnızca 
 1. **"Bugün ne yapacağımı söyle."** Düşünmeden başlayabilmeliyim.
 2. **"Doğru yaptığımdan emin olayım."** Hareketi görmeli, ne hissetmem gerektiğini bilmeliyim.
 3. **"İlerlediğimi göreyim."** Geçen haftadan farklı bir şey yaptığımı bilmeliyim.
-4. **"Kendimi incitmeyeyim."** Hassas bölgem için uyarlanmış seçenek olmalı, zorlanınca hafifletebilmeliyim.
+4. **"Kendimi incitmeyeyim."** Kaçınmak istediğim hareketler için uyarlanmış seçenek olmalı, zorlanınca hafifletebilmeliyim.
 
 ---
 
@@ -61,7 +61,7 @@ Bu plan, mevcut Beden kodunu bir başlangıç noktası olarak değil, yalnızca 
 2. **Önce sonra değil, önce yap.** İlk seans kayıt, ödeme ya da uzun bir anket olmadan en fazla 2 dakikada başlar.
 3. **Eller serbest.** Oynatıcı yerdeki telefondan 2 metre uzaktan okunur, sesle yönlendirir, dokunmadan ilerler.
 4. **Dürüst dil.** İddialar politikası her metin için geçerli. Vaat değil, ne yapılacağı anlatılır ("boyun ve omuz hareketliliği", "ağrıyı azaltır" değil).
-5. **Uyarla, dışlama.** Hassasiyet seçilince hareket listeden silinmez, uyarlanmış versiyonu gelir ve bu açıkça söylenir ("1 hareket uyarlandı").
+5. **Uyarla, dışlama.** Bir hareket tercihi seçilince (ör. zıplamasız, bele az yük) hareket listeden silinmez, uyarlanmış versiyonu gelir ve bu açıkça söylenir ("1 hareket uyarlandı").
 6. **Büyük yazıya dayanıklı.** Her ekran 1.5 yazı ölçeğinde ve 360 dp genişlikte taşmadan çalışır.
 7. **Tek marka.** Beden ve nefes aynı renk ve yazı sistemini kullanır; hareket adaçayı yeşili, nefes amber ile ayrılır.
 
@@ -69,22 +69,21 @@ Bu plan, mevcut Beden kodunu bir başlangıç noktası olarak değil, yalnızca 
 
 ## 4. Bilgi mimarisi
 
-### Önerilen yapı
+Navigasyon **henüz kesinleşmedi** (karar 1). AI koç ekranları da tasarlandıktan sonra aşağıdaki alternatifler taslak üzerinde karşılaştırılıp seçilecek. O zamana kadar mevcut Zihin özellikleri olduğu gibi korunur.
 
-Alt menüde dört sekme:
+Ortak koşullar:
+- Zihin (nefes, sesler, uyku, mood) **Keşfet altında ikincil bir kategoriye dönüşmez**. Kolay erişilir kalır.
+- AI koç, Beden ve Zihin bütünleşik bir navigasyonda yer alır.
 
-| Sekme | İçerik |
-|---|---|
-| **Bugün** | Haftanın 7 günü (yapılan günler işaretli), bugünün seansı, kısa molalar (3–5 dk, nefes molası dahil), aktif planın ilerlemesi |
-| **Keşfet** | Planlar (hedefe göre), tek seanslar, hareket kütüphanesi (bölge ve türe göre filtre, arama), **Nefes ve Sesler** (Zihin'in mevcut içeriği) |
-| **İlerleme** | Haftalık hedef, takvim, seans geçmişi, plan ilerlemesi, toplam dakika. Kalori yok, kilo yok. |
-| **Profil** | Mevcut profil + hedef, hassasiyetler, gün ve saat tercihleri, sesli rehber ayarları |
+### Karşılaştırılacak alternatifler
 
-### Zihin / Beden geçişi
+| | Sekmeler | Profil | Not |
+|---|---|---|---|
+| **A** (senin önerin) | Bugün · Beden · AI Koç · Zihin · İlerleme | Üst köşede | AI koç kendi sekmesinde, en görünür yerde. Beş sekme; 360 dp genişlikte ve büyük yazıda etiketlerin sığması test edilmeli. |
+| **B** (karşılaştırma için) | Bugün · Beden · Zihin · İlerleme + ortada AI Koç düğmesi | Üst köşede | Koç bir sekme değil, kamerayı başlatan merkez eylem. Dört sekme daha ferah. |
+| **C** (ilk önerim, kısmen elendi) | Bugün · Keşfet · İlerleme · Profil | Sekme | Zihin'i Keşfet altına aldığı için bu hâliyle uygun değil; yalnızca karşılaştırma tabanı olarak kalır. |
 
-Önerim: **geçiş düğmesi kalkar.** Uygulama "Bugün" ile açılır. Nefes egzersizleri ve sesler Keşfet altında ve seansların içinde yaşar. Uyku, rüya ve mood ekranları (dondurulmuş) Keşfet > Nefes ve Sesler altında erişilebilir kalır.
-
-Bu değişiklik Zihin tarafına da dokunduğu için ayrı bir aşamada (Faz 5) yapılır ve senin kararına bağlıdır (bölüm 13). O zamana kadar yeni Beden, mevcut geçişin "Beden" tarafında yaşar.
+Karşılaştırma ölçütleri: yeni kullanıcının ilk seansa ulaşma süresi, AI koçun keşfedilebilirliği, Zihin özelliklerine erişim, büyük yazıda okunabilirlik, AI koçta henüz tek hareket varken ekranın boş ya da yanıltıcı görünmemesi.
 
 ---
 
@@ -92,16 +91,25 @@ Bu değişiklik Zihin tarafına da dokunduğu için ayrı bir aşamada (Faz 5) y
 
 Taslaklardaki ekran numaraları parantez içinde.
 
-### 5.1 İlk açılış (onboarding) – en fazla 6 adım, ~60 saniye
+### 5.1 İlk açılış (onboarding): koçunla tanışma
 
-1. **Hedef** (birden fazla seçilebilir): Daha iyi duruş · Güçlenmek · Kondisyon ve enerji · Esneklik · Denge ve günlük güç.
-2. **Şu anki hareket düzeyi**, davranışla sorulur: "Haftada kaç gün hareket ediyorsun?" (Hiç · 1–2 · 3+). "Başlangıç/orta/ileri" gibi kişinin kendini sınıflaması istenmez.
-3. **Hassasiyetler** (birden fazla): Diz · Bel · Boyun-omuz · El bileği · Yere inip kalkmak zor · Yok.
-4. **Sağlık ön soruları** (PAR-Q benzeri, 3–4 evet/hayır): Doktorun fiziksel aktiviteni kısıtladı mı? Egzersizde göğüs ağrısı ya da baş dönmesi yaşıyor musun? Yakın zamanda ameliyat ya da yaralanma? Bir "evet" varsa yalnızca bir sağlık profesyoneline danışma önerisi gösterilir; **plan bu cevaplara göre değiştirilmez** (bkz. bölüm 13, karar 6).
-5. **Süre ve günler:** 5 / 10 / 15 / 20 dk; haftanın günleri ve saat. Bildirim izni burada, bağlamıyla istenir.
-6. **Planın hazır (6):** Önerilen plan, haftalık yapısı, verilen cevapların özeti ve "tıbbi cihaz değildir" uyarısı. "İlk seansa başla" ya da "Başka bir plan seç".
+Amaç sağlık değerlendirmesi değil; kullanıcıyı tanımak, deneyimi kişiselleştirmek ve onu ilk egzersizine götürmek (karar 6). Kısa, görsel, modern. Kullanıcı bir anket değil, kişisel egzersiz koçuyla tanışıyormuş gibi hissetmeli: her adım tek soru, büyük görsel kartlar, tek dokunuşla ilerleme.
 
-Hesap açmak istenmez. Hesap, yalnızca yedekleme ya da satın alma sırasında gerekirse istenir.
+1. **Hedefler** (birden fazla): Kilo vermek · Kas geliştirmek · Daha iyi duruş · Esneklik · Kondisyon · Denge.
+2. **Egzersiz deneyimi:** Yeni başlıyorum · Bir süredir ara verdim · Düzenli yapıyorum.
+3. **Şu anki aktivite düzeyi:** "Haftada kaç gün hareket ediyorsun?" (Hiç · 1–2 · 3+).
+4. **Günlük süre:** 5 / 10 / 15 / 20+ dk.
+5. **Haftalık sıklık**, günler ve saat. Bildirim izni burada, bağlamıyla istenir.
+6. **Ekipman** (birden fazla): Yok · Mat · Sandalye · Dambıl · Direnç bandı.
+7. **Hareket tercihleri** (birden fazla, isteğe bağlı): Zıplamasız · Yere inmeden · Sessiz (apartman dostu) · Dizlere az yük · Bele az yük.
+8. **Kısa güvenlik bilgisi** (tek ekran, soru yok): Egzersiz sırasında ağrı, göğüs ağrısı ya da baş dönmesi olursa dur; bir sağlık sorunun varsa bir sağlık profesyoneline danış. Evenly tıbbi bir cihaz değildir.
+9. **Planın hazır (6)** → **İlk egzersize başla.**
+
+Sorulmayanlar: hastalık, ameliyat geçmişi, ilaç, ağrı ve benzeri tıbbi bilgiler. Güvenlik, hareketlere özgü uyarılarla sağlanır (hareket detayı ve oynatıcıdaki duraklatma ekranı).
+
+Hesap açmak istenmez. Hesap yalnızca yedekleme ya da satın alma sırasında gerekirse istenir.
+
+> Not: 7. adımdaki "Dizlere az yük" ve "Bele az yük", ürün kararlarındaki "Hassas diz veya bel için uyarlanmış seçenekler" ifadesinin tercih diliyle karşılığıdır; tıbbi bilgi olarak sorulmaz. Taslaktaki "Planın hazır" ekranı hâlâ eski "Hassasiyet" ifadesini gösteriyor; tam kapsam tasarımında güncellenecek.
 
 ### 5.2 Günlük seans
 
@@ -110,7 +118,7 @@ Hesap açmak istenmez. Hesap, yalnızca yedekleme ya da satın alma sırasında 
 - **Bugün:** Tek kart: seansın adı, plan ve hafta bilgisi, süre, ekipman, pozisyon. Altında üç parçalı bir çubuk: Isınma · Ana bölüm · Soğuma. "Başla" ve "Değiştir".
 - **Önizleme:**
   - süre seçimi (5 / 10 / 15 dk; liste buna göre yeniden kurulur),
-  - hassasiyet uyarlamaları açıkça yazılır,
+  - hareket tercihine göre yapılan uyarlamalar açıkça yazılır,
   - üç bölümde hareket listesi, her satır hareket detayına gider,
   - "Sesli rehber" anahtarı ve "Seansı başlat".
 - **Oynatıcı:**
@@ -160,16 +168,18 @@ Video (yandan ve önden), etiketler (bölge, pozisyon, seviye), "Nasıl yapılı
 |---|---|
 | `id` | Kalıcı kimlik (`wall_angel`) |
 | `name`, `steps[]`, `feel`, `mistakes[]`, `cue`, `physioNote` | Her dil için ayrı metin; `cue` oynatıcıda okunan tek cümle (en fazla ~8 kelime) |
+| `goals[]` | Bu hareketin desteklediği kullanıcı hedefleri; **birden fazla olabilir** (kilo vermek, kas geliştirmek, daha iyi duruş, esneklik, kondisyon, denge) |
+| `category` | Aktivitenin türü: kardiyo, kuvvetlendirme, mobilite, esneklik, denge, fonksiyonel hareket, nefes |
 | `areas[]` | boyun, omuz, üst sırt, bel, kalça, diz, ayak bileği, core, tüm vücut |
 | `pattern` | squat, kalça menteşesi, itme, çekme, core, mobilite, esneme, denge, nefes |
 | `position` | ayakta, oturarak, yerde, duvarda, sandalyeyle |
 | `impact` | düşük / yüksek (zıplama var mı) |
-| `equipment[]` | yok, sandalye, duvar, mat |
+| `equipment[]` | yok, sandalye, duvar, mat, dambıl, direnç bandı |
 | `level` | 1–5 |
 | `dosage` | `{type: time, seconds}` ya da `{type: reps, count, tempo: [2,0,2,0], perSide}` |
 | `easier`, `harder` | Başka hareketlerin `id`'leri |
-| `sensitivities` | Bu hareket hangi hassasiyette uygun değil: diz, bel, boyun-omuz, bilek, yere inme |
-| `adaptations` | Hassasiyete göre yerine gelecek hareket: `{bel: "standing_trunk_rotation"}` |
+| `avoidFor` | Bu hareket hangi hareket tercihiyle uyuşmuyor: zıplamasız, yere inmeden, sessiz, dizlere az yük, bele az yük |
+| `adaptations` | Tercihe göre yerine gelecek hareket: `{bele_az_yuk: "standing_trunk_rotation"}` |
 | `media` | video kimliği, görünüş (yan/ön), poster görseli |
 | `camera` | `none` / `beta` / `available` ve gereken görünüş. Yalnızca eşiği geçince `available`. |
 
@@ -192,33 +202,42 @@ Video (yandan ve önden), etiketler (bölge, pozisyon, seviye), "Nasıl yapılı
 
 ### 6.4 Kişiye uyarlama
 
-- **Hassasiyet:** Seans kurulurken `sensitivities` eşleşen hareket, `adaptations` ile değiştirilir. Uyarlama yoksa `easier` versiyonuna düşülür. İkisi de yoksa hareket çıkarılır ve bu söylenir.
+- **Hareket tercihi:** Seans kurulurken `avoidFor` eşleşen hareket, `adaptations` ile değiştirilir. Uyarlama yoksa `easier` versiyonuna düşülür. İkisi de yoksa hareket çıkarılır ve bu söylenir.
 - **"Nasıl geçti?" cevabı:**
   - **Çok kolaydı:** sonraki seansta bir adım artar (tekrar veya süre).
   - **Arka arkaya iki "çok kolaydı":** "daha zor" versiyon önerilir.
   - **Zorladı:** bir adım azalır.
   - **Tam kararında:** plan aynen sürer.
-- **Bilinçli sınır:** Ağrı, teşhis ya da klinik ölçüme göre program ayarlanmaz. Yalnızca algılanan zorluk ve kullanıcının kendi seçtiği hassasiyet kullanılır. Bu sınır ürün kararlarındaki B2B2C sınırıyla aynıdır.
+- **Bilinçli sınır:** Ağrı, teşhis ya da klinik ölçüme göre program ayarlanmaz. Yalnızca algılanan zorluk, kullanıcının hareket tercihleri ve ekipmanı kullanılır. Bu sınır ürün kararlarındaki B2B2C sınırıyla aynıdır.
 
 ### 6.5 Dil
 
-Tüm arayüz metinleri çeviri dosyalarına girer; koda gömülü metin kalmaz. İçerik JSON'u dil başına alan taşır. Bölüm 13, karar 4'e göre ilk sürümde TR + EN önerilir.
+Tüm arayüz metinleri çeviri dosyalarına girer; koda gömülü metin kalmaz. İçerik JSON'u dil başına alan taşır. İlk sürümde Beden içeriği TR + EN olur; DE ve ES sonra gelir (karar 4).
 
 ---
 
 ## 7. İçerik envanteri
 
-### 7.1 Hedef alanları (eski kategorilerin yerine)
+### 7.1 Hedefler ve kategoriler (karar 5)
 
-| Alan | Kime | Eski karşılığı |
+Kullanıcının **hedefi** ile egzersizin **türü** ayrı kavramlardır. Bir hareket birden fazla hedefe hizmet edebilir; bir plan bir ya da birkaç hedefe yöneliktir.
+
+**Kullanıcı hedefleri** (onboarding'de seçilir, plan önerisini belirler):
+
+| Hedef | Örnek kullanıcı | Not |
 |---|---|---|
-| Dik ve Rahat | Masa başı | Postür |
-| Güçlen | Fitness | Kas |
-| Kondisyon ve Enerji | Fitness | Yağ yakımı (sonuç vaadi olmayan ad) |
-| Esnek ve Hareketli | Herkes | yok |
-| Denge ve Günlük Güç | 50+, güvenli başlangıç | yok |
+| Kilo vermek | Fitness'a başlayan | **Kalır.** Bu hedefi destekleyen programlar olur. Belirli miktarda kilo kaybı ya da kesin sonuç vaat edilmez; kalori sayısı gösterilmez. |
+| Kas geliştirmek | Fitness | |
+| Daha iyi duruş | Masa başı | |
+| Esneklik | Herkes | |
+| Kondisyon | Fitness, 50+ | |
+| Denge | 50+, güvenli başlangıç | |
 
-### 7.2 İlk sürümün planları (öneri)
+**Egzersiz kategorileri** (aktivitenin türü; kütüphane ve filtreler bunu kullanır): Kardiyo · Kuvvetlendirme · Mobilite · Esneklik · Denge · Fonksiyonel hareket · Nefes.
+
+Kilo verme metinleri için kural: "Kilo verme hedefini destekleyen programlar" gibi ifadeler kullanılır. "X haftada Y kilo", "garantili", "yağ eritir" gibi ifadeler kullanılmaz.
+
+### 7.2 Plan örnekleri (tam kapsam tasarımında genişletilecek)
 
 | Plan | Süre | Seviye | Not |
 |---|---|---|---|
@@ -234,6 +253,8 @@ Tüm arayüz metinleri çeviri dosyalarına girer; koda gömülü metin kalmaz. 
 
 ### 7.3 Hareketler
 
+Hareket sayısı şimdilik sınırlanmaz: tam kapsam tasarımı bütün kategorileri ve bütün kütüphaneyi gösterir, ilk sürüme girecekler sonra seçilir.
+
 - **Korunur (Türkçe adla):** Mevcut 47 hareketin çoğu. Türkçede yerleşmiş adlar korunur: Squat, Plank, Lunge, Glute bridge. Diğerleri Türkçeleşir: Duvar meleği, Kürek kemiği sıkıştırma, Kedi-deve, Ölü böcek, Kuş-köpek, Pelvik tilt…
 - **Eklenir:**
   - kamera sırası için: Sandalyeden kalkma (sit-to-stand), Boyun yana eğme;
@@ -242,23 +263,24 @@ Tüm arayüz metinleri çeviri dosyalarına girer; koda gömülü metin kalmaz. 
   - esneme için: Kalça önü esnetme, Arka bacak esnetme, Çocuk pozu, Dört figürü kalça esnetme;
   - denge için: Destekli tek ayak denge, Tandem duruş, Destekli topuk kaldırma;
   - nefes için: Diyafram nefesi, Kutu nefes (Zihin'den).
-- **Düzeltilir:** "Masa Başı Duruş Molası" içindeki Wall Sit (masa başı molasına uymuyor). Yüksek etkili hareketler (Burpee, Jump Squat, Skater Jump, Plank Jack) `impact: yüksek` işaretlenir; diz hassasiyetinde otomatik uyarlanır.
+- **Düzeltilir:** "Masa Başı Duruş Molası" içindeki Wall Sit (masa başı molasına uymuyor). Yüksek etkili hareketler (Burpee, Jump Squat, Skater Jump, Plank Jack) `impact: yüksek` işaretlenir; "zıplamasız" ve "dizlere az yük" tercihlerinde otomatik uyarlanır.
 - **Metin işi:** Her hareket için adımlar, his, hatalar, ipucu ve fizyoterapist notu. **Bunu senin yazman ya da onaylaman gerekiyor**; "Fizyoterapist tasarımı" iddiası buna dayanıyor. Taslakları ben hazırlayabilirim, sen düzeltirsin.
 
-### 7.4 Hareket görselleri
+### 7.4 Hareket görselleri (karar 3: açık)
 
-En büyük içerik maliyeti budur. Önerim **senin çektiğin kısa döngü videolar**:
+Üretim yöntemi henüz seçilmedi. Değerlendirilecek seçenekler:
 
-- Teknik ölçüler:
-  - 4–6 saniye, sessiz, 720p,
-  - aynı sade arka plan ve aynı kıyafet,
-  - gerekiyorsa yandan ve önden ayrı çekim,
-  - dosya başına ~300–400 KB.
-- Ücretsiz katmanın videoları uygulamaya gömülür, gerisi ilk kullanımda indirilip cihazda saklanır (Firebase Storage). Böylece uygulama boyutu kontrol altında kalır.
-- Gerçek bir fizyoterapistin hareketi göstermesi markanın en güçlü güven unsuru olur.
-- Video çekimi bitene kadar geçici çözüm: başlangıç ve bitiş pozunun iki fotoğrafı.
+| Seçenek | Güçlü yanı | Riski |
+|---|---|---|
+| Gerçek insan videosu | Güven, gerçeklik, fizyoterapist kimliği | Bütün kütüphanede tutarlılık (ışık, kıyafet, açı) emek ister |
+| 3D anatomik animasyon | Premium görünüm, kas vurgusu, her açıdan görünüm | Pahalı; anatomik doğruluğun kontrolü gerekir |
+| 2D animasyon / illüstrasyon | Marka tutarlılığı, küçük dosya | Hareketin inceliği (ör. omurga, kürek kemiği) kaybolabilir |
+| Ticari lisanslı hazır egzersiz kütüphanesi | Hızlı, geniş kapsam | Lisans koşulları, başka uygulamalarla aynı görünme, eksik hareketler |
+| Yapay zekâ ile üretilen içerik | Hızlı ve ucuz deneme | Anatomik hatalar, kareler arası tutarsızlık, lisans belirsizliği |
 
-Alternatif illüstrasyon ya da animasyondur. Daha tutarlı görünür ama dışarıdan iş gerektirir ve daha pahalıdır.
+Seçim ölçütleri: modern ve premium görünüm, anatomik doğruluk, **bütün egzersizlerde görsel tutarlılık**, kütüphane büyüdükçe sürdürülebilir üretim, uygulama boyutu.
+
+Taslaklarda geçici görseller kullanılır. Tam kapsam tasarımında **aynı hareket (ör. Squat) için farklı yaklaşımların örnekleri** yan yana gösterilecek. Not: tuvalde gerçek 3D, video ya da lisanslı görsel üretemem. Bu yaklaşımları yer tutucu ve stil taslaklarıyla anlatabilirim; gerçek örnekler için hazır kütüphanelerin ve araçların örnek görsellerini birlikte bulmamız gerekir.
 
 ---
 
@@ -290,7 +312,9 @@ Taslaklardaki görünüm bu sistemi gösterir.
 
 ## 9. Kamera koçluğunun yeri
 
-- Ürün kamerasız tamamdır. Kamera, bir hareketin `camera: available` olduğu yerde oynatıcıda "Kamerayla say" seçeneği olarak görünür.
+- **AI hareket koçu, Evenly'nin ana farklılaşma noktasıdır** (6 Aralık 2026). Navigasyonda kolay erişilir bir yeri olur (bölüm 4) ve kendi ekranları tasarlanır.
+- Ürün kamerasız da tamamdır. Kamera, bir hareketin `camera: available` olduğu yerde oynatıcıda "Kamerayla say" seçeneği olarak ve AI Koç alanında görünür.
+- **Dürüstlük koşulu değişmez:** AI koç yalnızca eşiği geçmiş hareketlerde iddia edilir. İlk günlerde AI Koç alanında tek bir hareket (Squat) olabilir; tasarım bunu boş ya da yanıltıcı göstermeden, "yakında" listesiyle anlatmalıdır.
 - Sıra ve eşik ürün kararlarındaki gibi kalır: Squat → Boyun yana eğme → Sandalyeden kalkma.
 - Kurulum ekranı görünüşü zorunlu kılar (squat için yandan). Kamera kişiyi göremezse "göremiyorum" der, sayım yapmaz.
 - Eşiği geçmeyen harekette kamera ifadesi hiç geçmez. Hareket detayında dürüst bir açıklama yer alır.
@@ -309,7 +333,7 @@ Taslaklardaki görünüm bu sistemi gösterir.
   - nefes ve sesler.
 - **Premium:**
   - tüm planlar,
-  - süre ve hassasiyete göre kendi seansını kurma,
+  - süre, ekipman ve hareket tercihine göre kendi seansını kurma,
   - tam geçmiş,
   - kamera koçluğu (açıldığında).
 - **Ödeme ekranı ne zaman çıkar:** İlk seans tamamlandıktan sonra, ya da kilitli bir haftaya gelince. Önce değer, sonra fiyat; fiyat görülmeden giriş istenmez.
@@ -327,12 +351,12 @@ Taslaklardaki görünüm bu sistemi gösterir.
 - **Korunanlar:**
   - `CoachingVoiceService` (sesli rehber, TTS),
   - ilerleme kaydındaki fikirler (haftalık sayaç, seri),
-  - onboarding'deki hassasiyet filtresi fikri (genişletilerek),
+  - onboarding'deki kısıtlama filtresi fikri (hareket tercihleri ve ekipmana genişletilerek),
   - native kamera köprüsü ve analizörler (dokunulmaz; kamera faz 6'da bağlanır).
 - **Silinecekler (yeni ekranlar çalışınca):** `ai_fitness/` altındaki ekranlar ve widget'lar, `fitness_content.dart`, `exercise_config.dart` içindeki kalori alanları.
 - **Yeni paket gerekecek:** video oynatma (`video_player`). Lottie zaten var ama hareket görseli için önerilmiyor.
 - **Testler:**
-  - seans süresi hesabı, hassasiyet uyarlaması, "Nasıl geçti?" ilerleme kuralı, oynatıcı durum makinesi (birim testleri),
+  - seans süresi hesabı, hareket tercihi uyarlaması, "Nasıl geçti?" ilerleme kuralı, oynatıcı durum makinesi (birim testleri),
   - ana ekranların 1.0, 1.3 ve 1.5 yazı ölçeğinde taşmasız açılması (widget testleri).
 
 ---
@@ -343,7 +367,9 @@ Her aşama kendi dalında yapılır ve bitince telefonda denenir.
 
 | Faz | İçerik | Bitti sayılması için |
 |---|---|---|
-| 0. Kararlar | Bölüm 13'teki 6 karar | Bu belgeye işlendi |
+| 0. Kararlar | Bölüm 13'teki 6 karar | Bu belgeye işlendi ✅ |
+| 0b. Tam kapsam tasarımı | Evenly'nin bütün hâli: hedefler, kategoriler, bütün planlar, bütün hareket kütüphanesi, AI Koç ekranları, navigasyon alternatiflerinin karşılaştırması, hareket görseli yaklaşımlarının yan yana örnekleri, yeni onboarding | Ürünün tamamı taslakta görülüyor; navigasyon ve görsel yöntemi seçilebiliyor |
+| 0c. İlk sürüm kapsamı | Tam kapsamdan ilk sürüme girecek planların, hareketlerin ve ekranların seçimi | Kapsam listesi bu belgeye eklendi |
 | 1. Temel | İçerik modeli ve JSON okuyucu; 12 hareketlik pilot içerik (Dik ve Rahat'ın hareketleri); renk, yazı ve bileşen token'ları | JSON'dan seans kurulur; süre testi geçer |
 | 2. Çekirdek döngü | Onboarding v2, Bugün, önizleme, oynatıcı (sesli tempo dahil), seans sonu, ilerleme kaydı | Yeni kullanıcı 2 dk içinde ilk seansı başlatır; Dik ve Rahat 1. hafta uçtan uca oynar; 1.5 yazı ölçeğinde taşma yok |
 | 3. İçerik | Hareket metinleri (sen yazarsın ya da onaylarsın), video çekimi, 9 plan | Her hareketin adımı, ipucu ve görseli var |
@@ -351,20 +377,24 @@ Her aşama kendi dalında yapılır ve bitince telefonda denenir.
 | 5. Birleşme ve yayın hazırlığı | Zihin/Beden geçişinin kaldırılması (karar 1'e bağlı), mağaza görselleri, gizlilik metni | Yayına hazır sürüm |
 | 6. Kamera | Squat eşiği geçince "Kamerayla say" | Ürün kararlarındaki eşik ölçüldü ve belgelendi |
 
+**Tasarım kapsamı ile ilk sürümün geliştirme kapsamı ayrıdır.** Faz 0b ürünün tamamını tasarlar; Faz 1–6 yalnızca Faz 0c'de seçilen ilk sürüm kapsamını geliştirir. Aşağıdaki tablo ve bölüm 7.2'deki planlar bu seçime göre güncellenecek.
+
 Faz 1 ve 2 kod işidir ve büyük kısmını ben yapabilirim. Faz 3'ün metin ve video kısmı senin uzmanlığına ve emeğine dayanır. Faz 2 biterken Faz 3'e başlamak gerekir ki kod içerik beklemesin.
 
 ---
 
-## 13. Senin karar vermen gerekenler
+## 13. Kararlar (6 Aralık 2026)
 
-| # | Karar | Önerim | Neden |
-|---|---|---|---|
-| 1 | Zihin/Beden geçişi kalksın mı, uygulama "Bugün" ile mi açılsın? | Kalksın (Faz 5'te) | Evenly'nin tek mesajı "hareket + nefes"; iki uygulama hissi bu mesajı bulandırıyor |
-| 2 | Görsel yön | Taslaklardaki sıcak koyu, tek tema | Zihin'le akraba, oynatıcıda uzaktan okunaklı, gece kullanımına uygun |
-| 3 | Hareket görselleri | Senin çektiğin kısa döngü videolar | En güvenilir ve en ucuz yol; fizyoterapist kimliğini görünür kılar |
-| 4 | Beden içeriğinin dilleri ilk sürümde | TR + EN | Dört dilde ~60 hareketin metnini çevirip doğrulamak ilk sürümü geciktirir; DE ve ES sonra gelir |
-| 5 | "Yağ yakımı" hedefinin adı | "Kondisyon ve Enerji" | Sonuç vaadi yerine yapılan işi anlatır; mağaza açıklamasında "yağ yakımı" anahtar kelimesi yine geçebilir |
-| 6 | Onboarding'de sağlık ön soruları | Olsun; yalnızca danışma önerisi göstersin, planı değiştirmesin | Güvenlik ve güven sağlar; tıbbi cihaz sınırına yaklaşmaz. Hukuki görüş maddesine (ürün kararları, açık kalan 4) eklenmeli |
+| # | Konu | Karar |
+|---|---|---|
+| 1 | Navigasyon ve Zihin/Beden geçişi | **Açık.** Geçiş düğmesinin kalkmasına prensipte karşı değilsin, ama Zihin özellikleri Keşfet altında ikincil bir kategoriye dönüşmeyecek. AI koç, Beden ve Zihin'in kolay erişildiği bütünleşik bir navigasyon istiyorsun. "Bugün · Beden · AI Koç · Zihin · İlerleme" (profil üst köşede) bir alternatif olarak tasarlanıp karşılaştırılacak (bölüm 4). Kesin karar AI koç ekranları tasarlandıktan sonra. Şimdilik mevcut Zihin özellikleri korunur. |
+| 2 | Görsel yön | **Sıcak koyu tek tema**, taslaklardaki gibi: sıcak kömür zemin, hareket için adaçayı yeşili, nefes için amber, Manrope. |
+| 3 | Hareket görselleri | **Açık.** Gerçek video, 3D anatomik animasyon, 2D animasyon, lisanslı hazır kütüphane ve yapay zekâ ile üretim değerlendirilecek. İstenen: modern, premium, anatomik olarak doğru, bütün egzersizlerde tutarlı. Aynı hareket için farklı yaklaşımların örnekleri taslakta gösterilecek. Egzersiz sayısı şimdilik sınırlanmaz; tasarım kapsamı ile ilk sürüm kapsamı ayrı tutulur (bölüm 7.4, 12). |
+| 4 | Beden içeriğinin dilleri | **İlk sürümde TR + EN**; DE ve ES sonra. |
+| 5 | Hedefler ve kategoriler | Kullanıcı **hedefleri** (kilo vermek, kas geliştirmek, daha iyi duruş, esneklik, kondisyon, denge) ile egzersiz **kategorileri** (kardiyo, kuvvetlendirme, mobilite, esneklik, denge, fonksiyonel hareket) ayrılır. **Kilo verme hedefi kalır**; kesin sonuç ya da belirli kilo kaybı vaat edilmez. Bir hareket birden fazla hedefle ilişkilendirilebilir (bölüm 6.1, 7.1). |
+| 6 | Onboarding ve güvenlik | **PAR-Q benzeri sağlık anketi yok.** Onboarding kullanıcıyı tanır: hedefler, deneyim, aktivite düzeyi, günlük süre, haftalık sıklık, ekipman, hareket tercihleri. Hastalık, ameliyat geçmişi gibi tıbbi bilgiler rutin olarak sorulmaz. Kısa bir genel güvenlik bilgisi ve harekete özgü uyarılar olur; ağrı, göğüs ağrısı ya da baş dönmesinde egzersizi bırakması söylenir. Onboarding kısa, modern, görsel ve kullanıcıyı ilk egzersizine götüren bir "koçla tanışma" deneyimi olur (bölüm 5.1). |
+
+**Bu kararların ürün kararlarına etkisi:** "AI hareket koçu ana farklılaşma noktası" yönü, [ürün kararları](../decisions/2026-12-06-urun-kararlari.md) belgesine tarihli bir not olarak eklendi. "Kamera dar" kuralı ve iddialar politikası aynen geçerli. Mağaza ana mesajının ("Günde 10 dakika: hareket et, nefes al, dengeni bul") bu yöne göre yeniden ele alınması gerekebilir; bu ayrı bir karar.
 
 ---
 
@@ -376,4 +406,4 @@ Faz 1 ve 2 kod işidir ve büyük kısmını ben yapabilirim. Faz 3'ün metin ve
 - **Zorluk dengesi:** "Nasıl geçti?" cevaplarının dağılımı. "Zorladı" çok fazlaysa içerik ağır demektir.
 - **Gelir:** İlk seanstan sonra ödeme ekranını görenlerin dönüşümü.
 
-Bu olaylar mevcut Firebase Analytics ile kaydedilir; kişisel sağlık bilgisi (hassasiyetler, sağlık ön soruları) analitiğe gönderilmez.
+Bu olaylar mevcut Firebase Analytics ile kaydedilir; hareket tercihleri gibi kişisel bilgiler analitiğe gönderilmez.

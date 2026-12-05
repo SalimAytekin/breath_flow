@@ -18,6 +18,8 @@ Bu belge, [başlangıç değerlendirmesinin](../analysis/2026-12-05-baslangic-de
 
 **Kitle geniş, kamera dar.** Geniş kitle kararı *içerik* için geçerli; programlar herkese hitap edebilir. *Kamera koçluğu* yalnızca eşiği geçmiş egzersizlerde görünür ve yalnızca onlar için iddia edilir. Postür programları (chin tuck, skapula, wall angel gibi küçük hareketler), kamera onları güvenilir ölçemediği için kamerasız, rehberli program olarak sunulur ve "AI" etiketi taşımaz.
 
+**AI hareket koçu (not, 6 Aralık 2026).** Beden tasarım kararları sırasında yön netleşti: Evenly'nin ana farklılaşma noktası AI hareket koçu olacak. "Kamera dar" kuralı ve iddialar politikası aynen geçerli: AI koç yalnızca eşiği geçmiş hareketlerde iddia edilir. Aşağıdaki mağaza ana mesajının bu yöne göre yeniden ele alınması gerekebilir. Ayrıntılar: [Beden yeniden tasarım planı](../design/2026-12-06-beden-yeniden-tasarim.md), bölüm 9 ve 13.
+
 **Mağazada tek bir ana mesaj.** Ürün herkese hitap etse de mağaza sayfasının ilk cümlesi tek bir şey söylemeli: günlük denge (bkz. "İsim: Evenly").
 
 **B2B2C sınırı.** İlk sürümde fizyoterapist kanalı yalnızca şunu içerir: fizyoterapist hazır egzersizlerden program oluşturur, danışan uygular, uyum (yapıldı mı, kaç tekrar) görülür. Ağrıya, teşhise veya klinik ölçüme göre programı ayarlayan hiçbir özellik olmaz; bu ürünü AB MDR Kural 11 kapsamına (tıbbi cihaz) çekebilir. Bu sınırın ötesine geçmek ayrı, hukuki destekli bir karar olacak.
