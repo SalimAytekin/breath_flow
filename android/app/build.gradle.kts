@@ -47,8 +47,8 @@ android {
         applicationId = "com.breatheflow.app"
         // You can update the following values to match your application needs.
         // For more information, see: https://docs.flutter.dev/deployment/android#reviewing-the-build-configuration.
-        // ⚠️ AI Fitness (flutter_pose_detection / MediaPipe) minSdk 31 gerektirir
-        minSdkVersion(31)
+        // Android 7.0+. Alt sınırı flutter_tts (sesli koçluk) belirliyor; yayındaki 1.1.1 23'tü.
+        minSdkVersion(24)
         // Google Play (31 Ağu 2026+): güncelleme için Android 16 / API 36 hedefi zorunlu.
         // Flutter 3.29.2 varsayılanı hâlâ 35; bu yüzden açıkça 36 set edilir.
         targetSdk = 36
