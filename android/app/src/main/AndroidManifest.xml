@@ -17,11 +17,20 @@
     
     <!-- Audio kaydı hâlâ gereksiz -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />
-    
+
+    <!-- Reklam yok: Firebase Analytics'in eklediği reklam kimliği izinlerini kaldır -->
+    <uses-permission android:name="com.google.android.gms.permission.AD_ID" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_AD_ID" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION" tools:node="remove" />
+
     <application
         android:label="BreathFlow"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
+        <!-- Analytics reklam kimliği toplamasın -->
+        <meta-data
+            android:name="google_analytics_adid_collection_enabled"
+            android:value="false" />
         <!-- Impeller'ı devre dışı bırak -->
         <meta-data
             android:name="io.flutter.embedding.android.EnableImpeller"
