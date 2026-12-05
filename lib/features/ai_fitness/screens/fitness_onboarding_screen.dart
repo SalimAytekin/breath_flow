@@ -39,8 +39,8 @@ class _FitnessOnboardingScreenState extends State<FitnessOnboardingScreen> {
     _GoalOption(
       goal: UserGoal.posture,
       icon: Icons.self_improvement_rounded,
-      title: 'Duruşunu Düzelt',
-      subtitle: 'Ağrılardan kurtul ve dik dur',
+      title: 'Duruşuna Odaklan',
+      subtitle: 'Duruş farkındalığı ve hareketlilik',
     ),
   ];
 
@@ -217,7 +217,7 @@ class _FitnessOnboardingScreenState extends State<FitnessOnboardingScreen> {
             ),
             const SizedBox(height: 48),
             Text(
-              'Yapay Zeka Antrenörün\nSeni Bekliyor',
+              'Kişisel Programın\nSeni Bekliyor',
               textAlign: TextAlign.center,
               style: AppTypography.displayMedium.copyWith(
                 color: Colors.white,

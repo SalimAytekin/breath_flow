@@ -278,7 +278,7 @@ class _FormCheckEntryScreenState extends State<FormCheckEntryScreen> {
           ),
           const SizedBox(height: 10),
           Text(
-            'Camera-supported guidance for selected beginner-friendly exercises.',
+            'Coming soon. Camera guidance opens one exercise at a time, once it passes our accuracy tests.',
             style: AppTypography.bodyMedium.copyWith(
               color: _textSecondary.withOpacity(0.6),
               fontSize: 14,
@@ -288,7 +288,7 @@ class _FormCheckEntryScreenState extends State<FormCheckEntryScreen> {
           const SizedBox(height: 16),
           Row(
             children: [
-              _featureChip(Icons.videocam_outlined, 'Real-time guidance'),
+              _featureChip(Icons.videocam_outlined, 'Coming soon'),
               const SizedBox(width: 8),
               _featureChip(Icons.lock_outline_rounded, 'Privacy-first'),
             ],
@@ -458,7 +458,9 @@ class _FormCheckEntryScreenState extends State<FormCheckEntryScreen> {
 
   // ─── START BUTTON ───────────────────────────────────────────────
   Widget _buildStartButton(BuildContext context) {
-    final isEnabled = _selectedExercise != null;
+    // Buton yalnızca doğruluk eşiğini geçmiş (isAiEnabled) bir egzersizde açılır.
+    // Şu an hiçbiri geçmedi; kamera akışı da henüz bağlı değil (onTap: null).
+    final isEnabled = _selectedExercise?.isAiEnabled ?? false;
 
     return Container(
       padding: EdgeInsets.fromLTRB(AppSpacing.pageHorizontal, 14,
@@ -502,16 +504,13 @@ class _FormCheckEntryScreenState extends State<FormCheckEntryScreen> {
                 child: InkWell(
                   borderRadius:
                       BorderRadius.circular(AppSpacing.radiusXLarge),
-                  onTap: isEnabled
-                      ? () {
-                          // Navigate to camera flow (not in scope for this package)
-                        }
-                      : null,
+                  // Kamera akışı bağlanınca: PositioningGuideScreen'e git.
+                  onTap: null,
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Text(
-                        'Start Form Check',
+                        'Coming soon',
                         style: AppTypography.buttonText.copyWith(
                           color: isEnabled
                               ? _textPrimary
@@ -683,18 +682,18 @@ class _ExerciseCard extends StatelessWidget {
             ),
             const SizedBox(height: 10),
 
-            // Form Check available
+            // Kamera koçluğu: henüz açık değil
             Row(
               children: [
-                Icon(Icons.check_circle_rounded,
+                Icon(Icons.schedule_rounded,
                     size: 14,
-                    color: BodyColors.success.withOpacity(0.6)),
+                    color: BodyColors.textSecondary.withOpacity(0.6)),
                 const SizedBox(width: 6),
                 Expanded(
                   child: Text(
-                    'Form Check available',
+                    'Soon',
                     style: AppTypography.labelSmall.copyWith(
-                      color: BodyColors.success.withOpacity(0.6),
+                      color: BodyColors.textSecondary.withOpacity(0.6),
                       fontSize: 10,
                       fontWeight: FontWeight.w600,
                     ),

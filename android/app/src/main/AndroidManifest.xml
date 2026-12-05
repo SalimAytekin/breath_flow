@@ -24,7 +24,7 @@
     <uses-permission android:name="android.permission.ACCESS_ADSERVICES_ATTRIBUTION" tools:node="remove" />
 
     <application
-        android:label="BreathFlow"
+        android:label="Evenly"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <!-- Analytics reklam kimliği toplamasın -->

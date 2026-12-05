@@ -53,7 +53,7 @@ Bu mesajın dürüst kalması için iki koşul:
 **Yayından önce yapılacaklar:**
 1. **Marka tescili sorgusu.** TÜRKPATENT ve EUIPO'da Nice sınıf 9 (yazılım) ve sınıf 41/44 (fitness ve sağlıklı yaşam hizmetleri). Bu kontrol yapılmadı; yalnızca web araması yapıldı.
 2. **Alan adı ve sosyal medya hesabı** müsaitliği.
-3. **Uygulama içi adların birleştirilmesi.** Bugün aynı ürün için üç ad kullanılıyor (BreathFlow, BreatheFlow, Breathe Flow); hepsi Evenly olacak. Android etiketi, iOS görünen adı, profil ekranı, bildirimler ve yerelleştirme dosyaları da buna dahil.
+3. ~~**Uygulama içi adların birleştirilmesi.**~~ Yapıldı (6 Aralık 2026): Android etiketi, iOS görünen adı, uygulama başlığı, premium ve bildirim metinleri ile dört dilin çeviri dosyaları artık "Evenly" diyor. Paket adları ve e-posta/alan adı değişmedi.
 4. **Geliştirici adının değiştirilmesi.** "Dxdiag" yerine kişisel ya da kurumsal bir ad.
 
 ## "Yayına hazır" tanımı (bir egzersiz için)

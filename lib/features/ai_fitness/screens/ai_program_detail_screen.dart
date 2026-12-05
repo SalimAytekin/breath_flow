@@ -376,7 +376,7 @@ class AIProgramDetailScreen extends StatelessWidget {
             ? ['Beginners to muscle building', 'Those wanting to train with bodyweight', 'People building a strong foundation']
             : ['Intermediate to advanced trainers', 'Users targeting specific muscle groups', 'Those looking to peak their strength and endurance'];
       case FitnessCategory.posture:
-        return ['Desk workers', 'People experiencing lower back or neck pain', 'Anyone wanting to stand taller and feel better'];
+        return ['Desk workers', 'People who want to build posture awareness', 'Anyone wanting to stand taller and move more freely'];
     }
   }
 
@@ -387,7 +387,7 @@ class AIProgramDetailScreen extends StatelessWidget {
       case FitnessCategory.muscle:
         return ['Stronger and more defined muscles', 'Metabolic support and recovery', 'Functional strength that translates to daily life'];
       case FitnessCategory.posture:
-        return ['Reduced lower back and neck pain', 'A taller and more confident posture', 'Spinal health and long-term comfort'];
+        return ['Better posture awareness', 'A taller and more confident posture', 'More mobility in your neck, shoulders and back'];
     }
   }
 
