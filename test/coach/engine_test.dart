@@ -372,6 +372,14 @@ void main() {
       expect(s.faultCounts, isEmpty);
     });
 
+    test('gerçekçi landmark titremesinde hareketsiz kullanıcı kalibre olur', () {
+      // Cihaz testi 2026-12-06: kare kare hız toplamı titremeyi hareket sanıyordu.
+      final rnd = math.Random(7);
+      final a = MovementAnalyzer(CoachSpecs.neckSideBend);
+      final (out, _) = run(a, still((t) => frontNeck(t, noise: 0.012, rnd: rnd), 0, 3500));
+      expect(out.state, CoachState.active);
+    });
+
     test('başlangıçta baş eğikse düz tutması istenir', () {
       final a = MovementAnalyzer(CoachSpecs.neckSideBend);
       final (out, _) = run(a, still((t) => frontNeck(t, tiltDeg: 18), 0, 2500));

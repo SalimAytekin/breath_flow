@@ -251,8 +251,10 @@ class EvenlyPoseCamera(
     private fun draw(pose: Pose, w: Int, h: Int) {
         val front = frontCamera
         main.post {
-            val overlay = previewHost?.overlay ?: return@post
+            val host = previewHost ?: return@post
+            val overlay = host.overlay
             if (!running.get()) return@post
+            host.setImageAspect(w, h)
             overlay.setImageSourceInfo(w, h, front)
             overlay.clear()
             overlay.add(EvenlySkeletonGraphic(overlay, pose))

@@ -166,7 +166,9 @@ class MovementAnalyzer {
   int _lastMs = 0;
   int _activeMs = 0;
   int _trackedMs = 0;
-  PoseFrame? _prevFrame;
+  /// Durgunluk penceresi: son [stillWindowMs] içindeki filtrelenmiş kareler.
+  final List<PoseFrame> _recent = [];
+  static const stillWindowMs = 500;
   final List<RepRecord> _reps = [];
   final Map<String, int> _faultCounts = {};
   final Map<String, int> _faultSince = {};
@@ -202,7 +204,10 @@ class MovementAnalyzer {
 
     final issue = _positionIssue(f);
     final speed = _speed(f);
-    _prevFrame = f;
+    _recent.add(f);
+    while (_recent.length > 2 && f.timestampMs - _recent.first.timestampMs > stillWindowMs) {
+      _recent.removeAt(0);
+    }
 
     if (state == CoachState.active || state == CoachState.lost) _activeMs += dt;
 
@@ -411,15 +416,19 @@ class MovementAnalyzer {
   }
 
   /// Gerekli noktaların ortalama hızı (yükseklik birimi / saniye).
+  /// Pencere başı ile şimdiki kare arasındaki net yer değiştirme / süre.
+  /// Kare kare toplamak landmark titremesini hız sanıyordu (cihaz testi
+  /// 2026-12-06: kullanıcı hareketsizken kalibrasyon hiç bitmedi); net yer
+  /// değiştirmede sıfır ortalamalı titreme birbirini götürür.
   double _speed(PoseFrame f) {
-    final prev = _prevFrame;
-    if (prev == null) return 0;
-    final dt = (f.timestampMs - prev.timestampMs) / 1000.0;
-    if (dt <= 0) return 0;
+    if (_recent.length < 2) return 0;
+    final first = _recent.first;
+    final dt = (f.timestampMs - first.timestampMs) / 1000.0;
+    if (dt < 0.15) return 0;
     final req = spec.requiredFor(side);
     var sum = 0.0;
     for (final l in req) {
-      sum += (f.p(l) - prev.p(l)).length;
+      sum += (f.p(l) - first.p(l)).length;
     }
     return sum / req.length / dt;
   }

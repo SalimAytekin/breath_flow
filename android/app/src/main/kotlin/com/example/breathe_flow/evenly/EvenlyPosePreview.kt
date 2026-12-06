@@ -37,6 +37,10 @@ class EvenlyPosePreviewFactory(private val camera: EvenlyPoseCamera) :
 
 class EvenlyPosePreview(context: Context, private val camera: EvenlyPoseCamera) : PlatformView {
     private val root = FrameLayout(context)
+    /** Analiz görüntüsünün en-boy oranında kutu: önizleme KIRPILMAZ, kullanıcı
+     *  kameranın gördüğünün tamamını görür (cihaz testi 2026-12-06: tam ekran
+     *  kırpma omuzları ekrandan taşırıyordu). */
+    private val box = AspectBox(context)
     val previewView = PreviewView(context).apply {
         // TextureView tabanlı mod: Flutter platform görünümü içinde güvenilir.
         implementationMode = PreviewView.ImplementationMode.COMPATIBLE
@@ -47,15 +51,48 @@ class EvenlyPosePreview(context: Context, private val camera: EvenlyPoseCamera) 
     init {
         val mp = ViewGroup.LayoutParams.MATCH_PARENT
         root.setBackgroundColor(Color.BLACK)
-        root.addView(previewView, FrameLayout.LayoutParams(mp, mp))
-        root.addView(overlay, FrameLayout.LayoutParams(mp, mp))
+        box.addView(previewView, FrameLayout.LayoutParams(mp, mp))
+        box.addView(overlay, FrameLayout.LayoutParams(mp, mp))
+        root.addView(box, FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.CENTER))
         camera.attachPreview(this)
     }
 
     override fun getView(): View = root
 
+    /** Dik analiz görüntüsünün boyutu (ör. 480×640). */
+    fun setImageAspect(width: Int, height: Int) = box.setAspect(width, height)
+
     override fun dispose() {
         camera.detachPreview(this)
+    }
+}
+
+/** Çocuklarını verilen en-boy oranında, ortalanmış en büyük kutuya yerleştirir. */
+class AspectBox(context: Context) : FrameLayout(context) {
+    private var aspect = 3f / 4f // genişlik / yükseklik
+
+    fun setAspect(width: Int, height: Int) {
+        if (width <= 0 || height <= 0) return
+        val a = width.toFloat() / height
+        if (kotlin.math.abs(a - aspect) < 0.001f) return
+        aspect = a
+        requestLayout()
+    }
+
+    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
+        val w = MeasureSpec.getSize(widthMeasureSpec)
+        val h = MeasureSpec.getSize(heightMeasureSpec)
+        var bw = w
+        var bh = (w / aspect).toInt()
+        if (bh > h) {
+            bh = h
+            bw = (h * aspect).toInt()
+        }
+        super.onMeasure(
+            MeasureSpec.makeMeasureSpec(bw, MeasureSpec.EXACTLY),
+            MeasureSpec.makeMeasureSpec(bh, MeasureSpec.EXACTLY),
+        )
     }
 }
 
