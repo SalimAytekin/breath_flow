@@ -23,9 +23,20 @@ void main() {
   });
 
   test('içerik sayıları korunuyor', () {
-    expect(ex.length, 97);
+    expect(ex.length, 100);
     expect(pr.length, 23);
     expect(byId.length, ex.length, reason: 'yinelenen hareket kimliği');
+  });
+
+  test('her hareketin kalıbı var; kuvvet kalıplarının hepsi ekipmansız temsil ediliyor', () {
+    for (final e in ex) {
+      expect(e.pattern, isNotNull, reason: e.id);
+    }
+    for (final p in [MovementPattern.squat, MovementPattern.lunge, MovementPattern.hinge, MovementPattern.pushH,
+        MovementPattern.pullH, MovementPattern.coreAntiExt, MovementPattern.coreAntiRot]) {
+      expect(ex.any((e) => e.pattern == p && e.level == 1 && e.equipment.every((q) => q == Equipment.none || q == Equipment.wall || q == Equipment.mat || q == Equipment.chair)), isTrue,
+          reason: '$p için ekipmansız başlangıç hareketi yok');
+    }
   });
 
   test('her hareket TR ve EN metinlere sahip', () {

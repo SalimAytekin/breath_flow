@@ -1003,9 +1003,67 @@ P("breath_break", "F", 1, 0, 1, 3, ("Nefes Molası", "Breath Break"),
   sets=1, rest=5, single=True)
 
 
+# ─────────── EKİPMANSIZ ÇEKME (Hedef Yolculuğu, 2026-12-07) ───────────
+E("towel_pull_apart", "strength", 1, "standing", "", "PM", "upper_back,shoulders", "r8",
+  ("Havlu açma (izometrik)", "Towel pull-apart (isometric)"),
+  ("Bir havluyu iki ucundan, kollar önde ve göğüs hizasında gergin tut. / Havluyu yırtmak ister gibi yanlara doğru çek, kürek kemiklerini birbirine yaklaştır. / 5 saniye tut, gevşe.",
+   "Hold a towel taut by both ends, arms in front at chest height. / Pull outward as if to tear it, drawing your shoulder blades together. / Hold 5 seconds, relax."),
+  ("Omuzlar kulaklardan uzak", "Shoulders away from ears"),
+  ("Kürek kemiklerinin arasında ve omuzların arkasında çalışma.", "Work between the shoulder blades and at the back of the shoulders."),
+  ("Omuzları kulaklara çekmek / Nefesi tutmak", "Shrugging the shoulders / Holding the breath"),
+  tempo=6, harder="seated_towel_row",
+  note=("Çekme kalıbı için ekipmansız başlangıç; izometrik kasılma eklemi yormadan kürek kemiği kaslarını çalıştırır.",
+        "An equipment-free starting point for pulling; the isometric hold works the shoulder-blade muscles without loading the joints."))
+E("prone_elbow_row", "strength", 1, "floor", "mat", "PM", "upper_back,shoulders", "r10",
+  ("Yüzüstü dirsek kürek", "Prone elbow row"),
+  ("Yüzüstü yat, alnını bir havlunun üstüne koy; dirsekler bükük, eller omuz hizasında yerde. / Dirseklerini yerden kaldırıp geriye, kaburgalarına doğru çek. / Bir saniye tut, yavaşça indir.",
+   "Lie face down, forehead on a folded towel; elbows bent, hands on the floor by your shoulders. / Lift your elbows and draw them back toward your ribs. / Hold a second, lower slowly."),
+  ("Boyun uzun, bakış yerde", "Long neck, eyes down"),
+  ("Sırtın üst kısmında ve kürek kemiklerinde çalışma.", "Work in the upper back and shoulder blades."),
+  ("Başı kaldırmak / Beli kavislendirmek", "Lifting the head / Arching the lower back"),
+  easier="towel_pull_apart", harder="ytw_raise", adapt={"noFloor": "towel_pull_apart"})
+E("seated_towel_row", "strength", 2, "floor", "mat", "PM", "upper_back,arms", "r6",
+  ("Havlulu oturarak kürek", "Seated towel row"),
+  ("Yerde bacaklar önde otur, havluyu ayak tabanlarının etrafından geçir. / Havlunun uçlarını tut, dirseklerini geriye çekerken ayaklarınla havluya karşı it. / 5 saniye kuvvetle tut, gevşe.",
+   "Sit on the floor, legs forward, loop a towel around the soles of your feet. / Hold the ends and pull your elbows back while your feet push against the towel. / Hold hard for 5 seconds, relax."),
+  ("Göğüs açık, sırt dik", "Chest open, back tall"),
+  ("Sırtında, kürek kemiklerinde ve kollarının arkasında çalışma.", "Work in your back, shoulder blades and the back of your arms."),
+  ("Sırtı yuvarlamak / Omuzları kaldırmak", "Rounding the back / Shrugging"),
+  tempo=6, easier="towel_pull_apart", adapt={"noFloor": "towel_pull_apart"})
+
+
+# Hareket kalıbı: Hedef Yolculuğu'nda seans yuvalarını doldurmak için.
+# squat, lunge, hinge, push_h, push_v, pull_h, core_anti_ext, core_anti_rot,
+# core_flex, carry, cardio, mobility, flexibility, balance, breathing, accessory
+PATTERN = {
+    "box_squat": "squat", "squat": "squat", "sumo_squat": "squat", "tempo_squat": "squat",
+    "goblet_squat": "squat", "wall_sit": "squat", "sit_to_stand": "squat",
+    "split_squat": "lunge", "reverse_lunge": "lunge", "side_lunge": "lunge", "bulgarian_split_squat": "lunge",
+    "glute_bridge": "hinge", "single_leg_glute_bridge": "hinge", "standing_hip_extension": "hinge",
+    "dumbbell_rdl": "hinge", "pick_up_hinge": "hinge", "superman": "hinge",
+    "wall_push_up": "push_h", "incline_push_up": "push_h", "knee_push_up": "push_h", "push_up": "push_h",
+    "decline_push_up": "push_h",
+    "pike_push_up": "push_v", "dumbbell_shoulder_press": "push_v", "chair_dip": "push_v",
+    "band_row": "pull_h", "dumbbell_row": "pull_h", "band_pull_apart": "pull_h", "ytw_raise": "pull_h",
+    "towel_pull_apart": "pull_h", "prone_elbow_row": "pull_h", "seated_towel_row": "pull_h",
+    "incline_plank": "core_anti_ext", "plank": "core_anti_ext", "dead_bug": "core_anti_ext",
+    "leg_raise": "core_anti_ext", "plank_to_push_up": "core_anti_ext",
+    "side_plank": "core_anti_rot", "pallof_press": "core_anti_rot", "shoulder_tap": "core_anti_rot",
+    "bird_dog": "core_anti_rot",
+    "bicycle_crunch": "core_flex", "standing_side_crunch": "core_flex", "seated_march": "core_flex",
+    "farmer_carry_march": "carry", "floor_to_stand": "carry",
+    "calf_raise": "accessory",
+}
+for e in EX:
+    e["pattern"] = PATTERN.get(e["id"], e["category"] if e["category"] in
+                               ("cardio", "mobility", "flexibility", "balance", "breathing") else None)
+
+
 def check():
     ids = {e["id"] for e in EX}
     assert len(ids) == len(EX), "duplicate exercise id"
+    for e in EX:
+        assert e.get("pattern"), ("pattern yok", e["id"])
     for e in EX:
         for k in ("easier", "harder"):
             if k in e:

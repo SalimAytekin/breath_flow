@@ -10,6 +10,20 @@ enum Goal { loseWeight, buildMuscle, posture, flexibility, conditioning, balance
 
 enum ExerciseCategory { cardio, strength, mobility, flexibility, balance, functional, breathing }
 
+/// Hareket kalıbı: Hedef Yolculuğu seans yuvaları bununla doldurulur.
+enum MovementPattern {
+  squat, lunge, hinge, pushH, pushV, pullH, coreAntiExt, coreAntiRot, coreFlex, carry,
+  cardio, mobility, flexibility, balance, breathing, accessory;
+
+  static MovementPattern? parse(String? raw) => switch (raw) {
+        'squat' => squat, 'lunge' => lunge, 'hinge' => hinge, 'push_h' => pushH, 'push_v' => pushV,
+        'pull_h' => pullH, 'core_anti_ext' => coreAntiExt, 'core_anti_rot' => coreAntiRot,
+        'core_flex' => coreFlex, 'carry' => carry, 'cardio' => cardio, 'mobility' => mobility,
+        'flexibility' => flexibility, 'balance' => balance, 'breathing' => breathing, 'accessory' => accessory,
+        _ => null,
+      };
+}
+
 enum Equipment { none, mat, chair, wall, dumbbell, band }
 
 /// Onboarding'de sorulan hareket tercihleri. Tıbbi bilgi değildir.
@@ -122,6 +136,7 @@ class Exercise {
   final String id;
   final LText name;
   final ExerciseCategory category;
+  final MovementPattern? pattern;
   final List<Goal> goals;
   final List<String> areas;
   final Position position;
@@ -146,6 +161,7 @@ class Exercise {
     required this.id,
     required this.name,
     required this.category,
+    this.pattern,
     required this.goals,
     required this.areas,
     required this.position,
@@ -179,6 +195,7 @@ class Exercise {
       id: j['id'] as String,
       name: LText.fromJson(j['name']),
       category: _enumByName(ExerciseCategory.values, j['category'] as String, ExerciseCategory.strength),
+      pattern: MovementPattern.parse(j['pattern'] as String?),
       goals: _enumList(Goal.values, j['goals']),
       areas: (j['areas'] as List?)?.map((e) => e.toString()).toList() ?? const [],
       position: _enumByName(Position.values, j['position']?.toString() ?? 'standing', Position.standing),

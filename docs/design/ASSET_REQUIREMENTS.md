@@ -244,7 +244,7 @@ Oran **1:1**, **800×800**. Stil fotoğraf DEĞİL: sade, tek renkli insan silue
 | `assets/evenly/regions/upper_back.webp` | upper_back | Minimal flat illustration of a neutral standing human silhouette, front view, light stone color on warm charcoal background, the upper back region softly highlighted in sage green (#8FC1A1). No muscle fibers, no text, no labels. |
 | `assets/evenly/regions/wrists.webp` | wrists | Minimal flat illustration of a neutral standing human silhouette, front view, light stone color on warm charcoal background, the wrists region softly highlighted in sage green (#8FC1A1). No muscle fibers, no text, no labels. |
 
-## 6. Öğretici — hareket görselleri (97)
+## 6. Öğretici — hareket görselleri (100)
 
 Ekran: hareket detayı (`ExerciseMedia`, yükseklik 200–240 dp), seans önizleme, oynatıcı. Oran **4:3**, **1440×1080**. Figür ortada, tüm vücut kadrajda (gerekli eklemler kesilmez). Düz, sade, açık-kömür zemin; gölge yumuşak. **Fizyoterapist onayı zorunlu.** Gösterilen an: hareketin en öğretici fazı (genelde orta/son nokta). Kamera açısı: hareketin ana düzlemini gösteren açı (sagital hareketlerde yandan, frontal hareketlerde önden).
 
@@ -347,6 +347,9 @@ Ekran: hareket detayı (`ExerciseMedia`, yükseklik 200–240 dp), seans önizle
 | 95 | `assets/evenly/exercises/diaphragmatic_breathing.webp` | Diyafram nefesi | önden 3/4 | Breathe in through the nose, feel the belly rise. |
 | 96 | `assets/evenly/exercises/box_breathing.webp` | Kutu nefes | önden 3/4 | Hold for four. |
 | 97 | `assets/evenly/exercises/extended_exhale.webp` | Uzun nefes verme | önden 3/4 | Breathe out slowly for six. |
+| 98 | `assets/evenly/exercises/towel_pull_apart.webp` | Havlu açma (izometrik) | önden 3/4 | Pull outward as if to tear it, drawing your shoulder blades together. |
+| 99 | `assets/evenly/exercises/prone_elbow_row.webp` | Yüzüstü dirsek kürek | yandan | Lift your elbows and draw them back toward your ribs. |
+| 100 | `assets/evenly/exercises/seated_towel_row.webp` | Havlulu oturarak kürek | yandan | Hold the ends and pull your elbows back while your feet push against the towel. |
 
 <details><summary>Hareket promptları</summary>
 
@@ -447,6 +450,9 @@ Ekran: hareket detayı (`ExerciseMedia`, yükseklik 200–240 dp), seans önizle
 - **diaphragmatic_breathing** — Instructional photo, aspect 4:3, full body in frame, front three-quarter view. An adult demonstrating "Diaphragmatic breathing" (no equipment). Exact moment: Breathe in through the nose, feel the belly rise. Correct technique: Breathe into the belly. Plain light-charcoal seamless background, soft even light, no props except the listed equipment. Anatomically correct joints, both feet and hands visible. No text, no logos, no arrows.
 - **box_breathing** — Instructional photo, aspect 4:3, full body in frame, front three-quarter view. An adult demonstrating "Box breathing" (no equipment). Exact moment: Hold for four. Correct technique: Four, four, four, four. Plain light-charcoal seamless background, soft even light, no props except the listed equipment. Anatomically correct joints, both feet and hands visible. No text, no logos, no arrows.
 - **extended_exhale** — Instructional photo, aspect 4:3, full body in frame, front three-quarter view. An adult demonstrating "Extended exhale" (no equipment). Exact moment: Breathe out slowly for six. Correct technique: Lengthen the exhale. Plain light-charcoal seamless background, soft even light, no props except the listed equipment. Anatomically correct joints, both feet and hands visible. No text, no logos, no arrows.
+- **towel_pull_apart** — Instructional photo, aspect 4:3, full body in frame, front three-quarter view. An adult demonstrating "Towel pull-apart (isometric)" (no equipment). Exact moment: Pull outward as if to tear it, drawing your shoulder blades together. Correct technique: Shoulders away from ears. Plain light-charcoal seamless background, soft even light, no props except the listed equipment. Anatomically correct joints, both feet and hands visible. No text, no logos, no arrows.
+- **prone_elbow_row** — Instructional photo, aspect 4:3, full body in frame, side view. An adult demonstrating "Prone elbow row" (mat). Exact moment: Lift your elbows and draw them back toward your ribs. Correct technique: Long neck, eyes down. Plain light-charcoal seamless background, soft even light, no props except the listed equipment. Anatomically correct joints, both feet and hands visible. No text, no logos, no arrows.
+- **seated_towel_row** — Instructional photo, aspect 4:3, full body in frame, side view. An adult demonstrating "Seated towel row" (mat). Exact moment: Hold the ends and pull your elbows back while your feet push against the towel. Correct technique: Chest open, back tall. Plain light-charcoal seamless background, soft even light, no props except the listed equipment. Anatomically correct joints, both feet and hands visible. No text, no logos, no arrows.
 </details>
 
 
