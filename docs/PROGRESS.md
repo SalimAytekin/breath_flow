@@ -1,6 +1,6 @@
 # Evenly — İlerleme ve Devir Raporu
 
-Son güncelleme: 2026-12-06 · Dal: `feat/evenly-app` · Push YOK · Yayın YOK · Deploy YOK
+Son güncelleme: 2026-12-06 · Dal: `feat/evenly-app` · Push: yalnız bu dal (origin) · Yayın YOK · Deploy YOK
 Yedekler: dal `backup/2026-12-06-before-evenly-app`, dosya `C:/breath/backups/breath_flow-2026-12-06-before-evenly-app.bundle` (dokunulmadı).
 
 > **İki ayrı kavram:** "Yazıldı / testlerden geçti" ≠ "cihazda çalıştığı doğrulandı". Bu oturumda **hiçbir şey fiziksel cihazda, kamerada veya emülatörde denenmedi** (talimat gereği).
@@ -78,8 +78,20 @@ Değişiklikler: `tempo_squat` Sv3→2, `side_plank` Sv2→1 (diz bükülü), `h
 - **Fizyo kararı:** boyun yana eğme eşiği 15° ve tutma 2 sn olarak kalır — ağrısız/rahat açıklık ilkesi, 2B ölçüm gonyometreden düşük okur, yazılı talimat ("İki saniye bekle") ile tutarlı.
 - Kalan cihaz testleri: squat ve sandalyeden kalkma (tüm vücut kadrajı, gerekirse "uzak mod"), arka kamera, seans oynatıcıda TTS, 10 dk ısınma/pil.
 
+## 10c. Mind Faz 2–3 (2026-12-06, bulut oturumu — cihazda denenmedi)
+Ayrıntı ve telefonda bakılacaklar: `docs/mind/MIND_PROPOSAL.md` §6.
+| Commit | İçerik |
+|---|---|
+| `823dc8d` | Faz 2: tüm sesler, sade tam ekran oynatıcı (çal/duraklat, ses seviyesi, uyku zamanlayıcısı), karıştırıcı, Mind'da "şu an çalıyor" çubuğu |
+| `51164c7` | Faz 3: uyku merkezi, uyku kaydı, uyku analizi (grafik + aylık özet premium), rüya günlüğü (ücretsizde ayda 5 kayıt); "Uyku Takibi & Analizi" çevirisi |
+
+- Yeni dosyalar: `lib/evenly/mind/sounds/`, `lib/evenly/mind/sleep/`. Eski ekranlar **silinmedi**, yalnız Mind'daki yönlendirmeler yeni ekranlara çevrildi (Faz 4 telefonda onaydan sonra).
+- Sağlayıcılar (`AudioProvider`, `SleepProvider`, `JournalProvider`, `PremiumProvider`), modeller, saklama anahtarları ve Firestore senkronu **değişmedi**.
+- Otomatik doğrulama: `flutter test` **574 test geçti** (önce 379; +180 yerleşim, +15 birim). `flutter analyze`: önceki duruma göre yeni uyarı yok.
+
 ## 11. Açık işler / sonraki adımlar
 - [ ] Cihaz testleri (§10, §10b'de kalanlar) ve squat/kalkma eşik ayarı.
+- [ ] Mind Faz 2–3'ü telefonda dene (`docs/mind/MIND_PROPOSAL.md` §6), sonra Faz 4: eski ses/uyku/Mind ekranlarını sil.
 - [ ] Sunucu doğrulamasını staging'de kur → istemciyi bağla → kuralları deploy et (sıra: `SECURITY_REVIEW.md` §4). **Onayın gerekiyor.**
 - [ ] iOS native landmark kaynağı (aynı v1 sözleşmesi).
 - [ ] Önden squat modu (diz valgusu) — şu an ölçülmüyor.

@@ -1,6 +1,6 @@
 # Mind — envanter ve yeniden düzenleme önerisi
 
-Tarih: 2026-12-06 · Durum: **öneri, onay bekliyor** · Dal: `feat/evenly-app`
+Tarih: 2026-12-06 · Durum: **onaylandı; Faz 1–3 yazıldı, Faz 4 telefonda onay bekliyor** · Dal: `feat/evenly-app`
 
 ## 1. Bugün ne var?
 
@@ -14,7 +14,7 @@ Mind sekmesi (`lib/evenly/mind/mind_tab.dart`) eski BreatheFlow ekranlarını ol
 | **Kütüphane** | `explore_screen.dart` (641) | 4 tema bandı (Derin uyku, Kaygı, Zihinsel sıfırlama, Enerji), hızlı erişim (tüm egzersizler / sesler / uyku) | — |
 | Ruh hali | `mood_detail_screen.dart` (1088) | 4 durum: Gerginim, Kafam dolu, Uyuyamıyorum, Tükendim → önerilen nefes + ses | — |
 | Nefes | `breathing_screen.dart` (1838), `exercise_list_screen.dart` (825) | **12 egzersiz** (Kutu, Diyafram, Eşit, 4-6 vb.), kategori, koleksiyon, döngü sayısı seçimi, animasyonlu seans | 6 / 12 |
-| Sesler | `sounds_screen.dart` (231), `immersive_sound_player_screen.dart` (673), `mixer_panel` | **20 ses**, 4 kategori (Doğa, Ortam, Meditasyon, Gece), karıştırıcı, tam ekran oynatıcı | 9 / 20 |
+| Sesler | `sounds_screen.dart` (231), `immersive_sound_player_screen.dart` (673), `mixer_panel` | **19 ses**, 4 kategori (Doğa, Ortam, Meditasyon, Gece), karıştırıcı, tam ekran oynatıcı | 9 / 20 |
 | Uyku | `sleep_hub_screen.dart` (827), `sleep_input_screen.dart` (1101), `sleep_analytics_screen.dart` (2246), `sleep_journal_screen.dart` (1827), `sleep_screen.dart` (185) | Yatış/kalkış girişi, haftalık özet, analiz, rüya günlüğü | Analiz, günlük |
 | Favoriler | `favorites_screen.dart` (1345) | Favori egzersiz ve sesler (profilden) | — |
 
@@ -77,3 +77,55 @@ ve kullanıcı verisinin saklanma biçimine dokunulmaz.
 3. **Ruh hali durumları:** Gerginim · Kafam dolu · Uyuyamıyorum · Tükendim — aynen mi, değişiklik mi?
 4. **Nefes tek kaynak:** Body'deki nefes egzersizlerinin Mind'daki aynı egzersizi açması uygun mu?
 5. **Başlangıç:** Faz 1 ile başlayalım mı?
+
+## 6. Faz 2–3 — yapılanlar (2026-12-06)
+
+Bulut oturumunda yazıldı; **telefonda denenmedi**. Yalnız testler ve analizle doğrulandı
+(`flutter test` 574 geçti, `flutter analyze` yeni uyarı yok). Eski ekran dosyaları duruyor;
+yalnız Mind'dan açılan yollar yenilere bağlandı.
+
+### Faz 2 — Sesler (`lib/evenly/mind/sounds/`)
+| Ekran | Yerine geçtiği | Ne yapar |
+|---|---|---|
+| `sound_library_screen.dart` | `sounds_screen.dart` | 4 kategori, kapak resimli kartlar; karta dokun → oynatıcı, "+" → karışıma ekle/çıkar. Premium seste kilit ve satın alma penceresi. Karışım varsa üstte karıştırıcı düğmesi (sayılı). |
+| `sound_player_screen.dart` | `immersive_sound_player_screen.dart` | Tam ekran kapak, çal/duraklat, ses seviyesi, uyku zamanlayıcısı (Kapalı/15/30/45/60 dk), "Durdur". **Aşağı ok ile çıkınca ses sürer.** |
+| `mixer_sheet.dart` | `widgets/mixer_panel.dart` | Alttan açılan sayfa: karışımdaki her ses için seviye, çıkar, zamanlayıcı, "Hepsini durdur". |
+| `now_playing_bar.dart` | — | Mind sayfasının ve ses listesinin altında; ses yoksa görünmez. Dokun → oynatıcı (tek ses) ya da karıştırıcı (karışım); duraklat ve durdur düğmeleri; zamanlayıcı kuruluysa kalan süre. |
+
+Davranış farkları (bilinçli):
+- Eski oynatıcı çıkışta sesi kapatıyordu; yenisi kapatmıyor, çubuk yönetiyor. Eski ses listesi de çıkışta karışımı durduruyordu; yenisi durdurmuyor.
+- Eski oynatıcı çıkışta dinleme süresini ayrıca `recordSoundSession` ile yazıyordu (AudioProvider da yazdığı için çift sayım). Yenisi yalnız AudioProvider'ın kendi kaydına güveniyor.
+- Ücretsiz karışım sınırı (`PremiumProvider.freeMixLimit = 2`) eski ekranda da uygulanmıyordu; aynen bırakıldı (karar senin).
+
+### Faz 3 — Uyku (`lib/evenly/mind/sleep/`)
+| Ekran | Yerine geçtiği | Ne yapar |
+|---|---|---|
+| `sleep_center_screen.dart` | `sleep_hub_screen.dart` | Son gece (süre, saatler, hedefe göre fark, kısa yorum), bu haftanın özeti (ortalama, kayıtlı gece, fark, puan), analiz ve günlük bağlantıları, son 5 kayıt (dokun → düzenle). Altta "Uykumu kaydet". |
+| `sleep_log_screen.dart` | `sleep_input_screen.dart` | Tarih (son 30 gün), yatış/kalkış saati (24 saat), canlı süre ve yorum. 1 sa altı / 16 sa üstü reddedilir; aynı güne kayıt varsa üzerine yazma onayı; düzenlemede silme. Kaydedince merkeze döner (eskisi analize gidiyordu). |
+| `sleep_insights_screen.dart` | `sleep_analytics_screen.dart` | Haftalık özet ve son 7 kayıt herkese açık; **haftalık grafik ve son 30 gün özeti premium** (eskideki ayrımın aynısı, `featureSleepAnalytics`). |
+| `dream_journal_screen.dart` | `sleep_journal_screen.dart` | Nasıl uyandın (5 seçenek, eski kimlikler), rüya, not; önceki kayıtlar (dokun → düzenle, sil). **Ücretsizde ayda 5 yeni kayıt** (eski kural, `featureSleepJournal`). |
+
+Veri: `SleepProvider.addSleepEntry/deleteSleepEntry` ve `JournalProvider.addOrUpdateEntry/deleteEntry/performFullSync`
+aynen kullanılıyor. Eski günlük kayıtları ayrıca cihazda `sleep_journal_entries` anahtarında tutuyordu; yeni ekran
+bu anahtarı **aynı JSON biçimiyle** okuyup yazmaya devam ediyor (`dream_journal_store.dart`), açılışta hesaptaki kayıtları
+birleştiriyor. Uyku puanı ve hafta/ay tanımları `SleepProvider` ile aynı (`sleep_logic.dart`, birim testli).
+Analytics'e yeni bir olay eklenmedi; mevcut olaylardaki uyku/ruh hali/rüya parametreleri merkezi filtreyle atılıyor.
+
+Ayrıca: eski ana sayfadaki çevrilmemiş "Uyku Takibi & Analizi" metni `ev.sleep.hubTitle` / `ev.sleep.hubSub` ile çevrildi.
+
+### Telefonda bakılacaklar
+1. **Ses çal → geri dön:** Mind'ın altında "şu an çalıyor" çubuğu çıkıyor mu; duraklat/durdur çalışıyor mu; çubuğa dokununca oynatıcı açılıyor mu?
+2. **Uyku zamanlayıcısı:** 15 dk seç; çubukta ve oynatıcıda geri sayım görünüyor mu, süre dolunca ses kapanıyor mu? Ekran kilitliyken de çalmaya devam ediyor mu?
+3. **Karıştırıcı:** Tüm sesler → iki kartta "+" → üstteki karıştırıcı düğmesi → seviyeler ayrı ayrı değişiyor mu, "Hepsini durdur" kapatıyor mu? Karışım çalarken bir karta dokunup tek ses başlatınca karışımın durması bekleniyor.
+4. **Nefes + ses:** Ruh hali akışında arka plan sesli nefes, öncesinde başka bir ses çalıyorsa onu durdurup kendi sesini çalıyor; seans bitince ses kapanıyor. Sesiz nefes başlatınca çalan ses sürüyor — bu sana uygun mu?
+5. **Kapak resimleri:** 19 sesin hepsinde görsel var mı, kartlarda isimler okunuyor mu (açık renkli kapaklarda)?
+6. **Uyku kaydı:** Saat seçicileri (24 saat, Türkçe), tarih seçici (son 30 gün), kaydet → merkezde son gece ve haftalık özet güncelleniyor mu? Eski kayıtlar görünüyor mu?
+7. **Uyku analizi:** Ücretsiz hesapta kilit kartı + "Premium'u gör"; premium hesapta grafik (8 sa hedef çizgisi) ve aylık özet.
+8. **Rüya günlüğü:** Eski kayıtların listede görünmesi (cihazdaki + hesaptaki), düzenleme, silme; ücretsiz hesapta 6. kayıtta premium penceresi. Klavye açılınca alanlar kayıyor mu?
+9. Büyük yazı boyutunda (Ayarlar > Yazı tipi boyutu) ses ve uyku ekranları.
+
+### Faz 4 (onayından sonra)
+Silinecekler: `sounds_screen.dart`, `immersive_sound_player_screen.dart`, `widgets/mixer_panel.dart`, `sound_card.dart`,
+`sleep_hub_screen.dart`, `sleep_input_screen.dart`, `sleep_analytics_screen.dart`, `sleep_journal_screen.dart`, `sleep_screen.dart`,
+`home_screen.dart`, `explore_screen.dart`, `mood_detail_screen.dart` ve bunlara bağlı eski widget'lar; önce başka yerden
+açılıp açılmadıkları kontrol edilecek.
