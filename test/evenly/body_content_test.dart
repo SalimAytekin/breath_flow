@@ -23,7 +23,7 @@ void main() {
   });
 
   test('içerik sayıları korunuyor', () {
-    expect(ex.length, 100);
+    expect(ex.length, 102);
     expect(pr.length, 23);
     expect(byId.length, ex.length, reason: 'yinelenen hareket kimliği');
   });

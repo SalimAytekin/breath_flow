@@ -1,0 +1,179 @@
+import 'dart:io';
+
+import 'package:breathe_flow/features/body/data/body_content.dart';
+import 'package:breathe_flow/features/body/domain/body_models.dart';
+import 'package:breathe_flow/features/body/domain/journey.dart';
+import 'package:breathe_flow/features/body/domain/journey_session_builder.dart';
+import 'package:breathe_flow/features/body/domain/session_builder.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Hedef Yolculuğu: süre, fazlar, haftalık plan ve kalıp yuvalı seans üretimi.
+void main() {
+  late BodyContent content;
+  late JourneySessionBuilder gen;
+
+  setUpAll(() {
+    final p = BodyContent.parseContent(
+      File('assets/content/body/exercises.json').readAsStringSync(),
+      File('assets/content/body/programs.json').readAsStringSync(),
+    );
+    content = BodyContent.fromData(p.$1, p.$2);
+    gen = JourneySessionBuilder(content.exercises);
+  });
+
+  group('süre ve fazlar', () {
+    test('90 → 80 kg: haftada 0,5 kg, 20 hafta; Temel 4 · Gelişim 8 · Güçlenme 8 · Sürdürme', () {
+      final p = JourneyPlanner.create(
+          goals: const [Goal.loseWeight, Goal.buildMuscle], experience: Experience.newcomer, daysPerWeek: 3, weightKg: 90, targetWeightKg: 80);
+      expect(p.weight!.weeklyRate, 0.5);
+      expect(p.weight!.expectedWeeks, 20);
+      expect(p.weight!.minWeeks, lessThan(20));
+      expect(p.weight!.maxWeeks, greaterThan(20));
+      expect(p.totalWeeks, 20);
+      expect([for (final s in p.phases) (s.phase, s.startWeek, s.weeks)], [
+        (JourneyPhase.foundation, 0, 4),
+        (JourneyPhase.development, 4, 8),
+        (JourneyPhase.strength, 12, 8),
+        (JourneyPhase.maintenance, 20, 0),
+      ]);
+      expect(p.phaseAt(25).phase, JourneyPhase.maintenance);
+    });
+
+    test('hız vücut ağırlığının %1ini geçmez; süre 8–26 hafta arasında', () {
+      expect(JourneyPlanner.weightTimeline(45, 40)!.weeklyRate, closeTo(0.45, 1e-9));
+      expect(JourneyPlanner.create(goals: const [Goal.loseWeight], experience: Experience.newcomer, daysPerWeek: 3, weightKg: 70, targetWeightKg: 68).totalWeeks, 8);
+      expect(JourneyPlanner.create(goals: const [Goal.loseWeight], experience: Experience.newcomer, daysPerWeek: 3, weightKg: 120, targetWeightKg: 80).totalWeeks, 26);
+      expect(JourneyPlanner.weightTimeline(70, 72), isNull);
+      expect(JourneyPlanner.create(goals: const [Goal.loseWeight], experience: Experience.newcomer, daysPerWeek: 3).totalWeeks, 16);
+    });
+
+    test('hedefe göre süre; düzenli spor yapanda Temel 2 hafta', () {
+      int total(Goal g, [Experience e = Experience.newcomer]) =>
+          JourneyPlanner.create(goals: [g], experience: e, daysPerWeek: 3).totalWeeks;
+      expect(total(Goal.buildMuscle), 16);
+      expect(total(Goal.conditioning), 12);
+      expect(total(Goal.posture), 8);
+      expect(total(Goal.flexibility), 8);
+      expect(total(Goal.balance), 8);
+      final r = JourneyPlanner.create(goals: const [Goal.buildMuscle], experience: Experience.regular, daysPerWeek: 3);
+      expect(r.phases.first.weeks, 2);
+      final posture = JourneyPlanner.create(goals: const [Goal.posture], experience: Experience.newcomer, daysPerWeek: 3);
+      expect(posture.phases.map((p) => p.phase), isNot(contains(JourneyPhase.strength)));
+    });
+
+    test('toparlanma her 4. hafta, kontrol testi 0, 4, 8…; sürdürmede toparlanma yok', () {
+      final p = JourneyPlanner.create(goals: const [Goal.buildMuscle], experience: Experience.newcomer, daysPerWeek: 3);
+      expect([for (var w = 0; w < 16; w++) if (p.isRecoveryWeek(w)) w], [3, 7, 11, 15]);
+      expect([for (var w = 0; w < 20; w++) if (p.isCheckpointWeek(w)) w], [0, 4, 8, 12, 16]);
+      expect(p.isRecoveryWeek(19), isFalse);
+    });
+
+    test('haftalık plan seçilen gün sayısı kadar', () {
+      for (final g in Goal.values) {
+        for (var d = 2; d <= 6; d++) {
+          expect(JourneyPlanner.weekFor(g, d).length, d, reason: '$g $d');
+        }
+      }
+    });
+  });
+
+  group('seans üretimi', () {
+    const none = BuildContextData(equipment: {Equipment.none});
+    const all = BuildContextData(equipment: {Equipment.none, Equipment.mat, Equipment.chair, Equipment.dumbbell, Equipment.band});
+
+    test('her hedef × gün × süre × hafta: en az 2 ana hareket, süreye sığar', () {
+      for (final g in Goal.values) {
+        for (final days in const [2, 3, 4, 6]) {
+          for (final exp in Experience.values) {
+            final plan = JourneyPlanner.create(goals: [g], experience: exp, daysPerWeek: days);
+            for (final minutes in const [5, 10, 20, 30]) {
+              for (final week in const [0, 3, 5, 13, 30]) {
+                for (var day = 0; day < days; day++) {
+                  for (final ctx in const [none, all]) {
+                    final s = gen.build(plan, week, day, ctx, minutes: minutes);
+                    final why = '$g $exp d$days ${minutes}dk w$week gün$day';
+                    expect(s.block(BlockKind.main).length, greaterThanOrEqualTo(2), reason: why);
+                    final cap = minutes * 60 * 1.1;
+                    // 5 dk'da en az 2 hareket kuralı sınırı biraz aşabilir.
+                    expect(s.totalSeconds, lessThanOrEqualTo(minutes <= 5 ? cap + 120 : cap), reason: '$why: ${s.totalSeconds}s');
+                    expect(s.items.map((i) => i.exercise.id).toSet().length, s.items.length, reason: '$why: tekrar eden hareket');
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    });
+
+    test('yalnız "ekipman yok": mat, sandalye, dambıl, bant gerektiren hareket gelmez', () {
+      for (final g in Goal.values) {
+        final plan = JourneyPlanner.create(goals: [g], experience: Experience.regular, daysPerWeek: 4);
+        for (final week in const [0, 6, 14]) {
+          for (var day = 0; day < 4; day++) {
+            for (final i in gen.build(plan, week, day, none, minutes: 30).items) {
+              expect(SessionBuilder.hasEquipment(i.exercise, {Equipment.none}), isTrue, reason: '$g w$week ${i.exercise.id}');
+            }
+          }
+        }
+      }
+    });
+
+    test('"zıplama olmasın": zıplamalı hareket gelmez', () {
+      const ctx = BuildContextData(equipment: {Equipment.none, Equipment.mat}, preferences: {MovementPreference.noJumping});
+      final plan = JourneyPlanner.create(goals: const [Goal.loseWeight], experience: Experience.regular, daysPerWeek: 4);
+      for (final week in const [0, 8, 16]) {
+        for (var day = 0; day < 4; day++) {
+          expect(gen.build(plan, week, day, ctx, minutes: 30).items.where((i) => i.exercise.highImpact), isEmpty);
+        }
+      }
+    });
+
+    test('Temel fazda yeni başlayana seviye 1; Güçlenmede zorlaşır', () {
+      final plan = JourneyPlanner.create(goals: const [Goal.buildMuscle], experience: Experience.newcomer, daysPerWeek: 3);
+      for (var day = 0; day < 3; day++) {
+        final s = gen.build(plan, 0, day, all, minutes: 30);
+        expect(s.items.every((i) => i.exercise.level == 1), isTrue, reason: s.items.map((i) => '${i.exercise.id}:${i.exercise.level}').join(' '));
+      }
+      double avg(int week) {
+        final lv = [for (var d = 0; d < 3; d++) ...gen.build(plan, week, d, all, minutes: 30).block(BlockKind.main).map((i) => i.exercise.level)];
+        return lv.reduce((a, b) => a + b) / lv.length;
+      }
+      expect(avg(12), greaterThan(avg(0)));
+    });
+
+    test('Temel fazda 2 set ve yeni başlayana zıplama yok, süre uzun seçilse bile', () {
+      final plan = JourneyPlanner.create(goals: const [Goal.loseWeight], experience: Experience.newcomer, daysPerWeek: 3);
+      for (var w = 0; w < 4; w++) {
+        for (var d = 0; d < 3; d++) {
+          final s = gen.build(plan, w, d, all, minutes: 30);
+          expect(s.block(BlockKind.main).every((i) => i.sets <= 2), isTrue, reason: 'w$w d$d');
+          expect(s.items.where((i) => i.exercise.highImpact), isEmpty, reason: 'w$w d$d');
+        }
+      }
+    });
+
+    test('hareketler iki haftada bir döner; aynı yuva aynı hafta içinde aynıdır', () {
+      final plan = JourneyPlanner.create(goals: const [Goal.loseWeight, Goal.buildMuscle], experience: Experience.newcomer, daysPerWeek: 3);
+      List<String> ids(int w) => gen.build(plan, w, 0, all, minutes: 30).block(BlockKind.main).map((i) => i.exercise.id).toList();
+      expect(ids(0), ids(1));
+      expect(ids(2), isNot(ids(0)));
+    });
+
+    test('toparlanma haftasında hacim düşer; Gelişimde Temel\'den fazladır', () {
+      final plan = JourneyPlanner.create(goals: const [Goal.buildMuscle], experience: Experience.newcomer, daysPerWeek: 3);
+      int work(int w) => gen.build(plan, w, 0, all, minutes: 30).block(BlockKind.main).fold(0, (s, i) => s + i.sets * i.dosage.workSeconds);
+      expect(work(3), lessThan(work(2)));
+      expect(work(5), greaterThan(work(1)));
+    });
+
+    test('seans başlığı gün odağının adı, program kimliği "journey"', () {
+      final plan = JourneyPlanner.create(goals: const [Goal.posture], experience: Experience.newcomer, daysPerWeek: 3);
+      final s = gen.build(plan, 0, 0, all, minutes: 20);
+      expect(s.title.of('tr'), 'Sırt ve kürek kemiği');
+      expect(s.programId, 'journey');
+      expect(s.sessionIndex, 0);
+      expect(gen.build(plan, 2, 1, all, minutes: 20).sessionIndex, 7);
+    });
+  });
+}

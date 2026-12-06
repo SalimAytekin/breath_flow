@@ -1032,6 +1032,26 @@ E("seated_towel_row", "strength", 2, "floor", "mat", "PM", "upper_back,arms", "r
   tempo=6, easier="towel_pull_apart", adapt={"noFloor": "towel_pull_apart"})
 
 
+E("wall_plank", "strength", 1, "wall", "wall", "PMB", "core,shoulders", "t20",
+  ("Duvarda plank", "Wall plank"),
+  ("Duvara bir adım uzakta dur, önkollarını omuz hizasında duvara yasla. / Ayaklarını biraz geri al; vücudun başından topuğuna düz bir çizgi olsun. / Karnını hafifçe içe çek, bu pozisyonda nefes alarak bekle.",
+   "Stand a step from a wall and rest your forearms on it at shoulder height. / Walk your feet back a little so your body forms a straight line from head to heels. / Draw your belly in gently and hold, breathing steadily."),
+  ("Kalça düz çizgide", "Hips in line"),
+  ("Karın kaslarında ve omuzlarda hafif çalışma.", "Gentle work in your abs and shoulders."),
+  ("Kalçayı geriye çıkarmak / Beli çökertmek", "Sticking the hips back / Letting the lower back sag"),
+  harder="incline_plank",
+  note=("Yere inmeden core dayanıklılığına başlangıç; plank serisinin ilk basamağı.",
+        "A floor-free start to core endurance; the first step of the plank series."))
+E("standing_bird_dog", "strength", 1, "standing", "", "PB", "core,glutes,shoulders", "r6s",
+  ("Ayakta kuş-köpek", "Standing bird dog"),
+  ("Dik dur, gerekirse bir elinle duvara ya da sandalyeye tutun. / Bir kolunu öne, karşı bacağını geriye uzat; gövden kıpırdamasın. / İki saniye tut, başlangıca dön, tarafları değiştir.",
+   "Stand tall, holding a wall or chair with one hand if needed. / Reach one arm forward and the opposite leg back without moving your trunk. / Hold two seconds, return, switch sides."),
+  ("Gövde sabit, kalça düz", "Trunk still, hips level"),
+  ("Karında, sırtında ve kalçanda çalışma; dengede kalma.", "Work in your core, back and glutes while you stay balanced."),
+  ("Beli kavislendirmek / Kalçayı yana döndürmek", "Arching the lower back / Rotating the hips"),
+  harder="bird_dog", tempo=4)
+
+
 # Hareket kalıbı: Hedef Yolculuğu'nda seans yuvalarını doldurmak için.
 # squat, lunge, hinge, push_h, push_v, pull_h, core_anti_ext, core_anti_rot,
 # core_flex, carry, cardio, mobility, flexibility, balance, breathing, accessory
@@ -1049,7 +1069,7 @@ PATTERN = {
     "incline_plank": "core_anti_ext", "plank": "core_anti_ext", "dead_bug": "core_anti_ext",
     "leg_raise": "core_anti_ext", "plank_to_push_up": "core_anti_ext",
     "side_plank": "core_anti_rot", "pallof_press": "core_anti_rot", "shoulder_tap": "core_anti_rot",
-    "bird_dog": "core_anti_rot",
+    "bird_dog": "core_anti_rot", "standing_bird_dog": "core_anti_rot", "wall_plank": "core_anti_ext",
     "bicycle_crunch": "core_flex", "standing_side_crunch": "core_flex", "seated_march": "core_flex",
     "farmer_carry_march": "carry", "floor_to_stand": "carry",
     "calf_raise": "accessory",
