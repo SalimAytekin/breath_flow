@@ -1,0 +1,130 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:breathe_flow/features/body/domain/body_models.dart';
+import 'package:breathe_flow/features/coach/application/coach_catalog.dart';
+import 'package:breathe_flow/features/body/application/body_state.dart';
+import 'package:breathe_flow/features/body/domain/session_builder.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+Map<String, dynamic> _load(String f) => jsonDecode(File('assets/translations/$f').readAsStringSync()) as Map<String, dynamic>;
+
+Set<String> _flatten(Map<String, dynamic> m, [String prefix = '']) {
+  final out = <String>{};
+  m.forEach((k, v) {
+    final key = prefix.isEmpty ? k : '$prefix.$k';
+    if (v is Map<String, dynamic>) {
+      out.addAll(_flatten(v, key));
+    } else {
+      out.add(key);
+    }
+  });
+  return out;
+}
+
+/// Kodda geçen `'ev.…'.tr()` anahtarlarını toplar; enum ile kurulan
+/// anahtarları (ör. `ev.goal.$name`) bilinen değerlerle genişletir.
+Set<String> _usedKeys() {
+  final keys = <String>{};
+  final re = RegExp(r"'(ev\.[A-Za-z0-9_.\$\{\}]+)'");
+  for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart'))) {
+    for (final m in re.allMatches(f.readAsStringSync())) {
+      keys.add(m.group(1)!);
+    }
+  }
+  final expanded = <String>{};
+  final dyn = <String, List<String>>{
+    'ev.goal.': Goal.values.map((e) => e.name).toList(),
+    'ev.goalHint.': Goal.values.map((e) => e.name).toList(),
+    'ev.cat.': ExerciseCategory.values.map((e) => e.name).toList(),
+    'ev.eq.': Equipment.values.map((e) => e.name).toList(),
+    'ev.pref.': MovementPreference.values.map((e) => e.name).toList(),
+    'ev.prefHint.': MovementPreference.values.map((e) => e.name).toList(),
+    'ev.exp.': Experience.values.map((e) => e.name).toList(),
+    'ev.expHint.': Experience.values.map((e) => e.name).toList(),
+    'ev.pos.': Position.values.map((e) => e.name).toList(),
+    'ev.camera.': CameraStatus.values.map((e) => e.name).toList(),
+    'ev.block.': BlockKind.values.map((e) => e.name).toList(),
+    'ev.length.': SessionLength.values.map((e) => e.name).toList(),
+    'ev.effort.': Effort.values.map((e) => e.name).toList(),
+    'ev.effortResult.': Effort.values.map((e) => e.name).toList(),
+    'ev.cap.': CoachCapability.values.map((e) => e.name).toList(),
+    'ev.capSub.': CoachCapability.values.map((e) => e.name).toList(),
+    'ev.level.': ['1', '2', '3'],
+    'ev.onb.active': ['0', '1', '3'],
+    'ev.coach.how': ['1', '2', '3', '1Sub', '2Sub', '3Sub'],
+    'ev.coach.': ['c1', 'c2', 'c3', 'c4', 'c5'],
+  };
+  for (final k in keys) {
+    if (!k.contains(r'$')) {
+      expanded.add(k);
+      continue;
+    }
+    final prefix = k.substring(0, k.indexOf(r'$'));
+    if (prefix == 'ev.area.') continue; // alanlar içerikten gelir, ayrı test
+    final values = dyn[prefix];
+    expect(values, isNotNull, reason: 'dinamik anahtar için genişletme tanımı yok: $k');
+    for (final v in values!) {
+      expanded.add('$prefix$v');
+    }
+  }
+  return expanded;
+}
+
+void main() {
+  final tr = _flatten(_load('tr-TR.json'));
+  final en = _flatten(_load('en-US.json'));
+  final de = _flatten(_load('de-DE.json'));
+  final es = _flatten(_load('es-ES.json'));
+
+  test('kodda kullanılan her ev.* anahtarı TR ve EN dosyalarında var', () {
+    final used = _usedKeys();
+    expect(used.length, greaterThan(150));
+    final missingTr = used.where((k) => !tr.contains(k)).toList()..sort();
+    final missingEn = used.where((k) => !en.contains(k)).toList()..sort();
+    expect(missingTr, isEmpty, reason: 'TR eksik: $missingTr');
+    expect(missingEn, isEmpty, reason: 'EN eksik: $missingEn');
+  });
+
+  test('ev.* anahtar kümeleri dört dilde aynı (DE/ES yeni özelliklerde İngilizce)', () {
+    Set<String> ev(Set<String> s) => s.where((k) => k.startsWith('ev.')).toSet();
+    expect(ev(en), ev(tr));
+    expect(ev(de), ev(tr));
+    expect(ev(es), ev(tr));
+  });
+
+  test('içerikteki her bölge (area) çevrilmiş', () {
+    final ex = jsonDecode(File('assets/content/body/exercises.json').readAsStringSync()) as List;
+    final areas = {for (final e in ex) ...((e as Map)['areas'] as List).cast<String>()};
+    for (final a in areas) {
+      expect(tr.contains('ev.area.$a'), isTrue, reason: 'TR area $a');
+      expect(en.contains('ev.area.$a'), isTrue, reason: 'EN area $a');
+    }
+  });
+
+  test('yer tutucu sayıları TR ve EN arasında aynı', () {
+    final trJ = _load('tr-TR.json')['ev'] as Map<String, dynamic>;
+    final enJ = _load('en-US.json')['ev'] as Map<String, dynamic>;
+    void walk(Map<String, dynamic> a, Map<String, dynamic> b, String p) {
+      a.forEach((k, v) {
+        if (v is Map<String, dynamic>) {
+          walk(v, b[k] as Map<String, dynamic>, '$p.$k');
+        } else {
+          final ca = '{}'.allMatches(v as String).length;
+          final cb = '{}'.allMatches(b[k] as String).length;
+          expect(ca, cb, reason: '$p.$k');
+        }
+      });
+    }
+
+    walk(trJ, enJ, 'ev');
+  });
+
+  test('yasaklı iddialar ev.* metinlerinde yok', () {
+    final banned = ['tedavi eder', 'bilimsel olarak kanıtlanmış', 'kalori yak', 'garanti kilo', 'cures', 'scientifically proven', 'burn calories'];
+    final raw = '${jsonEncode(_load('tr-TR.json')['ev'])}${jsonEncode(_load('en-US.json')['ev'])}'.toLowerCase();
+    for (final b in banned) {
+      expect(raw.contains(b), isFalse, reason: b);
+    }
+  });
+}

@@ -1,0 +1,118 @@
+import 'dart:io';
+
+import 'package:breathe_flow/features/body/data/body_content.dart';
+import 'package:breathe_flow/features/body/domain/body_models.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Body içerik JSON'unun yapısal doğrulaması. İçerik taslak olsa da hiçbir
+/// referans kırık, hiçbir metin eksik olmamalı.
+void main() {
+  late List<Exercise> ex;
+  late List<Program> pr;
+  late Map<String, Exercise> byId;
+
+  setUpAll(() {
+    final parsed = BodyContent.parseContent(
+      File('assets/content/body/exercises.json').readAsStringSync(),
+      File('assets/content/body/programs.json').readAsStringSync(),
+    );
+    ex = parsed.$1;
+    pr = parsed.$2;
+    byId = {for (final e in ex) e.id: e};
+  });
+
+  test('içerik sayıları korunuyor', () {
+    expect(ex.length, 97);
+    expect(pr.length, 23);
+    expect(byId.length, ex.length, reason: 'yinelenen hareket kimliği');
+  });
+
+  test('her hareket TR ve EN metinlere sahip', () {
+    for (final e in ex) {
+      for (final lang in ['tr', 'en']) {
+        expect(e.name.values[lang], isNotEmpty, reason: '${e.id} name.$lang');
+        expect(e.steps.values[lang], isNotNull, reason: '${e.id} steps.$lang');
+        expect(e.steps.values[lang]!.length, greaterThanOrEqualTo(2), reason: '${e.id} steps.$lang');
+        expect(e.cue.values[lang], isNotEmpty, reason: '${e.id} cue.$lang');
+        expect(e.mistakes.values[lang], isNotEmpty, reason: '${e.id} mistakes.$lang');
+      }
+      expect(e.steps.values['tr']!.length, e.steps.values['en']!.length, reason: '${e.id} adım sayısı dillerde farklı');
+      expect(e.goals, isNotEmpty, reason: '${e.id} hedef yok');
+      expect(e.dosage.amount, greaterThan(0), reason: e.id);
+      expect(e.level, inInclusiveRange(1, 3), reason: e.id);
+    }
+  });
+
+  test('kolay/zor ve uyarlama referansları geçerli, döngü yok', () {
+    for (final e in ex) {
+      if (e.easier != null) expect(byId.containsKey(e.easier), isTrue, reason: '${e.id}.easier');
+      if (e.harder != null) expect(byId.containsKey(e.harder), isTrue, reason: '${e.id}.harder');
+      for (final a in e.adaptations.values) {
+        expect(byId.containsKey(a), isTrue, reason: '${e.id} adaptation $a');
+        expect(a, isNot(e.id));
+      }
+      // easier zinciri sonsuz döngüye girmemeli
+      final seen = <String>{e.id};
+      var cur = e.easier;
+      while (cur != null) {
+        expect(seen.add(cur), isTrue, reason: 'easier döngüsü: ${e.id}');
+        cur = byId[cur]!.easier;
+      }
+    }
+  });
+
+  test('zıplamalı hareketlerin zıplamasız bir kolay versiyonu var', () {
+    for (final e in ex.where((e) => e.highImpact)) {
+      expect(e.easier, isNotNull, reason: '${e.id} high impact ama easier yok');
+    }
+  });
+
+  test('kamera durumları dürüst', () {
+    final validated = ex.where((e) => e.camera.status == CameraStatus.validated);
+    expect(validated, isEmpty, reason: 'gerçek cihaz doğrulaması yapılmadan validated olamaz');
+    for (final e in ex.where((e) => e.camera.status == CameraStatus.beta)) {
+      expect(e.camera.analyzerKey, isNotNull, reason: '${e.id} beta ama analizör yok');
+      expect(e.camera.platforms, isNotEmpty, reason: e.id);
+    }
+  });
+
+  test('programlardaki her hareket kütüphanede var', () {
+    for (final p in pr) {
+      expect(p.sessions, isNotEmpty, reason: p.id);
+      expect(p.name.values['tr'], isNotEmpty);
+      expect(p.name.values['en'], isNotEmpty);
+      for (final s in p.sessions) {
+        for (final it in [...s.warmup, ...s.main, ...s.cooldown]) {
+          expect(byId.containsKey(it.exerciseId), isTrue, reason: '${p.id}/${s.id}: ${it.exerciseId}');
+        }
+      }
+      if (p.isPlan) {
+        expect(p.weeks, greaterThan(0), reason: p.id);
+        expect(p.weekFactors.length, greaterThanOrEqualTo(p.weeks), reason: p.id);
+        for (var i = 1; i < p.weekFactors.length; i++) {
+          expect(p.weekFactors[i], greaterThanOrEqualTo(p.weekFactors[i - 1]), reason: '${p.id} ilerleme azalıyor');
+        }
+      }
+    }
+  });
+
+  test('her hedefin en az bir planı var', () {
+    for (final g in Goal.values) {
+      expect(pr.where((p) => p.isPlan && p.goals.contains(g)), isNotEmpty, reason: g.name);
+    }
+  });
+
+  test('ücretsiz başlangıç sunan en az bir plan var', () {
+    expect(pr.where((p) => p.isPlan && (!p.premium || p.freeWeeks > 0)), isNotEmpty);
+  });
+
+  test('recommend hedefe uygun program döndürür', () {
+    final content = BodyContent.fromData(ex, pr);
+    for (final g in Goal.values) {
+      final r = content.recommend(goals: [g], experience: Experience.newcomer, minutes: 10);
+      expect(r, isNotNull);
+      expect(r!.goals, contains(g), reason: g.name);
+      expect(r.level, 1, reason: 'yeni başlayana ileri plan önerilmemeli (${g.name})');
+    }
+  });
+}
