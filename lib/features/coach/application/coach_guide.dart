@@ -20,7 +20,10 @@ class GuideStep {
   /// Ekrandaki yön oku: -1 sol, +1 sağ, null ok yok.
   final int? arrow;
 
-  const GuideStep(this.key, {this.progress, this.countdown, this.arrow});
+  /// İki taraflı hareketlerde bu tekrarda tamamlanan taraflar; tek yönlülerde null.
+  final Set<String>? sides;
+
+  const GuideStep(this.key, {this.progress, this.countdown, this.arrow, this.sides});
 
   @override
   bool operator ==(Object other) => other is GuideStep && other.key == key && other.countdown == countdown && other.arrow == arrow;
@@ -51,18 +54,18 @@ GuideStep _alternating(AnalyzerOutput out, AlternatingHoldPattern p, bool mirror
   switch (out.phase) {
     case 'holding':
       final remaining = ((1 - out.holdProgress) * p.holdMs / 1000).ceil().clamp(1, 99);
-      return GuideStep('guide.hold', progress: out.holdProgress, countdown: remaining);
+      return GuideStep('guide.hold', progress: out.holdProgress, countdown: remaining, sides: done);
     case 'returning':
-      return GuideStep(done.length >= 2 ? 'guide.centerDone' : 'guide.center');
+      return GuideStep(done.length >= 2 ? 'guide.centerDone' : 'guide.center', progress: 1, sides: done);
     case 'tilting':
       // aynı tarafa tekrar gidildi
-      return GuideStep('guide.other.$next', arrow: arrowFor(next));
+      return GuideStep('guide.other.$next', arrow: arrowFor(next), progress: 0, sides: done);
     default:
-      return GuideStep('guide.tilt.$next', progress: toward(next), arrow: arrowFor(next));
+      return GuideStep('guide.tilt.$next', progress: toward(next), arrow: arrowFor(next), sides: done);
   }
 }
 
 GuideStep _cyclic(AnalyzerOutput out) => switch (out.phase) {
-      'atTarget' || 'returning' => const GuideStep('guide.up'),
+      'atTarget' || 'returning' => const GuideStep('guide.up', progress: 1),
       _ => GuideStep('guide.down', progress: out.progress),
     };

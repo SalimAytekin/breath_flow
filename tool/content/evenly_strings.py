@@ -244,6 +244,7 @@ S = {
     "cue.headStraight": ("Başını dik tut, karşıya bak", "Keep your head upright, look ahead"),
     # --- Adım adım yönlendirme (coach_guide.dart) ---
     "live.betaShort": ("Beta", "Beta"),
+    "live.sideR": ("Sağ", "R"), "live.sideL": ("Sol", "L"),
     "cue.guide.tilt.right": ("Sağ kulağını yavaşça sağ omzuna doğru eğ", "Slowly tilt your right ear toward your right shoulder"),
     "cue.guide.tilt.left": ("Şimdi sol kulağını sol omzuna doğru eğ", "Now tilt your left ear toward your left shoulder"),
     "cue.guide.other.right": ("O tarafı tamamladın, şimdi sağa eğ", "That side is done, now tilt right"),

@@ -1620,6 +1620,8 @@
     },
     "live": {
       "betaShort": "Beta",
+      "sideR": "Sağ",
+      "sideL": "Sol",
       "title": "Kamera koçu",
       "permissionTitle": "Kamera izni gerekli",
       "permissionBody": "Hareketini görebilmem için kamera izni gerekiyor. Görüntü cihazında işlenir, kaydedilmez.",

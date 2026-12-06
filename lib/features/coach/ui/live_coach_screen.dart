@@ -282,13 +282,18 @@ class _TopBar extends StatelessWidget {
   }
 }
 
-/// Kameranın altındaki alan: o an ne yapılacağı (yönerge ya da konum mesajı),
-/// form uyarısı, tekrar sayacı ve kontroller.
+/// Kameranın altındaki alan. YÜKSEKLİĞİ SABİTTİR: içerik değişince kamera
+/// alanı büyüyüp küçülmez (cihaz testi 2026-12-06). Sırayla: uyarı satırı
+/// (her zaman yer ayrılır), yönerge/mesaj alanı, sayaç ve kontroller.
 class _BottomPanel extends StatelessWidget {
   final LiveCoachController c;
   final Exercise exercise;
   final VoidCallback onFinish;
   const _BottomPanel({required this.c, required this.exercise, required this.onFinish});
+
+  static const double warningH = 26;
+  static const double guideH = 150;
+  static const double controlsH = 60;
 
   @override
   Widget build(BuildContext context) {
@@ -304,47 +309,73 @@ class _BottomPanel extends StatelessWidget {
         : guide == null
             ? (show != null ? cueText(show) : (lowConfidence ? 'ev.live.lowConfidence'.tr() : null))
             : null;
+    // Büyük yazı ayarında da panel taşmasın: ölçek sınırlanır, yükseklikler ölçekle büyür.
+    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.25);
+    final k = scaler.scale(1);
 
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
-      child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (warning != null) ...[
-          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            const Icon(Icons.error_outline_rounded, color: EvenlyColors.breath, size: 20),
-            const SizedBox(width: 6),
-            Flexible(child: Text(cueText(warning), style: EvenlyText.bodyStrong.copyWith(color: EvenlyColors.breath), textAlign: TextAlign.center)),
-          ]),
-          const SizedBox(height: 8),
-        ],
-        if (guide != null)
-          _GuidePanel(step: guide, hintKey: 'ev.cue.guide.hint.${c.spec.id}')
-        else if (message != null)
-          Text(message, style: EvenlyText.subheading, textAlign: TextAlign.center),
-        if (state == CoachState.calibrating) ...[
-          const SizedBox(height: 10),
-          EvProgressBar(out?.calibrationProgress ?? 0, color: EvenlyColors.coach),
-        ],
-        const SizedBox(height: 8),
-        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-          Text('${out?.reps ?? 0}', style: EvenlyText.counter.copyWith(fontSize: 44, height: 1)),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Text('ev.live.reps'.tr(), style: EvenlyText.overline.copyWith(color: EvenlyColors.text)),
-              if (target != null) Text('ev.live.target'.tr(args: ['$target']), style: EvenlyText.caption.copyWith(color: EvenlyColors.text)),
+    return MediaQuery(
+      data: MediaQuery.of(context).copyWith(textScaler: scaler),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(14, 6, 14, 8),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          SizedBox(
+            height: warningH * k,
+            child: AnimatedOpacity(
+              opacity: warning == null ? 0 : 1,
+              duration: const Duration(milliseconds: 150),
+              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                const Icon(Icons.error_outline_rounded, color: EvenlyColors.breath, size: 18),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(warning == null ? '' : cueText(warning),
+                      style: EvenlyText.bodyStrong.copyWith(color: EvenlyColors.breath), maxLines: 1, overflow: TextOverflow.ellipsis),
+                ),
+              ]),
+            ),
+          ),
+          SizedBox(
+            height: guideH * k,
+            child: guide != null
+                ? _GuidePanel(step: guide, hintKey: 'ev.cue.guide.hint.${c.spec.id}')
+                : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+                    if (message != null)
+                      Text(message, style: EvenlyText.subheading, textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis),
+                    if (state == CoachState.calibrating) ...[
+                      const SizedBox(height: 12),
+                      EvProgressBar(out?.calibrationProgress ?? 0, color: EvenlyColors.coach),
+                    ],
+                  ]),
+          ),
+          const SizedBox(height: 6),
+          SizedBox(
+            height: controlsH * k,
+            child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+              // tekrar sayılınca sayı büyüyüp yerine oturur
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 350),
+                transitionBuilder: (child, a) => ScaleTransition(scale: Tween(begin: 1.6, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.easeOutBack)), child: child),
+                child: Text('${out?.reps ?? 0}', key: ValueKey(out?.reps ?? 0), style: EvenlyText.counter.copyWith(fontSize: 44, height: 1)),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
+                  Text('ev.live.reps'.tr(), style: EvenlyText.overline.copyWith(color: EvenlyColors.text), maxLines: 1),
+                  if (target != null) Text('ev.live.target'.tr(args: ['$target']), style: EvenlyText.caption.copyWith(color: EvenlyColors.text), maxLines: 1),
+                ]),
+              ),
+              _Round(icon: c.paused ? Icons.play_arrow_rounded : Icons.pause_rounded, onTap: c.togglePause, label: (c.paused ? 'ev.live.resume' : 'ev.live.pause').tr()),
+              const SizedBox(width: 10),
+              SizedBox(width: 112, child: EvButton('ev.live.finish'.tr(), kind: EvButtonKind.coach, onPressed: onFinish)),
             ]),
           ),
-          _Round(icon: c.paused ? Icons.play_arrow_rounded : Icons.pause_rounded, onTap: c.togglePause, label: (c.paused ? 'ev.live.resume' : 'ev.live.pause').tr()),
-          const SizedBox(width: 10),
-          SizedBox(width: 116, child: EvButton('ev.live.finish'.tr(), kind: EvButtonKind.coach, onPressed: onFinish)),
         ]),
-      ]),
+      ),
     );
   }
 }
 
-/// "Şimdi ne yapmalıyım?" paneli: büyük yönerge, yön oku, hedefe ilerleme
-/// çubuğu, tutma geri sayımı ve hareketin kısa form notu.
+/// "Şimdi ne yapmalıyım?" paneli: yönerge + oyunlaştırılmış hedef göstergesi
+/// + form notu. Gösterge hedefe yaklaşmayı gösterir; doğruluk puanı DEĞİLDİR.
 class _GuidePanel extends StatelessWidget {
   final GuideStep step;
   final String hintKey;
@@ -353,36 +384,127 @@ class _GuidePanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final holding = step.countdown != null;
-    final color = holding ? EvenlyColors.move : EvenlyColors.coach;
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
       decoration: BoxDecoration(
         color: EvenlyColors.surface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: color.withValues(alpha: 0.45)),
+        border: Border.all(color: (holding ? EvenlyColors.move : EvenlyColors.coach).withValues(alpha: 0.45)),
       ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-        Row(children: [
-          if (step.arrow == -1) Icon(Icons.arrow_back_rounded, color: color, size: 32),
-          Expanded(
-            child: Text('ev.cue.${step.key}'.tr(), style: EvenlyText.subheading, textAlign: TextAlign.center),
-          ),
-          if (step.arrow == 1) Icon(Icons.arrow_forward_rounded, color: color, size: 32),
-          if (holding)
-            Padding(
-              padding: const EdgeInsets.only(left: 10),
-              child: Text('${step.countdown}', style: EvenlyText.counter.copyWith(color: color, fontSize: 44, height: 1)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Expanded(
+          child: Row(children: [
+            SizedBox(
+              width: 34,
+              child: step.arrow == -1 ? const Icon(Icons.arrow_back_rounded, color: EvenlyColors.coach, size: 30) : null,
             ),
-        ]),
-        if (step.progress != null) ...[
-          const SizedBox(height: 8),
-          EvProgressBar(step.progress!, color: color),
-        ],
+            Expanded(
+              child: Center(
+                child: Text('ev.cue.${step.key}'.tr(),
+                    style: EvenlyText.subheading, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
+              ),
+            ),
+            SizedBox(
+              width: 34,
+              child: step.arrow == 1 ? const Icon(Icons.arrow_forward_rounded, color: EvenlyColors.coach, size: 30) : null,
+            ),
+          ]),
+        ),
+        _TargetMeter(step: step),
         const SizedBox(height: 6),
-        Text(hintKey.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.textBody), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
+        Text(hintKey.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.textBody), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
       ]),
     );
   }
+}
+
+/// Oyun gibi hedef göstergesi:
+///  - hedefe doğru: çubuk dolar, renk mavi → amber → yeşil, sağ uçta hedef bayrağı;
+///  - hedefte tutarken: yeşil parlar, tutma zamanlayıcısı dolar, kalan saniye büyük;
+///  - sağ/sol taraf işaretleri bu tekrarda tamamlananları gösterir.
+class _TargetMeter extends StatelessWidget {
+  final GuideStep step;
+  const _TargetMeter({required this.step});
+
+  static Color _colorFor(double p, bool holding) {
+    if (holding || p >= 1) return EvenlyColors.move;
+    if (p >= 0.7) return EvenlyColors.breath;
+    return EvenlyColors.coach;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final holding = step.countdown != null;
+    final p = (step.progress ?? 0).clamp(0.0, 1.0);
+    final color = _colorFor(p, holding);
+    return SizedBox(
+      height: 30,
+      child: Row(children: [
+        if (step.sides != null) ...[
+          _SideDot(label: 'ev.live.sideR'.tr(), done: step.sides!.contains('right')),
+          const SizedBox(width: 4),
+          _SideDot(label: 'ev.live.sideL'.tr(), done: step.sides!.contains('left')),
+          const SizedBox(width: 10),
+        ],
+        Expanded(
+          child: LayoutBuilder(builder: (context, box) {
+            return Stack(alignment: Alignment.centerLeft, clipBehavior: Clip.none, children: [
+              Container(
+                height: 14,
+                decoration: BoxDecoration(color: EvenlyColors.surfaceHigh, borderRadius: BorderRadius.circular(7)),
+              ),
+              TweenAnimationBuilder<double>(
+                tween: Tween(end: p),
+                duration: const Duration(milliseconds: 140),
+                builder: (context, v, _) => Container(
+                  width: box.maxWidth * v,
+                  height: 14,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(7),
+                    gradient: LinearGradient(colors: [EvenlyColors.coach, color]),
+                    boxShadow: holding || p >= 1 ? [BoxShadow(color: color.withValues(alpha: 0.7), blurRadius: 14, spreadRadius: 1)] : null,
+                  ),
+                ),
+              ),
+              // hedef bayrağı
+              Positioned(
+                right: -2,
+                child: Icon(holding ? Icons.check_circle_rounded : Icons.flag_rounded, size: 22, color: p >= 1 || holding ? EvenlyColors.move : EvenlyColors.textMuted),
+              ),
+            ]);
+          }),
+        ),
+        if (holding) ...[
+          const SizedBox(width: 10),
+          AnimatedSwitcher(
+            duration: const Duration(milliseconds: 250),
+            transitionBuilder: (child, a) => ScaleTransition(scale: a, child: child),
+            child: Text('${step.countdown}', key: ValueKey(step.countdown), style: EvenlyText.counter.copyWith(color: EvenlyColors.move, fontSize: 30, height: 1)),
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
+class _SideDot extends StatelessWidget {
+  final String label;
+  final bool done;
+  const _SideDot({required this.label, required this.done});
+
+  @override
+  Widget build(BuildContext context) => AnimatedContainer(
+        duration: const Duration(milliseconds: 250),
+        height: 26,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(13),
+          color: done ? EvenlyColors.move : Colors.transparent,
+          border: Border.all(color: done ? EvenlyColors.move : EvenlyColors.textMuted, width: 1.5),
+        ),
+        child: Text(label, style: EvenlyText.small.copyWith(color: done ? EvenlyColors.onMove : EvenlyColors.textMuted, fontWeight: FontWeight.w800)),
+      );
 }
 
 class _Pill extends StatelessWidget {

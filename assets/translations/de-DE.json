@@ -1612,6 +1612,8 @@
     },
     "live": {
       "betaShort": "Beta",
+      "sideR": "R",
+      "sideL": "L",
       "title": "Camera coach",
       "permissionTitle": "Camera permission needed",
       "permissionBody": "I need camera access to see your movement. Video is processed on-device and never recorded.",
