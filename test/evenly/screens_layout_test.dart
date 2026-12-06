@@ -1,0 +1,117 @@
+import 'dart:io';
+
+import 'package:breathe_flow/evenly/access/evenly_access.dart';
+import 'package:breathe_flow/evenly/shell/evenly_shell.dart';
+import 'package:breathe_flow/features/body/application/body_state.dart';
+import 'package:breathe_flow/features/body/data/body_content.dart';
+import 'package:breathe_flow/features/body/domain/session_builder.dart';
+import 'package:breathe_flow/features/body/ui/body_onboarding_screen.dart';
+import 'package:breathe_flow/features/body/ui/exercise_detail_screen.dart';
+import 'package:breathe_flow/features/body/ui/library_screen.dart';
+import 'package:breathe_flow/features/body/ui/program_detail_screen.dart';
+import 'package:breathe_flow/features/body/ui/session_preview_screen.dart';
+import 'package:breathe_flow/features/body/ui/session_summary_screen.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:intl/date_symbol_data_local.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+/// Yeni Evenly ekranlarını dar/geniş ekran ve büyük yazı ölçeğinde çizer.
+/// Bir RenderFlex taşması test hatası olarak raporlanır.
+late BodyContent content;
+
+Widget _app(Widget child, {required Size size, required double scale, String locale = 'tr'}) {
+  return EasyLocalization(
+    supportedLocales: const [Locale('tr', 'TR'), Locale('en', 'US')],
+    path: 'assets/translations',
+    fallbackLocale: const Locale('tr', 'TR'),
+    startLocale: locale == 'tr' ? const Locale('tr', 'TR') : const Locale('en', 'US'),
+    useOnlyLangCode: false,
+    saveLocale: false,
+    child: MultiProvider(
+      providers: [
+        ChangeNotifierProvider<BodyContent>.value(value: content),
+        ChangeNotifierProvider(create: (_) => BodyProfile()),
+        ChangeNotifierProvider(create: (_) => BodyProgress(persist: false)),
+        ChangeNotifierProvider(create: (_) => CoachAccess()),
+        ChangeNotifierProvider(create: (_) => EvenlyAccess()),
+      ],
+      child: Builder(
+        builder: (context) => MediaQuery(
+          data: MediaQueryData(size: size, textScaler: TextScaler.linear(scale)),
+          child: MaterialApp(
+            locale: context.locale,
+            supportedLocales: context.supportedLocales,
+            localizationsDelegates: context.localizationDelegates,
+            theme: EvenlyTheme.dark,
+            home: Scaffold(body: child),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    GoogleFonts.config.allowRuntimeFetching = false;
+    await EasyLocalization.ensureInitialized();
+    await initializeDateFormatting();
+    final p = BodyContent.parseContent(
+      File('assets/content/body/exercises.json').readAsStringSync(),
+      File('assets/content/body/programs.json').readAsStringSync(),
+    );
+    content = BodyContent.fromData(p.$1, p.$2);
+  });
+
+  final screens = <String, Widget Function()>{
+    'today': () => const TodayTab(),
+    'body': () => const BodyTab(),
+    'coach': () => const CoachTab(),
+    'progress': () => const ProgressTab(),
+    'library': () => const LibraryScreen(),
+    'program': () => ProgramDetailScreen(program: content.program('active_start')!),
+    'exercise': () => ExerciseDetailScreen(exercise: content.exercise('squat')!),
+    'exerciseNeck': () => ExerciseDetailScreen(exercise: content.exercise('neck_side_bend')!),
+    'preview': () => SessionPreviewScreen(program: content.program('upright_easy')!, sessionIndex: 0),
+    'onboarding': () => const BodyOnboardingScreen(),
+    'summary': () => SessionSummaryScreen(
+          session: content.builder.build(content.program('upright_easy')!, 0, const BuildContextData()),
+          seconds: 600,
+          workSeconds: 400,
+          completedItems: 6,
+        ),
+  };
+
+  const sizes = [Size(320, 640), Size(412, 915)];
+  const scales = [1.0, 1.3, 1.5];
+
+  for (final entry in screens.entries) {
+    for (final size in sizes) {
+      for (final scale in scales) {
+        for (final locale in ['tr', 'en']) {
+          testWidgets('${entry.key} ${size.width.toInt()}w x$scale $locale', (tester) async {
+            tester.view.physicalSize = size;
+            tester.view.devicePixelRatio = 1;
+            addTearDown(tester.view.reset);
+            await tester.runAsync(() async {
+              await tester.pumpWidget(_app(entry.value(), size: size, scale: scale, locale: locale));
+              await Future<void>.delayed(const Duration(milliseconds: 50));
+            });
+            await tester.pump(const Duration(milliseconds: 100));
+            await tester.pump(const Duration(milliseconds: 400));
+            expect(tester.takeException(), isNull);
+            // çevrilmemiş anahtar ekranda görünmemeli
+            expect(find.textContaining('ev.'), findsNothing);
+          });
+        }
+      }
+    }
+  }
+}

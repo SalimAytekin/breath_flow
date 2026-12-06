@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../evenly/shell/evenly_shell.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
-import '../../../providers/premium_provider.dart';
+import '../../../evenly/access/evenly_access.dart';
 import '../../body/application/body_state.dart';
 import '../../body/domain/body_models.dart';
 import '../../body/ui/body_common.dart';
@@ -28,7 +28,7 @@ class CoachTab extends StatelessWidget {
         child: ContentGate(builder: (content) {
           final catalog = CoachCatalog(content);
           final access = context.watch<CoachAccess>();
-          final premium = context.watch<PremiumProvider>().isPremiumUser;
+          final premium = context.watch<EvenlyAccess>().isPremium;
           final ready = [...catalog.validated, ...catalog.beta];
           return ListView(
             padding: const EdgeInsets.only(bottom: 32),

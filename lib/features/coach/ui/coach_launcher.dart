@@ -7,7 +7,7 @@ import 'package:provider/provider.dart';
 
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
-import '../../../providers/premium_provider.dart';
+import '../../../evenly/access/evenly_access.dart';
 import '../../ai_fitness/models/exercise_config.dart';
 import '../../ai_fitness/screens/positioning_guide_screen.dart';
 import '../../body/application/body_state.dart';
@@ -41,7 +41,7 @@ abstract final class CoachLauncher {
     final config = _configFor(e.camera.analyzerKey ?? '');
     if (!isAvailable(e) || config == null) return;
     final access = context.read<CoachAccess>();
-    final premium = context.read<PremiumProvider>().isPremiumUser;
+    final premium = context.read<EvenlyAccess>().isPremium;
     if (!access.canStart(premium)) {
       showEvenlyPremium(context);
       return;

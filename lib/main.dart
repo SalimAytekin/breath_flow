@@ -1,4 +1,6 @@
 import 'features/body/application/body_state.dart';
+import 'evenly/access/evenly_access.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'features/body/data/body_content.dart';
 import 'package:breathe_flow/constants/app_strings.dart';
 import 'package:breathe_flow/constants/app_theme.dart';
@@ -90,6 +92,7 @@ void main() async {
     
     // 🌍 Easy Localization başlat
     await EasyLocalization.ensureInitialized();
+    await initializeDateFormatting();
     
     // ⚡ Sadece Firebase'i bekle - UI'yı bloklamadan
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
@@ -183,6 +186,10 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => BodyProfile()),
         ChangeNotifierProvider(create: (_) => BodyProgress()),
         ChangeNotifierProvider(create: (_) => CoachAccess()),
+        ChangeNotifierProxyProvider<PremiumProvider, EvenlyAccess>(
+          create: (_) => EvenlyAccess(),
+          update: (_, premium, access) => (access ?? EvenlyAccess())..update(premium.isPremiumUser),
+        ),
 
       ],
       child: Consumer<ThemeProvider>(

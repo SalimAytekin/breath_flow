@@ -32,6 +32,7 @@ class _BodyTabState extends State<BodyTab> {
       _goalFromProfile = true;
       if (profile.goals.isNotEmpty) _goal = profile.goals.first;
     }
+    final cardH = programCardHeight(context);
     return EvBackground(
       child: SafeArea(
         bottom: false,
@@ -82,7 +83,7 @@ class _BodyTabState extends State<BodyTab> {
               SliverToBoxAdapter(child: const SizedBox(height: 14)),
               SliverToBoxAdapter(
                 child: SizedBox(
-                  height: 246,
+                  height: cardH,
                   child: plans.isEmpty
                       ? Center(child: Text('ev.body.noPrograms'.tr(), style: EvenlyText.caption))
                       : ListView.separated(
@@ -97,7 +98,7 @@ class _BodyTabState extends State<BodyTab> {
               SliverToBoxAdapter(child: EvSectionHeader('ev.body.quick'.tr())),
               SliverToBoxAdapter(
                 child: SizedBox(
-                  height: 246,
+                  height: cardH,
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),

@@ -6,7 +6,7 @@ import '../../../data/premium_triggers_tr.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../models/premium_trigger.dart';
-import '../../../providers/premium_provider.dart';
+import '../../../evenly/access/evenly_access.dart';
 import '../../../widgets/smart_premium_dialog.dart';
 import '../application/body_state.dart';
 import '../data/body_content.dart';
@@ -18,7 +18,7 @@ import 'exercise_media.dart';
 import 'program_detail_screen.dart';
 import 'session_preview_screen.dart';
 
-bool isPremium(BuildContext context) => context.read<PremiumProvider>().isPremiumUser;
+bool isPremium(BuildContext context) => context.read<EvenlyAccess>().isPremium;
 
 void showEvenlyPremium(BuildContext context) {
   final triggers = PremiumTriggersData.getPredefinedTriggers();
@@ -50,6 +50,9 @@ void openProgram(BuildContext context, Program p) =>
 void openExercise(BuildContext context, Exercise e) =>
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => ExerciseDetailScreen(exercise: e)));
 
+/// Yatay program listelerinin yüksekliği; yazı ölçeği büyüdükçe artar.
+double programCardHeight(BuildContext context) => 150 + 100 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
+
 /// Program kartı (yatay listelerde).
 class ProgramCard extends StatelessWidget {
   final Program program;
@@ -62,7 +65,7 @@ class ProgramCard extends StatelessWidget {
     final progress = context.watch<BodyProgress>();
     final done = progress.completedFor(program.id);
     final minutes = buildFor(context, program, done.clamp(0, program.totalSessions - 1)).totalMinutes;
-    final premium = context.watch<PremiumProvider>().isPremiumUser;
+    final premium = context.watch<EvenlyAccess>().isPremium;
     final mainGoal = program.goals.isEmpty ? Goal.posture : program.goals.first;
     return SizedBox(
       width: width,

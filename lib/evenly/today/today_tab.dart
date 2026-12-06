@@ -65,7 +65,7 @@ class TodayTab extends StatelessWidget {
               ),
               EvSectionHeader('ev.today.quick'.tr()),
               SizedBox(
-                height: 112,
+                height: 66 + 46 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6),
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),

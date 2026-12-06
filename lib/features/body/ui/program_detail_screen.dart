@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
-import '../../../providers/premium_provider.dart';
+import '../../../evenly/access/evenly_access.dart';
 import '../application/body_state.dart';
 import '../domain/body_models.dart';
 import '../domain/session_builder.dart';
@@ -20,7 +20,7 @@ class ProgramDetailScreen extends StatelessWidget {
     final lang = evLang(context);
     final p = program;
     final progress = context.watch<BodyProgress>();
-    final premium = context.watch<PremiumProvider>().isPremiumUser;
+    final premium = context.watch<EvenlyAccess>().isPremium;
     final done = progress.completedFor(p.id);
     final isActive = progress.activeProgramId == p.id;
     final next = p.isPlan ? done.clamp(0, p.totalSessions - 1) : 0;
