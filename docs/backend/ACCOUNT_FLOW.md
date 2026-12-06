@@ -1,0 +1,42 @@
+# Hesap akışı (2026-12-07)
+
+Karar: Uygulamaya ilk girişte önce "Koçunla tanış" formu, ardından **zorunlu hesap**.
+Hesap açılmadan ana ekrana geçilmez. Bu, ürün kararları belgesindeki "sağlık anketi
+yok, hesapsız kullanım" ilkesinin yerini alır (hastalık ve ilaç hâlâ sorulmuyor).
+
+## Akış
+
+1. `AppInitializer` (lib/main.dart): Firebase Auth ilk durumu bildirene kadar açılış ekranı.
+2. `BodyProfile.onboardingDone == false` → `BodyOnboardingScreen(root: true)`, 9 adım.
+   7. adım "Seni tanıyalım": cinsiyet (belirtmek istemiyorum dahil), yaş, boy, kilo.
+3. Firebase'de oturum yok → `AccountGateScreen`: e-posta ile kayıt ve giriş, şifremi unuttum.
+   Kayıt için Kullanım Koşulları ve Gizlilik Politikası onayı zorunlu.
+4. Ana ekran.
+
+Debug derlemede hesap ekranında "Geliştirici: şimdilik atla" düğmesi var. Release derlemede yok.
+
+Eski `OnboardingScreen` artık açılmıyor (dosyası duruyor).
+
+## Veri
+
+| Veri | Nerede | Not |
+|---|---|---|
+| Kilo, boy, doğum yılı, cinsiyet | Yalnızca cihaz (SharedPreferences) | Hesap yedeğine ve Analytics'e girmez |
+| Seans başına kcal | Seans geçmişiyle birlikte hesap yedeğine gider | Kilodan türetilmiş bir sayı; gizlilik politikasında belirtilmeli |
+
+## Bekleyenler (onay ya da konsol erişimi gerekiyor)
+
+- **Google ile giriş.** Firebase konsolunda Google sağlayıcısını açmak, Android için SHA-1/SHA-256
+  parmak izlerini eklemek, yeni `google-services.json`. Sonra `google_sign_in` paketi ve düğme.
+- **Apple ile giriş.** iOS'ta Google girişi varsa App Store kuralı gereği zorunlu. Apple Developer'da
+  "Sign in with Apple" yeteneği, Firebase'de Apple sağlayıcısı, `sign_in_with_apple` paketi.
+- **Firestore kuralları** (`firestore.rules`, commit 7870607): canlıya yüklenmedi. Zorunlu hesapla
+  her kullanıcı sunucuya yazacağı için yayın öncesi yüklenmeli. Kullanıcı onayı gerekli.
+- **Gizlilik politikası ve uygulama içi metinler**: vücut bilgilerinin yalnızca cihazda tutulduğu,
+  kcal değerinin hesap yedeğine gittiği, zorunlu hesap. `docs/legal/` ve `legal_dialogs.dart`
+  metinleri güncellenmeli. Play Console veri güvenliği formu da.
+- **Hesap silme**: eski profil ekranında şifreyle silme var (`AuthProvider.deleteAccount`). Yeni
+  tasarımlı profil ekranına taşınmalı. Apple ve Google, hesap açtıran uygulamada uygulama içinden
+  silmeyi şart koşuyor.
+- **Vücut bilgilerinin hesapla eşitlenmesi** (isteğe bağlı): istenirse KVKK açık rızası ile.
+  Şimdilik yapılmadı.

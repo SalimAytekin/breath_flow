@@ -480,6 +480,25 @@ S = {
     "onb.aboutPrivacy": ("Bu bilgiler yalnızca bu cihazda saklanır; kalori tahmini dışında kullanılmaz ve kimseyle paylaşılmaz.", "These stay on this device only; they're used just for calorie estimates and never shared."),
     "sex.female": ("Kadın", "Female"), "sex.male": ("Erkek", "Male"), "sex.unspecified": ("Belirtmek istemiyorum", "Prefer not to say"),
     "energy.basisFull": ("Boy, kilo, yaş ve cinsiyetine göre tahmin; kişiden kişiye değişir.", "Estimated from your height, weight, age and sex; it varies from person to person."),
+    # hesap
+    "account.title": ("Hesabını oluştur", "Create your account"),
+    "account.loginTitle": ("Tekrar hoş geldin", "Welcome back"),
+    "account.sub": ("Planın, ilerlemen ve favorilerin hesabında saklanır; telefon değiştirsen de kaybolmaz.", "Your plan, progress and favorites are kept in your account, so they stay with you if you change phones."),
+    "account.signupTab": ("Hesap oluştur", "Create account"), "account.loginTab": ("Giriş yap", "Sign in"),
+    "account.email": ("E-posta", "Email"), "account.password": ("Şifre", "Password"),
+    "account.passwordHint": ("En az 6 karakter", "At least 6 characters"), "account.showPassword": ("Şifreyi göster", "Show password"),
+    "account.forgot": ("Şifremi unuttum", "Forgot password?"),
+    "account.resetSent": ("Şifre sıfırlama bağlantısını e-postana gönderdik.", "We sent a password reset link to your email."),
+    "account.consent1": ("", "I have read and accept the "),
+    "account.terms": ("Kullanım Koşulları", "Terms of Use"),
+    "account.consent2": ("'nı ve ", " and the "),
+    "account.privacy": ("Gizlilik Politikası", "Privacy Policy"),
+    "account.consent3": ("'nı okudum, kabul ediyorum.", "."),
+    "account.consentNeeded": ("Hesap oluşturmak için koşulları kabul etmelisin.", "Please accept the terms to create an account."),
+    "account.invalidEmail": ("Geçerli bir e-posta adresi gir.", "Enter a valid email address."),
+    "account.shortPassword": ("Şifre en az 6 karakter olmalı.", "Password must be at least 6 characters."),
+    "account.submitSignup": ("Hesabı oluştur", "Create account"), "account.submitLogin": ("Giriş yap", "Sign in"),
+    "account.debugSkip": ("Geliştirici: şimdilik atla", "Developer: skip for now"),
 }
 
 

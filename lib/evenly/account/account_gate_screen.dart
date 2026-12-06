@@ -1,0 +1,240 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../providers/auth_provider.dart';
+import '../../widgets/legal_dialogs.dart';
+import '../assets/evenly_assets.dart';
+import '../theme/evenly_theme.dart';
+import '../widgets/evenly_widgets.dart';
+
+/// Onboarding'den sonra gelen zorunlu hesap ekranı. Hesap oluşturmak için
+/// Kullanım Koşulları ve Gizlilik Politikası onayı şarttır. Oturum açılınca
+/// uygulama girişi (AppInitializer) ana ekrana geçer.
+///
+/// Şimdilik yalnızca e-posta; Google ve Apple ile giriş Firebase konsolunda
+/// sağlayıcılar açılınca eklenecek (docs/backend/ACCOUNT_FLOW.md).
+class AccountGateScreen extends StatefulWidget {
+  /// Yalnızca debug derlemede: geliştirme sırasında hesapsız devam etmek için.
+  final VoidCallback? onDebugSkip;
+  const AccountGateScreen({super.key, this.onDebugSkip});
+
+  @override
+  State<AccountGateScreen> createState() => _AccountGateScreenState();
+}
+
+class _AccountGateScreenState extends State<AccountGateScreen> {
+  final _email = TextEditingController();
+  final _password = TextEditingController();
+  bool _signup = true;
+  bool _consent = false;
+  bool _obscure = true;
+  String? _localError;
+  String? _info;
+
+  @override
+  void dispose() {
+    _email.dispose();
+    _password.dispose();
+    super.dispose();
+  }
+
+  static final _emailRe = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
+
+  Future<void> _submit() async {
+    final auth = context.read<AuthProvider>();
+    final email = _email.text.trim();
+    final pass = _password.text;
+    setState(() {
+      _info = null;
+      _localError = !_emailRe.hasMatch(email)
+          ? 'ev.account.invalidEmail'.tr()
+          : pass.length < 6
+              ? 'ev.account.shortPassword'.tr()
+              : (_signup && !_consent)
+                  ? 'ev.account.consentNeeded'.tr()
+                  : null;
+    });
+    if (_localError != null) return;
+    FocusScope.of(context).unfocus();
+    if (_signup) {
+      await auth.signUpWithEmail(email, pass);
+    } else {
+      await auth.signInWithEmail(email, pass);
+    }
+  }
+
+  Future<void> _forgot() async {
+    final email = _email.text.trim();
+    if (!_emailRe.hasMatch(email)) {
+      setState(() => _localError = 'ev.account.invalidEmail'.tr());
+      return;
+    }
+    final ok = await context.read<AuthProvider>().sendPasswordResetEmail(email);
+    if (mounted && ok) setState(() => _info = 'ev.account.resetSent'.tr());
+  }
+
+  void _mode(bool signup) => setState(() {
+        _signup = signup;
+        _localError = null;
+        _info = null;
+      });
+
+  @override
+  Widget build(BuildContext context) {
+    final auth = context.watch<AuthProvider>();
+    final error = _localError ?? auth.errorMessage;
+    final link = EvenlyText.small.copyWith(color: EvenlyColors.move, fontWeight: FontWeight.w800, decoration: TextDecoration.underline);
+    return Theme(
+      data: EvenlyTheme.dark,
+      child: Scaffold(
+        backgroundColor: EvenlyColors.background,
+        body: EvBackground(
+          child: SafeArea(
+            child: AutofillGroup(
+              child: ListView(
+                padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 16, EvenlySpace.page, 24),
+                children: [
+                  SizedBox(
+                    height: 170,
+                    child: EvArt(EvenlyAssets.onboardingHero,
+                        fallbackIcon: Icons.person_rounded, radius: BorderRadius.circular(EvenlySpace.radiusCard)),
+                  ),
+                  const SizedBox(height: 22),
+                  Text(_signup ? 'ev.account.title'.tr() : 'ev.account.loginTitle'.tr(), style: EvenlyText.title),
+                  const SizedBox(height: 8),
+                  Text('ev.account.sub'.tr(), style: EvenlyText.body),
+                  const SizedBox(height: 18),
+                  Row(
+                    children: [
+                      EvChip('ev.account.signupTab'.tr(), selected: _signup, onTap: () => _mode(true)),
+                      const SizedBox(width: 8),
+                      EvChip('ev.account.loginTab'.tr(), selected: !_signup, onTap: () => _mode(false)),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  TextField(
+                    controller: _email,
+                    keyboardType: TextInputType.emailAddress,
+                    autofillHints: const [AutofillHints.email],
+                    textInputAction: TextInputAction.next,
+                    autocorrect: false,
+                    style: EvenlyText.body.copyWith(color: EvenlyColors.text),
+                    decoration: _field('ev.account.email'.tr(), Icons.mail_outline_rounded),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _password,
+                    obscureText: _obscure,
+                    autofillHints: [_signup ? AutofillHints.newPassword : AutofillHints.password],
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: (_) => _submit(),
+                    style: EvenlyText.body.copyWith(color: EvenlyColors.text),
+                    decoration: _field(
+                      'ev.account.password'.tr(),
+                      Icons.lock_outline_rounded,
+                      hint: _signup ? 'ev.account.passwordHint'.tr() : null,
+                      suffix: IconButton(
+                        onPressed: () => setState(() => _obscure = !_obscure),
+                        icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined, color: EvenlyColors.textMuted),
+                        tooltip: 'ev.account.showPassword'.tr(),
+                      ),
+                    ),
+                  ),
+                  if (!_signup)
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: auth.isLoading ? null : _forgot,
+                        child: Text('ev.account.forgot'.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.move)),
+                      ),
+                    ),
+                  if (_signup) ...[
+                    const SizedBox(height: 14),
+                    Semantics(
+                      checked: _consent,
+                      child: InkWell(
+                        onTap: () => setState(() => _consent = !_consent),
+                        borderRadius: BorderRadius.circular(EvenlySpace.radiusTile),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Checkbox(
+                              value: _consent,
+                              activeColor: EvenlyColors.move,
+                              checkColor: EvenlyColors.onMove,
+                              onChanged: (v) => setState(() => _consent = v ?? false),
+                            ),
+                            Expanded(
+                              child: Padding(
+                                padding: const EdgeInsets.only(top: 12),
+                                child: Text.rich(
+                                  TextSpan(style: EvenlyText.small.copyWith(color: EvenlyColors.textBody), children: [
+                                    TextSpan(text: 'ev.account.consent1'.tr()),
+                                    TextSpan(
+                                        text: 'ev.account.terms'.tr(),
+                                        style: link,
+                                        recognizer: TapGestureRecognizer()..onTap = () => showTermsOfUseDialog(context)),
+                                    TextSpan(text: 'ev.account.consent2'.tr()),
+                                    TextSpan(
+                                        text: 'ev.account.privacy'.tr(),
+                                        style: link,
+                                        recognizer: TapGestureRecognizer()..onTap = () => showPrivacyPolicyDialog(context)),
+                                    TextSpan(text: 'ev.account.consent3'.tr()),
+                                  ]),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                  if (error != null) ...[
+                    const SizedBox(height: 10),
+                    Text(error, style: EvenlyText.small.copyWith(color: EvenlyColors.danger)),
+                  ],
+                  if (_info != null) ...[
+                    const SizedBox(height: 10),
+                    Text(_info!, style: EvenlyText.small.copyWith(color: EvenlyColors.move)),
+                  ],
+                  const SizedBox(height: 18),
+                  EvButton(
+                    _signup ? 'ev.account.submitSignup'.tr() : 'ev.account.submitLogin'.tr(),
+                    onPressed: auth.isLoading ? null : _submit,
+                  ),
+                  if (auth.isLoading) ...[
+                    const SizedBox(height: 14),
+                    const Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4))),
+                  ],
+                  if (kDebugMode && widget.onDebugSkip != null) ...[
+                    const SizedBox(height: 10),
+                    EvButton('ev.account.debugSkip'.tr(), kind: EvButtonKind.ghost, onPressed: widget.onDebugSkip),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  InputDecoration _field(String label, IconData icon, {String? hint, Widget? suffix}) => InputDecoration(
+        labelText: label,
+        hintText: hint,
+        prefixIcon: Icon(icon, color: EvenlyColors.textMuted),
+        suffixIcon: suffix,
+        filled: true,
+        fillColor: EvenlyColors.surface,
+        labelStyle: EvenlyText.caption,
+        hintStyle: EvenlyText.small,
+        border: OutlineInputBorder(borderRadius: BorderRadius.circular(EvenlySpace.radiusTile), borderSide: BorderSide.none),
+        enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(EvenlySpace.radiusTile), borderSide: const BorderSide(color: EvenlyColors.line)),
+        focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(EvenlySpace.radiusTile), borderSide: const BorderSide(color: EvenlyColors.move)),
+      );
+}

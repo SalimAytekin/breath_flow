@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
+import '../../../providers/user_preferences_provider.dart';
 import '../application/body_state.dart';
 import '../data/body_content.dart';
 import '../domain/body_models.dart';
@@ -15,7 +16,10 @@ import 'body_labels.dart';
 /// "Koçunla tanış": sağlık anketi değil, kişiselleştirme. Tıbbi soru yok;
 /// kısa bir genel güvenlik bilgisi var. Sonunda ilk seansa yönlendirir.
 class BodyOnboardingScreen extends StatefulWidget {
-  const BodyOnboardingScreen({super.key});
+  /// Uygulamanın ilk ekranı olarak açıldıysa (geri dönülecek sayfa yok):
+  /// bitince sayfa kapatılmaz, uygulama girişi hesap ekranına geçer.
+  final bool root;
+  const BodyOnboardingScreen({super.key, this.root = false});
 
   @override
   State<BodyOnboardingScreen> createState() => _BodyOnboardingScreenState();
@@ -94,6 +98,10 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     final rec = content.recommend(goals: _goals, experience: _exp, minutes: _minutes);
     if (rec != null && rec.isPlan) await progress.startProgram(rec.id);
     if (!mounted) return;
+    if (widget.root) {
+      await context.read<UserPreferencesProvider>().setIsFirstLaunch(false);
+      return;
+    }
     final nav = Navigator.of(context);
     nav.pop();
     if (startNow && rec != null) openSession(nav.context, rec, progress.completedFor(rec.id).clamp(0, rec.totalSessions - 1));
@@ -103,6 +111,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   Widget build(BuildContext context) {
     return EvPage(
       title: '',
+      showBack: !widget.root,
       actions: [
         Padding(
           padding: const EdgeInsets.only(right: 12),
@@ -456,9 +465,14 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
           EvMeta(Icons.tune_rounded, 'ev.onb.adaptsNote'.tr(), color: EvenlyColors.textBody),
         ],
         const SizedBox(height: 28),
-        EvButton('ev.onb.firstSession'.tr(), icon: Icons.play_arrow_rounded, onPressed: () => _finish(startNow: true)),
-        const SizedBox(height: 10),
-        EvButton('ev.onb.later'.tr(), kind: EvButtonKind.ghost, onPressed: () => _finish(startNow: false)),
+        if (widget.root)
+          // İlk açılış: sıradaki adım hesap ekranı.
+          EvButton('ev.common.continue'.tr(), icon: Icons.arrow_forward_rounded, onPressed: () => _finish(startNow: false))
+        else ...[
+          EvButton('ev.onb.firstSession'.tr(), icon: Icons.play_arrow_rounded, onPressed: () => _finish(startNow: true)),
+          const SizedBox(height: 10),
+          EvButton('ev.onb.later'.tr(), kind: EvButtonKind.ghost, onPressed: () => _finish(startNow: false)),
+        ],
       ],
     );
   }

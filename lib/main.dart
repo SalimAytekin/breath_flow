@@ -1,5 +1,8 @@
 import 'features/body/application/body_state.dart';
+import 'features/body/ui/body_onboarding_screen.dart';
+import 'evenly/theme/evenly_theme.dart';
 import 'evenly/access/evenly_access.dart';
+import 'evenly/account/account_gate_screen.dart';
 import 'evenly/assets/evenly_assets.dart';
 import 'features/coach/application/coach_history.dart';
 import 'evenly/sync/evenly_cloud_backup.dart';
@@ -20,7 +23,6 @@ import 'package:breathe_flow/providers/app_mode_provider.dart';
 import 'package:breathe_flow/features/ai_fitness/providers/user_goal_provider.dart';
 import 'package:breathe_flow/features/ai_fitness/providers/fitness_progress_provider.dart';
 
-import 'package:breathe_flow/screens/onboarding_screen.dart';
 import 'package:breathe_flow/screens/main_navigation_screen.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_crashlytics/firebase_crashlytics.dart';
@@ -243,6 +245,9 @@ class AppInitializer extends StatefulWidget {
 class _AppInitializerState extends State<AppInitializer> {
   bool _isInitialized = false;
 
+  /// Yalnızca debug: hesap ekranını geçmek için (geliştirme ve emülatör testi).
+  bool _debugSkipAccount = false;
+
   @override
   void initState() {
     super.initState();
@@ -437,17 +442,20 @@ class _AppInitializerState extends State<AppInitializer> {
       return const BeautifulSplashScreen();
     }
 
-    // 🌟 İlk açılışta onboarding, sonra direkt ana ekran
-    // Login ekranı kaldırıldı - kullanıcı isterse profil'den giriş yapar
+    // Evenly girişi: önce "Koçunla tanış" (hedef, süre, vücut bilgileri),
+    // sonra zorunlu hesap, sonra ana ekran.
     final userPrefs = Provider.of<UserPreferencesProvider>(context);
-    
-    // SharedPreferences henüz yüklenmediyse splash göster
-    if (!userPrefs.isLoaded) {
+    final body = Provider.of<BodyProfile>(context);
+    final auth = Provider.of<AuthProvider>(context);
+
+    if (!userPrefs.isLoaded || !body.loaded || !auth.authResolved) {
       return const BeautifulSplashScreen();
     }
-    
-    if (userPrefs.isFirstLaunch) {
-      return const OnboardingScreen();
+    if (!body.onboardingDone) {
+      return Theme(data: EvenlyTheme.dark, child: const BodyOnboardingScreen(root: true));
+    }
+    if (!auth.isSignedIn && !_debugSkipAccount) {
+      return AccountGateScreen(onDebugSkip: kDebugMode ? () => setState(() => _debugSkipAccount = true) : null);
     }
     return const MainNavigationScreen();
   }

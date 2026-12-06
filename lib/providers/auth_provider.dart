@@ -16,6 +16,11 @@ class AuthProvider with ChangeNotifier {
   bool _isLoading = false;
   String? _errorMessage;
 
+  /// Firebase Auth ilk durumu bildirdi mi (açılışta hesap ekranının bir anlık
+  /// yanıp sönmemesi için) ve Firebase'de oturum açık mı.
+  bool _authResolved = false;
+  bool _firebaseSignedIn = false;
+
   AuthProvider() {
     _initializeAuthState();
   }
@@ -23,6 +28,8 @@ class AuthProvider with ChangeNotifier {
   // Getters
   AppUser? get user => _currentUser;
   bool get isAuthenticated => _currentUser != null;
+  bool get authResolved => _authResolved;
+  bool get isSignedIn => _firebaseSignedIn;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
   bool get isPremium => _currentUser?.isActivePremium ?? false;
@@ -45,6 +52,11 @@ class AuthProvider with ChangeNotifier {
   // Auth durumunu dinle
   void _initializeAuthState() {
     _authService.user.listen((User? firebaseUser) async {
+      _firebaseSignedIn = firebaseUser != null;
+      if (!_authResolved) {
+        _authResolved = true;
+        notifyListeners();
+      }
       if (firebaseUser == null) {
         // Kullanıcı çıkış yaptı
         _currentUser = null;

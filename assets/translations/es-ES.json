@@ -1846,6 +1846,30 @@
       "female": "Female",
       "male": "Male",
       "unspecified": "Prefer not to say"
+    },
+    "account": {
+      "title": "Create your account",
+      "loginTitle": "Welcome back",
+      "sub": "Your plan, progress and favorites are kept in your account, so they stay with you if you change phones.",
+      "signupTab": "Create account",
+      "loginTab": "Sign in",
+      "email": "Email",
+      "password": "Password",
+      "passwordHint": "At least 6 characters",
+      "showPassword": "Show password",
+      "forgot": "Forgot password?",
+      "resetSent": "We sent a password reset link to your email.",
+      "consent1": "I have read and accept the ",
+      "terms": "Terms of Use",
+      "consent2": " and the ",
+      "privacy": "Privacy Policy",
+      "consent3": ".",
+      "consentNeeded": "Please accept the terms to create an account.",
+      "invalidEmail": "Enter a valid email address.",
+      "shortPassword": "Password must be at least 6 characters.",
+      "submitSignup": "Create account",
+      "submitLogin": "Sign in",
+      "debugSkip": "Developer: skip for now"
     }
   }
 }

@@ -347,7 +347,11 @@ class EvPage extends StatelessWidget {
   final Widget? bottom;
   final Color glow;
   final List<Widget>? actions;
-  const EvPage({super.key, this.title, required this.child, this.bottom, this.glow = EvenlyColors.move, this.actions});
+
+  /// Geri oku; uygulamanın ilk ekranında (dönülecek sayfa yokken) gizlenir.
+  final bool showBack;
+  const EvPage(
+      {super.key, this.title, required this.child, this.bottom, this.glow = EvenlyColors.move, this.actions, this.showBack = true});
 
   @override
   Widget build(BuildContext context) {
@@ -365,11 +369,14 @@ class EvPage extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
                   child: Row(
                     children: [
-                      IconButton(
-                        tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                        onPressed: () => Navigator.of(context).maybePop(),
-                        icon: const Icon(Icons.arrow_back_rounded, color: EvenlyColors.text),
-                      ),
+                      if (showBack)
+                        IconButton(
+                          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                          onPressed: () => Navigator.of(context).maybePop(),
+                          icon: const Icon(Icons.arrow_back_rounded, color: EvenlyColors.text),
+                        )
+                      else
+                        const SizedBox(width: 48, height: 48),
                       Expanded(
                         child: Text(title ?? '', style: EvenlyText.subheading, maxLines: 1, overflow: TextOverflow.ellipsis),
                       ),
