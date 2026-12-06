@@ -53,7 +53,9 @@ class EvenlyPosePreview(context: Context, private val camera: EvenlyPoseCamera) 
         box.addView(previewView, FrameLayout.LayoutParams(mp, mp))
         box.addView(overlay, FrameLayout.LayoutParams(mp, mp))
         root.addView(box, FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, android.view.Gravity.CENTER))
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+            // Alta yaslı: boşluk kalırsa kontrollerin olduğu üstte kalsın, görüntü alt panele değsin.
+            android.view.Gravity.BOTTOM or android.view.Gravity.CENTER_HORIZONTAL))
         camera.attachPreview(this)
     }
 

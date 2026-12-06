@@ -198,6 +198,9 @@ class _LiveCoachScreenState extends State<LiveCoachScreen> with WidgetsBindingOb
                     alignment: Alignment.topCenter,
                     child: _TopBar(c: c, beta: widget.beta, onClose: () => Navigator.maybePop(context), onSwitch: _switchCamera),
                   ),
+                  // Form uyarıları görüntünün alt kenarına biner: sürekli görünmedikleri için
+                  // panelde onlara ayrılmış boş bir şerit kamerayı küçültüyordu.
+                  Align(alignment: Alignment.bottomCenter, child: _WarningBadge(warning: _warningOf(c))),
                 ]),
               ),
               _BottomPanel(c: c, exercise: widget.exercise, onFinish: _finish),
@@ -247,6 +250,43 @@ class _CameraLayer extends StatelessWidget {
   }
 }
 
+/// Aktif takipte gösterilecek form/güvenlik uyarısı (yoksa null).
+Cue? _warningOf(LiveCoachController c) {
+  final show = c.output?.show;
+  if (_stateOf(c) != CoachState.active || c.guide == null || show == null) return null;
+  return show.kind == CueKind.form || show.kind == CueKind.safety ? show : null;
+}
+
+class _WarningBadge extends StatelessWidget {
+  final Cue? warning;
+  const _WarningBadge({required this.warning});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+        child: AnimatedOpacity(
+          opacity: warning == null ? 0 : 1,
+          duration: const Duration(milliseconds: 150),
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.7),
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: EvenlyColors.breath.withValues(alpha: 0.8)),
+            ),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              const Icon(Icons.error_outline_rounded, color: EvenlyColors.breath, size: 18),
+              const SizedBox(width: 6),
+              Flexible(
+                child: Text(warning == null ? '' : cueText(warning!),
+                    style: EvenlyText.bodyStrong.copyWith(color: EvenlyColors.breath), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
+              ),
+            ]),
+          ),
+        ),
+      );
+}
+
 CoachState _stateOf(LiveCoachController c) => c.paused ? CoachState.paused : (c.output?.state ?? CoachState.searching);
 
 class _TopBar extends StatelessWidget {
@@ -291,7 +331,6 @@ class _BottomPanel extends StatelessWidget {
   final VoidCallback onFinish;
   const _BottomPanel({required this.c, required this.exercise, required this.onFinish});
 
-  static const double warningH = 24;
   static const double guideH = 122; // cihaz testi: 150 ile yazının altında boşluk kalıyordu
   static const double controlsH = 60;
 
@@ -302,7 +341,6 @@ class _BottomPanel extends StatelessWidget {
     final target = exercise.dosage.type == DosageType.reps ? exercise.dosage.amount : null;
     final guide = state == CoachState.active ? c.guide : null;
     final show = out?.show;
-    final warning = guide != null && show != null && (show.kind == CueKind.form || show.kind == CueKind.safety) ? show : null;
     final lowConfidence = state == CoachState.active && c.framesReceived > 30 && c.framesWithPose / c.framesReceived < 0.6;
     final message = c.stalled
         ? 'ev.live.cameraError'.tr()
@@ -318,21 +356,6 @@ class _BottomPanel extends StatelessWidget {
       child: Padding(
         padding: const EdgeInsets.fromLTRB(14, 6, 14, 8),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          SizedBox(
-            height: warningH * k,
-            child: AnimatedOpacity(
-              opacity: warning == null ? 0 : 1,
-              duration: const Duration(milliseconds: 150),
-              child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                const Icon(Icons.error_outline_rounded, color: EvenlyColors.breath, size: 18),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(warning == null ? '' : cueText(warning),
-                      style: EvenlyText.bodyStrong.copyWith(color: EvenlyColors.breath), maxLines: 1, overflow: TextOverflow.ellipsis),
-                ),
-              ]),
-            ),
-          ),
           SizedBox(
             height: guideH * k,
             child: guide != null

@@ -17,6 +17,13 @@ class EvenlyVoice {
       final loc = _locales[languageCode] ?? 'en-US';
       final ok = await _tts.isLanguageAvailable(loc);
       await _tts.setLanguage(ok == true ? loc : 'en-US');
+      if (kDebugMode) {
+        // Cihaz testi: telefonda bu dil için hangi sesler var (ses seçimi için).
+        final engine = await _tts.getDefaultEngine;
+        final voices = (await _tts.getVoices as List?) ?? const [];
+        final mine = voices.where((v) => '${(v as Map)['locale']}'.toLowerCase().startsWith(loc.substring(0, 2).toLowerCase()));
+        debugPrint('EvenlyVoice engine=$engine voices(${mine.length}): ${mine.toList()}');
+      }
       await _tts.setSpeechRate(0.5);
       await _tts.setVolume(1.0);
       await _tts.setPitch(1.0);
