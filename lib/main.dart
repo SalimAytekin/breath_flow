@@ -88,6 +88,10 @@ void main() async {
   // 😨 Zone içinde çalıştır - Uncaught exception'ı yakala
   runZonedGuarded(() async {
     WidgetsFlutterBinding.ensureInitialized();
+
+    // Uygulama yalnız dikey tasarlandı; yan çevrilince kamera ve sonuç ekranı
+    // bozuluyordu (cihaz testi 2026-12-06).
+    await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
     
     // 🔤 Google Fonts - Bundle'dan oku, internet indirme kapalı
     GoogleFonts.config.allowRuntimeFetching = false;
