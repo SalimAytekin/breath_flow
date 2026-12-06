@@ -41,6 +41,9 @@ abstract final class EvenlyAssets {
   static const coachHero = AssetSlot('coach_hero', '$root/cards/coach_hero.webp', aspect: 4 / 5, focal: Alignment.topCenter);
   static const coachTeaser = AssetSlot('coach_teaser', '$root/cards/coach_teaser.webp', aspect: 16 / 9);
   static const mindCard = AssetSlot('mind_card', '$root/cards/mind_card.webp', aspect: 16 / 9);
+
+  /// Mind nefes egzersizlerinin kendi (amber tonlu, kare) görselleri.
+  static AssetSlot breath(String path) => AssetSlot('breath:$path', path, aspect: 1, focal: Alignment.center);
   static const progressCard = AssetSlot('progress_card', '$root/cards/progress_card.webp', aspect: 16 / 9);
   static const onboardingHero = AssetSlot('onboarding_hero', '$root/cards/onboarding_hero.webp', aspect: 9 / 16, focal: Alignment.center);
 
@@ -60,7 +63,7 @@ abstract final class EvenlyAssets {
   static Future<void> init([AssetBundle? bundle]) async {
     try {
       final m = await AssetManifest.loadFromAssetBundle(bundle ?? rootBundle);
-      _available = m.listAssets().where((a) => a.startsWith(root)).toSet();
+      _available = m.listAssets().where((a) => a.startsWith(root) || a.startsWith('assets/images/exercises/')).toSet();
     } catch (e) {
       if (kDebugMode) debugPrint('EvenlyAssets.init: $e');
       _available = {};
@@ -126,4 +129,77 @@ class EvArt extends StatelessWidget {
                 ]),
               ),
       );
+}
+
+/// Üstte görsel, altta içerik olan kart. Metin görselin üstüne binmez:
+/// büyük yazı boyutunda ve çeviride kart yalnız aşağı doğru uzar.
+class EvPhotoCard extends StatelessWidget {
+  final AssetSlot slot;
+  final double imageHeight;
+  final Widget child;
+  final VoidCallback? onTap;
+  final Color color;
+  final Color? borderColor;
+  final Color fallback;
+  final IconData? fallbackIcon;
+  final EdgeInsetsGeometry padding;
+  final double radius;
+
+  /// Görselin üstüne (sol üst köşe) konacak küçük öğe, örn. etiket.
+  final Widget? badge;
+
+  const EvPhotoCard({
+    super.key,
+    required this.slot,
+    required this.child,
+    this.imageHeight = 150,
+    this.onTap,
+    this.color = EvenlyColors.surface,
+    this.borderColor,
+    this.fallback = EvenlyColors.move,
+    this.fallbackIcon,
+    this.padding = const EdgeInsets.all(18),
+    this.radius = EvenlySpace.radiusCard,
+    this.badge,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final r = BorderRadius.circular(radius);
+    return Material(
+      color: color,
+      shape: RoundedRectangleBorder(borderRadius: r, side: BorderSide(color: borderColor ?? EvenlyColors.lineSoft)),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SizedBox(
+              height: imageHeight,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  ExcludeSemantics(child: EvArt(slot, fallback: fallback, fallbackIcon: fallbackIcon)),
+                  // görselden içerik zeminine yumuşak geçiş
+                  DecoratedBox(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.bottomCenter,
+                        end: Alignment.center,
+                        colors: [color, color.withValues(alpha: 0)],
+                      ),
+                    ),
+                  ),
+                  if (badge != null) Positioned(left: 12, top: 12, child: badge!),
+                ],
+              ),
+            ),
+            Padding(padding: padding, child: child),
+          ],
+        ),
+      ),
+    );
+  }
 }

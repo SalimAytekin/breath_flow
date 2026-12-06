@@ -9,6 +9,7 @@ import '../../features/body/ui/body_common.dart';
 import '../../features/body/ui/body_labels.dart';
 import '../../features/body/ui/body_tab.dart' show ActivePlanCard, openBodyOnboarding;
 import '../../features/coach/application/coach_catalog.dart';
+import '../assets/evenly_assets.dart';
 import '../shell/evenly_shell.dart';
 import '../widgets/evenly_widgets.dart';
 
@@ -65,7 +66,8 @@ class TodayTab extends StatelessWidget {
               ),
               EvSectionHeader('ev.today.quick'.tr()),
               SizedBox(
-                height: 66 + 46 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6),
+                // görsel + iki satır ad + süre satırı (yazı ölçeğiyle büyür)
+                height: _QuickTile.imageHeight + 18 + 62 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6),
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
@@ -85,10 +87,16 @@ class TodayTab extends StatelessWidget {
                 child: EvCard(
                   color: EvenlyColors.surfaceBreath,
                   borderColor: EvenlyColors.breath.withValues(alpha: 0.25),
+                  padding: const EdgeInsets.all(12),
                   onTap: () => scope?.goTab(EvenlyTabs.mind),
                   child: Row(
                     children: [
-                      const Icon(Icons.spa_rounded, color: EvenlyColors.breath, size: 28),
+                      SizedBox(
+                        width: 76,
+                        height: 76,
+                        child: EvArt(EvenlyAssets.mindCard,
+                            fallback: EvenlyColors.breath, fallbackIcon: Icons.spa_rounded, radius: BorderRadius.circular(14)),
+                      ),
                       const SizedBox(width: 14),
                       Expanded(
                         child: Column(
@@ -180,14 +188,12 @@ class _HeroOnboarding extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return EvCard(
-      padding: const EdgeInsets.all(22),
-      gradient: const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFF24382C), EvenlyColors.surfaceMove],
-      ),
+    return EvPhotoCard(
+      slot: EvenlyAssets.todayHero,
+      imageHeight: 200,
+      color: EvenlyColors.surfaceMove,
       borderColor: EvenlyColors.move.withValues(alpha: 0.3),
+      padding: const EdgeInsets.fromLTRB(22, 4, 22, 22),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -212,9 +218,13 @@ class _Suggested extends StatelessWidget {
   Widget build(BuildContext context) {
     final lang = evLang(context);
     final s = buildFor(context, program, 0);
-    return EvCard(
+    return EvPhotoCard(
+      slot: EvenlyAssets.program(program.id),
+      imageHeight: 140,
+      onTap: () => openProgram(context, program),
       color: EvenlyColors.surfaceMove,
       borderColor: EvenlyColors.move.withValues(alpha: 0.25),
+      padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -240,6 +250,7 @@ class _Suggested extends StatelessWidget {
 }
 
 class _QuickTile extends StatelessWidget {
+  static const imageHeight = 84.0;
   final Program program;
   const _QuickTile({required this.program});
 
@@ -250,22 +261,19 @@ class _QuickTile extends StatelessWidget {
     final g = program.goals.isEmpty ? Goal.posture : program.goals.first;
     return SizedBox(
       width: 160,
-      child: EvCard(
-        padding: const EdgeInsets.all(14),
+      child: EvPhotoCard(
+        slot: EvenlyAssets.program(program.id),
+        imageHeight: _QuickTile.imageHeight,
+        fallbackIcon: g.icon,
         radius: EvenlySpace.radiusTile,
+        padding: const EdgeInsets.fromLTRB(12, 2, 12, 12),
         onTap: () => openSession(context, program, 0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Icon(g.icon, color: EvenlyColors.move, size: 20),
-                const Spacer(),
-                Text(minutesLabel(minutes), style: EvenlyText.small),
-              ],
-            ),
-            const Spacer(),
             Text(program.name.of(lang), style: EvenlyText.bodyStrong, maxLines: 2, overflow: TextOverflow.ellipsis),
+            const SizedBox(height: 2),
+            EvMeta(Icons.schedule_rounded, minutesLabel(minutes)),
           ],
         ),
       ),
@@ -283,19 +291,17 @@ class _CoachTeaser extends StatelessWidget {
     final access = context.watch<CoachAccess>();
     final catalog = CoachCatalog(content);
     final beta = catalog.tryable.length;
-    return EvCard(
+    return EvPhotoCard(
+      slot: EvenlyAssets.coachTeaser,
+      imageHeight: 140,
       onTap: onTap,
       color: const Color(0xFF1C222B),
       borderColor: EvenlyColors.coach.withValues(alpha: 0.3),
+      fallback: EvenlyColors.coach,
+      fallbackIcon: Icons.center_focus_strong_rounded,
+      padding: const EdgeInsets.fromLTRB(18, 2, 12, 16),
       child: Row(
         children: [
-          Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(color: EvenlyColors.coach.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(16)),
-            child: const Icon(Icons.center_focus_strong_rounded, color: EvenlyColors.coach, size: 28),
-          ),
-          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

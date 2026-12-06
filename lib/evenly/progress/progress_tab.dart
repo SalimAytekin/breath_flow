@@ -7,6 +7,7 @@ import '../../features/coach/application/coach_history.dart';
 import '../../features/body/data/body_content.dart';
 import '../../features/body/ui/body_labels.dart';
 import '../../features/body/ui/body_tab.dart' show ActivePlanCard;
+import '../assets/evenly_assets.dart';
 import '../shell/evenly_shell.dart';
 import '../today/today_tab.dart' show WeekStrip;
 import '../widgets/evenly_widgets.dart';
@@ -66,11 +67,13 @@ class ProgressTab extends StatelessWidget {
             if (progress.history.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
-                child: EvCard(
+                child: EvPhotoCard(
+                  slot: EvenlyAssets.progressCard,
+                  imageHeight: 150,
+                  fallbackIcon: Icons.insights_outlined,
+                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
                   child: Column(
                     children: [
-                      const Icon(Icons.insights_outlined, color: EvenlyColors.textFaint, size: 32),
-                      const SizedBox(height: 10),
                       Text('ev.progress.empty'.tr(), style: EvenlyText.caption, textAlign: TextAlign.center),
                       const SizedBox(height: 14),
                       EvButton('ev.progress.goBody'.tr(), kind: EvButtonKind.secondary, onPressed: () => scope?.goTab(EvenlyTabs.body)),

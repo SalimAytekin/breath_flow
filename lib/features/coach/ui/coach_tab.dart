@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/shell/evenly_shell.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../evenly/access/evenly_access.dart';
@@ -116,25 +117,18 @@ class _Hero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final first = tryable.isEmpty ? null : tryable.first;
-    return EvCard(
-      padding: const EdgeInsets.all(22),
-      gradient: const LinearGradient(
-        begin: Alignment.topLeft,
-        end: Alignment.bottomRight,
-        colors: [Color(0xFF223042), Color(0xFF1A1F27)],
-      ),
+    return EvPhotoCard(
+      slot: EvenlyAssets.coachHero,
+      imageHeight: 210,
+      color: const Color(0xFF1A1F27),
       borderColor: EvenlyColors.coach.withValues(alpha: 0.3),
+      fallback: EvenlyColors.coach,
+      fallbackIcon: Icons.center_focus_strong_rounded,
+      padding: const EdgeInsets.fromLTRB(22, 4, 22, 22),
+      badge: EvTag('ev.camera.betaShort'.tr(), color: EvenlyColors.coach),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              const Icon(Icons.center_focus_strong_rounded, color: EvenlyColors.coach, size: 30),
-              const Spacer(),
-              EvTag('ev.camera.betaShort'.tr(), color: EvenlyColors.coach),
-            ],
-          ),
-          const SizedBox(height: 16),
           Text('ev.coach.heroTitle'.tr(), style: EvenlyText.title),
           const SizedBox(height: 8),
           Text('ev.coach.heroBody'.tr(), style: EvenlyText.body),

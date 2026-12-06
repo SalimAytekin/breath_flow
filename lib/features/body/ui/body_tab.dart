@@ -200,9 +200,12 @@ class ActivePlanCard extends StatelessWidget {
     final next = finished ? program.totalSessions - 1 : done;
     final session = buildFor(context, program, next);
     final week = program.isPlan ? next ~/ program.sessionsPerWeek + 1 : 1;
-    return EvCard(
+    return EvPhotoCard(
+      slot: EvenlyAssets.program(program.id),
+      imageHeight: 140,
       color: EvenlyColors.surfaceMove,
       borderColor: EvenlyColors.move.withValues(alpha: 0.25),
+      padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
       onTap: () => openProgram(context, program),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

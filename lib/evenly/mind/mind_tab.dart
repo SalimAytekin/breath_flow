@@ -8,6 +8,7 @@ import '../../models/sleep_entry.dart';
 import '../../models/sound_item.dart';
 import '../../providers/sleep_provider.dart';
 import '../access/evenly_access.dart';
+import '../assets/evenly_assets.dart';
 import '../shell/evenly_shell.dart';
 import '../widgets/evenly_widgets.dart';
 import 'breath_setup_screen.dart';
@@ -39,7 +40,14 @@ class MindTab extends StatelessWidget {
                 children: [
                   EvTopBar(overline: 'ev.nav.mind'.tr(), title: 'ev.mind.title'.tr(), onProfile: scope?.openProfile),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 4, EvenlySpace.page, 12),
+                    padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 4, EvenlySpace.page, 0),
+                    child: SizedBox(
+                      height: 150,
+                      child: EvArt(EvenlyAssets.mindCard, fallback: EvenlyColors.breath, fallbackIcon: Icons.spa_rounded, radius: BorderRadius.circular(EvenlySpace.radiusCard)),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 20, EvenlySpace.page, 12),
                     child: Text('ev.mind.howNow'.tr(), style: EvenlyText.heading),
                   ),
                   Padding(
@@ -48,7 +56,7 @@ class MindTab extends StatelessWidget {
                   ),
                   EvSectionHeader('ev.mind.breath'.tr()),
                   SizedBox(
-                    height: 168,
+                    height: _BreathCard.imageHeight + 18 + 62 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6),
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
@@ -156,6 +164,7 @@ class _MoodGrid extends StatelessWidget {
 }
 
 class _BreathCard extends StatelessWidget {
+  static const imageHeight = 96.0;
   final BreathingExercise exercise;
   final VoidCallback onTap;
   const _BreathCard({required this.exercise, required this.onTap});
@@ -165,29 +174,27 @@ class _BreathCard extends StatelessWidget {
     final locked = exercise.isPremium && !context.watch<EvenlyAccess>().isPremium;
     return SizedBox(
       width: 156,
-      child: EvCard(
+      child: EvPhotoCard(
+        slot: EvenlyAssets.breath(exercise.imagePath),
+        imageHeight: imageHeight,
         onTap: onTap,
+        fallback: EvenlyColors.breath,
+        fallbackIcon: Icons.air_rounded,
         radius: EvenlySpace.radiusTile,
-        padding: const EdgeInsets.all(14),
+        padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
+        badge: locked
+            ? Container(
+                padding: const EdgeInsets.all(5),
+                decoration: BoxDecoration(color: EvenlyColors.background.withValues(alpha: 0.7), shape: BoxShape.circle),
+                child: const Icon(Icons.lock_outline_rounded, color: EvenlyColors.text, size: 16),
+              )
+            : null,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(
-              children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(color: EvenlyColors.breath.withValues(alpha: 0.14), shape: BoxShape.circle),
-                  child: const Icon(Icons.air_rounded, color: EvenlyColors.breath, size: 20),
-                ),
-                const Spacer(),
-                if (locked) const Icon(Icons.lock_outline_rounded, color: EvenlyColors.textMuted, size: 18),
-              ],
-            ),
-            const Spacer(),
             Text(MindCatalog.shortName(exercise), style: EvenlyText.bodyStrong, maxLines: 2, overflow: TextOverflow.ellipsis),
             const SizedBox(height: 4),
-            Text(MindCatalog.rhythm(exercise), style: EvenlyText.small, maxLines: 1),
+            Text(MindCatalog.rhythm(exercise), style: EvenlyText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
           ],
         ),
       ),

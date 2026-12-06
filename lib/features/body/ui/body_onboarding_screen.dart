@@ -1,5 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+
+import '../../../evenly/assets/evenly_assets.dart';
 import 'package:provider/provider.dart';
 
 import '../../../evenly/theme/evenly_theme.dart';
@@ -149,7 +151,8 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     );
   }
 
-  Widget _option({required String title, String? sub, IconData? icon, required bool selected, required VoidCallback onTap, String? badge}) {
+  Widget _option(
+      {required String title, String? sub, IconData? icon, AssetSlot? image, required bool selected, required VoidCallback onTap, String? badge}) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Semantics(
@@ -158,12 +161,22 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
         child: EvCard(
           onTap: onTap,
           radius: EvenlySpace.radiusTile,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: EdgeInsets.symmetric(horizontal: image != null ? 10 : 16, vertical: image != null ? 10 : 14),
           color: selected ? EvenlyColors.move.withValues(alpha: 0.14) : EvenlyColors.surface,
           borderColor: selected ? EvenlyColors.move : EvenlyColors.line,
           child: Row(
             children: [
-              if (icon != null) ...[Icon(icon, color: selected ? EvenlyColors.move : EvenlyColors.textMuted), const SizedBox(width: 14)],
+              if (image != null) ...[
+                SizedBox(
+                  width: 68,
+                  height: 68,
+                  child: EvArt(image, fallbackIcon: icon, radius: BorderRadius.circular(14)),
+                ),
+                const SizedBox(width: 14),
+              ] else if (icon != null) ...[
+                Icon(icon, color: selected ? EvenlyColors.move : EvenlyColors.textMuted),
+                const SizedBox(width: 14),
+              ],
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -193,14 +206,12 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
 
   Widget _intro() {
     return ListView(
-      padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 40, EvenlySpace.page, 24),
+      padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 16, EvenlySpace.page, 24),
       children: [
-        Container(
-          width: 84,
-          height: 84,
-          alignment: Alignment.centerLeft,
-          decoration: BoxDecoration(color: EvenlyColors.move.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(26)),
-          child: const Center(child: Icon(Icons.directions_run_rounded, color: EvenlyColors.move, size: 42)),
+        SizedBox(
+          height: 220,
+          child: EvArt(EvenlyAssets.onboardingHero,
+              fallbackIcon: Icons.directions_run_rounded, radius: BorderRadius.circular(EvenlySpace.radiusCard)),
         ),
         const SizedBox(height: 28),
         Text('ev.onb.hello'.tr(), style: EvenlyText.display),
@@ -234,6 +245,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
               title: g.label,
               sub: g.hint,
               icon: g.icon,
+              image: EvenlyAssets.goal(g.name),
               selected: _goals.contains(g),
               badge: _goals.contains(g) ? '${_goals.indexOf(g) + 1}' : null,
               onTap: () => setState(() {

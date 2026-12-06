@@ -1,6 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../evenly/assets/evenly_assets.dart';
+
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../domain/body_models.dart';
@@ -21,6 +23,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   Goal? _goal;
   bool _noEquipment = false;
   bool _cameraOnly = false;
+  String? _area;
   String _q = '';
 
   @override
@@ -39,6 +42,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
         final list = content.exerciseList.where((e) {
           if (_cat != null && e.category != _cat) return false;
           if (_goal != null && !e.goals.contains(_goal)) return false;
+          if (_area != null && !e.areas.contains(_area)) return false;
           if (_noEquipment && e.equipment.any((x) => x != Equipment.none && x != Equipment.wall)) return false;
           if (_cameraOnly && e.camera.status == CameraStatus.none) return false;
           if (q.isNotEmpty && !e.name.of(lang).toLowerCase().contains(q) && !e.name.of('en').toLowerCase().contains(q)) {
@@ -77,6 +81,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 ),
               ),
             ),
+            SliverToBoxAdapter(child: _areaRow(content.exerciseList)),
+            const SliverToBoxAdapter(child: SizedBox(height: 10)),
             SliverToBoxAdapter(
               child: _chipRow([
                 EvChip('ev.common.allCategories'.tr(), selected: _cat == null, onTap: () => setState(() => _cat = null)),
@@ -127,6 +133,65 @@ class _LibraryScreenState extends State<LibraryScreen> {
           ],
         );
       }),
+    );
+  }
+
+  /// Vücut bölgesi seçici: silüet görselli kutular, içerikte en çok geçen bölge önce.
+  Widget _areaRow(List<Exercise> all) {
+    final counts = <String, int>{};
+    for (final e in all) {
+      for (final a in e.areas) {
+        counts[a] = (counts[a] ?? 0) + 1;
+      }
+    }
+    final areas = counts.keys.toList()..sort((a, b) => counts[b]!.compareTo(counts[a]!));
+    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
+    return SizedBox(
+      height: 72 + 36 * scale,
+      child: ListView.separated(
+        scrollDirection: Axis.horizontal,
+        padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+        itemCount: areas.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 10),
+        itemBuilder: (_, i) {
+          final a = areas[i];
+          final on = _area == a;
+          return Semantics(
+            button: true,
+            selected: on,
+            label: areaLabel(a),
+            excludeSemantics: true,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(16),
+              onTap: () => setState(() => _area = on ? null : a),
+              child: SizedBox(
+                width: 72,
+                child: Column(
+                  children: [
+                    Container(
+                      width: 64,
+                      height: 64,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: on ? EvenlyColors.move : EvenlyColors.line, width: on ? 2 : 1),
+                      ),
+                      child: EvArt(EvenlyAssets.region(a), fallbackIcon: Icons.accessibility_new_rounded, radius: BorderRadius.circular(15)),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      areaLabel(a),
+                      style: EvenlyText.small.copyWith(color: on ? EvenlyColors.text : EvenlyColors.textMuted),
+                      maxLines: 2,
+                      textAlign: TextAlign.center,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        },
+      ),
     );
   }
 
