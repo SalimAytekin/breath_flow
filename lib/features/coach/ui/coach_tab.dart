@@ -89,7 +89,7 @@ class CoachTab extends StatelessWidget {
                       for (final k in ['c1', 'c2', 'c3', 'c4', 'c5'])
                         Padding(
                           padding: const EdgeInsets.only(bottom: 6),
-                          child: EvMeta(Icons.check_rounded, 'ev.coach.$k'.tr(), color: EvenlyColors.textBody),
+                          child: EvMeta(Icons.check_rounded, 'ev.coach.$k'.tr(), color: EvenlyColors.textBody, maxLines: 3),
                         ),
                       const Divider(color: EvenlyColors.lineSoft, height: 24),
                       EvMeta(Icons.lock_outline_rounded, 'ev.coach.privacyTitle'.tr(), color: EvenlyColors.coach),

@@ -9,7 +9,6 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import androidx.camera.view.PreviewView
 import com.breathflow.app.GraphicOverlay
-import com.google.mlkit.vision.pose.Pose
 import com.google.mlkit.vision.pose.PoseLandmark
 import io.flutter.plugin.common.StandardMessageCodec
 import io.flutter.plugin.platform.PlatformView
@@ -100,7 +99,11 @@ class AspectBox(context: Context) : FrameLayout(context) {
  * Sade iskelet: gövde, kollar, bacaklar ve baş (kulak–göz–burun). Düşük güvenli
  * noktalar çizilmez — kullanıcı "görülmeyen" bölgeyi böylece anlar.
  */
-class EvenlySkeletonGraphic(overlay: GraphicOverlay, private val pose: Pose) : GraphicOverlay.Graphic(overlay) {
+class EvenlySkeletonGraphic(
+    overlay: GraphicOverlay,
+    /** 33 × (x, y, inFrameLikelihood), One Euro ile yumuşatılmış görüntü pikselleri. */
+    private val pts: FloatArray,
+) : GraphicOverlay.Graphic(overlay) {
     private val line = Paint().apply {
         color = Color.argb(230, 160, 190, 235)
         strokeWidth = 8f
@@ -115,18 +118,15 @@ class EvenlySkeletonGraphic(overlay: GraphicOverlay, private val pose: Pose) : G
     }
 
     override fun draw(canvas: Canvas) {
+        fun ok(i: Int) = pts[i * 3 + 2] >= MIN_LIKELIHOOD
+        fun x(i: Int) = translateX(pts[i * 3])
+        fun y(i: Int) = translateY(pts[i * 3 + 1])
         for ((a, b) in BONES) {
-            val p = pose.getPoseLandmark(a) ?: continue
-            val q = pose.getPoseLandmark(b) ?: continue
-            if (p.inFrameLikelihood < MIN_LIKELIHOOD || q.inFrameLikelihood < MIN_LIKELIHOOD) continue
-            canvas.drawLine(
-                translateX(p.position.x), translateY(p.position.y),
-                translateX(q.position.x), translateY(q.position.y), line,
-            )
+            if (!ok(a) || !ok(b)) continue
+            canvas.drawLine(x(a), y(a), x(b), y(b), line)
         }
-        for (lm in pose.allPoseLandmarks) {
-            if (lm.landmarkType !in JOINTS || lm.inFrameLikelihood < MIN_LIKELIHOOD) continue
-            canvas.drawCircle(translateX(lm.position.x), translateY(lm.position.y), 10f, dot)
+        for (i in JOINTS) {
+            if (ok(i)) canvas.drawCircle(x(i), y(i), 10f, dot)
         }
     }
 

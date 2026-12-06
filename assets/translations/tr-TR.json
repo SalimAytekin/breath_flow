@@ -1581,6 +1581,26 @@
       "startPosition": "Başlangıç pozisyonuna geç",
       "holdStill": "Birkaç saniye hareketsiz kal",
       "headStraight": "Başını dik tut, karşıya bak",
+      "guide": {
+        "tilt": {
+          "right": "Sağ kulağını yavaşça sağ omzuna doğru eğ",
+          "left": "Şimdi sol kulağını sol omzuna doğru eğ"
+        },
+        "other": {
+          "right": "O tarafı tamamladın, şimdi sağa eğ",
+          "left": "O tarafı tamamladın, şimdi sola eğ"
+        },
+        "hold": "Böyle tut",
+        "center": "Başını yavaşça ortaya getir",
+        "centerDone": "Ortaya dön, bir tekrar tamam",
+        "down": "Yavaşça aşağı in",
+        "up": "Şimdi yukarı kalk",
+        "hint": {
+          "neck_side_bend": "Başını çevirme, burnun karşıya baksın. Omuzlarını aşağıda tut.",
+          "squat": "Topukların yerde, göğsün dik kalsın.",
+          "sit_to_stand": "Ellerini kullanmadan kalk, tam dikleş."
+        }
+      },
       "standTall": "Dik dur, ayaklar kalça genişliğinde",
       "sitDown": "Sandalyeye otur, ayaklar yerde",
       "shoulderHike": "Omuzlarını aşağıda tut",

@@ -1573,6 +1573,26 @@
       "startPosition": "Get into the starting position",
       "holdStill": "Hold still for a few seconds",
       "headStraight": "Keep your head upright, look ahead",
+      "guide": {
+        "tilt": {
+          "right": "Slowly tilt your right ear toward your right shoulder",
+          "left": "Now tilt your left ear toward your left shoulder"
+        },
+        "other": {
+          "right": "That side is done, now tilt right",
+          "left": "That side is done, now tilt left"
+        },
+        "hold": "Hold it there",
+        "center": "Slowly bring your head back to center",
+        "centerDone": "Back to center, one rep done",
+        "down": "Lower slowly",
+        "up": "Now come back up",
+        "hint": {
+          "neck_side_bend": "Don't turn your head, keep your nose facing forward. Keep your shoulders down.",
+          "squat": "Keep your heels down and your chest up.",
+          "sit_to_stand": "Stand up without using your hands, all the way tall."
+        }
+      },
       "standTall": "Stand tall, feet hip-width apart",
       "sitDown": "Sit on the chair, feet on the floor",
       "shoulderHike": "Keep your shoulders down",

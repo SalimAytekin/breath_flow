@@ -6,6 +6,7 @@ import '../engine/cue_manager.dart';
 import '../engine/movement_analyzer.dart';
 import '../engine/movement_spec.dart';
 import '../platform/pose_stream.dart';
+import 'coach_guide.dart';
 
 enum LiveCoachPhase { idle, starting, running, error, finished }
 
@@ -81,6 +82,23 @@ class LiveCoachController extends ChangeNotifier {
   }
 
   /// Tek bir native olayını işler (testlerde doğrudan çağrılır).
+  /// Şu anki adım adım yönerge (yalnız aktif takipte).
+  GuideStep? guide;
+  String? _lastGuideKey;
+
+  void _updateGuide(AnalyzerOutput out) {
+    final g = guideFor(out, spec, mirrored: frontCamera);
+    guide = g;
+    final key = g?.key;
+    if (key == _lastGuideKey) return;
+    _lastGuideKey = key;
+    // Yön yönergeleri sesli de söylenir; tut/ortaya dön/diğer taraf zaten motorun
+    // kendi sesli ipuçlarıdır (çift konuşmayı önlemek için burada söylenmez).
+    if (key != null && (key == 'guide.tilt.right' || key.startsWith('guide.other.'))) {
+      onSpeak?.call(Cue(key, CueKind.progress));
+    }
+  }
+
   @visibleForTesting
   void handle(PoseStreamEvent e) {
     _lastEvent = DateTime.now();
@@ -95,6 +113,7 @@ class LiveCoachController extends ChangeNotifier {
         output = out;
         final cue = out.speak;
         if (cue != null && cue.speak) onSpeak?.call(cue);
+        _updateGuide(out);
       case PreviewInfoEvent(:final width, :final height, :final rotation):
         previewWidth = width;
         previewHeight = height;

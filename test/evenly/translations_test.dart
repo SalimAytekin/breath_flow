@@ -61,6 +61,7 @@ Set<String> _usedKeys() {
     'ev.source.': RepSource.values.map((e) => e.name).toList(),
     'ev.live.': [...CoachState.values.map((e) => e.name), 'setup1', 'setup2', 'setup3'],
     'ev.rom.': CoachSpecs.all.values.map((s) => s.romLabelKey).whereType<String>().toList(),
+    'ev.cue.guide.hint.': CoachSpecs.all.values.map((s) => s.id).toList(),
     'ev.fault.': {for (final s in CoachSpecs.all.values) ...s.faults.map((f) => f.id)}.toList(),
     // motorun ürettiği tüm ipucu anahtarları (movement_analyzer.dart) + spec'lerin
     // başlangıç ve hata ipuçları
@@ -68,6 +69,10 @@ Set<String> _usedKeys() {
       'partial', 'hold', 'holdLost', 'otherSide', 'backToCenter', 'begin', 'backInView', 'holdStill',
       ...PositionIssue.values.map((e) => 'issue.${e.name}'),
       for (final s in CoachSpecs.all.values) ...[s.startCue, ...s.faults.map((f) => f.id)],
+      // adım adım yönlendirme (coach_guide.dart)
+      'guide.tilt.right', 'guide.tilt.left', 'guide.other.right', 'guide.other.left',
+      'guide.hold', 'guide.center', 'guide.centerDone', 'guide.down', 'guide.up',
+      for (final s in CoachSpecs.all.values) 'guide.hint.${s.id}',
     }.toList(),
   };
   for (final k in keys) {

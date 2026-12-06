@@ -48,6 +48,9 @@ class AnalyzerOutput {
   final BodySide side;
   final PoseFrame? frame;
 
+  /// Dönüşümlü tutma deseninde bu tekrarda tamamlanan taraflar ('left'/'right').
+  final Set<String> doneSides;
+
   const AnalyzerOutput({
     required this.state,
     required this.reps,
@@ -63,6 +66,7 @@ class AnalyzerOutput {
     this.show,
     this.activeFaults = const [],
     this.frame,
+    this.doneSides = const {},
   });
 }
 
@@ -368,6 +372,7 @@ class MovementAnalyzer {
       show: this.cues.visibleAt(t),
       activeFaults: faults,
       frame: frame,
+      doneSides: detector is AlternatingHoldDetector ? (detector as AlternatingHoldDetector).doneSides : const {},
     );
   }
 

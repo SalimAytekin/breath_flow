@@ -11,6 +11,7 @@ import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../body/application/evenly_voice.dart';
 import '../../body/domain/body_models.dart';
+import '../application/coach_guide.dart';
 import '../application/coach_history.dart';
 import '../application/live_coach_controller.dart';
 import '../engine/cue_manager.dart';
@@ -249,7 +250,9 @@ class _Hud extends StatelessWidget {
     final out = c.output;
     final state = c.paused ? CoachState.paused : (out?.state ?? CoachState.searching);
     final target = exercise.dosage.type == DosageType.reps ? exercise.dosage.amount : null;
-    final show = out?.show;
+    final guide = state == CoachState.active ? c.guide : null;
+    final rawShow = out?.show;
+    final show = guide != null && rawShow != null && rawShow.kind != CueKind.form && rawShow.kind != CueKind.safety ? null : rawShow;
     final lowConfidence = state == CoachState.active && c.framesReceived > 30 && c.framesWithPose / c.framesReceived < 0.6;
     final stateColor = switch (state) {
       CoachState.active => EvenlyColors.move,
@@ -288,6 +291,10 @@ class _Hud extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
             ),
+          if (guide != null) ...[
+            const SizedBox(height: 10),
+            _GuidePanel(step: guide, hintKey: 'ev.cue.guide.hint.${c.spec.id}'),
+          ],
           const SizedBox(height: 12),
           Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Expanded(
@@ -299,10 +306,6 @@ class _Hud extends StatelessWidget {
                   child: Text('${out?.reps ?? 0}', style: EvenlyText.counter.copyWith(shadows: const [Shadow(blurRadius: 12)])),
                 ),
                 if (target != null) Text('ev.live.target'.tr(args: ['$target']), style: EvenlyText.caption.copyWith(color: EvenlyColors.text)),
-                if ((out?.holdProgress ?? 0) > 0) ...[
-                  const SizedBox(height: 8),
-                  SizedBox(width: 160, child: EvProgressBar(out!.holdProgress, color: EvenlyColors.move)),
-                ],
               ]),
             ),
             Column(mainAxisSize: MainAxisSize.min, children: [
@@ -313,6 +316,48 @@ class _Hud extends StatelessWidget {
           ]),
         ],
       ),
+    );
+  }
+}
+
+/// "Şimdi ne yapmalıyım?" paneli: büyük yönerge, yön oku, hedefe ilerleme
+/// çubuğu, tutma geri sayımı ve hareketin kısa form notu.
+class _GuidePanel extends StatelessWidget {
+  final GuideStep step;
+  final String hintKey;
+  const _GuidePanel({required this.step, required this.hintKey});
+
+  @override
+  Widget build(BuildContext context) {
+    final holding = step.countdown != null;
+    final color = holding ? EvenlyColors.move : EvenlyColors.coach;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
+      decoration: BoxDecoration(
+        color: Colors.black.withValues(alpha: 0.66),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color.withValues(alpha: 0.6), width: 1.5),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        Row(children: [
+          if (step.arrow == -1) Icon(Icons.arrow_back_rounded, color: color, size: 40),
+          Expanded(
+            child: Text('ev.cue.${step.key}'.tr(), style: EvenlyText.heading, textAlign: TextAlign.center),
+          ),
+          if (step.arrow == 1) Icon(Icons.arrow_forward_rounded, color: color, size: 40),
+          if (holding)
+            Padding(
+              padding: const EdgeInsets.only(left: 12),
+              child: Text('${step.countdown}', style: EvenlyText.counter.copyWith(color: color, fontSize: 56, height: 1)),
+            ),
+        ]),
+        if (step.progress != null) ...[
+          const SizedBox(height: 10),
+          EvProgressBar(step.progress!, color: color),
+        ],
+        const SizedBox(height: 8),
+        Text(hintKey.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.text), textAlign: TextAlign.center),
+      ]),
     );
   }
 }

@@ -77,6 +77,7 @@ class EvenlyPoseCamera(
     private val running = AtomicBoolean(false)
     private val busy = AtomicBoolean(false)
     private var frontCamera = true
+    private val smoother = LandmarkSmoother(LANDMARKS)
 
     // basit ölçümler (Dart'a durum olarak gönderilir; doğrulanmış değer değildir)
     private var framesProcessed = 0L
@@ -168,6 +169,7 @@ class EvenlyPoseCamera(
                 preview.setSurfaceProvider(host.previewView.surfaceProvider)
                 previewUseCase = preview
                 host.overlay.clear()
+                smoother.reset()
 
                 val analysis = ImageAnalysis.Builder()
                     .setResolutionSelector(selector)
@@ -212,7 +214,7 @@ class EvenlyPoseCamera(
         det.process(input)
             .addOnSuccessListener { pose ->
                 emit(pack(pose, tMs, w, h))
-                draw(pose, w, h)
+                draw(pose, tMs, w, h)
             }
             .addOnFailureListener { e -> Log.w(TAG, "pose failed", e) }
             .addOnCompleteListener {
@@ -248,8 +250,18 @@ class EvenlyPoseCamera(
     }
 
     /** Örnek uygulamadaki gibi: dik görüntü boyutu + ön kamerada ayna → GraphicOverlay. */
-    private fun draw(pose: Pose, w: Int, h: Int) {
+    private fun draw(pose: Pose, tMs: Long, w: Int, h: Int) {
         val front = frontCamera
+        // Ekrandaki iskelet için One Euro yumuşatma (analiz iş parçacığında, sırayla).
+        val pts = FloatArray(LANDMARKS * 3)
+        val tSec = tMs / 1000.0
+        for (lm in pose.allPoseLandmarks) {
+            val i = lm.landmarkType
+            if (i < 0 || i >= LANDMARKS) continue
+            pts[i * 3] = smoother.x(i, lm.position.x, tSec)
+            pts[i * 3 + 1] = smoother.y(i, lm.position.y, tSec)
+            pts[i * 3 + 2] = lm.inFrameLikelihood
+        }
         main.post {
             val host = previewHost ?: return@post
             val overlay = host.overlay
@@ -257,7 +269,7 @@ class EvenlyPoseCamera(
             host.setImageAspect(w, h)
             overlay.setImageSourceInfo(w, h, front)
             overlay.clear()
-            overlay.add(EvenlySkeletonGraphic(overlay, pose))
+            overlay.add(EvenlySkeletonGraphic(overlay, pts))
             overlay.postInvalidate()
         }
     }

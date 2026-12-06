@@ -277,16 +277,18 @@ class EvMeta extends StatelessWidget {
   final IconData icon;
   final String text;
   final Color color;
-  const EvMeta(this.icon, this.text, {super.key, this.color = EvenlyColors.textMuted});
+  final int maxLines;
+  const EvMeta(this.icon, this.text, {super.key, this.color = EvenlyColors.textMuted, this.maxLines = 1});
 
   @override
   Widget build(BuildContext context) {
     return Row(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: maxLines > 1 ? CrossAxisAlignment.start : CrossAxisAlignment.center,
       children: [
-        Icon(icon, size: 15, color: color),
+        Padding(padding: EdgeInsets.only(top: maxLines > 1 ? 2 : 0), child: Icon(icon, size: 15, color: color)),
         const SizedBox(width: 5),
-        Flexible(child: Text(text, style: EvenlyText.small.copyWith(color: color), maxLines: 1, overflow: TextOverflow.ellipsis)),
+        Flexible(child: Text(text, style: EvenlyText.small.copyWith(color: color), maxLines: maxLines, overflow: TextOverflow.ellipsis)),
       ],
     );
   }
