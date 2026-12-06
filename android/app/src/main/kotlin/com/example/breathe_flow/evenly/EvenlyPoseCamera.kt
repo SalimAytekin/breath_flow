@@ -257,6 +257,7 @@ class EvenlyPoseCamera(
         framesProcessed = 0
         inferenceSumMs = 0
         lastStatsMs = now
+        Log.d(TAG, "stats fps=%.1f inferenceMs=%.1f".format(fps, inf))
         sendStatus(mapOf("type" to "stats", "fps" to fps, "inferenceMs" to inf))
     }
 
