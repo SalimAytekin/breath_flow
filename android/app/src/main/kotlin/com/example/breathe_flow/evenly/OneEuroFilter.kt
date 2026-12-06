@@ -10,8 +10,9 @@ import kotlin.math.abs
  * filtresini uygular.
  */
 class OneEuroFilter(
-    private val minCutoff: Double = 1.0,
-    private val beta: Double = 0.02,
+    // Cihaz testi 2026-12-06: 1.0 Hz ile hafif titreme kaldı; durgunken daha güçlü yumuşatma.
+    private val minCutoff: Double = 0.5,
+    private val beta: Double = 0.03,
     private val dCutoff: Double = 1.0,
 ) {
     private var xPrev = 0.0
