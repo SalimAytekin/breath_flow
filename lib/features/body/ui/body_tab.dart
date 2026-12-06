@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/shell/evenly_shell.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
@@ -120,7 +121,8 @@ class _BodyTabState extends State<BodyTab> {
                 sliver: SliverGrid(
                   gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                     maxCrossAxisExtent: 220,
-                    mainAxisExtent: 96,
+                    // Kategori fotoğrafları 3:2; kart biraz daha uzun ki iki satır metin rahat sığsın.
+                    childAspectRatio: 1.35,
                     crossAxisSpacing: 12,
                     mainAxisSpacing: 12,
                   ),
@@ -248,32 +250,46 @@ class _CategoryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final c = category.color;
-    return EvCard(
-      padding: const EdgeInsets.all(14),
-      radius: EvenlySpace.radiusTile,
-      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => LibraryScreen(category: category))),
-      child: Row(
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(color: c.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(12)),
-            child: Icon(category.icon, color: c, size: 22),
+    final r = BorderRadius.circular(EvenlySpace.radiusTile);
+    return Semantics(
+      button: true,
+      label: '${category.label}, ${'ev.unit.moves'.tr(args: ['$count'])}',
+      excludeSemantics: true,
+      child: Material(
+        color: EvenlyColors.surface,
+        borderRadius: r,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => LibraryScreen(category: category))),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              // Fotoğraf: kişi genelde ortada/sağda; alttan karartma metni okunur kılar.
+              EvArt(
+                EvenlyAssets.category(category.name),
+                fallback: category.color,
+                fallbackIcon: category.icon,
+                scrim: true,
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(category.label,
+                        style: EvenlyText.bodyStrong.copyWith(shadows: _shadow), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text('ev.unit.moves'.tr(args: ['$count']),
+                        style: EvenlyText.small.copyWith(color: EvenlyColors.textBody, shadows: _shadow), maxLines: 1),
+                  ],
+                ),
+              ),
+            ],
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(category.label, style: EvenlyText.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis),
-                Text('ev.unit.moves'.tr(args: ['$count']), style: EvenlyText.small, maxLines: 1),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
+
+  static const _shadow = [Shadow(color: Color(0xAA000000), blurRadius: 6)];
 }
