@@ -219,6 +219,30 @@ class EvChip extends StatelessWidget {
 }
 
 /// Küçük etiket: "Beta · doğrulanmadı", "Premium", "Ücretsiz" vb.
+/// Fotoğraf üstünde okunur, dolu etiket (ör. "Premium", "Ücretsiz başla").
+class EvPill extends StatelessWidget {
+  final String label;
+  final Color color;
+  final Color onColor;
+  final IconData? icon;
+  const EvPill(this.label, {super.key, required this.color, required this.onColor, this.icon});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(999)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (icon != null) ...[Icon(icon, size: 12, color: onColor), const SizedBox(width: 4)],
+          Text(label, maxLines: 1, style: EvenlyText.small.copyWith(color: onColor, fontWeight: FontWeight.w800)),
+        ],
+      ),
+    );
+  }
+}
+
 class EvTag extends StatelessWidget {
   final String label;
   final Color color;

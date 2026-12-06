@@ -52,13 +52,15 @@ void openExercise(BuildContext context, Exercise e) =>
     Navigator.of(context).push(MaterialPageRoute(builder: (_) => ExerciseDetailScreen(exercise: e)));
 
 /// Yatay program listelerinin yüksekliği; yazı ölçeği büyüdükçe artar.
-double programCardHeight(BuildContext context) => 150 + 100 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
+double programCardHeight(BuildContext context, {bool compact = false}) =>
+    (compact ? 168 : 196) + 54 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
 
-/// Program kartı (yatay listelerde).
+/// Program kartı (yatay listelerde): fotoğraf kartın tamamını kaplar, ad ve
+/// kısa bilgi alttaki koyu geçişin üstünde durur. Açıklama detay sayfasında.
 class ProgramCard extends StatelessWidget {
   final Program program;
   final double width;
-  const ProgramCard({super.key, required this.program, this.width = 250});
+  const ProgramCard({super.key, required this.program, this.width = 260});
 
   @override
   Widget build(BuildContext context) {
@@ -68,66 +70,66 @@ class ProgramCard extends StatelessWidget {
     final minutes = buildFor(context, program, done.clamp(0, program.totalSessions - 1)).totalMinutes;
     final premium = context.watch<EvenlyAccess>().isPremium;
     final mainGoal = program.goals.isEmpty ? Goal.posture : program.goals.first;
+    final name = program.name.of(lang);
+    final meta = [
+      minutesLabel(minutes),
+      if (program.isPlan) 'ev.unit.weeks'.tr(args: ['${program.weeks}']),
+      levelLabel(program.level),
+    ].join(' · ');
+    final Widget? tag = program.premium && !premium
+        ? (program.freeWeeks > 0
+            ? EvPill('ev.tag.freeStart'.tr(), color: EvenlyColors.move, onColor: EvenlyColors.onMove)
+            : EvPill('ev.tag.premium'.tr(), color: EvenlyColors.breath, onColor: EvenlyColors.background, icon: Icons.lock_rounded))
+        : (!program.premium ? EvPill('ev.tag.free'.tr(), color: EvenlyColors.background.withValues(alpha: 0.72), onColor: EvenlyColors.move) : null);
     return SizedBox(
       width: width,
-      child: EvCard(
-        padding: EdgeInsets.zero,
-        onTap: () => openProgram(context, program),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              height: 92,
-              child: Stack(fit: StackFit.expand, children: [
-                EvArt(
-                  EvenlyAssets.program(program.id),
-                  fallbackIcon: mainGoal.icon,
-                  scrim: EvenlyAssets.has(EvenlyAssets.program(program.id)),
-                  radius: const BorderRadius.vertical(top: Radius.circular(EvenlySpace.radiusCard)),
+      child: Semantics(
+        button: true,
+        label: '$name. $meta',
+        excludeSemantics: true,
+        child: Material(
+          color: EvenlyColors.surface,
+          clipBehavior: Clip.antiAlias,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(EvenlySpace.radiusCard)),
+          child: InkWell(
+            onTap: () => openProgram(context, program),
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                EvArt(EvenlyAssets.program(program.id), fallbackIcon: mainGoal.icon),
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: [0.3, 0.62, 1.0],
+                      colors: [Color(0x00141210), Color(0x99141210), Color(0xF2141210)],
+                    ),
+                  ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Row(
+                if (tag != null) Positioned(top: 12, right: 12, child: tag),
+                Positioned(
+                  left: 16,
+                  right: 16,
+                  bottom: 14,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Icon(mainGoal.icon, color: EvenlyColors.move, size: 28),
-                      const Spacer(),
-                      if (program.premium && !premium)
-                        EvTag(program.freeWeeks > 0 ? 'ev.tag.freeStart'.tr() : 'ev.tag.premium'.tr(),
-                            color: program.freeWeeks > 0 ? EvenlyColors.move : EvenlyColors.breath)
-                      else if (!program.premium)
-                        EvTag('ev.tag.free'.tr()),
+                      Text(name, style: EvenlyText.heading.copyWith(height: 1.2), maxLines: 2, overflow: TextOverflow.ellipsis),
+                      const SizedBox(height: 4),
+                      Text(meta,
+                          style: EvenlyText.small.copyWith(color: EvenlyColors.textBody), maxLines: 1, overflow: TextOverflow.ellipsis),
+                      if (program.isPlan && done > 0) ...[
+                        const SizedBox(height: 10),
+                        EvProgressBar(done / program.totalSessions),
+                      ],
                     ],
                   ),
                 ),
-              ]),
+              ],
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(program.name.of(lang), style: EvenlyText.subheading, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  const SizedBox(height: 4),
-                  Text(program.tagline.of(lang), style: EvenlyText.small, maxLines: 2, overflow: TextOverflow.ellipsis),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 12,
-                    runSpacing: 4,
-                    children: [
-                      EvMeta(Icons.schedule_rounded, minutesLabel(minutes)),
-                      if (program.isPlan) EvMeta(Icons.calendar_today_rounded, 'ev.unit.weeks'.tr(args: ['${program.weeks}'])),
-                      EvMeta(Icons.signal_cellular_alt_rounded, levelLabel(program.level)),
-                    ],
-                  ),
-                  if (program.isPlan && done > 0) ...[
-                    const SizedBox(height: 10),
-                    EvProgressBar(done / program.totalSessions),
-                  ],
-                ],
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

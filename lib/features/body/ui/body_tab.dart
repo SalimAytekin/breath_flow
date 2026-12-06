@@ -99,13 +99,13 @@ class _BodyTabState extends State<BodyTab> {
               SliverToBoxAdapter(child: EvSectionHeader('ev.body.quick'.tr())),
               SliverToBoxAdapter(
                 child: SizedBox(
-                  height: cardH,
+                  height: programCardHeight(context, compact: true),
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
                     itemCount: singles.length,
                     separatorBuilder: (_, __) => const SizedBox(width: 12),
-                    itemBuilder: (_, i) => ProgramCard(program: singles[i], width: 210),
+                    itemBuilder: (_, i) => ProgramCard(program: singles[i], width: 196),
                   ),
                 ),
               ),
