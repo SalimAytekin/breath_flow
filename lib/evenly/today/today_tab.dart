@@ -66,8 +66,7 @@ class TodayTab extends StatelessWidget {
               ),
               EvSectionHeader('ev.today.quick'.tr()),
               SizedBox(
-                // görsel + iki satır ad + süre satırı (yazı ölçeğiyle büyür)
-                height: _QuickTile.imageHeight + 18 + 62 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6),
+                height: programCardHeight(context, compact: true),
                 child: ListView.separated(
                   scrollDirection: Axis.horizontal,
                   padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
@@ -188,13 +187,14 @@ class _HeroOnboarding extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return EvPhotoCard(
+    return EvOverlayCard(
       slot: EvenlyAssets.todayHero,
-      imageHeight: 200,
-      color: EvenlyColors.surfaceMove,
+      topSpace: 190,
+      scrimColor: const Color(0xFF16201B),
       borderColor: EvenlyColors.move.withValues(alpha: 0.3),
-      padding: const EdgeInsets.fromLTRB(22, 4, 22, 22),
+      padding: const EdgeInsets.fromLTRB(22, 0, 22, 22),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('ev.brand.tagline'.tr().toUpperCase(), style: EvenlyText.overline),
@@ -218,31 +218,27 @@ class _Suggested extends StatelessWidget {
   Widget build(BuildContext context) {
     final lang = evLang(context);
     final s = buildFor(context, program, 0);
-    return EvPhotoCard(
+    final meta = [
+      minutesLabel(s.totalMinutes),
+      if (program.isPlan) 'ev.unit.weeks'.tr(args: ['${program.weeks}']),
+      levelLabel(program.level),
+    ].join(' · ');
+    return EvOverlayCard(
       slot: EvenlyAssets.program(program.id),
-      imageHeight: 140,
+      topSpace: 150,
       onTap: () => openProgram(context, program),
-      color: EvenlyColors.surfaceMove,
-      borderColor: EvenlyColors.move.withValues(alpha: 0.25),
-      padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
+      padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text('ev.today.suggested'.tr().toUpperCase(), style: EvenlyText.overline),
           const SizedBox(height: 6),
-          Text(program.name.of(lang), style: EvenlyText.heading),
+          Text(program.name.of(lang), style: EvenlyText.title),
           const SizedBox(height: 4),
-          Text(program.tagline.of(lang), style: EvenlyText.caption),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: EvButton('ev.plan.startPlan'.tr(), icon: Icons.play_arrow_rounded, onPressed: () => openProgram(context, program)),
-              ),
-              const SizedBox(width: 12),
-              EvMeta(Icons.schedule_rounded, minutesLabel(s.totalMinutes), color: EvenlyColors.textBody),
-            ],
-          ),
+          Text(meta, style: EvenlyText.caption.copyWith(color: EvenlyColors.textBody)),
+          const SizedBox(height: 16),
+          EvButton('ev.plan.startPlan'.tr(), icon: Icons.play_arrow_rounded, onPressed: () => openProgram(context, program)),
         ],
       ),
     );
@@ -250,7 +246,6 @@ class _Suggested extends StatelessWidget {
 }
 
 class _QuickTile extends StatelessWidget {
-  static const imageHeight = 84.0;
   final Program program;
   const _QuickTile({required this.program});
 
@@ -259,21 +254,28 @@ class _QuickTile extends StatelessWidget {
     final lang = evLang(context);
     final minutes = buildFor(context, program, 0).totalMinutes;
     final g = program.goals.isEmpty ? Goal.posture : program.goals.first;
+    final name = program.name.of(lang);
     return SizedBox(
-      width: 160,
-      child: EvPhotoCard(
+      width: 168,
+      child: EvOverlayCard(
         slot: EvenlyAssets.program(program.id),
-        imageHeight: _QuickTile.imageHeight,
         fallbackIcon: g.icon,
         radius: EvenlySpace.radiusTile,
-        padding: const EdgeInsets.fromLTRB(12, 2, 12, 12),
+        padding: const EdgeInsets.fromLTRB(14, 0, 14, 12),
         onTap: () => openSession(context, program, 0),
+        semanticsLabel: '$name. ${minutesLabel(minutes)}',
+        badge: Container(
+          padding: const EdgeInsets.all(6),
+          decoration: const BoxDecoration(color: EvenlyColors.move, shape: BoxShape.circle),
+          child: const Icon(Icons.play_arrow_rounded, size: 16, color: EvenlyColors.onMove),
+        ),
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text(program.name.of(lang), style: EvenlyText.bodyStrong, maxLines: 2, overflow: TextOverflow.ellipsis),
-            const SizedBox(height: 2),
-            EvMeta(Icons.schedule_rounded, minutesLabel(minutes)),
+            Text(name, style: EvenlyText.subheading.copyWith(height: 1.2), maxLines: 2, overflow: TextOverflow.ellipsis),
+            const SizedBox(height: 4),
+            Text(minutesLabel(minutes), style: EvenlyText.small.copyWith(color: EvenlyColors.textBody)),
           ],
         ),
       ),
@@ -291,15 +293,15 @@ class _CoachTeaser extends StatelessWidget {
     final access = context.watch<CoachAccess>();
     final catalog = CoachCatalog(content);
     final beta = catalog.tryable.length;
-    return EvPhotoCard(
+    return EvOverlayCard(
       slot: EvenlyAssets.coachTeaser,
-      imageHeight: 140,
+      topSpace: 130,
       onTap: onTap,
-      color: const Color(0xFF1C222B),
+      scrimColor: const Color(0xFF151A21),
       borderColor: EvenlyColors.coach.withValues(alpha: 0.3),
       fallback: EvenlyColors.coach,
       fallbackIcon: Icons.center_focus_strong_rounded,
-      padding: const EdgeInsets.fromLTRB(18, 2, 12, 16),
+      padding: const EdgeInsets.fromLTRB(18, 0, 12, 16),
       child: Row(
         children: [
           Expanded(

@@ -57,7 +57,7 @@ abstract final class EvenlyAssets {
     'breath_break': 0.18, 'conditioning_base': 0.59, 'conditioning_two': 0.37, 'core_pelvis': 0.5,
     'desk_break': 0.29, 'dumbbell_strength': 0.44, 'evening_unwind': 0.44, 'flexible_mobile': 0.81,
     'hip_opener': 0.37, 'low_back_hips_break': 0.44, 'lower_body': 0.59, 'morning_opener': 0.44,
-    'neck_shoulder_break': -0.25, 'quiet_cardio': 0.66, 'steady_steps': 0.66, 'strength_start': 0.59,
+    'neck_shoulder_break': -0.6, 'quiet_cardio': 0.66, 'steady_steps': 0.66, 'strength_start': 0.59,
     'tempo_up': 0.59, 'upper_posture': 0.66, 'upright_easy': 0.59,
   };
   static AssetSlot goal(String goal) => AssetSlot('goal_$goal', '$root/goals/$goal.webp', aspect: 1);
@@ -213,5 +213,85 @@ class EvPhotoCard extends StatelessWidget {
         ),
       ),
     );
+  }
+}
+
+/// Fotoğrafın kartın tamamını kapladığı kart; içerik alttaki koyu geçişin üstünde.
+/// Sabit boyutlu bir kutuda içerik alta yaslanır; yüksekliği serbest bir yerde
+/// kart [topSpace] + içerik kadar uzar.
+class EvOverlayCard extends StatelessWidget {
+  final AssetSlot slot;
+  final Widget child;
+  final VoidCallback? onTap;
+  final Widget? badge;
+  final double topSpace;
+  final EdgeInsetsGeometry padding;
+  final double radius;
+  final Color fallback;
+  final IconData? fallbackIcon;
+  final Color scrimColor;
+  final Color? borderColor;
+  final String? semanticsLabel;
+  const EvOverlayCard({
+    super.key,
+    required this.slot,
+    required this.child,
+    this.onTap,
+    this.badge,
+    this.topSpace = 120,
+    this.padding = const EdgeInsets.fromLTRB(16, 0, 16, 14),
+    this.radius = EvenlySpace.radiusCard,
+    this.fallback = EvenlyColors.move,
+    this.fallbackIcon,
+    this.scrimColor = const Color(0xFF141210),
+    this.borderColor,
+    this.semanticsLabel,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    Widget card = Material(
+      color: EvenlyColors.surface,
+      clipBehavior: Clip.antiAlias,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(radius),
+        side: borderColor == null ? BorderSide.none : BorderSide(color: borderColor!),
+      ),
+      child: InkWell(
+        onTap: onTap,
+        child: Stack(
+          fit: StackFit.passthrough,
+          children: [
+            Positioned.fill(child: ExcludeSemantics(child: EvArt(slot, fallback: fallback, fallbackIcon: fallbackIcon))),
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: const [0.25, 0.55, 0.8, 1.0],
+                    colors: [
+                      scrimColor.withValues(alpha: 0),
+                      scrimColor.withValues(alpha: 0.6),
+                      scrimColor.withValues(alpha: 0.9),
+                      scrimColor.withValues(alpha: 0.96),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.only(top: topSpace).add(padding),
+              child: Align(alignment: Alignment.bottomLeft, heightFactor: 1, child: child),
+            ),
+            if (badge != null) Positioned(top: 12, right: 12, child: badge!),
+          ],
+        ),
+      ),
+    );
+    if (semanticsLabel != null) {
+      card = Semantics(button: onTap != null, label: semanticsLabel, excludeSemantics: true, child: card);
+    }
+    return card;
   }
 }

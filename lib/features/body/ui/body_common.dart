@@ -83,53 +83,24 @@ class ProgramCard extends StatelessWidget {
         : (!program.premium ? EvPill('ev.tag.free'.tr(), color: EvenlyColors.background.withValues(alpha: 0.72), onColor: EvenlyColors.move) : null);
     return SizedBox(
       width: width,
-      child: Semantics(
-        button: true,
-        label: '$name. $meta',
-        excludeSemantics: true,
-        child: Material(
-          color: EvenlyColors.surface,
-          clipBehavior: Clip.antiAlias,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(EvenlySpace.radiusCard)),
-          child: InkWell(
-            onTap: () => openProgram(context, program),
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                EvArt(EvenlyAssets.program(program.id), fallbackIcon: mainGoal.icon),
-                const DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      stops: [0.3, 0.62, 1.0],
-                      colors: [Color(0x00141210), Color(0x99141210), Color(0xF2141210)],
-                    ),
-                  ),
-                ),
-                if (tag != null) Positioned(top: 12, right: 12, child: tag),
-                Positioned(
-                  left: 16,
-                  right: 16,
-                  bottom: 14,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(name, style: EvenlyText.heading.copyWith(height: 1.2), maxLines: 2, overflow: TextOverflow.ellipsis),
-                      const SizedBox(height: 4),
-                      Text(meta,
-                          style: EvenlyText.small.copyWith(color: EvenlyColors.textBody), maxLines: 1, overflow: TextOverflow.ellipsis),
-                      if (program.isPlan && done > 0) ...[
-                        const SizedBox(height: 10),
-                        EvProgressBar(done / program.totalSessions),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
+      child: EvOverlayCard(
+        slot: EvenlyAssets.program(program.id),
+        fallbackIcon: mainGoal.icon,
+        onTap: () => openProgram(context, program),
+        badge: tag,
+        semanticsLabel: '$name. $meta',
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(name, style: EvenlyText.heading.copyWith(height: 1.2), maxLines: 2, overflow: TextOverflow.ellipsis),
+            const SizedBox(height: 4),
+            Text(meta, style: EvenlyText.small.copyWith(color: EvenlyColors.textBody), maxLines: 1, overflow: TextOverflow.ellipsis),
+            if (program.isPlan && done > 0) ...[
+              const SizedBox(height: 10),
+              EvProgressBar(done / program.totalSessions),
+            ],
+          ],
         ),
       ),
     );
