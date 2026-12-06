@@ -7,17 +7,18 @@ import '../../models/breathing_exercise.dart';
 import '../../models/sleep_entry.dart';
 import '../../models/sound_item.dart';
 import '../../providers/sleep_provider.dart';
-import '../../screens/immersive_sound_player_screen.dart';
 import '../../screens/sleep_hub_screen.dart';
-import '../../screens/sounds_screen.dart';
 import '../access/evenly_access.dart';
 import '../shell/evenly_shell.dart';
 import '../widgets/evenly_widgets.dart';
 import 'breath_setup_screen.dart';
 import 'mind_catalog.dart';
+import 'sounds/now_playing_bar.dart';
+import 'sounds/sound_library_screen.dart';
+import 'sounds/sound_player_screen.dart';
 
 /// Mind sekmesi: "Şu an nasılsın? / Nefes / Sesler / Uyku" tek sayfada.
-/// (docs/mind/MIND_PROPOSAL.md, Faz 1). Sesler ve uyku şimdilik eski ekranları açar (Faz 2–3).
+/// (docs/mind/MIND_PROPOSAL.md). Bir ses çalarken altta "şu an çalıyor" çubuğu görünür.
 class MindTab extends StatelessWidget {
   const MindTab({super.key});
 
@@ -30,49 +31,56 @@ class MindTab extends StatelessWidget {
       glow: EvenlyColors.breath,
       child: SafeArea(
         bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.only(bottom: 32),
+        child: Column(
           children: [
-            EvTopBar(overline: 'ev.nav.mind'.tr(), title: 'ev.mind.title'.tr(), onProfile: scope?.openProfile),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 4, EvenlySpace.page, 12),
-              child: Text('ev.mind.howNow'.tr(), style: EvenlyText.heading),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
-              child: _MoodGrid(onTap: (m) => _openMood(context, m)),
-            ),
-            EvSectionHeader('ev.mind.breath'.tr()),
-            SizedBox(
-              height: 168,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
-                itemCount: exercises.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 12),
-                itemBuilder: (_, i) => _BreathCard(exercise: exercises[i], onTap: () => _openExercise(context, exercises[i])),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.only(bottom: 32),
+                children: [
+                  EvTopBar(overline: 'ev.nav.mind'.tr(), title: 'ev.mind.title'.tr(), onProfile: scope?.openProfile),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 4, EvenlySpace.page, 12),
+                    child: Text('ev.mind.howNow'.tr(), style: EvenlyText.heading),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+                    child: _MoodGrid(onTap: (m) => _openMood(context, m)),
+                  ),
+                  EvSectionHeader('ev.mind.breath'.tr()),
+                  SizedBox(
+                    height: 168,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+                      itemCount: exercises.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 12),
+                      itemBuilder: (_, i) => _BreathCard(exercise: exercises[i], onTap: () => _openExercise(context, exercises[i])),
+                    ),
+                  ),
+                  EvSectionHeader(
+                    'ev.mind.sounds'.tr(),
+                    action: 'ev.mind.all'.tr(),
+                    onAction: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SoundLibraryScreen())),
+                  ),
+                  SizedBox(
+                    height: 128,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+                      itemCount: sounds.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 12),
+                      itemBuilder: (_, i) => _SoundCard(sound: sounds[i], onTap: () => _openSound(context, sounds[i])),
+                    ),
+                  ),
+                  EvSectionHeader('ev.mind.sleep'.tr()),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+                    child: _SleepCard(),
+                  ),
+                ],
               ),
             ),
-            EvSectionHeader(
-              'ev.mind.sounds'.tr(),
-              action: 'ev.mind.all'.tr(),
-              onAction: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SoundsScreen())),
-            ),
-            SizedBox(
-              height: 128,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
-                itemCount: sounds.length,
-                separatorBuilder: (_, __) => const SizedBox(width: 12),
-                itemBuilder: (_, i) => _SoundCard(sound: sounds[i], onTap: () => _openSound(context, sounds[i])),
-              ),
-            ),
-            EvSectionHeader('ev.mind.sleep'.tr()),
-            const Padding(
-              padding: EdgeInsets.symmetric(horizontal: EvenlySpace.page),
-              child: _SleepCard(),
-            ),
+            const MindNowPlayingBar(),
           ],
         ),
       ),
@@ -96,7 +104,7 @@ class MindTab extends StatelessWidget {
 
   static void _openSound(BuildContext context, SoundItem s) {
     if (s.isPremium && !isPremium(context)) return showEvenlyPremium(context);
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => ImmersiveSoundPlayerScreen(sound: s)));
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => SoundPlayerScreen(sound: s)));
   }
 }
 

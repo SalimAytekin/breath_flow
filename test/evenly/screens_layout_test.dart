@@ -6,6 +6,11 @@ import 'package:breathe_flow/evenly/access/evenly_access.dart';
 import 'package:breathe_flow/evenly/mind/breath_setup_screen.dart';
 import 'package:breathe_flow/evenly/mind/mind_catalog.dart';
 import 'package:breathe_flow/evenly/mind/mind_summary_screen.dart';
+import 'package:breathe_flow/evenly/mind/sounds/mind_audio.dart';
+import 'package:breathe_flow/evenly/mind/sounds/mixer_sheet.dart';
+import 'package:breathe_flow/evenly/mind/sounds/now_playing_bar.dart';
+import 'package:breathe_flow/evenly/mind/sounds/sound_library_screen.dart';
+import 'package:breathe_flow/evenly/mind/sounds/sound_player_screen.dart';
 import 'package:breathe_flow/evenly/shell/evenly_shell.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/data/body_content.dart';
@@ -133,6 +138,23 @@ void main() {
           mood: MindCatalog.moods.first,
         ),
     'mindSummary': () => MindSummaryScreen(exercise: MindCatalog.exercises().first, seconds: 180, cycles: 11),
+    'sounds': () => const SoundLibraryScreen(),
+    'soundPlayer': () => SoundPlayerScreen(sound: MindCatalog.sounds().first),
+    'soundPlayerLong': () => SoundPlayerScreen(sound: MindCatalog.sounds().last),
+    'mixerSheet': () => const MixerSheet(),
+    'nowPlaying': () => Align(
+          alignment: Alignment.bottomCenter,
+          child: NowPlayingBar(
+            state: NowPlaying(single: MindCatalog.sounds().first, timerSeconds: 1805),
+            onOpen: () {},
+            onToggle: () {},
+            onStop: () {},
+          ),
+        ),
+    'nowPlayingMix': () => Align(
+          alignment: Alignment.bottomCenter,
+          child: NowPlayingBar(state: NowPlaying(mix: MindCatalog.sounds().take(3).toList()), onOpen: () {}, onStop: () {}),
+        ),
     'programActive': () => const _ActiveProgram(),
     'library': () => const LibraryScreen(),
     'program': () => ProgramDetailScreen(program: content.program('active_start')!),
