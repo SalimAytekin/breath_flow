@@ -8,6 +8,7 @@
   "scripts": {
     "test:logic": "node --experimental-strip-types --test test/entitlement.test.ts",
     "test:rules": "firebase emulators:exec --only firestore \"node --experimental-strip-types --test test/rules.test.ts\"",
+    "test:rules:live": "RULES_FILE=../firestore.rules firebase emulators:exec --only firestore \"node --experimental-strip-types --test --test-name-pattern='Evenly|uyku|bilinmeyen' test/rules.test.ts\"",
     "build": "tsc",
     "deploy": "echo 'Deploy requires owner approval - see docs/security/SECURITY_REVIEW.md' && exit 1"
   },
