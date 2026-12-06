@@ -1434,7 +1434,6 @@
       "offline": "Works offline",
       "online": "Needs internet, may lag",
       "none": "No other voices for this language on your phone.",
-      "hint": "Voices come from your phone's speech engine and vary by phone. You can download more voice packs in Google Speech Services settings.",
       "sample": "You're doing great. Now slowly tilt your head to the right.",
       "setting": "Coach voice",
       "settingSub": "Choose the voice guide's voice"

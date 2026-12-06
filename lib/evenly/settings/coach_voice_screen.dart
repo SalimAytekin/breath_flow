@@ -95,8 +95,6 @@ class _CoachVoiceScreenState extends State<CoachVoiceScreen> {
                   const SizedBox(height: 16),
                   Text('ev.voice.none'.tr(), style: EvenlyText.caption),
                 ],
-                const SizedBox(height: 20),
-                Text('ev.voice.hint'.tr(), style: EvenlyText.caption),
               ],
             ),
     );

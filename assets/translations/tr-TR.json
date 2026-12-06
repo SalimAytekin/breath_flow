@@ -1442,7 +1442,6 @@
       "offline": "İnternetsiz çalışır",
       "online": "İnternet gerekir, gecikebilir",
       "none": "Bu dil için telefonunda başka ses bulunamadı.",
-      "hint": "Sesler telefonun konuşma motorundan gelir; telefona göre değişir. Google Konuşma Hizmetleri ayarlarından yeni ses paketleri indirebilirsin.",
       "sample": "Harika gidiyorsun. Şimdi başını yavaşça sağa eğ.",
       "setting": "Koç sesi",
       "settingSub": "Sesli rehberin sesini seç"

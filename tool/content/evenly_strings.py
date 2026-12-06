@@ -252,7 +252,6 @@ S = {
     "voice.offline": ("İnternetsiz çalışır", "Works offline"),
     "voice.online": ("İnternet gerekir, gecikebilir", "Needs internet, may lag"),
     "voice.none": ("Bu dil için telefonunda başka ses bulunamadı.", "No other voices for this language on your phone."),
-    "voice.hint": ("Sesler telefonun konuşma motorundan gelir; telefona göre değişir. Google Konuşma Hizmetleri ayarlarından yeni ses paketleri indirebilirsin.", "Voices come from your phone's speech engine and vary by phone. You can download more voice packs in Google Speech Services settings."),
     "voice.sample": ("Harika gidiyorsun. Şimdi başını yavaşça sağa eğ.", "You're doing great. Now slowly tilt your head to the right."),
     "voice.setting": ("Koç sesi", "Coach voice"),
     "voice.settingSub": ("Sesli rehberin sesini seç", "Choose the voice guide's voice"),
