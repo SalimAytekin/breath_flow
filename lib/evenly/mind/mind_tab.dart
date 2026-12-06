@@ -7,12 +7,12 @@ import '../../models/breathing_exercise.dart';
 import '../../models/sleep_entry.dart';
 import '../../models/sound_item.dart';
 import '../../providers/sleep_provider.dart';
-import '../../screens/sleep_hub_screen.dart';
 import '../access/evenly_access.dart';
 import '../shell/evenly_shell.dart';
 import '../widgets/evenly_widgets.dart';
 import 'breath_setup_screen.dart';
 import 'mind_catalog.dart';
+import 'sleep/sleep_center_screen.dart';
 import 'sounds/now_playing_bar.dart';
 import 'sounds/sound_library_screen.dart';
 import 'sounds/sound_player_screen.dart';
@@ -256,7 +256,7 @@ class _SleepCard extends StatelessWidget {
         ? 'ev.mind.sleepEmpty'.tr()
         : 'ev.mind.sleepLast'.tr(args: ['${d.inHours}', '${d.inMinutes.remainder(60)}']);
     return EvCard(
-      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SleepHubScreen())),
+      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SleepCenterScreen())),
       child: Row(
         children: [
           const Icon(Icons.bedtime_outlined, color: EvenlyColors.breath, size: 28),

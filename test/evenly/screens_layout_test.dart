@@ -6,11 +6,17 @@ import 'package:breathe_flow/evenly/access/evenly_access.dart';
 import 'package:breathe_flow/evenly/mind/breath_setup_screen.dart';
 import 'package:breathe_flow/evenly/mind/mind_catalog.dart';
 import 'package:breathe_flow/evenly/mind/mind_summary_screen.dart';
+import 'package:breathe_flow/evenly/mind/sleep/dream_journal_screen.dart';
+import 'package:breathe_flow/evenly/mind/sleep/dream_journal_store.dart';
+import 'package:breathe_flow/evenly/mind/sleep/sleep_center_screen.dart';
+import 'package:breathe_flow/evenly/mind/sleep/sleep_insights_screen.dart';
+import 'package:breathe_flow/evenly/mind/sleep/sleep_log_screen.dart';
 import 'package:breathe_flow/evenly/mind/sounds/mind_audio.dart';
 import 'package:breathe_flow/evenly/mind/sounds/mixer_sheet.dart';
 import 'package:breathe_flow/evenly/mind/sounds/now_playing_bar.dart';
 import 'package:breathe_flow/evenly/mind/sounds/sound_library_screen.dart';
 import 'package:breathe_flow/evenly/mind/sounds/sound_player_screen.dart';
+import 'package:breathe_flow/models/sleep_entry.dart';
 import 'package:breathe_flow/evenly/shell/evenly_shell.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/data/body_content.dart';
@@ -103,6 +109,39 @@ class _ActiveProgram extends StatelessWidget {
       );
 }
 
+/// Son günlerin örnek uyku kayıtları (biri kısa, biri uzun gece).
+List<SleepEntry> _sampleSleep() {
+  final now = DateTime.now();
+  SleepEntry night(int daysAgo, int bedH, int bedM, int wakeH, int wakeM) {
+    final d = DateTime(now.year, now.month, now.day).subtract(Duration(days: daysAgo));
+    return SleepEntry(
+      date: d,
+      bedTime: DateTime(d.year, d.month, d.day, bedH, bedM),
+      wakeTime: DateTime(d.year, d.month, d.day, wakeH, wakeM),
+    );
+  }
+
+  return [night(0, 23, 10, 6, 45), night(1, 0, 30, 5, 20), night(2, 22, 0, 8, 40), night(4, 23, 45, 7, 0), night(9, 23, 0, 7, 0)];
+}
+
+Widget _withSleep(Widget child) => Provider<List<SleepEntry>>.value(value: _sampleSleep(), child: child);
+
+Widget _premium(Widget child) => ChangeNotifierProvider(create: (_) => EvenlyAccess(premium: true), child: child);
+
+DreamJournalStore _sampleJournal() {
+  final now = DateTime.now();
+  return DreamJournalStore.memory([
+    DreamRecord(
+      date: now,
+      mood: 'great',
+      dream: 'Uzun bir deniz kıyısında yürüyordum; dalgalar çok yavaştı ve gökyüzü turuncuydu. Sonra bir trene bindim.',
+      note: 'Akşam kahve içmedim.',
+      timestamp: now,
+    ),
+    DreamRecord(date: now.subtract(const Duration(days: 2)), mood: 'tired', dream: '', note: 'Geç yattım, sık uyandım.', timestamp: now),
+  ]);
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -155,6 +194,15 @@ void main() {
           alignment: Alignment.bottomCenter,
           child: NowPlayingBar(state: NowPlaying(mix: MindCatalog.sounds().take(3).toList()), onOpen: () {}, onStop: () {}),
         ),
+    'sleepCenterEmpty': () => const SleepCenterScreen(),
+    'sleepCenter': () => _withSleep(const SleepCenterScreen()),
+    'sleepLog': () => const SleepLogScreen(),
+    'sleepLogEdit': () => SleepLogScreen(existing: _sampleSleep()[1]),
+    'sleepInsights': () => _withSleep(const SleepInsightsScreen()),
+    'sleepInsightsPremium': () => _premium(_withSleep(const SleepInsightsScreen())),
+    'sleepInsightsEmptyPremium': () => _premium(const SleepInsightsScreen()),
+    'dreamJournal': () => DreamJournalScreen(store: _sampleJournal()),
+    'dreamJournalEmpty': () => DreamJournalScreen(store: DreamJournalStore.memory()),
     'programActive': () => const _ActiveProgram(),
     'library': () => const LibraryScreen(),
     'program': () => ProgramDetailScreen(program: content.program('active_start')!),

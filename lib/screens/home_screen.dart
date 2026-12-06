@@ -1,3 +1,4 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -1372,7 +1373,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "Uyku Takibi & Analizi", // TODO: Localize AppStrings.sleepHubTitle
+                    'ev.sleep.hubTitle'.tr(),
                     style: AppTypography.titleMedium.copyWith(
                       color: Colors.white,
                       fontWeight: FontWeight.w700,
@@ -1380,7 +1381,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    "Uykunu takip et, rüyalarını kaydet", // TODO: Localize
+                    'ev.sleep.hubSub'.tr(),
                     style: AppTypography.bodyMedium.copyWith(
                       color: Colors.white.withOpacity(0.6),
                       fontSize: 13,
