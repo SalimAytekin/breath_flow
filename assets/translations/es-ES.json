@@ -1430,6 +1430,7 @@
       "default": "Phone default",
       "defaultDetail": "The voice set in your phone settings",
       "n": "Voice {}",
+      "recommended": "Recommended",
       "offline": "Works offline",
       "online": "Needs internet, may lag",
       "none": "No other voices for this language on your phone.",

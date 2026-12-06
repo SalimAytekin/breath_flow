@@ -52,6 +52,23 @@ List<VoiceOption> pickVoices(List<dynamic> raw, String locale) {
   return list;
 }
 
+/// Kullanılacak ses: kullanıcının seçimi; seçim yoksa dilin önerilen sesi;
+/// "telefonun varsayılanı" seçildiyse ya da ses telefonda yoksa null (motorun varsayılanı).
+VoiceOption? resolveVoice(List<VoiceOption> options, String? saved, String languageCode) {
+  if (saved == EvenlyVoice.defaultChoice) return null;
+  if (saved != null && saved.isNotEmpty) {
+    for (final o in options) {
+      if (o.name == saved) return o;
+    }
+  }
+  final id = EvenlyVoice.defaultVoiceIds[languageCode];
+  if (id == null) return null;
+  for (final o in options) {
+    if (o.name.startsWith(id)) return o;
+  }
+  return null;
+}
+
 /// Seans oynatıcısının ve kamera koçunun sesli rehberi. Dil uygulamanın diline
 /// göre seçilir; TTS motoru o dili desteklemiyorsa sessizce susar.
 ///
@@ -70,6 +87,14 @@ class EvenlyVoice {
   static const _locales = {'tr': 'tr-TR', 'en': 'en-US', 'de': 'de-DE', 'es': 'es-ES'};
   static String prefKey(String languageCode) => 'ev_voice_$languageCode';
 
+  /// Kullanıcı ses seçmemişse dil başına önerilen ses (telefonda varsa).
+  /// tr: Google "efu" — ürün sahibi cihazda 5 sesi dinleyip seçti (2026-12-06;
+  /// o telefonda listede "Ses 3": ama, cfs, efu, mfm, tmc).
+  static const defaultVoiceIds = {'tr': 'tr-tr-x-efu'};
+
+  /// Kayıtlı ad, telefonun varsayılanı için [defaultChoice] olabilir.
+  static const defaultChoice = 'default';
+
   Future<void> init(String languageCode) async {
     try {
       if (!kIsWeb && Platform.isAndroid) await _preferGoogleEngine();
@@ -78,11 +103,8 @@ class EvenlyVoice {
       _locale = ok == true ? loc : 'en-US';
       await _tts.setLanguage(_locale);
       final prefs = await SharedPreferences.getInstance();
-      final saved = prefs.getString(prefKey(languageCode));
-      if (saved != null && saved.isNotEmpty) {
-        final match = (await voices()).where((v) => v.name == saved);
-        if (match.isNotEmpty) await _tts.setVoice(match.first.asMap);
-      }
+      final chosen = resolveVoice(await voices(), prefs.getString(prefKey(languageCode)), languageCode);
+      if (chosen != null) await _tts.setVoice(chosen.asMap);
       await _tts.setSpeechRate(0.5);
       await _tts.setVolume(1.0);
       await _tts.setPitch(1.0);
@@ -125,7 +147,7 @@ class EvenlyVoice {
   static Future<void> saveChoice(String languageCode, VoiceOption? v) async {
     final prefs = await SharedPreferences.getInstance();
     if (v == null) {
-      await prefs.remove(prefKey(languageCode));
+      await prefs.setString(prefKey(languageCode), defaultChoice);
     } else {
       await prefs.setString(prefKey(languageCode), v.name);
     }

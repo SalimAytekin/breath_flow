@@ -248,6 +248,7 @@ S = {
     "voice.default": ("Telefonun varsayılanı", "Phone default"),
     "voice.defaultDetail": ("Telefon ayarlarındaki ses", "The voice set in your phone settings"),
     "voice.n": ("Ses {}", "Voice {}"),
+    "voice.recommended": ("Önerilen", "Recommended"),
     "voice.offline": ("İnternetsiz çalışır", "Works offline"),
     "voice.online": ("İnternet gerekir, gecikebilir", "Needs internet, may lag"),
     "voice.none": ("Bu dil için telefonunda başka ses bulunamadı.", "No other voices for this language on your phone."),

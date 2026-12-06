@@ -1438,6 +1438,7 @@
       "default": "Telefonun varsayılanı",
       "defaultDetail": "Telefon ayarlarındaki ses",
       "n": "Ses {}",
+      "recommended": "Önerilen",
       "offline": "İnternetsiz çalışır",
       "online": "İnternet gerekir, gecikebilir",
       "none": "Bu dil için telefonunda başka ses bulunamadı.",

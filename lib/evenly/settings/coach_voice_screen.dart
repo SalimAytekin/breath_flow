@@ -36,8 +36,13 @@ class _CoachVoiceScreenState extends State<CoachVoiceScreen> {
     if (!mounted) return;
     setState(() {
       _options = opts;
-      _selected = opts.any((o) => o.name == saved) ? saved : null;
+      _selected = resolveVoice(opts, saved, _lang)?.name;
     });
+  }
+
+  bool _isRecommended(VoiceOption o) {
+    final id = EvenlyVoice.defaultVoiceIds[_lang];
+    return id != null && o.name.startsWith(id);
   }
 
   Future<void> _choose(VoiceOption? v) async {
@@ -76,7 +81,12 @@ class _CoachVoiceScreenState extends State<CoachVoiceScreen> {
                   const SizedBox(height: 10),
                   _VoiceTile(
                     label: 'ev.voice.n'.tr(args: ['${i + 1}']),
-                    detail: (opts[i].online ? 'ev.voice.online' : 'ev.voice.offline').tr(),
+                    // Google seslerinin insan adı yok (yalnız "tr-tr-x-cfs" gibi kodlar);
+                    // ürün sahibi teknik "internetsiz" notunu istemedi, yalnız uyarı gerekeni gösterilir.
+                    detail: [
+                      if (_isRecommended(opts[i])) 'ev.voice.recommended'.tr(),
+                      if (opts[i].online) 'ev.voice.online'.tr(),
+                    ].join(' · '),
                     selected: _selected == opts[i].name,
                     onTap: () => _choose(opts[i]),
                   ),
@@ -119,8 +129,8 @@ class _VoiceTile extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(label, style: EvenlyText.subheading),
-                  const SizedBox(height: 2),
-                  Text(detail, style: EvenlyText.caption),
+                  if (detail.isNotEmpty) const SizedBox(height: 2),
+                  if (detail.isNotEmpty) Text(detail, style: EvenlyText.caption),
                 ],
               ),
             ),
