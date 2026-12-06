@@ -461,6 +461,17 @@ S = {
     "result.done": ("Tamam", "Done"),
     "result.history": ("Kamera seansları", "Camera sessions"),
     "source.camera": ("kamera", "camera"), "source.tempo": ("tempo", "tempo"), "source.self": ("kendi bildirimin", "self-reported"),
+    # kalori tahmini
+    "energy.kcal": ("~{} kcal", "~{} kcal"), "energy.unit": ("kcal", "kcal"),
+    "energy.week": ("Bu hafta yaklaşık {} kcal", "About {} kcal this week"),
+    "energy.basisRef": ("70 kg'a göre tahmin. Kilonu girersen daha doğru olur.", "Estimated for 70 kg. Add your weight for a closer estimate."),
+    "energy.basisKg": ("{} kg'a göre tahmin; kişiden kişiye değişir.", "Estimated for {} kg; it varies from person to person."),
+    "energy.setWeight": ("Kilonu gir", "Add your weight"), "energy.editWeight": ("Kiloyu değiştir", "Change weight"),
+    "energy.sheetTitle": ("Kilon", "Your weight"),
+    "energy.sheetBody": ("Yalnızca kalori tahmini için kullanılır ve sadece bu cihazda saklanır.", "Used only to estimate calories and kept on this device only."),
+    "energy.remove": ("Kiloyu sil", "Remove weight"),
+    "summary.kcal": ("kcal (yaklaşık)", "kcal (approx.)"),
+    "summary.easierNote": ("{} hareket senin için kolaylaştırıldı.", "{} moves were made easier for you."),
 }
 
 

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../features/body/application/body_state.dart';
 import '../../features/coach/application/coach_history.dart';
 import '../../features/body/data/body_content.dart';
+import '../../features/body/ui/body_common.dart' show EnergyNote;
 import '../../features/body/ui/body_labels.dart';
 import '../../features/body/ui/body_tab.dart' show ActivePlanCard;
 import '../assets/evenly_assets.dart';
@@ -49,9 +50,23 @@ class ProgressTab extends StatelessWidget {
                   _StatCard(
                     value: '${progress.weeksStreak(profile.daysPerWeek, now)}',
                     label: 'ev.progress.streak'.tr(),
-                    icon: Icons.local_fire_department_outlined,
+                    icon: Icons.event_repeat_rounded,
                   ),
                 ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 10, EvenlySpace.page, 0),
+              child: EvCard(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+                radius: EvenlySpace.radiusTile,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('ev.energy.week'.tr(args: ['${progress.kcalInWeek(now)}']), style: EvenlyText.subheading),
+                    EnergyNote(kcal: 0, showValue: false),
+                  ],
+                ),
               ),
             ),
             if (active != null) ...[
@@ -107,7 +122,7 @@ class ProgressTab extends StatelessWidget {
                                   children: [
                                     Text(r.title, style: EvenlyText.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis),
                                     Text(
-                                      '${DateFormat('d MMM, HH:mm', locale).format(r.at)} · ${minutesLabel((r.seconds / 60).round().clamp(1, 999))}',
+                                      '${DateFormat('d MMM, HH:mm', locale).format(r.at)} · ${minutesLabel((r.seconds / 60).round().clamp(1, 999))}${r.kcal != null && r.kcal! > 0 ? ' · ${'ev.energy.kcal'.tr(args: ['${r.kcal}'])}' : ''}',
                                       style: EvenlyText.small,
                                     ),
                                   ],

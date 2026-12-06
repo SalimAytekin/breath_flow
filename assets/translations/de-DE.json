@@ -1473,7 +1473,9 @@
       "how": "How did it feel?",
       "howSub": "We'll adjust your next session based on your answer.",
       "notRecorded": "This session was too short to be saved to your history.",
-      "repSources": "Rep sources"
+      "repSources": "Rep sources",
+      "kcal": "kcal (approx.)",
+      "easierNote": "{} moves were made easier for you."
     },
     "effort": {
       "easy": "Easy",
@@ -1818,6 +1820,18 @@
       "camera": "camera",
       "tempo": "tempo",
       "self": "self-reported"
+    },
+    "energy": {
+      "kcal": "~{} kcal",
+      "unit": "kcal",
+      "week": "About {} kcal this week",
+      "basisRef": "Estimated for 70 kg. Add your weight for a closer estimate.",
+      "basisKg": "Estimated for {} kg; it varies from person to person.",
+      "setWeight": "Add your weight",
+      "editWeight": "Change weight",
+      "sheetTitle": "Your weight",
+      "sheetBody": "Used only to estimate calories and kept on this device only.",
+      "remove": "Remove weight"
     }
   }
 }

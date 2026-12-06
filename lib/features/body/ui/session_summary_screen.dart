@@ -5,7 +5,9 @@ import 'package:provider/provider.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
+import '../domain/energy.dart';
 import '../domain/session_builder.dart';
+import 'body_common.dart';
 
 /// Seans özeti. "Nasıl geçti?" cevabı bir sonraki seansın yoğunluğunu
 /// ±%10 ayarlar; ağrı ya da sağlık bilgisi sorulmaz.
@@ -37,6 +39,9 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
 
   bool get _counts => widget.workSeconds >= SessionSummaryScreen.minRecordSeconds;
 
+  int _kcal(double? kg) => EnergyEstimate.display(EnergyEstimate.forPerformed(widget.session.items,
+      seconds: widget.seconds, workSeconds: widget.workSeconds, kg: kg));
+
   @override
   void initState() {
     super.initState();
@@ -49,6 +54,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
               sessionIndex: widget.session.sessionIndex,
               seconds: widget.seconds,
               exercises: widget.completedItems,
+              kcal: _kcal(context.read<BodyProfile>().weightKg),
             ));
         _recorded = true;
       });
@@ -63,6 +69,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
   @override
   Widget build(BuildContext context) {
     final minutes = (widget.seconds / 60).round().clamp(1, 999);
+    final kcal = _kcal(context.watch<BodyProfile>().weightKg);
     final hasProgram = widget.session.programId != null;
     return EvPage(
       title: '',
@@ -89,10 +96,17 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
               children: [
                 _Stat('$minutes', 'ev.plan.minutes'.tr()),
                 _Stat('${widget.completedItems}', 'ev.summary.moves'.tr()),
-                _Stat('${widget.easierSwaps}', 'ev.summary.easier'.tr()),
+                _Stat('$kcal', 'ev.summary.kcal'.tr()),
               ],
             ),
           ),
+          const SizedBox(height: 4),
+          EnergyNote(kcal: kcal, showValue: false),
+          if (widget.easierSwaps > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Text('ev.summary.easierNote'.tr(args: ['${widget.easierSwaps}']), style: EvenlyText.small),
+            ),
           if (_counts && hasProgram) ...[
             const SizedBox(height: 26),
             Text('ev.summary.how'.tr(), style: EvenlyText.heading, textAlign: TextAlign.center),

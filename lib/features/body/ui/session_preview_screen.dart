@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
+import '../domain/energy.dart';
 import '../domain/body_models.dart';
 import '../domain/session_builder.dart';
 import 'body_common.dart';
@@ -77,6 +78,8 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                     color: EvenlyColors.move),
             ],
           ),
+          const SizedBox(height: 6),
+          EnergyNote(kcal: EnergyEstimate.display(EnergyEstimate.forItems(s.items, kg: context.watch<BodyProfile>().weightKg))),
           if (s.adaptedCount > 0 || s.removedCount > 0) ...[
             const SizedBox(height: 14),
             EvCard(

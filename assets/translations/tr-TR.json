@@ -1481,7 +1481,9 @@
       "how": "Nasıl geçti?",
       "howSub": "Cevabına göre sonraki seansın yoğunluğunu ayarlarız.",
       "notRecorded": "Seans çok kısa olduğu için geçmişe kaydedilmedi.",
-      "repSources": "Tekrar kaynakları"
+      "repSources": "Tekrar kaynakları",
+      "kcal": "kcal (yaklaşık)",
+      "easierNote": "{} hareket senin için kolaylaştırıldı."
     },
     "effort": {
       "easy": "Kolaydı",
@@ -1826,6 +1828,18 @@
       "camera": "kamera",
       "tempo": "tempo",
       "self": "kendi bildirimin"
+    },
+    "energy": {
+      "kcal": "~{} kcal",
+      "unit": "kcal",
+      "week": "Bu hafta yaklaşık {} kcal",
+      "basisRef": "70 kg'a göre tahmin. Kilonu girersen daha doğru olur.",
+      "basisKg": "{} kg'a göre tahmin; kişiden kişiye değişir.",
+      "setWeight": "Kilonu gir",
+      "editWeight": "Kiloyu değiştir",
+      "sheetTitle": "Kilon",
+      "sheetBody": "Yalnızca kalori tahmini için kullanılır ve sadece bu cihazda saklanır.",
+      "remove": "Kiloyu sil"
     }
   }
 }

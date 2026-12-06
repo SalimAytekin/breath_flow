@@ -12,6 +12,7 @@ import '../../../widgets/smart_premium_dialog.dart';
 import '../application/body_state.dart';
 import '../data/body_content.dart';
 import '../domain/body_models.dart';
+import '../domain/energy.dart';
 import '../domain/session_builder.dart';
 import 'body_labels.dart';
 import 'exercise_detail_screen.dart';
@@ -100,6 +101,109 @@ class ProgramCard extends StatelessWidget {
               const SizedBox(height: 10),
               EvProgressBar(done / program.totalSessions),
             ],
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Kalori tahmini için kilo penceresi. Kaydırıcı: klavye açılmaz.
+Future<void> showWeightSheet(BuildContext context) {
+  final profile = context.read<BodyProfile>();
+  var kg = (profile.weightKg ?? EnergyEstimate.referenceKg).roundToDouble();
+  return showModalBottomSheet<void>(
+    context: context,
+    backgroundColor: EvenlyColors.surface,
+    showDragHandle: true,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(EvenlySpace.radiusCard))),
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, setState) {
+        void step(double d) => setState(() => kg = (kg + d).clamp(35, 180));
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 0, EvenlySpace.page, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text('ev.energy.sheetTitle'.tr(), style: EvenlyText.heading),
+                const SizedBox(height: 4),
+                Text('ev.energy.sheetBody'.tr(), style: EvenlyText.small),
+                const SizedBox(height: 18),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconButton.filledTonal(onPressed: () => step(-1), icon: const Icon(Icons.remove_rounded), tooltip: '-1 kg'),
+                    const SizedBox(width: 20),
+                    Text('${kg.round()} kg', style: EvenlyText.number.copyWith(fontSize: 32)),
+                    const SizedBox(width: 20),
+                    IconButton.filledTonal(onPressed: () => step(1), icon: const Icon(Icons.add_rounded), tooltip: '+1 kg'),
+                  ],
+                ),
+                Slider(
+                  value: kg,
+                  min: 35,
+                  max: 180,
+                  divisions: 145,
+                  activeColor: EvenlyColors.move,
+                  inactiveColor: EvenlyColors.line,
+                  label: '${kg.round()} kg',
+                  onChanged: (v) => setState(() => kg = v.roundToDouble()),
+                ),
+                const SizedBox(height: 8),
+                EvButton('ev.common.save'.tr(), onPressed: () {
+                  profile.setWeight(kg);
+                  Navigator.of(ctx).pop();
+                }),
+                if (profile.weightKg != null) ...[
+                  const SizedBox(height: 8),
+                  EvButton('ev.energy.remove'.tr(), kind: EvButtonKind.ghost, onPressed: () {
+                    profile.setWeight(null);
+                    Navigator.of(ctx).pop();
+                  }),
+                ],
+              ],
+            ),
+          ),
+        );
+      },
+    ),
+  );
+}
+
+/// "~65 kcal" ve neye göre hesaplandığı; dokununca kilo penceresi açılır.
+class EnergyNote extends StatelessWidget {
+  final int kcal;
+  final bool showValue;
+  const EnergyNote({super.key, required this.kcal, this.showValue = true});
+
+  @override
+  Widget build(BuildContext context) {
+    final kg = context.watch<BodyProfile>().weightKg;
+    return InkWell(
+      onTap: () => showWeightSheet(context),
+      borderRadius: BorderRadius.circular(EvenlySpace.radiusTile),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(Icons.local_fire_department_rounded, color: EvenlyColors.breath, size: 18),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text.rich(
+                TextSpan(children: [
+                  if (showValue) TextSpan(text: '${'ev.energy.kcal'.tr(args: ['$kcal'])} · ', style: EvenlyText.caption.copyWith(color: EvenlyColors.text)),
+                  TextSpan(text: kg == null ? 'ev.energy.basisRef'.tr() : 'ev.energy.basisKg'.tr(args: ['${kg.round()}'])),
+                  TextSpan(
+                    text: '  ${kg == null ? 'ev.energy.setWeight'.tr() : 'ev.energy.editWeight'.tr()}',
+                    style: EvenlyText.small.copyWith(color: EvenlyColors.move, fontWeight: FontWeight.w800),
+                  ),
+                ]),
+                style: EvenlyText.small,
+              ),
+            ),
           ],
         ),
       ),

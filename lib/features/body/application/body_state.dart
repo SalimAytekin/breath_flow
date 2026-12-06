@@ -31,6 +31,11 @@ class BodyProfile extends ChangeNotifier {
   bool voiceGuide = true;
   bool loaded = false;
 
+  /// İsteğe bağlı kilo (kg); yalnızca kalori tahmini için. Hesap yedeğine
+  /// girmez, sadece bu cihazda saklanır.
+  double? weightKg;
+  static const _weightKey = 'evenly_body_weight_v1';
+
   /// Son değişiklik zamanı; hesap yedeğinde yeni olan kazanır.
   DateTime? updatedAt;
 
@@ -48,6 +53,7 @@ class BodyProfile extends ChangeNotifier {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(_key);
       if (raw != null) _apply(jsonDecode(raw) as Map<String, dynamic>);
+      weightKg = prefs.getDouble(_weightKey);
     } catch (e) {
       if (kDebugMode) debugPrint('BodyProfile load: $e');
     }
@@ -103,6 +109,17 @@ class BodyProfile extends ChangeNotifier {
     await prefs.setString(_key, jsonEncode(toBackup()));
   }
 
+  Future<void> setWeight(double? kg) async {
+    weightKg = kg == null ? null : kg.clamp(30, 250).toDouble();
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    if (weightKg == null) {
+      await prefs.remove(_weightKey);
+    } else {
+      await prefs.setDouble(_weightKey, weightKg!);
+    }
+  }
+
   Future<void> setVoice(bool on) async {
     voiceGuide = on;
     await save();
@@ -127,6 +144,9 @@ class SessionRecord {
   final Effort? effort;
   final bool camera;
 
+  /// Seans bittiğinde hesaplanan yaklaşık enerji (kcal); eski kayıtlarda yok.
+  final int? kcal;
+
   /// 'body' (hareket seansı) ya da 'mind' (nefes). Mind seansları geçmişte ve
   /// toplamlarda görünür ama Body'nin haftalık hedefine sayılmaz.
   final String kind;
@@ -143,6 +163,7 @@ class SessionRecord {
     required this.exercises,
     this.effort,
     this.camera = false,
+    this.kcal,
     this.kind = kindBody,
   });
 
@@ -155,6 +176,7 @@ class SessionRecord {
         'exercises': exercises,
         'effort': effort?.name,
         'camera': camera,
+        if (kcal != null) 'kcal': kcal,
         if (kind != kindBody) 'kind': kind,
       };
 
@@ -167,6 +189,7 @@ class SessionRecord {
         exercises: (j['exercises'] as num?)?.toInt() ?? 0,
         effort: j['effort'] == null ? null : _byName(Effort.values, j['effort'] as String, Effort.right),
         camera: j['camera'] == true,
+        kcal: (j['kcal'] as num?)?.toInt(),
         kind: j['kind'] as String? ?? kindBody,
       );
 }
@@ -306,6 +329,7 @@ class BodyProgress extends ChangeNotifier {
       exercises: r.exercises,
       effort: effort,
       camera: r.camera,
+      kcal: r.kcal,
       kind: r.kind,
     );
     if (r.programId != null) applyEffort(r.programId!, effort);
@@ -337,6 +361,13 @@ class BodyProgress extends ChangeNotifier {
   }
 
   int get totalSessions => history.length;
+
+  /// Haftanın yaklaşık enerjisi (Mind dahil, kcal'ı olan kayıtlar).
+  int kcalInWeek(DateTime anyDay) {
+    final start = DateTime(anyDay.year, anyDay.month, anyDay.day).subtract(Duration(days: anyDay.weekday - 1));
+    final end = start.add(const Duration(days: 7));
+    return history.where((r) => !r.at.isBefore(start) && r.at.isBefore(end)).fold<int>(0, (s, r) => s + (r.kcal ?? 0));
+  }
   int get totalMinutes => (history.fold<int>(0, (s, r) => s + r.seconds) / 60).round();
 
   /// Haftalık hedefin tutturulduğu ardışık haftalar (bu hafta dahil, bitmemişse atlanır).
