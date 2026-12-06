@@ -52,8 +52,10 @@ class CoachHistory extends ChangeNotifier {
   final bool persist;
   final List<CoachSessionRecord> records = [];
 
+  late final Future<void> ready;
+
   CoachHistory({this.persist = true}) {
-    if (persist) _load();
+    ready = persist ? _load() : Future.value();
   }
 
   Future<void> _load() async {
@@ -74,10 +76,29 @@ class CoachHistory extends ChangeNotifier {
   Future<void> add(CoachSessionRecord r) async {
     records.insert(0, r);
     if (records.length > maxRecords) records.removeRange(maxRecords, records.length);
+    await _save();
+  }
+
+  List<Map<String, dynamic>> toBackup() => records.map((e) => e.toJson()).toList();
+
+  /// Hesapla birleşmiş listeyi uygular (en yeni önce).
+  Future<void> applyBackup(List<Map<String, dynamic>> list) async {
+    records
+      ..clear()
+      ..addAll(list.map(CoachSessionRecord.fromJson).whereType<CoachSessionRecord>().take(maxRecords));
+    await _save();
+  }
+
+  Future<void> clearAll() async {
+    records.clear();
+    await _save();
+  }
+
+  Future<void> _save() async {
     notifyListeners();
     if (!persist) return;
     final p = await SharedPreferences.getInstance();
-    await p.setString(_key, jsonEncode(records.map((e) => e.toJson()).toList()));
+    await p.setString(_key, jsonEncode(toBackup()));
   }
 
   List<CoachSessionRecord> forExercise(String id) => records.where((r) => r.exerciseId == id).toList();

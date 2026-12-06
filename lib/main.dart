@@ -2,6 +2,8 @@ import 'features/body/application/body_state.dart';
 import 'evenly/access/evenly_access.dart';
 import 'evenly/assets/evenly_assets.dart';
 import 'features/coach/application/coach_history.dart';
+import 'evenly/sync/evenly_cloud_backup.dart';
+import 'services/user_data_sync_service.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'features/body/data/body_content.dart';
 import 'package:breathe_flow/constants/app_strings.dart';
@@ -294,6 +296,14 @@ class _AppInitializerState extends State<AppInitializer> {
       final sleepProvider = Provider.of<SleepProvider>(context, listen: false);
       final journalProvider = Provider.of<JournalProvider>(context, listen: false);
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
+
+      // Evenly ilerleme yedeği (seans geçmişi, plan, Body profili, Koç özetleri)
+      final evenlyBackup = EvenlyCloudBackup(
+        cloud: () => UserDataSyncService(),
+        progress: Provider.of<BodyProgress>(context, listen: false),
+        profile: Provider.of<BodyProfile>(context, listen: false),
+        coach: Provider.of<CoachHistory>(context, listen: false),
+      )..attach();
       
       // 🔄 Kullanıcı giriş yaptığında
       authProvider.setOnUserLoggedIn((String userId) async {
@@ -308,6 +318,7 @@ class _AppInitializerState extends State<AppInitializer> {
           premiumProvider.performFullSync(),
           sleepProvider.performFullSync(),
           journalProvider.performFullSync(),
+          evenlyBackup.onLogin(),
         ]);
         
         // 🔄 Google Play'den premium durumunu restore et (tek çağrı)
@@ -330,6 +341,7 @@ class _AppInitializerState extends State<AppInitializer> {
           userPrefsProvider.clearAllDataOnLogout(),
           sleepProvider.clearAllDataOnLogout(),
           journalProvider.clearAllDataOnLogout(),
+          evenlyBackup.onLogout(),
         ]);
         
         if (kDebugMode) debugPrint('✅ Çıkış tamamlandı - Tüm veriler temizlendi');
@@ -360,6 +372,7 @@ class _AppInitializerState extends State<AppInitializer> {
               premiumProvider.performFullSync(),
               sleepProvider.performFullSync(),
               journalProvider.performFullSync(),
+              evenlyBackup.onLogin(),
             ]);
             
             // Google Play'den premium durumunu restore et

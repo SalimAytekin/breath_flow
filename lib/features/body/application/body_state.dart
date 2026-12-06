@@ -6,6 +6,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../domain/body_models.dart';
 import '../domain/session_builder.dart';
 
+Map<String, int> _sorted(Map<String, int> m) => {for (final k in m.keys.toList()..sort()) k: m[k]!};
+
 T _byName<T extends Enum>(List<T> values, String? name, T fallback) {
   for (final v in values) {
     if (v.name == name) return v;
@@ -29,8 +31,13 @@ class BodyProfile extends ChangeNotifier {
   bool voiceGuide = true;
   bool loaded = false;
 
+  /// Son değişiklik zamanı; hesap yedeğinde yeni olan kazanır.
+  DateTime? updatedAt;
+
+  late final Future<void> ready;
+
   BodyProfile() {
-    _load();
+    ready = _load();
   }
 
   BuildContextData buildContext({int intensityStep = 0}) =>
@@ -40,22 +47,7 @@ class BodyProfile extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(_key);
-      if (raw != null) {
-        final j = jsonDecode(raw) as Map<String, dynamic>;
-        goals = (j['goals'] as List? ?? []).map((e) => _byName(Goal.values, e as String, Goal.posture)).toList();
-        experience = _byName(Experience.values, j['experience'] as String?, Experience.newcomer);
-        activeDays = (j['activeDays'] as num?)?.toInt() ?? 0;
-        minutes = (j['minutes'] as num?)?.toInt() ?? 10;
-        daysPerWeek = (j['daysPerWeek'] as num?)?.toInt() ?? 3;
-        equipment = (j['equipment'] as List? ?? ['none'])
-            .map((e) => _byName(Equipment.values, e as String, Equipment.none))
-            .toSet();
-        preferences = (j['preferences'] as List? ?? [])
-            .map((e) => _byName(MovementPreference.values, e as String, MovementPreference.noJumping))
-            .toSet();
-        onboardingDone = j['done'] == true;
-        voiceGuide = j['voice'] != false;
-      }
+      if (raw != null) _apply(jsonDecode(raw) as Map<String, dynamic>);
     } catch (e) {
       if (kDebugMode) debugPrint('BodyProfile load: $e');
     }
@@ -63,12 +55,25 @@ class BodyProfile extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> save() async {
-    notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      _key,
-      jsonEncode({
+  void _apply(Map<String, dynamic> j) {
+    goals = (j['goals'] as List? ?? []).map((e) => _byName(Goal.values, e as String, Goal.posture)).toList();
+    experience = _byName(Experience.values, j['experience'] as String?, Experience.newcomer);
+    activeDays = (j['activeDays'] as num?)?.toInt() ?? 0;
+    minutes = (j['minutes'] as num?)?.toInt() ?? 10;
+    daysPerWeek = (j['daysPerWeek'] as num?)?.toInt() ?? 3;
+    equipment = (j['equipment'] as List? ?? ['none'])
+        .map((e) => _byName(Equipment.values, e as String, Equipment.none))
+        .toSet();
+    preferences = (j['preferences'] as List? ?? [])
+        .map((e) => _byName(MovementPreference.values, e as String, MovementPreference.noJumping))
+        .toSet();
+    onboardingDone = j['done'] == true;
+    voiceGuide = j['voice'] != false;
+    updatedAt = j['updatedAt'] is String ? DateTime.tryParse(j['updatedAt'] as String) : null;
+  }
+
+  /// Hesap yedeği ve cihazdaki kayıt için biçim.
+  Map<String, dynamic> toBackup() => {
         'goals': goals.map((e) => e.name).toList(),
         'experience': experience.name,
         'activeDays': activeDays,
@@ -78,8 +83,24 @@ class BodyProfile extends ChangeNotifier {
         'preferences': preferences.map((e) => e.name).toList(),
         'done': onboardingDone,
         'voice': voiceGuide,
-      }),
-    );
+        if (updatedAt != null) 'updatedAt': updatedAt!.toIso8601String(),
+      };
+
+  /// Hesaptan gelen profili uygular (zaman damgası değişmez).
+  Future<void> applyBackup(Map<String, dynamic> j) async {
+    _apply(j);
+    await _persist();
+  }
+
+  Future<void> save() async {
+    updatedAt = DateTime.now();
+    await _persist();
+  }
+
+  Future<void> _persist() async {
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_key, jsonEncode(toBackup()));
   }
 
   Future<void> setVoice(bool on) async {
@@ -161,14 +182,20 @@ class BodyProgress extends ChangeNotifier {
   String? activeProgramId;
   bool loaded = false;
 
+  /// Aktif plan ve yoğunluk ayarının son değişme zamanı (hesapta yeni olan kazanır).
+  DateTime? settingsAt;
+
   /// Testlerde kalıcı kayıt olmadan kullanmak için.
   final bool persist;
 
+  late final Future<void> ready;
+
   BodyProgress({this.persist = true}) {
     if (persist) {
-      _load();
+      ready = _load();
     } else {
       loaded = true;
+      ready = Future.value();
     }
   }
 
@@ -176,19 +203,7 @@ class BodyProgress extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(_key);
-      if (raw != null) {
-        final j = jsonDecode(raw) as Map<String, dynamic>;
-        history
-          ..clear()
-          ..addAll((j['history'] as List? ?? []).map((e) => SessionRecord.fromJson(e as Map<String, dynamic>)));
-        completed
-          ..clear()
-          ..addAll((j['completed'] as Map? ?? {}).map((k, v) => MapEntry(k as String, (v as num).toInt())));
-        intensity
-          ..clear()
-          ..addAll((j['intensity'] as Map? ?? {}).map((k, v) => MapEntry(k as String, (v as num).toInt())));
-        activeProgramId = j['active'] as String?;
-      }
+      if (raw != null) _apply(jsonDecode(raw) as Map<String, dynamic>);
     } catch (e) {
       if (kDebugMode) debugPrint('BodyProgress load: $e');
     }
@@ -196,19 +211,40 @@ class BodyProgress extends ChangeNotifier {
     notifyListeners();
   }
 
+  void _apply(Map<String, dynamic> j) {
+    history
+      ..clear()
+      ..addAll((j['history'] as List? ?? []).map((e) => SessionRecord.fromJson(e as Map<String, dynamic>)));
+    completed
+      ..clear()
+      ..addAll((j['completed'] as Map? ?? {}).map((k, v) => MapEntry(k as String, (v as num).toInt())));
+    intensity
+      ..clear()
+      ..addAll((j['intensity'] as Map? ?? {}).map((k, v) => MapEntry(k as String, (v as num).toInt())));
+    activeProgramId = j['active'] as String?;
+    settingsAt = j['settingsAt'] is String ? DateTime.tryParse(j['settingsAt'] as String) : null;
+  }
+
+  /// Hesap yedeği ve cihazdaki kayıt için biçim.
+  Map<String, dynamic> toBackup() => {
+        'history': history.map((e) => e.toJson()).toList(),
+        'completed': _sorted(completed),
+        'intensity': _sorted(intensity),
+        'active': activeProgramId,
+        if (settingsAt != null) 'settingsAt': settingsAt!.toIso8601String(),
+      };
+
+  /// Hesapla birleşmiş ilerlemeyi uygular.
+  Future<void> applyBackup(Map<String, dynamic> j) async {
+    _apply(j);
+    await _save();
+  }
+
   Future<void> _save() async {
     notifyListeners();
     if (!persist) return;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      _key,
-      jsonEncode({
-        'history': history.map((e) => e.toJson()).toList(),
-        'completed': completed,
-        'intensity': intensity,
-        'active': activeProgramId,
-      }),
-    );
+    await prefs.setString(_key, jsonEncode(toBackup()));
   }
 
   int completedFor(String programId) => completed[programId] ?? 0;
@@ -218,12 +254,14 @@ class BodyProgress extends ChangeNotifier {
   /// tamamlanan seans sayısı korunur (geri dönülebilir).
   Future<void> startProgram(String programId) async {
     activeProgramId = programId;
+    settingsAt = DateTime.now();
     await _save();
   }
 
   /// Aktif programı bırakır; geçmiş ve ilerleme silinmez.
   Future<void> leaveProgram() async {
     activeProgramId = null;
+    settingsAt = DateTime.now();
     await _save();
   }
 
@@ -253,6 +291,7 @@ class BodyProgress extends ChangeNotifier {
         easyStreak[programId] = 0;
     }
     intensity[programId] = step.clamp(-2, 2);
+    settingsAt = DateTime.now();
   }
 
   Future<void> updateLastEffort(Effort effort) async {
@@ -313,11 +352,15 @@ class BodyProgress extends ChangeNotifier {
     return streak;
   }
 
+  /// Cihazdaki ilerlemeyi siler (çıkışta ya da hesap değişince). Hesaptaki
+  /// yedeğe dokunmaz.
   Future<void> clearAll() async {
     history.clear();
     completed.clear();
     intensity.clear();
+    easyStreak.clear();
     activeProgramId = null;
+    settingsAt = null;
     await _save();
   }
 }
