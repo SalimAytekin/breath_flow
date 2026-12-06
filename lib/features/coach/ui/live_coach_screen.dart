@@ -291,8 +291,8 @@ class _BottomPanel extends StatelessWidget {
   final VoidCallback onFinish;
   const _BottomPanel({required this.c, required this.exercise, required this.onFinish});
 
-  static const double warningH = 26;
-  static const double guideH = 150;
+  static const double warningH = 24;
+  static const double guideH = 122; // cihaz testi: 150 ile yazının altında boşluk kalıyordu
   static const double controlsH = 60;
 
   @override
