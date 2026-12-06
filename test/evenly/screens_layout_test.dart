@@ -3,6 +3,9 @@ import 'dart:io';
 
 import 'package:breathe_flow/features/coach/application/coach_history.dart';
 import 'package:breathe_flow/evenly/access/evenly_access.dart';
+import 'package:breathe_flow/evenly/mind/breath_setup_screen.dart';
+import 'package:breathe_flow/evenly/mind/mind_catalog.dart';
+import 'package:breathe_flow/evenly/mind/mind_summary_screen.dart';
 import 'package:breathe_flow/evenly/shell/evenly_shell.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/data/body_content.dart';
@@ -123,6 +126,13 @@ void main() {
             ]),
           child: const ProgressTab(),
         ),
+    'mind': () => const MindTab(),
+    'mindSetup': () => BreathSetupScreen(exercise: MindCatalog.exercises().first),
+    'mindSetupMood': () => BreathSetupScreen(
+          exercise: MindCatalog.moods.first.exercise!,
+          mood: MindCatalog.moods.first,
+        ),
+    'mindSummary': () => MindSummaryScreen(exercise: MindCatalog.exercises().first, seconds: 180, cycles: 11),
     'programActive': () => const _ActiveProgram(),
     'library': () => const LibraryScreen(),
     'program': () => ProgramDetailScreen(program: content.program('active_start')!),

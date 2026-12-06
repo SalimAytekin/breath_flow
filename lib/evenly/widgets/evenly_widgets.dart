@@ -129,7 +129,7 @@ class EvCard extends StatelessWidget {
   }
 }
 
-enum EvButtonKind { primary, secondary, ghost, coach }
+enum EvButtonKind { primary, secondary, ghost, coach, breath }
 
 class EvButton extends StatelessWidget {
   final String label;
@@ -144,6 +144,7 @@ class EvButton extends StatelessWidget {
     final (bg, fg, border) = switch (kind) {
       EvButtonKind.primary => (EvenlyColors.move, EvenlyColors.onMove, Colors.transparent),
       EvButtonKind.coach => (EvenlyColors.coach, const Color(0xFF111A26), Colors.transparent),
+      EvButtonKind.breath => (EvenlyColors.breath, const Color(0xFF261A0E), Colors.transparent),
       EvButtonKind.secondary => (EvenlyColors.surfaceHigh, EvenlyColors.text, EvenlyColors.line),
       EvButtonKind.ghost => (Colors.transparent, EvenlyColors.textBody, Colors.transparent),
     };

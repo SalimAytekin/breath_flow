@@ -110,6 +110,7 @@ class ProgressTab extends StatelessWidget {
                                   ],
                                 ),
                               ),
+                              if (r.isMind) EvTag('ev.mind.tag'.tr(), color: EvenlyColors.breath),
                               if (r.effort != null) EvTag('ev.effort.${r.effort!.name}'.tr(), color: EvenlyColors.textBody),
                             ],
                           ),

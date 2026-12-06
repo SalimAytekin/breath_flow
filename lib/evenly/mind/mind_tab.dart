@@ -1,116 +1,279 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 
-import '../../screens/explore_screen.dart';
-import '../../screens/home_screen.dart';
-import '../../widgets/global_background.dart';
-import '../../providers/app_mode_provider.dart';
+import '../../features/body/ui/body_common.dart' show isPremium, showEvenlyPremium;
+import '../../models/breathing_exercise.dart';
+import '../../models/sleep_entry.dart';
+import '../../models/sound_item.dart';
+import '../../providers/sleep_provider.dart';
+import '../../screens/immersive_sound_player_screen.dart';
+import '../../screens/sleep_hub_screen.dart';
+import '../../screens/sounds_screen.dart';
+import '../access/evenly_access.dart';
 import '../shell/evenly_shell.dart';
 import '../widgets/evenly_widgets.dart';
+import 'breath_setup_screen.dart';
+import 'mind_catalog.dart';
 
-/// Mind sekmesi: mevcut Zihin özellikleri olduğu gibi korunur.
-/// "Akış" eski Zihin ana sayfası, "Kütüphane" eski Keşfet ekranıdır.
-/// Üstteki seçici, kaldırılan Beden/Zihin düğmesinin yerindedir.
-class MindTab extends StatefulWidget {
+/// Mind sekmesi: "Şu an nasılsın? / Nefes / Sesler / Uyku" tek sayfada.
+/// (docs/mind/MIND_PROPOSAL.md, Faz 1). Sesler ve uyku şimdilik eski ekranları açar (Faz 2–3).
+class MindTab extends StatelessWidget {
   const MindTab({super.key});
-
-  @override
-  State<MindTab> createState() => _MindTabState();
-}
-
-class _MindTabState extends State<MindTab> {
-  int _view = 0;
 
   @override
   Widget build(BuildContext context) {
     final scope = EvenlyShellScope.maybeOf(context);
-    return GlobalBackground(
-      mode: AppMode.mind,
-      child: Stack(
-        children: [
-          Positioned.fill(
-            child: IndexedStack(index: _view, children: const [HomeScreen(), ExploreScreen()]),
-          ),
-          SafeArea(
-            bottom: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 12, EvenlySpace.page - 4, 0),
-              child: Row(
-                children: [
-                  const SizedBox(width: 44),
-                  Expanded(
-                    child: Center(
-                      child: _Segmented(
-                        labels: ['ev.mind.flow'.tr(), 'ev.mind.library'.tr()],
-                        index: _view,
-                        onChanged: (i) => setState(() => _view = i),
-                      ),
-                    ),
-                  ),
-                  if (scope != null) EvProfileButton(onTap: scope.openProfile) else const SizedBox(width: 44),
-                ],
+    final exercises = MindCatalog.exercises();
+    final sounds = MindCatalog.sounds();
+    return EvBackground(
+      glow: EvenlyColors.breath,
+      child: SafeArea(
+        bottom: false,
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: 32),
+          children: [
+            EvTopBar(overline: 'ev.nav.mind'.tr(), title: 'ev.mind.title'.tr(), onProfile: scope?.openProfile),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 4, EvenlySpace.page, 12),
+              child: Text('ev.mind.howNow'.tr(), style: EvenlyText.heading),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+              child: _MoodGrid(onTap: (m) => _openMood(context, m)),
+            ),
+            EvSectionHeader('ev.mind.breath'.tr()),
+            SizedBox(
+              height: 168,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+                itemCount: exercises.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 12),
+                itemBuilder: (_, i) => _BreathCard(exercise: exercises[i], onTap: () => _openExercise(context, exercises[i])),
               ),
             ),
+            EvSectionHeader(
+              'ev.mind.sounds'.tr(),
+              action: 'ev.mind.all'.tr(),
+              onAction: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SoundsScreen())),
+            ),
+            SizedBox(
+              height: 128,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+                itemCount: sounds.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 12),
+                itemBuilder: (_, i) => _SoundCard(sound: sounds[i], onTap: () => _openSound(context, sounds[i])),
+              ),
+            ),
+            EvSectionHeader('ev.mind.sleep'.tr()),
+            const Padding(
+              padding: EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+              child: _SleepCard(),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  static void _openMood(BuildContext context, MindMood m) {
+    final e = m.exercise;
+    if (e == null) return;
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => BreathSetupScreen(exercise: e, mood: m, initialMinutes: MindCatalog.moodMinutes),
+    ));
+  }
+
+  static void _openExercise(BuildContext context, BreathingExercise e) {
+    if (e.isPremium && !isPremium(context)) return showEvenlyPremium(context);
+    Navigator.of(context).push(MaterialPageRoute(
+      builder: (_) => BreathSetupScreen(exercise: e, initialMinutes: e.defaultDuration.clamp(1, 10)),
+    ));
+  }
+
+  static void _openSound(BuildContext context, SoundItem s) {
+    if (s.isPremium && !isPremium(context)) return showEvenlyPremium(context);
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => ImmersiveSoundPlayerScreen(sound: s)));
+  }
+}
+
+class _MoodGrid extends StatelessWidget {
+  final ValueChanged<MindMood> onTap;
+  const _MoodGrid({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    const moods = MindCatalog.moods;
+    Widget tile(MindMood m) => Expanded(
+          child: EvCard(
+            onTap: () => onTap(m),
+            color: EvenlyColors.surfaceBreath,
+            borderColor: EvenlyColors.breath.withValues(alpha: 0.22),
+            radius: EvenlySpace.radiusTile,
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(m.icon, color: EvenlyColors.breath, size: 26),
+                const SizedBox(height: 10),
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text(m.labelKey.tr(), style: EvenlyText.subheading, maxLines: 1),
+                ),
+                const SizedBox(height: 2),
+                Text(m.subtitleKey.tr(), style: EvenlyText.small, maxLines: 2, overflow: TextOverflow.ellipsis),
+              ],
+            ),
           ),
-        ],
+        );
+    return Column(
+      children: [
+        IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [tile(moods[0]), const SizedBox(width: 12), tile(moods[1])]),
+        ),
+        const SizedBox(height: 12),
+        IntrinsicHeight(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [tile(moods[2]), const SizedBox(width: 12), tile(moods[3])]),
+        ),
+      ],
+    );
+  }
+}
+
+class _BreathCard extends StatelessWidget {
+  final BreathingExercise exercise;
+  final VoidCallback onTap;
+  const _BreathCard({required this.exercise, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final locked = exercise.isPremium && !context.watch<EvenlyAccess>().isPremium;
+    return SizedBox(
+      width: 156,
+      child: EvCard(
+        onTap: onTap,
+        radius: EvenlySpace.radiusTile,
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(color: EvenlyColors.breath.withValues(alpha: 0.14), shape: BoxShape.circle),
+                  child: const Icon(Icons.air_rounded, color: EvenlyColors.breath, size: 20),
+                ),
+                const Spacer(),
+                if (locked) const Icon(Icons.lock_outline_rounded, color: EvenlyColors.textMuted, size: 18),
+              ],
+            ),
+            const Spacer(),
+            Text(MindCatalog.shortName(exercise), style: EvenlyText.bodyStrong, maxLines: 2, overflow: TextOverflow.ellipsis),
+            const SizedBox(height: 4),
+            Text(MindCatalog.rhythm(exercise), style: EvenlyText.small, maxLines: 1),
+          ],
+        ),
       ),
     );
   }
 }
 
-class _Segmented extends StatelessWidget {
-  final List<String> labels;
-  final int index;
-  final ValueChanged<int> onChanged;
-  const _Segmented({required this.labels, required this.index, required this.onChanged});
+class _SoundCard extends StatelessWidget {
+  final SoundItem sound;
+  final VoidCallback onTap;
+  const _SoundCard({required this.sound, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      constraints: const BoxConstraints(maxWidth: 240),
-      height: 44,
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.35),
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.08)),
-      ),
-      child: Row(
-        children: [
-          for (var i = 0; i < labels.length; i++)
-            Expanded(
-              child: Semantics(
-                selected: i == index,
-                button: true,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => onChanged(i),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: i == index ? EvenlyColors.breath : Colors.transparent,
-                      borderRadius: BorderRadius.circular(18),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 8),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          labels[i],
-                          style: EvenlyText.caption.copyWith(
-                            color: i == index ? const Color(0xFF2A1A08) : EvenlyColors.textBody,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                    ),
+    final locked = sound.isPremium && !context.watch<EvenlyAccess>().isPremium;
+    return SizedBox(
+      width: 120,
+      child: EvCard(
+        onTap: onTap,
+        radius: EvenlySpace.radiusTile,
+        padding: EdgeInsets.zero,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(EvenlySpace.radiusTile),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (sound.imagePath.isNotEmpty)
+                Image.asset(sound.imagePath, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0x00171513), Color(0xE6171513)],
                   ),
                 ),
               ),
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Align(
+                      alignment: Alignment.topRight,
+                      child: Icon(locked ? Icons.lock_outline_rounded : Icons.play_arrow_rounded, color: EvenlyColors.text, size: 20),
+                    ),
+                    const Spacer(),
+                    Text(sound.name, style: EvenlyText.bodyStrong, maxLines: 2, overflow: TextOverflow.ellipsis),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SleepCard extends StatelessWidget {
+  const _SleepCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final entries = _sleepEntries(context);
+    final last = entries.isEmpty ? null : entries.first;
+    final d = last?.actualSleep;
+    final text = d == null
+        ? 'ev.mind.sleepEmpty'.tr()
+        : 'ev.mind.sleepLast'.tr(args: ['${d.inHours}', '${d.inMinutes.remainder(60)}']);
+    return EvCard(
+      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SleepHubScreen())),
+      child: Row(
+        children: [
+          const Icon(Icons.bedtime_outlined, color: EvenlyColors.breath, size: 28),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(text, style: EvenlyText.subheading),
+                const SizedBox(height: 2),
+                Text('ev.mind.sleepSub'.tr(), style: EvenlyText.small),
+              ],
             ),
+          ),
+          const Icon(Icons.arrow_forward_rounded, color: EvenlyColors.breath),
         ],
       ),
     );
+  }
+
+  static List<SleepEntry> _sleepEntries(BuildContext context) {
+    try {
+      return context.watch<SleepProvider>().sleepEntries;
+    } on ProviderNotFoundException {
+      return const [];
+    }
   }
 }

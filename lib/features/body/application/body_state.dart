@@ -106,6 +106,13 @@ class SessionRecord {
   final Effort? effort;
   final bool camera;
 
+  /// 'body' (hareket seansı) ya da 'mind' (nefes). Mind seansları geçmişte ve
+  /// toplamlarda görünür ama Body'nin haftalık hedefine sayılmaz.
+  final String kind;
+  static const kindBody = 'body';
+  static const kindMind = 'mind';
+  bool get isMind => kind == kindMind;
+
   const SessionRecord({
     required this.at,
     required this.title,
@@ -115,6 +122,7 @@ class SessionRecord {
     required this.exercises,
     this.effort,
     this.camera = false,
+    this.kind = kindBody,
   });
 
   Map<String, dynamic> toJson() => {
@@ -126,6 +134,7 @@ class SessionRecord {
         'exercises': exercises,
         'effort': effort?.name,
         'camera': camera,
+        if (kind != kindBody) 'kind': kind,
       };
 
   factory SessionRecord.fromJson(Map<String, dynamic> j) => SessionRecord(
@@ -137,6 +146,7 @@ class SessionRecord {
         exercises: (j['exercises'] as num?)?.toInt() ?? 0,
         effort: j['effort'] == null ? null : _byName(Effort.values, j['effort'] as String, Effort.right),
         camera: j['camera'] == true,
+        kind: j['kind'] as String? ?? kindBody,
       );
 }
 
@@ -257,6 +267,7 @@ class BodyProgress extends ChangeNotifier {
       exercises: r.exercises,
       effort: effort,
       camera: r.camera,
+      kind: r.kind,
     );
     if (r.programId != null) applyEffort(r.programId!, effort);
     await _save();
@@ -269,10 +280,11 @@ class BodyProgress extends ChangeNotifier {
     return day.subtract(Duration(days: day.weekday - 1));
   }
 
+  /// Haftanın Body seansları (haftalık hedef, gün noktaları ve seri bunlardan hesaplanır).
   List<SessionRecord> inWeek(DateTime anyDay) {
     final start = weekStart(anyDay);
     final end = start.add(const Duration(days: 7));
-    return history.where((r) => !r.at.isBefore(start) && r.at.isBefore(end)).toList();
+    return history.where((r) => !r.isMind && !r.at.isBefore(start) && r.at.isBefore(end)).toList();
   }
 
   /// Haftanın her günü (Pzt=0) için seans yapıldı mı?
