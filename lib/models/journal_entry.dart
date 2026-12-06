@@ -7,12 +7,21 @@ class JournalEntry {
   final String note;
   final String dream;
 
+  /// Son değişiklik zamanı (cihazlar arası senkronda en yeni kazanır).
+  /// Eski kayıtlarda yoktur; o zaman en eski sayılır.
+  final DateTime? updatedAt;
+
   JournalEntry({
     required this.date,
     required this.mood,
     required this.note,
     required this.dream,
+    this.updatedAt,
   });
+
+  JournalEntry stamped([DateTime? at]) => copyWith(updatedAt: at ?? DateTime.now());
+
+  static DateTime? _parseUpdated(dynamic v) => v is String ? DateTime.tryParse(v) : (v is Timestamp ? v.toDate() : null);
 
   /// JSON'dan oluştur (SharedPreferences için)
   factory JournalEntry.fromJson(Map<String, dynamic> json) {
@@ -21,6 +30,7 @@ class JournalEntry {
       mood: json['mood'] ?? 'neutral',
       note: json['note'] ?? '',
       dream: json['dream'] ?? '',
+      updatedAt: _parseUpdated(json['updatedAt']),
     );
   }
 
@@ -31,6 +41,7 @@ class JournalEntry {
       'mood': mood,
       'note': note,
       'dream': dream,
+      if (updatedAt != null) 'updatedAt': updatedAt!.toIso8601String(),
     };
   }
 
@@ -41,6 +52,7 @@ class JournalEntry {
       mood: data['mood'] ?? 'neutral',
       note: data['note'] ?? '',
       dream: data['dream'] ?? '',
+      updatedAt: _parseUpdated(data['updatedAt']),
     );
   }
 
@@ -52,6 +64,7 @@ class JournalEntry {
       'note': note,
       'dream': dream,
       'lastUpdated': FieldValue.serverTimestamp(),
+      if (updatedAt != null) 'updatedAt': updatedAt!.toIso8601String(),
     };
   }
 
@@ -60,12 +73,14 @@ class JournalEntry {
     String? mood,
     String? note,
     String? dream,
+    DateTime? updatedAt,
   }) {
     return JournalEntry(
       date: date ?? this.date,
       mood: mood ?? this.mood,
       note: note ?? this.note,
       dream: dream ?? this.dream,
+      updatedAt: updatedAt ?? this.updatedAt,
     );
   }
 }

@@ -8,7 +8,7 @@ import 'package:breathe_flow/evenly/mind/mind_catalog.dart';
 import 'package:breathe_flow/evenly/mind/mind_summary_screen.dart';
 import 'package:breathe_flow/evenly/mind/mind_favorites.dart';
 import 'package:breathe_flow/evenly/mind/sleep/dream_journal_screen.dart';
-import 'package:breathe_flow/evenly/mind/sleep/dream_journal_store.dart';
+import 'package:breathe_flow/models/journal_entry.dart';
 import 'package:breathe_flow/evenly/mind/sleep/sleep_center_screen.dart';
 import 'package:breathe_flow/evenly/mind/sleep/sleep_insights_screen.dart';
 import 'package:breathe_flow/evenly/mind/sleep/sleep_log_screen.dart';
@@ -129,18 +129,17 @@ Widget _withSleep(Widget child) => Provider<List<SleepEntry>>.value(value: _samp
 
 Widget _premium(Widget child) => ChangeNotifierProvider(create: (_) => EvenlyAccess(premium: true), child: child);
 
-DreamJournalStore _sampleJournal() {
+List<JournalEntry> _sampleJournal() {
   final now = DateTime.now();
-  return DreamJournalStore.memory([
-    DreamRecord(
+  return [
+    JournalEntry(
       date: now,
       mood: 'great',
       dream: 'Uzun bir deniz kıyısında yürüyordum; dalgalar çok yavaştı ve gökyüzü turuncuydu. Sonra bir trene bindim.',
       note: 'Akşam kahve içmedim.',
-      timestamp: now,
     ),
-    DreamRecord(date: now.subtract(const Duration(days: 2)), mood: 'tired', dream: '', note: 'Geç yattım, sık uyandım.', timestamp: now),
-  ]);
+    JournalEntry(date: now.subtract(const Duration(days: 2)), mood: 'tired', dream: '', note: 'Geç yattım, sık uyandım.'),
+  ];
 }
 
 void main() {
@@ -207,8 +206,8 @@ void main() {
     'sleepInsights': () => _withSleep(const SleepInsightsScreen()),
     'sleepInsightsPremium': () => _premium(_withSleep(const SleepInsightsScreen())),
     'sleepInsightsEmptyPremium': () => _premium(const SleepInsightsScreen()),
-    'dreamJournal': () => DreamJournalScreen(store: _sampleJournal()),
-    'dreamJournalEmpty': () => DreamJournalScreen(store: DreamJournalStore.memory()),
+    'dreamJournal': () => Provider<List<JournalEntry>>.value(value: _sampleJournal(), child: const DreamJournalScreen()),
+    'dreamJournalEmpty': () => const DreamJournalScreen(),
     'programActive': () => const _ActiveProgram(),
     'library': () => const LibraryScreen(),
     'program': () => ProgramDetailScreen(program: content.program('active_start')!),

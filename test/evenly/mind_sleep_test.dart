@@ -1,12 +1,8 @@
-import 'dart:convert';
-
-import 'package:breathe_flow/evenly/mind/sleep/dream_journal_store.dart';
 import 'package:breathe_flow/evenly/mind/sleep/sleep_logic.dart';
 import 'package:breathe_flow/models/journal_entry.dart';
 import 'package:breathe_flow/models/sleep_entry.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 SleepEntry _night(DateTime day, int bedH, int bedM, int wakeH, int wakeM) => SleepEntry(
   date: day,
@@ -113,43 +109,6 @@ void main() {
       expect(JournalLimit.blocks(premium: false, isNew: false, entries: five, now: now), isFalse);
       expect(JournalLimit.blocks(premium: true, isNew: true, entries: five, now: now), isFalse);
       expect(JournalLimit.blocks(premium: false, isNew: true, entries: lastMonth, now: now), isFalse);
-    });
-
-    test('depo: aynı gün tek kayıt, yeniden eskiye, hesaptan birleştirme', () {
-      final store = DreamJournalStore.memory();
-      store.upsert(DreamRecord(date: DateTime(2026, 12, 5, 7), mood: 'good', dream: 'a', note: '', timestamp: now));
-      store.upsert(DreamRecord(date: DateTime(2026, 12, 6, 7), mood: 'bad', dream: 'b', note: '', timestamp: now));
-      store.upsert(DreamRecord(date: DateTime(2026, 12, 5, 21), mood: 'great', dream: 'c', note: '', timestamp: now));
-      expect(store.items.map((r) => r.dream), ['b', 'c']);
-      expect(store.mergeFrom([j(DateTime(2026, 12, 5)), j(DateTime(2026, 12, 1))]), isTrue);
-      expect(store.items.map((r) => r.date.day), [6, 5, 1]);
-      expect(store.mergeFrom([j(DateTime(2026, 12, 1))]), isFalse);
-      store.remove(DateTime(2026, 12, 6));
-      expect(store.on(DateTime(2026, 12, 6)), isNull);
-      expect(store.entries.first, isA<JournalEntry>());
-    });
-
-    test('saklama biçimi eskisiyle aynı (sleep_journal_entries)', () async {
-      final old = jsonEncode([
-        {'date': '2026-12-01T08:00:00.000', 'mood': 'tired', 'dream': 'rüya', 'note': 'not', 'timestamp': '2026-12-01T08:05:00.000'},
-      ]);
-      SharedPreferences.setMockInitialValues({DreamJournalStore.prefsKey: old});
-      final store = DreamJournalStore();
-      await store.load();
-      expect(store.items.single.mood, 'tired');
-      expect(store.items.single.timestamp, DateTime(2026, 12, 1, 8, 5));
-      store.upsert(DreamRecord(date: DateTime(2026, 12, 2, 8), mood: 'good', dream: '', note: 'x', timestamp: DateTime(2026, 12, 2, 8)));
-      await store.save();
-      final prefs = await SharedPreferences.getInstance();
-      final saved = jsonDecode(prefs.getString(DreamJournalStore.prefsKey)!) as List;
-      expect(saved, hasLength(2));
-      expect((saved.first as Map).keys.toSet(), {'date', 'mood', 'dream', 'note', 'timestamp'});
-      expect(saved.last, jsonDecode(old).first);
-    });
-
-    test('bozuk veri boş liste olarak okunur', () {
-      expect(DreamJournalStore.decode('{bozuk'), isEmpty);
-      expect(DreamJournalStore.decode(null), isEmpty);
     });
   });
 }

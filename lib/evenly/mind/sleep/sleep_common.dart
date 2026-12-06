@@ -40,8 +40,19 @@ JournalProvider? maybeJournal(BuildContext context) {
   }
 }
 
-/// JournalProvider kayıtları (dinlemeden). Yoksa boş.
-List<JournalEntry> journalEntriesOf(BuildContext context) => maybeJournal(context)?.entries ?? const [];
+/// Rüya günlüğü kayıtları. Kaynak JournalProvider; o yoksa (önizleme/test)
+/// ağaçta verilmiş bir `List<JournalEntry>`; o da yoksa boş liste.
+List<JournalEntry> watchJournalEntries(BuildContext context, {bool listen = true}) {
+  try {
+    return listen ? context.watch<JournalProvider>().entries : context.read<JournalProvider>().entries;
+  } on ProviderNotFoundException {
+    try {
+      return listen ? context.watch<List<JournalEntry>>() : context.read<List<JournalEntry>>();
+    } on ProviderNotFoundException {
+      return const [];
+    }
+  }
+}
 
 /// "7 sa 20 dk" / "45 dk".
 String formatHm(Duration d) {

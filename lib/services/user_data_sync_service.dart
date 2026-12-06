@@ -7,12 +7,13 @@ import '../models/user_favorites_data.dart';
 import '../models/weekly_activity.dart';
 import '../models/sleep_entry.dart';
 import '../models/journal_entry.dart';
+import '../core/sync/cloud_store.dart';
 
 /// Merkezi kullanıcı verisi senkronizasyon servisi
 /// 
 /// Bu servis tüm provider'ların verilerini Firestore ile senkronize eder.
 /// Offline-first yaklaşım: Önce local'e yaz, sonra arka planda sync et.
-class UserDataSyncService {
+class UserDataSyncService implements CloudStore {
   static final UserDataSyncService _instance = UserDataSyncService._internal();
   factory UserDataSyncService() => _instance;
   UserDataSyncService._internal();
@@ -27,7 +28,79 @@ class UserDataSyncService {
   String? get _currentUserId => _auth.currentUser?.uid;
 
   /// Kullanıcı giriş yapmış mı?
+  @override
   bool get isUserLoggedIn => _currentUserId != null;
+
+  @override
+  String? get userId => _currentUserId;
+
+  // ================================
+  // GENEL BELGE ERİŞİMİ (CloudStore)
+  // ================================
+
+  /// Bir batch en çok 500 yazma alır; pay bırakıyoruz.
+  static const _batchSize = 400;
+
+  @override
+  Future<Map<String, Map<String, dynamic>>?> loadCollection(String collection) async {
+    final uid = _currentUserId;
+    if (uid == null) return null;
+    try {
+      final snap = await _usersRef.doc(uid).collection(collection).get();
+      return {for (final d in snap.docs) d.id: d.data()};
+    } catch (e) {
+      debugPrint('❌ $collection okunamadı: $e');
+      return null;
+    }
+  }
+
+  @override
+  Future<bool> writeDocs(String collection, Map<String, Map<String, dynamic>> docs) async {
+    final uid = _currentUserId;
+    if (uid == null) return false;
+    if (docs.isEmpty) return true;
+    try {
+      final ref = _usersRef.doc(uid).collection(collection);
+      final entries = docs.entries.toList();
+      for (var i = 0; i < entries.length; i += _batchSize) {
+        final batch = _firestore.batch();
+        for (final e in entries.skip(i).take(_batchSize)) {
+          batch.set(ref.doc(e.key), e.value, SetOptions(merge: true));
+        }
+        await batch.commit();
+      }
+      return true;
+    } catch (e) {
+      debugPrint('❌ $collection yazılamadı: $e');
+      return false;
+    }
+  }
+
+  @override
+  Future<(bool, Map<String, dynamic>?)> loadDoc(String collection, String id) async {
+    final uid = _currentUserId;
+    if (uid == null) return (false, null);
+    try {
+      final d = await _usersRef.doc(uid).collection(collection).doc(id).get();
+      return (true, d.exists ? d.data() : null);
+    } catch (e) {
+      debugPrint('❌ $collection/$id okunamadı: $e');
+      return (false, null);
+    }
+  }
+
+  @override
+  Future<bool> writeDoc(String collection, String id, Map<String, dynamic> data) async {
+    final uid = _currentUserId;
+    if (uid == null) return false;
+    try {
+      await _usersRef.doc(uid).collection(collection).doc(id).set(data);
+      return true;
+    } catch (e) {
+      debugPrint('❌ $collection/$id yazılamadı: $e');
+      return false;
+    }
+  }
 
   // ================================
   // PREFERENCES SYNC

@@ -5,20 +5,76 @@ import 'dart:convert';
 import '../models/journal_entry.dart';
 import '../services/user_data_sync_service.dart';
 import '../core/analytics/analytics_service.dart';
+import '../core/sync/cloud_store.dart';
+import '../core/sync/dated_cloud_sync.dart';
 
 /// Uyku günlüğü provider'ı
 class JournalProvider extends ChangeNotifier {
-  // 🔄 Firestore sync servisi
-  final UserDataSyncService _syncService = UserDataSyncService();
-  bool _isSyncing = false;
+  // 🔄 Firestore sync: users/{uid}/journal_entries/{YYYY-MM-DD}
+  // Kurallar: core/sync/dated_merge.dart (en yeni durum kazanır, silme işaretlenir).
+  final CloudStore? _cloudOverride;
+  CloudStore? _cloudCache;
+  CloudStore? _cloud() {
+    if (_cloudOverride != null) return _cloudOverride;
+    try {
+      return _cloudCache ??= UserDataSyncService();
+    } catch (_) {
+      return null; // Firebase başlatılmamış
+    }
+  }
+
+  late final DatedCloudSync<JournalEntry> _sync = DatedCloudSync<JournalEntry>(
+    collection: 'journal_entries',
+    deletedPrefsKey: 'journal_deleted_v1',
+    encode: (e) => e.toFirestore(),
+    decode: JournalEntry.fromFirestore,
+    dateOf: (e) => e.date,
+    updatedOf: (e) => e.updatedAt,
+    cloud: _cloud,
+  );
   
   List<JournalEntry> _entries = [];
   
   // Getters
   List<JournalEntry> get entries => List.unmodifiable(_entries);
   
-  JournalProvider() {
-    _loadEntries();
+  /// [cloud] testler için; verilmezse Firestore kullanılır.
+  JournalProvider({CloudStore? cloud}) : _cloudOverride = cloud {
+    _ready = _loadEntries();
+  }
+
+  late final Future<void> _ready;
+
+  /// İlk yükleme bitince tamamlanır (testler için).
+  Future<void> get ready => _ready;
+
+  /// Eski rüya günlüğü ekranı kayıtları ayrıca bu anahtarda tutuyordu. Bir kez
+  /// buraya taşınır; eski anahtar yedek olarak silinmeden bırakılır.
+  static const legacyKey = 'sleep_journal_entries';
+  static const _legacyMigratedKey = 'sleep_journal_migrated_v1';
+
+  /// Eski kopyada olup burada olmayan günleri ekler. Bir şey eklendiyse true.
+  bool _migrateLegacy(String? raw) {
+    if (raw == null || raw.isEmpty) return false;
+    var changed = false;
+    try {
+      for (final e in jsonDecode(raw) as List<dynamic>) {
+        if (e is! Map) continue;
+        final date = DateTime.tryParse('${e['date']}');
+        if (date == null || getEntryForDate(date) != null) continue;
+        _entries.add(JournalEntry(
+          date: date,
+          mood: (e['mood'] as String?) ?? 'neutral',
+          note: (e['note'] as String?) ?? '',
+          dream: (e['dream'] as String?) ?? '',
+          updatedAt: DateTime.tryParse('${e['timestamp']}') ?? date,
+        ));
+        changed = true;
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('❌ Eski günlük taşınamadı: $e');
+    }
+    return changed;
   }
   
   /// Kayıtları yükle
@@ -32,13 +88,19 @@ class JournalProvider extends ChangeNotifier {
         return JournalEntry.fromJson(json);
       }).toList();
       
+      if (prefs.getBool(_legacyMigratedKey) != true) {
+        if (_migrateLegacy(prefs.getString(legacyKey))) await _saveEntries();
+        await prefs.setBool(_legacyMigratedKey, true);
+      }
+
       // Tarihe göre sırala (en yeni önce)
       _entries.sort((a, b) => b.date.compareTo(a.date));
+      await _sync.loadDeleted();
       
       notifyListeners();
       
       // 🔄 Firestore'dan sync et (arka planda)
-      if (_syncService.isUserLoggedIn) {
+      if (_sync.signedIn) {
         _syncFromFirestore();
       }
     } catch (e) {
@@ -62,6 +124,8 @@ class JournalProvider extends ChangeNotifier {
   
   /// Yeni kayıt ekle veya güncelle
   Future<void> addOrUpdateEntry(JournalEntry entry) async {
+    entry = entry.updatedAt == null ? entry.stamped() : entry;
+    _sync.unmarkDeleted(entry.date);
     try {
       // Aynı gün için kayıt var mı kontrol et
       final existingIndex = _entries.indexWhere((e) =>
@@ -90,8 +154,8 @@ class JournalProvider extends ChangeNotifier {
         'has_dream': entry.dream.isNotEmpty.toString(),
       });
       
-      // 🔄 Firestore'a sync et
-      _syncToFirestore();
+      // 🔄 Firestore'a yalnız bu kaydı yaz
+      _sync.pushValue(entry);
       
       notifyListeners();
     } catch (e) {
@@ -108,6 +172,7 @@ class JournalProvider extends ChangeNotifier {
         entry.date.day == date.day
       );
       
+      _sync.markDeleted(date);
       await _saveEntries();
       
       // Analytics
@@ -115,8 +180,8 @@ class JournalProvider extends ChangeNotifier {
         'deleted_date': date.toIso8601String(),
       });
       
-      // 🔄 Firestore'a sync et
-      _syncToFirestore();
+      // 🔄 Hesaptaki kaydı "silindi" olarak işaretle (diğer cihazlar da öğrenir)
+      _sync.pushDeleted(date);
       
       notifyListeners();
     } catch (e) {
@@ -137,78 +202,26 @@ class JournalProvider extends ChangeNotifier {
   // 🔄 FIRESTORE SYNC METODLARI
   // ================================
   
-  /// Firestore'dan kayıtları yükle ve local ile birleştir
+  /// Hesapla birleştir: her gün için en yeni durum kazanır; silmeler korunur.
   Future<void> _syncFromFirestore() async {
-    if (_isSyncing || !_syncService.isUserLoggedIn) return;
-    _isSyncing = true;
-    
+    if (!_sync.signedIn) return;
     try {
-      if (kDebugMode) debugPrint('🔄 Journal Firestore sync başlatılıyor...');
-      
-      final remoteEntries = await _syncService.loadJournalEntries();
-      
-      if (remoteEntries.isNotEmpty) {
-        // Tarih bazlı birleştirme
-        final entryMap = <String, JournalEntry>{};
-        
-        // Local kayıtları ekle
-        for (final entry in _entries) {
-          final key = entry.date.toIso8601String().split('T')[0];
-          entryMap[key] = entry;
-        }
-        
-        // Remote kayıtları ekle (local yoksa)
-        for (final entry in remoteEntries) {
-          final key = entry.date.toIso8601String().split('T')[0];
-          if (!entryMap.containsKey(key)) {
-            entryMap[key] = entry;
-          }
-          // Local öncelikli
-        }
-        
-        _entries = entryMap.values.toList();
-        _entries.sort((a, b) => b.date.compareTo(a.date));
-        
-        await _saveEntries();
+      await _sync.sync(() => _entries, (merged) {
+        _entries = merged..sort((a, b) => b.date.compareTo(a.date));
         notifyListeners();
-        
-        if (kDebugMode) debugPrint('✅ Journal Firestore sync tamamlandı (${remoteEntries.length} kayıt)');
-      }
+        _saveEntries();
+      });
     } catch (e) {
       if (kDebugMode) debugPrint('❌ Journal Firestore sync hatası: $e');
-    } finally {
-      _isSyncing = false;
     }
   }
-  
-  /// Kayıtları Firestore'a kaydet
-  Future<void> _syncToFirestore() async {
-    if (!_syncService.isUserLoggedIn) {
-      if (kDebugMode) debugPrint('⚠️ Journal sync atlandı: Kullanıcı giriş yapmamış');
-      return;
-    }
 
-    if (_entries.isEmpty) {
-      if (kDebugMode) debugPrint('⚠️ Journal sync atlandı: Gönderilecek günlük kaydı yok (entries boş)');
-      return;
-    }
 
-    if (kDebugMode) debugPrint('🔄 Journal Firestore sync başlatılıyor (${_entries.length} kayıt)...');
-
-    // Arka planda sync et
-    _syncService.syncJournalEntries(_entries).then((_) {
-      if (kDebugMode) debugPrint('✅ Journal Firestore sync isteği gönderildi (${_entries.length} kayıt)');
-    }).catchError((e) {
-      if (kDebugMode) debugPrint('❌ Journal sync hatası: $e');
-    });
-  }
-  
   /// Manuel full sync
   Future<void> performFullSync() async {
     if (kDebugMode) debugPrint('🔄 Journal full sync başlatılıyor...');
     
     await _syncFromFirestore();
-    await _syncToFirestore();
     
     if (kDebugMode) debugPrint('✅ Journal full sync tamamlandı');
   }
@@ -224,11 +237,14 @@ class JournalProvider extends ChangeNotifier {
     
     // 1. Memory'deki verileri temizle
     _entries.clear();
+    await _sync.clearLocal();
     
     // 2. SharedPreferences'tan temizle
     try {
       final prefs = await SharedPreferences.getInstance();
       await prefs.remove('journal_entries');
+      // Eski ekranın kopyası da önceki kullanıcıya ait; taşıma işareti kalır.
+      await prefs.remove(legacyKey);
       
       if (kDebugMode) debugPrint('✅ Journal SharedPreferences temizlendi');
     } catch (e) {

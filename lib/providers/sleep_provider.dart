@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:easy_localization/easy_localization.dart';
 import 'dart:convert';
 import 'package:fl_chart/fl_chart.dart';
 import '../models/sleep_entry.dart';
@@ -8,20 +7,47 @@ import '../constants/app_strings.dart';
 import '../core/analytics/analytics_service.dart';
 import '../core/crashlytics/crashlytics_service.dart';
 import '../services/user_data_sync_service.dart';
+import '../core/sync/cloud_store.dart';
+import '../core/sync/dated_cloud_sync.dart';
 
 class SleepProvider extends ChangeNotifier {
-  // 🔄 Firestore sync servisi
-  final UserDataSyncService _syncService = UserDataSyncService();
-  bool _isSyncing = false;
+  // 🔄 Firestore sync: users/{uid}/sleep_entries/{YYYY-MM-DD}
+  // Kurallar: core/sync/dated_merge.dart (en yeni durum kazanır, silme işaretlenir).
+  final CloudStore? _cloudOverride;
+  CloudStore? _cloudCache;
+  CloudStore? _cloud() {
+    if (_cloudOverride != null) return _cloudOverride;
+    try {
+      return _cloudCache ??= UserDataSyncService();
+    } catch (_) {
+      return null; // Firebase başlatılmamış
+    }
+  }
+
+  late final DatedCloudSync<SleepEntry> _sync = DatedCloudSync<SleepEntry>(
+    collection: 'sleep_entries',
+    deletedPrefsKey: 'sleep_deleted_v1',
+    encode: (e) => e.toJson(),
+    decode: SleepEntry.fromJson,
+    dateOf: (e) => e.date,
+    updatedOf: (e) => e.updatedAt,
+    cloud: _cloud,
+  );
   
   List<SleepEntry> _sleepEntries = [];
   
   // Getters
   List<SleepEntry> get sleepEntries => List.unmodifiable(_sleepEntries);
   
-  SleepProvider() {
-    _loadSleepData();
+  /// [cloud] testler için; verilmezse Firestore kullanılır.
+  SleepProvider({CloudStore? cloud}) : _cloudOverride = cloud {
+    _ready = _loadSleepData();
   }
+
+  late final Future<void> _ready;
+
+  /// İlk yükleme bitince tamamlanır (testler için).
+  Future<void> get ready => _ready;
   
   /// Verileri yükle
   Future<void> _loadSleepData() async {
@@ -36,11 +62,12 @@ class SleepProvider extends ChangeNotifier {
       
       // Tarihe göre sırala (en yeni önce)
       _sleepEntries.sort((a, b) => b.date.compareTo(a.date));
+      await _sync.loadDeleted();
       
       notifyListeners();
       
       // 🔄 Firestore'dan sync et (arka planda)
-      if (_syncService.isUserLoggedIn) {
+      if (_sync.signedIn) {
         _syncFromFirestore();
       }
     } catch (e, stackTrace) {
@@ -84,6 +111,8 @@ class SleepProvider extends ChangeNotifier {
   
   /// Yeni uyku verisi ekle
   Future<void> addSleepEntry(SleepEntry entry) async {
+    entry = entry.updatedAt == null ? entry.stamped() : entry;
+    _sync.unmarkDeleted(entry.date);
     try {
       // Aynı gün için zaten veri varsa, güncelle
       final existingIndex = _sleepEntries.indexWhere((e) => 
@@ -117,8 +146,8 @@ class SleepProvider extends ChangeNotifier {
         'wake_time': entry.wakeTime.toIso8601String(),
       });
       
-      // 🔄 Firestore'a sync et
-      _syncToFirestore();
+      // 🔄 Firestore'a yalnız bu kaydı yaz
+      _sync.pushValue(entry);
       
       notifyListeners();
     } catch (e, stackTrace) {
@@ -155,6 +184,7 @@ class SleepProvider extends ChangeNotifier {
         entry.date.day == date.day
       );
       
+      _sync.markDeleted(date);
       await _saveSleepData();
       
       // Analytics event - Uyku kaydı silindi
@@ -163,8 +193,8 @@ class SleepProvider extends ChangeNotifier {
         'remaining_entries': _sleepEntries.length.toString(),
       });
       
-      // 🔄 Firestore'a sync et
-      _syncToFirestore();
+      // 🔄 Hesaptaki kaydı "silindi" olarak işaretle (diğer cihazlar da öğrenir)
+      _sync.pushDeleted(date);
       
       notifyListeners();
     } catch (e, stackTrace) {
@@ -450,70 +480,27 @@ class SleepProvider extends ChangeNotifier {
   // 🔄 FIRESTORE SYNC METODLARI
   // ================================
   
-  /// Firestore'dan uyku verilerini yükle ve local ile birleştir
+  /// Hesapla birleştir: her gün için en yeni durum kazanır; silmeler korunur.
   Future<void> _syncFromFirestore() async {
-    if (_isSyncing || !_syncService.isUserLoggedIn) return;
-    _isSyncing = true;
-    
+    if (!_sync.signedIn) return;
     try {
-      debugPrint('🔄 Sleep Firestore sync başlatılıyor...');
-      
-      final remoteEntries = await _syncService.loadSleepEntries();
-      
-      if (remoteEntries.isNotEmpty) {
-        // Tarih bazlı birleştirme
-        final entryMap = <String, SleepEntry>{};
-        
-        // Local kayıtları ekle
-        for (final entry in _sleepEntries) {
-          final key = entry.date.toIso8601String().split('T')[0];
-          entryMap[key] = entry;
-        }
-        
-        // Remote kayıtları ekle/güncelle
-        for (final entry in remoteEntries) {
-          final key = entry.date.toIso8601String().split('T')[0];
-          if (!entryMap.containsKey(key)) {
-            // Yeni kayıt
-            entryMap[key] = entry;
-          }
-          // Eğer varsa local'i koruyoruz (local öncelikli)
-        }
-        
-        _sleepEntries = entryMap.values.toList();
-        _sleepEntries.sort((a, b) => b.date.compareTo(a.date));
-        
-        await _saveSleepData();
+      await _sync.sync(() => _sleepEntries, (merged) {
+        _sleepEntries = merged..sort((a, b) => b.date.compareTo(a.date));
         notifyListeners();
-        
-        debugPrint('✅ Sleep Firestore sync tamamlandı (${remoteEntries.length} kayıt)');
-      }
+        _saveSleepData();
+      });
     } catch (e) {
       debugPrint('❌ Sleep Firestore sync hatası: $e');
-    } finally {
-      _isSyncing = false;
     }
   }
-  
-  /// Uyku verilerini Firestore'a kaydet
-  Future<void> _syncToFirestore() async {
-    if (!_syncService.isUserLoggedIn) return;
-    
-    // Arka planda sync et
-    _syncService.syncSleepEntries(_sleepEntries).catchError((e) {
-      debugPrint('❌ Sleep sync hatası: $e');
-    });
-  }
-  
+
+
   /// Manuel full sync (kullanıcı giriş yaptığında çağrılır)
   Future<void> performFullSync() async {
     debugPrint('🔄 Sleep full sync başlatılıyor...');
     
     // Önce Firestore'dan yükle
     await _syncFromFirestore();
-    
-    // Sonra local verileri Firestore'a gönder
-    await _syncToFirestore();
     
     debugPrint('✅ Sleep full sync tamamlandı');
   }
@@ -529,6 +516,7 @@ class SleepProvider extends ChangeNotifier {
     
     // 1. Memory'deki verileri temizle
     _sleepEntries.clear();
+    await _sync.clearLocal();
     
     // 2. SharedPreferences'tan temizle
     try {

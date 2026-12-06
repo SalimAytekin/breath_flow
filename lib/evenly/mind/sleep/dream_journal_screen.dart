@@ -6,25 +6,23 @@ import '../../../features/body/ui/body_common.dart' show showEvenlyPremium;
 import '../../access/evenly_access.dart';
 import '../../theme/evenly_theme.dart';
 import '../../widgets/evenly_widgets.dart';
-import 'dream_journal_store.dart';
+import '../../../models/journal_entry.dart';
 import 'sleep_common.dart';
 import 'sleep_logic.dart';
 
 /// Rüya günlüğü: nasıl uyandın, rüya, not. Eski `sleep_journal_screen.dart` yerine.
-/// Saklama eskisiyle aynı: cihazda `sleep_journal_entries` ([DreamJournalStore]) ve
-/// JournalProvider (`journal_entries` + Firestore). Ücretsiz sürümde ayda 5 yeni kayıt
-/// (`PremiumProvider.featureSleepJournal`, eski kuralla aynı).
+/// Kayıtlar JournalProvider'da (`journal_entries` + hesapta Firestore); eski
+/// ekranın ayrı yerel kopyası sağlayıcıya bir kez taşındı. Ücretsiz sürümde ayda
+/// 5 yeni kayıt (`PremiumProvider.featureSleepJournal`, eski kuralla aynı).
 class DreamJournalScreen extends StatefulWidget {
   /// Testler/önizleme için; verilmezse cihazdaki depo kullanılır.
-  final DreamJournalStore? store;
-  const DreamJournalScreen({super.key, this.store});
+  const DreamJournalScreen({super.key});
 
   @override
   State<DreamJournalScreen> createState() => _DreamJournalScreenState();
 }
 
 class _DreamJournalScreenState extends State<DreamJournalScreen> {
-  late final DreamJournalStore _store = widget.store ?? DreamJournalStore();
   final _dream = TextEditingController();
   final _note = TextEditingController();
   DateTime _date = DateTime.now();
@@ -35,25 +33,10 @@ class _DreamJournalScreenState extends State<DreamJournalScreen> {
   @override
   void initState() {
     super.initState();
-    _load();
-  }
-
-  Future<void> _load() async {
-    await _store.load();
-    if (!mounted) return;
-    setState(() {});
-    // Eski ekran gibi: hesaptaki (Firestore) kayıtları çek, cihazda olmayanları ekle.
-    final journal = maybeJournal(context);
-    if (journal == null) return;
-    try {
-      await journal.performFullSync();
-    } catch (_) {
-      // çevrimdışı ya da oturum yok: yerel kayıtlarla devam
-    }
-    if (_store.mergeFrom(journal.entries)) {
-      await _store.save();
-      if (mounted) setState(() {});
-    }
+    // Açılışta hesapla birleştir (diğer cihazdaki kayıtlar ve silmeler gelsin).
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) maybeJournal(context)?.performFullSync().catchError((_) {});
+    });
   }
 
   @override
@@ -107,7 +90,7 @@ class _DreamJournalScreenState extends State<DreamJournalScreen> {
     if (picked != null && mounted) setState(() => _date = picked);
   }
 
-  void _edit(DreamRecord r) {
+  void _edit(JournalEntry r) {
     setState(() {
       _editing = r.date;
       _date = r.date;
@@ -131,31 +114,27 @@ class _DreamJournalScreenState extends State<DreamJournalScreen> {
     if (_dream.text.trim().isEmpty && _note.text.trim().isEmpty) return _snack('ev.journal.fillOne'.tr());
     final isNew = _editing == null;
     final premium = context.read<EvenlyAccess>().isPremium;
-    if (JournalLimit.blocks(premium: premium, isNew: isNew, entries: _store.entries, now: DateTime.now())) {
+    final entries = watchJournalEntries(context, listen: false);
+    if (JournalLimit.blocks(premium: premium, isNew: isNew, entries: entries, now: DateTime.now())) {
       return showEvenlyPremium(context);
     }
-    if (isNew && _store.on(_date) != null) {
+    if (isNew && entries.any((e) => SleepStats.sameDay(e.date, _date))) {
       final ok = await _confirm('ev.sleep.overwriteTitle'.tr(), 'ev.sleep.overwriteBody'.tr(), 'ev.sleep.replace'.tr());
       if (!ok || !mounted) return;
     }
     setState(() => _saving = true);
-    final r = DreamRecord(date: _date, mood: _mood, dream: _dream.text, note: _note.text, timestamp: DateTime.now());
-    _store.upsert(r);
-    await _store.save();
+    await maybeJournal(context)?.addOrUpdateEntry(JournalEntry(date: _date, mood: _mood, note: _note.text, dream: _dream.text));
     if (!mounted) return;
-    maybeJournal(context)?.addOrUpdateEntry(r.toEntry());
     _saving = false;
     _reset();
     _snack('ev.journal.saved'.tr());
   }
 
-  Future<void> _delete(DreamRecord r) async {
+  Future<void> _delete(JournalEntry r) async {
     final ok = await _confirm('ev.sleep.deleteConfirm'.tr(), dayLabel(context, r.date), 'ev.sleep.delete'.tr());
     if (!ok || !mounted) return;
-    setState(() => _store.remove(r.date));
-    await _store.save();
+    await maybeJournal(context)?.deleteEntry(r.date);
     if (!mounted) return;
-    maybeJournal(context)?.deleteEntry(r.date);
     if (_editing != null && SleepStats.sameDay(_editing!, r.date)) _reset();
   }
 
@@ -174,8 +153,8 @@ class _DreamJournalScreenState extends State<DreamJournalScreen> {
   @override
   Widget build(BuildContext context) {
     final premium = context.watch<EvenlyAccess>().isPremium;
-    final items = _store.items;
-    final used = JournalLimit.thisMonth(_store.entries, DateTime.now());
+    final items = [...watchJournalEntries(context)]..sort((a, b) => b.date.compareTo(a.date));
+    final used = JournalLimit.thisMonth(items, DateTime.now());
     return EvPage(
       title: 'ev.sleep.journal'.tr(),
       glow: EvenlyColors.breath,
@@ -260,7 +239,7 @@ class _DreamJournalScreenState extends State<DreamJournalScreen> {
 }
 
 class _EntryCard extends StatelessWidget {
-  final DreamRecord record;
+  final JournalEntry record;
   final VoidCallback onTap;
   final VoidCallback onDelete;
   const _EntryCard({required this.record, required this.onTap, required this.onDelete});

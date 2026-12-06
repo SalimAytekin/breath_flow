@@ -2,6 +2,10 @@ class SleepEntry {
   final DateTime date;
   final DateTime bedTime;
   final DateTime wakeTime;
+
+  /// Son değişiklik zamanı (cihazlar arası senkronda en yeni kazanır).
+  /// Eski kayıtlarda yoktur; o zaman en eski sayılır.
+  final DateTime? updatedAt;
   
   // Sabit standart: 8 saat
   static const int standardTargetHours = 8;
@@ -10,7 +14,11 @@ class SleepEntry {
     required this.date,
     required this.bedTime,
     required this.wakeTime,
+    this.updatedAt,
   });
+
+  SleepEntry stamped([DateTime? at]) =>
+      SleepEntry(date: date, bedTime: bedTime, wakeTime: wakeTime, updatedAt: at ?? DateTime.now());
   
   /// Gerçekte kaç saat uyuduğu
   Duration get actualSleep {
@@ -34,6 +42,7 @@ class SleepEntry {
       'date': date.toIso8601String(),
       'bedTime': bedTime.toIso8601String(),
       'wakeTime': wakeTime.toIso8601String(),
+      if (updatedAt != null) 'updatedAt': updatedAt!.toIso8601String(),
     };
   }
   
@@ -43,6 +52,7 @@ class SleepEntry {
       date: DateTime.parse(json['date']),
       bedTime: DateTime.parse(json['bedTime']),
       wakeTime: DateTime.parse(json['wakeTime']),
+      updatedAt: json['updatedAt'] is String ? DateTime.tryParse(json['updatedAt']) : null,
     );
   }
   
