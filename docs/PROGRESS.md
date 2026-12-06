@@ -87,11 +87,23 @@ Ayrıntı ve telefonda bakılacaklar: `docs/mind/MIND_PROPOSAL.md` §6.
 | `51164c7` | Faz 3: uyku merkezi, uyku kaydı, uyku analizi (grafik + aylık özet premium), rüya günlüğü (ücretsizde ayda 5 kayıt); "Uyku Takibi & Analizi" çevirisi |
 
 - Yeni dosyalar: `lib/evenly/mind/sounds/`, `lib/evenly/mind/sleep/`. Eski ekranlar **silinmedi**, yalnız Mind'daki yönlendirmeler yeni ekranlara çevrildi (Faz 4 telefonda onaydan sonra).
-- Sağlayıcılar (`AudioProvider`, `SleepProvider`, `JournalProvider`, `PremiumProvider`), modeller, saklama anahtarları ve Firestore senkronu **değişmedi**.
+- Sağlayıcılar (`AudioProvider`, `SleepProvider`, `JournalProvider`, `PremiumProvider`), modeller, saklama anahtarları ve Firestore senkronu Faz 2–4'te **değişmedi** (senkron sonra §10d'de düzeltildi).
 - Faz 4 sonrası: `flutter test` **599 test geçti**; `flutter analyze` yeni uyarı yok (silinen eski koddan 614 uyarı kalktı). Nunito/Cinzel ve `GlobalBackground` eski Profil/giriş/onboarding/premium ekranları yüzünden duruyor.
 - Otomatik doğrulama: `flutter test` **574 test geçti** (önce 379; +180 yerleşim, +15 birim). `flutter analyze`: önceki duruma göre yeni uyarı yok.
 
+## 10d. Backend: senkron düzeltmeleri ve ilerleme yedeği (2026-12-06)
+Ayrıntı, veri haritası, deploy adımı ve telefonda bakılacaklar: `docs/backend/DATA_MAP.md`.
+| Commit | İçerik |
+|---|---|
+| `4968a71` | Uyku/rüya günlüğü: silmeler geri gelmiyor, en yeni kayıt kazanıyor, tüm geçmiş okunuyor, günlük tek kaynakta |
+| `995f4f9` | Body/Mind seansları, plan ilerlemesi, Body profili, Koç özetleri hesaba yedekleniyor (`users/{uid}/evenly/*`) |
+| `7870607` | `evenly` alt koleksiyonu için Firestore kuralı + emülatör kural testleri (canlı 4/4, önerilen 9/9) |
+
+- Bu bölümde sağlayıcılar ve Firebase kuralları da değişti (ürün sahibinin izniyle). **Kurallar deploy edilmedi.**
+- `flutter test` **625 test geçti** (+26 senkron testi); `flutter analyze` yeni uyarı yok.
+
 ## 11. Açık işler / sonraki adımlar
+- [ ] `firebase deploy --only firestore:rules` (yeni sürüm yayınlanmadan önce; `docs/backend/DATA_MAP.md` §5). **Onayın gerekiyor.**
 - [ ] Cihaz testleri (§10, §10b'de kalanlar) ve squat/kalkma eşik ayarı.
 - [ ] Mind Faz 2–4'ü telefonda dene (`docs/mind/MIND_PROPOSAL.md` §6). Faz 4 silme işi onayla yapıldı.
 - [ ] Profil, giriş/kayıt, onboarding ve premium pencerelerini Evenly'ye taşı → sonra Nunito/Cinzel ve `GlobalBackground` silinebilir.
@@ -114,5 +126,6 @@ python tool/content/build_body_content.py        # içerik JSON
 python tool/content/evenly_strings.py            # ev.* çeviriler
 python tool/content/build_asset_requirements.py  # görsel belgesi
 cd functions && node --experimental-strip-types --test test/entitlement.test.ts
+npm run test:rules:live                          # Firestore kuralları (emülatör, Java gerekir)
 ```
 İçerik ve çeviriler yalnız Python üreticilerinden değiştirilmeli (JSON'u elle düzenleme).

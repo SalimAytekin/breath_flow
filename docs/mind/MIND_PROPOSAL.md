@@ -106,9 +106,8 @@ Davranış farkları (bilinçli):
 | `dream_journal_screen.dart` | `sleep_journal_screen.dart` | Nasıl uyandın (5 seçenek, eski kimlikler), rüya, not; önceki kayıtlar (dokun → düzenle, sil). **Ücretsizde ayda 5 yeni kayıt** (eski kural, `featureSleepJournal`). |
 
 Veri: `SleepProvider.addSleepEntry/deleteSleepEntry` ve `JournalProvider.addOrUpdateEntry/deleteEntry/performFullSync`
-aynen kullanılıyor. Eski günlük kayıtları ayrıca cihazda `sleep_journal_entries` anahtarında tutuyordu; yeni ekran
-bu anahtarı **aynı JSON biçimiyle** okuyup yazmaya devam ediyor (`dream_journal_store.dart`), açılışta hesaptaki kayıtları
-birleştiriyor. Uyku puanı ve hafta/ay tanımları `SleepProvider` ile aynı (`sleep_logic.dart`, birim testli).
+kullanılıyor. Rüya günlüğü artık yalnız `JournalProvider`'da; eski ekranın `sleep_journal_entries` kopyası sağlayıcıya
+bir kez taşınıyor (`dream_journal_store.dart` kaldırıldı). Senkron kuralları: `docs/backend/DATA_MAP.md`. Uyku puanı ve hafta/ay tanımları `SleepProvider` ile aynı (`sleep_logic.dart`, birim testli).
 Analytics'e yeni bir olay eklenmedi; mevcut olaylardaki uyku/ruh hali/rüya parametreleri merkezi filtreyle atılıyor.
 
 Ayrıca: eski ana sayfadaki çevrilmemiş "Uyku Takibi & Analizi" metni `ev.sleep.hubTitle` / `ev.sleep.hubSub` ile çevrildi.
