@@ -6,7 +6,6 @@ import android.os.Looper
 import android.os.SystemClock
 import android.util.Log
 import android.util.Size
-import android.view.Surface
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageAnalysis
 import androidx.camera.core.ImageProxy
@@ -27,7 +26,6 @@ import io.flutter.plugin.common.BinaryMessenger
 import io.flutter.plugin.common.EventChannel
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
-import io.flutter.view.TextureRegistry
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.Executors
 import java.util.concurrent.atomic.AtomicBoolean
@@ -36,7 +34,8 @@ import java.util.concurrent.atomic.AtomicBoolean
  * Evenly AI koçu için native kamera + poz algılama.
  *
  * Mimari:
- *  - Kamera önizlemesi CameraX Preview → Flutter Texture (GPU, kare kopyalanmaz).
+ *  - Kamera önizlemesi ve iskelet native görünümdedir ([EvenlyPosePreview]: CameraX
+ *    PreviewView + ML Kit örneğindeki GraphicOverlay). Yön/ayna/kırpma orada çözülür.
  *  - Analiz CameraX ImageAnalysis (KEEP_ONLY_LATEST) → ML Kit Pose (akış modu).
  *  - Flutter'a yalnızca landmark'lar gider: kare başına tek DoubleArray
  *    (6 + 33*4 = 138 sayı ≈ 1.1 KB). Değerlendirme mantığı Dart motorundadır,
@@ -50,14 +49,13 @@ import java.util.concurrent.atomic.AtomicBoolean
  *
  * Görüntüler cihazdan çıkmaz ve kaydedilmez.
  *
- * NOT: Bu sınıf derlenmektedir ancak gerçek cihazda henüz test EDİLMEDİ
- * (önizleme yönü, ayna, FPS ve gecikme ölçülmeli; bkz. docs/coach/ARCHITECTURE.md).
+ * Cihaz testi (2026-12-06, Samsung A26): ilk sürümde Flutter Texture + Dart'ta döndürme
+ * kullanılıyordu ve önizleme 90° yan dönüyordu; bu yüzden örnek uygulamanın düzenine geçildi.
  */
 class EvenlyPoseCamera(
     private val activity: android.app.Activity,
     private val lifecycleOwner: LifecycleOwner,
     messenger: BinaryMessenger,
-    private val textures: TextureRegistry,
 ) : MethodChannel.MethodCallHandler, EventChannel.StreamHandler {
 
     companion object {
@@ -74,8 +72,8 @@ class EvenlyPoseCamera(
     private var provider: ProcessCameraProvider? = null
     private var detector: PoseDetector? = null
     private var analysisExecutor: ExecutorService? = null
-    private var textureEntry: TextureRegistry.SurfaceTextureEntry? = null
-    private var previewSurface: Surface? = null
+    private var previewHost: EvenlyPosePreview? = null
+    private var previewUseCase: Preview? = null
     private val running = AtomicBoolean(false)
     private val busy = AtomicBoolean(false)
     private var frontCamera = true
@@ -114,6 +112,18 @@ class EvenlyPoseCamera(
         }
     }
 
+    /** Native önizleme görünümü oluşturulunca çağrılır (PlatformView). */
+    fun attachPreview(host: EvenlyPosePreview) {
+        previewHost = host
+        previewUseCase?.setSurfaceProvider(host.previewView.surfaceProvider)
+    }
+
+    fun detachPreview(host: EvenlyPosePreview) {
+        if (previewHost !== host) return
+        previewUseCase?.setSurfaceProvider(null)
+        previewHost = null
+    }
+
     @SuppressLint("UnsafeOptInUsageError")
     private fun start(front: Boolean, accurate: Boolean, result: MethodChannel.Result) {
         if (running.get()) stop()
@@ -127,43 +137,37 @@ class EvenlyPoseCamera(
                     PoseDetection.getClient(
                         AccuratePoseDetectorOptions.Builder()
                             .setDetectorMode(AccuratePoseDetectorOptions.STREAM_MODE)
+                            // Yalnız CPU: GPU seçimi için ML Kit ayrı bir 'mini_benchmark' süreci başlatıyor;
+                            // bu süreç Android 17 / Samsung A26'da yerel olarak çöktü (cihaz testi 2026-12-06).
+                            .setPreferredHardwareConfigs(AccuratePoseDetectorOptions.CPU)
                             .build()
                     )
                 } else {
                     PoseDetection.getClient(
                         PoseDetectorOptions.Builder()
                             .setDetectorMode(PoseDetectorOptions.STREAM_MODE)
+                            // Yalnız CPU: GPU seçimi için ML Kit ayrı bir 'mini_benchmark' süreci başlatıyor;
+                            // bu süreç Android 17 / Samsung A26'da yerel olarak çöktü (cihaz testi 2026-12-06).
+                            .setPreferredHardwareConfigs(PoseDetectorOptions.CPU)
                             .build()
                     )
                 }
                 analysisExecutor = Executors.newSingleThreadExecutor()
 
-                val entry = textures.createSurfaceTexture()
-                textureEntry = entry
-
+                val host = previewHost
+                if (host == null) {
+                    result.error("NO_PREVIEW", "preview view not attached", null)
+                    return@addListener
+                }
                 val selector = ResolutionSelector.Builder()
                     .setResolutionStrategy(
                         ResolutionStrategy(Size(480, 640), ResolutionStrategy.FALLBACK_RULE_CLOSEST_HIGHER_THEN_LOWER)
                     ).build()
 
                 val preview = Preview.Builder().setResolutionSelector(selector).build()
-                var previewInfo: Map<String, Any>? = null
-                var rotation = 0
-                preview.setSurfaceProvider(ContextCompat.getMainExecutor(activity)) { request ->
-                    val res = request.resolution
-                    entry.surfaceTexture().setDefaultBufferSize(res.width, res.height)
-                    val surface = Surface(entry.surfaceTexture())
-                    previewSurface = surface
-                    request.setTransformationInfoListener(ContextCompat.getMainExecutor(activity)) { info ->
-                        rotation = info.rotationDegrees
-                        sendStatus(mapOf("type" to "transform", "rotation" to info.rotationDegrees))
-                    }
-                    request.provideSurface(surface, ContextCompat.getMainExecutor(activity)) {
-                        surface.release()
-                    }
-                    previewInfo = mapOf("width" to res.width, "height" to res.height)
-                    sendStatus(mapOf("type" to "preview", "width" to res.width, "height" to res.height, "rotation" to rotation))
-                }
+                preview.setSurfaceProvider(host.previewView.surfaceProvider)
+                previewUseCase = preview
+                host.overlay.clear()
 
                 val analysis = ImageAnalysis.Builder()
                     .setResolutionSelector(selector)
@@ -179,8 +183,8 @@ class EvenlyPoseCamera(
                 framesProcessed = 0
                 lastStatsMs = SystemClock.elapsedRealtime()
                 inferenceSumMs = 0
-                result.success(mapOf("textureId" to entry.id(), "front" to front))
-                if (previewInfo != null) Log.d(TAG, "preview $previewInfo")
+                // textureId sözleşmesi korunur (0 = native görünüm); Dart yalnız "başladı" olarak kullanır.
+                result.success(mapOf("textureId" to 0, "front" to front))
             } catch (e: Exception) {
                 Log.e(TAG, "start failed", e)
                 stop()
@@ -206,7 +210,10 @@ class EvenlyPoseCamera(
         val started = SystemClock.elapsedRealtime()
         val input = InputImage.fromMediaImage(media, rot)
         det.process(input)
-            .addOnSuccessListener { pose -> emit(pack(pose, tMs, w, h)) }
+            .addOnSuccessListener { pose ->
+                emit(pack(pose, tMs, w, h))
+                draw(pose, w, h)
+            }
             .addOnFailureListener { e -> Log.w(TAG, "pose failed", e) }
             .addOnCompleteListener {
                 inferenceSumMs += SystemClock.elapsedRealtime() - started
@@ -238,6 +245,19 @@ class EvenlyPoseCamera(
             out[o + 3] = lm.inFrameLikelihood.toDouble()
         }
         return out
+    }
+
+    /** Örnek uygulamadaki gibi: dik görüntü boyutu + ön kamerada ayna → GraphicOverlay. */
+    private fun draw(pose: Pose, w: Int, h: Int) {
+        val front = frontCamera
+        main.post {
+            val overlay = previewHost?.overlay ?: return@post
+            if (!running.get()) return@post
+            overlay.setImageSourceInfo(w, h, front)
+            overlay.clear()
+            overlay.add(EvenlySkeletonGraphic(overlay, pose))
+            overlay.postInvalidate()
+        }
     }
 
     private fun emit(data: DoubleArray) {
@@ -276,10 +296,8 @@ class EvenlyPoseCamera(
         detector = null
         analysisExecutor?.shutdown()
         analysisExecutor = null
-        previewSurface?.release()
-        previewSurface = null
-        textureEntry?.release()
-        textureEntry = null
+        previewUseCase = null
+        previewHost?.overlay?.let { it.clear(); it.postInvalidate() }
         busy.set(false)
     }
 

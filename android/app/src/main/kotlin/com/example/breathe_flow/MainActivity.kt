@@ -24,11 +24,15 @@ class MainActivity : FlutterActivity() {
         super.configureFlutterEngine(flutterEngine)
 
         // Evenly AI koçu: native kamera + ML Kit -> landmark akışı -> Dart motoru
-        evenlyPoseCamera = EvenlyPoseCamera(
+        val poseCamera = EvenlyPoseCamera(
             this,
             this,
             flutterEngine.dartExecutor.binaryMessenger,
-            flutterEngine.renderer
+        )
+        evenlyPoseCamera = poseCamera
+        flutterEngine.platformViewsController.registry.registerViewFactory(
+            com.breathflow.app.evenly.EvenlyPosePreviewFactory.VIEW_TYPE,
+            com.breathflow.app.evenly.EvenlyPosePreviewFactory(poseCamera)
         )
 
         // ExerciseCoachProcessor oluştur

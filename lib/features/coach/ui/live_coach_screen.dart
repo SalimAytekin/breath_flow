@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -15,7 +16,6 @@ import '../application/live_coach_controller.dart';
 import '../engine/cue_manager.dart';
 import '../engine/movement_analyzer.dart';
 import '../engine/movement_spec.dart';
-import '../engine/pose_frame.dart';
 import '../platform/pose_stream.dart';
 import 'coach_result_screen.dart';
 
@@ -122,6 +122,9 @@ class _LiveCoachScreenState extends State<LiveCoachScreen> with WidgetsBindingOb
   final voice = EvenlyVoice();
   bool _front = true;
 
+  /// Gerçek cihazda native önizleme; testlerde enjekte edilen sahte kaynak.
+  bool get _native => widget.source == null;
+
   @override
   void initState() {
     super.initState();
@@ -131,7 +134,8 @@ class _LiveCoachScreenState extends State<LiveCoachScreen> with WidgetsBindingOb
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       voice.init(evLang(context));
-      c.start(front: _front);
+      // Native önizlemede kamera, görünüm oluşturulunca başlatılır (_CameraLayer.onCreated).
+      if (!_native) c.start(front: _front);
     });
   }
 
@@ -183,7 +187,7 @@ class _LiveCoachScreenState extends State<LiveCoachScreen> with WidgetsBindingOb
           builder: (context, _) => Stack(
             fit: StackFit.expand,
             children: [
-              _CameraLayer(c: c),
+              _CameraLayer(c: c, native: _native, onCreated: () => c.start(front: _front)),
               SafeArea(child: _Hud(c: c, exercise: widget.exercise, beta: widget.beta, onClose: () => Navigator.maybePop(context), onFinish: _finish, onSwitch: _switchCamera)),
             ],
           ),
@@ -195,90 +199,40 @@ class _LiveCoachScreenState extends State<LiveCoachScreen> with WidgetsBindingOb
 
 class _CameraLayer extends StatelessWidget {
   final LiveCoachController c;
-  const _CameraLayer({required this.c});
+  final bool native;
+  final VoidCallback onCreated;
+  const _CameraLayer({required this.c, required this.native, required this.onCreated});
+
+  static const viewType = 'com.breathflow.app/evenly_pose_preview';
 
   @override
   Widget build(BuildContext context) {
-    if (c.phase == LiveCoachPhase.error) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(32),
-          child: Text('ev.live.cameraError'.tr(), style: EvenlyText.heading, textAlign: TextAlign.center),
-        ),
-      );
-    }
-    final id = c.textureId;
-    if (id == null) {
-      return Center(child: Text('ev.live.starting'.tr(), style: EvenlyText.body));
-    }
-    final quarter = (c.rotation ~/ 90) % 4;
-    final upright = quarter.isOdd;
-    final w = (upright ? c.previewHeight : c.previewWidth).toDouble();
-    final h = (upright ? c.previewWidth : c.previewHeight).toDouble();
-    // Ön kamerada kullanıcı kendini ayna gibi görür; landmark'lar aynalanmamış
-    // görüntüdedir, bu yüzden çizim de aynı dönüşümle aynalanır.
-    final mirror = c.frontCamera;
-    return FittedBox(
-      fit: BoxFit.cover,
-      child: SizedBox(
-        width: w,
-        height: h,
-        child: Transform(
-          alignment: Alignment.center,
-          transform: Matrix4.diagonal3Values(mirror ? -1 : 1, 1, 1),
-          child: Stack(fit: StackFit.expand, children: [
-            RotatedBox(quarterTurns: quarter, child: Texture(textureId: id)),
-            CustomPaint(painter: SkeletonPainter(c.output?.frame, faults: c.output?.activeFaults ?? const [], tracking: c.output?.state == CoachState.active)),
-          ]),
-        ),
-      ),
-    );
+    // Önizleme ve iskelet native görünümde çizilir (CameraX PreviewView + ML Kit
+    // örneğinin GraphicOverlay'i): yön, ön kamera aynası ve kırpma orada çözülür.
+    return Stack(fit: StackFit.expand, children: [
+      if (native)
+        AndroidView(
+          viewType: viewType,
+          layoutDirection: Directionality.of(context),
+          creationParamsCodec: const StandardMessageCodec(),
+          onPlatformViewCreated: (_) => onCreated(),
+        )
+      else
+        const ColoredBox(color: Colors.black),
+      if (c.phase == LiveCoachPhase.error)
+        ColoredBox(
+          color: Colors.black,
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: Text('ev.live.cameraError'.tr(), style: EvenlyText.heading, textAlign: TextAlign.center),
+            ),
+          ),
+        )
+      else if (c.textureId == null)
+        Center(child: Text('ev.live.starting'.tr(), style: EvenlyText.body)),
+    ]);
   }
-}
-
-/// İskelet çizimi. Noktalar normalize (x: 0..aspect, y: 0..1) olduğu için
-/// tuvalin yüksekliğiyle ölçeklenir.
-class SkeletonPainter extends CustomPainter {
-  final PoseFrame? frame;
-  final List<String> faults;
-  final bool tracking;
-  SkeletonPainter(this.frame, {this.faults = const [], this.tracking = false});
-
-  static const bones = [
-    (Lm.leftShoulder, Lm.rightShoulder), (Lm.leftHip, Lm.rightHip),
-    (Lm.leftShoulder, Lm.leftHip), (Lm.rightShoulder, Lm.rightHip),
-    (Lm.leftShoulder, Lm.leftElbow), (Lm.leftElbow, Lm.leftWrist),
-    (Lm.rightShoulder, Lm.rightElbow), (Lm.rightElbow, Lm.rightWrist),
-    (Lm.leftHip, Lm.leftKnee), (Lm.leftKnee, Lm.leftAnkle), (Lm.leftAnkle, Lm.leftHeel), (Lm.leftHeel, Lm.leftFootIndex),
-    (Lm.rightHip, Lm.rightKnee), (Lm.rightKnee, Lm.rightAnkle), (Lm.rightAnkle, Lm.rightHeel), (Lm.rightHeel, Lm.rightFootIndex),
-    (Lm.leftEar, Lm.rightEar),
-  ];
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final f = frame;
-    if (f == null) return;
-    final s = size.height;
-    final color = faults.isNotEmpty ? EvenlyColors.breath : (tracking ? EvenlyColors.move : EvenlyColors.coach);
-    final line = Paint()
-      ..color = color.withValues(alpha: 0.9)
-      ..strokeWidth = s * 0.008
-      ..strokeCap = StrokeCap.round;
-    final dot = Paint()..color = Colors.white;
-    Offset o(Lm l) => Offset(f.p(l).x * s, f.p(l).y * s);
-    for (final (a, b) in bones) {
-      if (f.vis(a) < 0.5 || f.vis(b) < 0.5) continue;
-      canvas.drawLine(o(a), o(b), line);
-    }
-    for (final l in Lm.values) {
-      if (l.index > 0 && l.index < 7) continue; // göz noktaları gürültülü; çizilmez
-      if (f.vis(l) < 0.5) continue;
-      canvas.drawCircle(o(l), s * 0.007, dot);
-    }
-  }
-
-  @override
-  bool shouldRepaint(SkeletonPainter old) => old.frame != frame || old.tracking != tracking || old.faults.length != faults.length;
 }
 
 class _Hud extends StatelessWidget {

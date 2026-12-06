@@ -155,7 +155,7 @@ class EvButton extends StatelessWidget {
         if (icon != null) ...[Icon(icon, size: 20, color: fg), const SizedBox(width: 8)],
         Flexible(
           child: Text(label,
-              style: EvenlyText.button.copyWith(color: fg), maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
+              style: EvenlyText.button.copyWith(color: fg), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
         ),
       ],
     );
@@ -169,7 +169,7 @@ class EvButton extends StatelessWidget {
           onTap: onPressed,
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: EvenlySpace.buttonHeight),
-            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12), child: Center(widthFactor: 1, child: child)),
+            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12), child: Center(widthFactor: 1, heightFactor: 1, child: child)),
           ),
         ),
       ),

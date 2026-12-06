@@ -243,7 +243,7 @@ class _CoachExerciseRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(exercise.name.of(evLang(context)), style: EvenlyText.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis),
+                  Text(exercise.name.of(evLang(context)), style: EvenlyText.bodyStrong, maxLines: 2, overflow: TextOverflow.ellipsis),
                   const SizedBox(height: 4),
                   EvTag(
                     s == CameraStatus.beta && !CoachLauncher.platformSupported(exercise) ? 'ev.camera.androidOnly'.tr() : s.label,
@@ -253,10 +253,11 @@ class _CoachExerciseRow extends StatelessWidget {
               ),
             ),
             if (can)
-              TextButton(
+              // Yalnız simge: büyük yazı boyutunda hareket adına yer kalsın (cihaz testi 2026-12-06).
+              IconButton.filledTonal(
                 onPressed: () => CoachLauncher.start(context, exercise),
-                style: TextButton.styleFrom(foregroundColor: EvenlyColors.coach),
-                child: Text('ev.coach.tryShort'.tr(), style: EvenlyText.caption.copyWith(color: EvenlyColors.coach)),
+                tooltip: 'ev.coach.tryShort'.tr(),
+                icon: const Icon(Icons.videocam_rounded, color: EvenlyColors.coach),
               )
             else
               const Icon(Icons.chevron_right_rounded, color: EvenlyColors.textFaint),
