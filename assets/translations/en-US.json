@@ -1537,6 +1537,7 @@
       "adaptsNote": "Moves will be adapted to your equipment and preferences.",
       "firstSession": "Start my first session",
       "later": "Let me browse first",
+      "targetWeight": "Target weight",
       "aboutTitle": "Tell us about you",
       "aboutSub": "So we can estimate the energy you burn for you.",
       "sex": "Sex",
@@ -1854,6 +1855,43 @@
       "sheetBody": "Used only to estimate calories and kept on this device only.",
       "remove": "Remove weight",
       "basisFull": "Estimated from your height, weight, age and sex; it varies from person to person."
+    },
+    "journey": {
+      "title": "Your journey",
+      "map": "Journey map",
+      "mapShort": "Map",
+      "weekN": "Week {}",
+      "weeksN": "{} weeks",
+      "weeksRange": "{}–{} weeks",
+      "phase": {
+        "foundation": "Foundation",
+        "development": "Development",
+        "strength": "Strength",
+        "maintenance": "Maintenance"
+      },
+      "phaseDesc": {
+        "foundation": "Learn the moves well and build the habit.",
+        "development": "Add load and time step by step.",
+        "strength": "Harder variations, a stronger you.",
+        "maintenance": "Keep what you gained; you can pick a new goal."
+      },
+      "recovery": "Recovery week",
+      "checkpoint": "Checkpoint",
+      "goal": "Your goal",
+      "duration": "Estimated time",
+      "rateNote": "About {} kg a week, {} kg in total. A healthy, sustainable pace.",
+      "weightDisclaimer": "Weight loss depends mostly on nutrition; exercise supports it and protects muscle.",
+      "yourWeek": "Here's what your week looks like",
+      "readyTitle": "Your journey is ready",
+      "readySub": "We mapped a path just for you from your answers. It adapts with you every week.",
+      "firstStep": "First step",
+      "begin": "Start the journey",
+      "next": "Up next",
+      "start": "Start",
+      "weekProgress": "Week {} of {}",
+      "thisWeek": "{}/{} sessions done this week",
+      "estEnd": "Estimated arrival: {}",
+      "you": "you are here"
     },
     "sex": {
       "female": "Female",

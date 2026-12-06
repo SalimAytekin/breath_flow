@@ -8,6 +8,7 @@ import '../../features/body/domain/body_models.dart';
 import '../../features/body/ui/body_common.dart';
 import '../../features/body/ui/body_labels.dart';
 import '../../features/body/ui/body_tab.dart' show ActivePlanCard, openBodyOnboarding;
+import '../../features/body/ui/journey_widgets.dart';
 import '../../features/coach/application/coach_catalog.dart';
 import '../assets/evenly_assets.dart';
 import '../shell/evenly_shell.dart';
@@ -58,7 +59,12 @@ class TodayTab extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
                 child: !profile.onboardingDone
                     ? _HeroOnboarding(onTap: () => openBodyOnboarding(context))
-                    : active != null
+                    : progress.onJourney
+                        ? Column(children: [
+                            const EvFadeIn(child: JourneyNextCard()),
+                            if (active != null) ...[const SizedBox(height: 12), ActivePlanCard(program: active)],
+                          ])
+                        : active != null
                         ? ActivePlanCard(program: active)
                         : rec != null
                             ? _Suggested(program: rec)

@@ -74,6 +74,7 @@ Map<String, dynamic> mergeProgress(Map<String, dynamic> local, Map<String, dynam
     'completed': {for (final k in keys) k: completed[k]!},
     'intensity': _ints(settings['intensity']),
     'active': settings['active'],
+    if (settings['journey'] != null) 'journey': settings['journey'],
     if (settings['settingsAt'] != null) 'settingsAt': settings['settingsAt'],
   };
 }

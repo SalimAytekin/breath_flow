@@ -38,6 +38,9 @@ class BodyProfile extends ChangeNotifier {
   int? heightCm;
   int? birthYear;
   Sex? sex;
+
+  /// Kilo vermek hedefinde isteğe bağlı hedef kilo; yalnızca cihazda.
+  double? targetWeightKg;
   static const _weightKey = 'evenly_body_weight_v1';
   static const _metricsKey = 'evenly_body_metrics_v1';
 
@@ -69,6 +72,7 @@ class BodyProfile extends ChangeNotifier {
         heightCm = (j['height'] as num?)?.toInt();
         birthYear = (j['birthYear'] as num?)?.toInt();
         sex = j['sex'] == null ? null : _byName(Sex.values, j['sex'] as String, Sex.unspecified);
+        targetWeightKg = (j['target'] as num?)?.toDouble();
       }
     } catch (e) {
       if (kDebugMode) debugPrint('BodyProfile load: $e');
@@ -137,13 +141,20 @@ class BodyProfile extends ChangeNotifier {
   }
 
   /// Onboarding'deki "Seni tanıyalım" adımı.
-  Future<void> setMetrics({required double weightKg, required int heightCm, required int age, required Sex sex}) async {
+  Future<void> setMetrics(
+      {required double weightKg, required int heightCm, required int age, required Sex sex, double? targetWeightKg}) async {
     this.heightCm = heightCm.clamp(120, 230);
     birthYear = DateTime.now().year - age.clamp(16, 100);
     this.sex = sex;
+    this.targetWeightKg = targetWeightKg == null || targetWeightKg >= weightKg ? null : targetWeightKg.clamp(35, 250).toDouble();
     await setWeight(weightKg);
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_metricsKey, jsonEncode({'height': this.heightCm, 'birthYear': birthYear, 'sex': sex.name}));
+    await prefs.setString(_metricsKey, jsonEncode({
+      'height': this.heightCm,
+      'birthYear': birthYear,
+      'sex': sex.name,
+      if (this.targetWeightKg != null) 'target': this.targetWeightKg,
+    }));
   }
 
   Future<void> setVoice(bool on) async {
@@ -231,6 +242,16 @@ class BodyProgress extends ChangeNotifier {
   String? activeProgramId;
   bool loaded = false;
 
+  /// Hedef Yolculuğu: başlangıç zamanı ve başladığı andaki tamamlanan seans
+  /// sayısı. Sıradaki seans = completed['journey'] - journeyFrom. Sayaç hiç
+  /// geri gitmediği için hesap birleştirmesi (en büyüğü alır) yolculuğu bozmaz.
+  static const journeyId = 'journey';
+  DateTime? journeyAt;
+  int journeyFrom = 0;
+  /// Yolculuk, kütüphaneden ayrı bir program başlatılsa da sürer.
+  bool get onJourney => journeyAt != null;
+  int get journeyIndex => (completedFor(journeyId) - journeyFrom).clamp(0, 1 << 20);
+
   /// Aktif plan ve yoğunluk ayarının son değişme zamanı (hesapta yeni olan kazanır).
   DateTime? settingsAt;
 
@@ -271,6 +292,9 @@ class BodyProgress extends ChangeNotifier {
       ..clear()
       ..addAll((j['intensity'] as Map? ?? {}).map((k, v) => MapEntry(k as String, (v as num).toInt())));
     activeProgramId = j['active'] as String?;
+    final jr = j['journey'];
+    journeyAt = jr is Map && jr['at'] is String ? DateTime.tryParse(jr['at'] as String) : null;
+    journeyFrom = jr is Map ? (jr['from'] as num?)?.toInt() ?? 0 : 0;
     settingsAt = j['settingsAt'] is String ? DateTime.tryParse(j['settingsAt'] as String) : null;
   }
 
@@ -280,6 +304,7 @@ class BodyProgress extends ChangeNotifier {
         'completed': _sorted(completed),
         'intensity': _sorted(intensity),
         'active': activeProgramId,
+        if (journeyAt != null) 'journey': {'at': journeyAt!.toIso8601String(), 'from': journeyFrom},
         if (settingsAt != null) 'settingsAt': settingsAt!.toIso8601String(),
       };
 
@@ -303,6 +328,17 @@ class BodyProgress extends ChangeNotifier {
   /// tamamlanan seans sayısı korunur (geri dönülebilir).
   Future<void> startProgram(String programId) async {
     activeProgramId = programId;
+    settingsAt = DateTime.now();
+    await _save();
+  }
+
+  /// Yeni bir yolculuk başlatır (ya da baştan başlatır). Geçmiş silinmez.
+  Future<void> startJourney({DateTime? at}) async {
+    activeProgramId = journeyId;
+    journeyAt = at ?? DateTime.now();
+    journeyFrom = completedFor(journeyId);
+    intensity.remove(journeyId);
+    easyStreak.remove(journeyId);
     settingsAt = DateTime.now();
     await _save();
   }

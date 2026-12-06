@@ -10,6 +10,7 @@ import '../domain/body_models.dart';
 import 'body_common.dart';
 import 'body_labels.dart';
 import 'body_onboarding_screen.dart';
+import 'journey_widgets.dart';
 import 'library_screen.dart';
 
 /// Body sekmesi: hedefe göre programlar, kısa seanslar, kategoriler ve
@@ -50,6 +51,13 @@ class _BodyTabState extends State<BodyTab> {
               ),
               if (!profile.onboardingDone && profile.loaded)
                 SliverToBoxAdapter(child: _MeetCoachCard(onTap: () => openBodyOnboarding(context))),
+              if (progress.onJourney)
+                const SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 0),
+                    child: JourneyNextCard(compact: true),
+                  ),
+                ),
               if (active != null)
                 SliverToBoxAdapter(
                   child: Padding(

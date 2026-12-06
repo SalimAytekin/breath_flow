@@ -8,6 +8,7 @@ import '../../features/body/data/body_content.dart';
 import '../../features/body/ui/body_common.dart' show EnergyNote;
 import '../../features/body/ui/body_labels.dart';
 import '../../features/body/ui/body_tab.dart' show ActivePlanCard;
+import '../../features/body/ui/journey_widgets.dart';
 import '../assets/evenly_assets.dart';
 import '../shell/evenly_shell.dart';
 import '../today/today_tab.dart' show WeekStrip;
@@ -69,6 +70,10 @@ class ProgressTab extends StatelessWidget {
                 ),
               ),
             ),
+            if (progress.onJourney) ...[
+              EvSectionHeader('ev.journey.title'.tr()),
+              const Padding(padding: EdgeInsets.symmetric(horizontal: EvenlySpace.page), child: JourneyProgressCard()),
+            ],
             if (active != null) ...[
               EvSectionHeader('ev.plan.active'.tr()),
               Padding(padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page), child: ActivePlanCard(program: active)),

@@ -1532,6 +1532,7 @@
       "adaptsNote": "Hareketler ekipmanına ve tercihlerine göre uyarlanacak.",
       "firstSession": "İlk seansımı başlat",
       "later": "Önce programlara bakayım",
+      "targetWeight": "Hedef kilo",
       "aboutTitle": "Seni tanıyalım",
       "aboutSub": "Harcadığın enerjiyi sana göre hesaplamak için.",
       "sex": "Cinsiyet",
@@ -1849,6 +1850,43 @@
       "sheetBody": "Yalnızca kalori tahmini için kullanılır ve sadece bu cihazda saklanır.",
       "remove": "Kiloyu sil",
       "basisFull": "Boy, kilo, yaş ve cinsiyetine göre tahmin; kişiden kişiye değişir."
+    },
+    "journey": {
+      "title": "Yolculuğun",
+      "map": "Yolculuk haritası",
+      "mapShort": "Harita",
+      "weekN": "Hafta {}",
+      "weeksN": "{} hafta",
+      "weeksRange": "{}–{} hafta",
+      "phase": {
+        "foundation": "Temel",
+        "development": "Gelişim",
+        "strength": "Güç",
+        "maintenance": "Koruma"
+      },
+      "phaseDesc": {
+        "foundation": "Hareketleri doğru öğren, alışkanlığı kur.",
+        "development": "Yükü ve süreyi adım adım artır.",
+        "strength": "Daha zor varyasyonlar, daha güçlü sen.",
+        "maintenance": "Kazandıklarını koru; yeni bir hedef seçebilirsin."
+      },
+      "recovery": "Toparlanma haftası",
+      "checkpoint": "Kontrol noktası",
+      "goal": "Hedefin",
+      "duration": "Tahmini süre",
+      "rateNote": "Haftada ~{} kg ile toplam {} kg. Sağlıklı ve sürdürülebilir bir hız.",
+      "weightDisclaimer": "Kilo kaybı en çok beslenmeye bağlıdır; egzersiz bu süreci destekler ve kası korur.",
+      "yourWeek": "Haftan böyle görünecek",
+      "readyTitle": "Yolculuğun hazır",
+      "readySub": "Cevaplarına göre sana özel bir yol çizdik. Her hafta seninle birlikte uyarlanacak.",
+      "firstStep": "İlk adım",
+      "begin": "Yolculuğa başla",
+      "next": "Sıradaki",
+      "start": "Başla",
+      "weekProgress": "{}. hafta / {}",
+      "thisWeek": "Bu hafta {}/{} seans tamam",
+      "estEnd": "Tahmini varış: {}",
+      "you": "buradasın"
     },
     "sex": {
       "female": "Kadın",

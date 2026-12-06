@@ -1,0 +1,530 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../evenly/assets/evenly_assets.dart';
+import '../../../evenly/theme/evenly_theme.dart';
+import '../../../evenly/widgets/evenly_widgets.dart';
+import '../application/body_state.dart';
+import '../domain/body_models.dart';
+import '../domain/journey.dart';
+import '../domain/session_builder.dart';
+import 'body_common.dart';
+import 'body_labels.dart';
+
+/// Hedef Yolculuğu arayüzü: özet (onboarding sonu, harita başı), Bugün kartı ve harita.
+
+String phaseLabel(JourneyPhase p) => 'ev.journey.phase.${p.name}'.tr();
+
+Color phaseColor(JourneyPhase p) => switch (p) {
+  JourneyPhase.foundation => EvenlyColors.move,
+  JourneyPhase.development => EvenlyColors.coach,
+  JourneyPhase.strength => EvenlyColors.breath,
+  JourneyPhase.maintenance => EvenlyColors.textMuted,
+};
+
+/// Gün odağına uygun program fotoğrafı.
+AssetSlot dayFocusImage(DayFocus f) => EvenlyAssets.program(switch (f) {
+  DayFocus.lowerCore || DayFocus.lower => 'lower_body',
+  DayFocus.upper => 'upper_posture',
+  DayFocus.fullA => 'bodyweight_strength',
+  DayFocus.fullB => 'dumbbell_strength',
+  DayFocus.fullConditioning => 'conditioning_base',
+  DayFocus.conditioningCore => 'tempo_up',
+  DayFocus.activeRecovery => 'morning_opener',
+  DayFocus.postureBack => 'back_scapula',
+  DayFocus.postureNeck => 'neck_shoulder_break',
+  DayFocus.coreHips => 'core_pelvis',
+  DayFocus.mobilityFlow => 'flexible_mobile',
+  DayFocus.balanceLegs => 'balance_daily',
+});
+
+/// Haftada n gün için önerilen hafta günleri (1 = Pazartesi).
+List<int> suggestedWeekdays(int days) => switch (days) {
+  2 => const [1, 4],
+  3 => const [1, 3, 5],
+  4 => const [1, 2, 4, 5],
+  5 => const [1, 2, 3, 4, 5],
+  _ => const [1, 2, 3, 4, 5, 6],
+};
+
+String weekdayShort(BuildContext context, int weekday) => DateFormat.E(context.locale.toString()).format(DateTime(2024, 1, weekday)); // 1 Ocak 2024 Pazartesi
+
+String durationLabel(JourneyPlan plan) {
+  final w = plan.weight;
+  if (w != null) {
+    final lo = w.minWeeks.clamp(JourneyPlanner.minLossWeeks, JourneyPlanner.maxLossWeeks);
+    final hi = w.maxWeeks.clamp(lo, JourneyPlanner.maxLossWeeks + 8);
+    return 'ev.journey.weeksRange'.tr(args: ['$lo', '$hi']);
+  }
+  return 'ev.journey.weeksN'.tr(args: ['${plan.totalWeeks}']);
+}
+
+/// Fazları süreleriyle orantılı gösteren çubuk. [currentWeek] verilirse işaretlenir.
+class PhaseBar extends StatelessWidget {
+  final JourneyPlan plan;
+  final int? currentWeek;
+  const PhaseBar({super.key, required this.plan, this.currentWeek});
+
+  @override
+  Widget build(BuildContext context) {
+    final spans = plan.phases.where((p) => p.weeks > 0).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            for (var i = 0; i < spans.length; i++) ...[
+              Expanded(
+                flex: spans[i].weeks,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: SizedBox(
+                        height: 10,
+                        child: LayoutBuilder(
+                          builder: (context, c) {
+                            final s = spans[i];
+                            final cw = currentWeek;
+                            final fill =
+                                cw == null
+                                    ? 1.0
+                                    : cw >= s.endWeek
+                                    ? 1.0
+                                    : cw < s.startWeek
+                                    ? 0.0
+                                    : (cw - s.startWeek) / s.weeks;
+                            return Stack(
+                              children: [
+                                Container(color: phaseColor(s.phase).withValues(alpha: cw == null ? 0.85 : 0.22)),
+                                if (cw != null)
+                                  TweenAnimationBuilder<double>(
+                                    tween: Tween(begin: 0, end: fill),
+                                    duration: const Duration(milliseconds: 900),
+                                    curve: Curves.easeOutCubic,
+                                    builder: (_, v, __) => Container(width: c.maxWidth * v, color: phaseColor(s.phase)),
+                                  ),
+                              ],
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(phaseLabel(spans[i].phase), style: EvenlyText.small.copyWith(color: EvenlyColors.text), maxLines: 1, overflow: TextOverflow.ellipsis),
+                    Text('ev.journey.weeksN'.tr(args: ['${spans[i].weeks}']), style: EvenlyText.small, maxLines: 1),
+                  ],
+                ),
+              ),
+              if (i < spans.length - 1) const SizedBox(width: 4),
+            ],
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Haftalık plan listesi: önerilen gün + odak adı.
+class WeekPlanList extends StatelessWidget {
+  final JourneyPlan plan;
+  final int? doneThisWeek;
+  const WeekPlanList({super.key, required this.plan, this.doneThisWeek});
+
+  @override
+  Widget build(BuildContext context) {
+    final lang = evLang(context);
+    final days = suggestedWeekdays(plan.week.length);
+    return Column(
+      children: [
+        for (var i = 0; i < plan.week.length; i++)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 5),
+            child: Row(
+              children: [
+                SizedBox(width: 44, child: Text(weekdayShort(context, days[i]), style: EvenlyText.caption.copyWith(color: EvenlyColors.text))),
+                Expanded(child: Text(dayFocusNames[plan.week[i]]!.of(lang), style: EvenlyText.body.copyWith(color: EvenlyColors.text))),
+                if (doneThisWeek != null)
+                  Icon(
+                    i < doneThisWeek! ? Icons.check_circle_rounded : (i == doneThisWeek ? Icons.radio_button_checked_rounded : Icons.circle_outlined),
+                    size: 20,
+                    color: i <= doneThisWeek! ? EvenlyColors.move : EvenlyColors.textFaint,
+                  ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Onboarding sonu ve harita başı: hedef, süre, fazlar, haftalık plan.
+class JourneyOverview extends StatelessWidget {
+  final JourneyPlan plan;
+  final int? currentWeek;
+  const JourneyOverview({super.key, required this.plan, this.currentWeek});
+
+  @override
+  Widget build(BuildContext context) {
+    final w = plan.weight;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        EvCard(
+          color: EvenlyColors.surfaceMove,
+          borderColor: EvenlyColors.move.withValues(alpha: 0.3),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('ev.journey.goal'.tr().toUpperCase(), style: EvenlyText.overline),
+              const SizedBox(height: 6),
+              Text(plan.goals.map((g) => g.label).join(' + '), style: EvenlyText.heading),
+              const SizedBox(height: 14),
+              Text('ev.journey.duration'.tr().toUpperCase(), style: EvenlyText.overline),
+              const SizedBox(height: 6),
+              Text(durationLabel(plan), style: EvenlyText.title),
+              if (w != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  'ev.journey.rateNote'.tr(
+                    args: [w.weeklyRate.toStringAsFixed(w.weeklyRate == w.weeklyRate.roundToDouble() ? 0 : 1), w.kgToLose.round().toString()],
+                  ),
+                  style: EvenlyText.caption.copyWith(color: EvenlyColors.textBody),
+                ),
+              ],
+              if (plan.primary == Goal.loseWeight) ...[const SizedBox(height: 8), Text('ev.journey.weightDisclaimer'.tr(), style: EvenlyText.small)],
+              const SizedBox(height: 18),
+              PhaseBar(plan: plan, currentWeek: currentWeek),
+            ],
+          ),
+        ),
+        const SizedBox(height: 14),
+        EvCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [Text('ev.journey.yourWeek'.tr(), style: EvenlyText.subheading), const SizedBox(height: 6), WeekPlanList(plan: plan)],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Bugün / Body / İlerleme: sıradaki yolculuk seansı.
+class JourneyNextCard extends StatelessWidget {
+  final bool compact;
+  const JourneyNextCard({super.key, this.compact = false});
+
+  @override
+  Widget build(BuildContext context) {
+    context.watch<BodyProgress>();
+    context.watch<BodyProfile>();
+    final lang = evLang(context);
+    final plan = journeyPlan(context);
+    final pos = journeyPosition(context, plan);
+    final focus = plan.week[pos.day];
+    final s = buildJourneySession(context);
+    final phase = plan.phaseAt(pos.week).phase;
+    final weeks = plan.totalWeeks;
+    final over = [
+      'ev.journey.weekN'.tr(args: ['${pos.week + 1}']),
+      phaseLabel(phase),
+      if (plan.isRecoveryWeek(pos.week)) 'ev.journey.recovery'.tr(),
+    ].join(' · ');
+    return EvOverlayCard(
+      slot: dayFocusImage(focus),
+      topSpace: compact ? 110 : 150,
+      onTap: () => openJourneySession(context),
+      padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
+      semanticsLabel: '$over. ${'ev.journey.next'.tr()}: ${dayFocusNames[focus]!.of(lang)}',
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(over.toUpperCase(), style: EvenlyText.overline.copyWith(color: phaseColor(phase))),
+          const SizedBox(height: 6),
+          Text(dayFocusNames[focus]!.of(lang), style: EvenlyText.title),
+          const SizedBox(height: 4),
+          Text(
+            '${minutesLabel(s.totalMinutes)} · ${'ev.unit.moves'.tr(args: ['${s.block(BlockKind.main).length}'])}',
+            style: EvenlyText.caption.copyWith(color: EvenlyColors.textBody),
+          ),
+          const SizedBox(height: 12),
+          if (pos.week < weeks) ...[
+            EvProgressBar(pos.index / (weeks * plan.week.length)),
+            const SizedBox(height: 6),
+            Text('ev.journey.weekProgress'.tr(args: ['${pos.week + 1}', '$weeks']), style: EvenlyText.small),
+            const SizedBox(height: 14),
+          ],
+          Row(
+            children: [
+              Expanded(child: EvButton('ev.journey.start'.tr(), icon: Icons.play_arrow_rounded, onPressed: () => openJourneySession(context))),
+              const SizedBox(width: 10),
+              EvButton(
+                'ev.journey.mapShort'.tr(),
+                kind: EvButtonKind.secondary,
+                expand: false,
+                onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const JourneyMapScreen())),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// İlerleme sekmesi: fazlar ve bu haftanın durumu, haritaya bağlantı.
+class JourneyProgressCard extends StatelessWidget {
+  const JourneyProgressCard({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    context.watch<BodyProgress>();
+    context.watch<BodyProfile>();
+    final plan = journeyPlan(context);
+    final pos = journeyPosition(context, plan);
+    final phase = plan.phaseAt(pos.week).phase;
+    return EvCard(
+      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const JourneyMapScreen())),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${'ev.journey.weekN'.tr(args: ['${pos.week + 1}'])} · ${phaseLabel(phase)}',
+                  style: EvenlyText.subheading.copyWith(color: phaseColor(phase)),
+                ),
+              ),
+              Text('ev.journey.mapShort'.tr(), style: EvenlyText.caption.copyWith(color: EvenlyColors.move)),
+              const Icon(Icons.chevron_right_rounded, color: EvenlyColors.move, size: 20),
+            ],
+          ),
+          const SizedBox(height: 14),
+          PhaseBar(plan: plan, currentWeek: pos.week),
+          const SizedBox(height: 12),
+          Text('ev.journey.thisWeek'.tr(args: ['${pos.day}', '${plan.week.length}']), style: EvenlyText.caption.copyWith(color: EvenlyColors.textBody)),
+        ],
+      ),
+    );
+  }
+}
+
+/// Yolculuk haritası: fazlar ve haftalar dikey bir yol üzerinde.
+class JourneyMapScreen extends StatelessWidget {
+  const JourneyMapScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    context.watch<BodyProgress>();
+    context.watch<BodyProfile>();
+    final plan = journeyPlan(context);
+    final pos = journeyPosition(context, plan);
+    final progress = context.read<BodyProgress>();
+    final start = progress.journeyAt ?? DateTime.now();
+    final end = start.add(Duration(days: plan.totalWeeks * 7));
+    final locale = context.locale.toString();
+    final lang = evLang(context);
+    final weeks = plan.totalWeeks;
+    return EvPage(
+      title: 'ev.journey.map'.tr(),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 4, EvenlySpace.page, 32),
+        children: [
+          JourneyOverview(plan: plan, currentWeek: pos.week),
+          const SizedBox(height: 10),
+          Text('ev.journey.estEnd'.tr(args: [DateFormat('d MMMM y', locale).format(end)]), style: EvenlyText.small),
+          const SizedBox(height: 18),
+          for (var w = 0; w <= weeks; w++)
+            _WeekNode(
+              plan: plan,
+              week: w,
+              state: w < pos.week ? _NodeState.done : (w == pos.week ? _NodeState.current : _NodeState.future),
+              isFirstOfPhase: w == 0 || plan.phaseAt(w).phase != plan.phaseAt(w - 1).phase,
+              isLast: w == weeks,
+              doneThisWeek: w == pos.week ? pos.day : null,
+              lang: lang,
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+enum _NodeState { done, current, future }
+
+class _WeekNode extends StatelessWidget {
+  final JourneyPlan plan;
+  final int week;
+  final _NodeState state;
+  final bool isFirstOfPhase;
+  final bool isLast;
+  final int? doneThisWeek;
+  final String lang;
+  const _WeekNode({
+    required this.plan,
+    required this.week,
+    required this.state,
+    required this.isFirstOfPhase,
+    required this.isLast,
+    required this.doneThisWeek,
+    required this.lang,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final phase = plan.phaseAt(week).phase;
+    final color = phaseColor(phase);
+    final maintenance = phase == JourneyPhase.maintenance;
+    final tags = [if (plan.isCheckpointWeek(week)) 'ev.journey.checkpoint'.tr(), if (plan.isRecoveryWeek(week)) 'ev.journey.recovery'.tr()];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (isFirstOfPhase)
+          Padding(
+            padding: const EdgeInsets.only(top: 10, bottom: 8),
+            child: Row(
+              children: [
+                Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
+                const SizedBox(width: 10),
+                Text(phaseLabel(phase).toUpperCase(), style: EvenlyText.overline.copyWith(color: color)),
+                const SizedBox(width: 8),
+                Expanded(child: Text('ev.journey.phaseDesc.${phase.name}'.tr(), style: EvenlyText.small, maxLines: 2)),
+              ],
+            ),
+          ),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              SizedBox(
+                width: 34,
+                child: Column(
+                  children: [
+                    _Dot(state: state, color: color),
+                    if (!isLast)
+                      Expanded(
+                        child: Container(
+                          width: 3,
+                          margin: const EdgeInsets.symmetric(vertical: 2),
+                          decoration: BoxDecoration(color: state == _NodeState.done ? color : EvenlyColors.line, borderRadius: BorderRadius.circular(2)),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child:
+                      state == _NodeState.current
+                          ? EvCard(
+                            color: color.withValues(alpha: 0.12),
+                            borderColor: color.withValues(alpha: 0.5),
+                            radius: EvenlySpace.radiusTile,
+                            padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  '${'ev.journey.weekN'.tr(args: ['${week + 1}'])} · ${'ev.journey.you'.tr()}',
+                                  style: EvenlyText.subheading.copyWith(color: color),
+                                ),
+                                if (tags.isNotEmpty) Text(tags.join(' · '), style: EvenlyText.small),
+                                const SizedBox(height: 4),
+                                WeekPlanList(plan: plan, doneThisWeek: doneThisWeek),
+                              ],
+                            ),
+                          )
+                          : Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  maintenance ? phaseLabel(phase) : 'ev.journey.weekN'.tr(args: ['${week + 1}']),
+                                  style: EvenlyText.bodyStrong.copyWith(color: state == _NodeState.done ? EvenlyColors.text : EvenlyColors.textMuted),
+                                ),
+                                if (maintenance)
+                                  Text('ev.journey.phaseDesc.maintenance'.tr(), style: EvenlyText.small)
+                                else if (tags.isNotEmpty)
+                                  Text(tags.join(' · '), style: EvenlyText.small.copyWith(color: plan.isCheckpointWeek(week) ? EvenlyColors.breath : null)),
+                              ],
+                            ),
+                          ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Harita noktası; bulunulan hafta yavaşça nabız gibi atar.
+class _Dot extends StatefulWidget {
+  final _NodeState state;
+  final Color color;
+  const _Dot({required this.state, required this.color});
+
+  @override
+  State<_Dot> createState() => _DotState();
+}
+
+class _DotState extends State<_Dot> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 1400));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final still = MediaQuery.of(context).disableAnimations;
+    if (widget.state == _NodeState.current && !still) {
+      if (!_c.isAnimating) _c.repeat(reverse: true);
+    } else {
+      _c.stop();
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final c = widget.color;
+    return switch (widget.state) {
+      _NodeState.done => Container(
+        width: 22,
+        height: 22,
+        decoration: BoxDecoration(color: c, shape: BoxShape.circle),
+        child: const Icon(Icons.check_rounded, size: 15, color: EvenlyColors.background),
+      ),
+      _NodeState.future => Container(
+        width: 22,
+        height: 22,
+        decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: EvenlyColors.line, width: 2)),
+      ),
+      _NodeState.current => AnimatedBuilder(
+        animation: _c,
+        builder:
+            (_, __) => Container(
+              width: 26,
+              height: 26,
+              decoration: BoxDecoration(
+                color: c,
+                shape: BoxShape.circle,
+                boxShadow: [BoxShadow(color: c.withValues(alpha: 0.55 * (1 - _c.value)), blurRadius: 4 + 14 * _c.value, spreadRadius: 6 * _c.value)],
+              ),
+            ),
+      ),
+    };
+  }
+}

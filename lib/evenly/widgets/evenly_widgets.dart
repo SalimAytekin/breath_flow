@@ -405,3 +405,55 @@ class EvPage extends StatelessWidget {
 }
 
 String evLang(BuildContext context) => context.locale.languageCode;
+
+/// İçeriği hafif yukarı kayarak ve belirerek getirir. [delay] milisaniye.
+/// Sistemde "animasyonları azalt" açıksa doğrudan gösterir.
+class EvFadeIn extends StatefulWidget {
+  final Widget child;
+  final int delay;
+  final double offset;
+  const EvFadeIn({super.key, required this.child, this.delay = 0, this.offset = 16});
+
+  @override
+  State<EvFadeIn> createState() => _EvFadeInState();
+}
+
+class _EvFadeInState extends State<EvFadeIn> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 520));
+  late final Animation<double> _a = CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
+  bool _started = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (MediaQuery.maybeOf(context)?.disableAnimations ?? false) {
+      _c.value = 1;
+    } else if (widget.delay <= 0) {
+      _c.forward();
+    } else {
+      Future.delayed(Duration(milliseconds: widget.delay), () {
+        if (mounted) _c.forward();
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _a,
+      child: widget.child,
+      builder: (_, child) => Opacity(
+        opacity: _a.value,
+        child: Transform.translate(offset: Offset(0, widget.offset * (1 - _a.value)), child: child),
+      ),
+    );
+  }
+}

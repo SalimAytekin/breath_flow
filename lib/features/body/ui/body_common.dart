@@ -13,6 +13,8 @@ import '../application/body_state.dart';
 import '../data/body_content.dart';
 import '../domain/body_models.dart';
 import '../domain/energy.dart';
+import '../domain/journey.dart';
+import '../domain/journey_session_builder.dart';
 import '../domain/session_builder.dart';
 import 'body_labels.dart';
 import 'exercise_detail_screen.dart';
@@ -36,6 +38,54 @@ BuiltSession buildFor(BuildContext context, Program p, int index, {SessionLength
   final ctx = profile.buildContext(intensityStep: progress.intensityFor(p.id));
   return content.builder.build(p, index, ctx, length: length);
 }
+
+// ───────────── Hedef Yolculuğu ─────────────
+
+/// Kullanıcının profilinden yolculuk planı (her seferinde aynı girdiyle aynı plan).
+JourneyPlan journeyPlan(BuildContext context) {
+  final p = context.read<BodyProfile>();
+  return JourneyPlanner.create(
+    goals: p.goals,
+    experience: p.experience,
+    daysPerWeek: p.daysPerWeek,
+    weightKg: p.weightKg,
+    targetWeightKg: p.targetWeightKg,
+  );
+}
+
+/// Sıradaki yolculuk seansının yeri.
+({int index, int week, int day}) journeyPosition(BuildContext context, JourneyPlan plan) {
+  final i = context.read<BodyProgress>().journeyIndex;
+  return (index: i, week: i ~/ plan.week.length, day: i % plan.week.length);
+}
+
+/// Sıradaki yolculuk seansı. Uzunluk, profildeki dakikayı ölçekler.
+BuiltSession buildJourneySession(BuildContext context, {SessionLength length = SessionLength.standard}) {
+  final plan = journeyPlan(context);
+  final pos = journeyPosition(context, plan);
+  final profile = context.read<BodyProfile>();
+  final progress = context.read<BodyProgress>();
+  final content = context.read<BodyContent>();
+  final base = profile.minutes;
+  final minutes = switch (length) {
+    SessionLength.short => (base * 0.6).round().clamp(5, 60),
+    SessionLength.standard => base,
+    SessionLength.long => (base * 1.5).round().clamp(5, 60),
+  };
+  final ctx = profile.buildContext(intensityStep: progress.intensityFor(BodyProgress.journeyId));
+  final s = JourneySessionBuilder(content.exercises).build(plan, pos.week, pos.day, ctx, minutes: minutes);
+  // Kayıt için mutlak sıra: yolculuk başlangıcındaki sayaç + yolculuk içindeki sıra.
+  return BuiltSession(
+    programId: BodyProgress.journeyId,
+    sessionIndex: progress.journeyFrom + pos.index,
+    title: s.title,
+    items: s.items,
+    removedCount: s.removedCount,
+  );
+}
+
+void openJourneySession(BuildContext context) =>
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SessionPreviewScreen.journey()));
 
 /// Seansı başlatır: ücretsiz değilse premium penceresini açar.
 void openSession(BuildContext context, Program p, int index) {

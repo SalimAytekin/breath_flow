@@ -15,9 +15,16 @@ import 'session_player_screen.dart';
 /// Seans önizleme: süre seçimi (kısa / standart / uzun), uyarlama bilgisi ve
 /// hareket listesi. Süre etikete yazılmaz, kurulan seanstan hesaplanır.
 class SessionPreviewScreen extends StatefulWidget {
-  final Program program;
+  final Program? program;
   final int sessionIndex;
-  const SessionPreviewScreen({super.key, required this.program, required this.sessionIndex});
+  const SessionPreviewScreen({super.key, required Program this.program, required this.sessionIndex});
+
+  /// Hedef Yolculuğu'nun sıradaki seansı.
+  const SessionPreviewScreen.journey({super.key})
+      : program = null,
+        sessionIndex = 0;
+
+  bool get isJourney => program == null;
 
   @override
   State<SessionPreviewScreen> createState() => _SessionPreviewScreenState();
@@ -30,11 +37,17 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
   Widget build(BuildContext context) {
     final lang = evLang(context);
     final p = widget.program;
-    final sessions = {for (final l in SessionLength.values) l: buildFor(context, p, widget.sessionIndex, length: l)};
+    final progress = context.watch<BodyProgress>();
+    final sessions = {
+      for (final l in SessionLength.values)
+        l: p == null ? buildJourneySession(context, length: l) : buildFor(context, p, widget.sessionIndex, length: l)
+    };
     final s = sessions[_length]!;
-    final step = context.watch<BodyProgress>().intensityFor(p.id);
+    final step = progress.intensityFor(p?.id ?? BodyProgress.journeyId);
+    final plan = p == null ? journeyPlan(context) : null;
+    final pos = plan == null ? null : journeyPosition(context, plan);
     return EvPage(
-      title: p.name.of(lang),
+      title: p?.name.of(lang) ?? 'ev.journey.title'.tr(),
       bottom: EvButton(
         'ev.player.start'.tr(),
         icon: Icons.play_arrow_rounded,
@@ -45,8 +58,14 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 4, EvenlySpace.page, 32),
         children: [
-          if (p.isPlan)
+          if (p != null && p.isPlan)
             Text('ev.plan.weekSessionShort'.tr(args: ['${widget.sessionIndex ~/ p.sessionsPerWeek + 1}', '${widget.sessionIndex + 1}']),
+                style: EvenlyText.overline),
+          if (plan != null && pos != null)
+            Text(
+                '${'ev.journey.weekN'.tr(args: ['${pos.week + 1}'])} · ${'ev.journey.phase.${plan.phaseAt(pos.week).phase.name}'.tr()}'
+                        '${plan.isRecoveryWeek(pos.week) ? ' · ${'ev.journey.recovery'.tr()}' : ''}'
+                    .toUpperCase(),
                 style: EvenlyText.overline),
           const SizedBox(height: 6),
           Text(s.title.of(lang), style: EvenlyText.title),
