@@ -204,8 +204,16 @@ class BodyProgress extends ChangeNotifier {
   int completedFor(String programId) => completed[programId] ?? 0;
   int intensityFor(String programId) => intensity[programId] ?? 0;
 
+  /// Başka bir program aktifken çağrılırsa ona geçer; eski programın
+  /// tamamlanan seans sayısı korunur (geri dönülebilir).
   Future<void> startProgram(String programId) async {
     activeProgramId = programId;
+    await _save();
+  }
+
+  /// Aktif programı bırakır; geçmiş ve ilerleme silinmez.
+  Future<void> leaveProgram() async {
+    activeProgramId = null;
     await _save();
   }
 

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../features/body/application/body_state.dart';
+import '../../features/coach/application/coach_history.dart';
 import '../../features/body/data/body_content.dart';
 import '../../features/body/ui/body_labels.dart';
 import '../../features/body/ui/body_tab.dart' show ActivePlanCard;
@@ -117,6 +118,7 @@ class ProgressTab extends StatelessWidget {
                   ),
                 ),
               ),
+            const _CoachHistorySection(),
           ],
         ),
       ),
@@ -211,5 +213,49 @@ class _MonthCalendar extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// Kamera seansları: yalnızca kameranın saydığı tekrarlar ("kamera" kaynağı),
+/// tempo ya da kullanıcı bildirimiyle karıştırılmaz.
+class _CoachHistorySection extends StatelessWidget {
+  const _CoachHistorySection();
+
+  @override
+  Widget build(BuildContext context) {
+    final records = context.watch<CoachHistory>().records;
+    if (records.isEmpty) return const SizedBox.shrink();
+    final content = context.watch<BodyContent>();
+    final locale = context.locale.toString();
+    final lang = context.locale.languageCode;
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      EvSectionHeader('ev.progress.coachHistory'.tr()),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+        child: EvCard(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: Column(children: [
+            for (final r in records.take(20))
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 10),
+                child: Row(children: [
+                  const Icon(Icons.videocam_outlined, color: EvenlyColors.coach, size: 22),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(content.exercise(r.exerciseId)?.name.of(lang) ?? r.exerciseId, style: EvenlyText.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      Text(
+                        '${DateFormat('d MMM, HH:mm', locale).format(r.at)} · ${r.reps} ${'ev.live.reps'.tr().toLowerCase()} (${'ev.source.${r.source.name}'.tr()})',
+                        style: EvenlyText.small,
+                      ),
+                    ]),
+                  ),
+                  if (r.beta) EvTag('ev.camera.beta'.tr(), color: EvenlyColors.coach),
+                ]),
+              ),
+          ]),
+        ),
+      ),
+    ]);
   }
 }

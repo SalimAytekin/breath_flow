@@ -29,21 +29,28 @@ class ProgramDetailScreen extends StatelessWidget {
 
     return EvPage(
       title: p.isPlan ? 'ev.plan.plan'.tr() : 'ev.plan.single'.tr(),
-      bottom: EvButton(
-        locked
-            ? 'ev.plan.unlock'.tr()
-            : (p.isPlan && !isActive)
-                ? 'ev.plan.startPlan'.tr()
-                : 'ev.plan.startSession'.tr(args: ['${next + 1}']),
-        icon: locked ? Icons.lock_outline_rounded : Icons.play_arrow_rounded,
-        onPressed: () async {
-          if (locked) {
-            showEvenlyPremium(context);
-            return;
-          }
-          if (p.isPlan && !isActive) await context.read<BodyProgress>().startProgram(p.id);
-          if (context.mounted) openSession(context, p, next);
-        },
+      bottom: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          EvButton(
+            locked
+                ? 'ev.plan.unlock'.tr()
+                : (p.isPlan && !isActive)
+                    ? (progress.activeProgramId != null ? 'ev.plan.switchTo'.tr() : 'ev.plan.startPlan'.tr())
+                    : 'ev.plan.startSession'.tr(args: ['${next + 1}']),
+            icon: locked ? Icons.lock_outline_rounded : Icons.play_arrow_rounded,
+            onPressed: () async {
+              if (locked) {
+                showEvenlyPremium(context);
+                return;
+              }
+              if (p.isPlan && !isActive) await context.read<BodyProgress>().startProgram(p.id);
+              if (context.mounted) openSession(context, p, next);
+            },
+          ),
+          if (p.isPlan && isActive)
+            EvButton('ev.plan.leave'.tr(), kind: EvButtonKind.ghost, onPressed: () => context.read<BodyProgress>().leaveProgram()),
+        ],
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 4, EvenlySpace.page, 32),

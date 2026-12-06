@@ -5,6 +5,7 @@ import 'package:breathe_flow/features/body/domain/body_models.dart';
 import 'package:breathe_flow/features/coach/application/coach_catalog.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
+import 'package:breathe_flow/features/coach/application/coach_history.dart';
 import 'package:breathe_flow/features/coach/engine/movement_analyzer.dart';
 import 'package:breathe_flow/features/coach/engine/specs/specs.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -57,6 +58,7 @@ Set<String> _usedKeys() {
     'ev.coach.how': ['1', '2', '3', '1Sub', '2Sub', '3Sub'],
     'ev.coach.': ['c1', 'c2', 'c3', 'c4', 'c5'],
     'ev.view.': ['front', 'side'],
+    'ev.source.': RepSource.values.map((e) => e.name).toList(),
     'ev.live.': [...CoachState.values.map((e) => e.name), 'setup1', 'setup2', 'setup3'],
     'ev.rom.': CoachSpecs.all.values.map((s) => s.romLabelKey).whereType<String>().toList(),
     'ev.fault.': {for (final s in CoachSpecs.all.values) ...s.faults.map((f) => f.id)}.toList(),

@@ -86,6 +86,15 @@ MovementSummary _sampleSummary() => const MovementSummary(
       romValues: [72, 80, 78],
     );
 
+class _ActiveProgram extends StatelessWidget {
+  const _ActiveProgram();
+  @override
+  Widget build(BuildContext context) => ChangeNotifierProvider(
+        create: (_) => BodyProgress(persist: false)..activeProgramId = 'active_start',
+        child: ProgramDetailScreen(program: content.program('active_start')!),
+      );
+}
+
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
@@ -106,6 +115,15 @@ void main() {
     'body': () => const BodyTab(),
     'coach': () => const CoachTab(),
     'progress': () => const ProgressTab(),
+    'progressCoach': () => ChangeNotifierProvider(
+          create: (_) => CoachHistory(persist: false)
+            ..records.addAll([
+              CoachSessionRecord(exerciseId: 'squat', at: DateTime(2026, 12, 6, 9), summary: const {'reps': 12}),
+              CoachSessionRecord(exerciseId: 'neck_side_bend', at: DateTime(2026, 12, 5, 9), summary: const {'reps': 6}),
+            ]),
+          child: const ProgressTab(),
+        ),
+    'programActive': () => const _ActiveProgram(),
     'library': () => const LibraryScreen(),
     'program': () => ProgramDetailScreen(program: content.program('active_start')!),
     'exercise': () => ExerciseDetailScreen(exercise: content.exercise('squat')!),
