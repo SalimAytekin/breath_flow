@@ -85,6 +85,7 @@ dependencies:
   image_picker: ^1.1.2
   vibration: ^2.0.0
   flutter_tts: ^4.2.0
+  wakelock_plus: ^1.2.8
 
   # Google Play Billing - Premium ödeme sistemi
   in_app_purchase: ^3.1.11
@@ -175,6 +176,7 @@ flutter:
     - assets/lottie/
     - assets/icons/
     - assets/translations/
+    - assets/content/body/
     # assets/videos/ - ARTIK KULLANILMIYOR (video yerine statik resim)
     - google_fonts/
   

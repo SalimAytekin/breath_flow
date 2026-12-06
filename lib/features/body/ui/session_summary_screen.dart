@@ -1,0 +1,165 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../evenly/theme/evenly_theme.dart';
+import '../../../evenly/widgets/evenly_widgets.dart';
+import '../application/body_state.dart';
+import '../domain/session_builder.dart';
+
+/// Seans özeti. "Nasıl geçti?" cevabı bir sonraki seansın yoğunluğunu
+/// ±%10 ayarlar; ağrı ya da sağlık bilgisi sorulmaz.
+class SessionSummaryScreen extends StatefulWidget {
+  final BuiltSession session;
+  final int seconds;
+  final int workSeconds;
+  final int completedItems;
+  final int easierSwaps;
+  const SessionSummaryScreen({
+    super.key,
+    required this.session,
+    required this.seconds,
+    required this.workSeconds,
+    required this.completedItems,
+    this.easierSwaps = 0,
+  });
+
+  /// Bu kadar kısa seanslar geçmişe yazılmaz (yanlışlıkla başlatıp kapatma).
+  static const minRecordSeconds = 45;
+
+  @override
+  State<SessionSummaryScreen> createState() => _SessionSummaryScreenState();
+}
+
+class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
+  Effort? _effort;
+  bool _recorded = false;
+
+  bool get _counts => widget.workSeconds >= SessionSummaryScreen.minRecordSeconds;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_counts) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        await context.read<BodyProgress>().recordSession(SessionRecord(
+              at: DateTime.now(),
+              title: widget.session.title.of(evLang(context)),
+              programId: widget.session.programId,
+              sessionIndex: widget.session.sessionIndex,
+              seconds: widget.seconds,
+              exercises: widget.completedItems,
+            ));
+        _recorded = true;
+      });
+    }
+  }
+
+  Future<void> _rate(Effort e) async {
+    setState(() => _effort = e);
+    if (_recorded) await context.read<BodyProgress>().updateLastEffort(e);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final minutes = (widget.seconds / 60).round().clamp(1, 999);
+    final hasProgram = widget.session.programId != null;
+    return EvPage(
+      title: '',
+      bottom: EvButton('ev.summary.done'.tr(), onPressed: () => Navigator.of(context).pop()),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 32),
+        children: [
+          Center(
+            child: Container(
+              width: 88,
+              height: 88,
+              decoration: BoxDecoration(color: EvenlyColors.move.withValues(alpha: 0.16), shape: BoxShape.circle),
+              child: const Icon(Icons.check_rounded, color: EvenlyColors.move, size: 48),
+            ),
+          ),
+          const SizedBox(height: 18),
+          Text(_counts ? 'ev.summary.title'.tr() : 'ev.summary.shortTitle'.tr(), style: EvenlyText.title, textAlign: TextAlign.center),
+          const SizedBox(height: 6),
+          Text(widget.session.title.of(evLang(context)), style: EvenlyText.caption, textAlign: TextAlign.center),
+          const SizedBox(height: 22),
+          EvCard(
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
+            child: Row(
+              children: [
+                _Stat('$minutes', 'ev.plan.minutes'.tr()),
+                _Stat('${widget.completedItems}', 'ev.summary.moves'.tr()),
+                _Stat('${widget.easierSwaps}', 'ev.summary.easier'.tr()),
+              ],
+            ),
+          ),
+          if (_counts && hasProgram) ...[
+            const SizedBox(height: 26),
+            Text('ev.summary.how'.tr(), style: EvenlyText.heading, textAlign: TextAlign.center),
+            const SizedBox(height: 6),
+            Text('ev.summary.howSub'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                for (final e in Effort.values) ...[
+                  Expanded(
+                    child: EvCard(
+                      onTap: () => _rate(e),
+                      radius: EvenlySpace.radiusTile,
+                      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
+                      color: _effort == e ? EvenlyColors.move.withValues(alpha: 0.16) : EvenlyColors.surface,
+                      borderColor: _effort == e ? EvenlyColors.move : EvenlyColors.line,
+                      child: Column(
+                        children: [
+                          Icon(
+                            switch (e) {
+                              Effort.easy => Icons.sentiment_satisfied_alt_rounded,
+                              Effort.right => Icons.thumb_up_alt_outlined,
+                              Effort.hard => Icons.local_fire_department_outlined,
+                            },
+                            color: _effort == e ? EvenlyColors.move : EvenlyColors.textMuted,
+                          ),
+                          const SizedBox(height: 6),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text('ev.effort.${e.name}'.tr(), style: EvenlyText.caption.copyWith(color: EvenlyColors.text)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  if (e != Effort.hard) const SizedBox(width: 10),
+                ],
+              ],
+            ),
+            if (_effort != null) ...[
+              const SizedBox(height: 12),
+              Text('ev.effortResult.${_effort!.name}'.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.move), textAlign: TextAlign.center),
+            ],
+          ],
+          if (!_counts) ...[
+            const SizedBox(height: 16),
+            Text('ev.summary.notRecorded'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _Stat extends StatelessWidget {
+  final String value;
+  final String label;
+  const _Stat(this.value, this.label);
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+        child: Column(
+          children: [
+            Text(value, style: EvenlyText.number),
+            const SizedBox(height: 2),
+            Text(label, style: EvenlyText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ],
+        ),
+      );
+}

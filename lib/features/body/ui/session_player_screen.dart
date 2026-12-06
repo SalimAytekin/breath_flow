@@ -1,0 +1,366 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+import 'package:wakelock_plus/wakelock_plus.dart';
+
+import '../../../evenly/theme/evenly_theme.dart';
+import '../../../evenly/widgets/evenly_widgets.dart';
+import '../application/body_state.dart';
+import '../application/evenly_voice.dart';
+import '../application/session_player_controller.dart';
+import '../data/body_content.dart';
+import '../domain/session_builder.dart';
+import 'body_labels.dart';
+import 'exercise_media.dart';
+import 'session_summary_screen.dart';
+
+class SessionPlayerScreen extends StatefulWidget {
+  final BuiltSession session;
+  const SessionPlayerScreen({super.key, required this.session});
+
+  @override
+  State<SessionPlayerScreen> createState() => _SessionPlayerScreenState();
+}
+
+class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
+  late final SessionPlayerController _c;
+  late final EvenlyVoice _voice;
+  String _lang = 'tr';
+  bool _navigated = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final profile = context.read<BodyProfile>();
+    _voice = EvenlyVoice(enabled: profile.voiceGuide);
+    _c = SessionPlayerController(
+      items: widget.session.items,
+      library: context.read<BodyContent>().exercises,
+      onEvent: _onEvent,
+    )..addListener(_onChange);
+    WakelockPlus.enable().catchError((_) {});
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      _lang = evLang(context);
+      await _voice.init(_lang);
+      if (!mounted) return;
+      _voice.say('ev.voice.getReady'.tr(args: [_c.item.exercise.name.of(_lang)]));
+      _c.start();
+    });
+  }
+
+  void _onEvent(PlayerEvent e, SessionPlayerController c) {
+    final name = c.item.exercise.name.of(_lang);
+    switch (e) {
+      case PlayerEvent.workStarted:
+        HapticFeedback.mediumImpact();
+        _voice.say(c.isReps ? 'ev.voice.goReps'.tr(args: ['${c.dosage.amount}']) : 'ev.voice.go'.tr());
+      case PlayerEvent.rep:
+        _voice.say('${c.reps}');
+      case PlayerEvent.countdown:
+        if (c.remaining <= 3) _voice.say('${c.remaining}');
+      case PlayerEvent.sideSwitch:
+        HapticFeedback.lightImpact();
+        _voice.say('ev.voice.switchSide'.tr());
+      case PlayerEvent.restStarted:
+        HapticFeedback.lightImpact();
+        _voice.say(c.setIndex > 0 ? 'ev.voice.restSet'.tr() : 'ev.voice.restNext'.tr(args: [name]));
+      case PlayerEvent.finished:
+        HapticFeedback.heavyImpact();
+        _voice.say('ev.voice.done'.tr());
+    }
+  }
+
+  void _onChange() {
+    if (_c.phase == PlayerPhase.done && !_navigated) {
+      _navigated = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted) return;
+        Navigator.of(context).pushReplacement(MaterialPageRoute(
+          builder: (_) => SessionSummaryScreen(
+            session: widget.session,
+            seconds: _c.totalSeconds,
+            workSeconds: _c.workSeconds,
+            completedItems: _c.completedItems,
+            easierSwaps: _c.easierSwaps,
+          ),
+        ));
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.removeListener(_onChange);
+    _c.dispose();
+    _voice.stop();
+    WakelockPlus.disable().catchError((_) {});
+    super.dispose();
+  }
+
+  Future<void> _openPause() async {
+    if (_c.phase == PlayerPhase.done) return;
+    _c.setPaused(true);
+    _voice.stop();
+    final easier = _c.easierOption;
+    final action = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: EvenlyColors.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('ev.player.paused'.tr(), style: EvenlyText.heading, textAlign: TextAlign.center),
+              const SizedBox(height: 18),
+              EvButton('ev.player.resume'.tr(), icon: Icons.play_arrow_rounded, onPressed: () => Navigator.pop(ctx, 'resume')),
+              if (easier != null) ...[
+                const SizedBox(height: 10),
+                EvButton('ev.player.easier'.tr(args: [easier.name.of(_lang)]),
+                    kind: EvButtonKind.secondary, icon: Icons.south_rounded, onPressed: () => Navigator.pop(ctx, 'easier')),
+              ],
+              const SizedBox(height: 10),
+              EvButton('ev.player.skipExercise'.tr(),
+                  kind: EvButtonKind.secondary, icon: Icons.skip_next_rounded, onPressed: () => Navigator.pop(ctx, 'skipItem')),
+              const SizedBox(height: 10),
+              EvButton('ev.player.end'.tr(), kind: EvButtonKind.ghost, onPressed: () => Navigator.pop(ctx, 'end')),
+              const SizedBox(height: 6),
+              Text('ev.player.stopIfPain'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (!mounted) return;
+    switch (action) {
+      case 'easier':
+        _c.makeEasier();
+        _voice.say('ev.voice.getReady'.tr(args: [_c.item.exercise.name.of(_lang)]));
+      case 'skipItem':
+        _c.skipItem();
+      case 'end':
+        _c.finishNow();
+    }
+    _c.setPaused(false);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: EvenlyTheme.dark,
+      child: PopScope(
+        canPop: false,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _openPause();
+        },
+        child: Scaffold(
+          backgroundColor: EvenlyColors.background,
+          body: ListenableBuilder(
+            listenable: _c,
+            builder: (context, _) => SafeArea(child: _body(context)),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _body(BuildContext context) {
+    final c = _c;
+    if (c.items.isEmpty) return const SizedBox.shrink();
+    final it = c.item;
+    final ex = it.exercise;
+    final isWork = c.phase == PlayerPhase.work;
+    final isRest = c.phase == PlayerPhase.rest;
+    final accent = ex.isBreathing ? EvenlyColors.breath : EvenlyColors.move;
+    final h = MediaQuery.of(context).size.height;
+
+    return Column(
+      children: [
+        // Üst çubuk
+        Padding(
+          padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
+          child: Row(
+            children: [
+              IconButton(
+                tooltip: 'ev.player.pause'.tr(),
+                onPressed: _openPause,
+                icon: const Icon(Icons.close_rounded, color: EvenlyColors.text),
+              ),
+              Expanded(
+                child: Row(
+                  children: [
+                    for (var i = 0; i < c.items.length; i++)
+                      Expanded(
+                        child: Container(
+                          height: 4,
+                          margin: const EdgeInsets.symmetric(horizontal: 1.5),
+                          decoration: BoxDecoration(
+                            borderRadius: BorderRadius.circular(2),
+                            color: i < c.itemIndex
+                                ? accent
+                                : i == c.itemIndex
+                                    ? accent.withValues(alpha: 0.5)
+                                    : EvenlyColors.surfaceHigh,
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: 'ev.player.voice'.tr(),
+                onPressed: () {
+                  setState(() => _voice.enabled = !_voice.enabled);
+                  context.read<BodyProfile>().setVoice(_voice.enabled);
+                  if (!_voice.enabled) _voice.stop();
+                },
+                icon: Icon(_voice.enabled ? Icons.volume_up_rounded : Icons.volume_off_rounded, color: EvenlyColors.textBody),
+              ),
+            ],
+          ),
+        ),
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  isRest
+                      ? (c.restIsSideSwitch ? 'ev.player.switchSide'.tr() : 'ev.player.rest'.tr()).toUpperCase()
+                      : isWork
+                          ? 'ev.block.${it.block.name}'.tr().toUpperCase()
+                          : 'ev.player.getReady'.tr().toUpperCase(),
+                  style: EvenlyText.overline.copyWith(color: isRest ? EvenlyColors.breath : accent),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 12),
+                if (isRest && !c.restIsSideSwitch)
+                  Text('ev.player.next'.tr(), style: EvenlyText.caption, textAlign: TextAlign.center),
+                Text(ex.name.of(_lang), style: EvenlyText.title, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
+                const SizedBox(height: 6),
+                Text(_setLine(c), style: EvenlyText.caption, textAlign: TextAlign.center),
+                const SizedBox(height: 16),
+                ExerciseMedia(exercise: ex, height: (h * (isWork ? 0.30 : 0.22)).clamp(140.0, 300.0)),
+                const SizedBox(height: 18),
+                _counter(c, accent),
+                const SizedBox(height: 10),
+                if (isWork)
+                  Text(ex.cue.of(_lang), style: EvenlyText.body.copyWith(color: EvenlyColors.text), textAlign: TextAlign.center)
+                else if (isRest && !c.restIsSideSwitch)
+                  Text(dosageLabel(it.dosage) + (it.sets > 1 ? ' · ${'ev.player.setOf'.tr(args: ['${c.setIndex + 1}', '${it.sets}'])}' : ''),
+                      style: EvenlyText.caption, textAlign: TextAlign.center),
+                if (it.adaptedFrom != null) ...[
+                  const SizedBox(height: 8),
+                  Text('ev.plan.adaptedFrom'.tr(args: [it.adaptedFrom!.name.of(_lang)]),
+                      style: EvenlyText.small, textAlign: TextAlign.center),
+                ],
+              ],
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 0, EvenlySpace.page, 16),
+          child: Row(
+            children: [
+              if (isRest && !c.restIsSideSwitch) ...[
+                Expanded(child: EvButton('ev.player.plus15'.tr(), kind: EvButtonKind.secondary, onPressed: () => c.addRest(15))),
+                const SizedBox(width: 10),
+              ],
+              _RoundButton(icon: Icons.pause_rounded, onTap: _openPause, label: 'ev.player.pause'.tr()),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 2,
+                child: EvButton(
+                  isWork ? (c.isReps ? 'ev.player.doneSet'.tr() : 'ev.player.skip'.tr()) : 'ev.player.startNow'.tr(),
+                  icon: isWork ? Icons.check_rounded : Icons.play_arrow_rounded,
+                  onPressed: c.skip,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  String _setLine(SessionPlayerController c) {
+    final it = c.item;
+    final parts = <String>[];
+    if (it.sets > 1) parts.add('ev.player.setOf'.tr(args: ['${c.setIndex + 1}', '${it.sets}']));
+    if (it.dosage.perSide) parts.add('ev.player.side'.tr(args: ['${c.side + 1}']));
+    if (parts.isEmpty) parts.add(dosageLabel(it.dosage));
+    return parts.join(' · ');
+  }
+
+  Widget _counter(SessionPlayerController c, Color accent) {
+    final isWork = c.phase == PlayerPhase.work;
+    if (isWork && c.isReps) {
+      return Column(
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text('${c.reps}', style: EvenlyText.counter.copyWith(color: accent)),
+              Text(' / ${c.dosage.amount}', style: EvenlyText.title.copyWith(color: EvenlyColors.textMuted)),
+            ],
+          ),
+          const SizedBox(height: 6),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.speed_rounded, size: 14, color: EvenlyColors.textFaint),
+              const SizedBox(width: 4),
+              Flexible(child: Text('ev.player.tempoNote'.tr(args: ['${c.dosage.secondsPerRep}']), style: EvenlyText.small)),
+            ],
+          ),
+          const SizedBox(height: 10),
+          EvProgressBar(c.workProgress, color: accent),
+        ],
+      );
+    }
+    final color = c.phase == PlayerPhase.rest ? EvenlyColors.breath : accent;
+    return Column(
+      children: [
+        Text(_fmt(c.remaining), style: EvenlyText.counter.copyWith(color: color), textAlign: TextAlign.center),
+        if (isWork) ...[const SizedBox(height: 10), EvProgressBar(c.workProgress, color: accent)],
+      ],
+    );
+  }
+
+  String _fmt(int s) {
+    if (s < 60) return '$s';
+    final m = s ~/ 60;
+    final r = s % 60;
+    return '$m:${r.toString().padLeft(2, '0')}';
+  }
+}
+
+class _RoundButton extends StatelessWidget {
+  final IconData icon;
+  final VoidCallback onTap;
+  final String label;
+  const _RoundButton({required this.icon, required this.onTap, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: label,
+      child: Material(
+        color: EvenlyColors.surfaceHigh,
+        shape: const CircleBorder(side: BorderSide(color: EvenlyColors.line)),
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          onTap: onTap,
+          child: const SizedBox(width: 56, height: 56, child: Icon(Icons.pause_rounded, color: EvenlyColors.text)),
+        ),
+      ),
+    );
+  }
+}

@@ -1,3 +1,5 @@
+import 'features/body/application/body_state.dart';
+import 'features/body/data/body_content.dart';
 import 'package:breathe_flow/constants/app_strings.dart';
 import 'package:breathe_flow/constants/app_theme.dart';
 import 'package:breathe_flow/constants/app_colors.dart';
@@ -176,6 +178,11 @@ class MyApp extends StatelessWidget {
         // 🏋️ AI Fitness — Kullanıcı Hedef Yönetimi
         ChangeNotifierProvider(create: (_) => UserGoalProvider()),
         ChangeNotifierProvider(create: (_) => FitnessProgressProvider()),
+        // Evenly Body ve AI Koç
+        ChangeNotifierProvider(create: (_) => BodyContent()),
+        ChangeNotifierProvider(create: (_) => BodyProfile()),
+        ChangeNotifierProvider(create: (_) => BodyProgress()),
+        ChangeNotifierProvider(create: (_) => CoachAccess()),
 
       ],
       child: Consumer<ThemeProvider>(

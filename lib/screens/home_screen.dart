@@ -20,9 +20,6 @@ import 'sleep_hub_screen.dart';
 import '../providers/premium_provider.dart';
 import '../widgets/smart_premium_dialog.dart';
 import '../models/premium_trigger.dart';
-import '../features/ai_fitness/screens/ai_fitness_home_view.dart';
-import '../providers/app_mode_provider.dart';
-import '../widgets/app_mode_toggle.dart';
 import '../widgets/shared/mode_section_label.dart';
 
 /// 🏠 Professional Home Screen
@@ -109,18 +106,14 @@ class _HomeScreenState extends State<HomeScreen> {
       subGreeting = AppStrings.nightSubGreeting;
     }
 
-    return Consumer<AppModeProvider>(
-      builder: (context, appMode, _) {
-        return Scaffold(
+    // Evenly: Zihin içerikleri artık Mind sekmesinde; Beden/Zihin düğmesi kaldırıldı.
+    return Scaffold(
           backgroundColor: Colors.transparent,
           body: Stack(
             children: [
               // Arka plan içerikleri: Beden veya Zihin
               Positioned.fill(
-                child: appMode.isBodyMode
-                    ? const AIFitnessHomeView()
-                    // Zihin Modu
-                    : CustomScrollView(
+                child: CustomScrollView(
                         physics: const BouncingScrollPhysics(),
                         slivers: [
                           // 🌅 GREETING BANNER — arka plan görselli
@@ -168,26 +161,9 @@ class _HomeScreenState extends State<HomeScreen> {
                         ],
                       ),
               ),
-              
-              // Üst Geçiş Anahtarı (Her zaman görünür ve sabit)
-              SafeArea(
-                bottom: false,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 12.0),
-                  child: Align(
-                    alignment: Alignment.topCenter,
-                    child: SizedBox(
-                      width: 200,
-                      child: const AppModeToggle(),
-                    ),
-                  ),
-                ),
-              ),
             ],
           ),
         );
-      }
-    );
   }
 
   // =========================================================

@@ -16,9 +16,6 @@ import 'breathing_screen.dart';
 import 'mood_detail_screen.dart';
 import 'sounds_screen.dart';
 import 'sleep_hub_screen.dart';
-import '../features/ai_fitness/screens/ai_fitness_explore_view.dart';
-import '../providers/app_mode_provider.dart';
-import '../widgets/shared/body_mode_label.dart';
 
 /// 🧭 Keşfet Ekranı — Premium, yetişkin, sıcak tasarım
 /// ChatGPT mockup'ına birebir: 4 büyük mood kartı + 3 küçük kare kart
@@ -29,17 +26,7 @@ class ExploreScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final bottomPadding = MediaQuery.of(context).padding.bottom;
 
-    return Consumer<AppModeProvider>(
-      builder: (context, appMode, _) {
-        if (appMode.isBodyMode) {
-          return const Scaffold(
-            backgroundColor: Colors.transparent,
-            body: GlobalBackground(
-              child: AIFitnessExploreView(),
-            ),
-          );
-        }
-        return Scaffold(
+    return Scaffold(
       backgroundColor: Colors.transparent,
       body: GlobalBackground(
         child: SafeArea(
@@ -49,15 +36,8 @@ class ExploreScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const SizedBox(height: 12),
-
-                // Mod değiştirme hapı (sadece BodyModeLabel, top-right)
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: const BodyModeLabel(),
-                ),
-                
-                const SizedBox(height: 16),
+                // Mind sekmesinin üst seçicisi için boşluk
+                const SizedBox(height: 68),
 
                 // ✨ Başlık Banner
                 _buildHeaderBanner(),
@@ -137,8 +117,6 @@ class ExploreScreen extends StatelessWidget {
           ),
         ),
       ),
-    );
-      },
     );
   }
 

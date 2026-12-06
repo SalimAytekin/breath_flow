@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
-import 'package:flutter_feather_icons/flutter_feather_icons.dart';
 import 'package:provider/provider.dart';
 import '../constants/app_strings.dart';
 import '../constants/app_colors.dart';
@@ -13,11 +12,8 @@ import '../services/payment_service.dart';
 import '../widgets/smart_premium_dialog.dart';
 import '../models/premium_trigger.dart';
 import '../data/premium_triggers_tr.dart';
-import 'home_screen.dart';
-import 'explore_screen.dart';
 import 'profile_screen.dart';
-import 'dart:ui';
-import '../widgets/global_background.dart';
+import '../evenly/shell/evenly_shell.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -29,7 +25,6 @@ class MainNavigationScreen extends StatefulWidget {
 class _MainNavigationScreenState extends State<MainNavigationScreen>
 with TickerProviderStateMixin {
   int _selectedIndex = 0;
-  late PageController _pageController;
   late AnimationController _animationController;
   late Animation<double> _fadeAnimation;
   AudioProvider? _audioProvider; // Provider referansını sakla
@@ -37,18 +32,17 @@ with TickerProviderStateMixin {
   // 🔒 Dialog gösterildi bayrağı
   bool _hasShownExpiredDialog = false;
 
-  // ⚡ PERFORMANS: Sayfalar const olarak tanımlanıyor - gereksiz rebuild'leri engeller
-  // RepaintBoundary ile her sayfa izole ediliyor - bir sayfadaki değişiklik diğerlerini etkilemiyor
-  static const List<Widget> _widgetOptions = <Widget>[ // ⚡ Const list
-    RepaintBoundary(child: HomeScreen()),
-    RepaintBoundary(child: ExploreScreen()),
-    RepaintBoundary(child: ProfileScreen()),
+  static const List<Widget> _tabs = <Widget>[
+    RepaintBoundary(child: TodayTab()),
+    RepaintBoundary(child: BodyTab()),
+    RepaintBoundary(child: CoachTab()),
+    RepaintBoundary(child: MindTab()),
+    RepaintBoundary(child: ProgressTab()),
   ];
 
   @override
   void initState() {
     super.initState();
-    _pageController = PageController();
     _animationController = AnimationController(
       duration: AppSpacing.animationMedium,
       vsync: this,
@@ -232,7 +226,6 @@ with TickerProviderStateMixin {
 
   @override
   void dispose() {
-    _pageController.dispose();
     _animationController.dispose();
     super.dispose();
   }
@@ -245,12 +238,12 @@ with TickerProviderStateMixin {
       setState(() {
         _selectedIndex = index;
       });
-      _pageController.animateToPage(
-        index,
-        duration: AppSpacing.animationMedium,
-        curve: AppSpacing.easeOutQuart,
-      );
     }
+  }
+
+  void _openProfile() {
+    _stopMixerSoundsOnNavigation();
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PushedProfile(child: ProfileScreen())));
   }
 
   /// Ana navigasyon değişiminde mixer seslerini durdur
@@ -290,123 +283,24 @@ Widget build(BuildContext context) {
             SystemNavigator.pop();
           }
         },
-        child: Scaffold(
-          extendBody: true,
-          backgroundColor: Colors.transparent,
-          body: GlobalBackground(
-            child: FadeTransition(
-              opacity: _fadeAnimation,
-              child: PageView(
-                controller: _pageController,
-                physics: const ClampingScrollPhysics(), // Performans optimizasyonu
-                onPageChanged: (index) {
-                  // 🎵 Sayfa değişiminde mixer seslerini durdur
-                  _stopMixerSoundsOnNavigation();
-                  
-                  setState(() {
-                    _selectedIndex = index;
-                  });
-                },
-                children: _widgetOptions,
+        child: EvenlyShellScope(
+          currentTab: _selectedIndex,
+          goTab: _onItemTapped,
+          openProfile: _openProfile,
+          child: Theme(
+            data: EvenlyTheme.dark,
+            child: Scaffold(
+              backgroundColor: EvenlyColors.background,
+              body: FadeTransition(
+                opacity: _fadeAnimation,
+                child: IndexedStack(index: _selectedIndex, children: _tabs),
               ),
+              bottomNavigationBar: EvenlyNavBar(currentIndex: _selectedIndex, onTap: _onItemTapped),
             ),
           ),
-    bottomNavigationBar: Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        _buildBottomNavBar(Theme.of(context).brightness == Brightness.dark),
-      ],
-    ),
         ),
       );
     },
   );
 }
-
-
-  Widget _buildBottomNavBar(bool isDarkMode) {
-    return Theme(
-      data: Theme.of(context).copyWith(
-        splashColor: Colors.transparent,
-        highlightColor: Colors.transparent,
-      ),
-      child: SafeArea(
-        bottom: false,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(
-            20, 
-            0, 
-            20, 
-            20 + MediaQuery.of(context).padding.bottom // Extra padding for floating effect
-          ),
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(32),
-              boxShadow: [
-                BoxShadow(
-                  color: Colors.black.withOpacity(isDarkMode ? 0.3 : 0.05),
-                  blurRadius: 20,
-                  offset: const Offset(0, 10),
-                ),
-              ],
-            ),
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(32),
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
-                child: Container(
-                  height: 70, // Consistent height for floating bar
-                  decoration: BoxDecoration(
-                    color: isDarkMode
-                        ? const Color(0xFF1E1E24).withOpacity(0.85) // Koyu mod için elit bir yüzey rengi
-                        : AppColors.surface.withOpacity(0.9),
-                    border: Border.all(
-                      color: isDarkMode 
-                          ? Colors.white.withOpacity(0.08) 
-                          : AppColors.cardStroke.withOpacity(0.3),
-                      width: 1,
-                    ),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly, // Better spacing
-                    children: <Widget>[
-                      _buildNavItem(FeatherIcons.home, AppStrings.navHome, 0),
-                      _buildNavItem(FeatherIcons.compass, AppStrings.navExplore, 1),
-                      _buildNavItem(FeatherIcons.user, AppStrings.navProfile, 2),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-  Widget _buildNavItem(IconData icon, String label, int index) {
-    final bool isSelected = _selectedIndex == index;
-    final Color color =
-        isSelected ? DarkAppColors.primary : AppColors.textSecondary;
-
-    return Expanded(
-      child: InkWell(
-        onTap: () => _onItemTapped(index),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: <Widget>[
-            Icon(icon, color: color, size: 24),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: TextStyle(
-                color: color,
-                fontSize: 12,
-                fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-} 
+}

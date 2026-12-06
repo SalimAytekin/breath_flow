@@ -1,0 +1,220 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+
+import '../domain/body_models.dart';
+import '../domain/session_builder.dart';
+
+enum PlayerPhase { ready, work, rest, done }
+
+/// Oynatıcı olayları: sesli rehber ve titreşim bunları dinler.
+enum PlayerEvent { workStarted, restStarted, rep, sideSwitch, countdown, finished }
+
+/// Seans oynatıcısının durum makinesi. Arayüzden bağımsızdır ve
+/// [tick] elle çağrılarak test edilebilir.
+///
+/// Akış: hazırlan (3 sn) → çalışma → (taraf değişimi 5 sn) → set arası
+/// dinlenme → … → hareketler arası dinlenme + geçiş → … → bitti.
+///
+/// Tekrarlı hareketlerde sayaç kameraya değil TEMPOYA dayanır: her
+/// `secondsPerRep` saniyede bir tekrar sayılır; kullanıcı "Bitti" ile erken
+/// geçebilir. Bu, arayüzde açıkça "tempo" olarak gösterilir.
+class SessionPlayerController extends ChangeNotifier {
+  static const readySeconds = 3;
+  static const sideSwitchSeconds = 5;
+
+  final List<BuiltItem> items;
+  final Map<String, Exercise> library;
+  final void Function(PlayerEvent event, SessionPlayerController c)? onEvent;
+
+  SessionPlayerController({required List<BuiltItem> items, this.library = const {}, this.onEvent})
+      : items = List.of(items);
+
+  PlayerPhase phase = PlayerPhase.ready;
+  int itemIndex = 0;
+  int setIndex = 0;
+  int side = 0;
+  int remaining = readySeconds;
+  int workElapsed = 0;
+  int reps = 0;
+  bool paused = false;
+  int totalSeconds = 0;
+  int workSeconds = 0;
+  int completedItems = 0;
+  int skippedItems = 0;
+  int easierSwaps = 0;
+
+  /// Dinlenme bir taraf değişimi mi?
+  bool restIsSideSwitch = false;
+
+  Timer? _timer;
+
+  BuiltItem get item => items[itemIndex];
+  Dosage get dosage => item.dosage;
+  bool get isReps => dosage.type == DosageType.reps;
+  bool get isLastItem => itemIndex >= items.length - 1;
+
+  /// Dinlenmede sıradaki hareket (aynı hareketin sonraki seti dahil).
+  BuiltItem get upcoming => item;
+
+  /// 0..1, tüm seans içindeki konum (hareket bazında).
+  double get overallProgress => items.isEmpty ? 1 : (itemIndex + (phase == PlayerPhase.done ? 1 : 0)) / items.length;
+
+  /// Çalışma fazında 0..1.
+  double get workProgress {
+    if (phase != PlayerPhase.work) return 0;
+    if (isReps) return dosage.amount == 0 ? 1 : reps / dosage.amount;
+    return dosage.amount == 0 ? 1 : 1 - remaining / dosage.amount;
+  }
+
+  void start() {
+    _timer?.cancel();
+    _timer = Timer.periodic(const Duration(seconds: 1), (_) => tick());
+    notifyListeners();
+  }
+
+  void _emit(PlayerEvent e) => onEvent?.call(e, this);
+
+  void tick() {
+    if (paused || phase == PlayerPhase.done) return;
+    totalSeconds++;
+    switch (phase) {
+      case PlayerPhase.ready:
+      case PlayerPhase.rest:
+        remaining--;
+        if (remaining > 0 && remaining <= 3) _emit(PlayerEvent.countdown);
+        if (remaining <= 0) _beginWork();
+      case PlayerPhase.work:
+        workSeconds++;
+        workElapsed++;
+        if (isReps) {
+          final spr = dosage.secondsPerRep < 1 ? 1 : dosage.secondsPerRep;
+          if (workElapsed % spr == 0) {
+            reps++;
+            _emit(PlayerEvent.rep);
+          }
+          if (reps >= dosage.amount) _completeWork();
+        } else {
+          remaining--;
+          if (remaining > 0 && remaining <= 3) _emit(PlayerEvent.countdown);
+          if (remaining <= 0) _completeWork();
+        }
+      case PlayerPhase.done:
+        break;
+    }
+    notifyListeners();
+  }
+
+  void _beginWork() {
+    phase = PlayerPhase.work;
+    workElapsed = 0;
+    reps = 0;
+    remaining = isReps ? 0 : dosage.amount;
+    restIsSideSwitch = false;
+    _emit(PlayerEvent.workStarted);
+  }
+
+  void _rest(int seconds, {bool sideSwitch = false}) {
+    phase = PlayerPhase.rest;
+    restIsSideSwitch = sideSwitch;
+    remaining = seconds < 1 ? 1 : seconds;
+    _emit(sideSwitch ? PlayerEvent.sideSwitch : PlayerEvent.restStarted);
+  }
+
+  void _completeWork() {
+    if (dosage.perSide && side == 0) {
+      side = 1;
+      _rest(sideSwitchSeconds, sideSwitch: true);
+      return;
+    }
+    side = 0;
+    if (setIndex < item.sets - 1) {
+      setIndex++;
+      _rest(item.restSeconds);
+      return;
+    }
+    completedItems++;
+    _nextItem();
+  }
+
+  void _nextItem() {
+    if (isLastItem) {
+      _finish();
+      return;
+    }
+    final rest = item.restSeconds + SessionBuilder.transitionSeconds;
+    itemIndex++;
+    setIndex = 0;
+    side = 0;
+    _rest(rest);
+  }
+
+  void _finish() {
+    phase = PlayerPhase.done;
+    remaining = 0;
+    _timer?.cancel();
+    _emit(PlayerEvent.finished);
+  }
+
+  /// Çalışmada: seti bitirir. Dinlenmede: dinlenmeyi atlar.
+  void skip() {
+    if (phase == PlayerPhase.done) return;
+    if (phase == PlayerPhase.work) {
+      _completeWork();
+    } else {
+      _beginWork();
+    }
+    notifyListeners();
+  }
+
+  /// Hareketin kalan setlerini atlar.
+  void skipItem() {
+    if (phase == PlayerPhase.done) return;
+    skippedItems++;
+    _nextItem();
+    notifyListeners();
+  }
+
+  void addRest(int seconds) {
+    if (phase == PlayerPhase.rest) {
+      remaining += seconds;
+      notifyListeners();
+    }
+  }
+
+  /// Daha kolay versiyon var mı?
+  Exercise? get easierOption {
+    final id = item.exercise.easier;
+    return id == null ? null : library[id];
+  }
+
+  /// Şu anki hareketi kolay versiyonuyla değiştirir ve seti baştan başlatır.
+  bool makeEasier() {
+    final e = easierOption;
+    if (e == null || phase == PlayerPhase.done) return false;
+    items[itemIndex] = item.copyWith(exercise: e, dosage: e.dosage, adaptedFrom: item.adaptedFrom ?? item.exercise);
+    easierSwaps++;
+    side = 0;
+    _rest(readySeconds);
+    notifyListeners();
+    return true;
+  }
+
+  void setPaused(bool v) {
+    paused = v;
+    notifyListeners();
+  }
+
+  /// Kullanıcı seansı erken bitirir.
+  void finishNow() {
+    if (phase == PlayerPhase.done) return;
+    _finish();
+    notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _timer?.cancel();
+    super.dispose();
+  }
+}

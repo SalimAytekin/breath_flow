@@ -1,0 +1,329 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../domain/body_models.dart';
+import '../domain/session_builder.dart';
+
+T _byName<T extends Enum>(List<T> values, String? name, T fallback) {
+  for (final v in values) {
+    if (v.name == name) return v;
+  }
+  return fallback;
+}
+
+/// Onboarding'de öğrenilen, kişiselleştirme için kullanılan bilgiler.
+/// Tıbbi bilgi tutulmaz.
+class BodyProfile extends ChangeNotifier {
+  static const _key = 'evenly_body_profile_v1';
+
+  List<Goal> goals = [];
+  Experience experience = Experience.newcomer;
+  int activeDays = 0; // şu an haftada kaç gün hareket ediyor: 0, 1 (1–2), 3 (3+)
+  int minutes = 10;
+  int daysPerWeek = 3;
+  Set<Equipment> equipment = {Equipment.none};
+  Set<MovementPreference> preferences = {};
+  bool onboardingDone = false;
+  bool voiceGuide = true;
+  bool loaded = false;
+
+  BodyProfile() {
+    _load();
+  }
+
+  BuildContextData buildContext({int intensityStep = 0}) =>
+      BuildContextData(preferences: preferences, equipment: equipment, intensityStep: intensityStep);
+
+  Future<void> _load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_key);
+      if (raw != null) {
+        final j = jsonDecode(raw) as Map<String, dynamic>;
+        goals = (j['goals'] as List? ?? []).map((e) => _byName(Goal.values, e as String, Goal.posture)).toList();
+        experience = _byName(Experience.values, j['experience'] as String?, Experience.newcomer);
+        activeDays = (j['activeDays'] as num?)?.toInt() ?? 0;
+        minutes = (j['minutes'] as num?)?.toInt() ?? 10;
+        daysPerWeek = (j['daysPerWeek'] as num?)?.toInt() ?? 3;
+        equipment = (j['equipment'] as List? ?? ['none'])
+            .map((e) => _byName(Equipment.values, e as String, Equipment.none))
+            .toSet();
+        preferences = (j['preferences'] as List? ?? [])
+            .map((e) => _byName(MovementPreference.values, e as String, MovementPreference.noJumping))
+            .toSet();
+        onboardingDone = j['done'] == true;
+        voiceGuide = j['voice'] != false;
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('BodyProfile load: $e');
+    }
+    loaded = true;
+    notifyListeners();
+  }
+
+  Future<void> save() async {
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _key,
+      jsonEncode({
+        'goals': goals.map((e) => e.name).toList(),
+        'experience': experience.name,
+        'activeDays': activeDays,
+        'minutes': minutes,
+        'daysPerWeek': daysPerWeek,
+        'equipment': equipment.map((e) => e.name).toList(),
+        'preferences': preferences.map((e) => e.name).toList(),
+        'done': onboardingDone,
+        'voice': voiceGuide,
+      }),
+    );
+  }
+
+  Future<void> setVoice(bool on) async {
+    voiceGuide = on;
+    await save();
+  }
+
+  Future<void> reset() async {
+    goals = [];
+    onboardingDone = false;
+    await save();
+  }
+}
+
+enum Effort { easy, right, hard }
+
+class SessionRecord {
+  final DateTime at;
+  final String title;
+  final String? programId;
+  final int? sessionIndex;
+  final int seconds;
+  final int exercises;
+  final Effort? effort;
+  final bool camera;
+
+  const SessionRecord({
+    required this.at,
+    required this.title,
+    this.programId,
+    this.sessionIndex,
+    required this.seconds,
+    required this.exercises,
+    this.effort,
+    this.camera = false,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'at': at.toIso8601String(),
+        'title': title,
+        'programId': programId,
+        'sessionIndex': sessionIndex,
+        'seconds': seconds,
+        'exercises': exercises,
+        'effort': effort?.name,
+        'camera': camera,
+      };
+
+  factory SessionRecord.fromJson(Map<String, dynamic> j) => SessionRecord(
+        at: DateTime.parse(j['at'] as String),
+        title: j['title'] as String? ?? '',
+        programId: j['programId'] as String?,
+        sessionIndex: (j['sessionIndex'] as num?)?.toInt(),
+        seconds: (j['seconds'] as num?)?.toInt() ?? 0,
+        exercises: (j['exercises'] as num?)?.toInt() ?? 0,
+        effort: j['effort'] == null ? null : _byName(Effort.values, j['effort'] as String, Effort.right),
+        camera: j['camera'] == true,
+      );
+}
+
+/// Seans geçmişi, aktif plan, plan ilerlemesi ve yoğunluk ayarı.
+class BodyProgress extends ChangeNotifier {
+  static const _key = 'evenly_body_progress_v1';
+
+  final List<SessionRecord> history = [];
+  final Map<String, int> completed = {}; // programId -> tamamlanan seans
+  final Map<String, int> intensity = {}; // programId -> -2..+2
+  final Map<String, int> easyStreak = {};
+  String? activeProgramId;
+  bool loaded = false;
+
+  /// Testlerde kalıcı kayıt olmadan kullanmak için.
+  final bool persist;
+
+  BodyProgress({this.persist = true}) {
+    if (persist) {
+      _load();
+    } else {
+      loaded = true;
+    }
+  }
+
+  Future<void> _load() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final raw = prefs.getString(_key);
+      if (raw != null) {
+        final j = jsonDecode(raw) as Map<String, dynamic>;
+        history
+          ..clear()
+          ..addAll((j['history'] as List? ?? []).map((e) => SessionRecord.fromJson(e as Map<String, dynamic>)));
+        completed
+          ..clear()
+          ..addAll((j['completed'] as Map? ?? {}).map((k, v) => MapEntry(k as String, (v as num).toInt())));
+        intensity
+          ..clear()
+          ..addAll((j['intensity'] as Map? ?? {}).map((k, v) => MapEntry(k as String, (v as num).toInt())));
+        activeProgramId = j['active'] as String?;
+      }
+    } catch (e) {
+      if (kDebugMode) debugPrint('BodyProgress load: $e');
+    }
+    loaded = true;
+    notifyListeners();
+  }
+
+  Future<void> _save() async {
+    notifyListeners();
+    if (!persist) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(
+      _key,
+      jsonEncode({
+        'history': history.map((e) => e.toJson()).toList(),
+        'completed': completed,
+        'intensity': intensity,
+        'active': activeProgramId,
+      }),
+    );
+  }
+
+  int completedFor(String programId) => completed[programId] ?? 0;
+  int intensityFor(String programId) => intensity[programId] ?? 0;
+
+  Future<void> startProgram(String programId) async {
+    activeProgramId = programId;
+    await _save();
+  }
+
+  /// Seans bitince kaydeder ve "Nasıl geçti?" cevabına göre sonraki seansın
+  /// yoğunluğunu ayarlar. Ağrı ya da sağlık bilgisi kullanılmaz.
+  Future<void> recordSession(SessionRecord r) async {
+    history.insert(0, r);
+    if (history.length > 500) history.removeRange(500, history.length);
+    final pid = r.programId;
+    if (pid != null && r.sessionIndex != null && r.sessionIndex! >= completedFor(pid)) {
+      completed[pid] = r.sessionIndex! + 1;
+    }
+    if (pid != null && r.effort != null) applyEffort(pid, r.effort!);
+    await _save();
+  }
+
+  void applyEffort(String programId, Effort effort) {
+    var step = intensityFor(programId);
+    switch (effort) {
+      case Effort.easy:
+        step += 1;
+        easyStreak[programId] = (easyStreak[programId] ?? 0) + 1;
+      case Effort.hard:
+        step -= 1;
+        easyStreak[programId] = 0;
+      case Effort.right:
+        easyStreak[programId] = 0;
+    }
+    intensity[programId] = step.clamp(-2, 2);
+  }
+
+  Future<void> updateLastEffort(Effort effort) async {
+    if (history.isEmpty) return;
+    final r = history.first;
+    history[0] = SessionRecord(
+      at: r.at,
+      title: r.title,
+      programId: r.programId,
+      sessionIndex: r.sessionIndex,
+      seconds: r.seconds,
+      exercises: r.exercises,
+      effort: effort,
+      camera: r.camera,
+    );
+    if (r.programId != null) applyEffort(r.programId!, effort);
+    await _save();
+  }
+
+  // ── Hesaplanan değerler ──
+
+  static DateTime weekStart(DateTime d) {
+    final day = DateTime(d.year, d.month, d.day);
+    return day.subtract(Duration(days: day.weekday - 1));
+  }
+
+  List<SessionRecord> inWeek(DateTime anyDay) {
+    final start = weekStart(anyDay);
+    final end = start.add(const Duration(days: 7));
+    return history.where((r) => !r.at.isBefore(start) && r.at.isBefore(end)).toList();
+  }
+
+  /// Haftanın her günü (Pzt=0) için seans yapıldı mı?
+  List<bool> weekDays(DateTime anyDay) {
+    final start = weekStart(anyDay);
+    final days = List<bool>.filled(7, false);
+    for (final r in inWeek(anyDay)) {
+      days[r.at.difference(start).inDays.clamp(0, 6)] = true;
+    }
+    return days;
+  }
+
+  int get totalSessions => history.length;
+  int get totalMinutes => (history.fold<int>(0, (s, r) => s + r.seconds) / 60).round();
+
+  /// Haftalık hedefin tutturulduğu ardışık haftalar (bu hafta dahil, bitmemişse atlanır).
+  int weeksStreak(int weeklyGoal, DateTime now) {
+    var streak = 0;
+    var cursor = weekStart(now);
+    if (inWeek(cursor).length < weeklyGoal) cursor = cursor.subtract(const Duration(days: 7));
+    while (inWeek(cursor).length >= weeklyGoal && weeklyGoal > 0) {
+      streak++;
+      cursor = cursor.subtract(const Duration(days: 7));
+      if (streak > 520) break;
+    }
+    return streak;
+  }
+
+  Future<void> clearAll() async {
+    history.clear();
+    completed.clear();
+    intensity.clear();
+    activeProgramId = null;
+    await _save();
+  }
+}
+
+/// AI koçu premium almadan denemek için ücretsiz seans hakkı.
+class CoachAccess extends ChangeNotifier {
+  static const _key = 'evenly_coach_trials_used';
+  static const freeTrials = 3;
+  int used = 0;
+
+  CoachAccess() {
+    SharedPreferences.getInstance().then((p) {
+      used = p.getInt(_key) ?? 0;
+      notifyListeners();
+    });
+  }
+
+  int get remaining => (freeTrials - used).clamp(0, freeTrials);
+
+  bool canStart(bool isPremium) => isPremium || remaining > 0;
+
+  Future<void> consume(bool isPremium) async {
+    if (isPremium) return;
+    used++;
+    notifyListeners();
+    final p = await SharedPreferences.getInstance();
+    await p.setInt(_key, used);
+  }
+}
