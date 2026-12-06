@@ -1,5 +1,6 @@
 import 'package:firebase_analytics/firebase_analytics.dart';
 import 'package:flutter/foundation.dart';
+import 'analytics_privacy.dart';
 
 /// 🎯 Analytics Service - Tüm event'leri tutarlı şekilde Firebase Analytics'e gönderir
 /// 
@@ -50,9 +51,9 @@ class AnalyticsService {
 
     try {
       // Parametreleri string'e çevir (Firebase Analytics requirement)
-      final Map<String, String> stringParams = parameters.map(
-        (key, value) => MapEntry(key, value.toString()),
-      );
+      // Hassas veri filtresi: sağlık/ruh hali/uyku/kamera verisi ve kişisel
+      // tanımlayıcılar gönderilmez (bkz. analytics_privacy.dart).
+      final Map<String, String> stringParams = AnalyticsPrivacy.sanitize(parameters);
 
       await _analytics!.logEvent(
         name: eventName,

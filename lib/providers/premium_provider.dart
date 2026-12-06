@@ -135,6 +135,8 @@ class PremiumProvider extends ChangeNotifier {
   
   // Test modunu aç/kapat
   void setTestMode(bool enabled) {
+    // Güvenlik: sürüm derlemesinde test modu açılamaz (premium'u elle açmaya izin verir).
+    if (kReleaseMode && enabled) return;
     _testMode = enabled;
     if (kDebugMode) print('🚨 DEBUG: Test modu ${enabled ? 'açıldı' : 'kapatıldı'}');
     notifyListeners();

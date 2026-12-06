@@ -1,0 +1,55 @@
+/// Analytics'e gidecek parametreleri tek noktada temizler.
+///
+/// Kural: sağlık/ruh hali/uyku/nefes ölçümleri, kamera ve hareket verisi,
+/// serbest metin ve kişisel tanımlayıcılar Analytics'e GÖNDERİLMEZ.
+/// Olay adı (ör. `journal_entry_added`) kalabilir; içeriği taşınmaz.
+abstract final class AnalyticsPrivacy {
+  /// Anahtar `_`/camelCase ile parçalanır; parçalardan biri bu kümedeyse
+  /// parametre atılır (ör. `sleep_duration_hours`, `userEmail`).
+  static const _blockedTokens = {
+    'mood', 'moods', 'emotion', 'feeling', 'note', 'notes', 'dream', 'journal', 'text', 'message', 'comment',
+    'sleep', 'bedtime', 'bed', 'wake', 'hrv', 'heart', 'pulse', 'stress', 'pain', 'health', 'symptom', 'symptoms',
+    'weight', 'height', 'age', 'birth', 'birthday', 'gender', 'pregnancy', 'pregnant', 'injury', 'condition',
+    'email', 'phone', 'name', 'address', 'location', 'lat', 'lng', 'ip',
+    'landmark', 'landmarks', 'pose', 'frame', 'frames', 'image', 'photo', 'video', 'camera', 'rom', 'angle', 'fault', 'faults',
+    'token', 'password', 'secret', 'uid',
+  };
+
+  /// Açıkça zararsız olduğu bilinen anahtarlar.
+  static const _allowedKeys = {'screen_name'};
+
+  static List<String> _tokens(String key) => key
+      .replaceAllMapped(RegExp(r'([a-z0-9])([A-Z])'), (m) => '${m[1]}_${m[2]}')
+      .toLowerCase()
+      .split(RegExp(r'[^a-z0-9]+'))
+      .where((t) => t.isNotEmpty)
+      .toList();
+
+  static bool isBlockedKey(String key) {
+    if (_allowedKeys.contains(key)) return false;
+    final t = _tokens(key);
+    if (t.any(_blockedTokens.contains)) return true;
+    // user_id / userId
+    for (var i = 0; i + 1 < t.length; i++) {
+      if (t[i] == 'user' && t[i + 1] == 'id') return true;
+    }
+    return false;
+  }
+
+  /// Değer bunlardan birine benziyorsa atılır (e-posta, uzun serbest metin).
+  static final _email = RegExp(r'[^@\s]+@[^@\s]+\.[^@\s]+');
+
+  static const maxValueLength = 40;
+
+  static Map<String, String> sanitize(Map<String, dynamic> params) {
+    final out = <String, String>{};
+    params.forEach((key, value) {
+      if (value == null || isBlockedKey(key)) return;
+      final v = value.toString();
+      if (_email.hasMatch(v)) return;
+      if (v.length > maxValueLength) return; // serbest metin olabilir
+      out[key] = v;
+    });
+    return out;
+  }
+}
