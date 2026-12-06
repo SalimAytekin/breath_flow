@@ -1,5 +1,7 @@
+import 'dart:async';
 import 'dart:io';
 
+import 'package:breathe_flow/features/coach/application/coach_history.dart';
 import 'package:breathe_flow/evenly/access/evenly_access.dart';
 import 'package:breathe_flow/evenly/shell/evenly_shell.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
@@ -11,6 +13,11 @@ import 'package:breathe_flow/features/body/ui/library_screen.dart';
 import 'package:breathe_flow/features/body/ui/program_detail_screen.dart';
 import 'package:breathe_flow/features/body/ui/session_preview_screen.dart';
 import 'package:breathe_flow/features/body/ui/session_summary_screen.dart';
+import 'package:breathe_flow/features/coach/engine/movement_analyzer.dart';
+import 'package:breathe_flow/features/coach/engine/specs/specs.dart';
+import 'package:breathe_flow/features/coach/platform/pose_stream.dart';
+import 'package:breathe_flow/features/coach/ui/coach_result_screen.dart';
+import 'package:breathe_flow/features/coach/ui/live_coach_screen.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -37,6 +44,7 @@ Widget _app(Widget child, {required Size size, required double scale, String loc
         ChangeNotifierProvider(create: (_) => BodyProfile()),
         ChangeNotifierProvider(create: (_) => BodyProgress(persist: false)),
         ChangeNotifierProvider(create: (_) => CoachAccess()),
+        ChangeNotifierProvider(create: (_) => CoachHistory(persist: false)),
         ChangeNotifierProvider(create: (_) => EvenlyAccess()),
       ],
       child: Builder(
@@ -54,6 +62,29 @@ Widget _app(Widget child, {required Size size, required double scale, String loc
     ),
   );
 }
+
+class _QuietSource implements PoseSource {
+  @override
+  Stream<PoseStreamEvent> get events => const Stream.empty();
+  @override
+  Future<PoseStreamStart> start({bool front = true, bool accurate = false}) async => const PoseStreamStart(1, true);
+  @override
+  Future<void> stop() async {}
+}
+
+MovementSummary _sampleSummary() => const MovementSummary(
+      specId: 'squat',
+      reps: 8,
+      partialAttempts: 2,
+      durationMs: 64000,
+      activeMs: 60000,
+      trackingCoverage: 0.92,
+      repRecords: [],
+      faultCounts: {'chestUp': 3, 'heelsDown': 1},
+      lowConfidenceFaults: {'heelsDown'},
+      romMetric: 'knee',
+      romValues: [72, 80, 78],
+    );
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -81,6 +112,9 @@ void main() {
     'exerciseNeck': () => ExerciseDetailScreen(exercise: content.exercise('neck_side_bend')!),
     'preview': () => SessionPreviewScreen(program: content.program('upright_easy')!, sessionIndex: 0),
     'onboarding': () => const BodyOnboardingScreen(),
+    'coachSetup': () => CoachSetupScreen(exercise: content.exercise('squat')!, spec: CoachSpecs.squat),
+    'coachLive': () => LiveCoachScreen(exercise: content.exercise('squat')!, spec: CoachSpecs.squat, source: _QuietSource()),
+    'coachResult': () => CoachResultScreen(exercise: content.exercise('squat')!, spec: CoachSpecs.squat, summary: _sampleSummary()),
     'summary': () => SessionSummaryScreen(
           session: content.builder.build(content.program('upright_easy')!, 0, const BuildContextData()),
           seconds: 600,

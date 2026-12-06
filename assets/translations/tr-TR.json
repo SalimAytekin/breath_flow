@@ -1568,6 +1568,107 @@
       "symmetry": "İki tarafın açıklığını karşılaştırır",
       "tempo": "İniş ve kalkış süreleri",
       "report": "Ölçülen değerler ve algılama güveni"
+    },
+    "cue": {
+      "rep": "{}",
+      "partial": "Biraz daha derine",
+      "hold": "Tut",
+      "holdLost": "Pozisyonu biraz daha tut",
+      "otherSide": "Şimdi diğer tarafa",
+      "backToCenter": "Ortaya dön",
+      "begin": "Hazırsın, başla",
+      "backInView": "Seni tekrar görüyorum",
+      "startPosition": "Başlangıç pozisyonuna geç",
+      "holdStill": "Birkaç saniye hareketsiz kal",
+      "headStraight": "Başını dik tut, karşıya bak",
+      "standTall": "Dik dur, ayaklar kalça genişliğinde",
+      "sitDown": "Sandalyeye otur, ayaklar yerde",
+      "shoulderHike": "Omuzlarını aşağıda tut",
+      "noTurn": "Başını çevirme, yalnızca yana eğ",
+      "chestUp": "Göğsünü biraz daha yukarıda tut",
+      "heelsDown": "Topuklarını yerde tut",
+      "standTallHips": "Yukarıda kalçanı tam aç",
+      "issue": {
+        "notVisible": "Seni göremiyorum, kadraja gir",
+        "tooClose": "Biraz geri git",
+        "tooFar": "Biraz yaklaş",
+        "wrongView": "Kameraya doğru açıyla dön",
+        "lowVisibility": "Işık veya kadraj yetersiz",
+        "notStill": "Hareketsiz kal",
+        "notInStartPosition": "Başlangıç pozisyonuna geç"
+      }
+    },
+    "view": {
+      "front": "Kameraya yüzün dönük",
+      "side": "Kameraya yan dön"
+    },
+    "fault": {
+      "shoulderHike": "Omuz yükselmesi",
+      "noTurn": "Baş dönmesi (rotasyon)",
+      "chestUp": "Gövdenin aşırı öne eğilmesi",
+      "heelsDown": "Topuk kalkması",
+      "standTallHips": "Kalçanın tam açılmaması"
+    },
+    "rom": {
+      "neckTilt": "Boyun yana eğilme açısı",
+      "kneeFlexion": "Diz bükülme açısı",
+      "kneeExtension": "Diz açılma açısı"
+    },
+    "live": {
+      "title": "Kamera koçu",
+      "permissionTitle": "Kamera izni gerekli",
+      "permissionBody": "Hareketini görebilmem için kamera izni gerekiyor. Görüntü cihazında işlenir, kaydedilmez.",
+      "permissionButton": "İzin ver",
+      "openSettings": "Ayarları aç",
+      "cameraError": "Kamera başlatılamadı",
+      "unsupported": "Kamera koçu bu cihazda henüz desteklenmiyor",
+      "starting": "Kamera açılıyor…",
+      "searching": "Seni arıyorum",
+      "positioning": "Konumunu ayarla",
+      "calibrating": "Kalibrasyon",
+      "active": "Takip ediliyor",
+      "lost": "Takip kayboldu",
+      "paused": "Duraklatıldı",
+      "reps": "Tekrar",
+      "target": "Hedef {}",
+      "side": "Taraf",
+      "left": "Sol",
+      "right": "Sağ",
+      "finish": "Bitir",
+      "pause": "Duraklat",
+      "resume": "Devam",
+      "switchCamera": "Kamerayı çevir",
+      "betaBadge": "Beta · doğrulanmadı",
+      "setupTitle": "Kurulum",
+      "setup1": "Telefonu sabit bir yere, bel hizasına yasla",
+      "setup2": "Yaklaşık 2 metre geri çekil; tüm gerekli bölgeler kadrajda olsun",
+      "setup3": "İyi ışıklı bir ortam seç, arkanda güçlü ışık olmasın",
+      "setupStart": "Kamerayı aç",
+      "lowConfidence": "Algılama zayıf; sonuçlar güvenilir olmayabilir"
+    },
+    "result": {
+      "title": "Kamera seansı özeti",
+      "reps": "Kamerayla sayılan tekrar",
+      "partials": "Yarım kalan deneme",
+      "duration": "Süre",
+      "tracking": "Takip süresi oranı",
+      "trackingNote": "Kişinin kadrajda algılandığı sürenin oranıdır; doğruluk ölçüsü değildir.",
+      "romMean": "Ortalama",
+      "romBest": "En iyi",
+      "leftRight": "Sol / sağ ortalama tepe",
+      "tempo": "Ortalama tekrar süresi",
+      "faults": "Fark edilen form noktaları",
+      "noFaults": "Ölçebildiğimiz form noktalarında belirgin sorun görülmedi.",
+      "lowConfidenceTag": "düşük güven",
+      "betaNote": "Beta: bu değerler henüz doğrulanmamış bir algoritmadan gelir; tıbbi değerlendirme yerine geçmez.",
+      "notEnough": "Değerlendirme için yeterli veri toplanamadı.",
+      "done": "Tamam",
+      "history": "Kamera seansları"
+    },
+    "source": {
+      "camera": "kamera",
+      "tempo": "tempo",
+      "self": "kendi bildirimin"
     }
   }
 }

@@ -1,5 +1,6 @@
 import 'features/body/application/body_state.dart';
 import 'evenly/access/evenly_access.dart';
+import 'features/coach/application/coach_history.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'features/body/data/body_content.dart';
 import 'package:breathe_flow/constants/app_strings.dart';
@@ -186,6 +187,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => BodyProfile()),
         ChangeNotifierProvider(create: (_) => BodyProgress()),
         ChangeNotifierProvider(create: (_) => CoachAccess()),
+        ChangeNotifierProvider(create: (_) => CoachHistory()),
         ChangeNotifierProxyProvider<PremiumProvider, EvenlyAccess>(
           create: (_) => EvenlyAccess(),
           update: (_, premium, access) => (access ?? EvenlyAccess())..update(premium.isPremiumUser),

@@ -9,6 +9,7 @@ import io.flutter.plugin.common.MethodChannel
 
 import com.breathflow.app.java.exercise_coaching.ExerciseCoachProcessor
 import com.breathflow.app.java.exercise_coaching.ExerciseCoachingActivity
+import com.breathflow.app.evenly.EvenlyPoseCamera
 
 class MainActivity : FlutterActivity() {
 
@@ -17,9 +18,18 @@ class MainActivity : FlutterActivity() {
     private val EVENT_CHANNEL = "com.breathflow.app/pose_data"
 
     private var exerciseCoachProcessor: ExerciseCoachProcessor? = null
+    private var evenlyPoseCamera: EvenlyPoseCamera? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+
+        // Evenly AI koçu: native kamera + ML Kit -> landmark akışı -> Dart motoru
+        evenlyPoseCamera = EvenlyPoseCamera(
+            this,
+            this,
+            flutterEngine.dartExecutor.binaryMessenger,
+            flutterEngine.renderer
+        )
 
         // ExerciseCoachProcessor oluştur
         exerciseCoachProcessor = ExerciseCoachProcessor(this, null)
@@ -106,5 +116,11 @@ class MainActivity : FlutterActivity() {
                 else -> result.notImplemented()
             }
         }
+    }
+
+    override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
+        evenlyPoseCamera?.dispose()
+        evenlyPoseCamera = null
+        super.cleanUpFlutterEngine(flutterEngine)
     }
 }

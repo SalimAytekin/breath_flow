@@ -5,6 +5,8 @@ import 'package:breathe_flow/features/body/domain/body_models.dart';
 import 'package:breathe_flow/features/coach/application/coach_catalog.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
+import 'package:breathe_flow/features/coach/engine/movement_analyzer.dart';
+import 'package:breathe_flow/features/coach/engine/specs/specs.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, dynamic> _load(String f) => jsonDecode(File('assets/translations/$f').readAsStringSync()) as Map<String, dynamic>;
@@ -54,6 +56,17 @@ Set<String> _usedKeys() {
     'ev.onb.active': ['0', '1', '3'],
     'ev.coach.how': ['1', '2', '3', '1Sub', '2Sub', '3Sub'],
     'ev.coach.': ['c1', 'c2', 'c3', 'c4', 'c5'],
+    'ev.view.': ['front', 'side'],
+    'ev.live.': [...CoachState.values.map((e) => e.name), 'setup1', 'setup2', 'setup3'],
+    'ev.rom.': CoachSpecs.all.values.map((s) => s.romLabelKey).whereType<String>().toList(),
+    'ev.fault.': {for (final s in CoachSpecs.all.values) ...s.faults.map((f) => f.id)}.toList(),
+    // motorun ürettiği tüm ipucu anahtarları (movement_analyzer.dart) + spec'lerin
+    // başlangıç ve hata ipuçları
+    'ev.cue.': {
+      'partial', 'hold', 'holdLost', 'otherSide', 'backToCenter', 'begin', 'backInView', 'holdStill',
+      ...PositionIssue.values.map((e) => 'issue.${e.name}'),
+      for (final s in CoachSpecs.all.values) ...[s.startCue, ...s.faults.map((f) => f.id)],
+    }.toList(),
   };
   for (final k in keys) {
     if (!k.contains(r'$')) {

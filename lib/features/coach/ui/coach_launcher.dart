@@ -8,17 +8,24 @@ import 'package:provider/provider.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../evenly/access/evenly_access.dart';
-import '../../ai_fitness/models/exercise_config.dart';
-import '../../ai_fitness/screens/positioning_guide_screen.dart';
+import '../engine/specs/specs.dart';
+import 'live_coach_screen.dart';
 import '../../body/application/body_state.dart';
 import '../../body/domain/body_models.dart';
 import '../../body/ui/body_common.dart';
 
 /// Kamera koçunu başlatma kuralları tek yerde.
 ///
-/// Şu an gerçek analizörü olan tek hareket boyun yana eğmedir (Android, native
-/// ML Kit). O da doğruluk ölçütleri karşılanana kadar "Beta · doğrulanmadı"
-/// olarak gösterilir. Diğer hareketler "Geliştiriliyor"dur ve başlatılamaz.
+/// Kamera koçlu hareketler ortak Dart motorunda ([CoachSpecs]) değerlendirilir;
+/// native katman yalnızca landmark üretir. Doğruluk ölçütleri karşılanana kadar
+/// tüm hareketler "Beta · doğrulanmadı"dır.
+///
+/// Erişim kuralı: beta hareketler ücretsiz deneme hakkını HARCAMAZ ve premium
+/// gerektirmez (henüz doğrulanmamış bir özellik için hak tüketmek adil değil).
+/// Hak/premium kontrolü yalnızca doğrulanmış hareketlerde uygulanır.
+///
+/// Eski native akış (ExerciseCoachingActivity + NeckSideBendAnalyzer) referans
+/// olarak kodda duruyor ama buradan açılmıyor; bkz. docs/coach/ARCHITECTURE.md.
 abstract final class CoachLauncher {
   static bool platformSupported(Exercise e) {
     if (kIsWeb) return false;
@@ -29,20 +36,19 @@ abstract final class CoachLauncher {
 
   static bool isAvailable(Exercise e) {
     final s = e.camera.status;
-    return (s == CameraStatus.beta || s == CameraStatus.validated) && e.camera.analyzerKey != null && platformSupported(e);
+    return (s == CameraStatus.beta || s == CameraStatus.validated) && CoachSpecs.byAnalyzerKey(e.camera.analyzerKey) != null && platformSupported(e);
   }
 
-  static ExerciseConfig? _configFor(String analyzer) => switch (analyzer) {
-        'neckmovement' || 'neck_side_bend' || 'neck_lateral_flexion' => ExerciseConfig.neckMovement(),
-        _ => null,
-      };
+  /// Bu hareket deneme hakkı tüketir mi? Yalnızca doğrulanmış hareketler.
+  static bool consumesTrial(Exercise e) => e.camera.status == CameraStatus.validated;
 
   static Future<void> start(BuildContext context, Exercise e) async {
-    final config = _configFor(e.camera.analyzerKey ?? '');
-    if (!isAvailable(e) || config == null) return;
+    final spec = CoachSpecs.byAnalyzerKey(e.camera.analyzerKey);
+    if (!isAvailable(e) || spec == null) return;
+    final beta = e.camera.status != CameraStatus.validated;
     final access = context.read<CoachAccess>();
     final premium = context.read<EvenlyAccess>().isPremium;
-    if (!access.canStart(premium)) {
+    if (consumesTrial(e) && !access.canStart(premium)) {
       showEvenlyPremium(context);
       return;
     }
@@ -51,18 +57,19 @@ abstract final class CoachLauncher {
       backgroundColor: EvenlyColors.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-      builder: (ctx) => _BetaSheet(remaining: premium ? null : access.remaining),
+      builder: (ctx) => _BetaSheet(remaining: premium || !consumesTrial(e) ? null : access.remaining, free: beta),
     );
     if (ok != true || !context.mounted) return;
-    await access.consume(premium);
+    if (consumesTrial(e)) await access.consume(premium);
     if (!context.mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => PositioningGuideScreen(config: config)));
+    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => CoachSetupScreen(exercise: e, spec: spec, beta: beta)));
   }
 }
 
 class _BetaSheet extends StatelessWidget {
   final int? remaining;
-  const _BetaSheet({this.remaining});
+  final bool free;
+  const _BetaSheet({this.remaining, this.free = true});
 
   @override
   Widget build(BuildContext context) {
@@ -84,6 +91,10 @@ class _BetaSheet extends StatelessWidget {
             Text('ev.coach.betaBody'.tr(), style: EvenlyText.body),
             const SizedBox(height: 12),
             EvMeta(Icons.lock_outline_rounded, 'ev.coach.privacyShort'.tr(), color: EvenlyColors.textBody),
+            if (free) ...[
+              const SizedBox(height: 8),
+              EvMeta(Icons.card_giftcard_rounded, 'ev.coach.betaFree'.tr(), color: EvenlyColors.coach),
+            ],
             if (remaining != null) ...[
               const SizedBox(height: 8),
               EvMeta(Icons.confirmation_number_outlined, 'ev.coach.trialsLeft'.tr(args: ['$remaining']), color: EvenlyColors.coach),

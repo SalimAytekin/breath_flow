@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:breathe_flow/features/body/data/body_content.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
+import 'package:breathe_flow/features/coach/engine/specs/specs.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Body içerik JSON'unun yapısal doğrulaması. İçerik taslak olsa da hiçbir
@@ -73,6 +74,9 @@ void main() {
     for (final e in ex.where((e) => e.camera.status == CameraStatus.beta)) {
       expect(e.camera.analyzerKey, isNotNull, reason: '${e.id} beta ama analizör yok');
       expect(e.camera.platforms, isNotEmpty, reason: e.id);
+      final spec = CoachSpecs.byAnalyzerKey(e.camera.analyzerKey);
+      expect(spec, isNotNull, reason: '${e.id}: analizör anahtarının motor tanımı yok');
+      expect(spec!.view.name, e.camera.view, reason: '${e.id}: içerikteki kamera açısı spec ile uyuşmuyor');
     }
   });
 

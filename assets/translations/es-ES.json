@@ -1560,6 +1560,107 @@
       "symmetry": "Compares range on both sides",
       "tempo": "Lowering and rising times",
       "report": "Measured values and detection confidence"
+    },
+    "cue": {
+      "rep": "{}",
+      "partial": "A little further",
+      "hold": "Hold",
+      "holdLost": "Hold the position a bit longer",
+      "otherSide": "Now the other side",
+      "backToCenter": "Back to center",
+      "begin": "You're set, begin",
+      "backInView": "I can see you again",
+      "startPosition": "Get into the starting position",
+      "holdStill": "Hold still for a few seconds",
+      "headStraight": "Keep your head upright, look ahead",
+      "standTall": "Stand tall, feet hip-width apart",
+      "sitDown": "Sit on the chair, feet on the floor",
+      "shoulderHike": "Keep your shoulders down",
+      "noTurn": "Don't turn your head, just tilt it",
+      "chestUp": "Keep your chest a little higher",
+      "heelsDown": "Keep your heels down",
+      "standTallHips": "Fully open your hips at the top",
+      "issue": {
+        "notVisible": "I can't see you, step into view",
+        "tooClose": "Step back a little",
+        "tooFar": "Come a little closer",
+        "wrongView": "Turn to the right angle for the camera",
+        "lowVisibility": "Lighting or framing isn't good enough",
+        "notStill": "Hold still",
+        "notInStartPosition": "Get into the starting position"
+      }
+    },
+    "view": {
+      "front": "Face the camera",
+      "side": "Turn sideways to the camera"
+    },
+    "fault": {
+      "shoulderHike": "Shoulder hike",
+      "noTurn": "Head rotation",
+      "chestUp": "Excess forward trunk lean",
+      "heelsDown": "Heels lifting",
+      "standTallHips": "Incomplete hip extension"
+    },
+    "rom": {
+      "neckTilt": "Neck side-bend angle",
+      "kneeFlexion": "Knee bend angle",
+      "kneeExtension": "Knee extension angle"
+    },
+    "live": {
+      "title": "Camera coach",
+      "permissionTitle": "Camera permission needed",
+      "permissionBody": "I need camera access to see your movement. Video is processed on-device and never recorded.",
+      "permissionButton": "Allow",
+      "openSettings": "Open settings",
+      "cameraError": "Couldn't start the camera",
+      "unsupported": "The camera coach isn't supported on this device yet",
+      "starting": "Starting camera…",
+      "searching": "Looking for you",
+      "positioning": "Adjust your position",
+      "calibrating": "Calibrating",
+      "active": "Tracking",
+      "lost": "Tracking lost",
+      "paused": "Paused",
+      "reps": "Reps",
+      "target": "Target {}",
+      "side": "Side",
+      "left": "Left",
+      "right": "Right",
+      "finish": "Finish",
+      "pause": "Pause",
+      "resume": "Resume",
+      "switchCamera": "Switch camera",
+      "betaBadge": "Beta · not validated",
+      "setupTitle": "Setup",
+      "setup1": "Prop your phone steady at about waist height",
+      "setup2": "Step back about 2 m so the needed body parts are in view",
+      "setup3": "Choose good lighting, avoid strong light behind you",
+      "setupStart": "Open camera",
+      "lowConfidence": "Detection is weak; results may be unreliable"
+    },
+    "result": {
+      "title": "Camera session summary",
+      "reps": "Reps counted by camera",
+      "partials": "Partial attempts",
+      "duration": "Duration",
+      "tracking": "Time tracked",
+      "trackingNote": "Share of time you were detected in frame; this is not an accuracy score.",
+      "romMean": "Average",
+      "romBest": "Best",
+      "leftRight": "Left / right average peak",
+      "tempo": "Average rep time",
+      "faults": "Form points noticed",
+      "noFaults": "No clear issues in the form points we can measure.",
+      "lowConfidenceTag": "low confidence",
+      "betaNote": "Beta: these values come from an algorithm that hasn't been validated yet; they don't replace a clinical assessment.",
+      "notEnough": "Not enough data was collected for an assessment.",
+      "done": "Done",
+      "history": "Camera sessions"
+    },
+    "source": {
+      "camera": "camera",
+      "tempo": "tempo",
+      "self": "self-reported"
     }
   }
 }
