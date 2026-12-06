@@ -1623,23 +1623,8 @@
         "notInStartPosition": "Get into the starting position"
       }
     },
-    "view": {
-      "front": "Face the camera",
-      "side": "Turn sideways to the camera"
-    },
-    "fault": {
-      "shoulderHike": "Shoulder hike",
-      "noTurn": "Head rotation",
-      "chestUp": "Excess forward trunk lean",
-      "heelsDown": "Heels lifting",
-      "standTallHips": "Incomplete hip extension"
-    },
-    "rom": {
-      "neckTilt": "Neck side-bend angle",
-      "kneeFlexion": "Knee bend angle",
-      "kneeExtension": "Knee extension angle"
-    },
     "live": {
+      "betaShort": "Beta",
       "title": "Camera coach",
       "permissionTitle": "Camera permission needed",
       "permissionBody": "I need camera access to see your movement. Video is processed on-device and never recorded.",
@@ -1670,6 +1655,22 @@
       "setup3": "Choose good lighting, avoid strong light behind you",
       "setupStart": "Open camera",
       "lowConfidence": "Detection is weak; results may be unreliable"
+    },
+    "view": {
+      "front": "Face the camera",
+      "side": "Turn sideways to the camera"
+    },
+    "fault": {
+      "shoulderHike": "Shoulder hike",
+      "noTurn": "Head rotation",
+      "chestUp": "Excess forward trunk lean",
+      "heelsDown": "Heels lifting",
+      "standTallHips": "Incomplete hip extension"
+    },
+    "rom": {
+      "neckTilt": "Neck side-bend angle",
+      "kneeFlexion": "Knee bend angle",
+      "kneeExtension": "Knee extension angle"
     },
     "result": {
       "title": "Camera session summary",

@@ -1618,23 +1618,8 @@
         "notInStartPosition": "Başlangıç pozisyonuna geç"
       }
     },
-    "view": {
-      "front": "Kameraya yüzün dönük",
-      "side": "Kameraya yan dön"
-    },
-    "fault": {
-      "shoulderHike": "Omuz yükselmesi",
-      "noTurn": "Baş dönmesi (rotasyon)",
-      "chestUp": "Gövdenin aşırı öne eğilmesi",
-      "heelsDown": "Topuk kalkması",
-      "standTallHips": "Kalçanın tam açılmaması"
-    },
-    "rom": {
-      "neckTilt": "Boyun yana eğilme açısı",
-      "kneeFlexion": "Diz bükülme açısı",
-      "kneeExtension": "Diz açılma açısı"
-    },
     "live": {
+      "betaShort": "Beta",
       "title": "Kamera koçu",
       "permissionTitle": "Kamera izni gerekli",
       "permissionBody": "Hareketini görebilmem için kamera izni gerekiyor. Görüntü cihazında işlenir, kaydedilmez.",
@@ -1665,6 +1650,22 @@
       "setup3": "İyi ışıklı bir ortam seç, arkanda güçlü ışık olmasın",
       "setupStart": "Kamerayı aç",
       "lowConfidence": "Algılama zayıf; sonuçlar güvenilir olmayabilir"
+    },
+    "view": {
+      "front": "Kameraya yüzün dönük",
+      "side": "Kameraya yan dön"
+    },
+    "fault": {
+      "shoulderHike": "Omuz yükselmesi",
+      "noTurn": "Baş dönmesi (rotasyon)",
+      "chestUp": "Gövdenin aşırı öne eğilmesi",
+      "heelsDown": "Topuk kalkması",
+      "standTallHips": "Kalçanın tam açılmaması"
+    },
+    "rom": {
+      "neckTilt": "Boyun yana eğilme açısı",
+      "kneeFlexion": "Diz bükülme açısı",
+      "kneeExtension": "Diz açılma açısı"
     },
     "result": {
       "title": "Kamera seansı özeti",

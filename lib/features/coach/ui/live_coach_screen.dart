@@ -188,9 +188,18 @@ class _LiveCoachScreenState extends State<LiveCoachScreen> with WidgetsBindingOb
           // Kameranın üstüne yazı konmaz (cihaz testi 2026-12-06: panel yüzü kapatıyordu):
           // üstte kontroller, ortada yalnız görüntü, altta yönlendirme + sayaç.
           builder: (context, _) => SafeArea(
+            // Üstteki küçük kontroller görüntünün köşelerine biner (ayrı şerit kamerayı
+            // küçültüyordu); yönerge ve sayaç kompakt alt panelde.
             child: Column(children: [
-              _TopBar(c: c, beta: widget.beta, onClose: () => Navigator.maybePop(context), onSwitch: _switchCamera),
-              Expanded(child: ClipRect(child: _CameraLayer(c: c, native: _native, onCreated: () => c.start(front: _front)))),
+              Expanded(
+                child: Stack(fit: StackFit.expand, children: [
+                  ClipRect(child: _CameraLayer(c: c, native: _native, onCreated: () => c.start(front: _front))),
+                  Align(
+                    alignment: Alignment.topCenter,
+                    child: _TopBar(c: c, beta: widget.beta, onClose: () => Navigator.maybePop(context), onSwitch: _switchCamera),
+                  ),
+                ]),
+              ),
               _BottomPanel(c: c, exercise: widget.exercise, onFinish: _finish),
             ]),
           ),
@@ -257,14 +266,14 @@ class _TopBar extends StatelessWidget {
       _ => EvenlyColors.breath,
     };
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
-      child: Row(children: [
+      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         _Round(icon: Icons.close_rounded, onTap: onClose, label: 'ev.common.close'.tr()),
-        const SizedBox(width: 10),
+        const SizedBox(width: 8),
         Expanded(
-          child: Wrap(spacing: 8, runSpacing: 6, children: [
+          child: Wrap(spacing: 6, runSpacing: 6, children: [
             _Pill(text: 'ev.live.${state.name}'.tr(), color: stateColor),
-            if (beta) _Pill(text: 'ev.live.betaBadge'.tr(), color: EvenlyColors.coach),
+            if (beta) _Pill(text: 'ev.live.betaShort'.tr(), color: EvenlyColors.coach),
           ]),
         ),
         _Round(icon: Icons.cameraswitch_rounded, onTap: onSwitch, label: 'ev.live.switchCamera'.tr()),
@@ -297,7 +306,7 @@ class _BottomPanel extends StatelessWidget {
             : null;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (warning != null) ...[
           Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -310,14 +319,14 @@ class _BottomPanel extends StatelessWidget {
         if (guide != null)
           _GuidePanel(step: guide, hintKey: 'ev.cue.guide.hint.${c.spec.id}')
         else if (message != null)
-          Text(message, style: EvenlyText.heading, textAlign: TextAlign.center),
+          Text(message, style: EvenlyText.subheading, textAlign: TextAlign.center),
         if (state == CoachState.calibrating) ...[
           const SizedBox(height: 10),
           EvProgressBar(out?.calibrationProgress ?? 0, color: EvenlyColors.coach),
         ],
-        const SizedBox(height: 12),
+        const SizedBox(height: 8),
         Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-          Text('${out?.reps ?? 0}', style: EvenlyText.counter.copyWith(fontSize: 60, height: 1)),
+          Text('${out?.reps ?? 0}', style: EvenlyText.counter.copyWith(fontSize: 44, height: 1)),
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -346,7 +355,7 @@ class _GuidePanel extends StatelessWidget {
     final holding = step.countdown != null;
     final color = holding ? EvenlyColors.move : EvenlyColors.coach;
     return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
       decoration: BoxDecoration(
         color: EvenlyColors.surface,
         borderRadius: BorderRadius.circular(20),
@@ -354,23 +363,23 @@ class _GuidePanel extends StatelessWidget {
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Row(children: [
-          if (step.arrow == -1) Icon(Icons.arrow_back_rounded, color: color, size: 40),
+          if (step.arrow == -1) Icon(Icons.arrow_back_rounded, color: color, size: 32),
           Expanded(
-            child: Text('ev.cue.${step.key}'.tr(), style: EvenlyText.heading, textAlign: TextAlign.center),
+            child: Text('ev.cue.${step.key}'.tr(), style: EvenlyText.subheading, textAlign: TextAlign.center),
           ),
-          if (step.arrow == 1) Icon(Icons.arrow_forward_rounded, color: color, size: 40),
+          if (step.arrow == 1) Icon(Icons.arrow_forward_rounded, color: color, size: 32),
           if (holding)
             Padding(
-              padding: const EdgeInsets.only(left: 12),
-              child: Text('${step.countdown}', style: EvenlyText.counter.copyWith(color: color, fontSize: 56, height: 1)),
+              padding: const EdgeInsets.only(left: 10),
+              child: Text('${step.countdown}', style: EvenlyText.counter.copyWith(color: color, fontSize: 44, height: 1)),
             ),
         ]),
         if (step.progress != null) ...[
-          const SizedBox(height: 10),
+          const SizedBox(height: 8),
           EvProgressBar(step.progress!, color: color),
         ],
-        const SizedBox(height: 8),
-        Text(hintKey.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.text), textAlign: TextAlign.center),
+        const SizedBox(height: 6),
+        Text(hintKey.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.textBody), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
       ]),
     );
   }
