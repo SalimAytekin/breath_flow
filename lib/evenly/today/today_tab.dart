@@ -8,6 +8,7 @@ import '../../features/body/domain/body_models.dart';
 import '../../features/body/ui/body_common.dart';
 import '../../features/body/ui/body_labels.dart';
 import '../../features/body/ui/body_tab.dart' show ActivePlanCard, openBodyOnboarding;
+import '../../features/body/ui/checkpoint_screen.dart';
 import '../../features/body/ui/journey_widgets.dart';
 import '../../features/coach/application/coach_catalog.dart';
 import '../assets/evenly_assets.dart';
@@ -45,6 +46,7 @@ class TodayTab extends StatelessWidget {
               (profile.onboardingDone
                   ? content.recommend(goals: profile.goals, experience: profile.experience, minutes: profile.minutes)
                   : null);
+          final due = profile.onboardingDone ? dueCheckpointWeek(context) : null;
           final quick = [for (final id in quickIds) content.program(id)].whereType<Program>().toList();
           return ListView(
             padding: const EdgeInsets.only(bottom: 32),
@@ -61,6 +63,7 @@ class TodayTab extends StatelessWidget {
                     ? _HeroOnboarding(onTap: () => openBodyOnboarding(context))
                     : progress.onJourney
                         ? Column(children: [
+                            if (due != null) ...[CheckpointDueCard(week: due), const SizedBox(height: 12)],
                             const EvFadeIn(child: JourneyNextCard()),
                             if (active != null) ...[const SizedBox(height: 12), ActivePlanCard(program: active)],
                           ])

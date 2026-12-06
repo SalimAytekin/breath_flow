@@ -21,7 +21,11 @@ import 'package:breathe_flow/models/sleep_entry.dart';
 import 'package:breathe_flow/evenly/shell/evenly_shell.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/data/body_content.dart';
+import 'package:breathe_flow/features/body/domain/body_models.dart';
+import 'package:breathe_flow/features/body/domain/checkpoint.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
+import 'package:breathe_flow/features/body/ui/checkpoint_screen.dart';
+import 'package:breathe_flow/features/body/ui/journey_widgets.dart';
 import 'package:breathe_flow/features/body/ui/body_onboarding_screen.dart';
 import 'package:breathe_flow/features/body/ui/exercise_detail_screen.dart';
 import 'package:breathe_flow/features/body/ui/library_screen.dart';
@@ -110,6 +114,53 @@ class _ActiveProgram extends StatelessWidget {
       );
 }
 
+/// Yolculuktaki kullanıcı: kas hedefi, 5. hafta (kontrol noktası haftası).
+BodyProfile _journeyProfile() {
+  final p = BodyProfile()
+    ..goals = [Goal.buildMuscle, Goal.loseWeight]
+    ..onboardingDone = true
+    ..daysPerWeek = 3
+    ..minutes = 20;
+  final now = DateTime.now();
+  for (var i = 0; i < 5; i++) {
+    BodyProfile.addWeightEntry(p.weightLog, WeightEntry(now.subtract(Duration(days: 28 - i * 7)), 84 - i * 0.6));
+  }
+  return p;
+}
+
+BodyProgress _journeyProgress({bool results = true}) {
+  final now = DateTime.now();
+  final p = BodyProgress(persist: false)
+    ..activeProgramId = BodyProgress.journeyId
+    ..journeyAt = now.subtract(const Duration(days: 30));
+  p.completed[BodyProgress.journeyId] = 13; // 5. hafta, 2. gün
+  if (results) {
+    p.checkpoints.addAll([
+      CheckpointResult(
+        at: now.subtract(const Duration(days: 1)),
+        week: 4,
+        values: {CheckTest.pushUp: 12, CheckTest.sitToStand: 13, CheckTest.plank: 45},
+        pushUpVariant: PushUpVariant.wall,
+      ),
+      CheckpointResult(
+        at: now.subtract(const Duration(days: 29)),
+        week: 0,
+        values: {CheckTest.pushUp: 8, CheckTest.sitToStand: 9, CheckTest.plank: 30},
+        pushUpVariant: PushUpVariant.wall,
+      ),
+    ]);
+  }
+  return p;
+}
+
+Widget _journey(Widget child, {bool results = true, BodyProgress? progress}) => MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => _journeyProfile()),
+        ChangeNotifierProvider(create: (_) => progress ?? _journeyProgress(results: results)),
+      ],
+      child: child,
+    );
+
 /// Son günlerin örnek uyku kayıtları (biri kısa, biri uzun gece).
 List<SleepEntry> _sampleSleep() {
   final now = DateTime.now();
@@ -170,6 +221,11 @@ void main() {
             ]),
           child: const ProgressTab(),
         ),
+    'todayJourneyDue': () => _journey(const TodayTab(), results: false),
+    'todayJourney': () => _journey(const TodayTab()),
+    'progressJourney': () => _journey(const ProgressTab()),
+    'journeyMap': () => _journey(const JourneyMapScreen()),
+    'checkpoint': () => _journey(const CheckpointScreen(week: 4), results: false),
     'mind': () => const MindTab(),
     'mindSetup': () => BreathSetupScreen(exercise: MindCatalog.exercises().first),
     'mindSetupMood': () => BreathSetupScreen(
@@ -251,4 +307,46 @@ void main() {
       }
     }
   }
+
+  testWidgets('kontrol noktası akışı: sayaç, adım adım giriş, atlama ve kayıt', (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final progress = _journeyProgress(results: false);
+    await tester.runAsync(() async {
+      await tester.pumpWidget(_app(_journey(const CheckpointScreen(week: 4), progress: progress), size: const Size(412, 915), scale: 1, locale: 'tr'));
+      await Future<void>.delayed(const Duration(milliseconds: 50));
+    });
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Teste başla'));
+    await tester.pumpAndSettle();
+    // 1) Duvar şınavı (yeni başlayan): sayaç yok, 3 tekrar gir
+    expect(find.text('Duvar şınavı'), findsOneWidget);
+    for (var i = 0; i < 3; i++) {
+      await tester.tap(find.byTooltip('+1'));
+      await tester.pump();
+    }
+    await tester.tap(find.text('Kaydet ve devam'));
+    await tester.pumpAndSettle();
+    // 2) 30 sn otur-kalk: atla
+    expect(find.text('30 sn sandalyeden kalkma'), findsOneWidget);
+    await tester.tap(find.text('Bu testi atla'));
+    await tester.pumpAndSettle();
+    // 3) Plank: kronometre 3 sn, durdur, değer otomatik gelir
+    await tester.tap(find.text('Süreyi başlat'));
+    for (var i = 0; i < 32; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    await tester.tap(find.text('Durdur'));
+    await tester.pumpAndSettle();
+    expect(find.text('3 sn'), findsOneWidget);
+    await tester.ensureVisible(find.text('Sonuçları kaydet'));
+    await tester.tap(find.text('Sonuçları kaydet'));
+    await tester.pumpAndSettle();
+    expect(find.text('Kontrol tamam'), findsOneWidget);
+    final saved = progress.checkpointFor(4)!;
+    expect(saved.values, {CheckTest.pushUp: 3, CheckTest.plank: 3});
+    expect(saved.pushUpVariant, PushUpVariant.wall);
+    expect(tester.takeException(), isNull);
+  });
 }

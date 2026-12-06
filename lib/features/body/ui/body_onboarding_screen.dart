@@ -435,7 +435,12 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
         const SizedBox(height: 14),
         EvFadeIn(
           delay: 240,
-          child: EvMeta(Icons.flag_rounded, '${'ev.journey.firstStep'.tr()}: ${dayFocusNames[plan.week.first]!.of(lang)}', color: EvenlyColors.textBody),
+          child: EvMeta(
+            Icons.flag_rounded,
+            '${'ev.journey.firstStep'.tr()}: ${'ev.check.firstStep'.tr(args: [dayFocusNames[plan.week.first]!.of(lang)])}',
+            color: EvenlyColors.textBody,
+            maxLines: 2,
+          ),
         ),
         if (_prefs.isNotEmpty || !_eq.contains(Equipment.none) || _eq.length > 1) ...[
           const SizedBox(height: 10),

@@ -2,6 +2,7 @@
 ///
 /// - Seans geçmişi ve Koç kayıtları **birleşir** (aynı an + tür tek kayıt);
 ///   iki cihazda yapılan seansların hiçbiri kaybolmaz.
+/// - Kontrol noktası sonuçları da birleşir (aynı an + hafta tek kayıt).
 /// - Plan ilerlemesi (tamamlanan seans) her program için **büyük olan** alınır.
 /// - Aktif plan ve yoğunluk ayarı, Body profili: **son değişen** kazanır;
 ///   zamanı olmayan (eski sürüm) en eski sayılır, eşitlikte cihaz kalır.
@@ -9,6 +10,7 @@ library;
 
 const progressHistoryCap = 500;
 const coachCap = 100;
+const checkpointCap = 60;
 
 DateTime? _time(dynamic v) => v is String ? DateTime.tryParse(v) : null;
 int _ms(dynamic v) => _time(v)?.millisecondsSinceEpoch ?? 0;
@@ -17,6 +19,7 @@ int _ms(dynamic v) => _time(v)?.millisecondsSinceEpoch ?? 0;
 bool _newerOrSame(dynamic a, dynamic b) => _ms(a) >= _ms(b);
 
 String _sessionKey(Map<String, dynamic> r) => '${_ms(r['at'])}|${r['kind'] ?? 'body'}|${r['title']}';
+String _checkpointKey(Map<String, dynamic> r) => '${_ms(r['at'])}|${r['week']}';
 String _coachKey(Map<String, dynamic> r) => '${_ms(r['at'])}|${r['ex']}';
 
 List<Map<String, dynamic>> _maps(dynamic l) =>
@@ -69,12 +72,14 @@ Map<String, dynamic> mergeProgress(Map<String, dynamic> local, Map<String, dynam
   });
   final settings = _newerOrSame(local['settingsAt'], remote['settingsAt']) ? local : remote;
   final keys = completed.keys.toList()..sort();
+  final checkpoints = _union(_maps(local['checkpoints']), _maps(remote['checkpoints']), _checkpointKey, checkpointCap);
   return {
     'history': _union(_maps(local['history']), _maps(remote['history']), _sessionKey, progressHistoryCap),
     'completed': {for (final k in keys) k: completed[k]!},
     'intensity': _ints(settings['intensity']),
     'active': settings['active'],
     if (settings['journey'] != null) 'journey': settings['journey'],
+    if (checkpoints.isNotEmpty) 'checkpoints': checkpoints,
     if (settings['settingsAt'] != null) 'settingsAt': settings['settingsAt'],
   };
 }

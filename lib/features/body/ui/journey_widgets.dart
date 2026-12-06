@@ -7,10 +7,12 @@ import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
 import '../domain/body_models.dart';
+import '../domain/checkpoint.dart';
 import '../domain/journey.dart';
 import '../domain/session_builder.dart';
 import 'body_common.dart';
 import 'body_labels.dart';
+import 'checkpoint_screen.dart';
 
 /// Hedef Yolculuğu arayüzü: özet (onboarding sonu, harita başı), Bugün kartı ve harita.
 
@@ -262,11 +264,16 @@ class JourneyNextCard extends StatelessWidget {
             children: [
               Expanded(child: EvButton('ev.journey.start'.tr(), icon: Icons.play_arrow_rounded, onPressed: () => openJourneySession(context))),
               const SizedBox(width: 10),
-              EvButton(
-                'ev.journey.mapShort'.tr(),
-                kind: EvButtonKind.secondary,
-                expand: false,
-                onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const JourneyMapScreen())),
+              // Dar ekranda ve büyük yazıda taşmasın diye yalnızca simge.
+              SizedBox(
+                width: EvenlySpace.buttonHeight,
+                height: EvenlySpace.buttonHeight,
+                child: IconButton.outlined(
+                  tooltip: 'ev.journey.map'.tr(),
+                  style: IconButton.styleFrom(backgroundColor: EvenlyColors.surfaceHigh, side: const BorderSide(color: EvenlyColors.line)),
+                  icon: const Icon(Icons.map_outlined, color: EvenlyColors.text),
+                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const JourneyMapScreen())),
+                ),
               ),
             ],
           ),
@@ -330,6 +337,7 @@ class JourneyMapScreen extends StatelessWidget {
     final locale = context.locale.toString();
     final lang = evLang(context);
     final weeks = plan.totalWeeks;
+    final baseline = Checkpoints.baseline(progress.journeyCheckpoints);
     return EvPage(
       title: 'ev.journey.map'.tr(),
       child: ListView(
@@ -348,6 +356,8 @@ class JourneyMapScreen extends StatelessWidget {
               isLast: w == weeks,
               doneThisWeek: w == pos.week ? pos.day : null,
               lang: lang,
+              result: plan.isCheckpointWeek(w) ? progress.checkpointFor(w) : null,
+              baseline: baseline,
             ),
         ],
       ),
@@ -365,7 +375,11 @@ class _WeekNode extends StatelessWidget {
   final bool isLast;
   final int? doneThisWeek;
   final String lang;
+  final CheckpointResult? result;
+  final CheckpointResult? baseline;
   const _WeekNode({
+    this.result,
+    this.baseline,
     required this.plan,
     required this.week,
     required this.state,
@@ -381,6 +395,26 @@ class _WeekNode extends StatelessWidget {
     final color = phaseColor(phase);
     final maintenance = phase == JourneyPhase.maintenance;
     final tags = [if (plan.isCheckpointWeek(week)) 'ev.journey.checkpoint'.tr(), if (plan.isRecoveryWeek(week)) 'ev.journey.recovery'.tr()];
+    final r = result;
+    final Widget? results = r == null || r.values.isEmpty
+        ? null
+        : Padding(
+          padding: const EdgeInsets.only(top: 6),
+          child: Column(
+            children: [
+              for (final e in r.values.entries)
+                CheckResultRow(
+                  test: e.key,
+                  value: e.value,
+                  variant: r.pushUpVariant,
+                  delta: baseline == null || identical(baseline, r)
+                      ? null
+                      : Checkpoints.compare(baseline!, r).where((d) => d.test == e.key).firstOrNull,
+                ),
+            ],
+          ),
+        );
+    final due = state == _NodeState.current && plan.isCheckpointWeek(week) && r == null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -436,6 +470,11 @@ class _WeekNode extends StatelessWidget {
                                   style: EvenlyText.subheading.copyWith(color: color),
                                 ),
                                 if (tags.isNotEmpty) Text(tags.join(' · '), style: EvenlyText.small),
+                                if (results != null) results,
+                                if (due) ...[
+                                  const SizedBox(height: 8),
+                                  EvButton('ev.check.begin'.tr(), kind: EvButtonKind.breath, icon: Icons.flag_rounded, onPressed: () => openCheckpoint(context, week)),
+                                ],
                                 const SizedBox(height: 4),
                                 WeekPlanList(plan: plan, doneThisWeek: doneThisWeek),
                               ],
@@ -454,6 +493,7 @@ class _WeekNode extends StatelessWidget {
                                   Text('ev.journey.phaseDesc.maintenance'.tr(), style: EvenlyText.small)
                                 else if (tags.isNotEmpty)
                                   Text(tags.join(' · '), style: EvenlyText.small.copyWith(color: plan.isCheckpointWeek(week) ? EvenlyColors.breath : null)),
+                                if (results != null) results,
                               ],
                             ),
                           ),

@@ -1567,7 +1567,17 @@
       "history": "Seans geçmişi",
       "empty": "Henüz seans yok. İlk seansından sonra gelişimin burada görünecek.",
       "goBody": "Bir seans seç",
-      "coachHistory": "Kamera seansları"
+      "coachHistory": "Kamera seansları",
+      "measures": "Ölçümler",
+      "weight": "Kilo",
+      "weightPrivate": "Yalnızca bu cihazda saklanır; hesabına ve analizlere gönderilmez.",
+      "weightEmpty": "Henüz kilo kaydı yok. Girdiğin kilolar burada grafik olur.",
+      "weightChange": "{} kg",
+      "addWeight": "Kilo ekle",
+      "tests": "Kontrol testleri",
+      "testsEmpty": "Kontrol testlerini yaptıkça sonuçların burada grafik olur.",
+      "needTwo": "Karşılaştırma için bir ölçüm daha gerekiyor.",
+      "lowerBetter": "Bu testte düşük değer daha iyi."
     },
     "coach": {
       "name": "AI Hareket Koçu",
@@ -1887,6 +1897,74 @@
       "thisWeek": "Bu hafta {}/{} seans tamam",
       "estEnd": "Tahmini varış: {}",
       "you": "buradasın"
+    },
+    "check": {
+      "baselineTitle": "Başlangıç testi",
+      "weekTitle": "{}. hafta kontrolü",
+      "dueTitle": "Bu hafta kontrol noktası",
+      "dueBody": "{} kısa test, yaklaşık 5 dk. İlerlemeni görmenin en net yolu.",
+      "firstStep": "başlangıç testi (~5 dk), sonra {}",
+      "intro": "{} kısa test, yaklaşık 5 dakika. Zorlamadan bugünkü halini ölç; seni yalnızca kendinle karşılaştıracağız.",
+      "why": "Her 4 haftada bir tekrarlarız; böylece ilerlemen sayılarla görünür.",
+      "safety": "Ağrı, baş dönmesi ya da nefes darlığı olursa testi bırak. Formun bozulunca dur.",
+      "begin": "Teste başla",
+      "later": "Sonra yap",
+      "stepOf": "Test {} / {}",
+      "name": {
+        "sitToStand": "30 sn sandalyeden kalkma",
+        "pushUp": "Şınav",
+        "plank": "Plank",
+        "singleLegStand": "Tek ayak üstünde durma",
+        "march": "1 dk yerinde koşu",
+        "ytw": "Y-T-W",
+        "sitReach": "Otur-uzan"
+      },
+      "pushUpVariant": {
+        "wall": "Duvar şınavı",
+        "knee": "Dizde şınav",
+        "full": "Şınav"
+      },
+      "how": {
+        "sitToStand": "Kolçaksız bir sandalyeye otur, kollarını göğsünde çapraz tut. Süre başlayınca 30 saniye boyunca tam kalkıp tam otur; kaç kez kalktığını say.",
+        "pushUp": {
+          "wall": "Duvara bir kol boyu uzakta dur, ellerin omuz hizasında. Gövden düz kalarak göğsünü duvara yaklaştır ve it. Formun bozulana kadar kaç tekrar yaptığını say.",
+          "knee": "Dizlerin yerde, ellerin omuz altında. Dizden başa düz bir çizgi koruyarak göğsünü yere yaklaştır ve it. Formun bozulana kadar kaç tekrar yaptığını say.",
+          "full": "Ellerin omuz altında, gövden tahta gibi düz. Göğsünü yere yaklaştır ve it. Formun bozulana kadar kaç tekrar yaptığını say."
+        },
+        "plank": "Dirseklerin omuz altında, gövden düz. Kronometreyi başlat; belin çökmeye ya da kalçan yükselmeye başlayınca durdur.",
+        "singleLegStand": "Bir sandalyenin yanında, ellerin belinde tek ayak üstünde dur. Kronometreyi başlat; diğer ayak yere değince ya da tutunmak zorunda kalınca durdur. En fazla 60 sn.",
+        "march": "Sayaç başlayınca 1 dakika boyunca dizlerini kaldırarak yerinde koş ya da tempolu yürü. Bitince ne kadar zorlandığını 1–10 arasında seç.",
+        "ytw": "Yüzüstü uzan ya da kalçadan öne eğil. Kollarınla sırayla Y, T ve W harflerini yap; her harf bir tekrar. Formun bozulana kadar kaç tekrar yaptığını say.",
+        "sitReach": "Yerde bacakların düz otur. Nefes verirken zorlamadan öne uzan ve 2 saniye bekle. Parmak uçlarının nereye ulaştığını seç."
+      },
+      "reach": {
+        "0": "Dizlerime",
+        "1": "Kaval kemiğime",
+        "2": "Ayak bileklerime",
+        "3": "Ayak parmaklarıma ya da ötesine"
+      },
+      "effortVal": "zorlanma {}/10",
+      "startTimer": "Süreyi başlat",
+      "stop": "Durdur",
+      "stopEarly": "Erken bitir",
+      "restart": "Yeniden başlat",
+      "enterReps": "Kaç tekrar yaptın?",
+      "enterHold": "Kaç saniye tuttun?",
+      "enterEffort": "Ne kadar zorlandın? (1 çok kolay, 10 en zor)",
+      "enterReach": "Parmak uçların nereye ulaştı?",
+      "saveNext": "Kaydet ve devam",
+      "skip": "Bu testi atla",
+      "finish": "Sonuçları kaydet",
+      "doneTitle": "Kontrol tamam",
+      "doneBaseline": "Başlangıç noktan kaydedildi. 4 hafta sonra yeniden ölçüp karşılaştıracağız.",
+      "doneImproved": "Başlangıca göre {} testte daha iyisin. Emeğin karşılığını veriyor.",
+      "doneSteady": "Sonuçların kaydedildi. Değerler dalgalanır; asıl önemli olan düzenli devam etmek.",
+      "noneRecorded": "Bu sefer test kaydedilmedi.",
+      "better": "%{} daha iyi",
+      "up": "Daha iyi",
+      "same": "Aynı",
+      "lower": "Bugün geride",
+      "weightPrompt": "İstersen kilonu da kaydet. Yalnızca bu cihazda saklanır ve grafiğe eklenir."
     },
     "sex": {
       "female": "Kadın",

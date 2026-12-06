@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../domain/checkpoint.dart';
 import '../domain/energy.dart';
 import '../domain/body_models.dart';
 import '../domain/session_builder.dart';
@@ -44,6 +45,12 @@ class BodyProfile extends ChangeNotifier {
   static const _weightKey = 'evenly_body_weight_v1';
   static const _metricsKey = 'evenly_body_metrics_v1';
 
+  /// Kilo geçmişi (gün başına bir kayıt, eskiden yeniye). Kilo gibi yalnızca
+  /// bu cihazda; hesap yedeğine ve Analytics'e girmez.
+  final List<WeightEntry> weightLog = [];
+  static const _weightLogKey = 'evenly_body_weight_log_v1';
+  static const weightLogCap = 400;
+
   int? get age => birthYear == null ? null : DateTime.now().year - birthYear!;
 
   EnergyBasis get energyBasis => EnergyBasis(kg: weightKg, heightCm: heightCm, age: age, sex: sex);
@@ -66,6 +73,12 @@ class BodyProfile extends ChangeNotifier {
       final raw = prefs.getString(_key);
       if (raw != null) _apply(jsonDecode(raw) as Map<String, dynamic>);
       weightKg = prefs.getDouble(_weightKey);
+      final log = prefs.getString(_weightLogKey);
+      if (log != null) {
+        weightLog
+          ..clear()
+          ..addAll((jsonDecode(log) as List).whereType<Map>().map((e) => WeightEntry.fromJson(Map<String, dynamic>.from(e))).whereType<WeightEntry>());
+      }
       final m = prefs.getString(_metricsKey);
       if (m != null) {
         final j = jsonDecode(m) as Map<String, dynamic>;
@@ -129,15 +142,36 @@ class BodyProfile extends ChangeNotifier {
     await prefs.setString(_key, jsonEncode(toBackup()));
   }
 
-  Future<void> setWeight(double? kg) async {
+  /// Güncel kiloyu ayarlar ve (silme değilse) kilo geçmişine o günün kaydı
+  /// olarak ekler; aynı gün ikinci giriş öncekinin yerine geçer.
+  Future<void> setWeight(double? kg, {DateTime? at}) async {
     weightKg = kg == null ? null : kg.clamp(30, 250).toDouble();
+    if (weightKg != null) addWeightEntry(weightLog, WeightEntry(at ?? DateTime.now(), weightKg!));
     notifyListeners();
     final prefs = await SharedPreferences.getInstance();
     if (weightKg == null) {
       await prefs.remove(_weightKey);
     } else {
       await prefs.setDouble(_weightKey, weightKg!);
+      await prefs.setString(_weightLogKey, jsonEncode(weightLog.map((e) => e.toJson()).toList()));
     }
+  }
+
+  /// Kilo geçmişini siler (güncel kilo kalır).
+  Future<void> clearWeightLog() async {
+    weightLog.clear();
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_weightLogKey);
+  }
+
+  /// Aynı günün kaydını değiştirir, sıralı tutar, [weightLogCap] ile keser.
+  static void addWeightEntry(List<WeightEntry> log, WeightEntry e) {
+    log.removeWhere((x) => x.at.year == e.at.year && x.at.month == e.at.month && x.at.day == e.at.day);
+    log
+      ..add(e)
+      ..sort((a, b) => a.at.compareTo(b.at));
+    if (log.length > weightLogCap) log.removeRange(0, log.length - weightLogCap);
   }
 
   /// Onboarding'deki "Seni tanıyalım" adımı.
@@ -166,6 +200,21 @@ class BodyProfile extends ChangeNotifier {
     goals = [];
     onboardingDone = false;
     await save();
+  }
+}
+
+/// Kilo geçmişinin bir kaydı (yalnızca cihazda).
+class WeightEntry {
+  final DateTime at;
+  final double kg;
+  const WeightEntry(this.at, this.kg);
+
+  Map<String, dynamic> toJson() => {'at': at.toIso8601String(), 'kg': kg};
+
+  static WeightEntry? fromJson(Map<String, dynamic> j) {
+    final at = j['at'] is String ? DateTime.tryParse(j['at'] as String) : null;
+    final kg = (j['kg'] as num?)?.toDouble();
+    return at == null || kg == null ? null : WeightEntry(at, kg);
   }
 }
 
@@ -252,6 +301,17 @@ class BodyProgress extends ChangeNotifier {
   bool get onJourney => journeyAt != null;
   int get journeyIndex => (completedFor(journeyId) - journeyFrom).clamp(0, 1 << 20);
 
+  /// Kontrol noktası sonuçları (en yeni önce). Kilo içermez; hesap yedeğine girer.
+  final List<CheckpointResult> checkpoints = [];
+  static const checkpointCap = 60;
+
+  /// Bu yolculuktaki sonuçlar (yeniden başlatılmış yolculuğun eskileri hariç).
+  List<CheckpointResult> get journeyCheckpoints =>
+      journeyAt == null ? const [] : checkpoints.where((r) => !r.at.isBefore(journeyAt!)).toList();
+
+  /// [week] kontrol noktası bu yolculukta yapıldı mı?
+  CheckpointResult? checkpointFor(int week) => journeyAt == null ? null : Checkpoints.forWeek(checkpoints, week, since: journeyAt);
+
   /// Aktif plan ve yoğunluk ayarının son değişme zamanı (hesapta yeni olan kazanır).
   DateTime? settingsAt;
 
@@ -292,6 +352,12 @@ class BodyProgress extends ChangeNotifier {
       ..clear()
       ..addAll((j['intensity'] as Map? ?? {}).map((k, v) => MapEntry(k as String, (v as num).toInt())));
     activeProgramId = j['active'] as String?;
+    checkpoints
+      ..clear()
+      ..addAll((j['checkpoints'] as List? ?? [])
+          .whereType<Map>()
+          .map((e) => CheckpointResult.fromJson(Map<String, dynamic>.from(e)))
+          .whereType<CheckpointResult>());
     final jr = j['journey'];
     journeyAt = jr is Map && jr['at'] is String ? DateTime.tryParse(jr['at'] as String) : null;
     journeyFrom = jr is Map ? (jr['from'] as num?)?.toInt() ?? 0 : 0;
@@ -305,6 +371,7 @@ class BodyProgress extends ChangeNotifier {
         'intensity': _sorted(intensity),
         'active': activeProgramId,
         if (journeyAt != null) 'journey': {'at': journeyAt!.toIso8601String(), 'from': journeyFrom},
+        if (checkpoints.isNotEmpty) 'checkpoints': checkpoints.map((e) => e.toJson()).toList(),
         if (settingsAt != null) 'settingsAt': settingsAt!.toIso8601String(),
       };
 
@@ -340,6 +407,16 @@ class BodyProgress extends ChangeNotifier {
     intensity.remove(journeyId);
     easyStreak.remove(journeyId);
     settingsAt = DateTime.now();
+    await _save();
+  }
+
+  /// Kontrol noktası sonucunu kaydeder; aynı haftanın önceki sonucu (bu
+  /// yolculukta) yenisiyle değişir.
+  Future<void> recordCheckpoint(CheckpointResult r) async {
+    checkpoints.removeWhere((x) => x.week == r.week && (journeyAt == null || !x.at.isBefore(journeyAt!)));
+    checkpoints.insert(0, r);
+    checkpoints.sort((a, b) => b.at.compareTo(a.at));
+    if (checkpoints.length > checkpointCap) checkpoints.removeRange(checkpointCap, checkpoints.length);
     await _save();
   }
 
@@ -452,7 +529,10 @@ class BodyProgress extends ChangeNotifier {
     completed.clear();
     intensity.clear();
     easyStreak.clear();
+    checkpoints.clear();
     activeProgramId = null;
+    journeyAt = null;
+    journeyFrom = 0;
     settingsAt = null;
     await _save();
   }

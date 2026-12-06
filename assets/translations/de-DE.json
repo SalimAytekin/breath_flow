@@ -1559,7 +1559,17 @@
       "history": "Session history",
       "empty": "No sessions yet. Your progress will appear here after your first session.",
       "goBody": "Pick a session",
-      "coachHistory": "Camera sessions"
+      "coachHistory": "Camera sessions",
+      "measures": "Measurements",
+      "weight": "Weight",
+      "weightPrivate": "Kept on this device only; never sent to your account or analytics.",
+      "weightEmpty": "No weight entries yet. The weights you log become a chart here.",
+      "weightChange": "{} kg",
+      "addWeight": "Log weight",
+      "tests": "Check-in tests",
+      "testsEmpty": "As you do check-in tests, your results become a chart here.",
+      "needTwo": "One more measurement is needed to compare.",
+      "lowerBetter": "Lower is better for this test."
     },
     "coach": {
       "name": "AI Movement Coach",
@@ -1879,6 +1889,74 @@
       "thisWeek": "{}/{} sessions done this week",
       "estEnd": "Estimated arrival: {}",
       "you": "you are here"
+    },
+    "check": {
+      "baselineTitle": "Starting test",
+      "weekTitle": "Week {} check-in",
+      "dueTitle": "Check-in this week",
+      "dueBody": "{} short tests, about 5 min. The clearest way to see your progress.",
+      "firstStep": "starting test (~5 min), then {}",
+      "intro": "{} short tests, about 5 minutes. Measure where you are today without forcing it; we only compare you with yourself.",
+      "why": "We repeat them every 4 weeks so your progress shows up in numbers.",
+      "safety": "Stop the test if you feel pain, dizziness or shortness of breath. Stop when your form breaks.",
+      "begin": "Start the test",
+      "later": "Do it later",
+      "stepOf": "Test {} of {}",
+      "name": {
+        "sitToStand": "30-sec chair stand",
+        "pushUp": "Push-up",
+        "plank": "Plank",
+        "singleLegStand": "Single-leg stand",
+        "march": "1-min march in place",
+        "ytw": "Y-T-W",
+        "sitReach": "Sit and reach"
+      },
+      "pushUpVariant": {
+        "wall": "Wall push-up",
+        "knee": "Knee push-up",
+        "full": "Push-up"
+      },
+      "how": {
+        "sitToStand": "Sit on a chair without armrests, arms crossed on your chest. When the timer starts, stand up fully and sit back down for 30 seconds; count how many times you stand.",
+        "pushUp": {
+          "wall": "Stand an arm's length from a wall, hands at shoulder height. Keep your body straight, bring your chest toward the wall and push away. Count reps until your form breaks.",
+          "knee": "Knees on the floor, hands under your shoulders. Keep a straight line from knees to head, lower your chest and push up. Count reps until your form breaks.",
+          "full": "Hands under your shoulders, body straight as a board. Lower your chest and push up. Count reps until your form breaks."
+        },
+        "plank": "Elbows under your shoulders, body straight. Start the stopwatch; stop it when your lower back sags or your hips rise.",
+        "singleLegStand": "Stand next to a chair, hands on hips, on one leg. Start the stopwatch; stop when the other foot touches down or you need to hold on. Up to 60 sec.",
+        "march": "When the timer starts, jog or march briskly in place for 1 minute, lifting your knees. Then rate how hard it felt from 1 to 10.",
+        "ytw": "Lie face down or hinge forward at the hips. Make the letters Y, T and W with your arms in turn; each letter is one rep. Count reps until your form breaks.",
+        "sitReach": "Sit on the floor with legs straight. Breathing out, reach forward without forcing and hold 2 seconds. Choose where your fingertips reach."
+      },
+      "reach": {
+        "0": "My knees",
+        "1": "My shins",
+        "2": "My ankles",
+        "3": "My toes or beyond"
+      },
+      "effortVal": "effort {}/10",
+      "startTimer": "Start timer",
+      "stop": "Stop",
+      "stopEarly": "Finish early",
+      "restart": "Restart",
+      "enterReps": "How many reps did you do?",
+      "enterHold": "How many seconds did you hold?",
+      "enterEffort": "How hard was it? (1 very easy, 10 hardest)",
+      "enterReach": "Where did your fingertips reach?",
+      "saveNext": "Save and continue",
+      "skip": "Skip this test",
+      "finish": "Save results",
+      "doneTitle": "Check-in done",
+      "doneBaseline": "Your starting point is saved. We'll measure again in 4 weeks and compare.",
+      "doneImproved": "You're better than at the start in {} tests. Your work is paying off.",
+      "doneSteady": "Your results are saved. Numbers fluctuate; what matters most is keeping it up.",
+      "noneRecorded": "No tests were recorded this time.",
+      "better": "{}% better",
+      "up": "Better",
+      "same": "Same",
+      "lower": "Lower today",
+      "weightPrompt": "You can also log your weight. It stays on this device only and is added to your chart."
     },
     "sex": {
       "female": "Female",

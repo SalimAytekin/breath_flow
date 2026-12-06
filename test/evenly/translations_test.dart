@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:breathe_flow/features/body/domain/body_models.dart';
+import 'package:breathe_flow/features/body/domain/checkpoint.dart';
 import 'package:breathe_flow/features/body/domain/journey.dart';
 import 'package:breathe_flow/features/coach/application/coach_catalog.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
@@ -55,6 +56,11 @@ Set<String> _usedKeys() {
     'ev.sex.': Sex.values.map((e) => e.name).toList(),
     'ev.journey.phase.': JourneyPhase.values.map((e) => e.name).toList(),
     'ev.journey.phaseDesc.': JourneyPhase.values.map((e) => e.name).toList(),
+    'ev.check.name.': CheckTest.values.map((e) => e.name).toList(),
+    'ev.check.how.': CheckTest.values.where((e) => e != CheckTest.pushUp).map((e) => e.name).toList(),
+    'ev.check.how.pushUp.': PushUpVariant.values.map((e) => e.name).toList(),
+    'ev.check.pushUpVariant.': PushUpVariant.values.map((e) => e.name).toList(),
+    'ev.check.reach.': ['0', '1', '2', '3'],
     'ev.cap.': CoachCapability.values.map((e) => e.name).toList(),
     'ev.capSub.': CoachCapability.values.map((e) => e.name).toList(),
     'ev.level.': ['1', '2', '3'],
