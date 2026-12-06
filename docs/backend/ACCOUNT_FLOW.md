@@ -30,8 +30,10 @@ Eski `OnboardingScreen` artık açılmıyor (dosyası duruyor).
   parmak izlerini eklemek, yeni `google-services.json`. Sonra `google_sign_in` paketi ve düğme.
 - **Apple ile giriş.** iOS'ta Google girişi varsa App Store kuralı gereği zorunlu. Apple Developer'da
   "Sign in with Apple" yeteneği, Firebase'de Apple sağlayıcısı, `sign_in_with_apple` paketi.
-- **Firestore kuralları** (`firestore.rules`, commit 7870607): canlıya yüklenmedi. Zorunlu hesapla
-  her kullanıcı sunucuya yazacağı için yayın öncesi yüklenmeli. Kullanıcı onayı gerekli.
+- ~~Firestore kuralları~~ **Yüklendi (2026-12-07)**: `firebase deploy --only firestore:rules --project breathe-flow-app`.
+  Tek değişiklik `users/{uid}/evenly` kuralı (commit 7870607). Bilinen eski sorunlar, dokunulmadı:
+  istemci `users/{uid}.isPremium` ve `premium/` alt koleksiyonunu yazabiliyor (premium kendine açılabilir);
+  `connection_test/ping` okuması reddedildiği için premium tarafındaki internet kontrolü hep "bağlantı yok" diyor.
 - **Gizlilik politikası ve uygulama içi metinler**: vücut bilgilerinin yalnızca cihazda tutulduğu,
   kcal değerinin hesap yedeğine gittiği, zorunlu hesap. `docs/legal/` ve `legal_dialogs.dart`
   metinleri güncellenmeli. Play Console veri güvenliği formu da.
