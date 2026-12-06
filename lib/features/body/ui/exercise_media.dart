@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../domain/body_models.dart';
 import 'body_labels.dart';
@@ -19,7 +20,8 @@ class ExerciseMedia extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final c = exercise.category.color;
-    final media = exercise.media;
+    final slot = EvenlyAssets.exercise(exercise.id);
+    final media = exercise.media ?? (EvenlyAssets.has(slot) ? slot.path : null);
     return ClipRRect(
       borderRadius: BorderRadius.circular(radius),
       child: SizedBox(

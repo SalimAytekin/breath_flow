@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../data/premium_triggers_tr.dart';
+import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../models/premium_trigger.dart';
@@ -75,29 +76,31 @@ class ProgramCard extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
+            SizedBox(
               height: 92,
-              decoration: BoxDecoration(
-                borderRadius: const BorderRadius.vertical(top: Radius.circular(EvenlySpace.radiusCard)),
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [EvenlyColors.surfaceMove, Color.lerp(EvenlyColors.surface, EvenlyColors.move, 0.08)!],
+              child: Stack(fit: StackFit.expand, children: [
+                EvArt(
+                  EvenlyAssets.program(program.id),
+                  fallbackIcon: mainGoal.icon,
+                  scrim: EvenlyAssets.has(EvenlyAssets.program(program.id)),
+                  radius: const BorderRadius.vertical(top: Radius.circular(EvenlySpace.radiusCard)),
                 ),
-              ),
-              padding: const EdgeInsets.all(14),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(mainGoal.icon, color: EvenlyColors.move, size: 28),
-                  const Spacer(),
-                  if (program.premium && !premium)
-                    EvTag(program.freeWeeks > 0 ? 'ev.tag.freeStart'.tr() : 'ev.tag.premium'.tr(),
-                        color: program.freeWeeks > 0 ? EvenlyColors.move : EvenlyColors.breath)
-                  else if (!program.premium)
-                    EvTag('ev.tag.free'.tr()),
-                ],
-              ),
+                Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Icon(mainGoal.icon, color: EvenlyColors.move, size: 28),
+                      const Spacer(),
+                      if (program.premium && !premium)
+                        EvTag(program.freeWeeks > 0 ? 'ev.tag.freeStart'.tr() : 'ev.tag.premium'.tr(),
+                            color: program.freeWeeks > 0 ? EvenlyColors.move : EvenlyColors.breath)
+                      else if (!program.premium)
+                        EvTag('ev.tag.free'.tr()),
+                    ],
+                  ),
+                ),
+              ]),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),

@@ -1,5 +1,6 @@
 import 'features/body/application/body_state.dart';
 import 'evenly/access/evenly_access.dart';
+import 'evenly/assets/evenly_assets.dart';
 import 'features/coach/application/coach_history.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'features/body/data/body_content.dart';
@@ -94,6 +95,7 @@ void main() async {
     // 🌍 Easy Localization başlat
     await EasyLocalization.ensureInitialized();
     await initializeDateFormatting();
+  await EvenlyAssets.init();
     
     // ⚡ Sadece Firebase'i bekle - UI'yı bloklamadan
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);

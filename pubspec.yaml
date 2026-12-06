@@ -177,6 +177,13 @@ flutter:
     - assets/icons/
     - assets/translations/
     - assets/content/body/
+    # Evenly görselleri (bkz. docs/design/ASSET_REQUIREMENTS.md)
+    - assets/evenly/cards/
+    - assets/evenly/programs/
+    - assets/evenly/goals/
+    - assets/evenly/categories/
+    - assets/evenly/regions/
+    - assets/evenly/exercises/
     # assets/videos/ - ARTIK KULLANILMIYOR (video yerine statik resim)
     - google_fonts/
   

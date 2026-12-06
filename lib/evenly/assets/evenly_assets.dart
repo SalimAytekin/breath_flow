@@ -1,0 +1,129 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../theme/evenly_theme.dart';
+
+/// Görsel türü. Dekoratif kart görselleri ile öğretici hareket görselleri
+/// AYRI tutulur: öğretici görseller hareketi doğru göstermek zorundadır ve
+/// fizyoterapist onayı gerektirir; dekoratif görseller yalnızca atmosferdir.
+enum AssetKind { decorative, instructional }
+
+/// Bir görsel yuvası: dosya yolu, en/boy oranı ve metin için güvenli alan.
+/// Metin, buton ve ilerleme her zaman Flutter tarafından çizilir; görselin
+/// içine yazı GÖMÜLMEZ (çeviri ve erişilebilirlik için).
+@immutable
+class AssetSlot {
+  final String id;
+  final String path;
+  final double aspect; // genişlik / yükseklik
+  final AssetKind kind;
+
+  /// Görseldeki kişinin/odağın yeri; `BoxFit.cover` kırpmasında korunur.
+  final Alignment focal;
+
+  /// Metnin okunması için görselin üstüne çizilecek karartma yönü.
+  final Alignment scrimFrom;
+
+  const AssetSlot(this.id, this.path, {required this.aspect, this.kind = AssetKind.decorative, this.focal = Alignment.centerRight, this.scrimFrom = Alignment.bottomLeft});
+}
+
+/// Tüm Evenly görsellerinin TEK kayıt yeri. Dosya adları ve ölçüler
+/// `docs/design/ASSET_REQUIREMENTS.md` ile birebir aynıdır. Dosya henüz
+/// yoksa bileşenler yer tutucu çizer; görsel eklemek için yalnızca dosyayı
+/// doğru yola koymak ve pubspec'te klasörün listelendiğinden emin olmak yeterli.
+abstract final class EvenlyAssets {
+  static const root = 'assets/evenly';
+
+  // ── dekoratif kartlar ──
+  static const todayHero = AssetSlot('today_hero', '$root/cards/today_hero.webp', aspect: 4 / 5, focal: Alignment.topRight);
+  static const dailySession = AssetSlot('daily_session', '$root/cards/daily_session.webp', aspect: 16 / 9);
+  static const coachHero = AssetSlot('coach_hero', '$root/cards/coach_hero.webp', aspect: 4 / 5, focal: Alignment.topCenter);
+  static const coachTeaser = AssetSlot('coach_teaser', '$root/cards/coach_teaser.webp', aspect: 16 / 9);
+  static const mindCard = AssetSlot('mind_card', '$root/cards/mind_card.webp', aspect: 16 / 9);
+  static const progressCard = AssetSlot('progress_card', '$root/cards/progress_card.webp', aspect: 16 / 9);
+  static const onboardingHero = AssetSlot('onboarding_hero', '$root/cards/onboarding_hero.webp', aspect: 9 / 16, focal: Alignment.center);
+
+  static AssetSlot program(String id) => AssetSlot('program_$id', '$root/programs/$id.webp', aspect: 25 / 11);
+  static AssetSlot goal(String goal) => AssetSlot('goal_$goal', '$root/goals/$goal.webp', aspect: 1);
+  static AssetSlot category(String cat) => AssetSlot('category_$cat', '$root/categories/$cat.webp', aspect: 3 / 2);
+  static AssetSlot region(String area) => AssetSlot('region_$area', '$root/regions/$area.webp', aspect: 1, focal: Alignment.center);
+
+  // ── öğretici hareket görselleri ──
+  static AssetSlot exercise(String id) =>
+      AssetSlot('exercise_$id', '$root/exercises/$id.webp', aspect: 4 / 3, kind: AssetKind.instructional, focal: Alignment.center);
+
+  static Set<String>? _available;
+
+  /// Uygulama açılışında bir kez çağrılır. Hata olursa tüm görseller yer
+  /// tutucu ile gösterilir (uygulama çökmez).
+  static Future<void> init([AssetBundle? bundle]) async {
+    try {
+      final m = await AssetManifest.loadFromAssetBundle(bundle ?? rootBundle);
+      _available = m.listAssets().where((a) => a.startsWith(root)).toSet();
+    } catch (e) {
+      if (kDebugMode) debugPrint('EvenlyAssets.init: $e');
+      _available = {};
+    }
+  }
+
+  @visibleForTesting
+  static void debugSetAvailable(Set<String>? paths) => _available = paths;
+
+  static bool has(AssetSlot s) => _available?.contains(s.path) ?? false;
+}
+
+/// Bir yuvayı çizer: dosya varsa görsel, yoksa [fallback] rengine göre
+/// sakin bir degrade. Metin okunurluğu için isteğe bağlı karartma.
+class EvArt extends StatelessWidget {
+  final AssetSlot slot;
+  final Color fallback;
+  final IconData? fallbackIcon;
+  final bool scrim;
+  final BorderRadius? radius;
+  const EvArt(this.slot, {super.key, this.fallback = EvenlyColors.move, this.fallbackIcon, this.scrim = false, this.radius});
+
+  @override
+  Widget build(BuildContext context) {
+    final img = EvenlyAssets.has(slot);
+    Widget child = img
+        ? Image.asset(slot.path, fit: BoxFit.cover, alignment: slot.focal, errorBuilder: (_, __, ___) => _placeholder())
+        : _placeholder();
+    if (scrim) {
+      child = Stack(fit: StackFit.expand, children: [
+        child,
+        DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: slot.scrimFrom,
+              end: -slot.scrimFrom,
+              colors: [EvenlyColors.background.withValues(alpha: 0.85), EvenlyColors.background.withValues(alpha: 0.0)],
+            ),
+          ),
+        ),
+      ]);
+    }
+    return ClipRRect(borderRadius: radius ?? BorderRadius.zero, child: child);
+  }
+
+  Widget _placeholder() => DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color.lerp(EvenlyColors.surface, fallback, 0.20)!, EvenlyColors.surface],
+          ),
+        ),
+        child: fallbackIcon == null
+            ? const SizedBox.expand()
+            : LayoutBuilder(
+                builder: (_, c) => Stack(children: [
+                  Positioned(
+                    right: -c.maxHeight * 0.12,
+                    bottom: -c.maxHeight * 0.18,
+                    child: Icon(fallbackIcon, size: c.maxHeight * 0.9, color: fallback.withValues(alpha: 0.10)),
+                  ),
+                ]),
+              ),
+      );
+}
