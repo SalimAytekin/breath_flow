@@ -1,28 +1,87 @@
+import 'dart:io' show Platform;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_tts/flutter_tts.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-/// Seans oynatıcısının sesli rehberi. Dil uygulamanın diline göre seçilir;
-/// TTS motoru o dili desteklemiyorsa sessizce susar.
+/// Telefonda seçilebilecek bir TTS sesi.
+@immutable
+class VoiceOption {
+  final String name;
+  final String locale;
+
+  /// İnternet gerektiren (sunucu) ses; yerel karşılığı yoksa listelenir.
+  final bool online;
+  const VoiceOption(this.name, this.locale, {this.online = false});
+
+  Map<String, String> get asMap => {'name': name, 'locale': locale};
+
+  @override
+  bool operator ==(Object other) => other is VoiceOption && other.name == name && other.locale == locale;
+
+  @override
+  int get hashCode => Object.hash(name, locale);
+}
+
+/// Motorun döndürdüğü ham ses listesinden kullanıcıya gösterilecek sesleri çıkarır.
+///
+/// Cihaz testi (2026-12-06, Google TTS, tr-TR): 11 kayıt döndü ama yalnız 4 farklı
+/// ses var (cfs, efu, mfm, tmc); çoğunun "-local" ve "-network" eşi var, ayrıca
+/// eski API'nin "tr-TR-language" takma adı. Her ses bir kez listelenir; yerel eşi
+/// varsa o seçilir (koç komutları gecikmesiz ve internetsiz çalışmalı).
+List<VoiceOption> pickVoices(List<dynamic> raw, String locale) {
+  final lang = locale.substring(0, 2).toLowerCase();
+  final byId = <String, VoiceOption>{};
+  for (final v in raw) {
+    if (v is! Map) continue;
+    final name = '${v['name'] ?? ''}';
+    final loc = '${v['locale'] ?? ''}';
+    if (name.isEmpty || !loc.toLowerCase().startsWith(lang)) continue;
+    final features = '${v['features'] ?? ''}';
+    if (features.contains('notInstalled') || features.contains('legacySetLanguageVoice')) continue;
+    final online = '${v['network_required']}' == '1' || '${v['network_required']}' == 'true';
+    final id = name.replaceAll(RegExp(r'-(local|network)$'), '');
+    final prev = byId[id];
+    if (prev == null || (prev.online && !online)) byId[id] = VoiceOption(name, loc, online: online);
+  }
+  final list = byId.values.toList()
+    ..sort((a, b) {
+      if (a.online != b.online) return a.online ? 1 : -1; // önce internetsiz olanlar
+      return a.name.compareTo(b.name);
+    });
+  return list;
+}
+
+/// Seans oynatıcısının ve kamera koçunun sesli rehberi. Dil uygulamanın diline
+/// göre seçilir; TTS motoru o dili desteklemiyorsa sessizce susar.
+///
+/// Ses seçimi: telefonda Google TTS varsa o motor kullanılır (Samsung vb. kendi
+/// motorlarında çoğu zaman Türkçe yok); kullanıcı "Koç sesi" ayarından bir ses
+/// seçtiyse o ses, seçmediyse motorun varsayılanı.
 class EvenlyVoice {
   final FlutterTts _tts = FlutterTts();
   bool enabled;
   bool _ready = false;
+  String _locale = 'en-US';
 
   EvenlyVoice({this.enabled = true});
 
+  static const googleEngine = 'com.google.android.tts';
   static const _locales = {'tr': 'tr-TR', 'en': 'en-US', 'de': 'de-DE', 'es': 'es-ES'};
+  static String prefKey(String languageCode) => 'ev_voice_$languageCode';
 
   Future<void> init(String languageCode) async {
     try {
+      if (!kIsWeb && Platform.isAndroid) await _preferGoogleEngine();
       final loc = _locales[languageCode] ?? 'en-US';
       final ok = await _tts.isLanguageAvailable(loc);
-      await _tts.setLanguage(ok == true ? loc : 'en-US');
-      if (kDebugMode) {
-        // Cihaz testi: telefonda bu dil için hangi sesler var (ses seçimi için).
-        final engine = await _tts.getDefaultEngine;
-        final voices = (await _tts.getVoices as List?) ?? const [];
-        final mine = voices.where((v) => '${(v as Map)['locale']}'.toLowerCase().startsWith(loc.substring(0, 2).toLowerCase()));
-        debugPrint('EvenlyVoice engine=$engine voices(${mine.length}): ${mine.toList()}');
+      _locale = ok == true ? loc : 'en-US';
+      await _tts.setLanguage(_locale);
+      final prefs = await SharedPreferences.getInstance();
+      final saved = prefs.getString(prefKey(languageCode));
+      if (saved != null && saved.isNotEmpty) {
+        final match = (await voices()).where((v) => v.name == saved);
+        if (match.isNotEmpty) await _tts.setVoice(match.first.asMap);
       }
       await _tts.setSpeechRate(0.5);
       await _tts.setVolume(1.0);
@@ -32,6 +91,48 @@ class EvenlyVoice {
       if (kDebugMode) debugPrint('EvenlyVoice init: $e');
     }
   }
+
+  Future<void> _preferGoogleEngine() async {
+    try {
+      final current = await _tts.getDefaultEngine;
+      if (current == googleEngine) return;
+      final engines = (await _tts.getEngines as List?) ?? const [];
+      if (engines.map((e) => '$e').contains(googleEngine)) await _tts.setEngine(googleEngine);
+    } catch (_) {}
+  }
+
+  /// Bu dil için seçilebilecek sesler (init'ten sonra).
+  Future<List<VoiceOption>> voices() async {
+    try {
+      final raw = (await _tts.getVoices as List?) ?? const [];
+      return pickVoices(raw, _locale);
+    } catch (_) {
+      return const [];
+    }
+  }
+
+  /// Sesi hemen uygular (önizleme). null: motorun varsayılanı.
+  Future<void> useVoice(VoiceOption? v) async {
+    try {
+      if (v == null) {
+        await _tts.setLanguage(_locale);
+      } else {
+        await _tts.setVoice(v.asMap);
+      }
+    } catch (_) {}
+  }
+
+  static Future<void> saveChoice(String languageCode, VoiceOption? v) async {
+    final prefs = await SharedPreferences.getInstance();
+    if (v == null) {
+      await prefs.remove(prefKey(languageCode));
+    } else {
+      await prefs.setString(prefKey(languageCode), v.name);
+    }
+  }
+
+  static Future<String?> savedChoice(String languageCode) async =>
+      (await SharedPreferences.getInstance()).getString(prefKey(languageCode));
 
   Future<void> say(String text, {bool interrupt = true}) async {
     if (!enabled || !_ready || text.isEmpty) return;

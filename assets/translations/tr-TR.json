@@ -1432,7 +1432,19 @@
       "restSet": "Dinlen",
       "restNext": "Dinlen. Sıradaki: {}",
       "switchSide": "Taraf değiştir",
-      "done": "Harika iş. Seans bitti."
+      "done": "Harika iş. Seans bitti.",
+      "title": "Koç sesi",
+      "intro": "Telefonundaki seslerden birini seç. Dokununca örnek cümleyi duyarsın.",
+      "default": "Telefonun varsayılanı",
+      "defaultDetail": "Telefon ayarlarındaki ses",
+      "n": "Ses {}",
+      "offline": "İnternetsiz çalışır",
+      "online": "İnternet gerekir, gecikebilir",
+      "none": "Bu dil için telefonunda başka ses bulunamadı.",
+      "hint": "Sesler telefonun konuşma motorundan gelir; telefona göre değişir. Google Konuşma Hizmetleri ayarlarından yeni ses paketleri indirebilirsin.",
+      "sample": "Harika gidiyorsun. Şimdi başını yavaşça sağa eğ.",
+      "setting": "Koç sesi",
+      "settingSub": "Sesli rehberin sesini seç"
     },
     "summary": {
       "title": "Seans tamamlandı",

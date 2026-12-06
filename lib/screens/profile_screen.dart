@@ -21,6 +21,7 @@ import '../services/notification_service.dart';
 import '../widgets/smart_premium_dialog.dart';
 import '../providers/premium_provider.dart';
 import '../models/premium_trigger.dart';
+import '../evenly/settings/coach_voice_screen.dart';
 
 /// 👤 Professional Profile Screen
 /// Redesigned with Deep Night Serenity theme system
@@ -436,6 +437,15 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
                           onTap: () {
                             _showLanguageSelector(context);
                           },
+                        ),
+                        const Divider(height: AppSpacing.large),
+                        _buildSettingItem(
+                          icon: FeatherIcons.volume2,
+                          title: 'ev.voice.setting'.tr(),
+                          subtitle: 'ev.voice.settingSub'.tr(),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute(builder: (_) => const CoachVoiceScreen()),
+                          ),
                         ),
                         const Divider(height: AppSpacing.large),
                         _buildSettingItem(

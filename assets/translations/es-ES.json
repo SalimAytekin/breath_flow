@@ -1424,7 +1424,19 @@
       "restSet": "Rest",
       "restNext": "Rest. Up next: {}",
       "switchSide": "Switch sides",
-      "done": "Great work. Session complete."
+      "done": "Great work. Session complete.",
+      "title": "Coach voice",
+      "intro": "Pick one of the voices on your phone. Tap to hear a sample.",
+      "default": "Phone default",
+      "defaultDetail": "The voice set in your phone settings",
+      "n": "Voice {}",
+      "offline": "Works offline",
+      "online": "Needs internet, may lag",
+      "none": "No other voices for this language on your phone.",
+      "hint": "Voices come from your phone's speech engine and vary by phone. You can download more voice packs in Google Speech Services settings.",
+      "sample": "You're doing great. Now slowly tilt your head to the right.",
+      "setting": "Coach voice",
+      "settingSub": "Choose the voice guide's voice"
     },
     "summary": {
       "title": "Session complete",
