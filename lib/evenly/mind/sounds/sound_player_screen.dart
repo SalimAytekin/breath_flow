@@ -5,6 +5,7 @@ import '../../../models/sound_item.dart';
 import '../../../providers/audio_provider.dart';
 import '../../theme/evenly_theme.dart';
 import '../../widgets/evenly_widgets.dart';
+import '../mind_favorites.dart';
 import 'mind_audio.dart';
 import 'mixer_sheet.dart' show SleepTimerPicker, VolumeSlider;
 
@@ -101,7 +102,7 @@ class _SoundPlayerScreenState extends State<SoundPlayerScreen> {
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
-                                  const SizedBox(width: 48),
+                                  SizedBox(width: 48, child: FavoriteButton.sound(s)),
                                 ],
                               ),
                             ),

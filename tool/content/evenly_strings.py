@@ -288,6 +288,11 @@ S = {
     "sound.timerOff": ("Kapalı", "Off"),
     "sound.timerLeft": ("{} sonra kapanır", "Stops in {}"),
     "sound.open": ("Aç", "Open"),
+    # --- Favoriler (Faz 4) ---
+    "fav.title": ("Favoriler", "Favorites"),
+    "fav.empty": ("Henüz favorin yok. Bir nefes egzersizinde ya da seste kalbe dokunarak ekleyebilirsin.", "No favorites yet. Tap the heart on a breathing exercise or a sound to add one."),
+    "fav.add": ("Favorilere ekle", "Add to favorites"),
+    "fav.remove": ("Favorilerden çıkar", "Remove from favorites"),
     # --- Uyku (Faz 3) ---
     "sleep.title": ("Uyku", "Sleep"),
     "sleep.hubTitle": ("Uyku takibi ve analizi", "Sleep tracking and insights"),

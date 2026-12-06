@@ -10,6 +10,7 @@ import '../theme/evenly_theme.dart';
 import '../widgets/evenly_widgets.dart';
 import 'breath_player_screen.dart';
 import 'mind_catalog.dart';
+import 'mind_favorites.dart';
 
 /// Nefes seansı hazırlığı: ritim, süre ve (ruh hali akışında) arka plan sesi.
 /// Tek "Başla" ile oynatıcı açılır.
@@ -59,6 +60,7 @@ class _BreathSetupScreenState extends State<BreathSetupScreen> {
     return EvPage(
       title: mood == null ? '' : mood.labelKey.tr(),
       glow: EvenlyColors.breath,
+      actions: [FavoriteButton.exercise(e)],
       bottom: EvButton('ev.mind.start'.tr(), icon: Icons.play_arrow_rounded, kind: EvButtonKind.breath, onPressed: _start),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 32),

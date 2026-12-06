@@ -1,5 +1,6 @@
 import 'package:breathe_flow/data/sounds_loader.dart';
 import 'package:breathe_flow/evenly/mind/mind_catalog.dart';
+import 'package:breathe_flow/evenly/mind/mind_favorites.dart';
 import 'package:breathe_flow/evenly/mind/sounds/mind_audio.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -35,6 +36,19 @@ void main() {
       expect(mix.isMix, isTrue);
       expect(mix.title, '${sounds[0].name} · ${sounds[1].name}');
       expect(mix.imagePath, sounds[0].imagePath);
+    });
+  });
+
+  group('Favoriler', () {
+    test('kayıtlı kimliklerle eşleşir, katalog sırasında, bilinmeyenler atlanır', () {
+      final ex = MindCatalog.exercises();
+      final snd = MindCatalog.sounds();
+      final favEx = favoriteExercises([ex[3].type.name, 'yok', ex[0].type.name]);
+      expect(favEx.first.type, ex[0].type);
+      expect(favEx.map((e) => e.type).toSet(), {ex[0].type, ex[3].type});
+      final favS = favoriteSounds([snd[5].id, 'yok', snd[1].id]);
+      expect(favS.map((s) => s.id), [snd[1].id, snd[5].id]);
+      expect(favoriteExercises(const []), isEmpty);
     });
   });
 }

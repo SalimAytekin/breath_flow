@@ -14,7 +14,7 @@ import '../providers/user_preferences_provider.dart';
 import '../providers/auth_provider.dart';
 import '../widgets/professional_card.dart';
 import '../widgets/global_background.dart';
-import '../screens/favorites_screen.dart';
+import '../evenly/mind/mind_favorites.dart';
 import '../screens/login_screen.dart';
 import '../screens/main_navigation_screen.dart';
 import '../services/notification_service.dart';
@@ -1037,7 +1037,7 @@ class _ProfileScreenState extends State<ProfileScreen> with SingleTickerProvider
   void _navigateToFavoritesScreen(BuildContext context) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (context) => const FavoritesScreen(),
+        builder: (context) => const MindFavoritesScreen(),
       ),
     );
   }

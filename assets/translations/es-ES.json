@@ -1668,6 +1668,12 @@
       "timerLeft": "Stops in {}",
       "open": "Open"
     },
+    "fav": {
+      "title": "Favorites",
+      "empty": "No favorites yet. Tap the heart on a breathing exercise or a sound to add one.",
+      "add": "Add to favorites",
+      "remove": "Remove from favorites"
+    },
     "sleep": {
       "title": "Sleep",
       "hubTitle": "Sleep tracking and insights",

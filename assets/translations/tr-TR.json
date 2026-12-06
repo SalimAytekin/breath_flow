@@ -1676,6 +1676,12 @@
       "timerLeft": "{} sonra kapanır",
       "open": "Aç"
     },
+    "fav": {
+      "title": "Favoriler",
+      "empty": "Henüz favorin yok. Bir nefes egzersizinde ya da seste kalbe dokunarak ekleyebilirsin.",
+      "add": "Favorilere ekle",
+      "remove": "Favorilerden çıkar"
+    },
     "sleep": {
       "title": "Uyku",
       "hubTitle": "Uyku takibi ve analizi",

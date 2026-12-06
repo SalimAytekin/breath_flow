@@ -124,8 +124,27 @@ Ayrıca: eski ana sayfadaki çevrilmemiş "Uyku Takibi & Analizi" metni `ev.slee
 8. **Rüya günlüğü:** Eski kayıtların listede görünmesi (cihazdaki + hesaptaki), düzenleme, silme; ücretsiz hesapta 6. kayıtta premium penceresi. Klavye açılınca alanlar kayıyor mu?
 9. Büyük yazı boyutunda (Ayarlar > Yazı tipi boyutu) ses ve uyku ekranları.
 
-### Faz 4 (onayından sonra)
-Silinecekler: `sounds_screen.dart`, `immersive_sound_player_screen.dart`, `widgets/mixer_panel.dart`, `sound_card.dart`,
-`sleep_hub_screen.dart`, `sleep_input_screen.dart`, `sleep_analytics_screen.dart`, `sleep_journal_screen.dart`, `sleep_screen.dart`,
-`home_screen.dart`, `explore_screen.dart`, `mood_detail_screen.dart` ve bunlara bağlı eski widget'lar; önce başka yerden
-açılıp açılmadıkları kontrol edilecek.
+### Faz 4 — eski Mind ekranları silindi (2026-12-06)
+Ürün sahibi telefonda görmeden Faz 4'e geçilmesini onayladı. Yalnız **Mind'a ait** ve yeni ekranlar
+bağlandıktan sonra hiçbir yerden açılmayan dosyalar silindi (import grafiğiyle kontrol edildi, ~19.400 satır):
+- Ekranlar: `home_screen`, `explore_screen`, `mood_detail_screen`, `breathing_screen`, `exercise_list_screen`,
+  `favorites_screen`, `sounds_screen`, `immersive_sound_player_screen`, `sleep_screen`, `sleep_hub_screen`,
+  `sleep_input_screen`, `sleep_analytics_screen`, `sleep_journal_screen`.
+- Widget'lar: `mixer_panel`, `sound_card`, `sound_player_card`, `breathing_animation`, `breathing_exercise_card`,
+  `session_completion_dialog`, `fullscreen_confetti_widget`, `empty_state`, `professional_app_bar`, `professional_button`,
+  `sleep_stats_widget`, `sleep/sleep_analytics_body`, `weekly_summary_card`, `shared/mode_section_label`, ve eski ana
+  sayfayı açan kullanılmayan `widgets/auth_wrapper`.
+
+Favoriler: eski Favoriler ekranı eski ses/nefes ekranlarını açıyordu. Yerine `lib/evenly/mind/mind_favorites.dart`
+(Profil > Favorilerim'den açılır) yazıldı; favori nefes → nefes hazırlık, favori ses → yeni oynatıcı. Eski ekranlarla
+birlikte favori ekleme yolu da gideceği için **ses oynatıcıya ve nefes hazırlık ekranına kalp düğmesi** eklendi.
+Favoriler aynı yerde saklanıyor (`UserPreferencesProvider`, `favorite_exercises` / `favorite_sounds`).
+
+Bilerek bırakılanlar:
+- **Nunito/Cinzel fontları ve `GlobalBackground`**: hâlâ eski Profil, giriş/kayıt, onboarding ve premium pencerelerinde
+  kullanılıyor. Bunları kaldırmak o ekranların Evenly'ye taşınmasını gerektirir (ayrı iş).
+- Mind dışındaki zaten kullanılmayan eski dosyalar (`ai_fitness` ekranları, `splash_screen`, `screens/auth_wrapper` vb.)
+  bu fazın kapsamı dışında; dokunulmadı.
+
+Telefonda ek olarak bak: Profil > Favorilerim (eski favoriler görünüyor mu), ses oynatıcı ve nefes hazırlık
+ekranındaki kalp düğmesi.

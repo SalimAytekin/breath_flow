@@ -6,6 +6,7 @@ import 'package:breathe_flow/evenly/access/evenly_access.dart';
 import 'package:breathe_flow/evenly/mind/breath_setup_screen.dart';
 import 'package:breathe_flow/evenly/mind/mind_catalog.dart';
 import 'package:breathe_flow/evenly/mind/mind_summary_screen.dart';
+import 'package:breathe_flow/evenly/mind/mind_favorites.dart';
 import 'package:breathe_flow/evenly/mind/sleep/dream_journal_screen.dart';
 import 'package:breathe_flow/evenly/mind/sleep/dream_journal_store.dart';
 import 'package:breathe_flow/evenly/mind/sleep/sleep_center_screen.dart';
@@ -177,6 +178,11 @@ void main() {
           mood: MindCatalog.moods.first,
         ),
     'mindSummary': () => MindSummaryScreen(exercise: MindCatalog.exercises().first, seconds: 180, cycles: 11),
+    'favorites': () => MindFavoritesScreen(
+          exerciseIds: MindCatalog.exercises().take(3).map((e) => e.type.name).toList(),
+          soundIds: MindCatalog.sounds().reversed.take(3).map((s) => s.id).toList(),
+        ),
+    'favoritesEmpty': () => const MindFavoritesScreen(),
     'sounds': () => const SoundLibraryScreen(),
     'soundPlayer': () => SoundPlayerScreen(sound: MindCatalog.sounds().first),
     'soundPlayerLong': () => SoundPlayerScreen(sound: MindCatalog.sounds().last),
