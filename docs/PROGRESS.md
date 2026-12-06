@@ -68,8 +68,18 @@ Değişiklikler: `tempo_squat` Sv3→2, `side_plank` Sv2→1 (diz bükülü), `h
 4. Seans oynatıcı: TTS dilleri, ekran açık kalma, arka plana geçiş.
 5. Ödeme akışı değişmedi; yine de premium ekranlarının yeni kabukta doğru açıldığı.
 
+## 10b. Cihaz testi bulguları (2026-12-06, Android, boyun yana eğme)
+- Önizleme native PreviewView + ML Kit GraphicOverlay'e taşındı (Flutter Texture döndürme/örtüşme sorunu çözüldü); kırpmasız 3:4 kutu, dikey kilit.
+- ML Kit GPU mini-benchmark süreci çöktü → dedektör CPU'ya sabitlendi. Ölçüm: 23–25 fps, çıkarım 25–35 ms.
+- Titreme: çizimde One Euro filtresi; kalibrasyonda kare başı titreşim toplamı yerine 500 ms pencerede net yer değiştirme.
+- Kullanıcı ne yapacağını anlamadı → adım adım yönlendirme (önce sağ, tut geri sayımı, ortaya dön, sol) + hedef çubuğu (oyunlaştırılmış).
+- Son oturum: 6 tekrar, tepe açılar ~21° / 17°, omuz kaldırma uyarısı doğru tetiklendi.
+- Ses: Google TTS motoru tercih edilir; Profil > Koç sesi. Türkçe önerilen ses `tr-tr-x-efu` (ürün sahibinin seçimi).
+- **Fizyo kararı:** boyun yana eğme eşiği 15° ve tutma 2 sn olarak kalır — ağrısız/rahat açıklık ilkesi, 2B ölçüm gonyometreden düşük okur, yazılı talimat ("İki saniye bekle") ile tutarlı.
+- Kalan cihaz testleri: squat ve sandalyeden kalkma (tüm vücut kadrajı, gerekirse "uzak mod"), arka kamera, seans oynatıcıda TTS, 10 dk ısınma/pil.
+
 ## 11. Açık işler / sonraki adımlar
-- [ ] Cihaz testleri (§10) ve eşik ayarı.
+- [ ] Cihaz testleri (§10, §10b'de kalanlar) ve squat/kalkma eşik ayarı.
 - [ ] Sunucu doğrulamasını staging'de kur → istemciyi bağla → kuralları deploy et (sıra: `SECURITY_REVIEW.md` §4). **Onayın gerekiyor.**
 - [ ] iOS native landmark kaynağı (aynı v1 sözleşmesi).
 - [ ] Önden squat modu (diz valgusu) — şu an ölçülmüyor.
