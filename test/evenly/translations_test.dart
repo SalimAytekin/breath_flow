@@ -51,6 +51,7 @@ Set<String> _usedKeys() {
     'ev.length.': SessionLength.values.map((e) => e.name).toList(),
     'ev.effort.': Effort.values.map((e) => e.name).toList(),
     'ev.effortResult.': Effort.values.map((e) => e.name).toList(),
+    'ev.sex.': Sex.values.map((e) => e.name).toList(),
     'ev.cap.': CoachCapability.values.map((e) => e.name).toList(),
     'ev.capSub.': CoachCapability.values.map((e) => e.name).toList(),
     'ev.level.': ['1', '2', '3'],

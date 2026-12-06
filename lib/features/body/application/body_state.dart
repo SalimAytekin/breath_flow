@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../domain/energy.dart';
 import '../domain/body_models.dart';
 import '../domain/session_builder.dart';
 
@@ -31,10 +32,18 @@ class BodyProfile extends ChangeNotifier {
   bool voiceGuide = true;
   bool loaded = false;
 
-  /// İsteğe bağlı kilo (kg); yalnızca kalori tahmini için. Hesap yedeğine
-  /// girmez, sadece bu cihazda saklanır.
+  /// Vücut ölçüleri: yalnızca kalori tahmini için. Hesap yedeğine ve
+  /// Analytics'e girmez, sadece bu cihazda saklanır.
   double? weightKg;
+  int? heightCm;
+  int? birthYear;
+  Sex? sex;
   static const _weightKey = 'evenly_body_weight_v1';
+  static const _metricsKey = 'evenly_body_metrics_v1';
+
+  int? get age => birthYear == null ? null : DateTime.now().year - birthYear!;
+
+  EnergyBasis get energyBasis => EnergyBasis(kg: weightKg, heightCm: heightCm, age: age, sex: sex);
 
   /// Son değişiklik zamanı; hesap yedeğinde yeni olan kazanır.
   DateTime? updatedAt;
@@ -54,6 +63,13 @@ class BodyProfile extends ChangeNotifier {
       final raw = prefs.getString(_key);
       if (raw != null) _apply(jsonDecode(raw) as Map<String, dynamic>);
       weightKg = prefs.getDouble(_weightKey);
+      final m = prefs.getString(_metricsKey);
+      if (m != null) {
+        final j = jsonDecode(m) as Map<String, dynamic>;
+        heightCm = (j['height'] as num?)?.toInt();
+        birthYear = (j['birthYear'] as num?)?.toInt();
+        sex = j['sex'] == null ? null : _byName(Sex.values, j['sex'] as String, Sex.unspecified);
+      }
     } catch (e) {
       if (kDebugMode) debugPrint('BodyProfile load: $e');
     }
@@ -118,6 +134,16 @@ class BodyProfile extends ChangeNotifier {
     } else {
       await prefs.setDouble(_weightKey, weightKg!);
     }
+  }
+
+  /// Onboarding'deki "Seni tanıyalım" adımı.
+  Future<void> setMetrics({required double weightKg, required int heightCm, required int age, required Sex sex}) async {
+    this.heightCm = heightCm.clamp(120, 230);
+    birthYear = DateTime.now().year - age.clamp(16, 100);
+    this.sex = sex;
+    await setWeight(weightKg);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_metricsKey, jsonEncode({'height': this.heightCm, 'birthYear': birthYear, 'sex': sex.name}));
   }
 
   Future<void> setVoice(bool on) async {

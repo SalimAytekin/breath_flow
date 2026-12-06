@@ -1,13 +1,41 @@
 /// Seans sırasında harcanan yaklaşık enerji (kcal).
 ///
-/// Yöntem: MET × 3,5 × kg / 200 = kcal/dk (ACSM). MET değerleri 2024 Adult
-/// Compendium of Physical Activities'teki karşılıklarına göre kategori, seviye
-/// ve darbe (zıplama) bilgisinden seçilir. Sonuç bir tahmindir: kişiden kişiye
-/// ±%20–30 sapabilir; ekranda her zaman "yaklaşık" olarak gösterilir.
+/// Yöntem: kcal/dk = MET × kişinin dinlenme enerjisi (kcal/dk). Boy, yaş ve
+/// cinsiyet biliniyorsa dinlenme enerjisi revize Harris-Benedict (Roza & Shizgal
+/// 1984) ile hesaplanır; 2024 Adult Compendium da standart 1 MET = 3,5 ml/kg/dk
+/// varsayımının çoğu kişide dinlenme enerjisini fazla tahmin ettiğini, bu
+/// düzeltmenin yapılmasını önerir. Bilinmiyorsa ACSM: MET × 3,5 × kg / 200.
+/// MET değerleri Compendium karşılıklarına göre kategori, seviye ve darbe
+/// (zıplama) bilgisinden seçilir. Sonuç bir tahmindir: kişiden kişiye ±%20–30
+/// sapabilir; ekranda her zaman "yaklaşık" olarak gösterilir.
 library;
 
 import 'body_models.dart';
 import 'session_builder.dart';
+
+/// Hesapta kullanılan vücut bilgileri; eksik olan alanlar standart değere düşer.
+class EnergyBasis {
+  final double? kg;
+  final int? heightCm;
+  final int? age;
+  final Sex? sex;
+  const EnergyBasis({this.kg, this.heightCm, this.age, this.sex});
+
+  double get weight => kg ?? EnergyEstimate.referenceKg;
+  bool get hasRmr => kg != null && heightCm != null && age != null && sex != null;
+
+  /// Dinlenme enerjisi (kcal/gün), revize Harris-Benedict.
+  double? get rmrPerDay {
+    if (!hasRmr) return null;
+    final w = kg!, h = heightCm!.toDouble(), a = age!.toDouble();
+    final male = 88.362 + 13.397 * w + 4.799 * h - 5.677 * a;
+    final female = 447.593 + 9.247 * w + 3.098 * h - 4.330 * a;
+    return switch (sex!) { Sex.male => male, Sex.female => female, Sex.unspecified => (male + female) / 2 };
+  }
+
+  /// 1 MET'in bu kişide kcal/dk karşılığı.
+  double get kcalPerMetMinute => rmrPerDay != null ? rmrPerDay! / 1440 : 3.5 * weight / 200;
+}
 
 class EnergyEstimate {
   EnergyEstimate._();
@@ -41,11 +69,8 @@ class EnergyEstimate {
     }
   }
 
-  static double kcalPerMinute(double met, double kg) => met * 3.5 * kg / 200;
-
   /// Plan edilen seansın tahmini enerjisi.
-  static double forItems(List<BuiltItem> items, {double? kg}) {
-    final w = kg ?? referenceKg;
+  static double forItems(List<BuiltItem> items, {EnergyBasis basis = const EnergyBasis()}) {
     var work = 0.0; // MET·saniye
     var workSec = 0;
     for (final it in items) {
@@ -54,13 +79,13 @@ class EnergyEstimate {
       workSec += s;
     }
     final restSec = SessionBuilder.durationOf(items) - workSec;
-    return (work + restMet * restSec.clamp(0, 1 << 30)) / 60 * kcalPerMinute(1, w);
+    return (work + restMet * restSec.clamp(0, 1 << 30)) / 60 * basis.kcalPerMetMinute;
   }
 
   /// Gerçekte yapılan seansın tahmini enerjisi: planın çalışma MET ortalaması
   /// × yapılan çalışma süresi + kalan süre dinlenme MET'iyle.
-  static double forPerformed(List<BuiltItem> items, {required int seconds, required int workSeconds, double? kg}) {
-    final w = kg ?? referenceKg;
+  static double forPerformed(List<BuiltItem> items,
+      {required int seconds, required int workSeconds, EnergyBasis basis = const EnergyBasis()}) {
     var work = 0.0;
     var plannedWork = 0;
     for (final it in items) {
@@ -70,7 +95,7 @@ class EnergyEstimate {
     }
     final avgMet = plannedWork == 0 ? restMet : work / plannedWork;
     final rest = (seconds - workSeconds).clamp(0, 1 << 30);
-    return (avgMet * workSeconds + restMet * rest) / 60 * kcalPerMinute(1, w);
+    return (avgMet * workSeconds + restMet * rest) / 60 * basis.kcalPerMetMinute;
   }
 
   /// Ekranda gösterilecek değer: 5'e yuvarlanır, en az 5.

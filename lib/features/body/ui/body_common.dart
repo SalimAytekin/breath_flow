@@ -180,7 +180,9 @@ class EnergyNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final kg = context.watch<BodyProfile>().weightKg;
+    final profile = context.watch<BodyProfile>();
+    final kg = profile.weightKg;
+    final full = profile.energyBasis.hasRmr;
     return InkWell(
       onTap: () => showWeightSheet(context),
       borderRadius: BorderRadius.circular(EvenlySpace.radiusTile),
@@ -195,7 +197,12 @@ class EnergyNote extends StatelessWidget {
               child: Text.rich(
                 TextSpan(children: [
                   if (showValue) TextSpan(text: '${'ev.energy.kcal'.tr(args: ['$kcal'])} · ', style: EvenlyText.caption.copyWith(color: EvenlyColors.text)),
-                  TextSpan(text: kg == null ? 'ev.energy.basisRef'.tr() : 'ev.energy.basisKg'.tr(args: ['${kg.round()}'])),
+                  TextSpan(
+                      text: full
+                          ? 'ev.energy.basisFull'.tr()
+                          : kg == null
+                              ? 'ev.energy.basisRef'.tr()
+                              : 'ev.energy.basisKg'.tr(args: ['${kg.round()}'])),
                   TextSpan(
                     text: '  ${kg == null ? 'ev.energy.setWeight'.tr() : 'ev.energy.editWeight'.tr()}',
                     style: EvenlyText.small.copyWith(color: EvenlyColors.move, fontWeight: FontWeight.w800),

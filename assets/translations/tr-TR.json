@@ -1505,7 +1505,7 @@
       "point1": "Hedefine ve zamanına göre plan",
       "point2": "Tercihlerine göre uyarlanan hareketler",
       "point3": "Kameranla form koçluğu (beta)",
-      "time": "Sağlık soruları sormuyoruz. Yaklaşık 2 dakika sürer.",
+      "time": "Hastalık ya da ilaç sormuyoruz. Yaklaşık 2 dakika sürer.",
       "goalsTitle": "Seni buraya ne getirdi?",
       "goalsSub": "En fazla 3 hedef seç; sıralama önceliğini belirler.",
       "expTitle": "Egzersiz deneyimin nasıl?",
@@ -1531,7 +1531,15 @@
       "recommended": "Senin için önerilen",
       "adaptsNote": "Hareketler ekipmanına ve tercihlerine göre uyarlanacak.",
       "firstSession": "İlk seansımı başlat",
-      "later": "Önce programlara bakayım"
+      "later": "Önce programlara bakayım",
+      "aboutTitle": "Seni tanıyalım",
+      "aboutSub": "Harcadığın enerjiyi sana göre hesaplamak için.",
+      "sex": "Cinsiyet",
+      "age": "Yaş",
+      "ageUnit": "yaş",
+      "height": "Boy",
+      "weight": "Kilo",
+      "aboutPrivacy": "Bu bilgiler yalnızca bu cihazda saklanır; kalori tahmini dışında kullanılmaz ve kimseyle paylaşılmaz."
     },
     "today": {
       "morning": "Günaydın",
@@ -1839,7 +1847,13 @@
       "editWeight": "Kiloyu değiştir",
       "sheetTitle": "Kilon",
       "sheetBody": "Yalnızca kalori tahmini için kullanılır ve sadece bu cihazda saklanır.",
-      "remove": "Kiloyu sil"
+      "remove": "Kiloyu sil",
+      "basisFull": "Boy, kilo, yaş ve cinsiyetine göre tahmin; kişiden kişiye değişir."
+    },
+    "sex": {
+      "female": "Kadın",
+      "male": "Erkek",
+      "unspecified": "Belirtmek istemiyorum"
     }
   }
 }

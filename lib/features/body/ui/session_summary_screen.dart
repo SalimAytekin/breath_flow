@@ -39,8 +39,8 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
 
   bool get _counts => widget.workSeconds >= SessionSummaryScreen.minRecordSeconds;
 
-  int _kcal(double? kg) => EnergyEstimate.display(EnergyEstimate.forPerformed(widget.session.items,
-      seconds: widget.seconds, workSeconds: widget.workSeconds, kg: kg));
+  int _kcal(EnergyBasis basis) => EnergyEstimate.display(EnergyEstimate.forPerformed(widget.session.items,
+      seconds: widget.seconds, workSeconds: widget.workSeconds, basis: basis));
 
   @override
   void initState() {
@@ -54,7 +54,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
               sessionIndex: widget.session.sessionIndex,
               seconds: widget.seconds,
               exercises: widget.completedItems,
-              kcal: _kcal(context.read<BodyProfile>().weightKg),
+              kcal: _kcal(context.read<BodyProfile>().energyBasis),
             ));
         _recorded = true;
       });
@@ -69,7 +69,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
   @override
   Widget build(BuildContext context) {
     final minutes = (widget.seconds / 60).round().clamp(1, 999);
-    final kcal = _kcal(context.watch<BodyProfile>().weightKg);
+    final kcal = _kcal(context.watch<BodyProfile>().energyBasis);
     final hasProgram = widget.session.programId != null;
     return EvPage(
       title: '',

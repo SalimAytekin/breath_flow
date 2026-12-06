@@ -1497,7 +1497,7 @@
       "point1": "A plan built around your goal and time",
       "point2": "Moves adapted to your preferences",
       "point3": "Form coaching with your camera (beta)",
-      "time": "No health questionnaire. Takes about 2 minutes.",
+      "time": "No medical questions. Takes about 2 minutes.",
       "goalsTitle": "What brings you here?",
       "goalsSub": "Pick up to 3 goals; the order sets priority.",
       "expTitle": "How's your exercise experience?",
@@ -1523,7 +1523,15 @@
       "recommended": "Recommended for you",
       "adaptsNote": "Moves will be adapted to your equipment and preferences.",
       "firstSession": "Start my first session",
-      "later": "Let me browse first"
+      "later": "Let me browse first",
+      "aboutTitle": "Tell us about you",
+      "aboutSub": "So we can estimate the energy you burn for you.",
+      "sex": "Sex",
+      "age": "Age",
+      "ageUnit": "yrs",
+      "height": "Height",
+      "weight": "Weight",
+      "aboutPrivacy": "These stay on this device only; they're used just for calorie estimates and never shared."
     },
     "today": {
       "morning": "Good morning",
@@ -1831,7 +1839,13 @@
       "editWeight": "Change weight",
       "sheetTitle": "Your weight",
       "sheetBody": "Used only to estimate calories and kept on this device only.",
-      "remove": "Remove weight"
+      "remove": "Remove weight",
+      "basisFull": "Estimated from your height, weight, age and sex; it varies from person to person."
+    },
+    "sex": {
+      "female": "Female",
+      "male": "Male",
+      "unspecified": "Prefer not to say"
     }
   }
 }

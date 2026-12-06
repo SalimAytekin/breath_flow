@@ -42,11 +42,24 @@ void main() {
   test('kilo iki katına çıkınca tahmin de iki katı; gerçekleşen tahmin plandan büyük değil', () {
     final p = content.programs.firstWhere((p) => p.isPlan);
     final s = content.builder.build(p, 0, ctx);
-    final a = EnergyEstimate.forItems(s.items, kg: 60);
-    final b = EnergyEstimate.forItems(s.items, kg: 120);
+    final a = EnergyEstimate.forItems(s.items, basis: const EnergyBasis(kg: 60));
+    final b = EnergyEstimate.forItems(s.items, basis: const EnergyBasis(kg: 120));
     expect(b / a, closeTo(2, 0.001));
     final performed = EnergyEstimate.forPerformed(s.items, seconds: s.totalSeconds ~/ 2, workSeconds: s.totalSeconds ~/ 4);
     expect(performed, lessThan(EnergyEstimate.forItems(s.items)));
+  });
+
+  test('boy/yaş/cinsiyet varsa Harris-Benedict: 35 yaş, 165 cm, 70 kg kadın ~1454 kcal/gün', () {
+    const b = EnergyBasis(kg: 70, heightCm: 165, age: 35, sex: Sex.female);
+    expect(b.rmrPerDay, closeTo(1454, 2));
+    expect(b.kcalPerMetMinute, lessThan(const EnergyBasis(kg: 70).kcalPerMetMinute));
+    const m = EnergyBasis(kg: 80, heightCm: 180, age: 30, sex: Sex.male);
+    expect(m.rmrPerDay, closeTo(1853, 2));
+    const u = EnergyBasis(kg: 70, heightCm: 170, age: 40, sex: Sex.unspecified);
+    final f = const EnergyBasis(kg: 70, heightCm: 170, age: 40, sex: Sex.female).rmrPerDay!;
+    final ml = const EnergyBasis(kg: 70, heightCm: 170, age: 40, sex: Sex.male).rmrPerDay!;
+    expect(u.rmrPerDay, closeTo((f + ml) / 2, 0.001));
+    expect(const EnergyBasis(kg: 70, heightCm: 170).hasRmr, isFalse);
   });
 
   test('ekran değeri 5e yuvarlanır', () {

@@ -79,7 +79,7 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
             ],
           ),
           const SizedBox(height: 6),
-          EnergyNote(kcal: EnergyEstimate.display(EnergyEstimate.forItems(s.items, kg: context.watch<BodyProfile>().weightKg))),
+          EnergyNote(kcal: EnergyEstimate.display(EnergyEstimate.forItems(s.items, basis: context.watch<BodyProfile>().energyBasis))),
           if (s.adaptedCount > 0 || s.removedCount > 0) ...[
             const SizedBox(height: 14),
             EvCard(

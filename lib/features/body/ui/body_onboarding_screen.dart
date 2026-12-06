@@ -22,7 +22,9 @@ class BodyOnboardingScreen extends StatefulWidget {
 }
 
 class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
-  static const _steps = 8;
+  static const _steps = 9;
+  static const _aboutStep = 6;
+  static const _safetyStepIndex = 7;
   final _page = PageController();
   int _i = 0;
 
@@ -33,6 +35,10 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   int _days = 3;
   final Set<Equipment> _eq = {Equipment.none};
   final Set<MovementPreference> _prefs = {};
+  Sex? _sex;
+  int _age = 30;
+  int _height = 168;
+  int _weight = 70;
 
   @override
   void initState() {
@@ -49,6 +55,10 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
         ..addAll(p.equipment);
       _prefs.addAll(p.preferences);
     }
+    _sex = p.sex;
+    if (p.age != null) _age = p.age!.clamp(16, 100);
+    if (p.heightCm != null) _height = p.heightCm!;
+    if (p.weightKg != null) _weight = p.weightKg!.round();
   }
 
   @override
@@ -57,7 +67,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     super.dispose();
   }
 
-  bool get _canNext => switch (_i) { 1 => _goals.isNotEmpty, _ => true };
+  bool get _canNext => switch (_i) { 1 => _goals.isNotEmpty, _aboutStep => _sex != null, _ => true };
 
   void _go(int i) {
     setState(() => _i = i);
@@ -78,6 +88,9 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
       ..preferences = Set.of(_prefs)
       ..onboardingDone = true;
     await profile.save();
+    if (_sex != null) {
+      await profile.setMetrics(weightKg: _weight.toDouble(), heightCm: _height, age: _age, sex: _sex!);
+    }
     final rec = content.recommend(goals: _goals, experience: _exp, minutes: _minutes);
     if (rec != null && rec.isPlan) await progress.startProgram(rec.id);
     if (!mounted) return;
@@ -106,7 +119,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
                 ],
                 Expanded(
                   child: EvButton(
-                    _i == 0 ? 'ev.onb.start'.tr() : (_i == 6 ? 'ev.onb.understood'.tr() : 'ev.common.continue'.tr()),
+                    _i == 0 ? 'ev.onb.start'.tr() : (_i == _safetyStepIndex ? 'ev.onb.understood'.tr() : 'ev.common.continue'.tr()),
                     onPressed: _canNext ? () => _go(_i + 1) : null,
                   ),
                 ),
@@ -129,6 +142,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
                 _timeStep(),
                 _equipmentStep(),
                 _prefsStep(),
+                _aboutYouStep(),
                 _safetyStep(),
                 _readyStep(),
               ],
@@ -345,6 +359,37 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
         ],
       );
 
+  /// Kalori tahmini için vücut bilgileri; kaydırıcılarla, klavyesiz.
+  Widget _aboutYouStep() => _frame(
+        title: 'ev.onb.aboutTitle'.tr(),
+        sub: 'ev.onb.aboutSub'.tr(),
+        children: [
+          Text('ev.onb.sex'.tr(), style: EvenlyText.subheading),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final x in Sex.values)
+                EvChip('ev.sex.${x.name}'.tr(), selected: _sex == x, onTap: () => setState(() => _sex = x)),
+            ],
+          ),
+          const SizedBox(height: 22),
+          _MetricField(label: 'ev.onb.age'.tr(), value: _age, unit: 'ev.onb.ageUnit'.tr(), min: 16, max: 100, onChanged: (v) => setState(() => _age = v)),
+          _MetricField(label: 'ev.onb.height'.tr(), value: _height, unit: 'cm', min: 120, max: 230, onChanged: (v) => setState(() => _height = v)),
+          _MetricField(label: 'ev.onb.weight'.tr(), value: _weight, unit: 'kg', min: 35, max: 180, onChanged: (v) => setState(() => _weight = v)),
+          const SizedBox(height: 6),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.lock_outline_rounded, color: EvenlyColors.textMuted, size: 16),
+              const SizedBox(width: 8),
+              Expanded(child: Text('ev.onb.aboutPrivacy'.tr(), style: EvenlyText.small)),
+            ],
+          ),
+        ],
+      );
+
   Widget _safetyStep() => _frame(
         title: 'ev.onb.safetyTitle'.tr(),
         children: [
@@ -415,6 +460,65 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
         const SizedBox(height: 10),
         EvButton('ev.onb.later'.tr(), kind: EvButtonKind.ghost, onPressed: () => _finish(startNow: false)),
       ],
+    );
+  }
+}
+
+/// Etiket, büyük değer, -/+ düğmeleri ve kaydırıcı.
+class _MetricField extends StatelessWidget {
+  final String label;
+  final int value;
+  final String unit;
+  final int min;
+  final int max;
+  final ValueChanged<int> onChanged;
+  const _MetricField({required this.label, required this.value, required this.unit, required this.min, required this.max, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: EvCard(
+        radius: EvenlySpace.radiusTile,
+        padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text(label, style: EvenlyText.bodyStrong)),
+                IconButton(
+                  onPressed: value > min ? () => onChanged(value - 1) : null,
+                  icon: const Icon(Icons.remove_circle_outline_rounded),
+                  color: EvenlyColors.move,
+                  tooltip: '-1',
+                ),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minWidth: 72),
+                  child: Text('$value $unit', textAlign: TextAlign.center, style: EvenlyText.heading),
+                ),
+                IconButton(
+                  onPressed: value < max ? () => onChanged(value + 1) : null,
+                  icon: const Icon(Icons.add_circle_outline_rounded),
+                  color: EvenlyColors.move,
+                  tooltip: '+1',
+                ),
+              ],
+            ),
+            Slider(
+              value: value.toDouble(),
+              min: min.toDouble(),
+              max: max.toDouble(),
+              divisions: max - min,
+              activeColor: EvenlyColors.move,
+              inactiveColor: EvenlyColors.line,
+              label: '$value $unit',
+              semanticFormatterCallback: (v) => '${v.round()} $unit',
+              onChanged: (v) => onChanged(v.round()),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

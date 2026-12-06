@@ -144,7 +144,7 @@ S = {
     "onb.point1": ("Hedefine ve zamanına göre plan", "A plan built around your goal and time"),
     "onb.point2": ("Tercihlerine göre uyarlanan hareketler", "Moves adapted to your preferences"),
     "onb.point3": ("Kameranla form koçluğu (beta)", "Form coaching with your camera (beta)"),
-    "onb.time": ("Sağlık soruları sormuyoruz. Yaklaşık 2 dakika sürer.", "No health questionnaire. Takes about 2 minutes."),
+    "onb.time": ("Hastalık ya da ilaç sormuyoruz. Yaklaşık 2 dakika sürer.", "No medical questions. Takes about 2 minutes."),
     "onb.goalsTitle": ("Seni buraya ne getirdi?", "What brings you here?"),
     "onb.goalsSub": ("En fazla 3 hedef seç; sıralama önceliğini belirler.", "Pick up to 3 goals; the order sets priority."),
     "onb.expTitle": ("Egzersiz deneyimin nasıl?", "How's your exercise experience?"),
@@ -472,6 +472,14 @@ S = {
     "energy.remove": ("Kiloyu sil", "Remove weight"),
     "summary.kcal": ("kcal (yaklaşık)", "kcal (approx.)"),
     "summary.easierNote": ("{} hareket senin için kolaylaştırıldı.", "{} moves were made easier for you."),
+    # seni tanıyalım
+    "onb.aboutTitle": ("Seni tanıyalım", "Tell us about you"),
+    "onb.aboutSub": ("Harcadığın enerjiyi sana göre hesaplamak için.", "So we can estimate the energy you burn for you."),
+    "onb.sex": ("Cinsiyet", "Sex"), "onb.age": ("Yaş", "Age"), "onb.ageUnit": ("yaş", "yrs"),
+    "onb.height": ("Boy", "Height"), "onb.weight": ("Kilo", "Weight"),
+    "onb.aboutPrivacy": ("Bu bilgiler yalnızca bu cihazda saklanır; kalori tahmini dışında kullanılmaz ve kimseyle paylaşılmaz.", "These stay on this device only; they're used just for calorie estimates and never shared."),
+    "sex.female": ("Kadın", "Female"), "sex.male": ("Erkek", "Male"), "sex.unspecified": ("Belirtmek istemiyorum", "Prefer not to say"),
+    "energy.basisFull": ("Boy, kilo, yaş ve cinsiyetine göre tahmin; kişiden kişiye değişir.", "Estimated from your height, weight, age and sex; it varies from person to person."),
 }
 
 
