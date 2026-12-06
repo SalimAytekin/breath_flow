@@ -1,0 +1,74 @@
+/// Koçun söylediği/gösterdiği bir mesaj. Metin çeviri anahtarıdır
+/// (`ev.cue.<key>`), böylece motor dilden bağımsızdır.
+enum CueKind { positioning, safety, form, rep, progress, info }
+
+class Cue {
+  final String key;
+  final CueKind kind;
+
+  /// Büyük olan önce. positioning 5, safety 4, form 2-3, rep 1, info 0.
+  final int priority;
+  final List<String> args;
+
+  /// Sesli söylenebilir mi? Düşük güvenli kurallar yalnızca görseldir.
+  final bool speak;
+
+  const Cue(this.key, this.kind, {this.priority = 1, this.args = const [], this.speak = true});
+
+  @override
+  String toString() => 'Cue($key)';
+}
+
+/// Aynı uyarının sürekli tekrarlanmasını engeller, önem sırasını uygular.
+///
+/// - İki sesli mesaj arasında en az [minGapMs].
+/// - Aynı anahtar [sameKeyCooldownMs] içinde tekrar edilmez.
+/// - Tekrar sayısı gibi düşük öncelikli mesajlar, bekleyen bir form
+///   uyarısının önüne geçmez.
+class CueManager {
+  final int minGapMs;
+  final int sameKeyCooldownMs;
+  final Map<String, int> _lastByKey = {};
+  int _lastSpokenMs = -1 << 30;
+  Cue? _visible;
+  int _visibleUntil = 0;
+
+  CueManager({this.minGapMs = 1800, this.sameKeyCooldownMs = 6000});
+
+  /// Ekranda gösterilecek mesaj (sesli söylenmese bile).
+  Cue? visibleAt(int t) => t <= _visibleUntil ? _visible : null;
+
+  /// Aday mesajlardan en önemlisini seçer. Söylenecekse döndürür.
+  Cue? offer(List<Cue> candidates, int t) {
+    if (candidates.isEmpty) return null;
+    final sorted = [...candidates]..sort((a, b) => b.priority.compareTo(a.priority));
+    for (final c in sorted) {
+      final last = _lastByKey[c.key];
+      final cooledDown = c.kind == CueKind.rep || last == null || t - last >= sameKeyCooldownMs;
+      // görsel olarak en önemliyi hemen göster
+      if (_visible == null || t > _visibleUntil || c.priority >= _visible!.priority) {
+        _visible = c;
+        _visibleUntil = t + 2500;
+      }
+      if (!cooledDown) continue;
+      // tekrar sayısı her zaman söylenir (kendi kısa aralığıyla)
+      final gapOk = c.kind == CueKind.rep ? t - _lastSpokenMs >= 400 : t - _lastSpokenMs >= minGapMs;
+      if (!gapOk) {
+        if (c.priority >= 4) continue; // güvenlik/konumlandırma: sonraki karede tekrar denenir
+        continue;
+      }
+      _lastByKey[c.key] = t;
+      if (!c.speak) return null;
+      _lastSpokenMs = t;
+      return c;
+    }
+    return null;
+  }
+
+  void reset() {
+    _lastByKey.clear();
+    _lastSpokenMs = -1 << 30;
+    _visible = null;
+    _visibleUntil = 0;
+  }
+}
