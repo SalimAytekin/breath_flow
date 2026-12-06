@@ -44,7 +44,6 @@ import 'package:breathe_flow/services/ab_test_service.dart';
 import 'package:breathe_flow/services/notification_service.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'utils/performance_utils.dart';
-import 'widgets/performance_overlay.dart';
 
 // 🚀 IMAGE PRECACHING SERVICE - LAZY LOADING STRATEGY
 class ImagePrecachingService {
@@ -217,12 +216,9 @@ class MyApp extends StatelessWidget {
                 data: MediaQuery.of(context).copyWith(
                   textScaleFactor: MediaQuery.of(context).textScaleFactor.clamp(0.8, 1.3),
                 ),
-                child: kDebugMode 
-                    ? AppPerformanceOverlay(
-                        enabled: true,
-                        child: child!,
-                      )
-                    : child!,
+                // Debug FPS göstergesi kapatıldı: sağ üstteki profil/favori düğmelerini
+                // kapatıp dokunuşları yutuyordu (cihaz/emülatör testi 2026-12-06/07).
+                child: child!,
               );
             },
             // 🌍 Çoklu dil desteği - easy_localization

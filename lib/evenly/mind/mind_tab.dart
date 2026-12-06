@@ -115,6 +115,8 @@ class _MoodGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const moods = MindCatalog.moods;
+    final st = EvenlyText.small;
+    final subtitleH = MediaQuery.textScalerOf(context).scale(st.fontSize!) * (st.height ?? 1.2) * 2 + 2;
     Widget tile(MindMood m) => Expanded(
           child: EvCard(
             onTap: () => onTap(m),
@@ -133,20 +135,21 @@ class _MoodGrid extends StatelessWidget {
                   child: Text(m.labelKey.tr(), style: EvenlyText.subheading, maxLines: 1),
                 ),
                 const SizedBox(height: 2),
-                Text(m.subtitleKey.tr(), style: EvenlyText.small, maxLines: 2, overflow: TextOverflow.ellipsis),
+                // Alt yazıya her zaman iki satırlık yer: kartlar IntrinsicHeight olmadan eşit boyda kalır.
+                // (Emülatör testi 2026-12-06: IntrinsicHeight + FittedBox İngilizcede 16 px taşma verdi.)
+                SizedBox(
+                  height: subtitleH,
+                  child: Text(m.subtitleKey.tr(), style: EvenlyText.small, maxLines: 2, overflow: TextOverflow.ellipsis),
+                ),
               ],
             ),
           ),
         );
     return Column(
       children: [
-        IntrinsicHeight(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [tile(moods[0]), const SizedBox(width: 12), tile(moods[1])]),
-        ),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [tile(moods[0]), const SizedBox(width: 12), tile(moods[1])]),
         const SizedBox(height: 12),
-        IntrinsicHeight(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [tile(moods[2]), const SizedBox(width: 12), tile(moods[3])]),
-        ),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [tile(moods[2]), const SizedBox(width: 12), tile(moods[3])]),
       ],
     );
   }
