@@ -80,6 +80,18 @@ void main() {
     }
   });
 
+  test('fizyo ön inceleme: program seviyesini aşan veya seviye 1 programda yüksek etkili hareket yok', () {
+    for (final p in pr) {
+      for (final s in p.sessions) {
+        for (final it in [...s.warmup, ...s.main, ...s.cooldown]) {
+          final e = byId[it.exerciseId]!;
+          expect(e.level, lessThanOrEqualTo(p.level), reason: '${p.id}/${s.id}: ${e.id} seviye ${e.level} > program ${p.level}');
+          if (p.level == 1) expect(e.highImpact, isFalse, reason: '${p.id}: ${e.id} yüksek etkili');
+        }
+      }
+    }
+  });
+
   test('programlardaki her hareket kütüphanede var', () {
     for (final p in pr) {
       expect(p.sessions, isNotEmpty, reason: p.id);

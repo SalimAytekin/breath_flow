@@ -520,22 +520,11 @@ public class ExerciseCoachProcessor {
      * Diğer egzersizler için varsayılan değerlendirme
      */
     private void defaultEvaluation(Pose pose) {
-        // Varsayılan değerlendirme - her 30 frame'de bir tekrar say
-        if (Math.random() < 0.03) {
-            repetitionCount++;
-            sendRepetitionCount(repetitionCount);
-
-            double accuracy = 0.5 + (Math.random() * 0.5);
-            sendAccuracy(accuracy);
-
-            if (accuracy > 0.8) {
-                sendFeedback("Harika! Mükemmel form.");
-            } else if (accuracy > 0.6) {
-                sendFeedback("İyi gidiyorsun, ancak sırtını daha dik tut.");
-            } else {
-                sendFeedback("Formuna dikkat et, pozisyonunu kontrol et.");
-            }
-        }
+        // DEVRE DIŞI (Evenly denetimi, 2026-12): Bu yöntem eskiden Math.random()
+        // ile tekrar sayıp rastgele bir "doğruluk" değeri gönderiyordu. Ölçülmeyen
+        // veriyi ölçülmüş gibi göstermek kabul edilemez; analizörü olmayan
+        // hareketler için artık hiçbir tekrar/doğruluk üretilmez.
+        // Yeni değerlendirme: lib/features/coach/engine (ortak Dart motoru).
     }
 
     /**
