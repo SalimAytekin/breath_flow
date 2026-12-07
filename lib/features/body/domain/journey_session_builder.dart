@@ -40,6 +40,19 @@ class JourneySessionBuilder {
   static const _fl = {MovementPattern.flexibility};
   static const _ba = {MovementPattern.balance};
 
+  /// Uzun seans isteyene ana bloğun sonuna eklenen bitiriş yuvaları.
+  static const _finisher = [
+    Slot(_ae, optional: true),
+    Slot(_cd, optional: true),
+    Slot(_ar, optional: true),
+    Slot(_cf, optional: true),
+    Slot(_cd, optional: true),
+    Slot(_mo, optional: true),
+    Slot(_ba, optional: true),
+    Slot({MovementPattern.accessory}, optional: true),
+  ];
+  static const _lightExtras = [Slot(_mo, optional: true), Slot(_fl, optional: true), Slot(_ba, optional: true), Slot(_mo, optional: true)];
+
   static const Map<DayFocus, List<Slot>> mainSlots = {
     DayFocus.lowerCore: [Slot(_sq), Slot(_hi), Slot(_lu), Slot(_ae), Slot(_ar, optional: true)],
     DayFocus.lower: [Slot(_sq), Slot(_hi), Slot(_lu), Slot(_hi, optional: true), Slot({MovementPattern.accessory}, optional: true)],
@@ -221,17 +234,35 @@ class JourneySessionBuilder {
       cooldown = const [];
       s = assemble(main, sets, warmup, cooldown);
     }
-    // Kısa kaldıysa önce kısaltılmış ısınma/soğumayı geri koy: süreyi
-    // doldurmanın en güvenli yolu (her fazda, toparlanma haftasında da).
-    if (s.totalSeconds < target * 0.8 && (warmup.length < warm.length || cooldown.length < cool.length)) {
-      final fuller = assemble(main, sets, warm, cool);
-      if (fuller.totalSeconds <= target * 1.1) s = fuller;
+    // Kısa kaldıysa süreyi güvenli sırayla doldur (her adım hedefin %110'unu aşmaz):
+    // 1) kısaltılmış ısınma/soğuma geri gelir,
+    // 2) ileri fazda set artar (en çok 4; Temel fazda ve toparlanmada sabit),
+    // 3) bitiriş yuvaları eklenir (kor, kondisyon, mobilite; fazın seviyesiyle).
+    // Toparlanma haftası bilerek daha hafif: seçilen sürenin ~%70'i.
+    final goal = plan.isRecoveryWeek(week) ? target * 0.7 : target.toDouble();
+    bool short() => s.totalSeconds < goal * 0.8;
+    bool tryWith(List<(Slot, Exercise)> m, int st, List<SessionItem> wu, List<SessionItem> cd) {
+      final next = assemble(m, st, wu, cd);
+      if (next.totalSeconds > goal * 1.1) return false;
+      s = next;
+      main = m;
+      sets = st;
+      warmup = wu;
+      cooldown = cd;
+      return true;
     }
-    // Çok kısaysa (uzun seans isteyen, ileri faz) bir set ekle. Temel fazda ve
-    // toparlanma haftasında set sayısı sabit kalır.
-    if (!light && phase != JourneyPhase.foundation && !plan.isRecoveryWeek(week) && s.totalSeconds < target * 0.7 && sets < 4) {
-      final longer = assemble(main, sets + 1, warmup, cooldown);
-      if (longer.totalSeconds <= target * 1.1) s = longer;
+
+    if (short() && (warmup.length < warm.length || cooldown.length < cool.length)) tryWith(main, sets, warm, cool);
+    final canAddSets = !light && phase != JourneyPhase.foundation && !plan.isRecoveryWeek(week);
+    while (short() && canAddSets && sets < 4 && tryWith(main, sets + 1, warmup, cooldown)) {}
+    if (short()) {
+      final extras = light ? _lightExtras : _finisher;
+      for (var i = 0; i < extras.length && short(); i++) {
+        final x = extras[i];
+        final e = pick(x.patterns, x.areas, day * 5 + i);
+        if (e == null) continue;
+        if (!tryWith([...main, (x, e)], sets, warmup, cooldown)) used.remove(e.id);
+      }
     }
     return s;
   }

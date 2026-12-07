@@ -43,13 +43,7 @@ AssetSlot dayFocusImage(DayFocus f) => EvenlyAssets.program(switch (f) {
 });
 
 /// Haftada n gün için önerilen hafta günleri (1 = Pazartesi).
-List<int> suggestedWeekdays(int days) => switch (days) {
-  2 => const [1, 4],
-  3 => const [1, 3, 5],
-  4 => const [1, 2, 4, 5],
-  5 => const [1, 2, 3, 4, 5],
-  _ => const [1, 2, 3, 4, 5, 6],
-};
+List<int> suggestedWeekdays(int days) => JourneyPlanner.defaultWeekdays(days);
 
 String weekdayShort(BuildContext context, int weekday) => DateFormat.E(context.locale.toString()).format(DateTime(2024, 1, weekday)); // 1 Ocak 2024 Pazartesi
 
@@ -136,12 +130,15 @@ class PhaseBar extends StatelessWidget {
 class WeekPlanList extends StatelessWidget {
   final JourneyPlan plan;
   final int? doneThisWeek;
-  const WeekPlanList({super.key, required this.plan, this.doneThisWeek});
+  /// Gösterilecek hafta günleri; verilmezse profildeki antrenman günleri.
+  final List<int>? weekdays;
+  const WeekPlanList({super.key, required this.plan, this.doneThisWeek, this.weekdays});
 
   @override
   Widget build(BuildContext context) {
     final lang = evLang(context);
-    final days = suggestedWeekdays(plan.week.length);
+    final picked = weekdays ?? context.read<BodyProfile>().weekdays;
+    final days = picked.length == plan.week.length ? picked : suggestedWeekdays(plan.week.length);
     return Column(
       children: [
         for (var i = 0; i < plan.week.length; i++)
@@ -166,10 +163,20 @@ class WeekPlanList extends StatelessWidget {
 }
 
 /// Onboarding sonu ve harita başı: hedef, süre, fazlar, haftalık plan.
+/// Sıradaki kontrol noktasına kalan hafta (başlangıçta ilk durak: 4 hafta).
+int _weeksToStop(JourneyPlan plan, int? currentWeek) {
+  final from = currentWeek ?? 0;
+  for (var w = from + 1; w <= plan.totalWeeks; w++) {
+    if (plan.isCheckpointWeek(w)) return w - from;
+  }
+  return (plan.totalWeeks - from).clamp(1, 99);
+}
+
 class JourneyOverview extends StatelessWidget {
   final JourneyPlan plan;
   final int? currentWeek;
-  const JourneyOverview({super.key, required this.plan, this.currentWeek});
+  final List<int>? weekdays;
+  const JourneyOverview({super.key, required this.plan, this.currentWeek, this.weekdays});
 
   @override
   Widget build(BuildContext context) {
@@ -187,9 +194,14 @@ class JourneyOverview extends StatelessWidget {
               const SizedBox(height: 6),
               Text(plan.goals.map((g) => g.label).join(' + '), style: EvenlyText.heading),
               const SizedBox(height: 14),
-              Text('ev.journey.duration'.tr().toUpperCase(), style: EvenlyText.overline),
+              // Yakın hedef önde: 16 hafta değil, "4 hafta sonra ilk durak".
+              Text((currentWeek == null ? 'ev.journey.firstStop' : 'ev.journey.nextStop').tr().toUpperCase(), style: EvenlyText.overline),
               const SizedBox(height: 6),
-              Text(durationLabel(plan), style: EvenlyText.title),
+              Text('ev.journey.weeksN'.tr(args: ['${_weeksToStop(plan, currentWeek)}']), style: EvenlyText.title),
+              const SizedBox(height: 4),
+              Text('ev.journey.stopSub'.tr(), style: EvenlyText.caption.copyWith(color: EvenlyColors.textBody)),
+              const SizedBox(height: 12),
+              Text('ev.journey.totalLine'.tr(args: [durationLabel(plan)]), style: EvenlyText.bodyStrong),
               if (w != null) ...[
                 const SizedBox(height: 4),
                 Text(
@@ -209,7 +221,7 @@ class JourneyOverview extends StatelessWidget {
         EvCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
-            children: [Text('ev.journey.yourWeek'.tr(), style: EvenlyText.subheading), const SizedBox(height: 6), WeekPlanList(plan: plan)],
+            children: [Text('ev.journey.yourWeek'.tr(), style: EvenlyText.subheading), const SizedBox(height: 6), WeekPlanList(plan: plan, weekdays: weekdays)],
           ),
         ),
       ],

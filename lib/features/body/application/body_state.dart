@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../domain/checkpoint.dart';
 import '../domain/energy.dart';
 import '../domain/body_models.dart';
+import '../domain/journey.dart';
 import '../domain/session_builder.dart';
 
 Map<String, int> _sorted(Map<String, int> m) => {for (final k in m.keys.toList()..sort()) k: m[k]!};
@@ -27,6 +28,9 @@ class BodyProfile extends ChangeNotifier {
   int activeDays = 0; // şu an haftada kaç gün hareket ediyor: 0, 1 (1–2), 3 (3+)
   int minutes = 10;
   int daysPerWeek = 3;
+  /// Kullanıcının seçtiği antrenman günleri (1 = Pazartesi), sıralı. Boşsa
+  /// [daysPerWeek] için önerilen günler kullanılır.
+  List<int> trainingDays = [];
   Set<Equipment> equipment = {Equipment.none};
   Set<MovementPreference> preferences = {};
   bool onboardingDone = false;
@@ -100,6 +104,10 @@ class BodyProfile extends ChangeNotifier {
     activeDays = (j['activeDays'] as num?)?.toInt() ?? 0;
     minutes = (j['minutes'] as num?)?.toInt() ?? 10;
     daysPerWeek = (j['daysPerWeek'] as num?)?.toInt() ?? 3;
+    trainingDays = [
+      for (final d in (j['trainingDays'] as List? ?? const []))
+        if (d is num && d >= 1 && d <= 7) d.toInt(),
+    ]..sort();
     equipment = (j['equipment'] as List? ?? ['none'])
         .map((e) => _byName(Equipment.values, e as String, Equipment.none))
         .toSet();
@@ -111,6 +119,10 @@ class BodyProfile extends ChangeNotifier {
     updatedAt = j['updatedAt'] is String ? DateTime.tryParse(j['updatedAt'] as String) : null;
   }
 
+  /// Antrenman günleri: seçilenler (gün sayısıyla tutarlıysa) ya da önerilen.
+  List<int> get weekdays =>
+      trainingDays.length == daysPerWeek ? List.unmodifiable(trainingDays) : JourneyPlanner.defaultWeekdays(daysPerWeek);
+
   /// Hesap yedeği ve cihazdaki kayıt için biçim.
   Map<String, dynamic> toBackup() => {
         'goals': goals.map((e) => e.name).toList(),
@@ -118,6 +130,7 @@ class BodyProfile extends ChangeNotifier {
         'activeDays': activeDays,
         'minutes': minutes,
         'daysPerWeek': daysPerWeek,
+        if (trainingDays.isNotEmpty) 'trainingDays': trainingDays,
         'equipment': equipment.map((e) => e.name).toList(),
         'preferences': preferences.map((e) => e.name).toList(),
         'done': onboardingDone,

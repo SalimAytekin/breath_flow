@@ -201,7 +201,7 @@ class _JourneyReminderTileState extends State<JourneyReminderTile> {
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.maybeOf(context);
     // Gün seçilmemişse planın önerdiği antrenman günleri.
-    final withDays = next.weekdays.isEmpty ? next.copyWith(weekdays: suggestedWeekdays(context.read<BodyProfile>().daysPerWeek)) : next;
+    final withDays = next.weekdays.isEmpty ? next.copyWith(weekdays: context.read<BodyProfile>().weekdays) : next;
     final p = await applyJourneyReminder(context, withDays);
     if (next.on && !p.on) messenger?.showSnackBar(SnackBar(content: Text('ev.reminder.failed'.tr())));
     if (mounted) {

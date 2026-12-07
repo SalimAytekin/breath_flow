@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../../../evenly/assets/evenly_assets.dart';
 import 'package:provider/provider.dart';
@@ -38,9 +39,11 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   final List<Goal> _goals = [];
   Experience _exp = Experience.newcomer;
   int _active = 0;
-  int _minutes = 10;
-  int _days = 3;
+  int _minutes = 20;
+  /// Seçilen antrenman günleri (1 = Pazartesi), sıralı.
+  List<int> _weekdays = List.of(JourneyPlanner.defaultWeekdays(3));
   bool _daysTouched = false;
+  int get _days => _weekdays.length;
   final Set<Equipment> _eq = {Equipment.none};
   final Set<MovementPreference> _prefs = {};
   Sex? _sex;
@@ -62,7 +65,8 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
       _exp = p.experience;
       _active = p.activeDays;
       _minutes = p.minutes;
-      _days = p.daysPerWeek;
+      _weekdays = List.of(p.weekdays);
+      _daysTouched = true;
       _eq
         ..clear()
         ..addAll(p.equipment);
@@ -84,12 +88,13 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   bool get _canNext => switch (_i) {
     1 => _goals.isNotEmpty,
     _aboutStep => _sex != null && (!_losing || _target != null),
+    3 => _days >= 2 && _days <= 6,
     _ => true,
   };
 
   void _go(int i) {
     // Kas hedefinde varsayılan 4 gün (kullanıcı seçmediyse).
-    if (!_daysTouched && _goals.contains(Goal.buildMuscle) && _days == 3) _days = 4;
+    if (!_daysTouched && _goals.contains(Goal.buildMuscle) && _days == 3) _weekdays = List.of(JourneyPlanner.defaultWeekdays(4));
     setState(() => _i = i);
     _page.animateToPage(i, duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
   }
@@ -99,7 +104,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     // kapanır (ilk açılışta uygulama girişi hesap ekranına geçer).
     await applyJourneyReminder(
       context,
-      JourneyReminderPrefs(on: _remind, weekdays: suggestedWeekdays(_days), hour: _remindAt.hour, minute: _remindAt.minute),
+      JourneyReminderPrefs(on: _remind, weekdays: _weekdays, hour: _remindAt.hour, minute: _remindAt.minute),
       minutes: _minutes,
     );
     if (!mounted) return;
@@ -111,6 +116,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
       ..activeDays = _active
       ..minutes = _minutes
       ..daysPerWeek = _days
+      ..trainingDays = List.of(_weekdays)
       ..equipment = Set.of(_eq)
       ..preferences = Set.of(_prefs)
       ..onboardingDone = true;
@@ -305,24 +311,28 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
         spacing: 8,
         runSpacing: 8,
         children: [
-          for (final m in const [5, 10, 15, 20, 30]) EvChip(minutesLabel(m), selected: _minutes == m, onTap: () => setState(() => _minutes = m)),
+          for (final m in const [10, 15, 20, 30, 45]) EvChip(minutesLabel(m), selected: _minutes == m, onTap: () => setState(() => _minutes = m)),
         ],
       ),
       const SizedBox(height: 28),
       Text('ev.onb.daysTitle'.tr(), style: EvenlyText.heading),
       const SizedBox(height: 12),
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          for (final d in const [2, 3, 4, 5, 6])
-            EvChip('ev.onb.daysN'.tr(args: ['$d']), selected: _days == d, onTap: () => setState(() {
-                  _days = d;
-                  _daysTouched = true;
-                })),
+          for (var d = 1; d <= 7; d++) _DayToggle(label: weekdayShort(context, d), selected: _weekdays.contains(d), onTap: () => _toggleDay(d)),
         ],
       ),
-      const SizedBox(height: 14),
+      const SizedBox(height: 12),
+      Text(
+        _days < 2
+            ? 'ev.onb.daysMin'.tr()
+            : _days > 6
+                ? 'ev.onb.daysMax'.tr()
+                : 'ev.onb.daysPicked'.tr(args: ['$_days']),
+        style: EvenlyText.bodyStrong.copyWith(color: _days < 2 || _days > 6 ? EvenlyColors.breath : EvenlyColors.move),
+      ),
+      const SizedBox(height: 8),
       Text((_goals.contains(Goal.buildMuscle) ? 'ev.onb.daysHintMuscle' : 'ev.onb.daysHint').tr(), style: EvenlyText.small),
     ],
   );
@@ -430,6 +440,12 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   int get _targetKg => (_target ?? (_weight * 0.95).round()).clamp(_targetMin, _weight);
   int get _targetMin => (_weight * 0.7).round().clamp(35, _weight);
 
+  void _toggleDay(int d) => setState(() {
+        _daysTouched = true;
+        _weekdays.contains(d) ? _weekdays.remove(d) : _weekdays.add(d);
+        _weekdays.sort();
+      });
+
   JourneyPlan get _plan => JourneyPlanner.create(
     goals: _goals,
     experience: _exp,
@@ -440,7 +456,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
 
   /// Antrenman günlerinde hatırlatma: varsayılan açık; izin "Yolculuğa başla"da istenir.
   Widget _reminderCard() {
-    final days = suggestedWeekdays(_days).map((d) => weekdayShort(context, d)).join(', ');
+    final days = _weekdays.map((d) => weekdayShort(context, d)).join(', ');
     final time = MaterialLocalizations.of(context).formatTimeOfDay(_remindAt, alwaysUse24HourFormat: true);
     return EvCard(
       padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
@@ -479,7 +495,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
         const SizedBox(height: 8),
         EvFadeIn(delay: 80, child: Text('ev.journey.readySub'.tr(), style: EvenlyText.body)),
         const SizedBox(height: 22),
-        EvFadeIn(delay: 160, child: JourneyOverview(plan: plan)),
+        EvFadeIn(delay: 160, child: JourneyOverview(plan: plan, weekdays: _weekdays)),
         const SizedBox(height: 14),
         EvFadeIn(
           delay: 240,
@@ -506,6 +522,49 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
           EvButton('ev.onb.later'.tr(), kind: EvButtonKind.ghost, onPressed: () => _finish(startNow: false)),
         ],
       ],
+    );
+  }
+}
+
+/// Hafta günü düğmesi: yuvarlak, seçilince dolar ve hafifçe büyür.
+class _DayToggle extends StatelessWidget {
+  final String label;
+  final bool selected;
+  final VoidCallback onTap;
+  const _DayToggle({required this.label, required this.selected, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: GestureDetector(
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        child: AnimatedScale(
+          scale: selected ? 1.08 : 1,
+          duration: const Duration(milliseconds: 180),
+          curve: Curves.easeOutBack,
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            width: 42,
+            height: 42,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: selected ? EvenlyColors.move : EvenlyColors.surface,
+              border: Border.all(color: selected ? EvenlyColors.move : EvenlyColors.line),
+            ),
+            child: Text(
+              label,
+              style: EvenlyText.caption.copyWith(color: selected ? EvenlyColors.onMove : EvenlyColors.text, fontWeight: FontWeight.w700),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

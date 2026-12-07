@@ -147,6 +147,15 @@ class JourneyPlanner {
     );
   }
 
+  /// Kullanıcı gün seçmediyse haftada n gün için önerilen günler (1 = Pazartesi).
+  static List<int> defaultWeekdays(int days) => switch (days) {
+        <= 2 => const [1, 4],
+        3 => const [1, 3, 5],
+        4 => const [1, 2, 4, 5],
+        5 => const [1, 2, 3, 4, 5],
+        _ => const [1, 2, 3, 4, 5, 6],
+      };
+
   /// Haftalık plan şablonu (bölüm 6).
   static List<DayFocus> weekFor(Goal primary, int days) {
     const r = DayFocus.activeRecovery;

@@ -164,6 +164,26 @@ void main() {
       }
     });
 
+    test('30 ve 45 dk seçen gerçekten uzun seans alır; toparlanma haftası ~%70', () {
+      for (final g in const [Goal.buildMuscle, Goal.posture, Goal.loseWeight]) {
+        final plan = JourneyPlanner.create(goals: [g], experience: Experience.newcomer, daysPerWeek: 4);
+        for (final minutes in const [30, 45]) {
+          for (final week in const [5, 13]) {
+            for (var d = 0; d < 4; d++) {
+              final s = gen.build(plan, week, d, none, minutes: minutes);
+              expect(s.totalSeconds, greaterThanOrEqualTo(minutes * 60 * 0.7), reason: '$g ${minutes}dk w$week d$d: ${s.totalSeconds}s');
+            }
+          }
+          for (var d = 0; d < 4; d++) {
+            final r = gen.build(plan, 7, d, none, minutes: minutes); // 7. hafta toparlanma
+            expect(plan.isRecoveryWeek(7), isTrue);
+            expect(r.totalSeconds, greaterThanOrEqualTo(minutes * 60 * 0.4), reason: '$g toparlanma ${minutes}dk d$d: ${r.totalSeconds}s');
+            expect(r.totalSeconds, lessThanOrEqualTo(minutes * 60 * 0.8), reason: '$g toparlanma ${minutes}dk d$d: ${r.totalSeconds}s');
+          }
+        }
+      }
+    });
+
     test('Temel fazda 2 set ve yeni başlayana zıplama yok, süre uzun seçilse bile', () {
       final plan = JourneyPlanner.create(goals: const [Goal.loseWeight], experience: Experience.newcomer, daysPerWeek: 3);
       for (var w = 0; w < 4; w++) {
