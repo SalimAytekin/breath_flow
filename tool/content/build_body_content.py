@@ -28,7 +28,7 @@ def dose(code):
 
 
 def E(id, cat, lvl, pos, eq, goals, areas, dosage, name, steps, cue, feel, mistake,
-      impact="low", easier=None, harder=None, avoid=None, adapt=None, note=None, camera=None, tempo=None):
+      impact="low", easier=None, harder=None, avoid=None, adapt=None, note=None, camera=None, tempo=None, manual=False):
     ex = {
         "id": id, "category": cat, "level": lvl, "position": pos,
         "equipment": eq.split(",") if eq else ["none"],
@@ -49,6 +49,7 @@ def E(id, cat, lvl, pos, eq, goals, areas, dosage, name, steps, cue, feel, mista
     if adapt: ex["adaptations"] = adapt
     if note: ex["physioNote"] = {"tr": note[0], "en": note[1]}
     if camera: ex["camera"] = camera
+    if manual: ex["manualOnly"] = True  # otomatik seanslara (yolculuk, program) girmez; kütüphanede kalır
     EX.append(ex)
 
 
@@ -876,12 +877,12 @@ P("dumbbell_strength", "M", 2, 6, 3, 25, ("Dambılla Güç", "Dumbbell Strength"
   sets=3, rest=50, premium=True)
 P("barbell_basics", "M", 3, 6, 3, 30, ("Halterle Temel Güç", "Barbell Basics"),
   ("Sehpasız, evde halterle tüm vücut", "Full body with a barbell at home, no rack"),
-  ("Deadlift, çekiş, yer presi ve köprüyle; yükü kademeli artıran bir kuvvet planı. Bar hep yerden alınır.",
-   "Deadlifts, rows, floor presses and bridges in a plan that builds load gradually. The bar always starts on the floor."),
+  ("Deadlift, çekiş, köprü ve şınavla; yükü kademeli artıran bir kuvvet planı. Bar hep yerden alınır.",
+   "Deadlifts, rows, bridges and push-ups in a plan that builds load gradually. The bar always starts on the floor."),
   ("Evinde halteri olan ve temel hareketleri bilenler", "People with a barbell at home who know the basic lifts"),
-  [S("a", "Deadlift ve pres", "Deadlift and press", ["barbell_deadlift", "barbell_floor_press", "split_squat", "barbell_curl", "plank"], WARM_MOB + ["hip_hinge_drill"], ["hamstring_stretch"]),
+  [S("a", "Deadlift ve pres", "Deadlift and press", ["barbell_deadlift", "push_up", "split_squat", "barbell_curl", "plank"], WARM_MOB + ["hip_hinge_drill"], ["hamstring_stretch"]),
    S("b", "Menteşe ve çekiş", "Hinge and row", ["barbell_rdl", "barbell_row", "reverse_lunge", "push_up", "side_plank"], WARM_MOB + ["hip_hinge_drill"], ["childs_pose"]),
-   S("c", "Kalça ve üst vücut", "Glutes and upper body", ["barbell_glute_bridge", "barbell_floor_press", "barbell_row", "squat", "dead_bug"], WARM_MOB, ["figure_four_stretch"])],
+   S("c", "Kalça ve üst vücut", "Glutes and upper body", ["barbell_glute_bridge", "decline_push_up", "barbell_row", "squat", "dead_bug"], WARM_MOB, ["figure_four_stretch"])],
   sets=3, rest=60, premium=True)
 P("lower_body", "MB", 2, 4, 2, 20, ("Alt Vücut Gücü", "Lower Body Strength"),
   ("Bacaklar ve kalça için odaklı plan", "A focused plan for legs and glutes"),
@@ -1163,8 +1164,8 @@ E("dumbbell_thruster", "functional", 3, "standing", "dumbbell", "WCM", "full_bod
   easier="goblet_squat", avoid="kneeFriendly", adapt={"kneeFriendly": "dumbbell_shoulder_press"})
 E("dumbbell_calf_raise", "strength", 1, "standing", "dumbbell", "MB", "calves,ankles", "r15",
   ("Dambıllı parmak ucu yükselme", "Dumbbell calf raise"),
-  ("Her elinde bir dambılla dik dur; gerekirse tek elle duvara tutun. / Parmak uçlarına yüksel. / Topuklarını yavaşça indir.",
-   "Stand tall with a dumbbell in each hand; hold a wall with one hand if needed. / Rise onto your toes. / Lower your heels slowly."),
+  ("Bir elinde dambıl tut, diğer elinle dengen için duvara hafifçe tutun. / Parmak uçlarına yüksel. / Topuklarını yavaşça indir; set ortasında dambılı diğer eline al.",
+   "Hold a dumbbell in one hand and rest the other lightly on a wall for balance. / Rise onto your toes. / Lower your heels slowly; switch the dumbbell to the other hand halfway through the set."),
   ("Yavaş in", "Lower slowly"),
   ("Baldırlarında yanma.", "A burn in your calves."),
   ("Ayak bileğini dışa yatırmak", "Rolling the ankles out"),
@@ -1195,7 +1196,7 @@ E("barbell_row", "strength", 3, "standing", "barbell", "MP", "upper_back,back,ar
   ("Barı yerden al, dizleri bük, kalçadan yaklaşık 45 derece öne eğil. / Barı göbeğine doğru çek, kürek kemiklerini sık. / Kontrollü indir; gövde açısı değişmesin.",
    "Pick the bar up, bend your knees and hinge forward about 45°. / Pull the bar toward your belly, squeezing your shoulder blades. / Lower under control without changing your torso angle."),
   ("Gövde sabit, dirsekler geriye", "Torso still, elbows back"),
-  ("Sırtında ve kolunun arkasında çalışma.", "Work in your back and the back of your arms."),
+  ("Sırtında ve üst kolunun önünde çalışma.", "Work in your back and the front of your upper arms."),
   ("Gövdeyle savurmak / Sırtı yuvarlamak", "Swinging with the torso / Rounding the back"),
   easier="dumbbell_row", avoid="backFriendly", adapt={"backFriendly": "band_row"})
 E("barbell_floor_press", "strength", 2, "floor", "barbell,mat", "M", "chest,arms,shoulders", "r8",
@@ -1205,8 +1206,9 @@ E("barbell_floor_press", "strength", 2, "floor", "barbell,mat", "M", "chest,arms
   ("Bilekler düz, dirsekler 45 derece", "Wrists straight, elbows at 45°"),
   ("Göğsünde ve kolunun arkasında çalışma.", "Work in your chest and the back of your arms."),
   ("Dirsekleri yere çarpmak / Barı boyna doğru indirmek", "Dropping the elbows on the floor / Lowering the bar toward the neck"),
-  easier="dumbbell_floor_press",
-  note=("Bar yerde, düşme riski düşük; yine de tek başına ağır yüke çıkma.", "The floor limits the range, but don't go heavy when training alone."))
+  easier="dumbbell_floor_press", manual=True,
+  note=("Yüklü barı tek başına başlangıç pozisyonuna almak ve set sonunda bırakmak deneyim ister; bu yüzden otomatik seanslara girmez. Bilenler kendi seansına ekleyebilir.",
+        "Getting a loaded bar into position alone and setting it down after the set takes experience, so this move is never added to sessions automatically. Experienced users can add it to their own session."))
 E("barbell_glute_bridge", "strength", 2, "floor", "barbell,mat", "M", "glutes,hamstrings", "r10",
   ("Halterli köprü", "Barbell glute bridge"),
   ("Oturup barı bacaklarının üstünden kalça kıvrımına yuvarla; bara havlu sar. / Sırtüstü uzan, barı iki elinle tut, topuklarından iterek kalçanı kaldır. / Üstte sık, yavaşça indir.",
@@ -1263,6 +1265,17 @@ for e in EX:
 
 def check():
     ids = {e["id"] for e in EX}
+    manual = {e["id"] for e in EX if e.get("manualOnly")}
+    for e in EX:
+        for k in ("easier", "harder"):
+            assert e.get(k) not in manual, (e["id"], k, "yalnız elle eklenen harekete bağlanamaz")
+        for v in e.get("adaptations", {}).values():
+            assert v not in manual, (e["id"], v)
+    for p in PR:
+        for s in p["sessions"]:
+            for blk in ("warmup", "main", "cooldown"):
+                for item in s.get(blk, []):
+                    assert (item if isinstance(item, str) else item["id"]) not in manual, (p["id"], item)
     assert len(ids) == len(EX), "duplicate exercise id"
     for e in EX:
         assert e.get("pattern"), ("pattern yok", e["id"])

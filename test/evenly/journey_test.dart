@@ -117,6 +117,30 @@ void main() {
       }
     });
 
+    test('yalnız elle eklenen hareket (halter yer presi) yolculuğa girmez', () {
+      final manual = content.exercises.values.where((e) => e.manualOnly).map((e) => e.id).toSet();
+      expect(manual, contains('barbell_floor_press'));
+      for (final g in Goal.values) {
+        for (final exp in Experience.values) {
+          final plan = JourneyPlanner.create(goals: [g], experience: exp, daysPerWeek: 4);
+          for (final week in const [0, 4, 8, 12, 16, 20]) {
+            for (var day = 0; day < 4; day++) {
+              for (final i in gen.build(plan, week, day, all, minutes: 30).items) {
+                expect(manual.contains(i.exercise.id), isFalse, reason: '$g $exp w$week');
+              }
+            }
+          }
+        }
+      }
+      for (final p in content.plans) {
+        for (final s in p.sessions) {
+          for (final i in [...s.warmup, ...s.main, ...s.cooldown]) {
+            expect(manual.contains(i.exerciseId), isFalse, reason: p.id);
+          }
+        }
+      }
+    });
+
     test('dambılı ya da halteri olan kas geliştirmede onlarla çalışır', () {
       for (final gear in const [Equipment.dumbbell, Equipment.barbell]) {
         final ctx = BuildContextData(equipment: {Equipment.none, gear});

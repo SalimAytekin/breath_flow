@@ -146,6 +146,7 @@ class JourneySessionBuilder {
       final all = exercises.values
           .where((e) =>
               e.pattern != null &&
+              !e.manualOnly &&
               patterns.contains(e.pattern) &&
               !used.contains(e.id) &&
               (areas.isEmpty || e.areas.any(areas.contains)) &&

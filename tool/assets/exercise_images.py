@@ -68,7 +68,7 @@ START_DESC = {
     "dumbbell_lying_triceps_extension": "side view, lying on her back on a mat, knees bent, holding a pair of matte black hexagonal dumbbells straight above her chest with arms extended",
     "dumbbell_suitcase_carry": "front view, standing tall holding one matte black hexagonal dumbbell in her right hand at her side, shoulders level",
     "dumbbell_thruster": "front three-quarter view, standing with feet hip-width holding a pair of matte black hexagonal dumbbells at shoulder height, elbows forward",
-    "dumbbell_calf_raise": "side view, standing tall holding a pair of matte black hexagonal dumbbells at her sides, heels on the floor",
+    "dumbbell_calf_raise": "side view, standing tall beside a wall, one matte black hexagonal dumbbell in her outer hand at her side, the other hand resting lightly on the wall, heels on the floor",
     "barbell_deadlift": "side view, a standard steel barbell loaded with two medium black bumper plates on the floor over her mid-foot, she is hinged down gripping the bar shoulder-width with a flat back, chest up, shins near the bar",
     "barbell_rdl": "side view, standing tall holding a standard steel barbell loaded with two medium black bumper plates at hip level with straight arms, knees soft",
     "barbell_row": "side view, hinged forward about 45 degrees with a flat back and bent knees, holding a standard steel barbell loaded with two medium black bumper plates hanging below her shoulders with straight arms",

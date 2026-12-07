@@ -45,6 +45,7 @@ def card(n, e, tag, share):
         rows.append(("Gelmez", ", ".join(lab("pref", p) for p in e["avoidFor"]) + " diyenlere"))
     if e.get("adaptations"):
         rows.append(("Yerine gelen", "; ".join(f'{lab("pref", k)} → {name(v)}' for k, v in e["adaptations"].items())))
+    if e.get("manualOnly"): rows.append(("Otomatik seans", "Girmez; yalnız kullanıcı kendi seansına ekler"))
     if e.get("impact") == "high": rows.append(("Etki", "Yüksek (zıplamalı)"))
     if e.get("physioNote"): rows.append(("Fizyoterapist notu", e["physioNote"]["tr"]))
     steps = "".join(f"<li>{esc(s)}</li>" for s in e["steps"]["tr"])

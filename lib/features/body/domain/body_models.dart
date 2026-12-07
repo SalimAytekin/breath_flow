@@ -157,6 +157,9 @@ class Exercise {
   final CameraSupport camera;
   final bool reviewed; // fizyoterapist onayı
 
+  /// Yalnız kullanıcı kendisi ekler; yolculuk ve programlar otomatik seçmez.
+  final bool manualOnly;
+
   const Exercise({
     required this.id,
     required this.name,
@@ -181,6 +184,7 @@ class Exercise {
     this.media,
     this.camera = const CameraSupport(),
     this.reviewed = false,
+    this.manualOnly = false,
   });
 
   factory Exercise.fromJson(Map<String, dynamic> j) {
@@ -215,6 +219,7 @@ class Exercise {
       media: j['media'] as String?,
       camera: CameraSupport.fromJson(j['camera']),
       reviewed: j['reviewed'] == true,
+      manualOnly: j['manualOnly'] == true,
     );
   }
 
