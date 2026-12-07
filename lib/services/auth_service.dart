@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:typed_data';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 import 'package:flutter/foundation.dart';
 import 'package:breathe_flow/models/user.dart';
 import 'package:breathe_flow/services/user_service.dart';
@@ -58,9 +59,31 @@ class AuthService {
     }
   }
 
+  /// Google ile giriş/kayıt. Kullanıcı vazgeçerse null döner. Yeni hesapsa
+  /// e-posta kaydındaki gibi kullanıcı belgesi oluşturulur.
+  Future<UserCredential?> signInWithGoogle() async {
+    final account = await GoogleSignIn().signIn();
+    if (account == null) return null;
+    final tokens = await account.authentication;
+    final credential = GoogleAuthProvider.credential(idToken: tokens.idToken, accessToken: tokens.accessToken);
+    final result = await _auth.signInWithCredential(credential);
+    final user = result.user;
+    if (user != null) {
+      if (result.additionalUserInfo?.isNewUser ?? false) {
+        await _createUserInFirestore(user);
+      } else {
+        await _userService.updateLastLogin(user.uid);
+      }
+    }
+    return result;
+  }
+
   // Sign out
   Future<void> signOut() async {
     try {
+      try {
+        await GoogleSignIn().signOut();
+      } catch (_) {}
       await _auth.signOut();
     } catch (e) {
       if (kDebugMode) print('Sign out error: $e');

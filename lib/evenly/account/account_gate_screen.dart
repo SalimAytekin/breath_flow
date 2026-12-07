@@ -66,6 +66,18 @@ class _AccountGateScreenState extends State<AccountGateScreen> {
     }
   }
 
+  Future<void> _google() async {
+    if (_signup && !_consent) {
+      setState(() => _localError = 'ev.account.consentNeeded'.tr());
+      return;
+    }
+    setState(() {
+      _localError = null;
+      _info = null;
+    });
+    await context.read<AuthProvider>().signInWithGoogle();
+  }
+
   Future<void> _forgot() async {
     final email = _email.text.trim();
     if (!_emailRe.hasMatch(email)) {
@@ -205,6 +217,17 @@ class _AccountGateScreenState extends State<AccountGateScreen> {
                     _signup ? 'ev.account.submitSignup'.tr() : 'ev.account.submitLogin'.tr(),
                     onPressed: auth.isLoading ? null : _submit,
                   ),
+                  const SizedBox(height: 16),
+                  Row(children: [
+                    const Expanded(child: Divider(color: EvenlyColors.line)),
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: Text('ev.account.or'.tr(), style: EvenlyText.small),
+                    ),
+                    const Expanded(child: Divider(color: EvenlyColors.line)),
+                  ]),
+                  const SizedBox(height: 16),
+                  _GoogleButton(onPressed: auth.isLoading ? null : _google),
                   if (auth.isLoading) ...[
                     const SizedBox(height: 14),
                     const Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4))),
@@ -237,4 +260,34 @@ class _AccountGateScreenState extends State<AccountGateScreen> {
         focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(EvenlySpace.radiusTile), borderSide: const BorderSide(color: EvenlyColors.move)),
       );
+}
+
+/// "Google ile devam et": Google marka yönergelerine yakın açık düğme.
+class _GoogleButton extends StatelessWidget {
+  final VoidCallback? onPressed;
+  const _GoogleButton({required this.onPressed});
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: EvenlySpace.buttonHeight,
+      child: OutlinedButton(
+        onPressed: onPressed,
+        style: OutlinedButton.styleFrom(
+          backgroundColor: Colors.white,
+          foregroundColor: const Color(0xFF1F1F1F),
+          side: const BorderSide(color: Color(0xFF747775)),
+          shape: const StadiumBorder(),
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Image.asset('assets/evenly/brand/google_g.png', width: 20, height: 20),
+            const SizedBox(width: 12),
+            Text('ev.account.google'.tr(), style: EvenlyText.bodyStrong.copyWith(color: const Color(0xFF1F1F1F))),
+          ],
+        ),
+      ),
+    );
+  }
 }

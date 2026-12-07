@@ -175,6 +175,32 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
+  /// Google ile devam et. Vazgeçilirse hata göstermeden false döner.
+  Future<bool> signInWithGoogle() async {
+    try {
+      _setLoading(true);
+      _clearError();
+      final result = await _authService.signInWithGoogle();
+      return result != null;
+    } on FirebaseAuthException catch (e) {
+      _setError(_getAuthErrorMessage(e));
+      return false;
+    } catch (e) {
+      final s = e.toString().toLowerCase();
+      if (s.contains('network')) {
+        _setError(AppStrings.authNetworkError);
+      } else if (s.contains('canceled') || s.contains('cancelled')) {
+        // kullanıcı vazgeçti
+      } else {
+        if (kDebugMode) debugPrint('Google sign-in: $e');
+        _setError(AppStrings.authGenericLoginError);
+      }
+      return false;
+    } finally {
+      _setLoading(false);
+    }
+  }
+
   // Çıkış yap
   Future<void> signOut() async {
     try {

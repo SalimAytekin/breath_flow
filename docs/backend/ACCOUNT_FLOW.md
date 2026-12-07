@@ -26,8 +26,11 @@ Eski `OnboardingScreen` artık açılmıyor (dosyası duruyor).
 
 ## Bekleyenler (onay ya da konsol erişimi gerekiyor)
 
-- **Google ile giriş.** Firebase konsolunda Google sağlayıcısını açmak, Android için SHA-1/SHA-256
-  parmak izlerini eklemek, yeni `google-services.json`. Sonra `google_sign_in` paketi ve düğme.
+- **Google ile giriş.** Kod hazır (2026-12-07): `google_sign_in` paketi, `AuthService.signInWithGoogle`,
+  hesap ekranında "Google ile devam et" (kayıt modunda koşul onayı ister). Çalışması için **konsolda**
+  (ürün sahibinin onayıyla, `breathe-flow-app`): Authentication › Sign-in method › Google açık; Android
+  uygulamasına debug ve release SHA-1/SHA-256 parmak izleri; sonra yeni `google-services.json`. Emülatörde
+  gerçek girişle denenmedi.
 - **Apple ile giriş.** iOS'ta Google girişi varsa App Store kuralı gereği zorunlu. Apple Developer'da
   "Sign in with Apple" yeteneği, Firebase'de Apple sağlayıcısı, `sign_in_with_apple` paketi.
 - ~~Firestore kuralları~~ **Yüklendi (2026-12-07)**: `firebase deploy --only firestore:rules --project breathe-flow-app`.
