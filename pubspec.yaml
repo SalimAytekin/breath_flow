@@ -73,6 +73,7 @@ dependencies:
   fl_chart: ^0.68.0
   firebase_core: ^3.15.1
   firebase_auth: ^5.6.2
+  google_sign_in: ^6.2.2
   cloud_firestore: ^5.6.0
   firebase_storage: ^12.4.0
   firebase_analytics: ^11.3.3
@@ -175,6 +176,7 @@ flutter:
     - assets/translations/
     - assets/content/body/
     # Evenly görselleri (bkz. docs/design/ASSET_REQUIREMENTS.md)
+    - assets/evenly/brand/
     - assets/evenly/cards/
     - assets/evenly/programs/
     - assets/evenly/goals/
@@ -196,37 +198,29 @@ flutter:
   #       - asset: assets/fonts/Poppins-Bold.ttf
   #         weight: 700
 
-# Flutter Launcher Icons Configuration
+# Flutter Launcher Icons Configuration (Evenly işareti: tool/assets/evenly_logo.py)
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/icons/app_icon.png"
+  image_path: "assets/icons/evenly_icon.png"
   min_sdk_android: 21
-  
-  # Android adaptive icon
-  adaptive_icon_background: "#1E3A8A" # Mavi gradient'in koyu tonu
-  adaptive_icon_foreground: "assets/icons/app_icon.png"
-  
-  # iOS
+  adaptive_icon_background: "#171513"
+  adaptive_icon_foreground: "assets/icons/evenly_icon_fg.png"
   remove_alpha_ios: true
-  
-  # Web
   web:
     generate: true
-    image_path: "assets/icons/app_icon.png"
-    background_color: "#1E3A8A"
-    theme_color: "#3B82F6"
-  
-  # Windows
+    image_path: "assets/icons/evenly_icon.png"
+    background_color: "#171513"
+    theme_color: "#8FC1A1"
   windows:
     generate: true
-    image_path: "assets/icons/app_icon.png"
+    image_path: "assets/icons/evenly_icon.png"
     icon_size: 48
 
 # Flutter Native Splash Configuration
 flutter_native_splash:
-  color: "#0F172A"
-  image: "assets/icons/app_icon.png"
+  color: "#171513"
+  image: "assets/icons/evenly_splash.png"
   android_12:
-    color: "#0F172A"
-    image: "assets/icons/app_icon.png"
+    color: "#171513"
+    image: "assets/icons/evenly_splash.png"

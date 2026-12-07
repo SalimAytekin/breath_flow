@@ -9,9 +9,7 @@ import 'evenly/sync/evenly_cloud_backup.dart';
 import 'services/user_data_sync_service.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'features/body/data/body_content.dart';
-import 'package:breathe_flow/constants/app_strings.dart';
 import 'package:breathe_flow/constants/app_theme.dart';
-import 'package:breathe_flow/constants/app_colors.dart';
 import 'package:breathe_flow/providers/audio_provider.dart';
 import 'package:breathe_flow/providers/breathing_provider.dart';
 import 'package:breathe_flow/providers/premium_provider.dart';
@@ -33,7 +31,6 @@ import 'package:provider/provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:breathe_flow/firebase_options.dart';
 import 'package:breathe_flow/providers/theme_provider.dart';
@@ -461,7 +458,8 @@ class _AppInitializerState extends State<AppInitializer> {
   }
 }
 
-// 🌟 BEAUTIFUL SPLASH SCREEN
+/// Evenly açılış ekranı: yerel splash ile aynı zemin ve işaret; işaret
+/// nefes alır gibi yavaşça büyüyüp küçülür ("animasyonları azalt"a uyar).
 class BeautifulSplashScreen extends StatefulWidget {
   const BeautifulSplashScreen({super.key});
 
@@ -469,278 +467,42 @@ class BeautifulSplashScreen extends StatefulWidget {
   State<BeautifulSplashScreen> createState() => _BeautifulSplashScreenState();
 }
 
-class _BeautifulSplashScreenState extends State<BeautifulSplashScreen>
-    with SingleTickerProviderStateMixin { // ⚡ Single ticker - optimized
-  late AnimationController _controller; // ⚡ ONE controller for all animations
-  
-  late Animation<double> _breathingAnimation;
-  late Animation<double> _fadeAnimation;
-  late Animation<double> _scaleAnimation;
-  late Animation<double> _progressAnimation;
+class _BeautifulSplashScreenState extends State<BeautifulSplashScreen> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
+  bool _started = false;
 
   @override
-  void initState() {
-    super.initState();
-    
-    // ⚡ OPTIMIZED: Tek controller ile tüm animasyonlar
-    _controller = AnimationController(
-      duration: const Duration(milliseconds: 2500), // Master duration
-      vsync: this,
-    );
-
-    // ⚡ Interval kullanarak farklı timing'ler
-    _fadeAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: const Interval(0.0, 0.4, curve: Curves.easeOut), // İlk %40
-    ));
-
-    _scaleAnimation = Tween<double>(
-      begin: 0.5,
-      end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: const Interval(0.1, 0.5, curve: Curves.elasticOut), // %10-50
-    ));
-
-    _breathingAnimation = Tween<double>(
-      begin: 0.9,
-      end: 1.1,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: const Interval(0.3, 1.0, curve: Curves.easeInOut), // %30-100
-    ));
-
-    _progressAnimation = Tween<double>(
-      begin: 0.0,
-      end: 1.0,
-    ).animate(CurvedAnimation(
-      parent: _controller,
-      curve: const Interval(0.0, 1.0, curve: Curves.easeInOut), // Tüm süre
-    ));
-
-    // Animasyonu başlat
-    _controller.forward().then((_) {
-      // Breathing efekti için tekrarla
-      if (mounted) {
-        _controller.repeat(reverse: true, min: 0.7, max: 1.0);
-      }
-    });
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (_started) return;
+    _started = true;
+    if (!(MediaQuery.maybeOf(context)?.disableAnimations ?? false)) _c.repeat(reverse: true);
   }
-
-  // ⚡ Removed _startAnimations - artık gerek yok
 
   @override
   void dispose() {
-    _controller.stop(); // ⚡ Stop first to prevent leaks
-    _controller.dispose();
+    _c.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: AppColors.backgroundGradient,
-        ),
-        child: Stack(
+    return ColoredBox(
+      color: EvenlyColors.background,
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
-            // Arkaplan parçacıkları
-            _buildBackgroundParticles(),
-            
-            // Ana içerik
-            Center(
-              child: AnimatedBuilder(
-                animation: _controller, // ⚡ Tek controller dinle
-                builder: (context, child) {
-                  return FadeTransition(
-                    opacity: _fadeAnimation,
-                    child: ScaleTransition(
-                      scale: _scaleAnimation,
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          // Logo ve animasyon
-                          _buildAnimatedLogo(),
-                          
-                          const SizedBox(height: 40),
-                          
-                          // Uygulama adı
-                          _buildAppName(),
-                          
-                          const SizedBox(height: 12),
-                          
-                          // Tagline
-                          _buildTagline(),
-                          
-                          const SizedBox(height: 60),
-                          
-                          // Progress indicator
-                          _buildProgressIndicator(),
-                          
-                          const SizedBox(height: 24),
-                          
-                          // Loading text
-                          _buildLoadingText(),
-                        ],
-                      ),
-                    ),
-                  );
-                },
-              ),
+            AnimatedBuilder(
+              animation: _c,
+              builder: (_, child) => Transform.scale(scale: 0.94 + 0.08 * Curves.easeInOut.transform(_c.value), child: child),
+              child: Image.asset('assets/evenly/brand/mark.png', width: 96, height: 96),
             ),
+            const SizedBox(height: 22),
+            Text('Evenly', style: EvenlyText.title.copyWith(fontSize: 30, decoration: TextDecoration.none)),
           ],
         ),
       ),
     );
   }
-
-  Widget _buildBackgroundParticles() {
-    return Positioned.fill(
-      child: CustomPaint(
-        painter: ParticlePainter(),
-      ),
-    );
-  }
-
-  Widget _buildAnimatedLogo() {
-    return AnimatedBuilder(
-      animation: _breathingAnimation,
-      builder: (context, child) {
-        return Transform.scale(
-          scale: _breathingAnimation.value,
-          child: Container(
-            width: 120,
-            height: 120,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              gradient: AppColors.primaryGradient,
-              boxShadow: [
-                BoxShadow(
-                  color: AppColors.primaryAccent.withOpacity(0.3),
-                  blurRadius: 30,
-                  spreadRadius: 5,
-                ),
-                BoxShadow(
-                  color: AppColors.primaryAccent.withOpacity(0.1),
-                  blurRadius: 60,
-                  spreadRadius: 10,
-                ),
-              ],
-            ),
-            child: const Icon(
-              Icons.spa,
-              size: 60,
-              color: Colors.white,
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildAppName() {
-    return Text(
-      AppStrings.appName,
-      style: const TextStyle(
-        fontSize: 32,
-        fontWeight: FontWeight.bold,
-        color: AppColors.textPrimary,
-        letterSpacing: 1.5,
-      ),
-    );
-  }
-
-  Widget _buildTagline() {
-    return Text(
-      AppStrings.appTagline,
-      style: const TextStyle(
-        fontSize: 16,
-        fontWeight: FontWeight.w300,
-        color: AppColors.textSecondary,
-        letterSpacing: 0.5,
-      ),
-      textAlign: TextAlign.center,
-    );
-  }
-
-  Widget _buildProgressIndicator() {
-    return AnimatedBuilder(
-      animation: _progressAnimation,
-      builder: (context, child) {
-        return Container(
-          width: 200,
-          height: 4,
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(2),
-            color: AppColors.cardBackground,
-          ),
-          child: Stack(
-            children: [
-              Container(
-                width: 200 * _progressAnimation.value,
-                height: 4,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(2),
-                  gradient: AppColors.primaryGradient,
-                ),
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildLoadingText() {
-    return AnimatedBuilder(
-      animation: _progressAnimation,
-      builder: (context, child) {
-        String text = 'Hazırlanıyor...';
-        if (_progressAnimation.value > 0.3) text = 'Görseller optimize ediliyor';
-        if (_progressAnimation.value > 0.7) text = 'Neredeyse hazır!';
-        
-        return Text(
-          text,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.w400,
-            color: AppColors.textTertiary,
-            letterSpacing: 0.3,
-          ),
-        );
-      },
-    );
-  }
-}
-
-// 🎨 PARTICLE PAINTER
-class ParticlePainter extends CustomPainter {
-  @override
-  void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = AppColors.primaryAccent.withOpacity(0.1)
-      ..style = PaintingStyle.fill;
-
-    // Rastgele parçacıklar çiz
-    final random = math.Random(42); // Sabit seed için tutarlı görünüm
-    
-    for (int i = 0; i < 20; i++) {
-      final x = random.nextDouble() * size.width;
-      final y = random.nextDouble() * size.height;
-      final radius = random.nextDouble() * 3 + 1;
-      
-      canvas.drawCircle(
-        Offset(x, y),
-        radius,
-        paint,
-      );
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
