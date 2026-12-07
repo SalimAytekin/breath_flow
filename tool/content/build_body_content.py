@@ -12,7 +12,21 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 OUT = os.path.join(ROOT, "assets", "content", "body")
 
 G = {"W": "loseWeight", "M": "buildMuscle", "P": "posture", "F": "flexibility", "C": "conditioning", "B": "balance"}
-REVIEWED = set()
+REVIEWED = {
+    # 1. tur (2026-12-08): 19 yeni + en sık çıkan 30; halter yer presi hariç (kurulum/bırakma açıklanmalı)
+    "dumbbell_floor_press", "dumbbell_reverse_lunge", "dumbbell_split_squat", "dumbbell_sumo_squat",
+    "dumbbell_glute_bridge", "dumbbell_single_leg_rdl", "dumbbell_lateral_raise", "dumbbell_reverse_fly",
+    "dumbbell_biceps_curl", "dumbbell_lying_triceps_extension", "dumbbell_suitcase_carry", "dumbbell_thruster",
+    "dumbbell_calf_raise", "barbell_deadlift", "barbell_rdl", "barbell_row",
+    "barbell_glute_bridge", "barbell_curl", "wall_plank", "push_up",
+    "shadow_boxing", "ytw_raise", "doorway_chest_stretch", "march_in_place",
+    "skater_step", "upper_trap_stretch", "standing_knee_drive", "towel_pull_apart",
+    "shoulder_tap", "wall_push_up", "hip_circles", "calf_stretch",
+    "standing_quad_stretch", "hip_hinge_drill", "chin_tuck", "step_jack",
+    "split_squat", "standing_hip_extension", "wall_sit", "dead_bug",
+    "standing_bird_dog", "neck_rotation", "tempo_squat", "pick_up_hinge",
+    "sumo_squat", "neck_side_bend", "side_bend_stretch", "hip_flexor_stretch",
+}
 
 EX = []
 
