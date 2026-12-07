@@ -64,3 +64,6 @@ GeneratedPluginRegistrant.*
 
 # Submodule directory
 breathflow-privacy/
+
+# Görsel değişiminde eski dosyaların yedeği (tool/assets/evenly_images.py)
+asset_backup/

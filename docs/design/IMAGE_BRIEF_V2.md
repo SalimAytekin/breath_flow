@@ -55,33 +55,10 @@ bazıları eller/ayaklar detay.
 
 ## 5. ChatGPT'ye nasıl verilir
 
-1. Yeni bir sohbet aç. Önce şu ekran görüntülerini yükle: `01_bugun.jpg`, `02_body.jpg`, `09_program_detay.jpg`
-   (gerekirse aileye göre diğerleri).
-2. Aşağıdaki mesajı yapıştır.
-3. Her seferinde **bir aile** iste (ör. önce 6 kısa mola + kilo/kondisyon programları), sonra diğerine geç.
-4. Dosyayı WebP'ye çevirip aynı ada kaydet (ör. `assets/evenly/programs/tempo_up.webp`), uygulamayı yeniden başlat.
-
-```
-You are art-directing images for a home-fitness app called Evenly (dark UI, warm charcoal
-background #171513, sage green #8FC1A1 and amber #D9A66C accents). I attached screenshots of the
-real screens so you can see where each image sits and where text is overlaid.
-
-Problem: all current images look the same (dim brown room, one woman, same light). I want each
-card to be instantly distinguishable while still feeling like one app.
-
-Rules for every image:
-- No text, letters, logos or watermarks.
-- Title text is overlaid at the bottom-left: keep the subject in the upper/right part and keep the
-  bottom-left calm and darkenable.
-- Real, diverse adults (age 20s–70s, varied body types and skin tones, women and men), plain
-  activewear without logos, natural believable poses, no exaggerated muscles, no gym machines.
-- Never reuse the same person, room or lighting in two images of this batch.
-
-Now create the images for this family: <AİLE ADI>.
-For each: file name, aspect ratio, one-line concept, then the image.
-<Brif tablosundaki satırları buraya yapıştır: ör. 3. bölümdeki "Kas geliştirme" satırı ve
-ASSET_REQUIREMENTS.md'deki ilgili oran/çözünürlük>
-```
+Güncel yöntem: `docs/design/CHATGPT_PROMPTS.md` (her görsel **ayrı sohbette**, ekran görüntüsü **eklenmeden**;
+aynı sohbette üretim ve eski görselli ekran görüntüleri sonuçları birbirine benzetiyordu). İndirilen dosyalar
+`tool/assets/evenly_images.py import KLASOR --apply` ile otomatik kırpılıp doğru ada ve klasöre konur.
+Ekran görüntüleri yalnızca senin bakman için.
 
 ## 6. Ekran görüntüleri listesi
 
