@@ -1261,7 +1261,8 @@
       "chair": "Sandalye",
       "wall": "Duvar",
       "dumbbell": "Dambıl",
-      "band": "Direnç bandı"
+      "band": "Direnç bandı",
+      "barbell": "Halter"
     },
     "pref": {
       "noJumping": "Zıplama olmasın",

@@ -42,6 +42,11 @@ STYLE = (
 # Bitiş pozu için ek açıklama gerekenler (adımlardan anlaşılmayanlar).
 END_HINT = {
     "squat": "bottom of the squat, thighs near parallel, heels down, chest up, arms reaching forward",
+    "dumbbell_floor_press": "dumbbells pressed straight up above her chest, arms extended",
+    "barbell_floor_press": "elbows lowered to touch the floor, bar just above her chest",
+    "barbell_deadlift": "standing fully upright holding the barbell at her thighs, hips and knees locked, shoulders back",
+    "barbell_glute_bridge": "hips lifted so her body forms a straight line from knees to shoulders, bar still on her hip crease",
+    "dumbbell_lying_triceps_extension": "elbows bent, dumbbells lowered beside her head, upper arms still vertical",
 }
 
 # Başlangıç pozu eksik hareketler için açık tarif.
@@ -51,6 +56,25 @@ START_DESC = {
     "seated_towel_row": "sitting on a mat with legs straight forward, a towel looped around the soles of her feet, holding both ends with arms extended",
     "wall_plank": "side view, standing one step from a wall with forearms resting on the wall at shoulder height, body in a straight line from head to heels",
     "standing_bird_dog": "side view, standing tall beside a chair, one hand lightly on the chair back, feet hip-width",
+    "dumbbell_floor_press": "lying on her back on a mat, knees bent, holding a pair of matte black hexagonal dumbbells at chest level with upper arms on the floor and elbows at 45 degrees",
+    "dumbbell_reverse_lunge": "front three-quarter view, standing tall holding a pair of matte black hexagonal dumbbells at her sides, feet hip-width",
+    "dumbbell_split_squat": "side view, staggered stance with one foot forward and one back, standing tall holding a pair of matte black hexagonal dumbbells at her sides",
+    "dumbbell_sumo_squat": "front view, wide stance with toes slightly turned out, holding one matte black hexagonal dumbbell vertically with both hands between her legs, arms long",
+    "dumbbell_glute_bridge": "side view, lying on her back on a mat, knees bent, feet flat, holding one matte black hexagonal dumbbell across her hip bones with both hands",
+    "dumbbell_single_leg_rdl": "side view, standing on her left leg with the knee soft, holding one matte black hexagonal dumbbell in her right hand at her thigh",
+    "dumbbell_lateral_raise": "front view, standing tall holding a pair of matte black hexagonal dumbbells (light) at her sides, elbows slightly bent",
+    "dumbbell_reverse_fly": "side view, hinged forward at the hips about 45 degrees with a flat back, knees soft, holding a pair of matte black hexagonal dumbbells (light) hanging below her shoulders",
+    "dumbbell_biceps_curl": "front view, standing tall holding a pair of matte black hexagonal dumbbells at her sides with palms facing forward",
+    "dumbbell_lying_triceps_extension": "side view, lying on her back on a mat, knees bent, holding a pair of matte black hexagonal dumbbells straight above her chest with arms extended",
+    "dumbbell_suitcase_carry": "front view, standing tall holding one matte black hexagonal dumbbell in her right hand at her side, shoulders level",
+    "dumbbell_thruster": "front three-quarter view, standing with feet hip-width holding a pair of matte black hexagonal dumbbells at shoulder height, elbows forward",
+    "dumbbell_calf_raise": "side view, standing tall holding a pair of matte black hexagonal dumbbells at her sides, heels on the floor",
+    "barbell_deadlift": "side view, a standard steel barbell loaded with two medium black bumper plates on the floor over her mid-foot, she is hinged down gripping the bar shoulder-width with a flat back, chest up, shins near the bar",
+    "barbell_rdl": "side view, standing tall holding a standard steel barbell loaded with two medium black bumper plates at hip level with straight arms, knees soft",
+    "barbell_row": "side view, hinged forward about 45 degrees with a flat back and bent knees, holding a standard steel barbell loaded with two medium black bumper plates hanging below her shoulders with straight arms",
+    "barbell_floor_press": "side view, lying on her back on a mat, knees bent, holding a standard steel barbell loaded with two medium black bumper plates above her chest with straight arms",
+    "barbell_glute_bridge": "side view, lying on her back on a mat, knees bent, a standard steel barbell loaded with two medium black bumper plates resting across her hip crease with a folded towel under the bar, hands holding the bar",
+    "barbell_curl": "front view, standing tall holding a standard steel barbell loaded with two medium black bumper plates (light plates) at her thighs with an underhand shoulder-width grip",
 }
 
 

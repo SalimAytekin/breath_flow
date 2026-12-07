@@ -24,7 +24,7 @@ enum MovementPattern {
       };
 }
 
-enum Equipment { none, mat, chair, wall, dumbbell, band }
+enum Equipment { none, mat, chair, wall, dumbbell, band, barbell }
 
 /// Onboarding'de sorulan hareket tercihleri. Tıbbi bilgi değildir.
 enum MovementPreference { noJumping, noFloor, quiet, kneeFriendly, backFriendly }

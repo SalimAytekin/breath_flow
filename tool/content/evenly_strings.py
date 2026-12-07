@@ -35,7 +35,7 @@ S = {
     "cat.flexibility": ("Esneklik", "Flexibility"), "cat.balance": ("Denge", "Balance"),
     "cat.functional": ("Fonksiyonel", "Functional"), "cat.breathing": ("Nefes", "Breathing"),
     "eq.none": ("Ekipman yok", "No equipment"), "eq.mat": ("Mat", "Mat"), "eq.chair": ("Sandalye", "Chair"),
-    "eq.wall": ("Duvar", "Wall"), "eq.dumbbell": ("Dambıl", "Dumbbells"), "eq.band": ("Direnç bandı", "Resistance band"),
+    "eq.wall": ("Duvar", "Wall"), "eq.dumbbell": ("Dambıl", "Dumbbells"), "eq.band": ("Direnç bandı", "Resistance band"), "eq.barbell": ("Halter", "Barbell"),
     "pref.noJumping": ("Zıplama olmasın", "No jumping"), "pref.noFloor": ("Yere inmeyeyim", "No floor work"),
     "pref.quiet": ("Sessiz olsun", "Keep it quiet"), "pref.kneeFriendly": ("Dizlerime nazik", "Gentle on knees"),
     "pref.backFriendly": ("Belime nazik", "Gentle on lower back"),

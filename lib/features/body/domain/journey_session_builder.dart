@@ -29,6 +29,7 @@ class JourneySessionBuilder {
   static const _lu = {MovementPattern.lunge};
   static const _hi = {MovementPattern.hinge};
   static const _ph = {MovementPattern.pushH};
+  static const _loadedGear = {Equipment.dumbbell, Equipment.barbell, Equipment.band};
   static const _pv = {MovementPattern.pushV};
   static const _pu = {MovementPattern.pullH};
   static const _ae = {MovementPattern.coreAntiExt};
@@ -160,7 +161,12 @@ class JourneySessionBuilder {
       }
       if (pool.isEmpty) pool = all.where((e) => e.level <= maxLevel).toList();
       if (pool.isEmpty) return null;
-      final e = pool[(rotation + salt) % pool.length];
+      // Dambılı, halteri ya da bandı olan kullanıcı bunları da görsün: her iki
+      // seçimden birinde yüklü hareket gelir, vücut ağırlığı da kalır.
+      // Seviye sınırı fazın üst seviyesi: yeni başlayana Temel fazda yalnız kolaylar gelir.
+      final loaded = all.where((e) => e.level <= maxLevel && e.equipment.any(_loadedGear.contains)).toList();
+      final useLoaded = onlyLevel == null && loaded.isNotEmpty && (rotation + salt).isEven;
+      final e = useLoaded ? loaded[((rotation + salt) ~/ 2) % loaded.length] : pool[(rotation + salt) % pool.length];
       used.add(e.id);
       return e;
     }

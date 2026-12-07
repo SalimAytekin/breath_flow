@@ -34,6 +34,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
   ExerciseCategory? _cat;
   Goal? _goal;
   bool _noEquipment = false;
+
+  /// Tek ekipman filtresi (dambıl, halter, bant); "Ekipmansız" ile birlikte seçilmez.
+  Equipment? _gear;
   bool _cameraOnly = false;
   String? _area;
   String _q = '';
@@ -67,6 +70,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
           if (_goal != null && !e.goals.contains(_goal)) return false;
           if (_area != null && !e.areas.contains(_area)) return false;
           if (_noEquipment && e.equipment.any((x) => x != Equipment.none && x != Equipment.wall)) return false;
+          if (_gear != null && !e.equipment.contains(_gear)) return false;
           if (_cameraOnly && e.camera.status == CameraStatus.none) return false;
           if (q.isNotEmpty && !e.name.of(lang).toLowerCase().contains(q) && !e.name.of('en').toLowerCase().contains(q)) {
             return false;
@@ -127,7 +131,20 @@ class _LibraryScreenState extends State<LibraryScreen> {
             SliverToBoxAdapter(
               child: _chipRow([
                 EvChip('ev.lib.noEquipment'.tr(),
-                    icon: Icons.home_outlined, selected: _noEquipment, onTap: () => setState(() => _noEquipment = !_noEquipment)),
+                    icon: Icons.home_outlined,
+                    selected: _noEquipment,
+                    onTap: () => setState(() {
+                          _noEquipment = !_noEquipment;
+                          if (_noEquipment) _gear = null;
+                        })),
+                for (final g in const [Equipment.dumbbell, Equipment.barbell, Equipment.band])
+                  EvChip(g.label,
+                      icon: g.icon,
+                      selected: _gear == g,
+                      onTap: () => setState(() {
+                            _gear = _gear == g ? null : g;
+                            if (_gear != null) _noEquipment = false;
+                          })),
                 EvChip('ev.lib.cameraOnly'.tr(),
                     icon: Icons.center_focus_weak_rounded,
                     accent: EvenlyColors.coach,

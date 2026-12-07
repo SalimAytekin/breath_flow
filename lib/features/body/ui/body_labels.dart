@@ -50,6 +50,7 @@ extension EquipmentUi on Equipment {
         Equipment.wall => Icons.border_left_rounded,
         Equipment.dumbbell => Icons.fitness_center_rounded,
         Equipment.band => Icons.linear_scale_rounded,
+        Equipment.barbell => Icons.horizontal_rule_rounded,
       };
 }
 

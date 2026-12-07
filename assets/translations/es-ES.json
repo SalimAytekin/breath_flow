@@ -1253,7 +1253,8 @@
       "chair": "Chair",
       "wall": "Wall",
       "dumbbell": "Dumbbells",
-      "band": "Resistance band"
+      "band": "Resistance band",
+      "barbell": "Barbell"
     },
     "pref": {
       "noJumping": "No jumping",

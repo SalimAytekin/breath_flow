@@ -90,7 +90,7 @@ void main() {
 
   group('seans üretimi', () {
     const none = BuildContextData(equipment: {Equipment.none});
-    const all = BuildContextData(equipment: {Equipment.none, Equipment.mat, Equipment.chair, Equipment.dumbbell, Equipment.band});
+    const all = BuildContextData(equipment: {Equipment.none, Equipment.mat, Equipment.chair, Equipment.dumbbell, Equipment.band, Equipment.barbell});
 
     test('her hedef × gün × süre × hafta: en az 2 ana hareket, süreye sığar', () {
       for (final g in Goal.values) {
@@ -114,6 +114,20 @@ void main() {
             }
           }
         }
+      }
+    });
+
+    test('dambılı ya da halteri olan kas geliştirmede onlarla çalışır', () {
+      for (final gear in const [Equipment.dumbbell, Equipment.barbell]) {
+        final ctx = BuildContextData(equipment: {Equipment.none, gear});
+        final plan = JourneyPlanner.create(goals: [Goal.buildMuscle], experience: Experience.regular, daysPerWeek: 3);
+        final ids = <String>{};
+        for (final week in const [2, 6, 10, 14, 18]) {
+          for (var day = 0; day < 3; day++) {
+            ids.addAll(gen.build(plan, week, day, ctx, minutes: 30).items.where((i) => i.exercise.equipment.contains(gear)).map((i) => i.exercise.id));
+          }
+        }
+        expect(ids.length, greaterThanOrEqualTo(3), reason: '$gear: $ids');
       }
     });
 
