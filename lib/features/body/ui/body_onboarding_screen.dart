@@ -14,6 +14,7 @@ import '../application/journey_reminder.dart';
 import '../domain/body_models.dart';
 import '../domain/journey.dart';
 import 'body_common.dart';
+import 'gains_widgets.dart';
 import 'journey_widgets.dart';
 import 'body_labels.dart';
 import 'coach_message_widgets.dart' show applyJourneyReminder;
@@ -547,6 +548,10 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
           const SizedBox(height: 10),
           EvMeta(Icons.tune_rounded, 'ev.onb.adaptsNote'.tr(), color: EvenlyColors.textBody),
         ],
+        const SizedBox(height: 22),
+        EvFadeIn(delay: 280, child: Text('ev.gain.titleAhead'.tr(), style: EvenlyText.heading)),
+        const SizedBox(height: 10),
+        EvFadeIn(delay: 300, child: GainsTimelineCard(goals: List.of(_goals), showImprovement: false)),
         const SizedBox(height: 14),
         EvFadeIn(delay: 320, child: _reminderCard()),
         const SizedBox(height: 24),

@@ -2,10 +2,11 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../features/body/ui/gains_widgets.dart';
 import '../../features/body/application/body_state.dart';
 import '../../features/coach/application/coach_history.dart';
 import '../../features/body/data/body_content.dart';
-import '../../features/body/ui/body_common.dart' show EnergyNote;
+import '../../features/body/ui/body_common.dart' show EnergyNote, journeyPlan, journeyPosition;
 import '../../features/body/ui/body_labels.dart';
 import '../../features/body/ui/body_tab.dart' show ActivePlanCard;
 import '../../features/body/ui/journey_widgets.dart';
@@ -73,6 +74,13 @@ class ProgressTab extends StatelessWidget {
                 EvSectionHeader('ev.journey.title'.tr()),
                 const Padding(padding: EdgeInsets.symmetric(horizontal: EvenlySpace.page), child: JourneyProgressCard()),
               ],
+              EvSectionHeader('ev.gain.title'.tr()),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+                child: GainsTimelineCard(goals: profile.goals, week: _gainWeek(context, progress, now)),
+              ),
+              EvSectionHeader('ev.badge.title'.tr()),
+              const Padding(padding: EdgeInsets.symmetric(horizontal: EvenlySpace.page), child: BadgesGrid()),
               EvSectionHeader('ev.progress.measures'.tr()),
               const Padding(padding: EdgeInsets.symmetric(horizontal: EvenlySpace.page), child: MeasuresSection()),
               if (active != null) ...[
@@ -293,4 +301,14 @@ class _CoachHistorySection extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Kazanım aşaması için hafta: yolculuktaysa yolculuk haftası, değilse ilk
+/// seanstan bu yana geçen hafta.
+int _gainWeek(BuildContext context, BodyProgress p, DateTime now) {
+  if (p.onJourney) return journeyPosition(context, journeyPlan(context)).week;
+  final body = p.history.where((r) => !r.isMind);
+  if (body.isEmpty) return 0;
+  final first = body.map((r) => r.at).reduce((a, b) => a.isBefore(b) ? a : b);
+  return now.difference(first).inDays ~/ 7;
 }

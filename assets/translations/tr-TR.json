@@ -1778,6 +1778,85 @@
       "add": "Favorilere ekle",
       "remove": "Favorilerden çıkar"
     },
+    "gain": {
+      "title": "Neler kazanıyorsun",
+      "titleAhead": "Neler kazanacaksın",
+      "note": "Kişiden kişiye değişir; düzenli devam edenlerin çoğunun fark ettikleri.",
+      "youAreHere": "Şu an buradasın",
+      "sinceStart": "Başlangıçtan beri",
+      "testDelta": "{}: {} → {}",
+      "stage": {
+        "early": "İlk 2 hafta",
+        "middle": "3–6. hafta",
+        "late": "7. hafta ve sonrası"
+      },
+      "loseWeight": {
+        "early": "Hareket alışkanlığın oturur; gün içinde daha enerjik hissetmeye başlarsın.",
+        "middle": "Seanslar kolaylaşır, aynı sürede daha çok iş yaparsın. Beslenmeyle birlikte kilodaki değişim görünmeye başlayabilir.",
+        "late": "Kondisyonun ve kas gücün belirgin artar; daha aktif bir gün, enerji dengeni destekler."
+      },
+      "buildMuscle": {
+        "early": "Hareketleri doğru formda öğrenirsin; ilk güç artışı kasla sinirin uyumundan gelir.",
+        "middle": "Tekrar sayıların artar; kasların aynı yükü daha rahat taşır.",
+        "late": "Düzenli ve artan yüklenmeyle kas kütlen artmaya başlar; farkı testlerde ve aynada görürsün."
+      },
+      "posture": {
+        "early": "Gün içinde duruşunu fark etmeye başlarsın; boyun ve omuzlardaki gerginlik hafifleyebilir.",
+        "middle": "Sırt ve kürek kasların güçlenir; dik durmak daha az çaba ister.",
+        "late": "Yeni duruşun alışkanlık olur; uzun oturmalardan sonra daha rahat hissedersin."
+      },
+      "flexibility": {
+        "early": "Esnerken nefes almayı ve gevşemeyi öğrenirsin.",
+        "middle": "Hareket açıklığın artar; eğilmek ve uzanmak kolaylaşır.",
+        "late": "Kazandığın açıklığı güçle kontrol edersin; esneklik kalıcı olmaya başlar."
+      },
+      "conditioning": {
+        "early": "Nefesin seans temposuna alışır.",
+        "middle": "Merdivende ve tempolu yürüyüşte daha az nefes nefese kalırsın.",
+        "late": "Dayanıklılığın artar; gün sonunda daha az yorgun hissedersin."
+      },
+      "balance": {
+        "early": "Tek ayak üzerinde durmak daha tanıdık gelir.",
+        "middle": "Bilek ve kalça kasların dengeni daha hızlı toparlar.",
+        "late": "Günlük hayatta adımların daha emin olur."
+      }
+    },
+    "badge": {
+      "title": "Rozetlerin",
+      "count": "{} / {}",
+      "new": "Yeni rozet",
+      "first": "İlk adım",
+      "firstSub": "İlk seansını tamamla",
+      "three": "Isınıyorsun",
+      "threeSub": "3 seans tamamla",
+      "firstWeek": "Hafta tamam",
+      "firstWeekSub": "Bir haftada hedefini tuttur",
+      "ten": "On seans",
+      "tenSub": "10 seans tamamla",
+      "minutes100": "100 dakika",
+      "minutes100Sub": "Toplam 100 dakika hareket",
+      "streak3": "Düzen",
+      "streak3Sub": "3 hafta üst üste hedefini tuttur",
+      "firstStop": "İlk durak",
+      "firstStopSub": "Yolculuğunun 4. haftasına ulaş",
+      "checkpoint": "Ölçtün",
+      "checkpointSub": "İlk kontrol testini yap",
+      "improved": "Gelişme",
+      "improvedSub": "Bir testte başlangıcını geç",
+      "mind5": "Nefes molası",
+      "mind5Sub": "5 nefes seansı yap",
+      "twentyFive": "Yirmi beş",
+      "twentyFiveSub": "25 seans tamamla",
+      "fifty": "Elli",
+      "fiftySub": "50 seans tamamla"
+    },
+    "recap": {
+      "title": "Geçen haftan",
+      "line": "{} seans · {}",
+      "met": "Hedefini tutturdun. Bu hafta da aynı ritimle devam.",
+      "up": "Bir önceki haftadan daha fazla hareket ettin. Güzel gidiyor.",
+      "keep": "Her seans sayılır. Bu hafta bir seans fazlası yeter."
+    },
     "profile": {
       "title": "Profil",
       "guest": "Evenly kullanıcısı",

@@ -8,11 +8,13 @@ import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/ev_celebration.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
+import '../application/gains.dart' show MilestoneState;
 import '../domain/energy.dart';
 import '../domain/session_builder.dart';
 import '../domain/coach_messages.dart';
 import 'body_common.dart';
 import 'coach_message_widgets.dart';
+import 'gains_widgets.dart';
 
 /// Seans özeti. "Nasıl geçti?" cevabı bir sonraki seansın yoğunluğunu
 /// ±%10 ayarlar; ağrı ya da sağlık bilgisi sorulmaz.
@@ -45,6 +47,9 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
   /// Yolculuk seansıysa koçun satırı (kayıttan önce, seansın sırasından hesaplanır).
   CoachMessage? _coach;
 
+  /// Bu seansla yeni kazanılan rozetler.
+  List<MilestoneState> _newBadges = const [];
+
   bool get _counts => widget.workSeconds >= SessionSummaryScreen.minRecordSeconds;
 
   int _kcal(EnergyBasis basis) => EnergyEstimate.display(EnergyEstimate.forPerformed(widget.session.items,
@@ -56,6 +61,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
     if (_counts) _coach = CoachAfterSessionLine.forSession(context, widget.session.programId, widget.session.sessionIndex);
     if (_counts) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
+        final before = milestonesOf(context, listen: false).where((m) => m.done).map((m) => m.m).toSet();
         await context.read<BodyProgress>().recordSession(SessionRecord(
               at: DateTime.now(),
               title: widget.session.title.of(evLang(context)),
@@ -66,6 +72,9 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
               kcal: _kcal(context.read<BodyProfile>().energyBasis),
             ));
         _recorded = true;
+        if (!mounted) return;
+        final fresh = milestonesOf(context, listen: false).where((m) => m.done && !before.contains(m.m)).toList();
+        if (fresh.isNotEmpty) setState(() => _newBadges = fresh);
       });
     }
   }
@@ -123,6 +132,20 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
           if (_coach != null) ...[
             const SizedBox(height: 12),
             CoachAfterSessionLine(message: _coach!),
+          ],
+          if (_newBadges.isNotEmpty) ...[
+            const SizedBox(height: 18),
+            Text('ev.badge.new'.tr(), style: EvenlyText.heading, textAlign: TextAlign.center),
+            const SizedBox(height: 10),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                for (final b in _newBadges.take(3))
+                  SizedBox(width: 104, child: _Pop(child: BadgeTile(state: b, highlight: true))),
+              ],
+            ),
           ],
           if (widget.easierSwaps > 0)
             Padding(
@@ -197,5 +220,20 @@ class _Stat extends StatelessWidget {
             Text(label, style: EvenlyText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
           ],
         ),
+      );
+}
+
+/// Yeni rozet hafif bir büyümeyle gelir.
+class _Pop extends StatelessWidget {
+  final Widget child;
+  const _Pop({required this.child});
+
+  @override
+  Widget build(BuildContext context) => TweenAnimationBuilder<double>(
+        tween: Tween<double>(begin: 0.6, end: 1),
+        duration: const Duration(milliseconds: 520),
+        curve: Curves.elasticOut,
+        builder: (_, v, c) => Transform.scale(scale: v, child: c),
+        child: child,
       );
 }

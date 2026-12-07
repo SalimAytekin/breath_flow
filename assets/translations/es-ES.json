@@ -1770,6 +1770,85 @@
       "add": "Add to favorites",
       "remove": "Remove from favorites"
     },
+    "gain": {
+      "title": "What you're gaining",
+      "titleAhead": "What you'll gain",
+      "note": "It varies from person to person; what most people notice when they keep going.",
+      "youAreHere": "You are here",
+      "sinceStart": "Since you started",
+      "testDelta": "{}: {} → {}",
+      "stage": {
+        "early": "First 2 weeks",
+        "middle": "Weeks 3–6",
+        "late": "Week 7 onwards"
+      },
+      "loseWeight": {
+        "early": "Moving becomes a habit; you start to feel more energetic during the day.",
+        "middle": "Sessions get easier and you do more in the same time. Together with your diet, weight changes may start to show.",
+        "late": "Your fitness and strength rise clearly; a more active day supports your energy balance."
+      },
+      "buildMuscle": {
+        "early": "You learn the moves with good form; the first strength gains come from your nerves and muscles working together.",
+        "middle": "Your reps go up; your muscles handle the same load more easily.",
+        "late": "With regular, progressive loading your muscles start to grow; you see it in your tests and in the mirror."
+      },
+      "posture": {
+        "early": "You start noticing your posture during the day; tension in your neck and shoulders may ease.",
+        "middle": "Your back and shoulder-blade muscles get stronger; standing tall takes less effort.",
+        "late": "Your new posture becomes a habit; you feel more comfortable after long sitting."
+      },
+      "flexibility": {
+        "early": "You learn to breathe and relax into stretches.",
+        "middle": "Your range of motion grows; bending and reaching get easier.",
+        "late": "You control your new range with strength; flexibility starts to last."
+      },
+      "conditioning": {
+        "early": "Your breathing gets used to the session pace.",
+        "middle": "You get less out of breath on stairs and brisk walks.",
+        "late": "Your endurance grows; you feel less tired at the end of the day."
+      },
+      "balance": {
+        "early": "Standing on one leg starts to feel familiar.",
+        "middle": "Your ankle and hip muscles recover your balance faster.",
+        "late": "Your steps feel steadier in daily life."
+      }
+    },
+    "badge": {
+      "title": "Your badges",
+      "count": "{} / {}",
+      "new": "New badge",
+      "first": "First step",
+      "firstSub": "Finish your first session",
+      "three": "Warming up",
+      "threeSub": "Finish 3 sessions",
+      "firstWeek": "Week done",
+      "firstWeekSub": "Hit your goal in one week",
+      "ten": "Ten sessions",
+      "tenSub": "Finish 10 sessions",
+      "minutes100": "100 minutes",
+      "minutes100Sub": "Move 100 minutes in total",
+      "streak3": "Consistency",
+      "streak3Sub": "Hit your goal 3 weeks in a row",
+      "firstStop": "First stop",
+      "firstStopSub": "Reach week 4 of your journey",
+      "checkpoint": "Measured",
+      "checkpointSub": "Do your first check-in test",
+      "improved": "Progress",
+      "improvedSub": "Beat your baseline in a test",
+      "mind5": "Breathing break",
+      "mind5Sub": "Do 5 breathing sessions",
+      "twentyFive": "Twenty-five",
+      "twentyFiveSub": "Finish 25 sessions",
+      "fifty": "Fifty",
+      "fiftySub": "Finish 50 sessions"
+    },
+    "recap": {
+      "title": "Your last week",
+      "line": "{} sessions · {}",
+      "met": "You hit your goal. Keep the same rhythm this week.",
+      "up": "You moved more than the week before. Nice work.",
+      "keep": "Every session counts. One more this week is enough."
+    },
     "profile": {
       "title": "Profile",
       "guest": "Evenly user",

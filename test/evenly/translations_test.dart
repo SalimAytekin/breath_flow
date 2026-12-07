@@ -12,6 +12,7 @@ import 'package:breathe_flow/features/body/domain/session_builder.dart';
 import 'package:breathe_flow/features/coach/application/coach_history.dart';
 import 'package:breathe_flow/features/coach/engine/movement_analyzer.dart';
 import 'package:breathe_flow/features/coach/engine/specs/specs.dart';
+import 'package:breathe_flow/features/body/application/gains.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, dynamic> _load(String f) => jsonDecode(File('assets/translations/$f').readAsStringSync()) as Map<String, dynamic>;
@@ -68,6 +69,9 @@ Set<String> _usedKeys() {
     'ev.capSub.': CoachCapability.values.map((e) => e.name).toList(),
     'ev.level.': ['1', '2', '3'],
     'ev.safety.': ['s1', 's2', 's3', 's4', 's5'],
+    'ev.gain.': [for (final g in Goal.values) for (final st in GainStage.values) '${g.name}.${st.name}'],
+    'ev.gain.stage.': GainStage.values.map((e) => e.name).toList(),
+    'ev.badge.': [for (final m in Milestone.values) ...[m.name, '${m.name}Sub']],
     'ev.need.': [for (final m in MindCatalog.moods) ...[m.id, '${m.id}Sub']],
     'ev.onb.active': ['0', '1', '3'],
     'ev.coach.how': ['1', '2', '3', '1Sub', '2Sub', '3Sub'],
