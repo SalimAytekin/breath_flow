@@ -67,6 +67,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
         final q = _q.trim().toLowerCase();
         final list = content.exerciseList.where((e) {
           if (_cat != null && e.category != _cat) return false;
+          // Nefes egzersizleri Mind'da; Body kütüphanesinde listelenmez.
+          if (e.isBreathing) return false;
           if (_goal != null && !e.goals.contains(_goal)) return false;
           if (_area != null && !e.areas.contains(_area)) return false;
           if (_noEquipment && e.equipment.any((x) => x != Equipment.none && x != Equipment.wall)) return false;
@@ -116,7 +118,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
             SliverToBoxAdapter(
               child: _chipRow([
                 EvChip('ev.common.allCategories'.tr(), selected: _cat == null, onTap: () => setState(() => _cat = null)),
-                for (final c in ExerciseCategory.values)
+                for (final c in ExerciseCategory.values.where((c) => c != ExerciseCategory.breathing))
                   EvChip(c.label, icon: c.icon, accent: c.color, selected: _cat == c, onTap: () => setState(() => _cat = c)),
               ]),
             ),

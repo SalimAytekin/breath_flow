@@ -4,6 +4,9 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../../../evenly/mind/breath_visual.dart';
+import '../../../evenly/mind/mind_catalog.dart';
+import '../domain/body_models.dart' show Exercise;
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
@@ -244,7 +247,10 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
                 const SizedBox(height: 6),
                 Text(_setLine(c), style: EvenlyText.caption, textAlign: TextAlign.center),
                 const SizedBox(height: 16),
-                ExerciseMedia(exercise: ex, height: (h * (isWork ? 0.30 : 0.22)).clamp(140.0, 300.0), animate: true),
+                if (ex.isBreathing && MindCatalog.forBodyExercise(ex.id) != null)
+                  Center(child: _breathOrb(c, ex, (h * (isWork ? 0.36 : 0.24)).clamp(160.0, 320.0)))
+                else
+                  ExerciseMedia(exercise: ex, height: (h * (isWork ? 0.30 : 0.22)).clamp(140.0, 300.0), animate: true),
                 const SizedBox(height: 18),
                 _counter(c, accent),
                 const SizedBox(height: 10),
@@ -284,6 +290,21 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  /// Nefes hareketi Mind'daki egzersizin ritmiyle ve Mind'ın nefes görseliyle oynar.
+  Widget _breathOrb(SessionPlayerController c, Exercise ex, double size) {
+    final steps = MindCatalog.forBodyExercise(ex.id)!.steps;
+    final at = c.phase == PlayerPhase.work ? breathStepAt(steps, c.workElapsed) : null;
+    return BreathOrb(
+      size: size,
+      phase: at?.step.type,
+      phaseSeconds: at?.step.duration ?? 0,
+      phaseKey: at == null ? null : (c.itemIndex, c.setIndex, at.cycle, at.index),
+      running: !c.paused && at != null,
+      label: at == null ? 'ev.mind.getReady'.tr() : MindCatalog.phaseLabel(at.step.type),
+      value: at == null ? '${c.remaining.clamp(0, 99)}' : '${at.step.duration - at.intoStep}',
     );
   }
 

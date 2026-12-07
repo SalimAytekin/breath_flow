@@ -276,14 +276,17 @@ class _CategoryTile extends StatelessWidget {
     final r = BorderRadius.circular(EvenlySpace.radiusTile);
     return Semantics(
       button: true,
-      label: '${category.label}, ${'ev.unit.moves'.tr(args: ['$count'])}',
+      label: '${category.label}, ${category == ExerciseCategory.breathing ? 'ev.body.breathInMind'.tr() : 'ev.unit.moves'.tr(args: ['$count'])}',
       excludeSemantics: true,
       child: Material(
         color: EvenlyColors.surface,
         borderRadius: r,
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => Navigator.of(context).push(EvPageRoute(builder: (_) => LibraryScreen(category: category))),
+          // Nefes egzersizleri Mind'da: Body'de ayrı bir nefes kütüphanesi yok.
+          onTap: () => category == ExerciseCategory.breathing
+              ? EvenlyShellScope.maybeOf(context)?.goTab(EvenlyTabs.mind)
+              : Navigator.of(context).push(EvPageRoute(builder: (_) => LibraryScreen(category: category))),
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -296,7 +299,8 @@ class _CategoryTile extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(category.label, style: EvenlyText.bodyStrong.copyWith(shadows: _shadow), maxLines: 1, overflow: TextOverflow.ellipsis),
-                    Text('ev.unit.moves'.tr(args: ['$count']), style: EvenlyText.small.copyWith(color: EvenlyColors.textBody, shadows: _shadow), maxLines: 1),
+                    Text(category == ExerciseCategory.breathing ? 'ev.body.breathInMind'.tr() : 'ev.unit.moves'.tr(args: ['$count']),
+                        style: EvenlyText.small.copyWith(color: EvenlyColors.textBody, shadows: _shadow), maxLines: 1),
                   ],
                 ),
               ),

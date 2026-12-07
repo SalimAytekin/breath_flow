@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../../evenly/mind/breath_setup_screen.dart';
+import '../../../evenly/mind/mind_catalog.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../coach/ui/coach_launcher.dart';
@@ -64,6 +66,12 @@ class ExerciseDetailScreen extends StatelessWidget {
               icon: Icons.play_arrow_rounded,
               kind: canCoach ? EvButtonKind.secondary : EvButtonKind.primary,
               onPressed: () {
+                // Nefes hareketi Mind'ın nefes ekranında açılır.
+                final mind = MindCatalog.forBodyExercise(e.id);
+                if (mind != null) {
+                  Navigator.of(context).push(EvPageRoute(builder: (_) => BreathSetupScreen(exercise: mind)));
+                  return;
+                }
                 final ctx = context.read<BodyProfile>().buildContext();
                 final s = content.builder.single(e, ctx);
                 Navigator.of(context).push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: s)));

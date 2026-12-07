@@ -11,6 +11,7 @@ import '../../providers/audio_provider.dart';
 import '../../providers/breathing_provider.dart';
 import '../theme/evenly_theme.dart';
 import '../widgets/evenly_widgets.dart';
+import 'breath_visual.dart';
 import 'mind_catalog.dart';
 import 'mind_summary_screen.dart';
 
@@ -139,6 +140,7 @@ class _BreathPlayerScreenState extends State<BreathPlayerScreen> {
                 child: Text(widget.exercise.name,
                     style: EvenlyText.subheading, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
               ),
+              BreathStyleButton(tooltip: 'ev.mind.style'.tr()),
               IconButton(
                 tooltip: 'ev.player.voice'.tr(),
                 onPressed: () {
@@ -155,11 +157,13 @@ class _BreathPlayerScreenState extends State<BreathPlayerScreen> {
           child: Center(
             child: LayoutBuilder(
               builder: (context, box) {
-                final size = (box.biggest.shortestSide * 0.82).clamp(160.0, 340.0);
-                return _BreathCircle(
+                final size = (box.biggest.shortestSide * 0.92).clamp(180.0, 380.0);
+                return BreathOrb(
                   size: size,
-                  scale: _scaleFor(step, counting),
-                  seconds: counting ? 0 : (step.duration),
+                  phase: counting ? null : step.type,
+                  phaseSeconds: counting ? 0 : step.duration,
+                  phaseKey: counting ? null : (p.completedCycles, step),
+                  running: !p.isPaused,
                   label: counting ? 'ev.mind.getReady'.tr() : MindCatalog.phaseLabel(step.type),
                   value: counting ? '${p.preCountdown.clamp(1, 3)}' : '$remaining',
                 );
@@ -196,68 +200,6 @@ class _BreathPlayerScreenState extends State<BreathPlayerScreen> {
           ),
         ),
       ],
-    );
-  }
-
-  /// Nefes alırken daire büyür, verirken küçülür, tutarken olduğu yerde kalır.
-  static double _scaleFor(BreathingStep? step, bool counting) {
-    if (counting || step == null) return _small;
-    return switch (step.type) {
-      BreathingStepType.inhale || BreathingStepType.hold => 1.0,
-      BreathingStepType.exhale || BreathingStepType.holdAfterExhale => _small,
-    };
-  }
-
-  static const _small = 0.58;
-}
-
-class _BreathCircle extends StatelessWidget {
-  final double size;
-  final double scale;
-  final int seconds;
-  final String label;
-  final String value;
-  const _BreathCircle({required this.size, required this.scale, required this.seconds, required this.label, required this.value});
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: size,
-      height: size,
-      child: Stack(
-        alignment: Alignment.center,
-        children: [
-          Container(
-            width: size,
-            height: size,
-            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: EvenlyColors.breath.withValues(alpha: 0.18), width: 2)),
-          ),
-          AnimatedScale(
-            scale: scale,
-            duration: Duration(milliseconds: seconds <= 0 ? 600 : seconds * 1000),
-            curve: Curves.easeInOutSine,
-            child: Container(
-              width: size,
-              height: size,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: RadialGradient(colors: [
-                  EvenlyColors.breathSoft.withValues(alpha: 0.55),
-                  EvenlyColors.breath.withValues(alpha: 0.18),
-                ]),
-              ),
-            ),
-          ),
-          Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(label, style: EvenlyText.heading, textAlign: TextAlign.center),
-              const SizedBox(height: 4),
-              Text(value, style: EvenlyText.counter.copyWith(fontSize: 64)),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }

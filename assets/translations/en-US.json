@@ -1196,6 +1196,7 @@
     "mind": {
       "flow": "Flow",
       "library": "Library",
+      "style": "Change visual style",
       "title": "Rest your mind",
       "howNow": "What do you need?",
       "breath": "Breathing",
@@ -1268,6 +1269,42 @@
       "dumbbell": "Dumbbells",
       "band": "Resistance band",
       "barbell": "Barbell"
+    },
+    "body": {
+      "breathInMind": "In Mind",
+      "title": "Move better",
+      "byGoal": "Programs by goal",
+      "quick": "Short sessions",
+      "categories": "Movement library",
+      "librarySub": "Explore a move, try it alone, save it",
+      "morePrograms": "Extra programs",
+      "moreSub": "Alongside your journey or on a break",
+      "favorites": "Your favourite moves",
+      "allExercises": "All ({})",
+      "noPrograms": "No programs for this goal.",
+      "weightNote": "Weight change depends on many factors like nutrition, sleep and daily activity; Evenly doesn't guarantee a specific result.",
+      "regions": "By body area"
+    },
+    "sound": {
+      "showControls": "Show controls",
+      "title": "Sounds",
+      "intro": "Tap to listen. Use + to layer sounds into a mix.",
+      "addToMix": "Add to mix",
+      "removeFromMix": "Remove from mix",
+      "mix": "Mix",
+      "mixCount": "Mix · {} sounds",
+      "mixEmpty": "Your mix is empty. Add sounds with +.",
+      "nowPlaying": "Now playing",
+      "paused": "Paused",
+      "play": "Play",
+      "pause": "Pause",
+      "stop": "Stop",
+      "stopAll": "Stop all",
+      "volume": "Volume",
+      "timer": "Sleep timer",
+      "timerOff": "Off",
+      "timerLeft": "Stops in {}",
+      "open": "Open"
     },
     "plan": {
       "gear": "Equipment needed: {}",
@@ -1392,20 +1429,6 @@
       "free": "Free",
       "freeStart": "Start free",
       "premium": "Premium"
-    },
-    "body": {
-      "title": "Move better",
-      "byGoal": "Programs by goal",
-      "quick": "Short sessions",
-      "categories": "Movement library",
-      "librarySub": "Explore a move, try it alone, save it",
-      "morePrograms": "Extra programs",
-      "moreSub": "Alongside your journey or on a break",
-      "favorites": "Your favourite moves",
-      "allExercises": "All ({})",
-      "noPrograms": "No programs for this goal.",
-      "weightNote": "Weight change depends on many factors like nutrition, sleep and daily activity; Evenly doesn't guarantee a specific result.",
-      "regions": "By body area"
     },
     "custom": {
       "section": "My sessions",
@@ -1759,26 +1782,6 @@
       "clearSub": "Slow your thoughts with box breathing",
       "sleep": "Drift off to sleep",
       "sleepSub": "Prepare your body for sleep with a slow rhythm"
-    },
-    "sound": {
-      "title": "Sounds",
-      "intro": "Tap to listen. Use + to layer sounds into a mix.",
-      "addToMix": "Add to mix",
-      "removeFromMix": "Remove from mix",
-      "mix": "Mix",
-      "mixCount": "Mix · {} sounds",
-      "mixEmpty": "Your mix is empty. Add sounds with +.",
-      "nowPlaying": "Now playing",
-      "paused": "Paused",
-      "play": "Play",
-      "pause": "Pause",
-      "stop": "Stop",
-      "stopAll": "Stop all",
-      "volume": "Volume",
-      "timer": "Sleep timer",
-      "timerOff": "Off",
-      "timerLeft": "Stops in {}",
-      "open": "Open"
     },
     "fav": {
       "title": "Favourite breaths and sounds",

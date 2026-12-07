@@ -33,6 +33,19 @@ class MindCatalog {
     return null;
   }
 
+  /// Body seanslarındaki nefes hareketinin Mind'daki karşılığı (aynı ritim).
+  /// Body nefesleri Mind egzersizlerini ve Mind'ın nefes görselini kullanır.
+  static const bodyBreathing = {
+    'diaphragmatic_breathing': BreathingType.diaphragmaticBreathing,
+    'box_breathing': BreathingType.boxBreathing,
+    'extended_exhale': BreathingType.extendedExhale,
+  };
+
+  static BreathingExercise? forBodyExercise(String id) {
+    final t = bodyBreathing[id];
+    return t == null ? null : exerciseOf(t);
+  }
+
   /// Bir turun süresi (sn).
   static int cycleSeconds(BreathingExercise e) => e.steps.fold<int>(0, (s, st) => s + st.duration);
 
