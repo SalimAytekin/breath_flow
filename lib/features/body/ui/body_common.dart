@@ -285,14 +285,18 @@ class ExerciseTile extends StatelessWidget {
   final Exercise exercise;
   final String? trailingText;
   final String? note;
-  const ExerciseTile({super.key, required this.exercise, this.trailingText, this.note});
+
+  /// Verilirse dokunma hareket detayı yerine bunu yapar (ör. seçme).
+  final VoidCallback? onTap;
+  final Widget? trailing;
+  const ExerciseTile({super.key, required this.exercise, this.trailingText, this.note, this.onTap, this.trailing});
 
   @override
   Widget build(BuildContext context) {
     final lang = evLang(context);
     final cam = exercise.camera.status;
     return InkWell(
-      onTap: () => openExercise(context, exercise),
+      onTap: onTap ?? () => openExercise(context, exercise),
       borderRadius: BorderRadius.circular(EvenlySpace.radiusTile),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
@@ -319,7 +323,10 @@ class ExerciseTile extends StatelessWidget {
                 ],
               ),
             ),
-            if (trailingText != null) ...[
+            if (trailing != null) ...[
+              const SizedBox(width: 8),
+              trailing!,
+            ] else if (trailingText != null) ...[
               const SizedBox(width: 8),
               Text(trailingText!, style: EvenlyText.caption),
             ] else

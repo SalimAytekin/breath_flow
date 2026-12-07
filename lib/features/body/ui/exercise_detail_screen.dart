@@ -12,6 +12,7 @@ import '../data/body_content.dart';
 import '../domain/body_models.dart';
 import 'body_common.dart';
 import 'body_labels.dart';
+import 'custom_session_widgets.dart';
 import 'exercise_media.dart';
 import 'session_player_screen.dart';
 
@@ -34,6 +35,11 @@ class ExerciseDetailScreen extends StatelessWidget {
     return EvPage(
       title: e.category.label,
       actions: [
+        IconButton(
+          tooltip: 'ev.custom.addToSession'.tr(),
+          onPressed: () => addExerciseToSession(context, e.id),
+          icon: const Icon(Icons.playlist_add_rounded, color: EvenlyColors.text),
+        ),
         IconButton(
           tooltip: fav ? 'ev.fav.remove'.tr() : 'ev.fav.add'.tr(),
           onPressed: () {

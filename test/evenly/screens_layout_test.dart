@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:breathe_flow/features/body/domain/custom_session.dart';
+import 'package:breathe_flow/features/body/ui/custom_session_screen.dart';
 import 'package:breathe_flow/features/coach/application/coach_history.dart';
 import 'package:breathe_flow/evenly/access/evenly_access.dart';
 import 'package:breathe_flow/evenly/mind/breath_setup_screen.dart';
@@ -211,6 +213,17 @@ void main() {
   final screens = <String, Widget Function()>{
     'today': () => const TodayTab(),
     'body': () => const BodyTab(),
+    'bodyCustom': () {
+      final p = _journeyProgress()
+        ..favorites.addAll(['squat', 'plank'])
+        ..customSessions.add(CustomSession(
+          id: 'c1',
+          name: 'Akşam kuvvet ve esneme seansı',
+          items: const [CustomItem(exerciseId: 'squat', sets: 3, amount: 12), CustomItem(exerciseId: 'plank', sets: 2, amount: 30)],
+          updatedAt: DateTime(2026),
+        ));
+      return _journey(const BodyTab(), progress: p);
+    },
     'coach': () => const CoachTab(),
     'progress': () => const ProgressTab(),
     'progressCoach': () => ChangeNotifierProvider(
@@ -268,6 +281,19 @@ void main() {
     'library': () => const LibraryScreen(),
     'program': () => ProgramDetailScreen(program: content.program('active_start')!),
     'exercise': () => ExerciseDetailScreen(exercise: content.exercise('squat')!),
+    'customNew': () => const CustomSessionScreen(firstExerciseId: 'squat'),
+    'customEdit': () => CustomSessionScreen(
+          initial: CustomSession(
+            id: 'c1',
+            name: 'Sabah kuvvet seansı, uzun bir ad',
+            items: const [
+              CustomItem(exerciseId: 'squat', sets: 3, amount: 12),
+              CustomItem(exerciseId: 'bird_dog', sets: 2, amount: 8),
+              CustomItem(exerciseId: 'plank', sets: 2, amount: 30),
+            ],
+            updatedAt: DateTime(2026),
+          ),
+        ),
     'exerciseNeck': () => ExerciseDetailScreen(exercise: content.exercise('neck_side_bend')!),
     'preview': () => SessionPreviewScreen(program: content.program('upright_easy')!, sessionIndex: 0),
     'onboarding': () => const BodyOnboardingScreen(),

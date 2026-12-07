@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../domain/checkpoint.dart';
+import '../domain/custom_session.dart';
 import '../domain/energy.dart';
 import '../domain/body_models.dart';
 import '../domain/journey.dart';
@@ -398,6 +399,34 @@ class BodyProgress extends ChangeNotifier {
 
   bool isFavorite(String exerciseId) => favorites.contains(exerciseId);
 
+  /// Kullanıcının kurduğu seanslar (en yeni önce). Hesap yedeğinde son
+  /// değiştiren cihaz kazanır (silme de korunur).
+  final List<CustomSession> customSessions = [];
+  DateTime? customAt;
+
+  CustomSession? customSession(String id) {
+    for (final c in customSessions) {
+      if (c.id == id) return c;
+    }
+    return null;
+  }
+
+  /// Ekler ya da aynı id'liyi günceller; güncellenen başa geçer.
+  Future<void> saveCustomSession(CustomSession c) async {
+    customSessions
+      ..removeWhere((x) => x.id == c.id)
+      ..insert(0, c);
+    if (customSessions.length > CustomSession.maxSessions) customSessions.removeRange(CustomSession.maxSessions, customSessions.length);
+    customAt = DateTime.now();
+    await _save();
+  }
+
+  Future<void> deleteCustomSession(String id) async {
+    customSessions.removeWhere((x) => x.id == id);
+    customAt = DateTime.now();
+    await _save();
+  }
+
   Future<void> toggleFavorite(String exerciseId) async {
     favorites.contains(exerciseId) ? favorites.remove(exerciseId) : favorites.add(exerciseId);
     favoritesAt = DateTime.now();
@@ -455,6 +484,10 @@ class BodyProgress extends ChangeNotifier {
       ..clear()
       ..addAll((j['favorites'] as List? ?? []).whereType<String>().toSet());
     favoritesAt = j['favoritesAt'] is String ? DateTime.tryParse(j['favoritesAt'] as String) : null;
+    customSessions
+      ..clear()
+      ..addAll([for (final c in (j['custom'] as List? ?? const [])) CustomSession.fromJson(c)].whereType<CustomSession>().take(CustomSession.maxSessions));
+    customAt = j['customAt'] is String ? DateTime.tryParse(j['customAt'] as String) : null;
   }
 
   /// Hesap yedeği ve cihazdaki kayıt için biçim.
@@ -468,6 +501,8 @@ class BodyProgress extends ChangeNotifier {
         if (settingsAt != null) 'settingsAt': settingsAt!.toIso8601String(),
         if (favorites.isNotEmpty) 'favorites': List.of(favorites),
         if (favoritesAt != null) 'favoritesAt': favoritesAt!.toIso8601String(),
+        if (customSessions.isNotEmpty) 'custom': [for (final c in customSessions) c.toJson()],
+        if (customAt != null) 'customAt': customAt!.toIso8601String(),
       };
 
   /// Hesapla birleşmiş ilerlemeyi uygular.

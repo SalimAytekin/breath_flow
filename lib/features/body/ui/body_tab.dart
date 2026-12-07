@@ -10,6 +10,7 @@ import '../domain/body_models.dart';
 import 'body_common.dart';
 import 'body_labels.dart';
 import 'body_onboarding_screen.dart';
+import 'custom_session_widgets.dart';
 import 'exercise_media.dart';
 import 'journey_widgets.dart';
 import 'library_screen.dart';
@@ -109,6 +110,8 @@ class _BodyTabState extends State<BodyTab> {
                               ),
                     ),
                   ),
+                  SliverToBoxAdapter(child: EvSectionHeader('ev.custom.section'.tr(), subtitle: 'ev.custom.sectionSub'.tr())),
+                  const SliverToBoxAdapter(child: CustomSessionRow()),
                   if (favs.isNotEmpty) ...[
                     SliverToBoxAdapter(child: EvSectionHeader('ev.body.favorites'.tr())),
                     SliverToBoxAdapter(

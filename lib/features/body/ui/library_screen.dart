@@ -1,10 +1,13 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
 
 import '../../../evenly/assets/evenly_assets.dart';
 
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
+import '../application/body_state.dart';
 import '../domain/body_models.dart';
 import 'body_common.dart';
 import 'body_labels.dart';
@@ -12,7 +15,16 @@ import 'body_labels.dart';
 /// Tüm hareket kütüphanesi: arama, kategori, hedef ve ekipman filtreleri.
 class LibraryScreen extends StatefulWidget {
   final ExerciseCategory? category;
-  const LibraryScreen({super.key, this.category});
+
+  /// Seçme kipi: verilirse hareketler işaretlenir ve "Ekle" seçilen id'leri
+  /// (seçim sırasıyla) döndürür. Zaten seansta olanlar [picked] ile gelir.
+  final Set<String>? picked;
+  final int maxPick;
+  const LibraryScreen({super.key, this.category, this.picked, this.maxPick = 15});
+
+  /// Seçme kipinde açar; vazgeçilirse null.
+  static Future<List<String>?> pick(BuildContext context, {Set<String> already = const {}, int max = 15}) =>
+      Navigator.of(context).push<List<String>>(EvPageRoute(builder: (_) => LibraryScreen(picked: already, maxPick: max)));
 
   @override
   State<LibraryScreen> createState() => _LibraryScreenState();
@@ -25,6 +37,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
   bool _cameraOnly = false;
   String? _area;
   String _q = '';
+  final List<String> _sel = [];
+  bool get _picking => widget.picked != null;
 
   @override
   void initState() {
@@ -35,8 +49,17 @@ class _LibraryScreenState extends State<LibraryScreen> {
   @override
   Widget build(BuildContext context) {
     final lang = evLang(context);
+    final room = widget.maxPick - (widget.picked?.length ?? 0) - _sel.length;
+    final favs = _picking ? context.watch<BodyProgress>().favorites.toSet() : const <String>{};
     return EvPage(
-      title: _cat?.label ?? 'ev.lib.title'.tr(),
+      title: _picking ? 'ev.custom.pickTitle'.tr() : (_cat?.label ?? 'ev.lib.title'.tr()),
+      bottom: !_picking
+          ? null
+          : EvButton(
+              _sel.isEmpty ? 'ev.custom.pickNone'.tr() : 'ev.custom.pickAdd'.tr(args: ['${_sel.length}']),
+              icon: Icons.add_rounded,
+              onPressed: _sel.isEmpty ? null : () => Navigator.of(context).pop(List.of(_sel)),
+            ),
       child: ContentGate(builder: (content) {
         final q = _q.trim().toLowerCase();
         final list = content.exerciseList.where((e) {
@@ -51,6 +74,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
           return true;
         }).toList()
           ..sort((a, b) {
+            // Seçerken favoriler önce.
+            final f = (favs.contains(b.id) ? 1 : 0) - (favs.contains(a.id) ? 1 : 0);
+            if (f != 0) return f;
             final c = a.category.index.compareTo(b.category.index);
             if (c != 0) return c;
             final l = a.level.compareTo(b.level);
@@ -126,7 +152,30 @@ class _LibraryScreenState extends State<LibraryScreen> {
               padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
               sliver: SliverList.builder(
                 itemCount: list.length,
-                itemBuilder: (_, i) => ExerciseTile(exercise: list[i]),
+                itemBuilder: (_, i) {
+                  final e = list[i];
+                  if (!_picking) return ExerciseTile(exercise: e);
+                  final inSession = widget.picked!.contains(e.id);
+                  final on = _sel.contains(e.id);
+                  return ExerciseTile(
+                    exercise: e,
+                    note: inSession ? 'ev.custom.inSession'.tr() : null,
+                    onTap: inSession
+                        ? null
+                        : () {
+                            if (!on && room <= 0) {
+                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('ev.custom.maxItems'.tr(args: ['${widget.maxPick}']))));
+                              return;
+                            }
+                            HapticFeedback.selectionClick();
+                            setState(() => on ? _sel.remove(e.id) : _sel.add(e.id));
+                          },
+                    trailing: Icon(
+                      inSession || on ? Icons.check_circle_rounded : (favs.contains(e.id) ? Icons.favorite_rounded : Icons.add_circle_outline_rounded),
+                      color: inSession ? EvenlyColors.textFaint : (on ? EvenlyColors.move : EvenlyColors.textMuted),
+                    ),
+                  );
+                },
               ),
             ),
             SliverToBoxAdapter(child: SizedBox(height: 24 + MediaQuery.of(context).padding.bottom)),

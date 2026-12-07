@@ -74,6 +74,7 @@ Map<String, dynamic> mergeProgress(Map<String, dynamic> local, Map<String, dynam
   final keys = completed.keys.toList()..sort();
   final checkpoints = _union(_maps(local['checkpoints']), _maps(remote['checkpoints']), _checkpointKey, checkpointCap);
   final fav = _newerOrSame(local['favoritesAt'], remote['favoritesAt']) ? local : remote;
+  final custom = _newerOrSame(local['customAt'], remote['customAt']) ? local : remote;
   return {
     'history': _union(_maps(local['history']), _maps(remote['history']), _sessionKey, progressHistoryCap),
     'completed': {for (final k in keys) k: completed[k]!},
@@ -84,6 +85,8 @@ Map<String, dynamic> mergeProgress(Map<String, dynamic> local, Map<String, dynam
     if (settings['settingsAt'] != null) 'settingsAt': settings['settingsAt'],
     if (fav['favorites'] is List && (fav['favorites'] as List).isNotEmpty) 'favorites': fav['favorites'],
     if (fav['favoritesAt'] != null) 'favoritesAt': fav['favoritesAt'],
+    if (custom['custom'] is List && (custom['custom'] as List).isNotEmpty) 'custom': custom['custom'],
+    if (custom['customAt'] != null) 'customAt': custom['customAt'],
   };
 }
 
