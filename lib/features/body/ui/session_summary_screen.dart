@@ -2,6 +2,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../evenly/widgets/ev_coach.dart';
+import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/ev_celebration.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
@@ -88,11 +90,16 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
             // Hafta, faz ya da yolculuk bitince parçacıklı kutlama; diğer seanslarda yalnızca simge gelir.
             child: EvCelebration(
               burst: _coach?.celebrate ?? false,
-              child: Container(
-                width: 88,
-                height: 88,
-                decoration: BoxDecoration(color: EvenlyColors.move.withValues(alpha: 0.16), shape: BoxShape.circle),
-                child: Icon(_coach?.celebrate ?? false ? Icons.emoji_events_rounded : Icons.check_rounded, color: EvenlyColors.move, size: 48),
+              child: EvCoachAvatar(
+                size: 120,
+                pose: CoachPose.cheer,
+                ring: EvenlyColors.move.withValues(alpha: 0.6),
+                fallback: Container(
+                  width: 88,
+                  height: 88,
+                  decoration: BoxDecoration(color: EvenlyColors.move.withValues(alpha: 0.16), shape: BoxShape.circle),
+                  child: Icon(_coach?.celebrate ?? false ? Icons.emoji_events_rounded : Icons.check_rounded, color: EvenlyColors.move, size: 48),
+                ),
               ),
             ),
           ),

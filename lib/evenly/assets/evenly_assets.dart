@@ -33,6 +33,18 @@ class AssetSlot {
 /// `docs/design/ASSET_REQUIREMENTS.md` ile birebir aynıdır. Dosya henüz
 /// yoksa bileşenler yer tutucu çizer; görsel eklemek için yalnızca dosyayı
 /// doğru yola koymak ve pubspec'te klasörün listelendiğinden emin olmak yeterli.
+/// Koç karakterinin pozları: dosya adı `coach_<ad>.webp`.
+enum CoachPose {
+  /// El sallayarak karşılama (onboarding ilk ekran).
+  hello,
+  /// Yuvarlak avatar için baş-omuz (koç mesajları).
+  avatar,
+  /// Kutlama: seans, hafta ya da faz bitti.
+  cheer,
+  /// Sakin, nefes/dinlenme günü.
+  calm,
+}
+
 abstract final class EvenlyAssets {
   static const root = 'assets/evenly';
 
@@ -64,6 +76,11 @@ abstract final class EvenlyAssets {
   static AssetSlot goal(String goal) => AssetSlot('goal_$goal', '$root/goals/$goal.webp', aspect: 1);
   static AssetSlot category(String cat) => AssetSlot('category_$cat', '$root/categories/$cat.webp', aspect: 3 / 2);
   static AssetSlot region(String area) => AssetSlot('region_$area', '$root/regions/$area.webp', aspect: 1, focal: Alignment.center);
+
+  // ── koç karakteri (isteğe bağlı; docs/design/COACH_CHARACTER_PROMPTS.md) ──
+  /// Dosya yoksa bileşenler bugünkü simgeleri çizer.
+  static AssetSlot coach(CoachPose pose) =>
+      AssetSlot('coach_${pose.name}', '$root/brand/coach_${pose.name}.webp', aspect: 1, focal: Alignment.topCenter);
 
   // ── öğretici hareket görselleri ──
   /// Hareketin ikinci pozu (bitiş). Varsa oynatıcı iki pozu tempo ile değiştirir.

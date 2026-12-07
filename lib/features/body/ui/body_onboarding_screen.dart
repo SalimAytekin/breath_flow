@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../evenly/widgets/ev_coach.dart';
 import '../../../evenly/assets/evenly_assets.dart';
 import 'package:provider/provider.dart';
 
@@ -239,7 +240,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
       children: [
         SizedBox(
           height: 220,
-          child: EvArt(EvenlyAssets.onboardingHero, fallbackIcon: Icons.directions_run_rounded, radius: BorderRadius.circular(EvenlySpace.radiusCard)),
+          child: EvArt(EvCoachAvatar.available(CoachPose.hello) ? EvenlyAssets.coach(CoachPose.hello) : EvenlyAssets.onboardingHero, fallbackIcon: Icons.directions_run_rounded, radius: BorderRadius.circular(EvenlySpace.radiusCard)),
         ),
         const SizedBox(height: 28),
         Text('ev.onb.hello'.tr(), style: EvenlyText.display),

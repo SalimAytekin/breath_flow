@@ -2,6 +2,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../evenly/widgets/ev_coach.dart';
+import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../services/notification_service.dart';
@@ -80,11 +82,15 @@ class CoachMessageCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(color: EvenlyColors.move.withValues(alpha: 0.18), shape: BoxShape.circle),
-              child: const Icon(Icons.chat_bubble_outline_rounded, size: 18, color: EvenlyColors.move),
+            EvCoachAvatar(
+              size: 40,
+              ring: EvenlyColors.move.withValues(alpha: 0.5),
+              fallback: Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(color: EvenlyColors.move.withValues(alpha: 0.18), shape: BoxShape.circle),
+                child: const Icon(Icons.chat_bubble_outline_rounded, size: 18, color: EvenlyColors.move),
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -131,7 +137,11 @@ class CoachAfterSessionLine extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(message.celebrate ? Icons.emoji_events_outlined : Icons.chat_bubble_outline_rounded, color: EvenlyColors.move, size: 20),
+          EvCoachAvatar(
+            size: 32,
+            pose: message.celebrate ? CoachPose.cheer : CoachPose.avatar,
+            fallback: Icon(message.celebrate ? Icons.emoji_events_outlined : Icons.chat_bubble_outline_rounded, color: EvenlyColors.move, size: 20),
+          ),
           const SizedBox(width: 10),
           Expanded(child: Text(coachMessageText(context, message), style: EvenlyText.body.copyWith(color: EvenlyColors.text))),
         ],
