@@ -6,6 +6,7 @@ import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../evenly/access/evenly_access.dart';
 import '../application/body_state.dart';
+import '../data/body_content.dart';
 import '../domain/body_models.dart';
 import '../domain/session_builder.dart';
 import 'body_common.dart';
@@ -26,6 +27,9 @@ class ProgramDetailScreen extends StatelessWidget {
     final next = p.isPlan ? done.clamp(0, p.totalSessions - 1) : 0;
     final first = buildFor(context, p, next);
     final locked = !p.isSessionFree(next) && !premium;
+    final gear = context.read<BodyContent>().gearFor(p).toList()..sort((a, b) => a.index.compareTo(b.index));
+    final owned = context.watch<BodyProfile>().equipment;
+    final missing = gear.where((g) => !owned.contains(g)).toList();
 
     return EvPage(
       title: p.isPlan ? 'ev.plan.plan'.tr() : 'ev.plan.single'.tr(),
@@ -76,6 +80,17 @@ class ProgramDetailScreen extends StatelessWidget {
           Text(p.description.of(lang), style: EvenlyText.body),
           const SizedBox(height: 12),
           EvMeta(Icons.people_outline_rounded, p.forWhom.of(lang), color: EvenlyColors.textBody),
+          if (gear.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            EvMeta(
+              Icons.fitness_center_rounded,
+              missing.isEmpty
+                  ? 'ev.plan.gear'.tr(args: [gear.map((g) => g.label).join(', ')])
+                  : 'ev.plan.gearMissing'.tr(args: [missing.map((g) => g.label).join(', ')]),
+              color: missing.isEmpty ? EvenlyColors.textBody : EvenlyColors.breath,
+              maxLines: 3,
+            ),
+          ],
           if (p.premium && p.freeWeeks > 0 && !premium) ...[
             const SizedBox(height: 10),
             EvMeta(Icons.lock_open_rounded, 'ev.plan.freeWeeks'.tr(args: ['${p.freeWeeks}']), color: EvenlyColors.move),

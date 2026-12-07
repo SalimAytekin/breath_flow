@@ -46,7 +46,12 @@ class _BodyTabState extends State<BodyTab> {
               final progress = context.watch<BodyProgress>();
               final active = progress.activeProgramId == null ? null : content.program(progress.activeProgramId!);
               final plans =
-                  (_goal == null ? content.plans : content.programsFor(_goal!).where((p) => p.isPlan).toList())..sort((a, b) => a.level.compareTo(b.level));
+                  (_goal == null ? content.plans : content.programsFor(_goal!).where((p) => p.isPlan).toList())..sort((a, b) {
+                  // Kullanıcının ekipmanıyla yapılabilenler önce, sonra seviye.
+                  final ga = content.gearOk(a, profile.equipment) ? 0 : 1;
+                  final gb = content.gearOk(b, profile.equipment) ? 0 : 1;
+                  return ga != gb ? ga.compareTo(gb) : a.level.compareTo(b.level);
+                });
               final favs = [for (final id in progress.favorites.reversed) content.exercise(id)].whereType<Exercise>().toList();
               // Kullanıcının kendi hedefleri önce; yolculuktayken bu programlar "ek".
               final goalOrder = [...profile.goals, ...Goal.values.where((g) => !profile.goals.contains(g))];

@@ -142,4 +142,19 @@ void main() {
       expect(r.level, 1, reason: 'yeni başlayana ileri plan önerilmemeli (${g.name})');
     }
   });
+
+  test('ekipman: halter planı halter ister; ekipmanı olmayana ağırlık planı önerilmez', () {
+    final content = BodyContent.fromData(ex, pr);
+    final bb = content.program('barbell_basics')!;
+    expect(content.gearFor(bb), {Equipment.barbell});
+    expect(content.gearFor(content.program('dumbbell_strength')!), contains(Equipment.dumbbell));
+    expect(content.gearOk(bb, {Equipment.none}), isFalse);
+    expect(content.gearOk(bb, {Equipment.barbell}), isTrue);
+    for (final exp in Experience.values) {
+      final r = content.recommend(goals: [Goal.buildMuscle], experience: exp, minutes: 30, equipment: {Equipment.none});
+      expect(content.gearFor(r!), isEmpty, reason: '${exp.name}: ${r.id}');
+    }
+    final withBar = content.recommend(goals: [Goal.buildMuscle], experience: Experience.regular, minutes: 30, equipment: {Equipment.barbell});
+    expect(content.gearOk(withBar!, {Equipment.barbell}), isTrue);
+  });
 }

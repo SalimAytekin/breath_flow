@@ -1064,7 +1064,7 @@ E("standing_bird_dog", "strength", 1, "standing", "", "PB", "core,glutes,shoulde
 
 # ───────────────────────── DAMBIL (ek) ─────────────────────────
 # Ağırlık seçimi: son 2 tekrar zorlasın ama form bozulmasın. Kg yazmıyoruz; herkes kendi dambılını seçer.
-E("dumbbell_floor_press", "strength", 2, "floor", "dumbbell", "M", "chest,arms,shoulders", "r10",
+E("dumbbell_floor_press", "strength", 2, "floor", "dumbbell,mat", "M", "chest,arms,shoulders", "r10",
   ("Dambıl yer presi", "Dumbbell floor press"),
   ("Sırtüstü uzan, dizlerin bükülü; dambıllar göğüs hizasında, dirsekler yerde. / Dambılları göğsünün üzerine doğru yukarı it. / Dirsekler yere hafifçe değene kadar yavaşça indir.",
    "Lie on your back, knees bent, dumbbells at chest level with elbows on the floor. / Press the dumbbells up over your chest. / Lower slowly until your elbows lightly touch the floor."),
@@ -1079,7 +1079,7 @@ E("dumbbell_reverse_lunge", "strength", 2, "standing", "dumbbell", "MB", "legs,g
   ("Gövde dik, öndeki diz ayak üstünde", "Torso tall, front knee over the foot"),
   ("Ön bacağının kalça ve uyluğunda çalışma.", "Work in the glute and thigh of your front leg."),
   ("Öndeki dizi içe düşürmek / Arka dizi yere vurmak", "Letting the front knee cave in / Banging the back knee on the floor"),
-  easier="reverse_lunge")
+  easier="reverse_lunge", avoid="kneeFriendly", adapt={"kneeFriendly": "box_squat"})
 E("dumbbell_split_squat", "strength", 2, "standing", "dumbbell", "MB", "legs,glutes,quads", "r8s",
   ("Dambıllı split squat", "Dumbbell split squat"),
   ("Her elinde bir dambıl, bir ayağın önde bir ayağın geride dur. / Arka dizini yere doğru indir. / Ön ayaktan iterek yüksel; set bitince taraf değiştir.",
@@ -1087,7 +1087,7 @@ E("dumbbell_split_squat", "strength", 2, "standing", "dumbbell", "MB", "legs,glu
   ("Dikey in, dikey çık", "Straight down, straight up"),
   ("Ön bacağının uyluğunda ve kalçasında çalışma.", "Work in your front thigh and glute."),
   ("Öne doğru kaymak / Ön topuğu kaldırmak", "Drifting forward / Lifting the front heel"),
-  easier="split_squat", harder="bulgarian_split_squat")
+  easier="split_squat", harder="bulgarian_split_squat", avoid="kneeFriendly", adapt={"kneeFriendly": "box_squat"})
 E("dumbbell_sumo_squat", "strength", 2, "standing", "dumbbell", "MB", "legs,glutes,inner_thigh", "r10",
   ("Dambıllı sumo squat", "Dumbbell sumo squat"),
   ("Ayaklar geniş, parmak uçları hafif dışa; tek dambılı iki elinle aşağıda tut. / Kalçanı aşağı indir, dizlerin ayak yönünde açılsın. / Topuklarından iterek kalk.",
@@ -1096,7 +1096,7 @@ E("dumbbell_sumo_squat", "strength", 2, "standing", "dumbbell", "MB", "legs,glut
   ("İç bacakta, kalçada ve uyluklarda çalışma.", "Work in your inner thighs, glutes and quads."),
   ("Dizleri içe düşürmek / Sırtı yuvarlamak", "Letting the knees cave in / Rounding the back"),
   easier="sumo_squat")
-E("dumbbell_glute_bridge", "strength", 1, "floor", "dumbbell", "MP", "glutes,hamstrings", "r12",
+E("dumbbell_glute_bridge", "strength", 1, "floor", "dumbbell,mat", "MP", "glutes,hamstrings", "r12",
   ("Dambıllı köprü", "Dumbbell glute bridge"),
   ("Sırtüstü uzan, dizler bükülü; dambılı iki elinle kalça kemiklerinin üstünde tut. / Topuklarından iterek kalçanı kaldır. / Üstte bir saniye sık, yavaşça indir.",
    "Lie on your back, knees bent; hold a dumbbell on your hip bones with both hands. / Push through your heels to lift your hips. / Squeeze for a second at the top, lower slowly."),
@@ -1112,7 +1112,7 @@ E("dumbbell_single_leg_rdl", "strength", 3, "standing", "dumbbell", "MB", "hamst
   ("Bacağının arkasında gerilme, kalçanda çalışma; dengede kalma.", "A stretch in the back of your leg, work in your glute and balance."),
   ("Kalçayı yana açmak / Sırtı yuvarlamak", "Rotating the hip open / Rounding the back"),
   easier="single_leg_rdl",
-  note=("Denge zorlarsa serbest elinle duvara ya da sandalyeye hafifçe tutun.", "If balance is hard, lightly hold a wall or chair with the free hand."))
+  note=("Denge zorlarsa serbest elinle duvara ya da sandalyeye hafifçe tutun.", "If balance is hard, lightly hold a wall or chair with the free hand."), avoid="backFriendly", adapt={"backFriendly": "glute_bridge"})
 E("dumbbell_lateral_raise", "strength", 1, "standing", "dumbbell", "MP", "shoulders", "r12",
   ("Yana kaldırış", "Lateral raise"),
   ("Hafif dambıllarla dik dur, dirsekler hafif bükülü. / Kollarını yana, omuz hizasına kadar kaldır. / Yavaşça indir.",
@@ -1137,7 +1137,7 @@ E("dumbbell_biceps_curl", "strength", 1, "standing", "dumbbell", "M", "arms,fore
   ("Dirsekler sabit", "Elbows still"),
   ("Kolunun önünde çalışma.", "Work in the front of your arms."),
   ("Gövdeyle savurmak / Dirsekleri öne kaçırmak", "Swinging with the body / Letting the elbows drift forward"))
-E("dumbbell_lying_triceps_extension", "strength", 2, "floor", "dumbbell", "M", "arms", "r10",
+E("dumbbell_lying_triceps_extension", "strength", 2, "floor", "dumbbell,mat", "M", "arms", "r10",
   ("Yerde triceps açış", "Lying triceps extension"),
   ("Sırtüstü uzan, dambılları kolların düz olarak göğsünün üstünde tut. / Dirsekleri kıpırdatmadan dambılları başının yanlarına doğru indir. / Kollarını yeniden düzle.",
    "Lie on your back, dumbbells above your chest with straight arms. / Keeping your upper arms still, lower the dumbbells toward the sides of your head. / Straighten your arms again."),
@@ -1160,7 +1160,7 @@ E("dumbbell_thruster", "functional", 3, "standing", "dumbbell", "WCM", "full_bod
   ("Bacaktan güç al, kollar takip etsin", "Drive from the legs, arms follow"),
   ("Tüm vücutta çalışma, nabızda belirgin artış.", "Whole-body work and a clear rise in heart rate."),
   ("Beli kavislendirerek itmek / Dizleri içe düşürmek", "Arching the back on the press / Letting the knees cave in"),
-  easier="goblet_squat")
+  easier="goblet_squat", avoid="kneeFriendly", adapt={"kneeFriendly": "dumbbell_shoulder_press"})
 E("dumbbell_calf_raise", "strength", 1, "standing", "dumbbell", "MB", "calves,ankles", "r15",
   ("Dambıllı parmak ucu yükselme", "Dumbbell calf raise"),
   ("Her elinde bir dambılla dik dur; gerekirse tek elle duvara tutun. / Parmak uçlarına yüksel. / Topuklarını yavaşça indir.",
@@ -1181,7 +1181,7 @@ E("barbell_deadlift", "strength", 3, "standing", "barbell", "M", "hamstrings,glu
   ("Sırtı yuvarlamak / Barı vücuttan uzaklaştırmak / Üstte geriye yaslanmak", "Rounding the back / Letting the bar drift away / Leaning back at the top"),
   easier="dumbbell_rdl",
   note=("Hafif yükle başla; sırt düz kalmıyorsa yükü azalt. Bel ağrısı olanlar önce dambıllı versiyonu yapsın.",
-        "Start light; if your back won't stay flat, reduce the load. People with back pain should start with the dumbbell version."))
+        "Start light; if your back won't stay flat, reduce the load. People with back pain should start with the dumbbell version."), avoid="backFriendly", adapt={"backFriendly": "glute_bridge"})
 E("barbell_rdl", "strength", 2, "standing", "barbell", "M", "hamstrings,glutes,back", "r8",
   ("Halter Rumen deadlift", "Barbell Romanian deadlift"),
   ("Barı yerden deadlift ile al ve dik dur, dizler hafif bükülü. / Kalçanı geriye iterek barı bacaklarından aşağı kaydır; bacağın arkası gerilince dur. / Kalçanı öne iterek dikleş.",
@@ -1189,7 +1189,7 @@ E("barbell_rdl", "strength", 2, "standing", "barbell", "M", "hamstrings,glutes,b
   ("Kalça geriye, sırt düz", "Hips back, back flat"),
   ("Bacağının arkasında gerilme ve kalçanda çalışma.", "A stretch in your hamstrings and work in your glutes."),
   ("Dizleri fazla bükmek / Sırtı yuvarlamak", "Bending the knees too much / Rounding the back"),
-  easier="dumbbell_rdl", harder="barbell_deadlift")
+  easier="dumbbell_rdl", harder="barbell_deadlift", avoid="backFriendly", adapt={"backFriendly": "glute_bridge"})
 E("barbell_row", "strength", 3, "standing", "barbell", "MP", "upper_back,back,arms", "r8",
   ("Halter eğilerek çekiş", "Barbell bent-over row"),
   ("Barı yerden al, dizleri bük, kalçadan yaklaşık 45 derece öne eğil. / Barı göbeğine doğru çek, kürek kemiklerini sık. / Kontrollü indir; gövde açısı değişmesin.",
@@ -1197,8 +1197,8 @@ E("barbell_row", "strength", 3, "standing", "barbell", "MP", "upper_back,back,ar
   ("Gövde sabit, dirsekler geriye", "Torso still, elbows back"),
   ("Sırtında ve kolunun arkasında çalışma.", "Work in your back and the back of your arms."),
   ("Gövdeyle savurmak / Sırtı yuvarlamak", "Swinging with the torso / Rounding the back"),
-  easier="dumbbell_row")
-E("barbell_floor_press", "strength", 2, "floor", "barbell", "M", "chest,arms,shoulders", "r8",
+  easier="dumbbell_row", avoid="backFriendly", adapt={"backFriendly": "band_row"})
+E("barbell_floor_press", "strength", 2, "floor", "barbell,mat", "M", "chest,arms,shoulders", "r8",
   ("Halter yer presi", "Barbell floor press"),
   ("Barı kalçanın üstüne yuvarla, sırtüstü uzan ve barı göğsünün üstüne taşı; dizler bükülü. / Barı göğsünün üstünde düz kollarla tut, sonra dirsekler yere değene kadar indir. / Yukarı it.",
    "Roll the bar over your hips, lie back and bring it over your chest; knees bent. / From straight arms, lower until your elbows touch the floor. / Press back up."),
@@ -1207,7 +1207,7 @@ E("barbell_floor_press", "strength", 2, "floor", "barbell", "M", "chest,arms,sho
   ("Dirsekleri yere çarpmak / Barı boyna doğru indirmek", "Dropping the elbows on the floor / Lowering the bar toward the neck"),
   easier="dumbbell_floor_press",
   note=("Bar yerde, düşme riski düşük; yine de tek başına ağır yüke çıkma.", "The floor limits the range, but don't go heavy when training alone."))
-E("barbell_glute_bridge", "strength", 2, "floor", "barbell", "M", "glutes,hamstrings", "r10",
+E("barbell_glute_bridge", "strength", 2, "floor", "barbell,mat", "M", "glutes,hamstrings", "r10",
   ("Halterli köprü", "Barbell glute bridge"),
   ("Oturup barı bacaklarının üstünden kalça kıvrımına yuvarla; bara havlu sar. / Sırtüstü uzan, barı iki elinle tut, topuklarından iterek kalçanı kaldır. / Üstte sık, yavaşça indir.",
    "Sit and roll the bar over your legs to the hip crease; wrap it in a towel. / Lie back, hold the bar with both hands and drive through your heels to lift your hips. / Squeeze at the top, lower slowly."),

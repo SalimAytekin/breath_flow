@@ -49,7 +49,7 @@ class TodayTab extends StatelessWidget {
               final progress = context.watch<BodyProgress>();
               final active = progress.activeProgramId == null ? null : content.program(progress.activeProgramId!);
               final rec =
-                  active ?? (profile.onboardingDone ? content.recommend(goals: profile.goals, experience: profile.experience, minutes: profile.minutes) : null);
+                  active ?? (profile.onboardingDone ? content.recommend(goals: profile.goals, experience: profile.experience, minutes: profile.minutes, equipment: profile.equipment) : null);
               final due = profile.onboardingDone ? dueCheckpointWeek(context) : null;
               final now = DateTime.now();
               final pick = QuickBreaks.pick(

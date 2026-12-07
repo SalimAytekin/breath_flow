@@ -78,6 +78,16 @@ class BodyContent extends ChangeNotifier {
   List<Program> get plans => _programs.where((p) => p.isPlan).toList();
   List<Program> get singles => _programs.where((p) => !p.isPlan).toList();
 
+  /// Programın ana hareketlerinin istediği ağırlık ekipmanı (dambıl, halter, bant).
+  Set<Equipment> gearFor(Program p) => {
+        for (final s in p.sessions)
+          for (final i in s.main)
+            ...?_exercises[i.exerciseId]?.equipment.where(loadedGear.contains),
+      };
+
+  /// Kullanıcıda olmayan ekipmanı gerektirmeyen program önce gelir.
+  bool gearOk(Program p, Set<Equipment> owned) => gearFor(p).every(owned.contains);
+
   List<Program> programsFor(Goal goal) => _programs.where((p) => p.goals.contains(goal)).toList();
 
   List<Exercise> byCategory(ExerciseCategory c) =>
@@ -88,7 +98,7 @@ class BodyContent extends ChangeNotifier {
         ..sort((a, b) => b.camera.status.index.compareTo(a.camera.status.index));
 
   /// Onboarding cevaplarına göre önerilen plan.
-  Program? recommend({required List<Goal> goals, required Experience experience, required int minutes}) {
+  Program? recommend({required List<Goal> goals, required Experience experience, required int minutes, Set<Equipment> equipment = const {}}) {
     if (_programs.isEmpty) return null;
     final maxLevel = experience == Experience.regular ? 2 : 1;
     int score(Program p) {
@@ -101,6 +111,9 @@ class BodyContent extends ChangeNotifier {
       s -= ((p.targetMinutes - minutes).abs() / 5).round();
       if (!p.premium || p.freeWeeks > 0) s += 2;
       if (p.isPlan) s += 3;
+      final gear = gearFor(p);
+      if (!gear.every(equipment.contains)) s -= 12;
+      if (gear.isNotEmpty && gear.every(equipment.contains)) s += 3;
       return s;
     }
 
@@ -108,3 +121,6 @@ class BodyContent extends ChangeNotifier {
     return sorted.first;
   }
 }
+
+/// Ağırlık sayılan ekipman: programlar ve yolculuk bunlara göre ayrışır.
+const loadedGear = {Equipment.dumbbell, Equipment.barbell, Equipment.band};
