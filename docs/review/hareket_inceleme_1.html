@@ -1,0 +1,369 @@
+<!DOCTYPE html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Evenly · Hareket incelemesi 1</title><style>
+:root{--ink:#24201c;--muted:#6f675d;--line:#e4ddd2;--bg:#faf7f2;--move:#3f7a57;--amber:#a86a24}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:980px;margin:0 auto;padding:32px 20px 64px}h1{font-size:28px;margin:0 0 6px}
+.lead{color:var(--muted);margin:0 0 18px}.how{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 18px;margin-bottom:18px}
+.how li{margin:2px 0}nav ol{columns:3;column-gap:24px;padding-left:0;list-style:none;font-size:14px}nav a{color:var(--ink)}
+article{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;break-inside:avoid}
+article header{display:flex;gap:14px;align-items:flex-start}.no{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700}
+h2{font-size:20px;margin:2px 0}h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:14px 0 4px}
+.meta{margin:0;color:var(--ink);font-weight:600;font-size:14px}.id{margin:2px 0 0;color:var(--muted);font:12px ui-monospace,monospace}
+.share{font-family:system-ui;margin-left:8px}.tag{font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:#eef3ef;color:var(--move);vertical-align:middle}
+.tag.new{background:#f7ecdd;color:var(--amber)}.cols{display:grid;grid-template-columns:1.2fr 1fr;gap:20px}
+ol,ul{margin:0;padding-left:20px}dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}
+dt{color:var(--muted)}dd{margin:0}.note{margin:14px 0 0;padding-top:10px;border-top:1px dashed var(--line);color:var(--muted);font-size:14px}
+@media (max-width:720px){.cols{grid-template-columns:1fr}nav ol{columns:1}}@media print{body{background:#fff}article{border-color:#ccc}}
+</style></head><body><main>
+<h1>Hareket incelemesi · 1. tur</h1>
+<p class="lead">19 yeni hareket ve yolculuklarda en sık çıkan 30 hareket. Sık çıkanlar, yolculuk seanslarındaki hareketlerin yaklaşık %60'ını oluşturuyor.</p>
+<div class="how"><strong>Nasıl</strong><ul>
+<li>Uygun bulduklarını numarayla söylemen yeterli ("1–12 uygun").</li>
+<li>Düzeltmek istediğinde numara ve ne değişmeli: adım, doz, seviye, kimlere gelmesin, kolay/zor versiyonu.</li>
+<li>Onaylananlar uygulamada "fizyoterapist onaylı" olarak işaretlenir.</li>
+<li>Dozlar standart seans içindir; uygulama haftalara göre kademeli artırır.</li></ul></div>
+<nav><ol><li><a href="#h1">1. Dambıl yer presi</a></li><li><a href="#h2">2. Dambıllı geri lunge</a></li><li><a href="#h3">3. Dambıllı split squat</a></li><li><a href="#h4">4. Dambıllı sumo squat</a></li><li><a href="#h5">5. Dambıllı köprü</a></li><li><a href="#h6">6. Dambıllı tek bacak Rumen deadlift</a></li><li><a href="#h7">7. Yana kaldırış</a></li><li><a href="#h8">8. Dambıllı ters açış</a></li><li><a href="#h9">9. Biceps curl</a></li><li><a href="#h10">10. Yerde triceps açış</a></li><li><a href="#h11">11. Tek elle taşıma</a></li><li><a href="#h12">12. Dambıllı thruster</a></li><li><a href="#h13">13. Dambıllı parmak ucu yükselme</a></li><li><a href="#h14">14. Halter deadlift</a></li><li><a href="#h15">15. Halter Rumen deadlift</a></li><li><a href="#h16">16. Halter eğilerek çekiş</a></li><li><a href="#h17">17. Halter yer presi</a></li><li><a href="#h18">18. Halterli köprü</a></li><li><a href="#h19">19. Halter curl</a></li><li><a href="#h20">20. Duvarda plank</a></li><li><a href="#h21">21. Şınav</a></li><li><a href="#h22">22. Gölge boks</a></li><li><a href="#h23">23. Y-T-W kaldırma</a></li><li><a href="#h24">24. Kapıda göğüs esnetme</a></li><li><a href="#h25">25. Yerinde yürüyüş</a></li><li><a href="#h26">26. Patenci adımı</a></li><li><a href="#h27">27. Boyun-omuz esnetme</a></li><li><a href="#h28">28. Ayakta diz çekme</a></li><li><a href="#h29">29. Havlu açma (izometrik)</a></li><li><a href="#h30">30. Omuz dokunuşu</a></li><li><a href="#h31">31. Duvar şınavı</a></li><li><a href="#h32">32. Kalça çevirme</a></li><li><a href="#h33">33. Baldır esnetme</a></li><li><a href="#h34">34. Ayakta ön bacak esnetme</a></li><li><a href="#h35">35. Kalça menteşesi</a></li><li><a href="#h36">36. Çene içe çekme</a></li><li><a href="#h37">37. Adımlı jack</a></li><li><a href="#h38">38. Sabit lunge</a></li><li><a href="#h39">39. Ayakta kalça açma</a></li><li><a href="#h40">40. Duvarda oturma</a></li><li><a href="#h41">41. Ölü böcek</a></li><li><a href="#h42">42. Ayakta kuş-köpek</a></li><li><a href="#h43">43. Boyun döndürme</a></li><li><a href="#h44">44. Tempolu squat</a></li><li><a href="#h45">45. Yerden nesne alma</a></li><li><a href="#h46">46. Sumo squat</a></li><li><a href="#h47">47. Boyun yana eğme</a></li><li><a href="#h48">48. Yana uzanma</a></li><li><a href="#h49">49. Kalça önü esnetme</a></li></ol></nav>
+<article id="h1">
+  <header><span class="no">1</span><div><h2>Dambıl yer presi <span class="tag new">Yeni</span></h2>
+  <p class="meta">Kuvvet · Orta · Yerde · Dambıl, Mat · 10 tekrar</p><p class="id">dumbbell_floor_press <span class="share">Yolculuklarda görülme payı: %0.8</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Sırtüstü uzan, dizlerin bükülü; dambıllar göğüs hizasında, dirsekler yerde.</li><li>Dambılları göğsünün üzerine doğru yukarı it.</li><li>Dirsekler yere hafifçe değene kadar yavaşça indir.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Dirsekleri yere çarpmak</li><li>Dirsekleri tam yana açmak</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kas geliştirmek</dd><dt>Bölgeler</dt><dd>Göğüs, Kollar, Omuzlar</dd><dt>Koçun ipucu</dt><dd>Dirsekler gövdeye 45 derece</dd><dt>Nerede hissetmeli</dt><dd>Göğsünde, omzunun önünde ve kolunun arkasında çalışma.</dd><dt>Kolay versiyonu</dt><dd>Dizler yerde şınav</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h2">
+  <header><span class="no">2</span><div><h2>Dambıllı geri lunge <span class="tag new">Yeni</span></h2>
+  <p class="meta">Kuvvet · Orta · Ayakta · Dambıl · 8 tekrar (her taraf)</p><p class="id">dumbbell_reverse_lunge <span class="share">Yolculuklarda görülme payı: %0.2</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Her elinde bir dambılla dik dur, kollar yanda.</li><li>Bir bacağınla geriye adım at, iki dizini de bük.</li><li>Öndeki topuğundan iterek başlangıca dön; taraf değiştir.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Öndeki dizi içe düşürmek</li><li>Arka dizi yere vurmak</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kas geliştirmek, Denge</dd><dt>Bölgeler</dt><dd>Bacaklar, Kalça kasları, Ön bacak</dd><dt>Koçun ipucu</dt><dd>Gövde dik, öndeki diz ayak üstünde</dd><dt>Nerede hissetmeli</dt><dd>Ön bacağının kalça ve uyluğunda çalışma.</dd><dt>Kolay versiyonu</dt><dd>Geri lunge</dd><dt>Gelmez</dt><dd>Dizlerime nazik diyenlere</dd><dt>Yerine gelen</dt><dd>Dizlerime nazik → Sandalyeye dokunarak squat</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h3">
+  <header><span class="no">3</span><div><h2>Dambıllı split squat <span class="tag new">Yeni</span></h2>
+  <p class="meta">Kuvvet · Orta · Ayakta · Dambıl · 8 tekrar (her taraf)</p><p class="id">dumbbell_split_squat <span class="share">Yolculuklarda görülme payı: %0.4</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Her elinde bir dambıl, bir ayağın önde bir ayağın geride dur.</li><li>Arka dizini yere doğru indir.</li><li>Ön ayaktan iterek yüksel; set bitince taraf değiştir.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Öne doğru kaymak</li><li>Ön topuğu kaldırmak</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kas geliştirmek, Denge</dd><dt>Bölgeler</dt><dd>Bacaklar, Kalça kasları, Ön bacak</dd><dt>Koçun ipucu</dt><dd>Dikey in, dikey çık</dd><dt>Nerede hissetmeli</dt><dd>Ön bacağının uyluğunda ve kalçasında çalışma.</dd><dt>Kolay versiyonu</dt><dd>Sabit lunge</dd><dt>Zor versiyonu</dt><dd>Bulgar squat</dd><dt>Gelmez</dt><dd>Dizlerime nazik diyenlere</dd><dt>Yerine gelen</dt><dd>Dizlerime nazik → Sandalyeye dokunarak squat</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h4">
+  <header><span class="no">4</span><div><h2>Dambıllı sumo squat <span class="tag new">Yeni</span></h2>
+  <p class="meta">Kuvvet · Orta · Ayakta · Dambıl · 10 tekrar</p><p class="id">dumbbell_sumo_squat <span class="share">Yolculuklarda görülme payı: %0.4</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Ayaklar geniş, parmak uçları hafif dışa; tek dambılı iki elinle aşağıda tut.</li><li>Kalçanı aşağı indir, dizlerin ayak yönünde açılsın.</li><li>Topuklarından iterek kalk.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Dizleri içe düşürmek</li><li>Sırtı yuvarlamak</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kas geliştirmek, Denge</dd><dt>Bölgeler</dt><dd>Bacaklar, Kalça kasları, İç bacak</dd><dt>Koçun ipucu</dt><dd>Göğüs yukarıda, dizler dışa</dd><dt>Nerede hissetmeli</dt><dd>İç bacakta, kalçada ve uyluklarda çalışma.</dd><dt>Kolay versiyonu</dt><dd>Sumo squat</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h5">
+  <header><span class="no">5</span><div><h2>Dambıllı köprü <span class="tag new">Yeni</span></h2>
+  <p class="meta">Kuvvet · Başlangıç · Yerde · Dambıl, Mat · 12 tekrar</p><p class="id">dumbbell_glute_bridge <span class="share">Yolculuklarda görülme payı: %0.7</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Sırtüstü uzan, dizler bükülü; dambılı iki elinle kalça kemiklerinin üstünde tut.</li><li>Topuklarından iterek kalçanı kaldır.</li><li>Üstte bir saniye sık, yavaşça indir.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Beli aşırı kavislendirmek</li><li>Ayak uçlarından itmek</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kas geliştirmek, Daha iyi duruş</dd><dt>Bölgeler</dt><dd>Kalça kasları, Arka bacak</dd><dt>Koçun ipucu</dt><dd>Kalçayı sık, beli kavislendirme</dd><dt>Nerede hissetmeli</dt><dd>Kalçanda ve bacağının arkasında çalışma.</dd><dt>Kolay versiyonu</dt><dd>Kalça köprüsü</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h6">
+  <header><span class="no">6</span><div><h2>Dambıllı tek bacak Rumen deadlift <span class="tag new">Yeni</span></h2>
+  <p class="meta">Kuvvet · İleri · Ayakta · Dambıl · 6 tekrar (her taraf)</p><p class="id">dumbbell_single_leg_rdl <span class="share">Yolculuklarda görülme payı: %0.0</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Dambılı duran bacağının karşı elinde tut, diz hafif bükülü.</li><li>Kalçadan menteşelen; serbest bacak geriye uzansın, dambıl aşağı insin.</li><li>Kalçanı öne iterek dikleş; set bitince taraf değiştir.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Kalçayı yana açmak</li><li>Sırtı yuvarlamak</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kas geliştirmek, Denge</dd><dt>Bölgeler</dt><dd>Arka bacak, Kalça kasları, Gövde merkezi</dd><dt>Koçun ipucu</dt><dd>Kalçalar düz, sırt uzun</dd><dt>Nerede hissetmeli</dt><dd>Bacağının arkasında gerilme, kalçanda çalışma; dengede kalma.</dd><dt>Kolay versiyonu</dt><dd>Tek bacak menteşe</dd><dt>Gelmez</dt><dd>Belime nazik diyenlere</dd><dt>Yerine gelen</dt><dd>Belime nazik → Kalça köprüsü</dd><dt>Fizyoterapist notu</dt><dd>Denge zorlarsa serbest elinle duvara ya da sandalyeye hafifçe tutun.</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h7">
+  <header><span class="no">7</span><div><h2>Yana kaldırış <span class="tag new">Yeni</span></h2>
+  <p class="meta">Kuvvet · Başlangıç · Ayakta · Dambıl · 12 tekrar</p><p class="id">dumbbell_lateral_raise <span class="share">Yolculuklarda görülme payı: %0.0</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Hafif dambıllarla dik dur, dirsekler hafif bükülü.</li><li>Kollarını yana, omuz hizasına kadar kaldır.</li><li>Yavaşça indir.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Omuzları kulağa çekmek</li><li>Gövdeyle savurmak</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kas geliştirmek, Daha iyi duruş</dd><dt>Bölgeler</dt><dd>Omuzlar</dd><dt>Koçun ipucu</dt><dd>Omuzlar kulaktan uzak</dd><dt>Nerede hissetmeli</dt><dd>Omzunun yan tarafında yanma.</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h8">
+  <header><span class="no">8</span><div><h2>Dambıllı ters açış <span class="tag new">Yeni</span></h2>
+  <p class="meta">Kuvvet · Orta · Ayakta · Dambıl · 12 tekrar</p><p class="id">dumbbell_reverse_fly <span class="share">Yolculuklarda görülme payı: %0.2</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Hafif dambıllarla kalçadan öne eğil, sırt düz, kollar aşağıda.</li><li>Kollarını yana açarak kürek kemiklerini birbirine yaklaştır.</li><li>Yavaşça indir.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Başı kaldırmak</li><li>Ağırlığı savurmak</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Daha iyi duruş, Kas geliştirmek</dd><dt>Bölgeler</dt><dd>Üst sırt, Omuzlar</dd><dt>Koçun ipucu</dt><dd>Kürekleri sık, boynu uzat</dd><dt>Nerede hissetmeli</dt><dd>Sırtının üst kısmında ve omzunun arkasında çalışma.</dd><dt>Kolay versiyonu</dt><dd>Bant açma</dd><dt>Fizyoterapist notu</dt><dd>Duruş bozukluğu olanlar için öne kapanan omuzlara karşı iyi bir denge hareketi.</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h9">
+  <header><span class="no">9</span><div><h2>Biceps curl <span class="tag new">Yeni</span></h2>
+  <p class="meta">Kuvvet · Başlangıç · Ayakta · Dambıl · 12 tekrar</p><p class="id">dumbbell_biceps_curl <span class="share">Yolculuklarda görülme payı: %0.0</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Her elinde bir dambıl, avuçlar öne bakar, dirsekler gövdenin yanında.</li><li>Dirsekleri kıpırdatmadan dambılları omzuna doğru kaldır.</li><li>Yavaşça indir.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Gövdeyle savurmak</li><li>Dirsekleri öne kaçırmak</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kas geliştirmek</dd><dt>Bölgeler</dt><dd>Kollar, Önkol</dd><dt>Koçun ipucu</dt><dd>Dirsekler sabit</dd><dt>Nerede hissetmeli</dt><dd>Kolunun önünde çalışma.</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h10">
+  <header><span class="no">10</span><div><h2>Yerde triceps açış <span class="tag new">Yeni</span></h2>
+  <p class="meta">Kuvvet · Orta · Yerde · Dambıl, Mat · 10 tekrar</p><p class="id">dumbbell_lying_triceps_extension <span class="share">Yolculuklarda görülme payı: %0.1</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Sırtüstü uzan, dambılları kolların düz olarak göğsünün üstünde tut.</li><li>Dirsekleri kıpırdatmadan dambılları başının yanlarına doğru indir.</li><li>Kollarını yeniden düzle.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Dirsekleri yana açmak</li><li>Hızlı indirmek</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kas geliştirmek</dd><dt>Bölgeler</dt><dd>Kollar</dd><dt>Koçun ipucu</dt><dd>Üst kollar sabit</dd><dt>Nerede hissetmeli</dt><dd>Kolunun arkasında çalışma.</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h11">
+  <header><span class="no">11</span><div><h2>Tek elle taşıma <span class="tag new">Yeni</span></h2>
+  <p class="meta">Fonksiyonel · Orta · Ayakta · Dambıl · 30 sn (her taraf)</p><p class="id">dumbbell_suitcase_carry <span class="share">Yolculuklarda görülme payı: %0.1</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Tek elinde bir dambılla dik dur.</li><li>Gövdeni eğmeden yavaşça yürü ya da yerinde adımla.</li><li>Süre dolunca dambılı diğer eline al.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Ağırlığa doğru eğilmek</li><li>Omzu düşürmek</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kas geliştirmek, Daha iyi duruş, Denge</dd><dt>Bölgeler</dt><dd>Gövde merkezi, Yan karın, Kavrama</dd><dt>Koçun ipucu</dt><dd>Yana eğilme, dik kal</dd><dt>Nerede hissetmeli</dt><dd>Gövdenin yanlarında, kavrayışında ve omzunda çalışma.</dd><dt>Kolay versiyonu</dt><dd>Dambılla yerinde taşıma</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h12">
+  <header><span class="no">12</span><div><h2>Dambıllı thruster <span class="tag new">Yeni</span></h2>
+  <p class="meta">Fonksiyonel · İleri · Ayakta · Dambıl · 10 tekrar</p><p class="id">dumbbell_thruster <span class="share">Yolculuklarda görülme payı: %0.1</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Dambıllar omuz hizasında, ayaklar kalça genişliğinde.</li><li>Squat&#x27;a in.</li><li>Kalkarken tek akışta dambılları baş üstüne it; indirip tekrarla.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Beli kavislendirerek itmek</li><li>Dizleri içe düşürmek</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kilo vermek, Kondisyon, Kas geliştirmek</dd><dt>Bölgeler</dt><dd>Tüm vücut, Bacaklar, Omuzlar</dd><dt>Koçun ipucu</dt><dd>Bacaktan güç al, kollar takip etsin</dd><dt>Nerede hissetmeli</dt><dd>Tüm vücutta çalışma, nabızda belirgin artış.</dd><dt>Kolay versiyonu</dt><dd>Dambılla goblet squat</dd><dt>Gelmez</dt><dd>Dizlerime nazik diyenlere</dd><dt>Yerine gelen</dt><dd>Dizlerime nazik → Dambılla omuz pres</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h13">
+  <header><span class="no">13</span><div><h2>Dambıllı parmak ucu yükselme <span class="tag new">Yeni</span></h2>
+  <p class="meta">Kuvvet · Başlangıç · Ayakta · Dambıl · 15 tekrar</p><p class="id">dumbbell_calf_raise </p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Her elinde bir dambılla dik dur; gerekirse tek elle duvara tutun.</li><li>Parmak uçlarına yüksel.</li><li>Topuklarını yavaşça indir.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Ayak bileğini dışa yatırmak</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kas geliştirmek, Denge</dd><dt>Bölgeler</dt><dd>Baldır, Ayak bileği</dd><dt>Koçun ipucu</dt><dd>Yavaş in</dd><dt>Nerede hissetmeli</dt><dd>Baldırlarında yanma.</dd><dt>Kolay versiyonu</dt><dd>Topuk kaldırma</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h14">
+  <header><span class="no">14</span><div><h2>Halter deadlift <span class="tag new">Yeni</span></h2>
+  <p class="meta">Kuvvet · İleri · Ayakta · Halter · 6 tekrar</p><p class="id">barbell_deadlift </p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Bar ayak ortasının üstünde, ayaklar kalça genişliğinde; eğil ve barı omuz genişliğinde kavra.</li><li>Göğsü kaldır, sırtı düzle, sonra bacaklarınla iterek barı bacaklarına yakın kaldır.</li><li>Kalçadan menteşelenerek barı aynı yoldan yere indir.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Sırtı yuvarlamak</li><li>Barı vücuttan uzaklaştırmak</li><li>Üstte geriye yaslanmak</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kas geliştirmek</dd><dt>Bölgeler</dt><dd>Arka bacak, Kalça kasları, Sırt, Kavrama</dd><dt>Koçun ipucu</dt><dd>Bar bacağa yakın, sırt düz</dd><dt>Nerede hissetmeli</dt><dd>Kalçanda, bacağının arkasında ve sırtında çalışma.</dd><dt>Kolay versiyonu</dt><dd>Dambılla Rumen deadlift</dd><dt>Gelmez</dt><dd>Belime nazik diyenlere</dd><dt>Yerine gelen</dt><dd>Belime nazik → Kalça köprüsü</dd><dt>Fizyoterapist notu</dt><dd>Hafif yükle başla; sırt düz kalmıyorsa yükü azalt. Bel ağrısı olanlar önce dambıllı versiyonu yapsın.</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h15">
+  <header><span class="no">15</span><div><h2>Halter Rumen deadlift <span class="tag new">Yeni</span></h2>
+  <p class="meta">Kuvvet · Orta · Ayakta · Halter · 8 tekrar</p><p class="id">barbell_rdl </p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Barı yerden deadlift ile al ve dik dur, dizler hafif bükülü.</li><li>Kalçanı geriye iterek barı bacaklarından aşağı kaydır; bacağın arkası gerilince dur.</li><li>Kalçanı öne iterek dikleş.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Dizleri fazla bükmek</li><li>Sırtı yuvarlamak</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kas geliştirmek</dd><dt>Bölgeler</dt><dd>Arka bacak, Kalça kasları, Sırt</dd><dt>Koçun ipucu</dt><dd>Kalça geriye, sırt düz</dd><dt>Nerede hissetmeli</dt><dd>Bacağının arkasında gerilme ve kalçanda çalışma.</dd><dt>Kolay versiyonu</dt><dd>Dambılla Rumen deadlift</dd><dt>Zor versiyonu</dt><dd>Halter deadlift</dd><dt>Gelmez</dt><dd>Belime nazik diyenlere</dd><dt>Yerine gelen</dt><dd>Belime nazik → Kalça köprüsü</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h16">
+  <header><span class="no">16</span><div><h2>Halter eğilerek çekiş <span class="tag new">Yeni</span></h2>
+  <p class="meta">Kuvvet · İleri · Ayakta · Halter · 8 tekrar</p><p class="id">barbell_row </p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Barı yerden al, dizleri bük, kalçadan yaklaşık 45 derece öne eğil.</li><li>Barı göbeğine doğru çek, kürek kemiklerini sık.</li><li>Kontrollü indir; gövde açısı değişmesin.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Gövdeyle savurmak</li><li>Sırtı yuvarlamak</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kas geliştirmek, Daha iyi duruş</dd><dt>Bölgeler</dt><dd>Üst sırt, Sırt, Kollar</dd><dt>Koçun ipucu</dt><dd>Gövde sabit, dirsekler geriye</dd><dt>Nerede hissetmeli</dt><dd>Sırtında ve kolunun arkasında çalışma.</dd><dt>Kolay versiyonu</dt><dd>Dambılla çekiş</dd><dt>Gelmez</dt><dd>Belime nazik diyenlere</dd><dt>Yerine gelen</dt><dd>Belime nazik → Bantla çekiş</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h17">
+  <header><span class="no">17</span><div><h2>Halter yer presi <span class="tag new">Yeni</span></h2>
+  <p class="meta">Kuvvet · Orta · Yerde · Halter, Mat · 8 tekrar</p><p class="id">barbell_floor_press </p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Barı kalçanın üstüne yuvarla, sırtüstü uzan ve barı göğsünün üstüne taşı; dizler bükülü.</li><li>Barı göğsünün üstünde düz kollarla tut, sonra dirsekler yere değene kadar indir.</li><li>Yukarı it.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Dirsekleri yere çarpmak</li><li>Barı boyna doğru indirmek</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kas geliştirmek</dd><dt>Bölgeler</dt><dd>Göğüs, Kollar, Omuzlar</dd><dt>Koçun ipucu</dt><dd>Bilekler düz, dirsekler 45 derece</dd><dt>Nerede hissetmeli</dt><dd>Göğsünde ve kolunun arkasında çalışma.</dd><dt>Kolay versiyonu</dt><dd>Dambıl yer presi</dd><dt>Fizyoterapist notu</dt><dd>Bar yerde, düşme riski düşük; yine de tek başına ağır yüke çıkma.</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h18">
+  <header><span class="no">18</span><div><h2>Halterli köprü <span class="tag new">Yeni</span></h2>
+  <p class="meta">Kuvvet · Orta · Yerde · Halter, Mat · 10 tekrar</p><p class="id">barbell_glute_bridge </p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Oturup barı bacaklarının üstünden kalça kıvrımına yuvarla; bara havlu sar.</li><li>Sırtüstü uzan, barı iki elinle tut, topuklarından iterek kalçanı kaldır.</li><li>Üstte sık, yavaşça indir.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Beli kavislendirmek</li><li>Dizleri içe düşürmek</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kas geliştirmek</dd><dt>Bölgeler</dt><dd>Kalça kasları, Arka bacak</dd><dt>Koçun ipucu</dt><dd>Çene içe, kaburgalar aşağı</dd><dt>Nerede hissetmeli</dt><dd>Kalçanda belirgin çalışma.</dd><dt>Kolay versiyonu</dt><dd>Dambıllı köprü</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h19">
+  <header><span class="no">19</span><div><h2>Halter curl <span class="tag new">Yeni</span></h2>
+  <p class="meta">Kuvvet · Orta · Ayakta · Halter · 10 tekrar</p><p class="id">barbell_curl </p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Barı omuz genişliğinde, avuçlar öne bakacak şekilde tut.</li><li>Dirsekleri kıpırdatmadan barı omuzlarına doğru kaldır.</li><li>Yavaşça indir.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Gövdeyle savurmak</li><li>Beli kavislendirmek</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kas geliştirmek</dd><dt>Bölgeler</dt><dd>Kollar, Önkol</dd><dt>Koçun ipucu</dt><dd>Dirsekler sabit, gövde dik</dd><dt>Nerede hissetmeli</dt><dd>Kolunun önünde çalışma.</dd><dt>Kolay versiyonu</dt><dd>Biceps curl</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h20">
+  <header><span class="no">20</span><div><h2>Duvarda plank <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Kuvvet · Başlangıç · Duvarda · Duvar · 20 sn</p><p class="id">wall_plank <span class="share">Yolculuklarda görülme payı: %3.8</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Duvara bir adım uzakta dur, önkollarını omuz hizasında duvara yasla.</li><li>Ayaklarını biraz geri al; vücudun başından topuğuna düz bir çizgi olsun.</li><li>Karnını hafifçe içe çek, bu pozisyonda nefes alarak bekle.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Kalçayı geriye çıkarmak</li><li>Beli çökertmek</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Daha iyi duruş, Kas geliştirmek, Denge</dd><dt>Bölgeler</dt><dd>Gövde merkezi, Omuzlar</dd><dt>Koçun ipucu</dt><dd>Kalça düz çizgide</dd><dt>Nerede hissetmeli</dt><dd>Karın kaslarında ve omuzlarda hafif çalışma.</dd><dt>Zor versiyonu</dt><dd>Sandalyede plank</dd><dt>Fizyoterapist notu</dt><dd>Yere inmeden core dayanıklılığına başlangıç; plank serisinin ilk basamağı.</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h21">
+  <header><span class="no">21</span><div><h2>Şınav <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Kuvvet · Orta · Yerde · Ekipman yok · 10 tekrar</p><p class="id">push_up <span class="share">Yolculuklarda görülme payı: %3.4</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Eller omuz altında, vücut düz.</li><li>Göğsün yere yaklaşana kadar in.</li><li>Tek parça halinde it.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Belin çökmesi</li><li>Dirseklerin yana açılması</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kas geliştirmek, Kondisyon</dd><dt>Bölgeler</dt><dd>Göğüs, Kollar, Gövde merkezi</dd><dt>Koçun ipucu</dt><dd>Karın sıkı, vücut tek parça</dd><dt>Nerede hissetmeli</dt><dd>Göğüste, kollarda ve karında çalışma.</dd><dt>Kolay versiyonu</dt><dd>Dizler yerde şınav</dd><dt>Zor versiyonu</dt><dd>Ayaklar yüksekte şınav</dd><dt>Yerine gelen</dt><dd>Yere inmeyeyim → Sandalyede şınav</dd><dt>Fizyoterapist notu</dt><dd>Belin çöküyorsa bir seviye kolaya geç; düz vücutla az tekrar, bozuk formla çok tekrardan iyidir.</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h22">
+  <header><span class="no">22</span><div><h2>Gölge boks <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Kardiyo · Başlangıç · Ayakta · Ekipman yok · 40 sn</p><p class="id">shadow_boxing <span class="share">Yolculuklarda görülme payı: %2.9</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Bir ayak önde, dizler hafif bükük dur.</li><li>Yumruklarını sırayla öne uzat.</li><li>Gövdeni hafifçe döndür.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Dirseği tam kilitlemek</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kilo vermek, Kondisyon</dd><dt>Bölgeler</dt><dd>Omuzlar, Gövde merkezi</dd><dt>Koçun ipucu</dt><dd>Omuzlar gevşek</dd><dt>Nerede hissetmeli</dt><dd>Omuzlarda ve karında ısınma.</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h23">
+  <header><span class="no">23</span><div><h2>Y-T-W kaldırma <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Kuvvet · Orta · Ayakta · Ekipman yok · 6 tekrar</p><p class="id">ytw_raise <span class="share">Yolculuklarda görülme payı: %2.9</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Kalçadan öne eğil, sırtın düz.</li><li>Kollarınla sırayla Y, T ve W harflerini çiz.</li><li>Her harfte kürek kemiklerini sık.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Omuzları kulağa çekmek</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Daha iyi duruş, Kas geliştirmek</dd><dt>Bölgeler</dt><dd>Üst sırt, Omuzlar</dd><dt>Koçun ipucu</dt><dd>Başparmaklar yukarı</dd><dt>Nerede hissetmeli</dt><dd>Üst sırtta ve arka omuzda çalışma.</dd><dt>Kolay versiyonu</dt><dd>Kürek kemiği sıkıştırma</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h24">
+  <header><span class="no">24</span><div><h2>Kapıda göğüs esnetme <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Esneklik · Başlangıç · Ayakta · Duvar · 30 sn (her taraf)</p><p class="id">doorway_chest_stretch <span class="share">Yolculuklarda görülme payı: %2.6</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Önkolunu kapı kasasına omuz hizasında yasla.</li><li>Bir adım öne gelerek göğsünü aç.</li><li>Süre bitince taraf değiştir.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Beli öne itmek</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Daha iyi duruş, Esneklik</dd><dt>Bölgeler</dt><dd>Göğüs, Omuzlar</dd><dt>Koçun ipucu</dt><dd>Omuz aşağıda, nefes derin</dd><dt>Nerede hissetmeli</dt><dd>Göğsün önünde gerilme.</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h25">
+  <header><span class="no">25</span><div><h2>Yerinde yürüyüş <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Kardiyo · Başlangıç · Ayakta · Ekipman yok · 40 sn</p><p class="id">march_in_place <span class="share">Yolculuklarda görülme payı: %2.4</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Dik dur, kolların yanında.</li><li>Dizlerini sırayla kalça hizasına doğru kaldır.</li><li>Kollarını adımlarla birlikte salla.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Gövdeyi geriye yatırmak</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kilo vermek, Kondisyon, Denge</dd><dt>Bölgeler</dt><dd>Bacaklar, Tüm vücut</dd><dt>Koçun ipucu</dt><dd>Dik dur, rahat nefes al</dd><dt>Nerede hissetmeli</dt><dd>Bacaklarında ısınma, nabzında hafif artış.</dd><dt>Zor versiyonu</dt><dd>Yüksek diz</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h26">
+  <header><span class="no">26</span><div><h2>Patenci adımı <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Kardiyo · Başlangıç · Ayakta · Ekipman yok · 30 sn</p><p class="id">skater_step <span class="share">Yolculuklarda görülme payı: %2.4</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Yana geniş bir adım at.</li><li>Diğer ayağını çaprazda arkaya al, kollarını salla.</li><li>Diğer tarafa geç.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Dizi içe kırmak</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kilo vermek, Kondisyon, Denge</dd><dt>Bölgeler</dt><dd>Bacaklar, Kalça kasları</dd><dt>Koçun ipucu</dt><dd>Dizini ayakla aynı yönde tut</dd><dt>Nerede hissetmeli</dt><dd>Kalça yanında ve bacakta çalışma.</dd><dt>Zor versiyonu</dt><dd>Patenci sıçrayışı</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h27">
+  <header><span class="no">27</span><div><h2>Boyun-omuz esnetme <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Esneklik · Başlangıç · Oturarak · Ekipman yok · 30 sn (her taraf)</p><p class="id">upper_trap_stretch <span class="share">Yolculuklarda görülme payı: %2.4</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Dik otur, bir elinle sandalyenin kenarını tut.</li><li>Başını karşı tarafa eğ, diğer elinle hafifçe destekle.</li><li>Süre bitince taraf değiştir.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Başı çekmek</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Daha iyi duruş, Esneklik</dd><dt>Bölgeler</dt><dd>Boyun, Omuzlar</dd><dt>Koçun ipucu</dt><dd>Hafif, zorlamadan</dd><dt>Nerede hissetmeli</dt><dd>Boyun ile omuz arasında gerilme.</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h28">
+  <header><span class="no">28</span><div><h2>Ayakta diz çekme <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Kardiyo · Başlangıç · Ayakta · Ekipman yok · 30 sn (her taraf)</p><p class="id">standing_knee_drive <span class="share">Yolculuklarda görülme payı: %2.3</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Bir ayağını geriye al, kollarını yukarı uzat.</li><li>Dizini öne çekerken kollarını aşağı indir.</li><li>Geri dön; süre bitince taraf değiştir.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Belini kamburlaştırmak</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kilo vermek, Kondisyon, Kas geliştirmek</dd><dt>Bölgeler</dt><dd>Gövde merkezi, Bacaklar</dd><dt>Koçun ipucu</dt><dd>Karnını sık, dizini çek</dd><dt>Nerede hissetmeli</dt><dd>Karında ve kalça önünde çalışma.</dd><dt>Zor versiyonu</dt><dd>Yüksek diz</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h29">
+  <header><span class="no">29</span><div><h2>Havlu açma (izometrik) <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Kuvvet · Başlangıç · Ayakta · Ekipman yok · 8 tekrar · tempo 6 sn</p><p class="id">towel_pull_apart <span class="share">Yolculuklarda görülme payı: %2.2</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Bir havluyu iki ucundan, kollar önde ve göğüs hizasında gergin tut.</li><li>Havluyu yırtmak ister gibi yanlara doğru çek, kürek kemiklerini birbirine yaklaştır.</li><li>5 saniye tut, gevşe.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Omuzları kulaklara çekmek</li><li>Nefesi tutmak</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Daha iyi duruş, Kas geliştirmek</dd><dt>Bölgeler</dt><dd>Üst sırt, Omuzlar</dd><dt>Koçun ipucu</dt><dd>Omuzlar kulaklardan uzak</dd><dt>Nerede hissetmeli</dt><dd>Kürek kemiklerinin arasında ve omuzların arkasında çalışma.</dd><dt>Zor versiyonu</dt><dd>Havlulu oturarak kürek</dd><dt>Fizyoterapist notu</dt><dd>Çekme kalıbı için ekipmansız başlangıç; izometrik kasılma eklemi yormadan kürek kemiği kaslarını çalıştırır.</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h30">
+  <header><span class="no">30</span><div><h2>Omuz dokunuşu <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Kuvvet · Orta · Yerde · Ekipman yok · 10 tekrar (her taraf)</p><p class="id">shoulder_tap <span class="share">Yolculuklarda görülme payı: %2.2</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Yüksek plank pozisyonuna geç.</li><li>Bir elinle karşı omzuna dokun.</li><li>Kalçanı sallamadan taraf değiştir.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Kalçanın sallanması</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kas geliştirmek, Kondisyon</dd><dt>Bölgeler</dt><dd>Gövde merkezi, Omuzlar</dd><dt>Koçun ipucu</dt><dd>Kalça sabit</dd><dt>Nerede hissetmeli</dt><dd>Karında ve omuzda denge çalışması.</dd><dt>Kolay versiyonu</dt><dd>Sandalyede plank</dd><dt>Zor versiyonu</dt><dd>Plank&#x27;tan şınav pozisyonu</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h31">
+  <header><span class="no">31</span><div><h2>Duvar şınavı <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Kuvvet · Başlangıç · Ayakta · Duvar · 10 tekrar</p><p class="id">wall_push_up <span class="share">Yolculuklarda görülme payı: %2.1</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Duvara karşı kol boyu uzakta dur, ellerini omuz hizasında koy.</li><li>Göğsünü duvara doğru yaklaştır.</li><li>Duvarı iterek geri gel.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Kalçayı geride bırakmak</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kas geliştirmek, Daha iyi duruş</dd><dt>Bölgeler</dt><dd>Göğüs, Kollar, Omuzlar</dd><dt>Koçun ipucu</dt><dd>Vücut düz bir çizgi</dd><dt>Nerede hissetmeli</dt><dd>Göğüste ve kollarda çalışma.</dd><dt>Zor versiyonu</dt><dd>Sandalyede şınav</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h32">
+  <header><span class="no">32</span><div><h2>Kalça çevirme <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Mobilite · Başlangıç · Ayakta · Ekipman yok · 8 tekrar (her taraf)</p><p class="id">hip_circles <span class="share">Yolculuklarda görülme payı: %2.0</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Bir ele duvardan destek al.</li><li>Dizini kaldırıp kalçandan geniş daireler çiz.</li><li>Yön değiştir, sonra diğer bacağa geç.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Gövdeyi sallamak</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Esneklik, Denge</dd><dt>Bölgeler</dt><dd>Kalça</dd><dt>Koçun ipucu</dt><dd>Gövde sabit</dd><dt>Nerede hissetmeli</dt><dd>Kalça ekleminde rahat hareket.</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h33">
+  <header><span class="no">33</span><div><h2>Baldır esnetme <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Esneklik · Başlangıç · Ayakta · Duvar · 30 sn (her taraf)</p><p class="id">calf_stretch <span class="share">Yolculuklarda görülme payı: %1.9</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Ellerini duvara koy, bir ayak arkada.</li><li>Arka topuğu yerde tutarak öne yaslan.</li><li>Süre bitince taraf değiştir.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Topuğu kaldırmak</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Esneklik, Denge</dd><dt>Bölgeler</dt><dd>Baldır</dd><dt>Koçun ipucu</dt><dd>Topuk yerde</dd><dt>Nerede hissetmeli</dt><dd>Baldırda gerilme.</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h34">
+  <header><span class="no">34</span><div><h2>Ayakta ön bacak esnetme <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Esneklik · Başlangıç · Ayakta · Duvar · 30 sn (her taraf)</p><p class="id">standing_quad_stretch <span class="share">Yolculuklarda görülme payı: %1.9</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Duvara tutun.</li><li>Bir ayak bileğini tutup topuğunu kalçana yaklaştır.</li><li>Dizler yan yana, süre bitince taraf değiştir.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Beli kavislendirmek</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Esneklik</dd><dt>Bölgeler</dt><dd>Ön bacak, Kalça</dd><dt>Koçun ipucu</dt><dd>Kalçayı hafif öne it</dd><dt>Nerede hissetmeli</dt><dd>Uyluğun önünde gerilme.</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h35">
+  <header><span class="no">35</span><div><h2>Kalça menteşesi <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Mobilite · Başlangıç · Ayakta · Ekipman yok · 10 tekrar</p><p class="id">hip_hinge_drill <span class="share">Yolculuklarda görülme payı: %1.9</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Ayaklar kalça genişliğinde, eller kalçada.</li><li>Sırtın düz, kalçanı geriye iterek öne eğil.</li><li>Kalçanı öne iterek doğrul.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Belden eğilmek</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Daha iyi duruş, Kas geliştirmek, Denge</dd><dt>Bölgeler</dt><dd>Kalça, Arka bacak</dd><dt>Koçun ipucu</dt><dd>Kalça geriye, sırt düz</dd><dt>Nerede hissetmeli</dt><dd>Arka bacakta gerilme.</dd><dt>Zor versiyonu</dt><dd>Dambılla Rumen deadlift</dd><dt>Fizyoterapist notu</dt><dd>Bu, yerden bir şey alırken kullanacağın hareket kalıbıdır; yavaş öğren.</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h36">
+  <header><span class="no">36</span><div><h2>Çene içe çekme <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Mobilite · Başlangıç · Oturarak · Ekipman yok · 10 tekrar</p><p class="id">chin_tuck <span class="share">Yolculuklarda görülme payı: %1.8</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Dik otur, gözlerin karşıya baksın.</li><li>Başını düz bir çizgide geriye kaydır, çift çene yap.</li><li>İki saniye bekle, bırak.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Başı aşağı eğmek</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Daha iyi duruş</dd><dt>Bölgeler</dt><dd>Boyun</dd><dt>Koçun ipucu</dt><dd>Başı eğme, geriye kaydır</dd><dt>Nerede hissetmeli</dt><dd>Ensede ve boynun arkasında hafif çalışma.</dd><dt>Zor versiyonu</dt><dd>Duvar meleği</dd><dt>Fizyoterapist notu</dt><dd>Hareket birkaç santimetredir; küçük olması yanlış yaptığın anlamına gelmez.</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h37">
+  <header><span class="no">37</span><div><h2>Adımlı jack <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Kardiyo · Başlangıç · Ayakta · Ekipman yok · 40 sn</p><p class="id">step_jack <span class="share">Yolculuklarda görülme payı: %1.8</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Ayakların bitişik başla.</li><li>Bir ayağını yana açarken kollarını yukarı kaldır.</li><li>Başlangıca dön, diğer tarafla tekrarla.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Dizleri içe düşürmek</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kilo vermek, Kondisyon</dd><dt>Bölgeler</dt><dd>Bacaklar, Omuzlar</dd><dt>Koçun ipucu</dt><dd>Zıplamadan, ritimle</dd><dt>Nerede hissetmeli</dt><dd>Omuzlarında ve bacaklarında ısınma.</dd><dt>Zor versiyonu</dt><dd>Jumping jack</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h38">
+  <header><span class="no">38</span><div><h2>Sabit lunge <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Kuvvet · Başlangıç · Ayakta · Ekipman yok · 8 tekrar (her taraf)</p><p class="id">split_squat <span class="share">Yolculuklarda görülme payı: %1.7</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Bir ayak önde, bir ayak arkada geniş dur.</li><li>Arka dizini yere doğru indir.</li><li>Ön topuktan iterek kalk; set bitince taraf değiştir.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Ön dizin içe kayması</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kas geliştirmek, Denge</dd><dt>Bölgeler</dt><dd>Bacaklar, Kalça kasları</dd><dt>Koçun ipucu</dt><dd>Gövde dik, ağırlık ön ayakta</dd><dt>Nerede hissetmeli</dt><dd>Ön bacakta uyluk ve kalçada çalışma.</dd><dt>Zor versiyonu</dt><dd>Geri lunge</dd><dt>Gelmez</dt><dd>Dizlerime nazik diyenlere</dd><dt>Yerine gelen</dt><dd>Dizlerime nazik → Sandalyeye dokunarak squat</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h39">
+  <header><span class="no">39</span><div><h2>Ayakta kalça açma <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Kuvvet · Başlangıç · Ayakta · Duvar · 10 tekrar (her taraf)</p><p class="id">standing_hip_extension <span class="share">Yolculuklarda görülme payı: %1.6</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Ellerini duvara koy, hafif öne eğil.</li><li>Bir bacağını düz şekilde geriye uzat.</li><li>Kalçanı sıkıp yavaşça indir.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Bacağı belden savurmak</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kas geliştirmek, Daha iyi duruş, Denge</dd><dt>Bölgeler</dt><dd>Kalça kasları</dd><dt>Koçun ipucu</dt><dd>Belini kavislendirme</dd><dt>Nerede hissetmeli</dt><dd>Kalçada çalışma.</dd><dt>Zor versiyonu</dt><dd>Kalça köprüsü</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h40">
+  <header><span class="no">40</span><div><h2>Duvarda oturma <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Kuvvet · Orta · Duvarda · Duvar · 30 sn</p><p class="id">wall_sit <span class="share">Yolculuklarda görülme payı: %1.5</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Sırtını duvara yasla.</li><li>Dizlerin yaklaşık dik açı olana kadar kay.</li><li>Süre boyunca bekle.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Nefesi tutmak</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kas geliştirmek</dd><dt>Bölgeler</dt><dd>Bacaklar</dd><dt>Koçun ipucu</dt><dd>Sırt duvarda, nefes rahat</dd><dt>Nerede hissetmeli</dt><dd>Uyluklarda yanma.</dd><dt>Kolay versiyonu</dt><dd>Sandalyeye dokunarak squat</dd><dt>Gelmez</dt><dd>Dizlerime nazik diyenlere</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h41">
+  <header><span class="no">41</span><div><h2>Ölü böcek <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Kuvvet · Başlangıç · Yerde · Mat · 8 tekrar (her taraf)</p><p class="id">dead_bug <span class="share">Yolculuklarda görülme payı: %1.5</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Sırt üstü yat, kollar yukarıda, dizler 90 derece.</li><li>Bir kolunu ve karşı bacağını yavaşça uzat.</li><li>Belini yerde tutarak geri gel, taraf değiştir.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Belin yerden kalkması</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kas geliştirmek, Daha iyi duruş</dd><dt>Bölgeler</dt><dd>Gövde merkezi</dd><dt>Koçun ipucu</dt><dd>Bel yerde</dd><dt>Nerede hissetmeli</dt><dd>Derin karın kaslarında çalışma.</dd><dt>Zor versiyonu</dt><dd>Bisiklet mekik</dd><dt>Yerine gelen</dt><dd>Yere inmeyeyim → Ayakta yan karın</dd><dt>Fizyoterapist notu</dt><dd>Belini yerde tutamıyorsan bacağını daha az uzat; menzil değil kontrol önemli.</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h42">
+  <header><span class="no">42</span><div><h2>Ayakta kuş-köpek <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Kuvvet · Başlangıç · Ayakta · Ekipman yok · 6 tekrar (her taraf) · tempo 4 sn</p><p class="id">standing_bird_dog <span class="share">Yolculuklarda görülme payı: %1.5</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Dik dur, gerekirse bir elinle duvara ya da sandalyeye tutun.</li><li>Bir kolunu öne, karşı bacağını geriye uzat; gövden kıpırdamasın.</li><li>İki saniye tut, başlangıca dön, tarafları değiştir.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Beli kavislendirmek</li><li>Kalçayı yana döndürmek</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Daha iyi duruş, Denge</dd><dt>Bölgeler</dt><dd>Gövde merkezi, Kalça kasları, Omuzlar</dd><dt>Koçun ipucu</dt><dd>Gövde sabit, kalça düz</dd><dt>Nerede hissetmeli</dt><dd>Karında, sırtında ve kalçanda çalışma; dengede kalma.</dd><dt>Zor versiyonu</dt><dd>Kuş-köpek</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h43">
+  <header><span class="no">43</span><div><h2>Boyun döndürme <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Mobilite · Başlangıç · Oturarak · Ekipman yok · 6 tekrar (her taraf)</p><p class="id">neck_rotation <span class="share">Yolculuklarda görülme payı: %1.4</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Dik otur.</li><li>Başını yavaşça bir yana çevir, omzunun üstünden bak.</li><li>Ortaya dön, diğer tarafa geç.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Omuzları da döndürmek</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Daha iyi duruş, Esneklik</dd><dt>Bölgeler</dt><dd>Boyun</dd><dt>Koçun ipucu</dt><dd>Çene yatay</dd><dt>Nerede hissetmeli</dt><dd>Boyunda rahat hareket.</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h44">
+  <header><span class="no">44</span><div><h2>Tempolu squat <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Kuvvet · Orta · Ayakta · Ekipman yok · 8 tekrar · tempo 6 sn</p><p class="id">tempo_squat <span class="share">Yolculuklarda görülme payı: %1.4</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Squat duruşunda başla.</li><li>Dört saniyede yavaşça in.</li><li>Altta bir saniye dur, kontrollü kalk.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Hızlanmak</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kas geliştirmek</dd><dt>Bölgeler</dt><dd>Bacaklar, Kalça kasları</dd><dt>Koçun ipucu</dt><dd>Yavaş in, kontrollü kalk</dd><dt>Nerede hissetmeli</dt><dd>Bacaklarda yoğun çalışma.</dd><dt>Kolay versiyonu</dt><dd>Squat</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h45">
+  <header><span class="no">45</span><div><h2>Yerden nesne alma <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Fonksiyonel · Başlangıç · Ayakta · Ekipman yok · 8 tekrar</p><p class="id">pick_up_hinge <span class="share">Yolculuklarda görülme payı: %1.4</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Önüne hafif bir nesne koy.</li><li>Kalçanı geriye iterek ve dizlerini bükerek eğil.</li><li>Nesneyi al, sırtın düz kalarak doğrul.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Belden yuvarlanmak</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Daha iyi duruş, Denge</dd><dt>Bölgeler</dt><dd>Kalça, Sırt</dd><dt>Koçun ipucu</dt><dd>Kalçadan eğil, sırt düz</dd><dt>Nerede hissetmeli</dt><dd>Kalçada ve arka bacakta çalışma.</dd><dt>Kolay versiyonu</dt><dd>Kalça menteşesi</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h46">
+  <header><span class="no">46</span><div><h2>Sumo squat <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Kuvvet · Başlangıç · Ayakta · Ekipman yok · 12 tekrar</p><p class="id">sumo_squat <span class="share">Yolculuklarda görülme payı: %1.3</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Ayaklarını geniş aç, ayak uçları dışa.</li><li>Dizlerini ayak yönünde bükerek aşağı in.</li><li>Kalçanı sıkarak kalk.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Öne eğilmek</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Kas geliştirmek, Kilo vermek</dd><dt>Bölgeler</dt><dd>Bacaklar, Kalça kasları, İç bacak</dd><dt>Koçun ipucu</dt><dd>Dizleri dışa it</dd><dt>Nerede hissetmeli</dt><dd>İç bacakta ve kalçada çalışma.</dd><dt>Kolay versiyonu</dt><dd>Sandalyeye dokunarak squat</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h47">
+  <header><span class="no">47</span><div><h2>Boyun yana eğme <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Mobilite · Başlangıç · Oturarak · Ekipman yok · 6 tekrar (her taraf)</p><p class="id">neck_side_bend <span class="share">Yolculuklarda görülme payı: %1.2</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Dik otur ya da dur, omuzların gevşek.</li><li>Kulağını yavaşça aynı taraftaki omzuna doğru indir.</li><li>İki saniye bekle, ortaya dön ve diğer tarafa geç.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Omzu kulağa doğru kaldırmak</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Daha iyi duruş, Esneklik</dd><dt>Bölgeler</dt><dd>Boyun</dd><dt>Koçun ipucu</dt><dd>Omuzlar aşağıda, yavaş</dd><dt>Nerede hissetmeli</dt><dd>Boynun yan tarafında hafif gerilme.</dd><dt>Fizyoterapist notu</dt><dd>Hareketi rahat açıklıkta tut; zorlamak değil, düzenli yapmak önemli.</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h48">
+  <header><span class="no">48</span><div><h2>Yana uzanma <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Esneklik · Başlangıç · Ayakta · Ekipman yok · 20 sn (her taraf)</p><p class="id">side_bend_stretch <span class="share">Yolculuklarda görülme payı: %1.2</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Dik dur, bir kolunu başının üstüne uzat.</li><li>Karşı tarafa doğru yavaşça eğil.</li><li>Süre bitince taraf değiştir.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Öne çökmek</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Esneklik</dd><dt>Bölgeler</dt><dd>Gövde yanları, Sırt</dd><dt>Koçun ipucu</dt><dd>Uzun kal, nefes al</dd><dt>Nerede hissetmeli</dt><dd>Gövdenin yanında gerilme.</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+<article id="h49">
+  <header><span class="no">49</span><div><h2>Kalça önü esnetme <span class="tag ">Sık çıkan</span></h2>
+  <p class="meta">Esneklik · Başlangıç · Yerde · Mat · 30 sn (her taraf)</p><p class="id">hip_flexor_stretch <span class="share">Yolculuklarda görülme payı: %1.2</span></p></div></header>
+  <div class="cols"><section><h3>Nasıl yapılır</h3><ol><li>Bir dizini yere koy, diğer ayak önde.</li><li>Kalçanı sıkıp hafifçe öne kaydır.</li><li>Süre bitince taraf değiştir.</li></ol><h3>Sık yapılan hatalar</h3><ul><li>Belden öne düşmek</li></ul></section>
+  <section><dl><dt>Hedefler</dt><dd>Esneklik, Daha iyi duruş</dd><dt>Bölgeler</dt><dd>Kalça</dd><dt>Koçun ipucu</dt><dd>Kalçayı sık, beli kavislendirme</dd><dt>Nerede hissetmeli</dt><dd>Arka bacağın kalça önünde gerilme.</dd><dt>Yerine gelen</dt><dd>Yere inmeyeyim → Ayakta ön bacak esnetme; Dizlerime nazik → Ayakta ön bacak esnetme</dd></dl></section></div>
+  <p class="note">Notun: ☐ Uygun &nbsp; ☐ Düzeltilmeli: ______________________________</p>
+</article>
+</main></body></html>
