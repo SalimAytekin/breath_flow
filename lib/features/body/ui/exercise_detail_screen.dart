@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../evenly/theme/evenly_theme.dart';
@@ -28,8 +29,20 @@ class ExerciseDetailScreen extends StatelessWidget {
     final steps = e.steps.of(lang);
     final mistakes = e.mistakes.of(lang);
     final canCoach = CoachLauncher.isAvailable(e);
+    final progress = context.watch<BodyProgress>();
+    final fav = progress.isFavorite(e.id);
     return EvPage(
       title: e.category.label,
+      actions: [
+        IconButton(
+          tooltip: fav ? 'ev.fav.remove'.tr() : 'ev.fav.add'.tr(),
+          onPressed: () {
+            HapticFeedback.selectionClick();
+            progress.toggleFavorite(e.id);
+          },
+          icon: Icon(fav ? Icons.favorite_rounded : Icons.favorite_border_rounded, color: fav ? EvenlyColors.move : EvenlyColors.text),
+        ),
+      ],
       bottom: Row(
         children: [
           if (canCoach) ...[

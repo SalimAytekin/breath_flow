@@ -391,6 +391,19 @@ class BodyProgress extends ChangeNotifier {
   /// Aktif plan ve yoğunluk ayarının son değişme zamanı (hesapta yeni olan kazanır).
   DateTime? settingsAt;
 
+  /// Favori hareketler (egzersiz id'leri), eklenme sırasıyla. Hesap yedeğinde
+  /// son değiştiren cihaz kazanır.
+  final List<String> favorites = [];
+  DateTime? favoritesAt;
+
+  bool isFavorite(String exerciseId) => favorites.contains(exerciseId);
+
+  Future<void> toggleFavorite(String exerciseId) async {
+    favorites.contains(exerciseId) ? favorites.remove(exerciseId) : favorites.add(exerciseId);
+    favoritesAt = DateTime.now();
+    await _save();
+  }
+
   /// Testlerde kalıcı kayıt olmadan kullanmak için.
   final bool persist;
 
@@ -438,6 +451,10 @@ class BodyProgress extends ChangeNotifier {
     journeyAt = jr is Map && jr['at'] is String ? DateTime.tryParse(jr['at'] as String) : null;
     journeyFrom = jr is Map ? (jr['from'] as num?)?.toInt() ?? 0 : 0;
     settingsAt = j['settingsAt'] is String ? DateTime.tryParse(j['settingsAt'] as String) : null;
+    favorites
+      ..clear()
+      ..addAll((j['favorites'] as List? ?? []).whereType<String>().toSet());
+    favoritesAt = j['favoritesAt'] is String ? DateTime.tryParse(j['favoritesAt'] as String) : null;
   }
 
   /// Hesap yedeği ve cihazdaki kayıt için biçim.
@@ -449,6 +466,8 @@ class BodyProgress extends ChangeNotifier {
         if (journeyAt != null) 'journey': {'at': journeyAt!.toIso8601String(), 'from': journeyFrom},
         if (checkpoints.isNotEmpty) 'checkpoints': checkpoints.map((e) => e.toJson()).toList(),
         if (settingsAt != null) 'settingsAt': settingsAt!.toIso8601String(),
+        if (favorites.isNotEmpty) 'favorites': List.of(favorites),
+        if (favoritesAt != null) 'favoritesAt': favoritesAt!.toIso8601String(),
       };
 
   /// Hesapla birleşmiş ilerlemeyi uygular.

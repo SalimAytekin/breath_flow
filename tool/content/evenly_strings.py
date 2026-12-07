@@ -74,7 +74,11 @@ S = {
     "tag.free": ("Ücretsiz", "Free"), "tag.freeStart": ("Ücretsiz başla", "Start free"), "tag.premium": ("Premium", "Premium"),
     # body
     "body.title": ("Daha iyi hareket et", "Move better"), "body.byGoal": ("Hedefine göre programlar", "Programs by goal"),
-    "body.quick": ("Kısa seanslar", "Short sessions"), "body.categories": ("Hareket türleri", "Movement types"),
+    "body.quick": ("Kısa seanslar", "Short sessions"), "body.categories": ("Hareket kütüphanesi", "Movement library"),
+    "body.librarySub": ("Bir hareketi incele, tek başına dene, favorile", "Explore a move, try it alone, save it"),
+    "body.morePrograms": ("Ek programlar", "Extra programs"),
+    "body.moreSub": ("Yolculuğuna ek ya da ara verdiğinde", "Alongside your journey or on a break"),
+    "body.favorites": ("Favori hareketlerin", "Your favourite moves"),
     "body.allExercises": ("Tümü ({})", "All ({})"), "body.noPrograms": ("Bu hedef için program yok.", "No programs for this goal."),
     "body.weightNote": ("Kilo değişimi beslenme, uyku ve günlük hareket gibi birçok etkene bağlıdır; Evenly belirli bir sonuç garanti etmez.",
                         "Weight change depends on many factors like nutrition, sleep and daily activity; Evenly doesn't guarantee a specific result."),

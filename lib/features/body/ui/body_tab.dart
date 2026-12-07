@@ -10,11 +10,12 @@ import '../domain/body_models.dart';
 import 'body_common.dart';
 import 'body_labels.dart';
 import 'body_onboarding_screen.dart';
+import 'exercise_media.dart';
 import 'journey_widgets.dart';
 import 'library_screen.dart';
 
-/// Body sekmesi: hedefe göre programlar, kısa seanslar, kategoriler ve
-/// hareket kütüphanesi. Hedefler (neden) ile kategoriler (ne) ayrı gösterilir.
+/// Body sekmesi: yolculuk, yolculuğa ek programlar, favori hareketler ve
+/// hareket kütüphanesi. Kısa molalar Bugün sekmesinde (saate göre).
 class BodyTab extends StatefulWidget {
   const BodyTab({super.key});
 
@@ -45,7 +46,9 @@ class _BodyTabState extends State<BodyTab> {
               final active = progress.activeProgramId == null ? null : content.program(progress.activeProgramId!);
               final plans =
                   (_goal == null ? content.plans : content.programsFor(_goal!).where((p) => p.isPlan).toList())..sort((a, b) => a.level.compareTo(b.level));
-              final singles = content.singles;
+              final favs = [for (final id in progress.favorites.reversed) content.exercise(id)].whereType<Exercise>().toList();
+              // Kullanıcının kendi hedefleri önce; yolculuktayken bu programlar "ek".
+              final goalOrder = [...profile.goals, ...Goal.values.where((g) => !profile.goals.contains(g))];
               return CustomScrollView(
                 slivers: [
                   SliverToBoxAdapter(
@@ -66,7 +69,14 @@ class _BodyTabState extends State<BodyTab> {
                         child: EvFadeIn(delay: 120, child: ActivePlanCard(program: active)),
                       ),
                     ),
-                  SliverToBoxAdapter(child: EvFadeIn(delay: 180, child: EvSectionHeader('ev.body.byGoal'.tr()))),
+                  SliverToBoxAdapter(
+                    child: EvFadeIn(
+                      delay: 180,
+                      child: progress.onJourney
+                          ? EvSectionHeader('ev.body.morePrograms'.tr(), subtitle: 'ev.body.moreSub'.tr())
+                          : EvSectionHeader('ev.body.byGoal'.tr()),
+                    ),
+                  ),
                   SliverToBoxAdapter(
                     child: SizedBox(
                       height: 42,
@@ -75,7 +85,7 @@ class _BodyTabState extends State<BodyTab> {
                         padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
                         children: [
                           EvChip('ev.common.all'.tr(), selected: _goal == null, onTap: () => setState(() => _goal = null)),
-                          for (final g in Goal.values) ...[
+                          for (final g in goalOrder) ...[
                             const SizedBox(width: 8),
                             EvChip(g.label, icon: g.icon, selected: _goal == g, onTap: () => setState(() => _goal = g)),
                           ],
@@ -99,22 +109,25 @@ class _BodyTabState extends State<BodyTab> {
                               ),
                     ),
                   ),
-                  SliverToBoxAdapter(child: EvSectionHeader('ev.body.quick'.tr())),
-                  SliverToBoxAdapter(
-                    child: SizedBox(
-                      height: programCardHeight(context, compact: true),
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
-                        itemCount: singles.length,
-                        separatorBuilder: (_, __) => const SizedBox(width: 12),
-                        itemBuilder: (_, i) => ProgramCard(program: singles[i], width: 196),
+                  if (favs.isNotEmpty) ...[
+                    SliverToBoxAdapter(child: EvSectionHeader('ev.body.favorites'.tr())),
+                    SliverToBoxAdapter(
+                      child: SizedBox(
+                        height: 150,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+                          itemCount: favs.length,
+                          separatorBuilder: (_, __) => const SizedBox(width: 10),
+                          itemBuilder: (_, i) => _FavoriteMove(exercise: favs[i]),
+                        ),
                       ),
                     ),
-                  ),
+                  ],
                   SliverToBoxAdapter(
                     child: EvSectionHeader(
                       'ev.body.categories'.tr(),
+                      subtitle: 'ev.body.librarySub'.tr(),
                       action: 'ev.body.allExercises'.tr(args: ['${content.exercises.length}']),
                       onAction: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const LibraryScreen())),
                     ),
@@ -287,4 +300,36 @@ class _CategoryTile extends StatelessWidget {
   }
 
   static const _shadow = [Shadow(color: Color(0xAA000000), blurRadius: 6)];
+}
+
+/// Favori hareket kartı: görsel ve ad; dokununca hareket detayı.
+class _FavoriteMove extends StatelessWidget {
+  final Exercise exercise;
+  const _FavoriteMove({required this.exercise});
+
+  @override
+  Widget build(BuildContext context) {
+    final name = exercise.name.of(evLang(context));
+    return SizedBox(
+      width: 140,
+      child: Semantics(
+        button: true,
+        label: name,
+        excludeSemantics: true,
+        child: EvCard(
+          padding: const EdgeInsets.all(8),
+          radius: EvenlySpace.radiusTile,
+          onTap: () => openExercise(context, exercise),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ExerciseMedia(exercise: exercise, height: 90, radius: 12, showLabel: false),
+              const SizedBox(height: 8),
+              Text(name, style: EvenlyText.small.copyWith(color: EvenlyColors.text, fontWeight: FontWeight.w700), maxLines: 2, overflow: TextOverflow.ellipsis),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
