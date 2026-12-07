@@ -2,11 +2,11 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../evenly/widgets/ev_coach.dart';
-import '../../../evenly/assets/evenly_assets.dart';
 import 'package:provider/provider.dart';
 
+import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/theme/evenly_theme.dart';
+import '../../../evenly/widgets/ev_coach.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../providers/user_preferences_provider.dart';
 import '../application/body_state.dart';
@@ -31,9 +31,9 @@ class BodyOnboardingScreen extends StatefulWidget {
 }
 
 class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
-  static const _steps = 9;
-  static const _aboutStep = 6;
-  static const _safetyStepIndex = 7;
+  static const _steps = 8;
+  static const _aboutStep = 5;
+  static const _safetyStepIndex = 6;
   final _page = PageController();
   int _i = 0;
 
@@ -162,12 +162,27 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
               ),
       child: Column(
         children: [
-          Padding(padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page), child: EvProgressBar((_i + 1) / _steps, height: 4)),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: (_i + 1) / _steps),
+              duration: const Duration(milliseconds: 420),
+              curve: Curves.easeOutCubic,
+              builder: (_, v, __) => EvProgressBar(v, height: 4),
+            ),
+          ),
+          _PlanPreview(
+            visible: _i >= 2 && _i < _steps - 1,
+            goals: _goals,
+            days: _days,
+            minutes: _minutes,
+            equipment: _eq,
+          ),
           Expanded(
             child: PageView(
               controller: _page,
               physics: const NeverScrollableScrollPhysics(),
-              children: [_intro(), _goalsStep(), _experienceStep(), _timeStep(), _equipmentStep(), _prefsStep(), _aboutYouStep(), _safetyStep(), _readyStep()],
+              children: [_intro(), _goalsStep(), _experienceStep(), _timeStep(), _gearStep(), _aboutYouStep(), _safetyStep(), _readyStep()],
             ),
           ),
         ],
@@ -180,7 +195,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
       padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 24, EvenlySpace.page, 24),
       children: [
         Text(title, style: EvenlyText.title),
-        if (sub != null) ...[const SizedBox(height: 8), Text(sub, style: EvenlyText.body)],
+        if (sub != null) ...[const SizedBox(height: 10), _CoachSays(sub)],
         const SizedBox(height: 22),
         ...children,
       ],
@@ -193,8 +208,13 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
       child: Semantics(
         selected: selected,
         button: true,
-        child: EvCard(
-          onTap: onTap,
+        child: _Pop(
+          selected: selected,
+          child: EvCard(
+          onTap: () {
+            HapticFeedback.selectionClick();
+            onTap();
+          },
           radius: EvenlySpace.radiusTile,
           padding: EdgeInsets.symmetric(horizontal: image != null ? 10 : 16, vertical: image != null ? 10 : 14),
           color: selected ? EvenlyColors.move.withValues(alpha: 0.14) : EvenlyColors.surface,
@@ -226,9 +246,18 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
                   child: Text(badge, style: EvenlyText.small.copyWith(color: EvenlyColors.onMove, fontWeight: FontWeight.w800)),
                 )
               else
-                Icon(selected ? Icons.check_circle_rounded : Icons.circle_outlined, color: selected ? EvenlyColors.move : EvenlyColors.textFaint),
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 200),
+                  transitionBuilder: (c, a) => ScaleTransition(scale: a, child: c),
+                  child: Icon(
+                    selected ? Icons.check_circle_rounded : Icons.circle_outlined,
+                    key: ValueKey(selected),
+                    color: selected ? EvenlyColors.move : EvenlyColors.textFaint,
+                  ),
+                ),
             ],
           ),
+        ),
         ),
       ),
     );
@@ -338,35 +367,42 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     ],
   );
 
-  Widget _equipmentStep() => _frame(
+  /// Ekipman ve hareket tercihleri tek adımda: ekipman çipleri, tercihler kart.
+  Widget _gearStep() => _frame(
     title: 'ev.onb.eqTitle'.tr(),
     sub: 'ev.onb.eqSub'.tr(),
     children: [
-      for (final e in Equipment.values.where((e) => e != Equipment.wall))
-        _option(
-          title: e.label,
-          icon: e.icon,
-          selected: _eq.contains(e),
-          onTap:
-              () => setState(() {
-                if (e == Equipment.none) {
-                  _eq
-                    ..clear()
-                    ..add(Equipment.none);
-                } else {
-                  _eq.remove(Equipment.none);
-                  _eq.contains(e) ? _eq.remove(e) : _eq.add(e);
-                  if (_eq.isEmpty) _eq.add(Equipment.none);
-                }
-              }),
-        ),
-    ],
-  );
-
-  Widget _prefsStep() => _frame(
-    title: 'ev.onb.prefTitle'.tr(),
-    sub: 'ev.onb.prefSub'.tr(),
-    children: [
+      Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (final e in Equipment.values.where((e) => e != Equipment.wall))
+            EvChip(
+              e.label,
+              icon: e.icon,
+              selected: _eq.contains(e),
+              onTap: () {
+                HapticFeedback.selectionClick();
+                setState(() {
+                  if (e == Equipment.none) {
+                    _eq
+                      ..clear()
+                      ..add(Equipment.none);
+                  } else {
+                    _eq.remove(Equipment.none);
+                    _eq.contains(e) ? _eq.remove(e) : _eq.add(e);
+                    if (_eq.isEmpty) _eq.add(Equipment.none);
+                  }
+                });
+              },
+            ),
+        ],
+      ),
+      const SizedBox(height: 28),
+      Text('ev.onb.prefTitle'.tr(), style: EvenlyText.heading),
+      const SizedBox(height: 4),
+      Text('ev.onb.prefSub'.tr(), style: EvenlyText.small),
+      const SizedBox(height: 12),
       for (final p in MovementPreference.values)
         _option(title: p.label, sub: p.hint, selected: _prefs.contains(p), onTap: () => setState(() => _prefs.contains(p) ? _prefs.remove(p) : _prefs.add(p))),
     ],
@@ -627,6 +663,141 @@ class _MetricField extends StatelessWidget {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Seçilince kartı kısa bir esneme ile öne çıkarır.
+class _Pop extends StatefulWidget {
+  final bool selected;
+  final Widget child;
+  const _Pop({required this.selected, required this.child});
+
+  @override
+  State<_Pop> createState() => _PopState();
+}
+
+class _PopState extends State<_Pop> with SingleTickerProviderStateMixin {
+  late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 260));
+  late final _scale = TweenSequence<double>([
+    TweenSequenceItem(tween: Tween<double>(begin: 1, end: 0.97).chain(CurveTween(curve: Curves.easeOut)), weight: 35),
+    TweenSequenceItem(tween: Tween<double>(begin: 0.97, end: 1).chain(CurveTween(curve: Curves.easeOutBack)), weight: 65),
+  ]).animate(_c);
+
+  @override
+  void didUpdateWidget(_Pop old) {
+    super.didUpdateWidget(old);
+    if (old.selected != widget.selected && !MediaQuery.of(context).disableAnimations) _c.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => ScaleTransition(scale: _scale, child: widget.child);
+}
+
+/// Adım açıklaması: koç görseli eklendiyse konuşma balonu, yoksa düz metin.
+class _CoachSays extends StatelessWidget {
+  final String text;
+  const _CoachSays(this.text);
+
+  @override
+  Widget build(BuildContext context) {
+    final plain = Text(text, style: EvenlyText.body);
+    if (!EvCoachAvatar.available()) return plain;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        EvCoachAvatar(size: 40, ring: EvenlyColors.move.withValues(alpha: 0.5), fallback: const SizedBox.shrink()),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Container(
+            padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+            decoration: BoxDecoration(
+              color: EvenlyColors.surfaceMove,
+              borderRadius: const BorderRadius.only(
+                topRight: Radius.circular(16),
+                bottomLeft: Radius.circular(16),
+                bottomRight: Radius.circular(16),
+                topLeft: Radius.circular(4),
+              ),
+              border: Border.all(color: EvenlyColors.move.withValues(alpha: 0.25)),
+            ),
+            child: Text(text, style: EvenlyText.body.copyWith(color: EvenlyColors.text)),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// İlerleme çubuğunun altında, seçimlerle canlı şekillenen plan özeti.
+class _PlanPreview extends StatelessWidget {
+  final bool visible;
+  final List<Goal> goals;
+  final int days;
+  final int minutes;
+  final Set<Equipment> equipment;
+  const _PlanPreview({required this.visible, required this.goals, required this.days, required this.minutes, required this.equipment});
+
+  @override
+  Widget build(BuildContext context) {
+    final parts = <(IconData, String)>[
+      for (final g in goals) (g.icon, ''), // hedefler yalnız simge: satır sığsın
+      (Icons.calendar_today_rounded, 'ev.onb.previewDays'.tr(args: ['$days'])),
+      (Icons.timer_outlined, minutesLabel(minutes)),
+      if (!equipment.contains(Equipment.none)) (Icons.fitness_center_rounded, 'ev.onb.previewGear'.tr(args: ['${equipment.length}'])),
+    ];
+    return AnimatedSize(
+      duration: const Duration(milliseconds: 280),
+      curve: Curves.easeOutCubic,
+      alignment: Alignment.topCenter,
+      child: !visible
+          ? const SizedBox(width: double.infinity)
+          : Padding(
+              padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 10, EvenlySpace.page, 0),
+              child: Semantics(
+                label: '${'ev.onb.previewLabel'.tr()}: ${[for (final g in goals) g.label, 'ev.onb.previewDays'.tr(args: ['$days']), minutesLabel(minutes)].join(', ')}',
+                excludeSemantics: true,
+                child: SizedBox(
+                  height: 28,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: parts.length + 1,
+                    separatorBuilder: (_, __) => const SizedBox(width: 6),
+                    itemBuilder: (_, i) {
+                      if (i == 0) {
+                        return Center(child: Text('ev.onb.previewLabel'.tr().toUpperCase(), style: EvenlyText.overline.copyWith(color: EvenlyColors.move)));
+                      }
+                      final (icon, label) = parts[i - 1];
+                      return AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 220),
+                        transitionBuilder: (c, a) => FadeTransition(opacity: a, child: ScaleTransition(scale: a, child: c)),
+                        child: Container(
+                          key: ValueKey('$i$label'),
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          decoration: BoxDecoration(color: EvenlyColors.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: EvenlyColors.line)),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(icon, size: 14, color: EvenlyColors.move),
+                              if (label.isNotEmpty) ...[
+                                const SizedBox(width: 5),
+                                Text(label, style: EvenlyText.small.copyWith(color: EvenlyColors.text)),
+                              ],
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
     );
   }
 }
