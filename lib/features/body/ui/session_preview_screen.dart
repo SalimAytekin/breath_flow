@@ -53,7 +53,7 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
         icon: Icons.play_arrow_rounded,
         onPressed: s.items.isEmpty
             ? null
-            : () => Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => SessionPlayerScreen(session: s))),
+            : () => Navigator.of(context).pushReplacement(EvPageRoute(builder: (_) => SessionPlayerScreen(session: s))),
       ),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 4, EvenlySpace.page, 32),

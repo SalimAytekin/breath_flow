@@ -97,7 +97,7 @@ SessionRecord? lastJourneySession(BodyProgress progress) {
 }
 
 void openJourneySession(BuildContext context) =>
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SessionPreviewScreen.journey()));
+    Navigator.of(context).push(EvPageRoute(builder: (_) => const SessionPreviewScreen.journey()));
 
 /// Seansı başlatır: ücretsiz değilse premium penceresini açar.
 void openSession(BuildContext context, Program p, int index) {
@@ -105,14 +105,14 @@ void openSession(BuildContext context, Program p, int index) {
     showEvenlyPremium(context);
     return;
   }
-  Navigator.of(context).push(MaterialPageRoute(builder: (_) => SessionPreviewScreen(program: p, sessionIndex: index)));
+  Navigator.of(context).push(EvPageRoute(builder: (_) => SessionPreviewScreen(program: p, sessionIndex: index)));
 }
 
 void openProgram(BuildContext context, Program p) =>
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => ProgramDetailScreen(program: p)));
+    Navigator.of(context).push(EvPageRoute(builder: (_) => ProgramDetailScreen(program: p)));
 
 void openExercise(BuildContext context, Exercise e) =>
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => ExerciseDetailScreen(exercise: e)));
+    Navigator.of(context).push(EvPageRoute(builder: (_) => ExerciseDetailScreen(exercise: e)));
 
 /// Yatay program listelerinin yüksekliği; yazı ölçeği büyüdükçe artar.
 double programCardHeight(BuildContext context, {bool compact = false}) =>

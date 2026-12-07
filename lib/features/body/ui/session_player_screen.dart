@@ -76,7 +76,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       _navigated = true;
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
-        Navigator.of(context).pushReplacement(MaterialPageRoute(
+        Navigator.of(context).pushReplacement(EvPageRoute(
           builder: (_) => SessionSummaryScreen(
             session: widget.session,
             seconds: _c.totalSeconds,

@@ -273,7 +273,7 @@ class JourneyNextCard extends StatelessWidget {
                   tooltip: 'ev.journey.map'.tr(),
                   style: IconButton.styleFrom(backgroundColor: EvenlyColors.surfaceHigh, side: const BorderSide(color: EvenlyColors.line)),
                   icon: const Icon(Icons.map_outlined, color: EvenlyColors.text),
-                  onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const JourneyMapScreen())),
+                  onPressed: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const JourneyMapScreen())),
                 ),
               ),
             ],
@@ -296,7 +296,7 @@ class JourneyProgressCard extends StatelessWidget {
     final pos = journeyPosition(context, plan);
     final phase = plan.phaseAt(pos.week).phase;
     return EvCard(
-      onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const JourneyMapScreen())),
+      onTap: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const JourneyMapScreen())),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -323,8 +323,46 @@ class JourneyProgressCard extends StatelessWidget {
 }
 
 /// Yolculuk haritası: fazlar ve haftalar dikey bir yol üzerinde.
-class JourneyMapScreen extends StatelessWidget {
+class JourneyMapScreen extends StatefulWidget {
   const JourneyMapScreen({super.key});
+
+  @override
+  State<JourneyMapScreen> createState() => _JourneyMapScreenState();
+}
+
+/// Yol, sayfa açılınca yukarıdan aşağı çizilerek gelir: her hafta noktası
+/// sırayla belirir, ardından bir sonrakine giden çizgi uzar. Tek denetleyici.
+class _JourneyMapScreenState extends State<JourneyMapScreen> with SingleTickerProviderStateMixin {
+  static const _segmentMs = 420;
+  late final AnimationController _c = AnimationController(vsync: this);
+  int _nodes = 0;
+  bool _started = false;
+
+  int get _stepMs => _nodes <= 1 ? 0 : (1500 / _nodes).clamp(40, 110).round();
+
+  Animation<double> _reveal(int i) {
+    final total = _c.duration!.inMilliseconds;
+    final start = i * _stepMs / total;
+    return CurvedAnimation(parent: _c, curve: Interval(start.clamp(0.0, 1.0), ((i * _stepMs + _segmentMs) / total).clamp(0.0, 1.0), curve: Curves.easeOutCubic));
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  void _start(int nodes) {
+    if (_started) return;
+    _started = true;
+    _nodes = nodes;
+    _c.duration = Duration(milliseconds: nodes * _stepMs + _segmentMs);
+    if (evReduceMotion(context)) {
+      _c.value = 1;
+    } else {
+      _c.forward();
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -339,6 +377,7 @@ class JourneyMapScreen extends StatelessWidget {
     final lang = evLang(context);
     final weeks = plan.totalWeeks;
     final baseline = Checkpoints.baseline(progress.journeyCheckpoints);
+    _start(weeks + 1);
     return EvPage(
       title: 'ev.journey.map'.tr(),
       child: ListView(
@@ -361,6 +400,7 @@ class JourneyMapScreen extends StatelessWidget {
               lang: lang,
               result: plan.isCheckpointWeek(w) ? progress.checkpointFor(w) : null,
               baseline: baseline,
+              reveal: _reveal(w),
             ),
         ],
       ),
@@ -380,9 +420,13 @@ class _WeekNode extends StatelessWidget {
   final String lang;
   final CheckpointResult? result;
   final CheckpointResult? baseline;
+
+  /// 0..1: noktanın belirmesi ve alttaki çizginin uzaması.
+  final Animation<double> reveal;
   const _WeekNode({
     this.result,
     this.baseline,
+    this.reveal = kAlwaysCompleteAnimation,
     required this.plan,
     required this.week,
     required this.state,
@@ -442,13 +486,19 @@ class _WeekNode extends StatelessWidget {
                 width: 34,
                 child: Column(
                   children: [
-                    _Dot(state: state, color: color),
+                    AnimatedBuilder(
+                      animation: reveal,
+                      builder: (_, child) {
+                        final v = (reveal.value * 2.2).clamp(0.0, 1.0); // nokta, çizgiden önce
+                        return Opacity(opacity: v, child: Transform.scale(scale: 0.4 + 0.6 * v, child: child));
+                      },
+                      child: _Dot(state: state, color: color),
+                    ),
                     if (!isLast)
                       Expanded(
-                        child: Container(
+                        child: SizedBox(
                           width: 3,
-                          margin: const EdgeInsets.symmetric(vertical: 2),
-                          decoration: BoxDecoration(color: state == _NodeState.done ? color : EvenlyColors.line, borderRadius: BorderRadius.circular(2)),
+                          child: CustomPaint(painter: _PathPainter(reveal, state == _NodeState.done ? color : EvenlyColors.line)),
                         ),
                       ),
                   ],
@@ -508,6 +558,27 @@ class _WeekNode extends StatelessWidget {
       ],
     );
   }
+}
+
+/// İki hafta arasındaki yol parçası; [reveal] ile yukarıdan aşağı uzar.
+class _PathPainter extends CustomPainter {
+  final Animation<double> reveal;
+  final Color color;
+  _PathPainter(this.reveal, this.color) : super(repaint: reveal);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final v = ((reveal.value - 0.3) / 0.7).clamp(0.0, 1.0);
+    if (v <= 0) return;
+    final h = (size.height - 4) * v;
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(Rect.fromLTWH(0, 2, size.width, h), const Radius.circular(2)),
+      Paint()..color = color,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PathPainter old) => old.color != color || old.reveal != reveal;
 }
 
 /// Harita noktası; bulunulan hafta yavaşça nabız gibi atar.

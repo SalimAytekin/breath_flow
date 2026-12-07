@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../theme/evenly_theme.dart';
+import '../../widgets/evenly_widgets.dart' show EvPageRoute;
 import 'mind_audio.dart';
 import 'mixer_sheet.dart';
 import 'sound_player_screen.dart';
@@ -22,7 +23,7 @@ class MindNowPlayingBar extends StatelessWidget {
       onOpen: () {
         final s = np.single;
         if (s != null) {
-          Navigator.of(context).push(MaterialPageRoute(builder: (_) => SoundPlayerScreen(sound: s)));
+          Navigator.of(context).push(EvPageRoute(builder: (_) => SoundPlayerScreen(sound: s)));
         } else {
           showMixerSheet(context);
         }

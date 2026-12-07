@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../evenly/theme/evenly_theme.dart';
+import '../../../evenly/widgets/ev_celebration.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
 import '../domain/energy.dart';
@@ -84,11 +85,15 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
         padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 32),
         children: [
           Center(
-            child: Container(
-              width: 88,
-              height: 88,
-              decoration: BoxDecoration(color: EvenlyColors.move.withValues(alpha: 0.16), shape: BoxShape.circle),
-              child: const Icon(Icons.check_rounded, color: EvenlyColors.move, size: 48),
+            // Hafta, faz ya da yolculuk bitince parçacıklı kutlama; diğer seanslarda yalnızca simge gelir.
+            child: EvCelebration(
+              burst: _coach?.celebrate ?? false,
+              child: Container(
+                width: 88,
+                height: 88,
+                decoration: BoxDecoration(color: EvenlyColors.move.withValues(alpha: 0.16), shape: BoxShape.circle),
+                child: Icon(_coach?.celebrate ?? false ? Icons.emoji_events_rounded : Icons.check_rounded, color: EvenlyColors.move, size: 48),
+              ),
             ),
           ),
           const SizedBox(height: 18),
@@ -100,9 +105,9 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
             child: Row(
               children: [
-                _Stat('$minutes', 'ev.plan.minutes'.tr()),
-                _Stat('${widget.completedItems}', 'ev.summary.moves'.tr()),
-                _Stat('$kcal', 'ev.summary.kcal'.tr()),
+                _Stat(minutes, 'ev.plan.minutes'.tr()),
+                _Stat(widget.completedItems, 'ev.summary.moves'.tr()),
+                _Stat(kcal, 'ev.summary.kcal'.tr()),
               ],
             ),
           ),
@@ -172,7 +177,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
 }
 
 class _Stat extends StatelessWidget {
-  final String value;
+  final int value;
   final String label;
   const _Stat(this.value, this.label);
 
@@ -180,7 +185,7 @@ class _Stat extends StatelessWidget {
   Widget build(BuildContext context) => Expanded(
         child: Column(
           children: [
-            Text(value, style: EvenlyText.number),
+            EvCountUp(value, style: EvenlyText.number),
             const SizedBox(height: 2),
             Text(label, style: EvenlyText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
           ],

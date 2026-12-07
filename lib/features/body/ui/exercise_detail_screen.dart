@@ -47,7 +47,7 @@ class ExerciseDetailScreen extends StatelessWidget {
               onPressed: () {
                 final ctx = context.read<BodyProfile>().buildContext();
                 final s = content.builder.single(e, ctx);
-                Navigator.of(context).push(MaterialPageRoute(builder: (_) => SessionPlayerScreen(session: s)));
+                Navigator.of(context).push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: s)));
               },
             ),
           ),

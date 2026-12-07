@@ -45,7 +45,7 @@ class _BreathSetupScreenState extends State<BreathSetupScreen> {
   void _start() {
     final sound = _sound;
     final useSound = _withSound && sound != null && (!sound.isPremium || context.read<EvenlyAccess>().isPremium);
-    Navigator.of(context).pushReplacement(MaterialPageRoute(
+    Navigator.of(context).pushReplacement(EvPageRoute(
       builder: (_) => BreathPlayerScreen(exercise: _exercise, minutes: _minutes, sound: useSound ? sound : null),
     ));
   }

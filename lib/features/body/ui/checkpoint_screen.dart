@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../evenly/theme/evenly_theme.dart';
+import '../../../evenly/widgets/ev_celebration.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
 import '../domain/body_models.dart';
@@ -34,7 +35,7 @@ int? dueCheckpointWeek(BuildContext context) {
 }
 
 void openCheckpoint(BuildContext context, int week) =>
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => CheckpointScreen(week: week)));
+    Navigator.of(context).push(EvPageRoute(builder: (_) => CheckpointScreen(week: week)));
 
 /// Bugün sekmesi: kontrol noktası zamanı geldiyse.
 class CheckpointDueCard extends StatelessWidget {
@@ -441,11 +442,14 @@ class _Result extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 12, EvenlySpace.page, 32),
       children: [
         Center(
-          child: Container(
-            width: 88,
-            height: 88,
-            decoration: BoxDecoration(color: EvenlyColors.move.withValues(alpha: 0.16), shape: BoxShape.circle),
-            child: const Icon(Icons.check_rounded, color: EvenlyColors.move, size: 48),
+          child: EvCelebration(
+            burst: improved.isNotEmpty,
+            child: Container(
+              width: 88,
+              height: 88,
+              decoration: BoxDecoration(color: EvenlyColors.move.withValues(alpha: 0.16), shape: BoxShape.circle),
+              child: Icon(improved.isNotEmpty ? Icons.trending_up_rounded : Icons.check_rounded, color: EvenlyColors.move, size: 48),
+            ),
           ),
         ),
         const SizedBox(height: 16),

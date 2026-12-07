@@ -101,7 +101,7 @@ class MindFavoritesScreen extends StatelessWidget {
                       trailing: FavoriteButton.exercise(e),
                       onTap: () {
                         if (e.isPremium && !isPremium(context)) return showEvenlyPremium(context);
-                        Navigator.of(context).push(MaterialPageRoute(
+                        Navigator.of(context).push(EvPageRoute(
                           builder: (_) => BreathSetupScreen(exercise: e, initialMinutes: e.defaultDuration.clamp(1, 10)),
                         ));
                       },
@@ -120,7 +120,7 @@ class MindFavoritesScreen extends StatelessWidget {
                       trailing: FavoriteButton.sound(s),
                       onTap: () {
                         if (!canUseSound(context, s)) return;
-                        Navigator.of(context).push(MaterialPageRoute(builder: (_) => SoundPlayerScreen(sound: s)));
+                        Navigator.of(context).push(EvPageRoute(builder: (_) => SoundPlayerScreen(sound: s)));
                       },
                     ),
                 ],

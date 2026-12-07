@@ -17,11 +17,7 @@ class EvBackground extends StatelessWidget {
     return DecoratedBox(
       decoration: BoxDecoration(
         color: EvenlyColors.background,
-        gradient: RadialGradient(
-          center: const Alignment(-0.9, -1.1),
-          radius: 1.3,
-          colors: [glow.withValues(alpha: 0.10), EvenlyColors.background],
-        ),
+        gradient: RadialGradient(center: const Alignment(-0.9, -1.1), radius: 1.3, colors: [glow.withValues(alpha: 0.10), EvenlyColors.background]),
       ),
       child: child,
     );
@@ -76,11 +72,7 @@ class EvProfileButton extends StatelessWidget {
         child: Container(
           width: 44,
           height: 44,
-          decoration: BoxDecoration(
-            color: EvenlyColors.surface,
-            shape: BoxShape.circle,
-            border: Border.all(color: EvenlyColors.line),
-          ),
+          decoration: BoxDecoration(color: EvenlyColors.surface, shape: BoxShape.circle, border: Border.all(color: EvenlyColors.line)),
           child: const Icon(Icons.person_outline_rounded, color: EvenlyColors.textBody, size: 22),
         ),
       ),
@@ -110,7 +102,7 @@ class EvCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final br = BorderRadius.circular(radius);
-    return Material(
+    final card = Material(
       color: Colors.transparent,
       child: Ink(
         decoration: BoxDecoration(
@@ -119,13 +111,10 @@ class EvCard extends StatelessWidget {
           borderRadius: br,
           border: Border.all(color: borderColor ?? EvenlyColors.lineSoft),
         ),
-        child: InkWell(
-          onTap: onTap,
-          borderRadius: br,
-          child: Padding(padding: padding, child: child),
-        ),
+        child: InkWell(onTap: onTap, borderRadius: br, child: Padding(padding: padding, child: child)),
       ),
     );
+    return onTap == null ? card : EvPressable(child: card);
   }
 }
 
@@ -154,23 +143,24 @@ class EvButton extends StatelessWidget {
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (icon != null) ...[Icon(icon, size: 20, color: fg), const SizedBox(width: 8)],
-        Flexible(
-          child: Text(label,
-              style: EvenlyText.button.copyWith(color: fg), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
-        ),
+        Flexible(child: Text(label, style: EvenlyText.button.copyWith(color: fg), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center)),
       ],
     );
-    return Opacity(
-      opacity: disabled ? 0.45 : 1,
-      child: Material(
-        color: bg,
-        shape: StadiumBorder(side: BorderSide(color: border)),
-        child: InkWell(
-          customBorder: const StadiumBorder(),
-          onTap: onPressed,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: EvenlySpace.buttonHeight),
-            child: Padding(padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12), child: Center(widthFactor: 1, heightFactor: 1, child: child)),
+    return EvPressable(
+      enabled: !disabled,
+      scale: 0.96,
+      child: Opacity(
+        opacity: disabled ? 0.45 : 1,
+        child: Material(
+          color: bg,
+          shape: StadiumBorder(side: BorderSide(color: border)),
+          child: InkWell(
+            customBorder: const StadiumBorder(),
+            onTap: onPressed,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: EvenlySpace.buttonHeight),
+              child: Padding(padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12), child: Center(widthFactor: 1, heightFactor: 1, child: child)),
+            ),
           ),
         ),
       ),
@@ -204,10 +194,12 @@ class EvChip extends StatelessWidget {
               children: [
                 if (icon != null) ...[Icon(icon, size: 16, color: selected ? accent : EvenlyColors.textMuted), const SizedBox(width: 6)],
                 Flexible(
-                  child: Text(label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: EvenlyText.caption.copyWith(color: selected ? EvenlyColors.text : EvenlyColors.textBody)),
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: EvenlyText.caption.copyWith(color: selected ? EvenlyColors.text : EvenlyColors.textBody),
+                  ),
                 ),
               ],
             ),
@@ -263,8 +255,7 @@ class EvTag extends StatelessWidget {
         children: [
           if (icon != null) ...[Icon(icon, size: 12, color: color), const SizedBox(width: 4)],
           Flexible(
-            child: Text(label,
-                maxLines: 1, overflow: TextOverflow.ellipsis, style: EvenlyText.small.copyWith(color: color, fontWeight: FontWeight.w800)),
+            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: EvenlyText.small.copyWith(color: color, fontWeight: FontWeight.w800)),
           ),
         ],
       ),
@@ -330,12 +321,7 @@ class EvProgressBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(height),
-      child: LinearProgressIndicator(
-        value: value.clamp(0, 1),
-        minHeight: height,
-        color: color,
-        backgroundColor: EvenlyColors.surfaceHigh,
-      ),
+      child: LinearProgressIndicator(value: value.clamp(0, 1), minHeight: height, color: color, backgroundColor: EvenlyColors.surfaceHigh),
     );
   }
 }
@@ -350,8 +336,7 @@ class EvPage extends StatelessWidget {
 
   /// Geri oku; uygulamanın ilk ekranında (dönülecek sayfa yokken) gizlenir.
   final bool showBack;
-  const EvPage(
-      {super.key, this.title, required this.child, this.bottom, this.glow = EvenlyColors.move, this.actions, this.showBack = true});
+  const EvPage({super.key, this.title, required this.child, this.bottom, this.glow = EvenlyColors.move, this.actions, this.showBack = true});
 
   @override
   Widget build(BuildContext context) {
@@ -377,9 +362,7 @@ class EvPage extends StatelessWidget {
                         )
                       else
                         const SizedBox(width: 48, height: 48),
-                      Expanded(
-                        child: Text(title ?? '', style: EvenlyText.subheading, maxLines: 1, overflow: TextOverflow.ellipsis),
-                      ),
+                      Expanded(child: Text(title ?? '', style: EvenlyText.subheading, maxLines: 1, overflow: TextOverflow.ellipsis)),
                       ...?actions,
                     ],
                   ),
@@ -389,16 +372,14 @@ class EvPage extends StatelessWidget {
             ),
           ),
         ),
-        bottomNavigationBar: bottom == null
-            ? null
-            : Container(
-                decoration: const BoxDecoration(
-                  color: EvenlyColors.background,
-                  border: Border(top: BorderSide(color: EvenlyColors.lineSoft)),
+        bottomNavigationBar:
+            bottom == null
+                ? null
+                : Container(
+                  decoration: const BoxDecoration(color: EvenlyColors.background, border: Border(top: BorderSide(color: EvenlyColors.lineSoft))),
+                  padding: EdgeInsets.fromLTRB(EvenlySpace.page, 12, EvenlySpace.page, 12 + MediaQuery.of(context).padding.bottom),
+                  child: bottom,
                 ),
-                padding: EdgeInsets.fromLTRB(EvenlySpace.page, 12, EvenlySpace.page, 12 + MediaQuery.of(context).padding.bottom),
-                child: bottom,
-              ),
       ),
     );
   }
@@ -406,41 +387,68 @@ class EvPage extends StatelessWidget {
 
 String evLang(BuildContext context) => context.locale.languageCode;
 
+/// "Animasyonları azalt" açık mı?
+bool evReduceMotion(BuildContext context) => MediaQuery.maybeOf(context)?.disableAnimations ?? false;
+
+/// Altındaki [EvFadeIn]'lerin girişi yeniden oynatması için sinyal (ör. sekme
+/// yeniden görünür olunca). Değer her arttığında girişler baştan oynar.
+class EvEntranceScope extends InheritedNotifier<ValueNotifier<int>> {
+  const EvEntranceScope({super.key, required ValueNotifier<int> replay, required super.child}) : super(notifier: replay);
+
+  static ValueNotifier<int>? maybeOf(BuildContext context) => context.dependOnInheritedWidgetOfExactType<EvEntranceScope>()?.notifier;
+}
+
 /// İçeriği hafif yukarı kayarak ve belirerek getirir. [delay] milisaniye.
-/// Sistemde "animasyonları azalt" açıksa doğrudan gösterir.
+/// Sistemde "animasyonları azalt" açıksa doğrudan gösterir. Gecikme de aynı
+/// denetleyicinin içinde (zamanlayıcı yok), bu yüzden test ve dispose güvenli.
 class EvFadeIn extends StatefulWidget {
   final Widget child;
   final int delay;
   final double offset;
   const EvFadeIn({super.key, required this.child, this.delay = 0, this.offset = 16});
 
+  /// Liste öğeleri için kademeli gecikme; uzun listelerde [cap] sonrası beklemez.
+  static int stagger(int index, {int step = 60, int cap = 6}) => (index < cap ? index : cap) * step;
+
   @override
   State<EvFadeIn> createState() => _EvFadeInState();
 }
 
 class _EvFadeInState extends State<EvFadeIn> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 520));
-  late final Animation<double> _a = CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
+  static const _ms = 520;
+  late final AnimationController _c = AnimationController(vsync: this, duration: Duration(milliseconds: _ms + widget.delay.clamp(0, 2000)));
+  late final Animation<double> _a = CurvedAnimation(
+    parent: _c,
+    curve: Interval(widget.delay.clamp(0, 2000) / (_ms + widget.delay.clamp(0, 2000)), 1, curve: Curves.easeOutCubic),
+  );
+  ValueNotifier<int>? _replay;
   bool _started = false;
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_started) return;
-    _started = true;
-    if (MediaQuery.maybeOf(context)?.disableAnimations ?? false) {
+  void _play() {
+    if (!mounted) return;
+    if (evReduceMotion(context)) {
       _c.value = 1;
-    } else if (widget.delay <= 0) {
-      _c.forward();
     } else {
-      Future.delayed(Duration(milliseconds: widget.delay), () {
-        if (mounted) _c.forward();
-      });
+      _c.forward(from: 0);
     }
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final r = EvEntranceScope.maybeOf(context);
+    if (r != _replay) {
+      _replay?.removeListener(_play);
+      _replay = r?..addListener(_play);
+    }
+    if (_started) return;
+    _started = true;
+    _play();
+  }
+
+  @override
   void dispose() {
+    _replay?.removeListener(_play);
     _c.dispose();
     super.dispose();
   }
@@ -450,10 +458,98 @@ class _EvFadeInState extends State<EvFadeIn> with SingleTickerProviderStateMixin
     return AnimatedBuilder(
       animation: _a,
       child: widget.child,
-      builder: (_, child) => Opacity(
-        opacity: _a.value,
-        child: Transform.translate(offset: Offset(0, widget.offset * (1 - _a.value)), child: child),
-      ),
+      builder: (_, child) => Opacity(opacity: _a.value, child: Transform.translate(offset: Offset(0, widget.offset * (1 - _a.value)), child: child)),
+    );
+  }
+}
+
+/// Bir listenin öğelerini sırayla getirir (boşluklar sarılmaz).
+List<Widget> evStaggered(List<Widget> children, {int step = 60, int cap = 7}) {
+  var n = 0;
+  return [
+    for (final c in children) c is SizedBox && c.child == null ? c : EvFadeIn(delay: EvFadeIn.stagger(n++, step: step, cap: cap), child: c),
+  ];
+}
+
+/// Basınca hafifçe küçülür (dokunma geri bildirimi). Kaydırma başlarsa ya da
+/// dokunma iptal olursa geri döner; içteki InkWell'in dokunmasını engellemez.
+class EvPressable extends StatefulWidget {
+  final Widget child;
+  final bool enabled;
+  final double scale;
+  const EvPressable({super.key, required this.child, this.enabled = true, this.scale = 0.97});
+
+  @override
+  State<EvPressable> createState() => _EvPressableState();
+}
+
+class _EvPressableState extends State<EvPressable> {
+  bool _down = false;
+
+  void _set(bool v) {
+    if (_down != v && mounted) setState(() => _down = v);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!widget.enabled || evReduceMotion(context)) return widget.child;
+    return GestureDetector(
+      behavior: HitTestBehavior.translucent,
+      excludeFromSemantics: true,
+      onTapDown: (_) => _set(true),
+      onTapUp: (_) => _set(false),
+      onTapCancel: () => _set(false),
+      child: AnimatedScale(scale: _down ? widget.scale : 1, duration: Duration(milliseconds: _down ? 90 : 160), curve: Curves.easeOut, child: widget.child),
+    );
+  }
+}
+
+/// Sayının sayarak artması (dakika, kcal, test sonucu).
+class EvCountUp extends StatelessWidget {
+  final int value;
+  final TextStyle? style;
+  final String Function(int v)? format;
+  final TextAlign? textAlign;
+  const EvCountUp(this.value, {super.key, this.style, this.format, this.textAlign});
+
+  @override
+  Widget build(BuildContext context) {
+    final still = evReduceMotion(context);
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: still ? value.toDouble() : 0, end: value.toDouble()),
+      duration: still ? Duration.zero : Duration(milliseconds: (400 + value.abs().clamp(0, 60) * 12)),
+      curve: Curves.easeOutCubic,
+      builder: (_, v, __) {
+        final n = v.round();
+        return Text(format?.call(n) ?? '$n', style: style, textAlign: textAlign, semanticsLabel: format?.call(value) ?? '$value');
+      },
+    );
+  }
+}
+
+/// Evenly sayfa geçişi: yeni sayfa hafif yukarı kayarak belirir, alttaki
+/// hafifçe geri çekilir. iOS'ta sistemin kaydırarak geri dönme hareketi
+/// korunur; "animasyonları azalt" açıksa geçiş yok.
+class EvPageRoute<T> extends MaterialPageRoute<T> {
+  EvPageRoute({required super.builder, super.settings, super.fullscreenDialog});
+
+  @override
+  Duration get transitionDuration => const Duration(milliseconds: 380);
+
+  @override
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 280);
+
+  @override
+  Widget buildTransitions(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation, Widget child) {
+    if (evReduceMotion(context)) return child;
+    if (Theme.of(context).platform == TargetPlatform.iOS) {
+      return super.buildTransitions(context, animation, secondaryAnimation, child);
+    }
+    final a = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic);
+    final back = CurvedAnimation(parent: secondaryAnimation, curve: Curves.easeOutCubic);
+    return ScaleTransition(
+      scale: Tween(begin: 1.0, end: 0.96).animate(back),
+      child: FadeTransition(opacity: a, child: SlideTransition(position: Tween(begin: const Offset(0, 0.05), end: Offset.zero).animate(a), child: child)),
     );
   }
 }

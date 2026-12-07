@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/evenly_theme.dart';
+import '../widgets/evenly_widgets.dart' show EvEntranceScope;
 
 export '../theme/evenly_theme.dart';
 export '../today/today_tab.dart';
@@ -155,4 +156,38 @@ class PushedProfile extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Sekme her yeniden görünür olduğunda içindeki [EvFadeIn] girişlerini yeniden
+/// oynatır (sekmeler IndexedStack'te canlı kaldığı için durum korunur).
+class EvTabEntrance extends StatefulWidget {
+  final int tab;
+  final Widget child;
+  const EvTabEntrance({super.key, required this.tab, required this.child});
+
+  @override
+  State<EvTabEntrance> createState() => _EvTabEntranceState();
+}
+
+class _EvTabEntranceState extends State<EvTabEntrance> {
+  final ValueNotifier<int> _replay = ValueNotifier(0);
+  int? _last;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final cur = EvenlyShellScope.maybeOf(context)?.currentTab;
+    // İlk görünüşte EvFadeIn zaten oynar; sonraki dönüşlerde yeniden.
+    if (_last != null && cur == widget.tab && _last != widget.tab) _replay.value++;
+    _last = cur;
+  }
+
+  @override
+  void dispose() {
+    _replay.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => EvEntranceScope(replay: _replay, child: widget.child);
 }

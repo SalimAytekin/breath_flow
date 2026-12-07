@@ -72,7 +72,7 @@ class _BreathPlayerScreenState extends State<BreathPlayerScreen> {
     final seconds = _p.actualSessionDurationSeconds;
     _p.stop(); // eski oynatıcının "seans bitti" durumunu temizler
     _voice.say('ev.voice.done'.tr());
-    Navigator.of(context).pushReplacement(MaterialPageRoute(
+    Navigator.of(context).pushReplacement(EvPageRoute(
       builder: (_) => MindSummaryScreen(exercise: widget.exercise, seconds: seconds, cycles: _cycles),
     ));
   }
@@ -83,7 +83,7 @@ class _BreathPlayerScreenState extends State<BreathPlayerScreen> {
     final seconds = _p.actualSessionDurationSeconds;
     final done = _p.completedCycles;
     _p.stop();
-    Navigator.of(context).pushReplacement(MaterialPageRoute(
+    Navigator.of(context).pushReplacement(EvPageRoute(
       builder: (_) => MindSummaryScreen(exercise: widget.exercise, seconds: seconds, cycles: done),
     ));
   }

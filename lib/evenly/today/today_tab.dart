@@ -36,97 +36,107 @@ class TodayTab extends StatelessWidget {
     final scope = EvenlyShellScope.maybeOf(context);
     final locale = context.locale.toString();
     final date = DateFormat('EEEE, d MMMM', locale).format(DateTime.now());
-    return EvBackground(
-      child: SafeArea(
-        bottom: false,
-        child: ContentGate(builder: (content) {
-          final profile = context.watch<BodyProfile>();
-          final progress = context.watch<BodyProgress>();
-          final active = progress.activeProgramId == null ? null : content.program(progress.activeProgramId!);
-          final rec = active ??
-              (profile.onboardingDone
-                  ? content.recommend(goals: profile.goals, experience: profile.experience, minutes: profile.minutes)
-                  : null);
-          final due = profile.onboardingDone ? dueCheckpointWeek(context) : null;
-          final quick = [for (final id in quickIds) content.program(id)].whereType<Program>().toList();
-          return ListView(
-            padding: const EdgeInsets.only(bottom: 32),
-            children: [
-              EvTopBar(overline: date, title: _greeting(), onProfile: scope?.openProfile),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 0),
-                child: WeekStrip(progress: progress, goal: profile.daysPerWeek),
-              ),
-              const SizedBox(height: 16),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
-                child: !profile.onboardingDone
-                    ? _HeroOnboarding(onTap: () => openBodyOnboarding(context))
-                    : progress.onJourney
-                        ? Column(children: [
-                            const CoachMessageCard(),
-                            const SizedBox(height: 12),
-                            if (due != null) ...[CheckpointDueCard(week: due), const SizedBox(height: 12)],
-                            const EvFadeIn(child: JourneyNextCard()),
-                            if (active != null) ...[const SizedBox(height: 12), ActivePlanCard(program: active)],
-                          ])
-                        : active != null
-                        ? ActivePlanCard(program: active)
-                        : rec != null
+    return EvTabEntrance(
+      tab: EvenlyTabs.today,
+      child: EvBackground(
+        child: SafeArea(
+          bottom: false,
+          child: ContentGate(
+            builder: (content) {
+              final profile = context.watch<BodyProfile>();
+              final progress = context.watch<BodyProgress>();
+              final active = progress.activeProgramId == null ? null : content.program(progress.activeProgramId!);
+              final rec =
+                  active ?? (profile.onboardingDone ? content.recommend(goals: profile.goals, experience: profile.experience, minutes: profile.minutes) : null);
+              final due = profile.onboardingDone ? dueCheckpointWeek(context) : null;
+              final quick = [for (final id in quickIds) content.program(id)].whereType<Program>().toList();
+              return ListView(
+                padding: const EdgeInsets.only(bottom: 32),
+                children: evStaggered([
+                  EvTopBar(overline: date, title: _greeting(), onProfile: scope?.openProfile),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 0),
+                    child: WeekStrip(progress: progress, goal: profile.daysPerWeek),
+                  ),
+                  const SizedBox(height: 16),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+                    child:
+                        !profile.onboardingDone
+                            ? _HeroOnboarding(onTap: () => openBodyOnboarding(context))
+                            : progress.onJourney
+                            ? Column(
+                              children: [
+                                const CoachMessageCard(),
+                                const SizedBox(height: 12),
+                                if (due != null) ...[CheckpointDueCard(week: due), const SizedBox(height: 12)],
+                                const JourneyNextCard(),
+                                if (active != null) ...[const SizedBox(height: 12), ActivePlanCard(program: active)],
+                              ],
+                            )
+                            : active != null
+                            ? ActivePlanCard(program: active)
+                            : rec != null
                             ? _Suggested(program: rec)
                             : const SizedBox.shrink(),
-              ),
-              EvSectionHeader('ev.today.quick'.tr()),
-              SizedBox(
-                height: programCardHeight(context, compact: true),
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
-                  itemCount: quick.length,
-                  separatorBuilder: (_, __) => const SizedBox(width: 10),
-                  itemBuilder: (_, i) => _QuickTile(program: quick[i]),
-                ),
-              ),
-              EvSectionHeader('ev.today.coachTitle'.tr()),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
-                child: _CoachTeaser(content: content, onTap: () => scope?.goTab(EvenlyTabs.coach)),
-              ),
-              const SizedBox(height: 12),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
-                child: EvCard(
-                  color: EvenlyColors.surfaceBreath,
-                  borderColor: EvenlyColors.breath.withValues(alpha: 0.25),
-                  padding: const EdgeInsets.all(12),
-                  onTap: () => scope?.goTab(EvenlyTabs.mind),
-                  child: Row(
-                    children: [
-                      SizedBox(
-                        width: 76,
-                        height: 76,
-                        child: EvArt(EvenlyAssets.mindCard,
-                            fallback: EvenlyColors.breath, fallbackIcon: Icons.spa_rounded, radius: BorderRadius.circular(14)),
-                      ),
-                      const SizedBox(width: 14),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('ev.today.mindTitle'.tr(), style: EvenlyText.subheading),
-                            const SizedBox(height: 2),
-                            Text('ev.today.mindSub'.tr(), style: EvenlyText.small),
-                          ],
-                        ),
-                      ),
-                      const Icon(Icons.arrow_forward_rounded, color: EvenlyColors.breath),
-                    ],
                   ),
-                ),
-              ),
-            ],
-          );
-        }),
+                  EvSectionHeader('ev.today.quick'.tr()),
+                  SizedBox(
+                    height: programCardHeight(context, compact: true),
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+                      itemCount: quick.length,
+                      separatorBuilder: (_, __) => const SizedBox(width: 10),
+                      itemBuilder: (_, i) => _QuickTile(program: quick[i]),
+                    ),
+                  ),
+                  EvSectionHeader('ev.today.coachTitle'.tr()),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+                    child: _CoachTeaser(content: content, onTap: () => scope?.goTab(EvenlyTabs.coach)),
+                  ),
+                  const SizedBox(height: 12),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+                    child: EvCard(
+                      color: EvenlyColors.surfaceBreath,
+                      borderColor: EvenlyColors.breath.withValues(alpha: 0.25),
+                      padding: const EdgeInsets.all(12),
+                      onTap: () => scope?.goTab(EvenlyTabs.mind),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 76,
+                            height: 76,
+                            child: EvArt(
+                              EvenlyAssets.mindCard,
+                              fallback: EvenlyColors.breath,
+                              fallbackIcon: Icons.spa_rounded,
+                              radius: BorderRadius.circular(14),
+                            ),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('ev.today.mindTitle'.tr(), style: EvenlyText.subheading),
+                                const SizedBox(height: 2),
+                                Text('ev.today.mindSub'.tr(), style: EvenlyText.small),
+                              ],
+                            ),
+                          ),
+                          const Icon(Icons.arrow_forward_rounded, color: EvenlyColors.breath),
+                        ],
+                      ),
+                    ),
+                  ),
+                ]),
+              );
+            },
+          ),
+        ),
       ),
     );
   }
@@ -157,9 +167,7 @@ class WeekStrip extends StatelessWidget {
                     children: [
                       Text(
                         DateFormat('E', locale).format(start.add(Duration(days: i))).characters.take(2).toString(),
-                        style: EvenlyText.small.copyWith(
-                          color: i == now.weekday - 1 ? EvenlyColors.text : EvenlyColors.textFaint,
-                        ),
+                        style: EvenlyText.small.copyWith(color: i == now.weekday - 1 ? EvenlyColors.text : EvenlyColors.textFaint),
                       ),
                       const SizedBox(height: 6),
                       Container(
@@ -168,10 +176,7 @@ class WeekStrip extends StatelessWidget {
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: days[i] ? EvenlyColors.move : Colors.transparent,
-                          border: Border.all(
-                            color: i == now.weekday - 1 ? EvenlyColors.move : EvenlyColors.line,
-                            width: i == now.weekday - 1 ? 2 : 1,
-                          ),
+                          border: Border.all(color: i == now.weekday - 1 ? EvenlyColors.move : EvenlyColors.line, width: i == now.weekday - 1 ? 2 : 1),
                         ),
                         child: days[i] ? const Icon(Icons.check_rounded, size: 16, color: EvenlyColors.onMove) : null,
                       ),
@@ -343,4 +348,3 @@ class _CoachTeaser extends StatelessWidget {
     );
   }
 }
-

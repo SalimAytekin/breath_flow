@@ -29,124 +29,120 @@ class ProgressTab extends StatelessWidget {
     final active = progress.activeProgramId == null ? null : content.program(progress.activeProgramId!);
     final now = DateTime.now();
     final locale = context.locale.toString();
-    return EvBackground(
-      child: SafeArea(
-        bottom: false,
-        child: ListView(
-          padding: const EdgeInsets.only(bottom: 32),
-          children: [
-            EvTopBar(overline: 'ev.nav.progress'.tr(), title: 'ev.progress.title'.tr(), onProfile: scope?.openProfile),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 0),
-              child: WeekStrip(progress: progress, goal: profile.daysPerWeek),
-            ),
-            const SizedBox(height: 12),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
-              child: Row(
-                children: [
-                  _StatCard(value: '${progress.totalSessions}', label: 'ev.progress.sessions'.tr(), icon: Icons.check_circle_outline_rounded),
-                  const SizedBox(width: 10),
-                  _StatCard(value: '${progress.totalMinutes}', label: 'ev.progress.minutes'.tr(), icon: Icons.schedule_rounded),
-                  const SizedBox(width: 10),
-                  _StatCard(
-                    value: '${progress.weeksStreak(profile.daysPerWeek, now)}',
-                    label: 'ev.progress.streak'.tr(),
-                    icon: Icons.event_repeat_rounded,
-                  ),
-                ],
+    return EvTabEntrance(
+      tab: EvenlyTabs.progress,
+      child: EvBackground(
+        child: SafeArea(
+          bottom: false,
+          child: ListView(
+            padding: const EdgeInsets.only(bottom: 32),
+            children: evStaggered([
+              EvTopBar(overline: 'ev.nav.progress'.tr(), title: 'ev.progress.title'.tr(), onProfile: scope?.openProfile),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 0),
+                child: WeekStrip(progress: progress, goal: profile.daysPerWeek),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 10, EvenlySpace.page, 0),
-              child: EvCard(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
-                radius: EvenlySpace.radiusTile,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+              const SizedBox(height: 12),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+                child: Row(
                   children: [
-                    Text('ev.energy.week'.tr(args: ['${progress.kcalInWeek(now)}']), style: EvenlyText.subheading),
-                    EnergyNote(kcal: 0, showValue: false),
+                    _StatCard(value: progress.totalSessions, label: 'ev.progress.sessions'.tr(), icon: Icons.check_circle_outline_rounded),
+                    const SizedBox(width: 10),
+                    _StatCard(value: progress.totalMinutes, label: 'ev.progress.minutes'.tr(), icon: Icons.schedule_rounded),
+                    const SizedBox(width: 10),
+                    _StatCard(value: progress.weeksStreak(profile.daysPerWeek, now), label: 'ev.progress.streak'.tr(), icon: Icons.event_repeat_rounded),
                   ],
                 ),
               ),
-            ),
-            if (progress.onJourney) ...[
-              EvSectionHeader('ev.journey.title'.tr()),
-              const Padding(padding: EdgeInsets.symmetric(horizontal: EvenlySpace.page), child: JourneyProgressCard()),
-            ],
-            EvSectionHeader('ev.progress.measures'.tr()),
-            const Padding(padding: EdgeInsets.symmetric(horizontal: EvenlySpace.page), child: MeasuresSection()),
-            if (active != null) ...[
-              EvSectionHeader('ev.plan.active'.tr()),
-              Padding(padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page), child: ActivePlanCard(program: active)),
-            ],
-            EvSectionHeader(DateFormat('MMMM y', locale).format(now)),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
-              child: _MonthCalendar(progress: progress, month: now, locale: locale),
-            ),
-            EvSectionHeader('ev.progress.history'.tr()),
-            if (progress.history.isEmpty)
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
-                child: EvPhotoCard(
-                  slot: EvenlyAssets.progressCard,
-                  imageHeight: 150,
-                  fallbackIcon: Icons.insights_outlined,
-                  padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
-                  child: Column(
-                    children: [
-                      Text('ev.progress.empty'.tr(), style: EvenlyText.caption, textAlign: TextAlign.center),
-                      const SizedBox(height: 14),
-                      EvButton('ev.progress.goBody'.tr(), kind: EvButtonKind.secondary, onPressed: () => scope?.goTab(EvenlyTabs.body)),
-                    ],
-                  ),
-                ),
-              )
-            else
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+                padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 10, EvenlySpace.page, 0),
                 child: EvCard(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 10),
+                  radius: EvenlySpace.radiusTile,
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      for (final r in progress.history.take(30))
-                        Padding(
-                          padding: const EdgeInsets.symmetric(vertical: 10),
-                          child: Row(
-                            children: [
-                              Container(
-                                width: 40,
-                                height: 40,
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(color: EvenlyColors.surfaceHigh, borderRadius: BorderRadius.circular(12)),
-                                child: Text(DateFormat('d', locale).format(r.at), style: EvenlyText.bodyStrong),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(r.title, style: EvenlyText.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis),
-                                    Text(
-                                      '${DateFormat('d MMM, HH:mm', locale).format(r.at)} · ${minutesLabel((r.seconds / 60).round().clamp(1, 999))}${r.kcal != null && r.kcal! > 0 ? ' · ${'ev.energy.kcal'.tr(args: ['${r.kcal}'])}' : ''}',
-                                      style: EvenlyText.small,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              if (r.isMind) EvTag('ev.mind.tag'.tr(), color: EvenlyColors.breath),
-                              if (r.effort != null) EvTag('ev.effort.${r.effort!.name}'.tr(), color: EvenlyColors.textBody),
-                            ],
-                          ),
-                        ),
+                      Text('ev.energy.week'.tr(args: ['${progress.kcalInWeek(now)}']), style: EvenlyText.subheading),
+                      EnergyNote(kcal: 0, showValue: false),
                     ],
                   ),
                 ),
               ),
-            const _CoachHistorySection(),
-          ],
+              if (progress.onJourney) ...[
+                EvSectionHeader('ev.journey.title'.tr()),
+                const Padding(padding: EdgeInsets.symmetric(horizontal: EvenlySpace.page), child: JourneyProgressCard()),
+              ],
+              EvSectionHeader('ev.progress.measures'.tr()),
+              const Padding(padding: EdgeInsets.symmetric(horizontal: EvenlySpace.page), child: MeasuresSection()),
+              if (active != null) ...[
+                EvSectionHeader('ev.plan.active'.tr()),
+                Padding(padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page), child: ActivePlanCard(program: active)),
+              ],
+              EvSectionHeader(DateFormat('MMMM y', locale).format(now)),
+              Padding(padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page), child: _MonthCalendar(progress: progress, month: now, locale: locale)),
+              EvSectionHeader('ev.progress.history'.tr()),
+              if (progress.history.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+                  child: EvPhotoCard(
+                    slot: EvenlyAssets.progressCard,
+                    imageHeight: 150,
+                    fallbackIcon: Icons.insights_outlined,
+                    padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
+                    child: Column(
+                      children: [
+                        Text('ev.progress.empty'.tr(), style: EvenlyText.caption, textAlign: TextAlign.center),
+                        const SizedBox(height: 14),
+                        EvButton('ev.progress.goBody'.tr(), kind: EvButtonKind.secondary, onPressed: () => scope?.goTab(EvenlyTabs.body)),
+                      ],
+                    ),
+                  ),
+                )
+              else
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+                  child: EvCard(
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                    child: Column(
+                      children: [
+                        for (final r in progress.history.take(30))
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 10),
+                            child: Row(
+                              children: [
+                                Container(
+                                  width: 40,
+                                  height: 40,
+                                  alignment: Alignment.center,
+                                  decoration: BoxDecoration(color: EvenlyColors.surfaceHigh, borderRadius: BorderRadius.circular(12)),
+                                  child: Text(DateFormat('d', locale).format(r.at), style: EvenlyText.bodyStrong),
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(r.title, style: EvenlyText.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis),
+                                      Text(
+                                        '${DateFormat('d MMM, HH:mm', locale).format(r.at)} · ${minutesLabel((r.seconds / 60).round().clamp(1, 999))}${r.kcal != null && r.kcal! > 0 ? ' · ${'ev.energy.kcal'.tr(args: ['${r.kcal}'])}' : ''}',
+                                        style: EvenlyText.small,
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                if (r.isMind) EvTag('ev.mind.tag'.tr(), color: EvenlyColors.breath),
+                                if (r.effort != null) EvTag('ev.effort.${r.effort!.name}'.tr(), color: EvenlyColors.textBody),
+                              ],
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
+              const _CoachHistorySection(),
+            ]),
+          ),
         ),
       ),
     );
@@ -154,7 +150,7 @@ class ProgressTab extends StatelessWidget {
 }
 
 class _StatCard extends StatelessWidget {
-  final String value;
+  final int value;
   final String label;
   final IconData icon;
   const _StatCard({required this.value, required this.label, required this.icon});
@@ -170,7 +166,7 @@ class _StatCard extends StatelessWidget {
           children: [
             Icon(icon, color: EvenlyColors.move, size: 20),
             const SizedBox(height: 10),
-            FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: EvenlyText.number)),
+            FittedBox(fit: BoxFit.scaleDown, child: EvCountUp(value, style: EvenlyText.number)),
             Text(label, style: EvenlyText.small, maxLines: 2, overflow: TextOverflow.ellipsis),
           ],
         ),
@@ -230,10 +226,7 @@ class _MonthCalendar extends StatelessWidget {
                   color: done ? EvenlyColors.move : Colors.transparent,
                   border: today ? Border.all(color: EvenlyColors.move, width: 1.5) : null,
                 ),
-                child: Text(
-                  '$day',
-                  style: EvenlyText.small.copyWith(color: done ? EvenlyColors.onMove : EvenlyColors.textBody),
-                ),
+                child: Text('$day', style: EvenlyText.small.copyWith(color: done ? EvenlyColors.onMove : EvenlyColors.textBody)),
               );
             },
           ),
@@ -255,34 +248,49 @@ class _CoachHistorySection extends StatelessWidget {
     final content = context.watch<BodyContent>();
     final locale = context.locale.toString();
     final lang = context.locale.languageCode;
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      EvSectionHeader('ev.progress.coachHistory'.tr()),
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
-        child: EvCard(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          child: Column(children: [
-            for (final r in records.take(20))
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                child: Row(children: [
-                  const Icon(Icons.videocam_outlined, color: EvenlyColors.coach, size: 22),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(content.exercise(r.exerciseId)?.name.of(lang) ?? r.exerciseId, style: EvenlyText.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis),
-                      Text(
-                        '${DateFormat('d MMM, HH:mm', locale).format(r.at)} · ${r.reps} ${'ev.live.reps'.tr().toLowerCase()} (${'ev.source.${r.source.name}'.tr()})',
-                        style: EvenlyText.small,
-                      ),
-                    ]),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        EvSectionHeader('ev.progress.coachHistory'.tr()),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+          child: EvCard(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: Column(
+              children: [
+                for (final r in records.take(20))
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Row(
+                      children: [
+                        const Icon(Icons.videocam_outlined, color: EvenlyColors.coach, size: 22),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                content.exercise(r.exerciseId)?.name.of(lang) ?? r.exerciseId,
+                                style: EvenlyText.bodyStrong,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              Text(
+                                '${DateFormat('d MMM, HH:mm', locale).format(r.at)} · ${r.reps} ${'ev.live.reps'.tr().toLowerCase()} (${'ev.source.${r.source.name}'.tr()})',
+                                style: EvenlyText.small,
+                              ),
+                            ],
+                          ),
+                        ),
+                        if (r.beta) EvTag('ev.camera.beta'.tr(), color: EvenlyColors.coach),
+                      ],
+                    ),
                   ),
-                  if (r.beta) EvTag('ev.camera.beta'.tr(), color: EvenlyColors.coach),
-                ]),
-              ),
-          ]),
+              ],
+            ),
+          ),
         ),
-      ),
-    ]);
+      ],
+    );
   }
 }

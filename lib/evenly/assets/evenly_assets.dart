@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../theme/evenly_theme.dart';
+import '../widgets/evenly_widgets.dart' show EvPressable;
 
 /// Görsel türü. Dekoratif kart görselleri ile öğretici hareket görselleri
 /// AYRI tutulur: öğretici görseller hareketi doğru göstermek zorundadır ve
@@ -292,6 +293,6 @@ class EvOverlayCard extends StatelessWidget {
     if (semanticsLabel != null) {
       card = Semantics(button: onTap != null, label: semanticsLabel, excludeSemantics: true, child: card);
     }
-    return card;
+    return onTap == null ? card : EvPressable(child: card);
   }
 }

@@ -43,7 +43,7 @@ class SleepInsightsScreen extends StatelessWidget {
             for (final e in recent)
               SleepEntryTile(
                 entry: e,
-                onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => SleepLogScreen(existing: e))),
+                onTap: () => Navigator.of(context).push(EvPageRoute(builder: (_) => SleepLogScreen(existing: e))),
               ),
         ],
       ),

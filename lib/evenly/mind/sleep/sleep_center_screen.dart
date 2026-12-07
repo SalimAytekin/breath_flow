@@ -37,14 +37,14 @@ class SleepCenterScreen extends StatelessWidget {
             icon: Icons.insights_rounded,
             title: 'ev.sleep.insights'.tr(),
             subtitle: 'ev.sleep.insightsSub'.tr(),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const SleepInsightsScreen())),
+            onTap: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const SleepInsightsScreen())),
           ),
           const SizedBox(height: 12),
           _LinkCard(
             icon: Icons.auto_stories_outlined,
             title: 'ev.sleep.journal'.tr(),
             subtitle: 'ev.sleep.journalSub'.tr(),
-            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const DreamJournalScreen())),
+            onTap: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const DreamJournalScreen())),
           ),
           if (recent.isNotEmpty) ...[
             const SizedBox(height: 24),
@@ -58,7 +58,7 @@ class SleepCenterScreen extends StatelessWidget {
   }
 
   static void _log(BuildContext context, {SleepEntry? existing}) =>
-      Navigator.of(context).push(MaterialPageRoute(builder: (_) => SleepLogScreen(existing: existing)));
+      Navigator.of(context).push(EvPageRoute(builder: (_) => SleepLogScreen(existing: existing)));
 }
 
 class _EmptyCard extends StatelessWidget {

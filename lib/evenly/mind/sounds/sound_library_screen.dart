@@ -103,7 +103,7 @@ class SoundTile extends StatelessWidget {
       child: EvCard(
         onTap: () {
           if (!canUseSound(context, sound)) return;
-          Navigator.of(context).push(MaterialPageRoute(builder: (_) => SoundPlayerScreen(sound: sound)));
+          Navigator.of(context).push(EvPageRoute(builder: (_) => SoundPlayerScreen(sound: sound)));
         },
         radius: EvenlySpace.radiusTile,
         padding: EdgeInsets.zero,

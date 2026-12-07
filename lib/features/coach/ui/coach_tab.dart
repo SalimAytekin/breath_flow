@@ -22,87 +22,79 @@ class CoachTab extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final scope = EvenlyShellScope.maybeOf(context);
-    return EvBackground(
-      glow: EvenlyColors.coach,
-      child: SafeArea(
-        bottom: false,
-        child: ContentGate(builder: (content) {
-          final catalog = CoachCatalog(content);
-          final access = context.watch<CoachAccess>();
-          final premium = context.watch<EvenlyAccess>().isPremium;
-          final ready = [...catalog.validated, ...catalog.beta];
-          return ListView(
-            padding: const EdgeInsets.only(bottom: 32),
-            children: [
-              EvTopBar(overline: 'ev.nav.coach'.tr(), title: 'ev.coach.name'.tr(), onProfile: scope?.openProfile),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 0),
-                child: _Hero(premium: premium, remaining: access.remaining, tryable: catalog.tryable),
-              ),
-              EvSectionHeader('ev.coach.howTitle'.tr()),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
-                child: Column(
-                  children: [
-                    for (var i = 1; i <= 3; i++)
-                      _StepRow(n: i, title: 'ev.coach.how$i'.tr(), sub: 'ev.coach.how${i}Sub'.tr()),
-                  ],
-                ),
-              ),
-              EvSectionHeader('ev.coach.capTitle'.tr()),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
-                child: EvCard(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                  child: Column(
-                    children: [
-                      for (final cap in CoachCapability.values)
-                        _CapabilityRow(cap: cap, status: coachCapabilityStatus[cap]!),
-                    ],
+    return EvTabEntrance(
+      tab: EvenlyTabs.coach,
+      child: EvBackground(
+        glow: EvenlyColors.coach,
+        child: SafeArea(
+          bottom: false,
+          child: ContentGate(
+            builder: (content) {
+              final catalog = CoachCatalog(content);
+              final access = context.watch<CoachAccess>();
+              final premium = context.watch<EvenlyAccess>().isPremium;
+              final ready = [...catalog.validated, ...catalog.beta];
+              return ListView(
+                padding: const EdgeInsets.only(bottom: 32),
+                children: evStaggered([
+                  EvTopBar(overline: 'ev.nav.coach'.tr(), title: 'ev.coach.name'.tr(), onProfile: scope?.openProfile),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 0),
+                    child: _Hero(premium: premium, remaining: access.remaining, tryable: catalog.tryable),
                   ),
-                ),
-              ),
-              EvSectionHeader('ev.coach.exercisesTitle'.tr()),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
-                child: Column(
-                  children: [
-                    for (final e in ready) _CoachExerciseRow(exercise: e),
-                    for (final e in catalog.inDevelopment) _CoachExerciseRow(exercise: e),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 4, EvenlySpace.page, 0),
-                child: Text('ev.coach.moreSoon'.tr(), style: EvenlyText.small),
-              ),
-              EvSectionHeader('ev.coach.trustTitle'.tr()),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
-                child: EvCard(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('ev.coach.criteriaTitle'.tr(), style: EvenlyText.subheading),
-                      const SizedBox(height: 6),
-                      Text('ev.coach.criteriaBody'.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.textBody)),
-                      const SizedBox(height: 12),
-                      for (final k in ['c1', 'c2', 'c3', 'c4', 'c5'])
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 6),
-                          child: EvMeta(Icons.check_rounded, 'ev.coach.$k'.tr(), color: EvenlyColors.textBody, maxLines: 3),
-                        ),
-                      const Divider(color: EvenlyColors.lineSoft, height: 24),
-                      EvMeta(Icons.lock_outline_rounded, 'ev.coach.privacyTitle'.tr(), color: EvenlyColors.coach),
-                      const SizedBox(height: 6),
-                      Text('ev.coach.privacyBody'.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.textBody)),
-                    ],
+                  EvSectionHeader('ev.coach.howTitle'.tr()),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+                    child: Column(children: [for (var i = 1; i <= 3; i++) _StepRow(n: i, title: 'ev.coach.how$i'.tr(), sub: 'ev.coach.how${i}Sub'.tr())]),
                   ),
-                ),
-              ),
-            ],
-          );
-        }),
+                  EvSectionHeader('ev.coach.capTitle'.tr()),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+                    child: EvCard(
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                      child: Column(children: [for (final cap in CoachCapability.values) _CapabilityRow(cap: cap, status: coachCapabilityStatus[cap]!)]),
+                    ),
+                  ),
+                  EvSectionHeader('ev.coach.exercisesTitle'.tr()),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+                    child: Column(
+                      children: [for (final e in ready) _CoachExerciseRow(exercise: e), for (final e in catalog.inDevelopment) _CoachExerciseRow(exercise: e)],
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 4, EvenlySpace.page, 0),
+                    child: Text('ev.coach.moreSoon'.tr(), style: EvenlyText.small),
+                  ),
+                  EvSectionHeader('ev.coach.trustTitle'.tr()),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+                    child: EvCard(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('ev.coach.criteriaTitle'.tr(), style: EvenlyText.subheading),
+                          const SizedBox(height: 6),
+                          Text('ev.coach.criteriaBody'.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.textBody)),
+                          const SizedBox(height: 12),
+                          for (final k in ['c1', 'c2', 'c3', 'c4', 'c5'])
+                            Padding(
+                              padding: const EdgeInsets.only(bottom: 6),
+                              child: EvMeta(Icons.check_rounded, 'ev.coach.$k'.tr(), color: EvenlyColors.textBody, maxLines: 3),
+                            ),
+                          const Divider(color: EvenlyColors.lineSoft, height: 24),
+                          EvMeta(Icons.lock_outline_rounded, 'ev.coach.privacyTitle'.tr(), color: EvenlyColors.coach),
+                          const SizedBox(height: 6),
+                          Text('ev.coach.privacyBody'.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.textBody)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ]),
+              );
+            },
+          ),
+        ),
       ),
     );
   }
@@ -134,8 +126,12 @@ class _Hero extends StatelessWidget {
           Text('ev.coach.heroBody'.tr(), style: EvenlyText.body),
           const SizedBox(height: 18),
           if (first != null) ...[
-            EvButton('ev.coach.tryWith'.tr(args: [first.name.of(evLang(context))]),
-                kind: EvButtonKind.coach, icon: Icons.center_focus_strong_rounded, onPressed: () => CoachLauncher.start(context, first)),
+            EvButton(
+              'ev.coach.tryWith'.tr(args: [first.name.of(evLang(context))]),
+              kind: EvButtonKind.coach,
+              icon: Icons.center_focus_strong_rounded,
+              onPressed: () => CoachLauncher.start(context, first),
+            ),
             const SizedBox(height: 10),
             Text(
               premium ? 'ev.coach.premiumUnlimited'.tr() : 'ev.coach.trialsLeft'.tr(args: ['$remaining']),
@@ -173,11 +169,7 @@ class _StepRow extends StatelessWidget {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: EvenlyText.bodyStrong),
-                const SizedBox(height: 2),
-                Text(sub, style: EvenlyText.small),
-              ],
+              children: [Text(title, style: EvenlyText.bodyStrong), const SizedBox(height: 2), Text(sub, style: EvenlyText.small)],
             ),
           ),
         ],
@@ -239,10 +231,7 @@ class _CoachExerciseRow extends StatelessWidget {
                 children: [
                   Text(exercise.name.of(evLang(context)), style: EvenlyText.bodyStrong, maxLines: 2, overflow: TextOverflow.ellipsis),
                   const SizedBox(height: 4),
-                  EvTag(
-                    s == CameraStatus.beta && !CoachLauncher.platformSupported(exercise) ? 'ev.camera.androidOnly'.tr() : s.label,
-                    color: s.color,
-                  ),
+                  EvTag(s == CameraStatus.beta && !CoachLauncher.platformSupported(exercise) ? 'ev.camera.androidOnly'.tr() : s.label, color: s.color),
                 ],
               ),
             ),
