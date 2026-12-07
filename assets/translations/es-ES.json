@@ -1184,7 +1184,7 @@
       "flow": "Flow",
       "library": "Library",
       "title": "Rest your mind",
-      "howNow": "How are you right now?",
+      "howNow": "What do you need?",
       "breath": "Breathing",
       "sounds": "Sounds",
       "all": "All",
@@ -1557,7 +1557,14 @@
       "coachSubNone": "Camera coaching is being developed for this device.",
       "mindTitle": "Breath and relaxation",
       "mindSub": "Breathing, sounds and sleep",
-      "focusTitle": "Today's focus"
+      "focusTitle": "Today's focus",
+      "mindFor": "For your mind",
+      "quickMorning": "To open up the day",
+      "quickWork": "Against a day at the desk",
+      "quickEvening": "To unwind in the evening",
+      "quickNight": "Before sleep",
+      "quickAfter": "Stretch after today's session",
+      "quickRest": "Rest day: a short break is enough"
     },
     "progress": {
       "title": "Your progress",
@@ -1678,6 +1685,18 @@
         "notStill": "Hold still",
         "notInStartPosition": "Get into the starting position"
       }
+    },
+    "need": {
+      "calm": "Calm down",
+      "calmSub": "Let tension go with long exhales",
+      "focus": "Focus",
+      "focusSub": "Gather your mind with an even rhythm",
+      "energy": "Get energy",
+      "energySub": "A short, energising breath",
+      "clear": "Clear my head",
+      "clearSub": "Slow your thoughts with box breathing",
+      "sleep": "Drift off to sleep",
+      "sleepSub": "Prepare your body for sleep with a slow rhythm"
     },
     "sound": {
       "title": "Sounds",

@@ -1192,7 +1192,7 @@
       "flow": "Akış",
       "library": "Kütüphane",
       "title": "Zihnini dinlendir",
-      "howNow": "Şu an nasılsın?",
+      "howNow": "Neye ihtiyacın var?",
       "breath": "Nefes",
       "sounds": "Sesler",
       "all": "Tümü",
@@ -1565,7 +1565,14 @@
       "coachSubNone": "Kamera koçluğu bu cihaz için geliştiriliyor.",
       "mindTitle": "Nefes ve rahatlama",
       "mindSub": "Nefes egzersizleri, sesler ve uyku",
-      "focusTitle": "Bugünün odağı"
+      "focusTitle": "Bugünün odağı",
+      "mindFor": "Zihnin için",
+      "quickMorning": "Güne açılmak için",
+      "quickWork": "Gün içi masa başına karşı",
+      "quickEvening": "Akşam gevşemek için",
+      "quickNight": "Uyumadan önce",
+      "quickAfter": "Bugünkü seansın ardından esne",
+      "quickRest": "Dinlenme günü: kısa bir mola yeter"
     },
     "progress": {
       "title": "Gelişimin",
@@ -1686,6 +1693,18 @@
         "notStill": "Hareketsiz kal",
         "notInStartPosition": "Başlangıç pozisyonuna geç"
       }
+    },
+    "need": {
+      "calm": "Sakinleşmek",
+      "calmSub": "Uzun nefes verişle gerginliği bırak",
+      "focus": "Odaklanmak",
+      "focusSub": "Eşit ritimle zihnini topla",
+      "energy": "Enerji toplamak",
+      "energySub": "Canlandıran kısa bir nefes",
+      "clear": "Kafamı boşaltmak",
+      "clearSub": "Kutu nefesiyle düşünceleri yavaşlat",
+      "sleep": "Uykuya geçmek",
+      "sleepSub": "Yavaş ritimle bedeni uykuya hazırla"
     },
     "sound": {
       "title": "Sesler",

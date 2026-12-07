@@ -21,7 +21,6 @@ class CoachTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scope = EvenlyShellScope.maybeOf(context);
     return EvTabEntrance(
       tab: EvenlyTabs.coach,
       child: EvBackground(
@@ -37,7 +36,7 @@ class CoachTab extends StatelessWidget {
               return ListView(
                 padding: const EdgeInsets.only(bottom: 32),
                 children: evStaggered([
-                  EvTopBar(overline: 'ev.nav.coach'.tr(), title: 'ev.coach.name'.tr(), onProfile: scope?.openProfile),
+                  EvTopBar(overline: 'ev.nav.coach'.tr(), title: 'ev.coach.name'.tr()),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 0),
                     child: _Hero(premium: premium, remaining: access.remaining, tryable: catalog.tryable),

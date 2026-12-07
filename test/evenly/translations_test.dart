@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:breathe_flow/evenly/mind/mind_catalog.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
 import 'package:breathe_flow/features/body/domain/checkpoint.dart';
 import 'package:breathe_flow/features/body/domain/coach_messages.dart' show CoachMsg;
@@ -66,6 +67,7 @@ Set<String> _usedKeys() {
     'ev.cap.': CoachCapability.values.map((e) => e.name).toList(),
     'ev.capSub.': CoachCapability.values.map((e) => e.name).toList(),
     'ev.level.': ['1', '2', '3'],
+    'ev.need.': [for (final m in MindCatalog.moods) ...[m.id, '${m.id}Sub']],
     'ev.onb.active': ['0', '1', '3'],
     'ev.coach.how': ['1', '2', '3', '1Sub', '2Sub', '3Sub'],
     'ev.coach.': ['c1', 'c2', 'c3', 'c4', 'c5'],

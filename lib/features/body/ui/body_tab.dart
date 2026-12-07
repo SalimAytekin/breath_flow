@@ -28,7 +28,6 @@ class _BodyTabState extends State<BodyTab> {
 
   @override
   Widget build(BuildContext context) {
-    final scope = EvenlyShellScope.maybeOf(context);
     final profile = context.watch<BodyProfile>();
     if (!_goalFromProfile && profile.loaded) {
       _goalFromProfile = true;
@@ -50,7 +49,7 @@ class _BodyTabState extends State<BodyTab> {
               return CustomScrollView(
                 slivers: [
                   SliverToBoxAdapter(
-                    child: EvFadeIn(child: EvTopBar(overline: 'ev.nav.body'.tr(), title: 'ev.body.title'.tr(), onProfile: scope?.openProfile)),
+                    child: EvFadeIn(child: EvTopBar(overline: 'ev.nav.body'.tr(), title: 'ev.body.title'.tr())),
                   ),
                   if (!profile.onboardingDone && profile.loaded) SliverToBoxAdapter(child: _MeetCoachCard(onTap: () => openBodyOnboarding(context))),
                   if (progress.onJourney)

@@ -60,12 +60,39 @@ class MindCatalog {
     return toBeginningOfSentenceCase(s, locale);
   }
 
+  /// "Neye ihtiyacın var?" seçenekleri: sorun değil ihtiyaç üzerinden.
   static const moods = <MindMood>[
-    MindMood(MoodPresets.gerginim, 'moodAnxiousLabel', 'home_mood_anxious_short', Icons.waves_rounded),
-    MindMood(MoodPresets.overthinking, 'moodOverthinkingLabel', 'home_mood_overthinking_short', Icons.blur_on_rounded),
-    MindMood(MoodPresets.uyuyamiyorum, 'moodSleeplessLabel', 'home_mood_sleepless_short', Icons.nightlight_round),
-    MindMood(MoodPresets.tukendim, 'moodBurnoutLabel', 'home_mood_burnout_short', Icons.battery_charging_full_rounded),
+    MindMood('calm', MoodPresets.gerginim, Icons.waves_rounded, Color(0xFF8FC1A1)),
+    MindMood('focus', _focus, Icons.center_focus_weak_rounded, Color(0xFF9DB8E0)),
+    MindMood('energy', MoodPresets.tukendim, Icons.bolt_rounded, Color(0xFFD9A66C)),
+    MindMood('clear', MoodPresets.overthinking, Icons.blur_on_rounded, Color(0xFFB9A3D6)),
+    MindMood('sleep', MoodPresets.uyuyamiyorum, Icons.nightlight_round, Color(0xFF7F8FC8)),
   ];
+
+  static const MoodPreset _focus = MoodPreset(
+    moodKey: 'focus',
+    defaultExercise: BreathingType.samaVritti,
+    alternativeExercises: [BreathingType.boxBreathing, BreathingType.diaphragmaticBreathing],
+    defaultSoundId: 'forest',
+    exerciseSoundMap: {
+      BreathingType.samaVritti: 'forest',
+      BreathingType.boxBreathing: 'river',
+      BreathingType.diaphragmaticBreathing: 'ocean',
+    },
+  );
+
+  static MindMood need(String id) => moods.firstWhere((m) => m.id == id);
+
+  /// Bugün sekmesi için saate göre üç ihtiyaç, en uygunu önce.
+  static List<MindMood> forHour(int hour) {
+    final ids = switch (hour) {
+      >= 5 && < 11 => ['energy', 'focus', 'calm'],
+      >= 11 && < 17 => ['focus', 'calm', 'clear'],
+      >= 17 && < 21 => ['calm', 'clear', 'sleep'],
+      _ => ['sleep', 'calm', 'clear'],
+    };
+    return [for (final id in ids) need(id)];
+  }
 
   /// Ana sayfada öne çıkan sesler: ücretsizler önce.
   static List<SoundItem> sounds() {
@@ -76,13 +103,16 @@ class MindCatalog {
   static SoundItem? soundById(String id) => SoundsLoader.findById(id);
 }
 
-/// Ana sayfadaki "Şu an nasılsın?" seçeneği.
+/// Mind'daki bir ihtiyaç: nefes egzersizi, eşlik eden ses ve kart rengi.
 class MindMood {
+  final String id;
   final MoodPreset preset;
-  final String labelKey;
-  final String subtitleKey;
   final IconData icon;
-  const MindMood(this.preset, this.labelKey, this.subtitleKey, this.icon);
+  final Color tint;
+  const MindMood(this.id, this.preset, this.icon, this.tint);
+
+  String get labelKey => 'ev.need.$id';
+  String get subtitleKey => 'ev.need.${id}Sub';
 
   BreathingExercise? get exercise => MindCatalog.exerciseOf(preset.defaultExercise);
   SoundItem? get sound => MindCatalog.soundById(preset.getSoundForExercise(preset.defaultExercise));

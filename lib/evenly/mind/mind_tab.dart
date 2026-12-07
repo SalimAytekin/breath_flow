@@ -13,6 +13,7 @@ import '../shell/evenly_shell.dart';
 import '../widgets/evenly_widgets.dart';
 import 'breath_setup_screen.dart';
 import 'mind_catalog.dart';
+import 'mind_need_card.dart';
 import 'sleep/sleep_center_screen.dart';
 import 'sounds/now_playing_bar.dart';
 import 'sounds/sound_library_screen.dart';
@@ -25,7 +26,6 @@ class MindTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scope = EvenlyShellScope.maybeOf(context);
     final exercises = MindCatalog.exercises();
     final sounds = MindCatalog.sounds();
     return EvTabEntrance(
@@ -40,7 +40,7 @@ class MindTab extends StatelessWidget {
                 child: ListView(
                   padding: const EdgeInsets.only(bottom: 32),
                   children: evStaggered([
-                    EvTopBar(overline: 'ev.nav.mind'.tr(), title: 'ev.mind.title'.tr(), onProfile: scope?.openProfile),
+                    EvTopBar(overline: 'ev.nav.mind'.tr(), title: 'ev.mind.title'.tr()),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 4, EvenlySpace.page, 0),
                       child: SizedBox(
@@ -57,7 +57,7 @@ class MindTab extends StatelessWidget {
                       padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 20, EvenlySpace.page, 12),
                       child: Text('ev.mind.howNow'.tr(), style: EvenlyText.heading),
                     ),
-                    Padding(padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page), child: _MoodGrid(onTap: (m) => _openMood(context, m))),
+                    const MindNeedRow(needs: MindCatalog.moods),
                     EvSectionHeader('ev.mind.breath'.tr()),
                     SizedBox(
                       height: _BreathCard.imageHeight + 18 + 62 * MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6),
@@ -97,12 +97,6 @@ class MindTab extends StatelessWidget {
     );
   }
 
-  static void _openMood(BuildContext context, MindMood m) {
-    final e = m.exercise;
-    if (e == null) return;
-    Navigator.of(context).push(EvPageRoute(builder: (_) => BreathSetupScreen(exercise: e, mood: m, initialMinutes: MindCatalog.moodMinutes)));
-  }
-
   static void _openExercise(BuildContext context, BreathingExercise e) {
     if (e.isPremium && !isPremium(context)) return showEvenlyPremium(context);
     Navigator.of(context).push(EvPageRoute(builder: (_) => BreathSetupScreen(exercise: e, initialMinutes: e.defaultDuration.clamp(1, 10))));
@@ -111,46 +105,6 @@ class MindTab extends StatelessWidget {
   static void _openSound(BuildContext context, SoundItem s) {
     if (s.isPremium && !isPremium(context)) return showEvenlyPremium(context);
     Navigator.of(context).push(EvPageRoute(builder: (_) => SoundPlayerScreen(sound: s)));
-  }
-}
-
-class _MoodGrid extends StatelessWidget {
-  final ValueChanged<MindMood> onTap;
-  const _MoodGrid({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    const moods = MindCatalog.moods;
-    final st = EvenlyText.small;
-    final subtitleH = MediaQuery.textScalerOf(context).scale(st.fontSize!) * (st.height ?? 1.2) * 2 + 2;
-    Widget tile(MindMood m) => Expanded(
-      child: EvCard(
-        onTap: () => onTap(m),
-        color: EvenlyColors.surfaceBreath,
-        borderColor: EvenlyColors.breath.withValues(alpha: 0.22),
-        radius: EvenlySpace.radiusTile,
-        padding: const EdgeInsets.all(14),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(m.icon, color: EvenlyColors.breath, size: 26),
-            const SizedBox(height: 10),
-            FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(m.labelKey.tr(), style: EvenlyText.subheading, maxLines: 1)),
-            const SizedBox(height: 2),
-            // Alt yazıya her zaman iki satırlık yer: kartlar IntrinsicHeight olmadan eşit boyda kalır.
-            // (Emülatör testi 2026-12-06: IntrinsicHeight + FittedBox İngilizcede 16 px taşma verdi.)
-            SizedBox(height: subtitleH, child: Text(m.subtitleKey.tr(), style: EvenlyText.small, maxLines: 2, overflow: TextOverflow.ellipsis)),
-          ],
-        ),
-      ),
-    );
-    return Column(
-      children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [tile(moods[0]), const SizedBox(width: 12), tile(moods[1])]),
-        const SizedBox(height: 12),
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [tile(moods[2]), const SizedBox(width: 12), tile(moods[3])]),
-      ],
-    );
   }
 }
 

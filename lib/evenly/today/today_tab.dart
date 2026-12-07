@@ -13,15 +13,16 @@ import '../../features/body/ui/coach_message_widgets.dart';
 import '../../features/body/ui/journey_widgets.dart';
 import '../../features/coach/application/coach_catalog.dart';
 import '../assets/evenly_assets.dart';
+import '../mind/mind_catalog.dart';
+import '../mind/mind_need_card.dart';
 import '../shell/evenly_shell.dart';
 import '../widgets/evenly_widgets.dart';
+import 'quick_breaks.dart';
 
-/// Bugün: kişinin bugün yapacağı tek şeyi öne çıkarır, sonra kısa molalar,
-/// AI koç ve Mind kısayolu.
+/// Bugün: kişinin bugün yapacağı tek şeyi öne çıkarır, sonra saate göre
+/// kısa molalar, AI koç ve saate göre Mind önerileri.
 class TodayTab extends StatelessWidget {
   const TodayTab({super.key});
-
-  static const quickIds = ['desk_break', 'neck_shoulder_break', 'low_back_hips_break', 'breath_break', 'morning_opener'];
 
   String _greeting() {
     final h = DateTime.now().hour;
@@ -49,11 +50,18 @@ class TodayTab extends StatelessWidget {
               final rec =
                   active ?? (profile.onboardingDone ? content.recommend(goals: profile.goals, experience: profile.experience, minutes: profile.minutes) : null);
               final due = profile.onboardingDone ? dueCheckpointWeek(context) : null;
-              final quick = [for (final id in quickIds) content.program(id)].whereType<Program>().toList();
+              final now = DateTime.now();
+              final pick = QuickBreaks.pick(
+                hour: now.hour,
+                posture: profile.goals.contains(Goal.posture),
+                trainedToday: progress.weekDays(now)[now.weekday - 1],
+                restDay: profile.onboardingDone && !profile.weekdays.contains(now.weekday),
+              );
+              final quick = [for (final id in pick.ids) content.program(id)].whereType<Program>().toList();
               return ListView(
                 padding: const EdgeInsets.only(bottom: 32),
                 children: evStaggered([
-                  EvTopBar(overline: date, title: _greeting(), onProfile: scope?.openProfile),
+                  EvTopBar(overline: date, title: _greeting()),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 0),
                     child: WeekStrip(progress: progress, goal: profile.daysPerWeek),
@@ -80,7 +88,7 @@ class TodayTab extends StatelessWidget {
                             ? _Suggested(program: rec)
                             : const SizedBox.shrink(),
                   ),
-                  EvSectionHeader('ev.today.quick'.tr()),
+                  EvSectionHeader('ev.today.quick'.tr(), subtitle: pick.reasonKey.tr()),
                   SizedBox(
                     height: programCardHeight(context, compact: true),
                     child: ListView.separated(
@@ -96,42 +104,8 @@ class TodayTab extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
                     child: _CoachTeaser(content: content, onTap: () => scope?.goTab(EvenlyTabs.coach)),
                   ),
-                  const SizedBox(height: 12),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
-                    child: EvCard(
-                      color: EvenlyColors.surfaceBreath,
-                      borderColor: EvenlyColors.breath.withValues(alpha: 0.25),
-                      padding: const EdgeInsets.all(12),
-                      onTap: () => scope?.goTab(EvenlyTabs.mind),
-                      child: Row(
-                        children: [
-                          SizedBox(
-                            width: 76,
-                            height: 76,
-                            child: EvArt(
-                              EvenlyAssets.mindCard,
-                              fallback: EvenlyColors.breath,
-                              fallbackIcon: Icons.spa_rounded,
-                              radius: BorderRadius.circular(14),
-                            ),
-                          ),
-                          const SizedBox(width: 14),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text('ev.today.mindTitle'.tr(), style: EvenlyText.subheading),
-                                const SizedBox(height: 2),
-                                Text('ev.today.mindSub'.tr(), style: EvenlyText.small),
-                              ],
-                            ),
-                          ),
-                          const Icon(Icons.arrow_forward_rounded, color: EvenlyColors.breath),
-                        ],
-                      ),
-                    ),
-                  ),
+                  EvSectionHeader('ev.today.mindFor'.tr()),
+                  MindNeedRow(needs: MindCatalog.forHour(now.hour)),
                 ]),
               );
             },

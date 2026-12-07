@@ -75,40 +75,57 @@ class CoachMessageCard extends StatelessWidget {
       container: true,
       label: '${'ev.coachMsg.label'.tr()}: $text',
       excludeSemantics: true,
-      child: EvCard(
-        padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
-        color: EvenlyColors.surfaceMove,
-        borderColor: EvenlyColors.move.withValues(alpha: 0.25),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            EvCoachAvatar(
-              size: 40,
-              ring: EvenlyColors.move.withValues(alpha: 0.5),
-              fallback: Container(
-                width: 36,
-                height: 36,
-                decoration: BoxDecoration(color: EvenlyColors.move.withValues(alpha: 0.18), shape: BoxShape.circle),
-                child: const Icon(Icons.chat_bubble_outline_rounded, size: 18, color: EvenlyColors.move),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          // Uygulamanın yüzü: koç görseli varsa o, yoksa Evenly işareti.
+          EvCoachAvatar(
+            size: 56,
+            ring: EvenlyColors.move.withValues(alpha: 0.6),
+            fallback: Container(
+              width: 56,
+              height: 56,
+              padding: const EdgeInsets.all(11),
+              decoration: BoxDecoration(
+                color: EvenlyColors.surfaceMove,
+                shape: BoxShape.circle,
+                border: Border.all(color: EvenlyColors.move.withValues(alpha: 0.6), width: 2),
               ),
+              child: Image.asset('assets/evenly/brand/mark.png', excludeFromSemantics: true),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('ev.coachMsg.label'.tr().toUpperCase(), style: EvenlyText.overline.copyWith(color: EvenlyColors.move)),
-                  const SizedBox(height: 4),
-                  // Mesaj değişince yumuşak geçiş
-                  AnimatedSwitcher(
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(left: 4, top: 2, bottom: 6),
+                  child: Text('ev.coachMsg.label'.tr().toUpperCase(), style: EvenlyText.overline.copyWith(color: EvenlyColors.move)),
+                ),
+                // Konuşma balonu: sol üst köşe sivri, koçtan çıkıyormuş gibi.
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                  decoration: BoxDecoration(
+                    color: EvenlyColors.surfaceMove,
+                    borderRadius: const BorderRadius.only(
+                      topLeft: Radius.circular(4),
+                      topRight: Radius.circular(18),
+                      bottomLeft: Radius.circular(18),
+                      bottomRight: Radius.circular(18),
+                    ),
+                    border: Border.all(color: EvenlyColors.move.withValues(alpha: 0.25)),
+                  ),
+                  child: AnimatedSwitcher(
                     duration: MediaQuery.of(context).disableAnimations ? Duration.zero : const Duration(milliseconds: 300),
                     child: Text(text, key: ValueKey(text), style: EvenlyText.body.copyWith(color: EvenlyColors.text)),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

@@ -267,7 +267,8 @@ class EvSectionHeader extends StatelessWidget {
   final String title;
   final String? action;
   final VoidCallback? onAction;
-  const EvSectionHeader(this.title, {super.key, this.action, this.onAction});
+  final String? subtitle;
+  const EvSectionHeader(this.title, {super.key, this.action, this.onAction, this.subtitle});
 
   @override
   Widget build(BuildContext context) {
@@ -275,7 +276,18 @@ class EvSectionHeader extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(EvenlySpace.page, EvenlySpace.section, EvenlySpace.page, 12),
       child: Row(
         children: [
-          Expanded(child: Text(title, style: EvenlyText.heading, maxLines: 1, overflow: TextOverflow.ellipsis)),
+          Expanded(
+            child: subtitle == null
+                ? Text(title, style: EvenlyText.heading, maxLines: 1, overflow: TextOverflow.ellipsis)
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(title, style: EvenlyText.heading, maxLines: 1, overflow: TextOverflow.ellipsis),
+                      const SizedBox(height: 2),
+                      Text(subtitle!, style: EvenlyText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
+                    ],
+                  ),
+          ),
           if (action != null)
             TextButton(
               onPressed: onAction,
