@@ -46,20 +46,20 @@ abstract final class EvenlyAssets {
   /// Mind nefes egzersizlerinin kendi (amber tonlu, kare) görselleri.
   static AssetSlot breath(String path) => AssetSlot('breath:$path', path, aspect: 1, focal: Alignment.center);
   static const progressCard = AssetSlot('progress_card', '$root/cards/progress_card.webp', aspect: 16 / 9);
-  static const onboardingHero = AssetSlot('onboarding_hero', '$root/cards/onboarding_hero.webp', aspect: 9 / 16, focal: Alignment.center);
+  static const onboardingHero = AssetSlot('onboarding_hero', '$root/cards/onboarding_hero.webp', aspect: 9 / 16, focal: Alignment(0, -0.85)); // kişi üst yarıda
 
   static AssetSlot program(String id) =>
       AssetSlot('program_$id', '$root/programs/$id.webp', aspect: 25 / 11, focal: Alignment(_programFocal[id] ?? 0.5, 0));
 
   /// Program görsellerinde kişinin yatay yeri (BoxFit.cover hizası, -1 sol … 1 sağ).
-  /// Kare kartta kişi ortada kalsın diye görsellere bakılarak ayarlandı.
+  /// Kare kartta kişi ortada kalsın diye görsellere bakılarak ayarlandı (görsel seti v2, 2026-12).
   static const _programFocal = <String, double>{
-    'active_start': 0.59, 'back_scapula': 0.42, 'balance_daily': 0.37, 'bodyweight_strength': 0.48,
-    'breath_break': 0.18, 'conditioning_base': 0.59, 'conditioning_two': 0.37, 'core_pelvis': 0.5,
-    'desk_break': 0.29, 'dumbbell_strength': 0.44, 'evening_unwind': 0.44, 'flexible_mobile': 0.81,
-    'hip_opener': 0.37, 'low_back_hips_break': 0.44, 'lower_body': 0.59, 'morning_opener': 0.44,
-    'neck_shoulder_break': -0.6, 'quiet_cardio': 0.66, 'steady_steps': 0.66, 'strength_start': 0.59,
-    'tempo_up': 0.59, 'upper_posture': 0.66, 'upright_easy': 0.59,
+    'active_start': 0.36, 'back_scapula': 0.54, 'balance_daily': 0.43, 'bodyweight_strength': 0.79,
+    'breath_break': 0.54, 'conditioning_base': 0.43, 'conditioning_two': 0.64, 'core_pelvis': 0.43,
+    'desk_break': 0.79, 'dumbbell_strength': 1, 'evening_unwind': 0.36, 'flexible_mobile': 0.89,
+    'hip_opener': 0.36, 'low_back_hips_break': 0.89, 'lower_body': 0.54, 'morning_opener': 0.64,
+    'neck_shoulder_break': 0.43, 'quiet_cardio': 0.36, 'steady_steps': 0.5, 'strength_start': 0.43,
+    'tempo_up': 0.54, 'upper_posture': 0.61, 'upright_easy': 0.57,
   };
   static AssetSlot goal(String goal) => AssetSlot('goal_$goal', '$root/goals/$goal.webp', aspect: 1);
   static AssetSlot category(String cat) => AssetSlot('category_$cat', '$root/categories/$cat.webp', aspect: 3 / 2);
