@@ -102,6 +102,44 @@ Ayrıntı, veri haritası, deploy adımı ve telefonda bakılacaklar: `docs/back
 - Bu bölümde sağlayıcılar ve Firebase kuralları da değişti (ürün sahibinin izniyle). **Kurallar deploy edilmedi.**
 - `flutter test` **625 test geçti** (+26 senkron testi); `flutter analyze` yeni uyarı yok.
 
+## 10e. Hedef Yolculuğu J3–J5 (2026-12-07, dal `feat/journey`, bulut oturumu — cihazda denenmedi)
+
+| Commit | İçerik |
+|---|---|
+| `2bea8fe` | **J3** Kontrol noktası testleri (hafta 0 başlangıç + her 4 hafta), sonuç kaydı ve yedek birleştirme, cihazda kilo geçmişi, İlerleme'de kilo ve test grafikleri, haritada sonuçlar |
+| `aa8dab4` | **J4** Kural tabanlı koç mesajları (19 Bugün + 6 seans sonu kuralı), 1+ hafta aradan sonra ilk seans %20 hafif, haritada isteğe bağlı haftalık bildirim |
+| `acfa27c` | **J5** Sekmelerde kademeli giriş (sekmeye dönünce yeniden oynar), basma geri bildirimi, sayarak artan sayılar, sayfa geçişi, haritada çizilerek gelen yol, hafta/faz/iyileşme kutlaması |
+| (bu commit) | Ekran görüntüsü aracı + `docs/design/screens/` + `docs/design/IMAGE_BRIEF_V2.md` |
+
+**Doğrulama:** `flutter test test/evenly test/sync` → **679 test geçti** (Flutter 3.29.3, bulut kapsayıcısı). `flutter analyze` yeni uyarı yok (yalnızca eski bilgi notları).
+
+**Veri ve gizlilik:** Test sonuçları `progress` belgesinin içinde (`checkpoints`), kilo içermez → Firestore kuralı değişmedi, deploy gerekmez. Kilo geçmişi yalnızca cihazda (`evenly_body_weight_log_v1`), yedeğe ve Analytics'e girmez. Bildirim mevcut `NotificationService`'e eklenen tek metotla kurulur; tam zamanlı alarm izni istemez.
+
+**Ekranlara nereden ulaşılır:**
+- Bugün sekmesi: en üstte **Koçun** kartı; kontrol haftasındaysan **"Bu hafta kontrol noktası"** kartı (hafta 0'da "Başlangıç testi") → test ekranı.
+- Yolculuk kartı → harita simgesi → **Yolculuk haritası**: kontrol haftalarında sonuçlar ve başlangıca göre fark, bulunduğun haftada "Teste başla", üstte **Haftalık hatırlatma** anahtarı.
+- İlerleme sekmesi → **Ölçümler**: kilo grafiği + "Kilo ekle", kontrol testleri grafiği (test seçme çipleri).
+- Yolculuk seansı bitince **seans özeti**: koçun satırı; hafta/faz bitişinde kutlama.
+
+**Emülatörde kontrol edilecekler:**
+1. Yeni kullanıcı: onboarding → Bugün'de "Başlangıç testi" kartı ve koç mesajı (`welcomeTest`).
+2. Test akışı: 30 sn sayaç sonunda titreşim, plank kronometresi, atla, kaydet; sonuç ekranı; kilo hedefinde "Kilo ekle".
+3. İlerleme → Ölçümler: kilo ekleyip grafiğin çizilerek gelmesi; aynı gün ikinci giriş öncekinin yerine geçmeli.
+4. Hesapla iki cihaz (ya da çıkış/giriş): test sonuçları birleşiyor, kilo hesaba gitmiyor.
+5. Seans bitir → özette koç satırı; haftanın son seansında kutlama parçacıkları.
+6. Haritada haftalık hatırlatma: izin istemi, saat seçimi, **Pazartesi** bildirimin gelmesi. Not: `tz.local` uygulamada ayarlanmıyor (UTC); an doğru hesaplanıyor ama yaz saati geçişinde 1 saat kayabilir.
+7. Hareket: sekme geçişlerinde giriş animasyonu çok sık/rahatsız edici mi; düşük donanımlı cihazda takılma; Ayarlar › Erişilebilirlik › "Animasyonları kaldır" açıkken her şey durağan mı.
+8. Sayfa geçişi Android'de yeni (kayarak belirme); iOS'ta sistem geçişi korundu.
+9. Dar ekran + büyük yazı: Bugün yolculuk kartı (harita düğmesi taşmasın diye simgeye çevrildi).
+
+**Bilinçli olarak yapılmayanlar / kararını bekleyenler:**
+- Önerideki "2+ hafta arada faz bir hafta geri gider" kuralı uygulanmadı (yalnız mesaj + ilk seans %20 hafif). Yolculuk sayacını geri almak yedek birleştirmesini (büyük olan kazanır) bozar; ayrı tasarım ister.
+- Hatırlatma günü sabit Pazartesi (saat seçilebilir). Seans günlerine göre günlük bildirim istenirse ayrı iş.
+- Kontrol testleri: önerideki "duvar meleği" ve "kalça mobilitesi" eklenmedi; duruşta plank + YTW, esneklikte otur-uzan + otur-kalk (fizyo onayı).
+- Ken Burns (fotoğrafta yavaş yakınlaşma) eklenmedi: tüm kartlarda sürekli animasyon pil/performans maliyeti.
+
+**Görsel yenileme:** `docs/design/IMAGE_BRIEF_V2.md` — tekdüzeliğin nedeni (her promptta "aynı ışık/aynı stil" kuralı), aile başına yeni dil, ChatGPT'ye verilecek mesaj. Ekran görüntüleri `docs/design/screens/*.jpg` (`flutter test tool/screenshots/capture_screens_test.dart` + `python tool/screenshots/to_jpg.py`).
+
 ## 11. Açık işler / sonraki adımlar
 - [ ] `firebase deploy --only firestore:rules` (yeni sürüm yayınlanmadan önce; `docs/backend/DATA_MAP.md` §5). **Onayın gerekiyor.**
 - [ ] Cihaz testleri (§10, §10b'de kalanlar) ve squat/kalkma eşik ayarı.
@@ -117,6 +155,8 @@ Ayrıntı, veri haritası, deploy adımı ve telefonda bakılacaklar: `docs/back
 - [ ] Eski `ai_fitness` ekranları ve `exercise_coaching` native kodu: yeni analizörler doğrulanınca kaldırılabilir.
 - [ ] `google_fonts/` içindeki yinelenen Nunito/Cinzel dosyaları temizlenebilir; `firebase_remote_config` kullanılmıyor.
 - [ ] Görseller üretildikçe `assets/evenly/` altına eklenmesi; öğretici görseller için fizyo onayı.
+- [ ] Dekoratif görsellerin `IMAGE_BRIEF_V2.md`'ye göre yeniden üretilmesi (aynı dosya adlarıyla değiştir, kod değişmez).
+- [ ] Hedef Yolculuğu J3–J5 emülatör kontrolleri (§10e).
 
 ## 12. Devam etmek için
 ```
