@@ -40,6 +40,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   int _active = 0;
   int _minutes = 10;
   int _days = 3;
+  bool _daysTouched = false;
   final Set<Equipment> _eq = {Equipment.none};
   final Set<MovementPreference> _prefs = {};
   Sex? _sex;
@@ -87,6 +88,8 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   };
 
   void _go(int i) {
+    // Kas hedefinde varsayılan 4 gün (kullanıcı seçmediyse).
+    if (!_daysTouched && _goals.contains(Goal.buildMuscle) && _days == 3) _days = 4;
     setState(() => _i = i);
     _page.animateToPage(i, duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
   }
@@ -249,8 +252,6 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
               ],
             ),
           ),
-        const SizedBox(height: 8),
-        Text('ev.onb.time'.tr(), style: EvenlyText.small),
       ],
     );
   }
@@ -276,7 +277,6 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
                 }
               }),
         ),
-      if (_goals.contains(Goal.loseWeight)) Text('ev.body.weightNote'.tr(), style: EvenlyText.small),
     ],
   );
 
@@ -315,11 +315,15 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
         spacing: 8,
         runSpacing: 8,
         children: [
-          for (final d in const [2, 3, 4, 5, 6]) EvChip('ev.onb.daysN'.tr(args: ['$d']), selected: _days == d, onTap: () => setState(() => _days = d)),
+          for (final d in const [2, 3, 4, 5, 6])
+            EvChip('ev.onb.daysN'.tr(args: ['$d']), selected: _days == d, onTap: () => setState(() {
+                  _days = d;
+                  _daysTouched = true;
+                })),
         ],
       ),
       const SizedBox(height: 14),
-      Text('ev.onb.daysHint'.tr(), style: EvenlyText.small),
+      Text((_goals.contains(Goal.buildMuscle) ? 'ev.onb.daysHintMuscle' : 'ev.onb.daysHint').tr(), style: EvenlyText.small),
     ],
   );
 
@@ -392,15 +396,6 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
             child: Text('ev.onb.targetHint'.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.breath)),
           ),
         ),
-      const SizedBox(height: 6),
-      Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(Icons.lock_outline_rounded, color: EvenlyColors.textMuted, size: 16),
-          const SizedBox(width: 8),
-          Expanded(child: Text('ev.onb.aboutPrivacy'.tr(), style: EvenlyText.small)),
-        ],
-      ),
     ],
   );
 

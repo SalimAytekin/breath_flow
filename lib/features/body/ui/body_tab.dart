@@ -84,13 +84,6 @@ class _BodyTabState extends State<BodyTab> {
                       ),
                     ),
                   ),
-                  if (_goal == Goal.loseWeight)
-                    SliverToBoxAdapter(
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 12, EvenlySpace.page, 0),
-                        child: Text('ev.body.weightNote'.tr(), style: EvenlyText.small),
-                      ),
-                    ),
                   SliverToBoxAdapter(child: const SizedBox(height: 14)),
                   SliverToBoxAdapter(
                     child: SizedBox(
