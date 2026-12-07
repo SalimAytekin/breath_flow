@@ -66,6 +66,9 @@ abstract final class EvenlyAssets {
   static AssetSlot region(String area) => AssetSlot('region_$area', '$root/regions/$area.webp', aspect: 1, focal: Alignment.center);
 
   // ── öğretici hareket görselleri ──
+  /// Hareketin ikinci pozu (bitiş). Varsa oynatıcı iki pozu tempo ile değiştirir.
+  static AssetSlot exerciseEnd(String id) =>
+      AssetSlot('exercise_${id}_b', '$root/exercises/${id}_b.webp', aspect: 4 / 3, kind: AssetKind.instructional, focal: Alignment.center);
   static AssetSlot exercise(String id) =>
       AssetSlot('exercise_$id', '$root/exercises/$id.webp', aspect: 4 / 3, kind: AssetKind.instructional, focal: Alignment.center);
 

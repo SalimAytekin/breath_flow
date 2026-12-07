@@ -244,7 +244,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
                 const SizedBox(height: 6),
                 Text(_setLine(c), style: EvenlyText.caption, textAlign: TextAlign.center),
                 const SizedBox(height: 16),
-                ExerciseMedia(exercise: ex, height: (h * (isWork ? 0.30 : 0.22)).clamp(140.0, 300.0)),
+                ExerciseMedia(exercise: ex, height: (h * (isWork ? 0.30 : 0.22)).clamp(140.0, 300.0), animate: true),
                 const SizedBox(height: 18),
                 _counter(c, accent),
                 const SizedBox(height: 10),

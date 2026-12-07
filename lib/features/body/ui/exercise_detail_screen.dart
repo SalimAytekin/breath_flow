@@ -56,7 +56,7 @@ class ExerciseDetailScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 4, EvenlySpace.page, 32),
         children: [
-          ExerciseMedia(exercise: e, height: 220),
+          ExerciseMedia(exercise: e, height: 220, animate: true),
           const SizedBox(height: 18),
           Text(e.name.of(lang), style: EvenlyText.title),
           const SizedBox(height: 10),
