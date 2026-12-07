@@ -68,6 +68,17 @@ void main() {
       expect(p.isRecoveryWeek(19), isFalse);
     });
 
+    test('kas geliştirme ikinci hedef olsa da en az 12 hafta ve Güç fazı', () {
+      final p = JourneyPlanner.create(
+          goals: const [Goal.loseWeight, Goal.buildMuscle], experience: Experience.newcomer, daysPerWeek: 3, weightKg: 83, targetWeightKg: 79);
+      expect(p.weight!.expectedWeeks, lessThan(JourneyPlanner.minMuscleWeeks));
+      expect(p.totalWeeks, JourneyPlanner.minMuscleWeeks);
+      expect(p.phases.map((s) => s.phase), contains(JourneyPhase.strength));
+      // Kas hedefi yoksa kısa kilo planı kısa kalır.
+      final lose = JourneyPlanner.create(goals: const [Goal.loseWeight], experience: Experience.newcomer, daysPerWeek: 3, weightKg: 83, targetWeightKg: 79);
+      expect(lose.totalWeeks, JourneyPlanner.minLossWeeks);
+    });
+
     test('haftalık plan seçilen gün sayısı kadar', () {
       for (final g in Goal.values) {
         for (var d = 2; d <= 6; d++) {
@@ -140,6 +151,17 @@ void main() {
         return lv.reduce((a, b) => a + b) / lv.length;
       }
       expect(avg(12), greaterThan(avg(0)));
+    });
+
+    test('10 dk seçen yeni başlayanın Temel seansı süreye yakın (ısınma/soğuma geri gelir)', () {
+      final plan = JourneyPlanner.create(goals: const [Goal.loseWeight, Goal.buildMuscle], experience: Experience.newcomer, daysPerWeek: 3);
+      for (var w = 0; w < 4; w++) {
+        if (plan.isRecoveryWeek(w)) continue; // toparlanma haftası bilerek kısa
+        for (var d = 0; d < 3; d++) {
+          final s = gen.build(plan, w, d, none, minutes: 10);
+          expect(s.totalSeconds, greaterThanOrEqualTo(10 * 60 * 0.7), reason: 'w$w d$d: ${s.totalSeconds}s');
+        }
+      }
     });
 
     test('Temel fazda 2 set ve yeni başlayana zıplama yok, süre uzun seçilse bile', () {

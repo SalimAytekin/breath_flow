@@ -229,8 +229,17 @@ class NotificationService {
   /// Hedef Yolculuğu haftalık hatırlatması (Evenly). Her hafta aynı gün ve
   /// saatte; tam zamanlı alarm izni gerektirmez. Metin çağıran tarafta çevrilir.
   static const journeyReminderId = 40;
+  /// Antrenman günü hatırlatmaları 40..46 kimliklerini kullanır (gün başına bir).
+  static const journeyReminderIds = [40, 41, 42, 43, 44, 45, 46];
+
+  Future<void> cancelJourneyReminders() async {
+    for (final id in journeyReminderIds) {
+      await cancelReminder(id);
+    }
+  }
 
   Future<bool> scheduleWeeklyJourneyReminder({
+    int id = journeyReminderId,
     required DateTime firstAt,
     required String title,
     required String body,
@@ -249,7 +258,7 @@ class NotificationService {
       );
       // Cihaz saatindeki an, saat dilimi bilgisinden bağımsız olarak doğru anı verir.
       await _flutterLocalNotificationsPlugin.zonedSchedule(
-        journeyReminderId,
+        id,
         title,
         body,
         tz.TZDateTime.from(firstAt, tz.local),

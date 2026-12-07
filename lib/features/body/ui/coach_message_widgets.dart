@@ -140,7 +140,44 @@ class CoachAfterSessionLine extends StatelessWidget {
   }
 }
 
-/// Haritada: haftalık hatırlatma (yerel bildirim, isteğe bağlı).
+/// Antrenman günü hatırlatmalarını kurar ya da kapatır ve kaydeder. İzin
+/// verilmezse ya da kurulamazsa kapalı olarak kaydedip öyle döndürür.
+/// Haritadaki kart ve onboarding sonu aynı yolu kullanır.
+///
+/// Metinler çağrıdan önce çevrilir; [context] yalnızca o an okunur, böylece
+/// ekran kapanırken de güvenle tamamlanır.
+Future<JourneyReminderPrefs> applyJourneyReminder(BuildContext context, JourneyReminderPrefs next, {int? minutes}) async {
+  final ns = NotificationService.instance;
+  minutes ??= context.read<BodyProfile>().minutes;
+  final title = 'ev.reminder.title'.tr();
+  final body = 'ev.reminder.body'.tr(args: ['$minutes']);
+  final channel = 'ev.reminder.channel'.tr();
+  var p = next;
+  await ns.cancelJourneyReminders();
+  if (p.on) {
+    var ok = await ns.requestPermissions();
+    if (ok) {
+      final days = p.days.toSet().toList()..sort();
+      for (var i = 0; i < days.length && ok; i++) {
+        ok = await ns.scheduleWeeklyJourneyReminder(
+          id: NotificationService.journeyReminderIds[i],
+          firstAt: JourneyReminderPrefs.nextFire(DateTime.now(), days[i], p.hour, p.minute),
+          title: title,
+          body: body,
+          channelName: channel,
+        );
+      }
+    }
+    if (!ok) {
+      await ns.cancelJourneyReminders();
+      p = p.copyWith(on: false);
+    }
+  }
+  await p.save();
+  return p;
+}
+
+/// Haritada: antrenman günü hatırlatması (yerel bildirim, isteğe bağlı).
 class JourneyReminderTile extends StatefulWidget {
   const JourneyReminderTile({super.key});
 
@@ -160,31 +197,13 @@ class _JourneyReminderTileState extends State<JourneyReminderTile> {
     });
   }
 
-  Future<bool> _schedule(JourneyReminderPrefs p) {
-    final days = context.read<BodyProfile>().daysPerWeek;
-    return NotificationService.instance.scheduleWeeklyJourneyReminder(
-      firstAt: JourneyReminderPrefs.nextFire(DateTime.now(), p.weekday, p.hour, p.minute),
-      title: 'ev.reminder.title'.tr(),
-      body: 'ev.reminder.body'.tr(args: ['$days']),
-      channelName: 'ev.reminder.channel'.tr(),
-    );
-  }
-
   Future<void> _apply(JourneyReminderPrefs next) async {
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.maybeOf(context);
-    var p = next;
-    if (p.on) {
-      final granted = await NotificationService.instance.requestPermissions();
-      final ok = granted && mounted && await _schedule(p);
-      if (!ok) {
-        p = p.copyWith(on: false);
-        messenger?.showSnackBar(SnackBar(content: Text('ev.reminder.failed'.tr())));
-      }
-    } else {
-      await NotificationService.instance.cancelReminder(NotificationService.journeyReminderId);
-    }
-    await p.save();
+    // Gün seçilmemişse planın önerdiği antrenman günleri.
+    final withDays = next.weekdays.isEmpty ? next.copyWith(weekdays: suggestedWeekdays(context.read<BodyProfile>().daysPerWeek)) : next;
+    final p = await applyJourneyReminder(context, withDays);
+    if (next.on && !p.on) messenger?.showSnackBar(SnackBar(content: Text('ev.reminder.failed'.tr())));
     if (mounted) {
       setState(() {
         _prefs = p;
@@ -205,7 +224,7 @@ class _JourneyReminderTileState extends State<JourneyReminderTile> {
     final p = _prefs;
     if (p == null) return const SizedBox.shrink();
     final time = MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay(hour: p.hour, minute: p.minute), alwaysUse24HourFormat: true);
-    final day = DateFormat.EEEE(context.locale.toString()).format(DateTime(2024, 1, p.weekday)); // 1 Ocak 2024 Pazartesi
+    final day = p.days.map((d) => weekdayShort(context, d)).join(', ');
     return EvCard(
       padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
       onTap: _busy || !p.on ? null : _pickTime,

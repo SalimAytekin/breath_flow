@@ -8,19 +8,34 @@ class JourneyReminderPrefs {
   static const key = 'evenly_journey_reminder_v1';
 
   final bool on;
-  final int weekday; // 1 = Pazartesi
+  final int weekday; // 1 = Pazartesi; eski tek günlük ayar
+  /// Antrenman günleri (1 = Pazartesi). Boş değilse her biri için ayrı
+  /// hatırlatma kurulur; boşsa yalnızca [weekday].
+  final List<int> weekdays;
   final int hour;
   final int minute;
-  const JourneyReminderPrefs({this.on = false, this.weekday = DateTime.monday, this.hour = 9, this.minute = 0});
+  const JourneyReminderPrefs({this.on = false, this.weekday = DateTime.monday, this.weekdays = const [], this.hour = 9, this.minute = 0});
 
-  JourneyReminderPrefs copyWith({bool? on, int? weekday, int? hour, int? minute}) =>
-      JourneyReminderPrefs(on: on ?? this.on, weekday: weekday ?? this.weekday, hour: hour ?? this.hour, minute: minute ?? this.minute);
+  /// Hatırlatma kurulan günler.
+  List<int> get days => weekdays.isEmpty ? [weekday] : weekdays;
 
-  Map<String, dynamic> toJson() => {'on': on, 'weekday': weekday, 'hour': hour, 'minute': minute};
+  JourneyReminderPrefs copyWith({bool? on, int? weekday, List<int>? weekdays, int? hour, int? minute}) => JourneyReminderPrefs(
+        on: on ?? this.on,
+        weekday: weekday ?? this.weekday,
+        weekdays: weekdays ?? this.weekdays,
+        hour: hour ?? this.hour,
+        minute: minute ?? this.minute,
+      );
+
+  Map<String, dynamic> toJson() => {'on': on, 'weekday': weekday, 'weekdays': weekdays, 'hour': hour, 'minute': minute};
 
   factory JourneyReminderPrefs.fromJson(Map<String, dynamic> j) => JourneyReminderPrefs(
         on: j['on'] == true,
         weekday: ((j['weekday'] as num?)?.toInt() ?? DateTime.monday).clamp(1, 7),
+        weekdays: [
+          for (final d in (j['weekdays'] as List? ?? const []))
+            if (d is num && d >= 1 && d <= 7) d.toInt(),
+        ],
         hour: ((j['hour'] as num?)?.toInt() ?? 9).clamp(0, 23),
         minute: ((j['minute'] as num?)?.toInt() ?? 0).clamp(0, 59),
       );

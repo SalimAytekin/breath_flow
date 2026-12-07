@@ -56,8 +56,10 @@ String weekdayShort(BuildContext context, int weekday) => DateFormat.E(context.l
 String durationLabel(JourneyPlan plan) {
   final w = plan.weight;
   if (w != null) {
-    final lo = w.minWeeks.clamp(JourneyPlanner.minLossWeeks, JourneyPlanner.maxLossWeeks);
+    // Plan kilo hızından uzun olabilir (ör. kas hedefi en az 12 hafta).
+    final lo = w.minWeeks.clamp(JourneyPlanner.minLossWeeks, JourneyPlanner.maxLossWeeks).clamp(plan.totalWeeks, 99);
     final hi = w.maxWeeks.clamp(lo, JourneyPlanner.maxLossWeeks + 8);
+    if (hi <= lo) return 'ev.journey.weeksN'.tr(args: ['$lo']);
     return 'ev.journey.weeksRange'.tr(args: ['$lo', '$hi']);
   }
   return 'ev.journey.weeksN'.tr(args: ['${plan.totalWeeks}']);

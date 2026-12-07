@@ -92,6 +92,7 @@ class JourneyPlanner {
   static const maxWeeklyLossShare = 0.01; // vücut ağırlığının %1'i
   static const minLossWeeks = 8;
   static const maxLossWeeks = 26;
+  static const minMuscleWeeks = 12;
 
   /// Kilo farkından süre aralığı. Hız haftada 0,5 kg, vücut ağırlığının %1'ini geçmez.
   static WeightTimeline? weightTimeline(double? currentKg, double? targetKg) {
@@ -116,12 +117,15 @@ class JourneyPlanner {
   }) {
     final primary = goals.isEmpty ? Goal.posture : goals.first;
     final weight = primary == Goal.loseWeight ? weightTimeline(weightKg, targetWeightKg) : null;
-    final total = switch (primary) {
+    var total = switch (primary) {
       Goal.loseWeight => (weight?.expectedWeeks ?? 16).clamp(minLossWeeks, maxLossWeeks),
       Goal.buildMuscle => 16,
       Goal.conditioning => 12,
       Goal.posture || Goal.flexibility || Goal.balance => 8,
     };
+    // Kas geliştirme ikinci hedef olsa da bir Güç fazı gerekir; kas
+    // uyumu için en az 12 hafta.
+    if (goals.contains(Goal.buildMuscle) && total < minMuscleWeeks) total = minMuscleWeeks;
     final foundation = experience == Experience.regular ? 2 : 4;
     final rest = total - foundation;
     final hasStrength = total >= 12;

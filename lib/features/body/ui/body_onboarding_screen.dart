@@ -8,11 +8,13 @@ import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../providers/user_preferences_provider.dart';
 import '../application/body_state.dart';
+import '../application/journey_reminder.dart';
 import '../domain/body_models.dart';
 import '../domain/journey.dart';
 import 'body_common.dart';
 import 'journey_widgets.dart';
 import 'body_labels.dart';
+import 'coach_message_widgets.dart' show applyJourneyReminder;
 
 /// "Koçunla tanış": sağlık anketi değil, kişiselleştirme. Tıbbi soru yok;
 /// kısa bir genel güvenlik bilgisi var. Sonunda ilk seansa yönlendirir.
@@ -45,6 +47,8 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   int _height = 168;
   int _weight = 70;
   int? _target;
+  bool _remind = true;
+  TimeOfDay _remindAt = const TimeOfDay(hour: 19, minute: 0);
 
   bool get _losing => _goals.contains(Goal.loseWeight);
 
@@ -78,7 +82,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
 
   bool get _canNext => switch (_i) {
     1 => _goals.isNotEmpty,
-    _aboutStep => _sex != null,
+    _aboutStep => _sex != null && (!_losing || _target != null),
     _ => true,
   };
 
@@ -88,6 +92,14 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   }
 
   Future<void> _finish({required bool startNow}) async {
+    // İzin penceresi onboarding açıkken çıksın: profil kaydedilince bu ekran
+    // kapanır (ilk açılışta uygulama girişi hesap ekranına geçer).
+    await applyJourneyReminder(
+      context,
+      JourneyReminderPrefs(on: _remind, weekdays: suggestedWeekdays(_days), hour: _remindAt.hour, minute: _remindAt.minute),
+      minutes: _minutes,
+    );
+    if (!mounted) return;
     final profile = context.read<BodyProfile>();
     final progress = context.read<BodyProgress>();
     profile
@@ -370,6 +382,16 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
           max: _weight,
           onChanged: (v) => setState(() => _target = v),
         ),
+      if (_losing)
+        // Seçimden sonra da yer kaplar: kaybolup sayfayı kaydırmasın.
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: AnimatedOpacity(
+            opacity: _target == null ? 1 : 0,
+            duration: const Duration(milliseconds: 250),
+            child: Text('ev.onb.targetHint'.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.breath)),
+          ),
+        ),
       const SizedBox(height: 6),
       Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -421,6 +443,37 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     targetWeightKg: _losing ? _targetKg.toDouble() : null,
   );
 
+  /// Antrenman günlerinde hatırlatma: varsayılan açık; izin "Yolculuğa başla"da istenir.
+  Widget _reminderCard() {
+    final days = suggestedWeekdays(_days).map((d) => weekdayShort(context, d)).join(', ');
+    final time = MaterialLocalizations.of(context).formatTimeOfDay(_remindAt, alwaysUse24HourFormat: true);
+    return EvCard(
+      padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
+      onTap: _remind
+          ? () async {
+              final t = await showTimePicker(context: context, initialTime: _remindAt);
+              if (t != null && mounted) setState(() => _remindAt = t);
+            }
+          : null,
+      child: Row(
+        children: [
+          const Icon(Icons.notifications_active_outlined, color: EvenlyColors.move),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('ev.reminder.ask'.tr(), style: EvenlyText.bodyStrong),
+                Text(_remind ? 'ev.reminder.askSub'.tr(args: [days, time]) : 'ev.reminder.off'.tr(), style: EvenlyText.small),
+              ],
+            ),
+          ),
+          Switch(value: _remind, activeColor: EvenlyColors.move, onChanged: (v) => setState(() => _remind = v)),
+        ],
+      ),
+    );
+  }
+
   Widget _readyStep() {
     final plan = _plan;
     final lang = evLang(context);
@@ -446,7 +499,9 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
           const SizedBox(height: 10),
           EvMeta(Icons.tune_rounded, 'ev.onb.adaptsNote'.tr(), color: EvenlyColors.textBody),
         ],
-        const SizedBox(height: 28),
+        const SizedBox(height: 14),
+        EvFadeIn(delay: 320, child: _reminderCard()),
+        const SizedBox(height: 24),
         if (widget.root)
           // İlk açılış: sıradaki adım hesap ekranı.
           EvButton('ev.journey.begin'.tr(), icon: Icons.arrow_forward_rounded, onPressed: () => _finish(startNow: false))

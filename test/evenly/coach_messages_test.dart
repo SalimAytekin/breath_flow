@@ -164,6 +164,10 @@ void main() {
       expect(JourneyReminderPrefs.nextFire(wed, DateTime.friday, 18, 0), DateTime(2026, 12, 11, 18));
       final p = JourneyReminderPrefs.fromJson(const JourneyReminderPrefs(on: true, hour: 7, minute: 15).toJson());
       expect((p.on, p.weekday, p.hour, p.minute), (true, DateTime.monday, 7, 15));
+      expect(p.days, [DateTime.monday]); // eski tek günlük ayar
+      final t = JourneyReminderPrefs.fromJson(const JourneyReminderPrefs(on: true, weekdays: [1, 3, 5], hour: 19).toJson());
+      expect(t.days, [1, 3, 5]);
+      expect(JourneyReminderPrefs.fromJson(const {'on': true, 'weekdays': [0, 3, 9, 'x']}).days, [3]);
     });
   });
 

@@ -221,6 +221,12 @@ class JourneySessionBuilder {
       cooldown = const [];
       s = assemble(main, sets, warmup, cooldown);
     }
+    // Kısa kaldıysa önce kısaltılmış ısınma/soğumayı geri koy: süreyi
+    // doldurmanın en güvenli yolu (her fazda, toparlanma haftasında da).
+    if (s.totalSeconds < target * 0.8 && (warmup.length < warm.length || cooldown.length < cool.length)) {
+      final fuller = assemble(main, sets, warm, cool);
+      if (fuller.totalSeconds <= target * 1.1) s = fuller;
+    }
     // Çok kısaysa (uzun seans isteyen, ileri faz) bir set ekle. Temel fazda ve
     // toparlanma haftasında set sayısı sabit kalır.
     if (!light && phase != JourneyPhase.foundation && !plan.isRecoveryWeek(week) && s.totalSeconds < target * 0.7 && sets < 4) {
