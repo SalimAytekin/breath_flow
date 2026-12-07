@@ -36,9 +36,12 @@ class BodyProfile extends ChangeNotifier {
   bool onboardingDone = false;
   bool voiceGuide = true;
   bool loaded = false;
+  /// Vücut bilgilerinin hesapta saklanmasına açık rıza (varsayılan hayır).
+  bool metricsConsent = false;
 
-  /// Vücut ölçüleri: yalnızca kalori tahmini için. Hesap yedeğine ve
-  /// Analytics'e girmez, sadece bu cihazda saklanır.
+  /// Vücut ölçüleri: kalori tahmini ve yolculuk için. Analytics'e asla girmez.
+  /// Hesap yedeğine yalnızca kullanıcı [metricsConsent] ile açık rıza verirse
+  /// girer (KVKK: sağlık verisi); aksi hâlde yalnızca bu cihazda kalır.
   double? weightKg;
   int? heightCm;
   int? birthYear;
@@ -116,6 +119,7 @@ class BodyProfile extends ChangeNotifier {
         .toSet();
     onboardingDone = j['done'] == true;
     voiceGuide = j['voice'] != false;
+    metricsConsent = j['metricsConsent'] == true;
     updatedAt = j['updatedAt'] is String ? DateTime.tryParse(j['updatedAt'] as String) : null;
   }
 
@@ -135,8 +139,65 @@ class BodyProfile extends ChangeNotifier {
         'preferences': preferences.map((e) => e.name).toList(),
         'done': onboardingDone,
         'voice': voiceGuide,
+        if (metricsConsent) 'metricsConsent': true,
         if (updatedAt != null) 'updatedAt': updatedAt!.toIso8601String(),
       };
+
+  /// Hesap yedeği: [toBackup] ve rıza varsa vücut bilgileri ile kilo geçmişi.
+  Map<String, dynamic> toCloud() => {
+        ...toBackup(),
+        if (metricsConsent)
+          'metrics': {
+            if (weightKg != null) 'kg': weightKg,
+            if (heightCm != null) 'height': heightCm,
+            if (birthYear != null) 'birthYear': birthYear,
+            if (sex != null) 'sex': sex!.name,
+            if (targetWeightKg != null) 'target': targetWeightKg,
+            'log': weightLog.map((e) => e.toJson()).toList(),
+          },
+      };
+
+  /// Hesaptan gelen profili uygular; rıza varsa vücut bilgilerini de alır.
+  /// Kilo geçmişi gün gün birleşir (iki cihazın kayıtları kaybolmaz).
+  Future<void> applyCloud(Map<String, dynamic> j) async {
+    _apply(j);
+    final m = j['metrics'];
+    if (metricsConsent && m is Map) {
+      weightKg = (m['kg'] as num?)?.toDouble() ?? weightKg;
+      heightCm = (m['height'] as num?)?.toInt() ?? heightCm;
+      birthYear = (m['birthYear'] as num?)?.toInt() ?? birthYear;
+      if (m['sex'] is String) sex = _byName(Sex.values, m['sex'] as String, Sex.unspecified);
+      targetWeightKg = (m['target'] as num?)?.toDouble();
+      for (final e in (m['log'] as List? ?? const []).whereType<Map>()) {
+        final w = WeightEntry.fromJson(Map<String, dynamic>.from(e));
+        if (w != null && !weightLog.any((x) => _sameDay(x.at, w.at))) addWeightEntry(weightLog, w);
+      }
+      await _persistMetrics();
+    }
+    await _persist();
+  }
+
+  static bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
+
+  /// Vücut bilgilerinin hesapta saklanması için rıza ver / geri al. Geri
+  /// alınınca sonraki eşitlemede hesaptaki kopya silinir (yedek yeniden yazılır).
+  Future<void> setMetricsConsent(bool v) async {
+    if (metricsConsent == v) return;
+    metricsConsent = v;
+    await save();
+  }
+
+  Future<void> _persistMetrics() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (weightKg != null) await prefs.setDouble(_weightKey, weightKg!);
+    await prefs.setString(_weightLogKey, jsonEncode(weightLog.map((e) => e.toJson()).toList()));
+    await prefs.setString(_metricsKey, jsonEncode({
+      if (heightCm != null) 'height': heightCm,
+      if (birthYear != null) 'birthYear': birthYear,
+      if (sex != null) 'sex': sex!.name,
+      if (targetWeightKg != null) 'target': targetWeightKg,
+    }));
+  }
 
   /// Hesaptan gelen profili uygular (zaman damgası değişmez).
   Future<void> applyBackup(Map<String, dynamic> j) async {
@@ -168,6 +229,8 @@ class BodyProfile extends ChangeNotifier {
       await prefs.setDouble(_weightKey, weightKg!);
       await prefs.setString(_weightLogKey, jsonEncode(weightLog.map((e) => e.toJson()).toList()));
     }
+    // Rıza varsa hesap yedeği güncellensin (yeni olan kazanır).
+    if (metricsConsent) await save();
   }
 
   /// Kilo geçmişini siler (güncel kilo kalır).

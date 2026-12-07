@@ -12,7 +12,7 @@ import 'checkpoint_screen.dart';
 
 String _kg(double v) => '${v.toStringAsFixed(v == v.roundToDouble() ? 0 : 1)} kg';
 
-/// İlerleme sekmesi: kilo (yalnızca cihazda) ve kontrol testi grafikleri.
+/// İlerleme sekmesi: kilo (rızayla hesaba yedeklenir) ve kontrol testi grafikleri.
 class MeasuresSection extends StatefulWidget {
   const MeasuresSection({super.key});
 
@@ -34,7 +34,7 @@ class _MeasuresSectionState extends State<MeasuresSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _WeightCard(log: profile.weightLog),
+        _WeightCard(log: profile.weightLog, consent: profile.metricsConsent),
         const SizedBox(height: 12),
         EvCard(
           child: Column(
@@ -73,7 +73,8 @@ class _MeasuresSectionState extends State<MeasuresSection> {
 
 class _WeightCard extends StatelessWidget {
   final List<WeightEntry> log;
-  const _WeightCard({required this.log});
+  final bool consent;
+  const _WeightCard({required this.log, required this.consent});
 
   @override
   Widget build(BuildContext context) {
@@ -93,8 +94,17 @@ class _WeightCard extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 4),
-          Text('ev.progress.weightPrivate'.tr(), style: EvenlyText.small),
+          Row(
+            children: [
+              Expanded(child: Text('ev.progress.weightBackup'.tr(), style: EvenlyText.body)),
+              Switch(
+                value: consent,
+                activeColor: EvenlyColors.coach,
+                onChanged: (v) => context.read<BodyProfile>().setMetricsConsent(v),
+              ),
+            ],
+          ),
+          Text((consent ? 'ev.progress.weightBackupOn' : 'ev.progress.weightPrivate').tr(), style: EvenlyText.small),
           const SizedBox(height: 12),
           if (pts.isEmpty)
             Text('ev.progress.weightEmpty'.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.textBody))

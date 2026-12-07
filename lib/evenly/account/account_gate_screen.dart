@@ -4,6 +4,8 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../features/body/application/body_state.dart';
+
 import '../../providers/auth_provider.dart';
 import '../../widgets/legal_dialogs.dart';
 import '../assets/evenly_assets.dart';
@@ -30,6 +32,8 @@ class _AccountGateScreenState extends State<AccountGateScreen> {
   final _password = TextEditingController();
   bool _signup = true;
   bool _consent = false;
+  /// Vücut bilgilerinin hesapta saklanmasına açık rıza: isteğe bağlı, boş başlar.
+  bool _metricsConsent = false;
   bool _obscure = true;
   String? _localError;
   String? _info;
@@ -59,6 +63,8 @@ class _AccountGateScreenState extends State<AccountGateScreen> {
     });
     if (_localError != null) return;
     FocusScope.of(context).unfocus();
+    await context.read<BodyProfile>().setMetricsConsent(_metricsConsent);
+    if (!mounted) return;
     if (_signup) {
       await auth.signUpWithEmail(email, pass);
     } else {
@@ -75,6 +81,8 @@ class _AccountGateScreenState extends State<AccountGateScreen> {
       _localError = null;
       _info = null;
     });
+    await context.read<BodyProfile>().setMetricsConsent(_metricsConsent);
+    if (!mounted) return;
     await context.read<AuthProvider>().signInWithGoogle();
   }
 
@@ -204,6 +212,31 @@ class _AccountGateScreenState extends State<AccountGateScreen> {
                       ),
                     ),
                   ],
+                  const SizedBox(height: 4),
+                  Semantics(
+                    checked: _metricsConsent,
+                    child: InkWell(
+                      onTap: () => setState(() => _metricsConsent = !_metricsConsent),
+                      borderRadius: BorderRadius.circular(EvenlySpace.radiusTile),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Checkbox(
+                            value: _metricsConsent,
+                            activeColor: EvenlyColors.move,
+                            checkColor: EvenlyColors.onMove,
+                            onChanged: (v) => setState(() => _metricsConsent = v ?? false),
+                          ),
+                          Expanded(
+                            child: Padding(
+                              padding: const EdgeInsets.only(top: 12),
+                              child: Text('ev.account.metricsConsent'.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.textBody)),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
                   if (error != null) ...[
                     const SizedBox(height: 10),
                     Text(error, style: EvenlyText.small.copyWith(color: EvenlyColors.danger)),

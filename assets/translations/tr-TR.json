@@ -1575,7 +1575,9 @@
       "coachHistory": "Kamera seansları",
       "measures": "Ölçümler",
       "weight": "Kilo",
-      "weightPrivate": "Yalnızca bu cihazda saklanır; hesabına ve analizlere gönderilmez.",
+      "weightPrivate": "Yalnızca bu cihazda saklanır; analizlere hiçbir zaman gönderilmez.",
+      "weightBackup": "Hesabımda yedekle",
+      "weightBackupOn": "Kilo, boy ve yaş hesabında saklanıyor; analizlere gönderilmez. İstediğin zaman kapatabilirsin.",
       "weightEmpty": "Henüz kilo kaydı yok. Girdiğin kilolar burada grafik olur.",
       "weightChange": "{} kg",
       "addWeight": "Kilo ekle",
@@ -1867,6 +1869,7 @@
       "basisFull": "Boy, kilo, yaş ve cinsiyetine göre tahmin; kişiden kişiye değişir."
     },
     "account": {
+      "metricsConsent": "İsteğe bağlı: kilo, boy, yaş ve cinsiyet bilgilerimin telefon değişince kaybolmaması için hesabımda saklanmasına açık rıza veriyorum. İstediğim zaman geri alabilirim.",
       "or": "veya",
       "google": "Google ile devam et",
       "title": "Hesabını oluştur",

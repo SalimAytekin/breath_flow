@@ -164,13 +164,13 @@ class EvenlyCloudBackup {
     final rCoach = _decode(results[2].$2);
 
     final mProgress = mergeProgress(progress.toBackup(), rProgress);
-    final mProfile = mergeProfile(profile.toBackup(), rProfile);
+    final mProfile = mergeProfile(profile.toCloud(), rProfile);
     final mCoach = mergeCoach(coach.toBackup(), rCoach == null ? null : coachListOf(rCoach['list']));
 
     _applying = true;
     try {
       if (jsonEncode(mProgress) != jsonEncode(progress.toBackup())) await progress.applyBackup(mProgress);
-      if (jsonEncode(mProfile) != jsonEncode(profile.toBackup())) await profile.applyBackup(mProfile);
+      if (jsonEncode(mProfile) != jsonEncode(profile.toCloud())) await profile.applyCloud(mProfile);
       if (jsonEncode(mCoach) != jsonEncode(coach.toBackup())) await coach.applyBackup(mCoach);
     } finally {
       _applying = false;
@@ -179,7 +179,8 @@ class EvenlyCloudBackup {
     // Yalnız hesaptakinden farklı olanları yaz.
     final writes = <Future<bool>>[
       if (rProgress == null || jsonEncode(rProgress) != jsonEncode(mProgress)) store.writeDoc(collection, docProgress, _doc(mProgress)),
-      if (rProfile == null || jsonEncode(rProfile) != jsonEncode(mProfile)) store.writeDoc(collection, docProfile, _doc(mProfile)),
+      // Profil uygulandıktan sonraki hâli yazılır: kilo geçmişi iki tarafın birleşimi olur.
+      if (rProfile == null || jsonEncode(rProfile) != jsonEncode(profile.toCloud())) store.writeDoc(collection, docProfile, _doc(profile.toCloud())),
       if (rCoach == null || jsonEncode(rCoach['list']) != jsonEncode(mCoach)) store.writeDoc(collection, docCoach, _doc(mCoach)),
     ];
     final ok = (await Future.wait(writes)).every((w) => w);

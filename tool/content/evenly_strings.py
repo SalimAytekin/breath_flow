@@ -471,6 +471,7 @@ S = {
     "energy.basisRef": ("70 kg'a göre tahmin. Kilonu girersen daha doğru olur.", "Estimated for 70 kg. Add your weight for a closer estimate."),
     "energy.basisKg": ("{} kg'a göre tahmin; kişiden kişiye değişir.", "Estimated for {} kg; it varies from person to person."),
     # hedef yolculuğu
+    "account.metricsConsent": ("İsteğe bağlı: kilo, boy, yaş ve cinsiyet bilgilerimin telefon değişince kaybolmaması için hesabımda saklanmasına açık rıza veriyorum. İstediğim zaman geri alabilirim.", "Optional: I explicitly consent to storing my weight, height, age and sex in my account so they aren't lost if I change phones. I can withdraw this anytime."),
     "account.or": ("veya", "or"), "account.google": ("Google ile devam et", "Continue with Google"),
     "journey.title": ("Yolculuğun", "Your journey"),
     "journey.map": ("Yolculuk haritası", "Journey map"), "journey.mapShort": ("Harita", "Map"),
@@ -550,7 +551,9 @@ S = {
     "check.weightPrompt": ("İstersen kilonu da kaydet. Yalnızca bu cihazda saklanır ve grafiğe eklenir.", "You can also log your weight. It stays on this device only and is added to your chart."),
     "progress.measures": ("Ölçümler", "Measurements"),
     "progress.weight": ("Kilo", "Weight"),
-    "progress.weightPrivate": ("Yalnızca bu cihazda saklanır; hesabına ve analizlere gönderilmez.", "Kept on this device only; never sent to your account or analytics."),
+    "progress.weightPrivate": ("Yalnızca bu cihazda saklanır; analizlere hiçbir zaman gönderilmez.", "Kept on this device only; never sent to analytics."),
+    "progress.weightBackup": ("Hesabımda yedekle", "Back up to my account"),
+    "progress.weightBackupOn": ("Kilo, boy ve yaş hesabında saklanıyor; analizlere gönderilmez. İstediğin zaman kapatabilirsin.", "Weight, height and age are kept in your account, never in analytics. Turn off anytime."),
     "progress.weightEmpty": ("Henüz kilo kaydı yok. Girdiğin kilolar burada grafik olur.", "No weight entries yet. The weights you log become a chart here."),
     "progress.weightChange": ("{} kg", "{} kg"),
     "progress.addWeight": ("Kilo ekle", "Log weight"),

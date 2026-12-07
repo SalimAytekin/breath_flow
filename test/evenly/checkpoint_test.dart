@@ -139,6 +139,33 @@ void main() {
       expect(log.first.at.year, 2027);
     });
 
+    test('vücut bilgileri yalnızca açık rızayla hesaba gider; kilo geçmişi birleşir', () async {
+      SharedPreferences.setMockInitialValues({});
+      final p = BodyProfile();
+      await p.ready;
+      await p.setMetrics(weightKg: 83, heightCm: 178, age: 30, sex: Sex.male, targetWeightKg: 75);
+      expect(jsonEncode(p.toCloud()).contains('metrics'), isFalse, reason: 'rıza yok');
+      await p.setMetricsConsent(true);
+      final cloud = p.toCloud();
+      final m = cloud['metrics'] as Map;
+      expect((m['kg'], m['height'], m['sex'], m['target']), (83.0, 178, 'male', 75.0));
+      expect((m['log'] as List).length, 1);
+
+      // Başka cihaz: rıza verilmiş hesap yedeği gelir, kendi kilo kaydıyla birleşir.
+      SharedPreferences.setMockInitialValues({});
+      final other = BodyProfile();
+      await other.ready;
+      await other.setWeight(80, at: DateTime(2026, 1, 1));
+      await other.applyCloud(jsonDecode(jsonEncode(cloud)) as Map<String, dynamic>);
+      expect(other.metricsConsent, isTrue);
+      expect((other.heightCm, other.sex, other.targetWeightKg), (178, Sex.male, 75.0));
+      expect(other.weightLog.length, 2);
+
+      // Rıza geri alınınca hesap kopyasında vücut bilgisi kalmaz.
+      await other.setMetricsConsent(false);
+      expect(other.toCloud().containsKey('metrics'), isFalse);
+    });
+
     test('kilo girişi geçmişe eklenir ama hesap yedeğine girmez', () async {
       SharedPreferences.setMockInitialValues({});
       final p = BodyProfile();

@@ -1567,7 +1567,9 @@
       "coachHistory": "Camera sessions",
       "measures": "Measurements",
       "weight": "Weight",
-      "weightPrivate": "Kept on this device only; never sent to your account or analytics.",
+      "weightPrivate": "Kept on this device only; never sent to analytics.",
+      "weightBackup": "Back up to my account",
+      "weightBackupOn": "Weight, height and age are kept in your account, never in analytics. Turn off anytime.",
       "weightEmpty": "No weight entries yet. The weights you log become a chart here.",
       "weightChange": "{} kg",
       "addWeight": "Log weight",
@@ -1859,6 +1861,7 @@
       "basisFull": "Estimated from your height, weight, age and sex; it varies from person to person."
     },
     "account": {
+      "metricsConsent": "Optional: I explicitly consent to storing my weight, height, age and sex in my account so they aren't lost if I change phones. I can withdraw this anytime.",
       "or": "or",
       "google": "Continue with Google",
       "title": "Create your account",
