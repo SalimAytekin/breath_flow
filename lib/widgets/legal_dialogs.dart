@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
-import 'package:breathe_flow/constants/app_colors.dart';
-import 'package:breathe_flow/constants/app_spacing.dart';
 import 'package:breathe_flow/constants/app_strings.dart';
-import 'package:breathe_flow/constants/app_typography.dart';
+import 'package:breathe_flow/evenly/theme/evenly_theme.dart';
+import 'package:breathe_flow/evenly/widgets/evenly_widgets.dart';
 
 Future<void> showPrivacyPolicyDialog(BuildContext context) {
   final sections = <_LegalSection>[
@@ -50,6 +49,7 @@ Future<void> showTermsOfUseDialog(BuildContext context) {
   );
 }
 
+/// Yasal metinler Evenly görünümünde tam sayfa açılır; metinler değişmedi.
 Future<void> _showLegalDialog(
   BuildContext context, {
   required String title,
@@ -58,77 +58,27 @@ Future<void> _showLegalDialog(
   required String contactInfo,
   required List<_LegalSection> sections,
 }) {
-  return showDialog(
-    context: context,
-    builder: (context) => AlertDialog(
-      backgroundColor: AppColors.surface,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(AppSpacing.radiusLarge),
-      ),
-      title: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+  return Navigator.of(context).push(EvPageRoute(
+    builder: (context) => EvPage(
+      title: title,
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 32),
         children: [
-          Text(
-            title,
-            style: AppTypography.titleMedium,
-          ),
-          const SizedBox(height: AppSpacing.xsmall),
-          Text(
-            subtitle,
-            style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
-          ),
-          const SizedBox(height: AppSpacing.small),
-          Text(
-            lastUpdated,
-            style: AppTypography.labelSmall.copyWith(color: AppColors.textTertiary),
-          ),
-          Text(
-            contactInfo,
-            style: AppTypography.labelSmall.copyWith(color: AppColors.textTertiary),
-          ),
+          Text(subtitle, style: EvenlyText.body),
+          const SizedBox(height: 8),
+          Text(lastUpdated, style: EvenlyText.small),
+          Text(contactInfo, style: EvenlyText.small),
+          const SizedBox(height: 20),
+          for (final section in sections) ...[
+            Text(section.title, style: EvenlyText.subheading),
+            const SizedBox(height: 6),
+            Text(section.description, style: EvenlyText.body),
+            const SizedBox(height: 20),
+          ],
         ],
       ),
-      content: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: sections
-              .map(
-                (section) => Padding(
-                  padding: const EdgeInsets.only(bottom: AppSpacing.large),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        section.title,
-                        style: AppTypography.titleSmall.copyWith(fontWeight: FontWeight.bold),
-                      ),
-                      const SizedBox(height: AppSpacing.small),
-                      Text(
-                        section.description,
-                        style: AppTypography.bodyMedium,
-                      ),
-                    ],
-                  ),
-                ),
-              )
-              .toList(),
-        ),
-      ),
-      actions: [
-        ElevatedButton(
-          onPressed: () => Navigator.of(context).pop(),
-          style: ElevatedButton.styleFrom(
-            backgroundColor: AppColors.primaryAccent,
-            foregroundColor: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppSpacing.radiusMedium),
-            ),
-          ),
-          child: Text(AppStrings.ok),
-        ),
-      ],
     ),
-  );
+  ));
 }
 
 class _LegalSection {

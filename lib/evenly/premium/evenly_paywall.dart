@@ -1,0 +1,250 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../models/premium_trigger.dart';
+import '../../providers/auth_provider.dart';
+import '../../providers/premium_provider.dart';
+import '../../services/payment_service.dart';
+import '../../widgets/legal_dialogs.dart';
+import '../assets/evenly_assets.dart';
+import '../theme/evenly_theme.dart';
+import '../widgets/evenly_widgets.dart';
+
+/// Evenly Premium ekranı. Satın alma eski akışla aynı yoldan gider
+/// ([PremiumProvider.purchasePremium]); yalnızca görünüm ve metin yeni.
+class EvenlyPaywall extends StatefulWidget {
+  const EvenlyPaywall({super.key});
+
+  static Future<void> open(BuildContext context) =>
+      Navigator.of(context).push(EvPageRoute(builder: (_) => const EvenlyPaywall()));
+
+  @override
+  State<EvenlyPaywall> createState() => _EvenlyPaywallState();
+}
+
+class _Plan {
+  final String productId;
+  final String fallbackPrice;
+  final PremiumOfferType offer;
+  final String nameKey;
+  final String periodKey;
+  final bool best;
+  const _Plan(this.productId, this.fallbackPrice, this.offer, this.nameKey, this.periodKey, {this.best = false});
+}
+
+class _EvenlyPaywallState extends State<EvenlyPaywall> {
+  // Eşleme eski diyalogla aynı: aylık = specificFeature, yıllık = bundleOffer.
+  static const _plans = [
+    _Plan('premium_yearly', '₺419,99', PremiumOfferType.bundleOffer, 'ev.pay.yearly', 'ev.pay.perYear', best: true),
+    _Plan('premium_monthly', '₺69,99', PremiumOfferType.specificFeature, 'ev.pay.monthly', 'ev.pay.perMonth'),
+  ];
+  int _sel = 0;
+  bool _busy = false;
+
+  static const _features = [
+    (Icons.route_rounded, 'ev.pay.f1', 'ev.pay.f1Sub'),
+    (Icons.center_focus_strong_rounded, 'ev.pay.f2', 'ev.pay.f2Sub'),
+    (Icons.air_rounded, 'ev.pay.f3', 'ev.pay.f3Sub'),
+    (Icons.nightlight_round, 'ev.pay.f4', 'ev.pay.f4Sub'),
+  ];
+
+  String _price(_Plan p) {
+    try {
+      return PaymentService.instance.products.firstWhere((x) => x.id == p.productId).price;
+    } catch (_) {
+      return p.fallbackPrice;
+    }
+  }
+
+  void _snack(String key, {bool error = false}) {
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+      content: Text(key.tr()),
+      backgroundColor: error ? EvenlyColors.danger : null,
+    ));
+  }
+
+  Future<void> _buy() async {
+    final premium = context.read<PremiumProvider>();
+    final plan = _plans[_sel];
+    setState(() => _busy = true);
+    try {
+      premium.trackUserAction('premium_purchase_attempted', {
+        'offerType': plan.offer.name,
+        'planType': plan.best ? 'yearly' : 'monthly',
+        'source': 'evenly_paywall',
+      });
+      final ok = await premium.purchasePremium(plan.offer);
+      if (!mounted) return;
+      if (ok) {
+        Navigator.of(context).pop();
+        _snack(premium.isTestMode ? 'ev.pay.testDone' : 'ev.pay.started');
+      } else {
+        _snack('ev.pay.cannotStart', error: true);
+      }
+    } catch (_) {
+      _snack('ev.pay.cannotStart', error: true);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _restore() async {
+    final premium = context.read<PremiumProvider>();
+    setState(() => _busy = true);
+    _snack('ev.pay.restoring');
+    await premium.restorePurchases();
+    if (!mounted) return;
+    setState(() => _busy = false);
+    if (premium.isPremiumUser) {
+      Navigator.of(context).pop();
+      _snack('ev.pay.restored');
+    } else {
+      _snack('ev.pay.noSub');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final signedIn = context.watch<AuthProvider>().isAuthenticated;
+    final already = context.watch<PremiumProvider>().isPremiumUser;
+    return EvPage(
+      title: '',
+      glow: EvenlyColors.breath,
+      bottom: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          EvButton(
+            already ? 'ev.pay.already'.tr() : 'ev.pay.cta'.tr(),
+            kind: EvButtonKind.breath,
+            onPressed: already || !signedIn || _busy ? null : _buy,
+          ),
+          if (!signedIn) ...[
+            const SizedBox(height: 6),
+            Text('ev.pay.signIn'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
+          ],
+        ],
+      ),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 0, EvenlySpace.page, 24),
+        children: [
+          Center(
+            child: Container(
+              width: 72,
+              height: 72,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: EvenlyColors.surfaceBreath,
+                border: Border.all(color: EvenlyColors.breath.withValues(alpha: 0.5), width: 2),
+              ),
+              child: Image.asset('${EvenlyAssets.root}/brand/mark.png', excludeFromSemantics: true),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Text('ev.pay.title'.tr(), style: EvenlyText.display, textAlign: TextAlign.center),
+          const SizedBox(height: 8),
+          Text('ev.pay.sub'.tr(), style: EvenlyText.body, textAlign: TextAlign.center),
+          const SizedBox(height: 24),
+          for (final (icon, title, sub) in _features)
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: 36,
+                    height: 36,
+                    decoration: BoxDecoration(color: EvenlyColors.breath.withValues(alpha: 0.16), shape: BoxShape.circle),
+                    child: Icon(icon, size: 18, color: EvenlyColors.breath),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(title.tr(), style: EvenlyText.bodyStrong),
+                        Text(sub.tr(), style: EvenlyText.small),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 10),
+          for (var i = 0; i < _plans.length; i++) ...[
+            _PlanCard(
+              name: _plans[i].nameKey.tr(),
+              price: _price(_plans[i]),
+              period: _plans[i].periodKey.tr(),
+              best: _plans[i].best,
+              selected: _sel == i,
+              onTap: () => setState(() => _sel = i),
+            ),
+            const SizedBox(height: 10),
+          ],
+          const SizedBox(height: 6),
+          Text('ev.pay.legal'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
+          const SizedBox(height: 8),
+          Wrap(
+            alignment: WrapAlignment.center,
+            children: [
+              TextButton(onPressed: _busy || !signedIn ? null : _restore, child: Text('ev.pay.restore'.tr())),
+              TextButton(onPressed: () => showTermsOfUseDialog(context), child: Text('ev.profile.terms'.tr())),
+              TextButton(onPressed: () => showPrivacyPolicyDialog(context), child: Text('ev.profile.privacy'.tr())),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _PlanCard extends StatelessWidget {
+  final String name;
+  final String price;
+  final String period;
+  final bool best;
+  final bool selected;
+  final VoidCallback onTap;
+  const _PlanCard({required this.name, required this.price, required this.period, required this.best, required this.selected, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: EvCard(
+        onTap: onTap,
+        radius: EvenlySpace.radiusTile,
+        color: selected ? EvenlyColors.surfaceBreath : EvenlyColors.surface,
+        borderColor: selected ? EvenlyColors.breath : EvenlyColors.line,
+        padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
+        child: Row(
+          children: [
+            Icon(selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
+                color: selected ? EvenlyColors.breath : EvenlyColors.textFaint),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Flexible(child: Text(name, style: EvenlyText.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                      if (best) ...[const SizedBox(width: 8), EvTag('ev.pay.best'.tr(), color: EvenlyColors.breath)],
+                    ],
+                  ),
+                  Text(period, style: EvenlyText.small),
+                ],
+              ),
+            ),
+            const SizedBox(width: 8),
+            Text(price, style: EvenlyText.subheading),
+          ],
+        ),
+      ),
+    );
+  }
+}

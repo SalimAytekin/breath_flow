@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:breathe_flow/models/user.dart';
 
@@ -230,9 +231,29 @@ class UserService {
   }
 
   // Kullanıcı verilerini sil
+  /// Hesap silinirken kullanıcıya ait alt koleksiyonlar (Evenly yedeği:
+  /// kilo/boy dahil, uyku, günlük vb.) da silinir; Firestore üst belgeyi
+  /// silince bunları kendiliğinden silmez.
+  static const userSubcollections = [
+    'evenly', 'sleep_entries', 'journal_entries', 'activities', 'favorites',
+    'stats', 'preferences', 'hrv_measurements', 'premium',
+  ];
+
   Future<void> deleteUser(String uid) async {
     try {
-      await _usersRef.doc(uid).delete();
+      final user = _usersRef.doc(uid);
+      for (final name in userSubcollections) {
+        try {
+          final docs = await user.collection(name).get();
+          for (final d in docs.docs) {
+            await d.reference.delete();
+          }
+        } catch (e) {
+          // Biri silinemese de diğerleri ve hesap silinmeye devam eder.
+          if (kDebugMode) debugPrint('deleteUser $name: $e');
+        }
+      }
+      await user.delete();
     } catch (e) {
       throw Exception('Kullanıcı verisi silinirken hata: $e');
     }

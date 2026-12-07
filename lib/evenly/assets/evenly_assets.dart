@@ -57,6 +57,9 @@ abstract final class EvenlyAssets {
 
   /// Mind nefes egzersizlerinin kendi (amber tonlu, kare) görselleri.
   static AssetSlot breath(String path) => AssetSlot('breath:$path', path, aspect: 1, focal: Alignment.center);
+  /// Mind ihtiyaç kartı için özel görsel (isteğe bağlı); yoksa ihtiyacın
+  /// nefes egzersizinin görseli kullanılır.
+  static AssetSlot need(String id) => AssetSlot('need_$id', '$root/cards/need_$id.webp', aspect: 1, focal: Alignment.center);
   static const progressCard = AssetSlot('progress_card', '$root/cards/progress_card.webp', aspect: 16 / 9);
   static const onboardingHero = AssetSlot('onboarding_hero', '$root/cards/onboarding_hero.webp', aspect: 9 / 16, focal: Alignment(0, -0.85)); // kişi üst yarıda
 

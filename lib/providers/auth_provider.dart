@@ -278,6 +278,24 @@ class AuthProvider with ChangeNotifier {
   }
 
   // Hesabı sil
+  bool get isGoogleOnly => _authService.isGoogleOnly;
+
+  /// Google hesabını yeniden doğrulayıp siler; vazgeçilirse false, hata mesajı yok.
+  Future<bool> deleteAccountWithGoogle() async {
+    try {
+      _setLoading(true);
+      return await _authService.deleteAccountWithGoogle();
+    } on FirebaseAuthException catch (e) {
+      _setError(_getAuthErrorMessage(e));
+      return false;
+    } catch (e) {
+      _setError('Hesap silinirken hata: $e');
+      return false;
+    } finally {
+      _setLoading(false);
+    }
+  }
+
   Future<bool> deleteAccount(String password) async {
     try {
       _setLoading(true);

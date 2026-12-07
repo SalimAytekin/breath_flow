@@ -67,6 +67,7 @@ Set<String> _usedKeys() {
     'ev.cap.': CoachCapability.values.map((e) => e.name).toList(),
     'ev.capSub.': CoachCapability.values.map((e) => e.name).toList(),
     'ev.level.': ['1', '2', '3'],
+    'ev.safety.': ['s1', 's2', 's3', 's4', 's5'],
     'ev.need.': [for (final m in MindCatalog.moods) ...[m.id, '${m.id}Sub']],
     'ev.onb.active': ['0', '1', '3'],
     'ev.coach.how': ['1', '2', '3', '1Sub', '2Sub', '3Sub'],

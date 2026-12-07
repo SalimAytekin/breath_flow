@@ -216,6 +216,29 @@ class AuthService {
     }
   }
 
+  /// Google ile giriş yapan hesap: şifre yok; Google ile yeniden doğrulayıp
+  /// siler. Kullanıcı Google penceresini kapatırsa false döner.
+  Future<bool> deleteAccountWithGoogle() async {
+    final user = _auth.currentUser;
+    if (user == null) return false;
+    final account = await GoogleSignIn().signIn();
+    if (account == null) return false;
+    final tokens = await account.authentication;
+    await user.reauthenticateWithCredential(GoogleAuthProvider.credential(idToken: tokens.idToken, accessToken: tokens.accessToken));
+    await _userService.deleteUser(user.uid);
+    await user.delete();
+    try {
+      await GoogleSignIn().signOut();
+    } catch (_) {}
+    return true;
+  }
+
+  /// Hesap Google ile mi açıldı (şifresi yok)?
+  bool get isGoogleOnly {
+    final p = _auth.currentUser?.providerData.map((e) => e.providerId).toSet() ?? const <String>{};
+    return p.contains('google.com') && !p.contains('password');
+  }
+
   // Hesabı sil
   Future<void> deleteAccount(String password) async {
     try {

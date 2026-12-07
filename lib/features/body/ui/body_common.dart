@@ -1,14 +1,13 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+
+import '../../../evenly/premium/evenly_paywall.dart';
 import 'package:provider/provider.dart';
 
-import '../../../data/premium_triggers_tr.dart';
 import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
-import '../../../models/premium_trigger.dart';
 import '../../../evenly/access/evenly_access.dart';
-import '../../../widgets/smart_premium_dialog.dart';
 import '../application/body_state.dart';
 import '../data/body_content.dart';
 import '../domain/body_models.dart';
@@ -25,11 +24,7 @@ import 'session_preview_screen.dart';
 
 bool isPremium(BuildContext context) => context.read<EvenlyAccess>().isPremium;
 
-void showEvenlyPremium(BuildContext context) {
-  final triggers = PremiumTriggersData.getPredefinedTriggers();
-  final t = triggers.firstWhere((t) => t.type == PremiumTriggerType.featureLimit, orElse: () => triggers.first);
-  SmartPremiumDialog.show(context, t);
-}
+void showEvenlyPremium(BuildContext context) => EvenlyPaywall.open(context);
 
 /// Bir programın kullanıcıya göre kurulmuş n'inci seansı.
 BuiltSession buildFor(BuildContext context, Program p, int index, {SessionLength length = SessionLength.standard}) {

@@ -1,18 +1,17 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import '../evenly/premium/evenly_paywall.dart';
+import '../evenly/profile/evenly_profile_screen.dart';
+import '../evenly/widgets/evenly_widgets.dart';
+import '../evenly/theme/evenly_theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import '../constants/app_strings.dart';
-import '../constants/app_colors.dart';
 import '../constants/app_spacing.dart';
-import '../constants/app_typography.dart';
 import '../providers/audio_provider.dart';
 import '../providers/premium_provider.dart';
 import '../services/payment_service.dart';
 import '../widgets/smart_premium_dialog.dart';
-import '../models/premium_trigger.dart';
-import '../data/premium_triggers_tr.dart';
-import 'profile_screen.dart';
 import '../evenly/shell/evenly_shell.dart';
 
 class MainNavigationScreen extends StatefulWidget {
@@ -114,108 +113,25 @@ with TickerProviderStateMixin {
   void _showPremiumExpiredDialog() {
     showDialog(
       context: context,
-      barrierDismissible: false,
-      builder: (context) => AlertDialog(
-        backgroundColor: AppColors.cardBackground,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Row(
-          children: [
-            Container(
-              padding: const EdgeInsets.all(8),
-              decoration: BoxDecoration(
-                color: AppColors.warning.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(
-                Icons.access_time_rounded,
-                color: AppColors.warning,
-                size: 24,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                AppStrings.premiumExpiredTitle,
-                style: AppTypography.headlineSmall.copyWith(
-                  color: AppColors.textPrimary,
-                ),
-              ),
-            ),
-          ],
-        ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              AppStrings.premiumExpiredDesc,
-              style: AppTypography.bodyMedium.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: AppColors.primaryAccent.withOpacity(0.1),
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.star_rounded,
-                    color: AppColors.primaryAccent,
-                    size: 20,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      AppStrings.premiumExpiredBenefit,
-                      style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.primaryAccent,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
+      builder: (c) => AlertDialog(
+        backgroundColor: EvenlyColors.surfaceHigh,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(EvenlySpace.radiusCard)),
+        title: Text('ev.pay.expiredTitle'.tr(), style: EvenlyText.subheading),
+        content: Text('ev.pay.expiredBody'.tr(), style: EvenlyText.body),
         actions: [
+          TextButton(onPressed: () => Navigator.pop(c), child: Text('ev.common.later'.tr())),
           TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: Text(
-              AppStrings.laterButton,
-              style: AppTypography.labelLarge.copyWith(
-                color: AppColors.textSecondary,
-              ),
-            ),
-          ),
-          ElevatedButton(
             onPressed: () {
-              Navigator.pop(context);
-              // SmartPremiumDialog ile yenileme
-              final triggers = PremiumTriggersData.getPredefinedTriggers();
-              final expiredTrigger = triggers.firstWhere(
-                (t) => t.type == PremiumTriggerType.featureLimit,
-                orElse: () => triggers.first,
-              );
-              SmartPremiumDialog.show(context, expiredTrigger);
+              Navigator.pop(c);
+              EvenlyPaywall.open(context);
             },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: AppColors.primaryAccent,
-              foregroundColor: Colors.white,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(12),
-              ),
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-            ),
-            child: Text(AppStrings.premiumExpiredRenewBtn),
+            child: Text('ev.pay.renew'.tr(), style: const TextStyle(color: EvenlyColors.breath, fontWeight: FontWeight.w700)),
           ),
         ],
       ),
     );
   }
+
 
   @override
   void didChangeDependencies() {
@@ -243,7 +159,7 @@ with TickerProviderStateMixin {
 
   void _openProfile() {
     _stopMixerSoundsOnNavigation();
-    Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PushedProfile(child: ProfileScreen())));
+    Navigator.of(context).push(EvPageRoute(builder: (_) => const EvenlyProfileScreen()));
   }
 
   /// Ana navigasyon değişiminde mixer seslerini durdur
