@@ -226,6 +226,44 @@ class NotificationService {
     }
   }
 
+  /// Hedef Yolculuğu haftalık hatırlatması (Evenly). Her hafta aynı gün ve
+  /// saatte; tam zamanlı alarm izni gerektirmez. Metin çağıran tarafta çevrilir.
+  static const journeyReminderId = 40;
+
+  Future<bool> scheduleWeeklyJourneyReminder({
+    required DateTime firstAt,
+    required String title,
+    required String body,
+    required String channelName,
+  }) async {
+    try {
+      if (!_isInitialized || !await checkNotificationsEnabled()) return false;
+      final details = NotificationDetails(
+        android: AndroidNotificationDetails(
+          'evenly_journey',
+          channelName,
+          importance: Importance.defaultImportance,
+          priority: Priority.defaultPriority,
+        ),
+        iOS: const DarwinNotificationDetails(presentAlert: true, presentSound: true),
+      );
+      // Cihaz saatindeki an, saat dilimi bilgisinden bağımsız olarak doğru anı verir.
+      await _flutterLocalNotificationsPlugin.zonedSchedule(
+        journeyReminderId,
+        title,
+        body,
+        tz.TZDateTime.from(firstAt, tz.local),
+        details,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+        matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+      );
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
   /// Hatırlatmayı iptal et
   Future<void> cancelReminder(int notificationId) async {
     try {

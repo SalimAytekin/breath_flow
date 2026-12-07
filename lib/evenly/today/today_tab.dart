@@ -9,6 +9,7 @@ import '../../features/body/ui/body_common.dart';
 import '../../features/body/ui/body_labels.dart';
 import '../../features/body/ui/body_tab.dart' show ActivePlanCard, openBodyOnboarding;
 import '../../features/body/ui/checkpoint_screen.dart';
+import '../../features/body/ui/coach_message_widgets.dart';
 import '../../features/body/ui/journey_widgets.dart';
 import '../../features/coach/application/coach_catalog.dart';
 import '../assets/evenly_assets.dart';
@@ -63,6 +64,8 @@ class TodayTab extends StatelessWidget {
                     ? _HeroOnboarding(onTap: () => openBodyOnboarding(context))
                     : progress.onJourney
                         ? Column(children: [
+                            const CoachMessageCard(),
+                            const SizedBox(height: 12),
                             if (due != null) ...[CheckpointDueCard(week: due), const SizedBox(height: 12)],
                             const EvFadeIn(child: JourneyNextCard()),
                             if (active != null) ...[const SizedBox(height: 12), ActivePlanCard(program: active)],

@@ -7,7 +7,9 @@ import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
 import '../domain/energy.dart';
 import '../domain/session_builder.dart';
+import '../domain/coach_messages.dart';
 import 'body_common.dart';
+import 'coach_message_widgets.dart';
 
 /// Seans özeti. "Nasıl geçti?" cevabı bir sonraki seansın yoğunluğunu
 /// ±%10 ayarlar; ağrı ya da sağlık bilgisi sorulmaz.
@@ -37,6 +39,9 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
   Effort? _effort;
   bool _recorded = false;
 
+  /// Yolculuk seansıysa koçun satırı (kayıttan önce, seansın sırasından hesaplanır).
+  CoachMessage? _coach;
+
   bool get _counts => widget.workSeconds >= SessionSummaryScreen.minRecordSeconds;
 
   int _kcal(EnergyBasis basis) => EnergyEstimate.display(EnergyEstimate.forPerformed(widget.session.items,
@@ -45,6 +50,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
   @override
   void initState() {
     super.initState();
+    if (_counts) _coach = CoachAfterSessionLine.forSession(context, widget.session.programId, widget.session.sessionIndex);
     if (_counts) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         await context.read<BodyProgress>().recordSession(SessionRecord(
@@ -102,6 +108,10 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
           ),
           const SizedBox(height: 4),
           EnergyNote(kcal: kcal, showValue: false),
+          if (_coach != null) ...[
+            const SizedBox(height: 12),
+            CoachAfterSessionLine(message: _coach!),
+          ],
           if (widget.easierSwaps > 0)
             Padding(
               padding: const EdgeInsets.only(top: 4),

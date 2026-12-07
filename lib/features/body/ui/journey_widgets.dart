@@ -13,6 +13,7 @@ import '../domain/session_builder.dart';
 import 'body_common.dart';
 import 'body_labels.dart';
 import 'checkpoint_screen.dart';
+import 'coach_message_widgets.dart';
 
 /// Hedef Yolculuğu arayüzü: özet (onboarding sonu, harita başı), Bugün kartı ve harita.
 
@@ -346,6 +347,8 @@ class JourneyMapScreen extends StatelessWidget {
           JourneyOverview(plan: plan, currentWeek: pos.week),
           const SizedBox(height: 10),
           Text('ev.journey.estEnd'.tr(args: [DateFormat('d MMMM y', locale).format(end)]), style: EvenlyText.small),
+          const SizedBox(height: 14),
+          const JourneyReminderTile(),
           const SizedBox(height: 18),
           for (var w = 0; w <= weeks; w++)
             _WeekNode(

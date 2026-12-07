@@ -274,6 +274,15 @@ void main() {
     'coachSetup': () => CoachSetupScreen(exercise: content.exercise('squat')!, spec: CoachSpecs.squat),
     'coachLive': () => LiveCoachScreen(exercise: content.exercise('squat')!, spec: CoachSpecs.squat, source: _QuietSource()),
     'coachResult': () => CoachResultScreen(exercise: content.exercise('squat')!, spec: CoachSpecs.squat, summary: _sampleSummary()),
+    'summaryJourney': () {
+      final s = content.builder.build(content.program('upright_easy')!, 0, const BuildContextData());
+      return _journey(SessionSummaryScreen(
+        session: BuiltSession(programId: BodyProgress.journeyId, sessionIndex: 14, title: s.title, items: s.items, removedCount: 0),
+        seconds: 900,
+        workSeconds: 600,
+        completedItems: 6,
+      ));
+    },
     'summary': () => SessionSummaryScreen(
           session: content.builder.build(content.program('upright_easy')!, 0, const BuildContextData()),
           seconds: 600,

@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:breathe_flow/features/body/domain/body_models.dart';
 import 'package:breathe_flow/features/body/domain/checkpoint.dart';
+import 'package:breathe_flow/features/body/domain/coach_messages.dart' show CoachMsg;
 import 'package:breathe_flow/features/body/domain/journey.dart';
 import 'package:breathe_flow/features/coach/application/coach_catalog.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
@@ -61,6 +62,7 @@ Set<String> _usedKeys() {
     'ev.check.how.pushUp.': PushUpVariant.values.map((e) => e.name).toList(),
     'ev.check.pushUpVariant.': PushUpVariant.values.map((e) => e.name).toList(),
     'ev.check.reach.': ['0', '1', '2', '3'],
+    'ev.coachMsg.': CoachMsg.values.map((e) => e.name).toList(),
     'ev.cap.': CoachCapability.values.map((e) => e.name).toList(),
     'ev.capSub.': CoachCapability.values.map((e) => e.name).toList(),
     'ev.level.': ['1', '2', '3'],

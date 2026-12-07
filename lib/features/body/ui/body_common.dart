@@ -12,6 +12,7 @@ import '../../../widgets/smart_premium_dialog.dart';
 import '../application/body_state.dart';
 import '../data/body_content.dart';
 import '../domain/body_models.dart';
+import '../domain/coach_messages.dart';
 import '../domain/energy.dart';
 import '../domain/journey.dart';
 import '../domain/journey_session_builder.dart';
@@ -72,7 +73,9 @@ BuiltSession buildJourneySession(BuildContext context, {SessionLength length = S
     SessionLength.standard => base,
     SessionLength.long => (base * 1.5).round().clamp(5, 60),
   };
-  final ctx = profile.buildContext(intensityStep: progress.intensityFor(BodyProgress.journeyId));
+  // Bir haftadan uzun aradan sonra ilk seans %20 hafif (koç mesajıyla aynı kural).
+  final step = CoachMessages.comebackStep(progress.intensityFor(BodyProgress.journeyId), lastJourneySession(progress)?.at, DateTime.now());
+  final ctx = profile.buildContext(intensityStep: step);
   final s = JourneySessionBuilder(content.exercises).build(plan, pos.week, pos.day, ctx, minutes: minutes);
   // Kayıt için mutlak sıra: yolculuk başlangıcındaki sayaç + yolculuk içindeki sıra.
   return BuiltSession(
@@ -82,6 +85,15 @@ BuiltSession buildJourneySession(BuildContext context, {SessionLength length = S
     items: s.items,
     removedCount: s.removedCount,
   );
+}
+
+/// Bu yolculuğun son seansı (yeniden başlatılmış yolculuğun eskileri hariç).
+SessionRecord? lastJourneySession(BodyProgress progress) {
+  final from = progress.journeyAt;
+  for (final r in progress.history) {
+    if (r.programId == BodyProgress.journeyId && (from == null || !r.at.isBefore(from))) return r;
+  }
+  return null;
 }
 
 void openJourneySession(BuildContext context) =>
