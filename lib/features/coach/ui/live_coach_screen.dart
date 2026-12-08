@@ -314,15 +314,15 @@ class _TopBar extends StatelessWidget {
     return Padding(
       padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        _Round(icon: Icons.close_rounded, onTap: onClose, label: 'ev.common.close'.tr()),
+        CoachRound(icon: Icons.close_rounded, onTap: onClose, label: 'ev.common.close'.tr()),
         const SizedBox(width: 8),
         Expanded(
           child: Wrap(spacing: 6, runSpacing: 6, children: [
-            _Pill(text: 'ev.live.${state.name}'.tr(), color: stateColor),
-            if (beta) _Pill(text: 'ev.live.betaShort'.tr(), color: EvenlyColors.coach),
+            CoachPill(text: 'ev.live.${state.name}'.tr(), color: stateColor),
+            if (beta) CoachPill(text: 'ev.live.betaShort'.tr(), color: EvenlyColors.coach),
           ]),
         ),
-        _Round(icon: Icons.cameraswitch_rounded, onTap: onSwitch, label: 'ev.live.switchCamera'.tr()),
+        CoachRound(icon: Icons.cameraswitch_rounded, onTap: onSwitch, label: 'ev.live.switchCamera'.tr()),
       ]),
     );
   }
@@ -392,7 +392,7 @@ class _BottomPanel extends StatelessWidget {
                   if (target != null) Text('ev.live.target'.tr(args: ['$target']), style: EvenlyText.caption.copyWith(color: EvenlyColors.text), maxLines: 1),
                 ]),
               ),
-              _Round(icon: c.paused ? Icons.play_arrow_rounded : Icons.pause_rounded, onTap: c.togglePause, label: (c.paused ? 'ev.live.resume' : 'ev.live.pause').tr()),
+              CoachRound(icon: c.paused ? Icons.play_arrow_rounded : Icons.pause_rounded, onTap: c.togglePause, label: (c.paused ? 'ev.live.resume' : 'ev.live.pause').tr()),
               const SizedBox(width: 10),
               SizedBox(width: 112, child: EvButton('ev.live.finish'.tr(), kind: EvButtonKind.coach, onPressed: onFinish)),
             ]),
@@ -536,10 +536,10 @@ class _SideDot extends StatelessWidget {
       );
 }
 
-class _Pill extends StatelessWidget {
+class CoachPill extends StatelessWidget {
   final String text;
   final Color color;
-  const _Pill({required this.text, required this.color});
+  const CoachPill({super.key, required this.text, required this.color});
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
@@ -548,11 +548,11 @@ class _Pill extends StatelessWidget {
       );
 }
 
-class _Round extends StatelessWidget {
+class CoachRound extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
   final String label;
-  const _Round({required this.icon, required this.onTap, required this.label});
+  const CoachRound({super.key, required this.icon, required this.onTap, required this.label});
   @override
   Widget build(BuildContext context) => Semantics(
         button: true,

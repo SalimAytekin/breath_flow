@@ -1503,6 +1503,8 @@
     "player": {
       "start": "Seansı başlat",
       "coachStart": "Kamera koçuyla yap",
+      "noCamera": "Kamerasız başlat",
+      "seconds": "Saniye",
       "coachToggle": "Kamera koçu",
       "coachCounting": "Tekrarları kamera sayıyor",
       "coachNoCamera": "Bu harekette kamera yok, görsele göre yap",

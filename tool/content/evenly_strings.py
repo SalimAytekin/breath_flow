@@ -153,6 +153,8 @@ S = {
     # oynatıcı
     "player.start": ("Seansı başlat", "Start session"),
     "player.coachStart": ("Kamera koçuyla yap", "Do it with the camera coach"),
+    "player.noCamera": ("Kamerasız başlat", "Start without camera"),
+    "player.seconds": ("Saniye", "Seconds"),
     "player.coachToggle": ("Kamera koçu", "Camera coach"),
     "player.coachCounting": ("Tekrarları kamera sayıyor", "The camera is counting your reps"),
     "player.coachNoCamera": ("Bu harekette kamera yok, görsele göre yap", "No camera for this one, follow the picture"),

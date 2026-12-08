@@ -1495,6 +1495,8 @@
     "player": {
       "start": "Start session",
       "coachStart": "Do it with the camera coach",
+      "noCamera": "Start without camera",
+      "seconds": "Seconds",
       "coachToggle": "Camera coach",
       "coachCounting": "The camera is counting your reps",
       "coachNoCamera": "No camera for this one, follow the picture",

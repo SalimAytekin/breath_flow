@@ -10,7 +10,6 @@ import '../domain/body_models.dart';
 import '../domain/session_builder.dart';
 import 'body_common.dart';
 import 'body_labels.dart';
-import '../../coach/ui/live_coach_screen.dart' show ensureCameraPermission;
 import 'session_player_screen.dart';
 
 /// Seans önizleme: süre seçimi (kısa / standart / uzun), uyarlama bilgisi ve
@@ -50,29 +49,29 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
     return EvPage(
       title: p?.name.of(lang) ?? 'ev.journey.title'.tr(),
       bottom: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (s.items.isNotEmpty && SessionPlayerScreen.coachAvailable(s)) ...[
-          EvButton(
-            'ev.player.coachStart'.tr(),
-            kind: EvButtonKind.coach,
-            icon: Icons.videocam_rounded,
-            onPressed: () async {
-              final nav = Navigator.of(context);
-              if (!await ensureCameraPermission(context)) return;
-              nav.pushReplacement(EvPageRoute(builder: (_) => SessionPlayerScreen(session: s, coach: true)));
-            },
-          ),
-          const SizedBox(height: 6),
-          Text('ev.player.coachBeta'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
-          const SizedBox(height: 10),
-        ],
         EvButton(
           'ev.player.start'.tr(),
-          icon: Icons.play_arrow_rounded,
-          kind: s.items.isNotEmpty && SessionPlayerScreen.coachAvailable(s) ? EvButtonKind.secondary : EvButtonKind.primary,
+          icon: SessionPlayerScreen.coachAvailable(s) ? Icons.videocam_rounded : Icons.play_arrow_rounded,
+          kind: SessionPlayerScreen.coachAvailable(s) ? EvButtonKind.coach : EvButtonKind.primary,
           onPressed: s.items.isEmpty
               ? null
-              : () => Navigator.of(context).pushReplacement(EvPageRoute(builder: (_) => SessionPlayerScreen(session: s))),
+              : () async {
+                  final nav = Navigator.of(context);
+                  final coach = await SessionPlayerScreen.wantsCoach(context, s);
+                  nav.pushReplacement(EvPageRoute(builder: (_) => SessionPlayerScreen(session: s, coach: coach)));
+                },
         ),
+        if (s.items.isNotEmpty && SessionPlayerScreen.coachAvailable(s)) ...[
+          const SizedBox(height: 6),
+          Text('ev.player.coachBeta'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
+          const SizedBox(height: 4),
+          EvButton(
+            'ev.player.noCamera'.tr(),
+            kind: EvButtonKind.ghost,
+            icon: Icons.play_arrow_rounded,
+            onPressed: () => Navigator.of(context).pushReplacement(EvPageRoute(builder: (_) => SessionPlayerScreen(session: s))),
+          ),
+        ],
       ]),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 4, EvenlySpace.page, 32),

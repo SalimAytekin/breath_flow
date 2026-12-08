@@ -15,10 +15,12 @@ import 'session_player_screen.dart';
 void openCustomSessionEditor(BuildContext context, {CustomSession? session, String? firstExerciseId}) =>
     Navigator.of(context).push(EvPageRoute(builder: (_) => CustomSessionScreen(initial: session, firstExerciseId: firstExerciseId)));
 
-void playCustomSession(BuildContext context, CustomSession s) {
+Future<void> playCustomSession(BuildContext context, CustomSession s) async {
   final built = s.build(context.read<BodyContent>().exercise);
   if (built.items.isEmpty) return;
-  Navigator.of(context).push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: built)));
+  final nav = Navigator.of(context);
+  final coach = await SessionPlayerScreen.wantsCoach(context, built);
+  nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: built, coach: coach)));
 }
 
 /// Body'deki "Seanslarım" satırı: önce "oluştur" kartı, sonra kayıtlı seanslar.

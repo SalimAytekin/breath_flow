@@ -40,6 +40,10 @@ class SessionPlayerScreen extends StatefulWidget {
   static bool coachAvailable(BuiltSession s) =>
       !kIsWeb && Platform.isAndroid && s.items.any((it) => CoachLauncher.isAvailable(it.exercise));
 
+  /// Kamera koçu varsayılandır: uygunsa izni ister; izin yoksa seans kamerasız açılır.
+  static Future<bool> wantsCoach(BuildContext context, BuiltSession s) async =>
+      coachAvailable(s) && await ensureCameraPermission(context);
+
   @override
   State<SessionPlayerScreen> createState() => _SessionPlayerScreenState();
 }
@@ -90,6 +94,12 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
     _coachExId = null;
     _lastView = null;
     _syncCoach(announce: false);
+  }
+
+  void _toggleVoice() {
+    setState(() => _voice.enabled = !_voice.enabled);
+    context.read<BodyProfile>().setVoice(_voice.enabled);
+    if (!_voice.enabled) _voice.stop();
   }
 
   Future<void> _toggleCoach() async {
@@ -327,11 +337,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
               ),
               IconButton(
                 tooltip: 'ev.player.voice'.tr(),
-                onPressed: () {
-                  setState(() => _voice.enabled = !_voice.enabled);
-                  context.read<BodyProfile>().setVoice(_voice.enabled);
-                  if (!_voice.enabled) _voice.stop();
-                },
+                onPressed: _toggleVoice,
                 icon: Icon(_voice.enabled ? Icons.volume_up_rounded : Icons.volume_off_rounded, color: EvenlyColors.textBody),
               ),
               if (SessionPlayerScreen.coachAvailable(widget.session))
@@ -369,27 +375,23 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
 
     final coach = _coach;
     if (coach != null) {
-      return Column(children: [
-        topBar,
-        Expanded(
-          child: ListenableBuilder(
-            listenable: coach,
-            builder: (context, _) => Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: SessionCoachView(
-                player: c,
-                coach: coach,
-                tracked: _tracked,
-                lang: _lang,
-                onCameraCreated: () => coach.start(front: _front),
-                onSwitchCamera: _switchCamera,
-                counter: _counter(c, accent),
-                controls: controls,
-              ),
-            ),
-          ),
+      // Kamera koçu: AI Koç'un canlı ekran tasarımı, tam ekran.
+      return ListenableBuilder(
+        listenable: coach,
+        builder: (context, _) => SessionCoachView(
+          player: c,
+          coach: coach,
+          tracked: _tracked,
+          lang: _lang,
+          voiceOn: _voice.enabled,
+          breath: ex.isBreathing && MindCatalog.forBodyExercise(ex.id) != null ? _breathOrb(c, ex, 240) : null,
+          onCameraCreated: () => coach.start(front: _front),
+          onSwitchCamera: _switchCamera,
+          onPause: _openPause,
+          onVoice: _toggleVoice,
+          onCoachOff: _toggleCoach,
         ),
-      ]);
+      );
     }
 
     return Column(
