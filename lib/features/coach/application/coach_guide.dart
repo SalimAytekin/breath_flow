@@ -38,7 +38,16 @@ GuideStep? guideFor(AnalyzerOutput out, MovementSpec spec, {required bool mirror
   if (out.state != CoachState.active) return null;
   final p = spec.pattern;
   if (p is AlternatingHoldPattern) return _alternating(out, p, mirrored);
-  if (p is CyclicPattern) return _cyclic(out);
+  if (p is CyclicPattern) return _cyclic(out, spec);
+  if (p is HoldPattern) {
+    return out.phase == 'holding'
+        ? GuideStep('guide.holdPos', progress: out.holdProgress)
+        : const GuideStep('guide.getInPos', progress: 0);
+  }
+  if (p is AlternatingCyclicPattern) return GuideStep('guide.alternate', progress: out.progress);
+  if (p is ActivityPattern) {
+    return out.phase == 'moving' ? GuideStep('guide.keepGoing', progress: out.progress) : const GuideStep('keepMoving', progress: 0);
+  }
   return null;
 }
 
@@ -65,7 +74,7 @@ GuideStep _alternating(AnalyzerOutput out, AlternatingHoldPattern p, bool mirror
   }
 }
 
-GuideStep _cyclic(AnalyzerOutput out) => switch (out.phase) {
-      'atTarget' || 'returning' => const GuideStep('guide.up', progress: 1),
-      _ => GuideStep('guide.down', progress: out.progress),
+GuideStep _cyclic(AnalyzerOutput out, MovementSpec spec) => switch (out.phase) {
+      'atTarget' || 'returning' => GuideStep(spec.guideBack, progress: 1),
+      _ => GuideStep(spec.guideGo, progress: out.progress),
     };

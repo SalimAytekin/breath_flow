@@ -87,6 +87,9 @@ class MovementSummary {
   final String? romMetric;
   final List<double> romValues;
 
+  /// Tutuşlu hareketlerde pozisyonda geçen süre (ms).
+  final int heldMs;
+
   const MovementSummary({
     required this.specId,
     required this.reps,
@@ -99,6 +102,7 @@ class MovementSummary {
     required this.lowConfidenceFaults,
     required this.romMetric,
     required this.romValues,
+    this.heldMs = 0,
   });
 
   double? get romMean => romValues.isEmpty ? null : romValues.reduce((a, b) => a + b) / romValues.length;
@@ -130,6 +134,7 @@ class MovementSummary {
         'left': leftPeakMean,
         'right': rightPeakMean,
         'meanRepMs': meanRepMs,
+        if (heldMs > 0) 'heldMs': heldMs,
       };
 }
 
@@ -152,7 +157,11 @@ class MovementAnalyzer {
   /// Hareketsizlik eşiği: gerekli noktaların ortalama hızı (boy/sn).
   final double stillSpeed;
 
-  MovementAnalyzer(this.spec, {PoseFilter? filter, CueManager? cues, this.lostAfterMs = 700, this.settleMs = 600, this.stillSpeed = 0.06})
+  /// Tutuşlu hareketlerde seansın süre hedefi (ms); tutma göstergesi buna göre dolar.
+  final int? targetHoldMs;
+
+  MovementAnalyzer(this.spec,
+      {PoseFilter? filter, CueManager? cues, this.lostAfterMs = 700, this.settleMs = 600, this.stillSpeed = 0.06, this.targetHoldMs})
       : filter = filter ?? PoseFilter(),
         cues = cues ?? CueManager(),
         detector = RepDetector.forPattern(spec.pattern);
@@ -301,6 +310,8 @@ class MovementAnalyzer {
           candidates.add(Cue(other ? 'otherSide' : 'backToCenter', CueKind.progress, priority: 2));
         case PatternEventType.wrongDirection:
           candidates.add(const Cue('otherSide', CueKind.form, priority: 2));
+        case PatternEventType.idle:
+          candidates.add(const Cue('keepMoving', CueKind.form, priority: 2));
         case PatternEventType.targetReached:
           break;
       }
@@ -356,7 +367,12 @@ class MovementAnalyzer {
       double calibration = 0}) {
     final list = [if (cue != null) cue, ...?cues];
     final spoken = cues == null && cue == null ? null : this.cues.offer(list, t);
-    final hp = detector is AlternatingHoldDetector ? (detector as AlternatingHoldDetector).holdProgress : 0.0;
+    final d = detector;
+    final hp = switch (d) {
+      AlternatingHoldDetector a => a.holdProgress,
+      HoldDetector h => targetHoldMs == null || targetHoldMs! <= 0 ? 0.0 : (h.heldMs / targetHoldMs!).clamp(0.0, 1.0),
+      _ => 0.0,
+    };
     return AnalyzerOutput(
       state: state,
       reps: detector.reps,
@@ -411,7 +427,17 @@ class MovementAnalyzer {
       if (y > maxY) maxY = y;
     }
     if (minVis < spec.minVisibility * 0.6) return PositionIssue.notVisible;
-    final h = maxY - minY;
+    var h = maxY - minY;
+    if (spec.lying) {
+      // yatan kişide boy yatay uzanır
+      var minX = double.infinity, maxX = double.negativeInfinity;
+      for (final l in req) {
+        final x = f.p(l).x;
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+      }
+      h = math.max(h, maxX - minX);
+    }
     if (outOfFrame) return h > spec.maxBodyHeight * 0.9 ? PositionIssue.tooClose : PositionIssue.notVisible;
     if (h > spec.maxBodyHeight) return PositionIssue.tooClose;
     if (h < spec.minBodyHeight) return PositionIssue.tooFar;
@@ -456,6 +482,11 @@ class MovementAnalyzer {
       lowConfidenceFaults: {for (final r in spec.faults) if (r.lowConfidence && _faultCounts.containsKey(r.id)) r.id},
       romMetric: spec.romMetric,
       romValues: rom,
+      heldMs: switch (detector) {
+        HoldDetector h => h.heldMs,
+        ActivityDetector a => a.movingMs,
+        _ => 0,
+      },
     );
   }
 }

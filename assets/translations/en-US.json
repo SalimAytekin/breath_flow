@@ -1752,7 +1752,30 @@
           "neck_side_bend": "Don't turn your head, keep your nose facing forward. Keep your shoulders down.",
           "squat": "Keep your heels down and your chest up.",
           "sit_to_stand": "Stand up without using your hands, all the way tall."
-        }
+        },
+        "alternate": "Alternate: right, then left",
+        "armsUp": "Arms up",
+        "armsDown": "Arms down",
+        "chinIn": "Gently draw your chin in",
+        "curlUp": "Curl up",
+        "getInPos": "Get into position",
+        "hingeDown": "Push your hips back and hinge",
+        "hingeUp": "Drive your hips forward to stand",
+        "hipsUp": "Lift your hips",
+        "hipsDown": "Lower slowly",
+        "holdPos": "Stay here and keep breathing",
+        "keepGoing": "Good, keep going",
+        "legsUp": "Lift your legs",
+        "lift": "Lift",
+        "lowerSlow": "Lower slowly",
+        "open": "Open your arms",
+        "press": "Press",
+        "pull": "Pull",
+        "raise": "Raise your arms",
+        "release": "Release with control",
+        "rise": "Rise onto your toes",
+        "rotate": "Rotate your torso",
+        "standUp": "Stand up"
       },
       "standTall": "Stand tall, feet hip-width apart",
       "sitDown": "Sit on the chair, feet on the floor",
@@ -1761,6 +1784,16 @@
       "chestUp": "Keep your chest a little higher",
       "heelsDown": "Keep your heels down",
       "standTallHips": "Fully open your hips at the top",
+      "armsStraight": "Start with straight arms",
+      "lieBridge": "Lie on your back, knees bent, feet on the floor",
+      "bodyLine": "Keep a straight line from head to heels; don't let your hips sag",
+      "elbowsStill": "Keep your elbows still by your sides",
+      "hipsBack": "Don't bend your knees so much, push your hips back",
+      "noHigher": "Don't lift above shoulder height",
+      "noLean": "Don't lean, stay tall",
+      "stayHinged": "Stay hinged forward with a flat back",
+      "torsoUpright": "Keep your torso upright",
+      "keepMoving": "Keep going",
       "issue": {
         "notVisible": "I can't see you, step into view",
         "tooClose": "Step back a little",
@@ -2045,11 +2078,14 @@
       "setupStart": "Open camera",
       "lowConfidence": "Detection is weak; results may be unreliable"
     },
-    "view": {
-      "front": "Face the camera",
-      "side": "Turn sideways to the camera"
-    },
     "fault": {
+      "bodyLine": "Body line breaking",
+      "elbowsStill": "Elbows drifting forward",
+      "hipsBack": "Squatting instead of hinging",
+      "noHigher": "Arms above shoulder height",
+      "noLean": "Leaning to the side",
+      "stayHinged": "Torso coming upright",
+      "torsoUpright": "Torso leaning",
       "shoulderHike": "Shoulder hike",
       "noTurn": "Head rotation",
       "chestUp": "Excess forward trunk lean",
@@ -2057,9 +2093,19 @@
       "standTallHips": "Incomplete hip extension"
     },
     "rom": {
+      "elbowFlexion": "Elbow bend angle",
+      "hipFlexion": "Hip bend angle",
+      "hipExtension": "Hip extension angle",
+      "rom": "Range of motion",
+      "reach": "Range",
+      "shoulderRaise": "Shoulder raise angle",
       "neckTilt": "Neck side-bend angle",
       "kneeFlexion": "Knee bend angle",
       "kneeExtension": "Knee extension angle"
+    },
+    "view": {
+      "front": "Face the camera",
+      "side": "Turn sideways to the camera"
     },
     "result": {
       "title": "Camera session summary",

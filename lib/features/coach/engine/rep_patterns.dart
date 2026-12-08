@@ -29,7 +29,7 @@ class RepRecord {
   int get durationMs => endMs - startMs;
 }
 
-enum PatternEventType { repCompleted, partialAttempt, targetReached, holdStarted, holdLost, sideDone, wrongDirection }
+enum PatternEventType { repCompleted, partialAttempt, targetReached, holdStarted, holdLost, sideDone, wrongDirection, idle }
 
 class PatternEvent {
   final PatternEventType type;
@@ -51,6 +51,9 @@ abstract class RepDetector {
   static RepDetector forPattern(RepPattern p) => switch (p) {
         CyclicPattern c => CyclicRepDetector(c),
         AlternatingHoldPattern a => AlternatingHoldDetector(a),
+        HoldPattern h => HoldDetector(h),
+        AlternatingCyclicPattern a => AlternatingCyclicDetector(a),
+        ActivityPattern a => ActivityDetector(a),
         _ => throw UnsupportedError('Bilinmeyen tekrar deseni: ${p.runtimeType}'),
       };
 }
@@ -280,4 +283,203 @@ class AlternatingHoldDetector implements RepDetector {
 
   Set<String> get doneSides => Set.unmodifiable(_doneSides);
   String? get currentSide => _side;
+}
+
+/// Bantta kalınan süreyi sayar. Kısa çıkışlar ([HoldPattern.graceMs]) affedilir.
+class HoldDetector implements RepDetector {
+  final HoldPattern p;
+  HoldDetector(this.p);
+
+  @override
+  String phase = 'out';
+  @override
+  int get reps => 0;
+
+  /// Pozisyonda geçirilen toplam süre (ms).
+  int heldMs = 0;
+  int _lastT = 0;
+  int? _outSince;
+  bool _wasHolding = false;
+  double _last = double.nan;
+
+  bool _inBand(double v) => v >= p.min && v <= p.max;
+
+  @override
+  double get progress => _last.isNaN ? 0 : (_inBand(_last) ? 1 : 0);
+
+  @override
+  void reset() {
+    phase = 'out';
+    heldMs = 0;
+    _lastT = 0;
+    _outSince = null;
+    _wasHolding = false;
+    _last = double.nan;
+  }
+
+  @override
+  List<PatternEvent> update(double v, int t) {
+    if (v.isNaN) return const [];
+    _last = v;
+    final dt = _lastT == 0 ? 0 : (t - _lastT).clamp(0, 300);
+    _lastT = t;
+    final ev = <PatternEvent>[];
+    if (_inBand(v)) {
+      _outSince = null;
+      if (!_wasHolding) ev.add(const PatternEvent(PatternEventType.holdStarted));
+      _wasHolding = true;
+      phase = 'holding';
+      heldMs += dt;
+    } else {
+      _outSince ??= t;
+      if (t - _outSince! < p.graceMs) {
+        heldMs += dt; // kısa titreşim: süre işlemeye devam eder
+      } else if (_wasHolding) {
+        _wasHolding = false;
+        phase = 'out';
+        ev.add(const PatternEvent(PatternEventType.holdLost));
+      } else {
+        phase = 'out';
+      }
+    }
+    return ev;
+  }
+}
+
+/// İki yana sırayla tekrar: her taraf hedefe gidip dinlenmeye dönünce sayılır.
+class AlternatingCyclicDetector implements RepDetector {
+  final AlternatingCyclicPattern p;
+  AlternatingCyclicDetector(this.p);
+
+  @override
+  String phase = 'rest';
+  @override
+  int reps = 0;
+  int leftReps = 0;
+  int rightReps = 0;
+  String? _side;
+  int _start = 0;
+  double _peak = 0;
+  double _last = double.nan;
+
+  @override
+  double get progress => _last.isNaN ? 0 : ((_last.abs() - p.rest) / (p.target - p.rest)).clamp(0.0, 1.0);
+
+  @override
+  void reset() {
+    phase = 'rest';
+    reps = leftReps = rightReps = 0;
+    _side = null;
+    _peak = 0;
+    _last = double.nan;
+  }
+
+  @override
+  List<PatternEvent> update(double v, int t) {
+    if (v.isNaN) return const [];
+    _last = v;
+    final a = v.abs();
+    final side = v >= 0 ? 'left' : 'right';
+    final ev = <PatternEvent>[];
+    switch (phase) {
+      case 'rest':
+        if (a >= p.target) {
+          phase = 'atTarget';
+          _side = side;
+          _start = t;
+          _peak = a;
+          ev.add(PatternEvent(PatternEventType.targetReached, side: side));
+        }
+      case 'atTarget':
+        if (a > _peak && side == _side) _peak = a;
+        if (a <= p.rest || side != _side) {
+          phase = 'rest';
+          if (t - _start >= p.minRepMs) {
+            reps++;
+            if (_side == 'left') {
+              leftReps++;
+            } else {
+              rightReps++;
+            }
+            ev.add(PatternEvent(
+              PatternEventType.repCompleted,
+              side: _side,
+              rep: RepRecord(
+                index: reps,
+                startMs: _start,
+                endMs: t,
+                extreme: _peak,
+                toTargetMs: 0,
+                returnMs: t - _start,
+                leftPeak: _side == 'left' ? _peak : null,
+                rightPeak: _side == 'right' ? _peak : null,
+              ),
+            ));
+          }
+        }
+    }
+    return ev;
+  }
+}
+
+/// Hareketin sürüp sürmediğini izler: metriğin değişim hızı.
+class ActivityDetector implements RepDetector {
+  final ActivityPattern p;
+  ActivityDetector(this.p);
+
+  @override
+  String phase = 'still';
+  @override
+  int get reps => 0;
+  double _prev = double.nan;
+  int _prevT = 0;
+  double _speed = 0;
+  int? _stillSince;
+  bool _warned = false;
+
+  /// Aktif hareket süresi (ms).
+  int movingMs = 0;
+
+  @override
+  double get progress => (_speed / (p.minSpeed * 2)).clamp(0.0, 1.0);
+
+  @override
+  void reset() {
+    phase = 'still';
+    _prev = double.nan;
+    _prevT = 0;
+    _speed = 0;
+    _stillSince = null;
+    _warned = false;
+    movingMs = 0;
+  }
+
+  @override
+  List<PatternEvent> update(double v, int t) {
+    if (v.isNaN) return const [];
+    final ev = <PatternEvent>[];
+    if (!_prev.isNaN && t > _prevT) {
+      final dt = (t - _prevT).clamp(1, 300);
+      final inst = (v - _prev).abs() / (dt / 1000);
+      // ~0.5 sn'lik üstel ortalama
+      final k = (dt / 500).clamp(0.0, 1.0);
+      _speed += (inst - _speed) * k;
+      if (_speed >= p.minSpeed) {
+        phase = 'moving';
+        movingMs += dt;
+        _stillSince = null;
+        _warned = false;
+      } else {
+        phase = 'still';
+        _stillSince ??= t;
+        if (!_warned && t - _stillSince! >= p.idleMs) {
+          _warned = true;
+          ev.add(const PatternEvent(PatternEventType.idle));
+        }
+      }
+    }
+    _prev = v;
+    _prevT = t;
+    return ev;
+  }
 }

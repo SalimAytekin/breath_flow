@@ -359,7 +359,7 @@ class _BottomPanel extends StatelessWidget {
           SizedBox(
             height: guideH * k,
             child: guide != null
-                ? _GuidePanel(step: guide, hintKey: 'ev.cue.guide.hint.${c.spec.id}')
+                ? _GuidePanel(step: guide, hint: c.spec.hintKey != null ? 'ev.cue.${c.spec.hintKey}'.tr() : exercise.cue.of(evLang(context)))
                 : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                     if (message != null)
                       Text(message, style: EvenlyText.subheading, textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis),
@@ -401,8 +401,8 @@ class _BottomPanel extends StatelessWidget {
 /// + form notu. Gösterge hedefe yaklaşmayı gösterir; doğruluk puanı DEĞİLDİR.
 class _GuidePanel extends StatelessWidget {
   final GuideStep step;
-  final String hintKey;
-  const _GuidePanel({required this.step, required this.hintKey});
+  final String hint;
+  const _GuidePanel({required this.step, required this.hint});
 
   @override
   Widget build(BuildContext context) {
@@ -435,7 +435,7 @@ class _GuidePanel extends StatelessWidget {
         ),
         _TargetMeter(step: step),
         const SizedBox(height: 6),
-        Text(hintKey.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.textBody), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
+        Text(hint, style: EvenlyText.small.copyWith(color: EvenlyColors.textBody), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
       ]),
     );
   }

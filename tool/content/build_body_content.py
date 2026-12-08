@@ -41,6 +41,9 @@ def dose(code):
     return d
 
 
+# Kamera açıları motordan gelir: dart run tool/coach/dump_views.dart
+COACH_VIEWS = json.load(open(os.path.join(os.path.dirname(__file__), "coach_views.json"), encoding="utf8"))
+
 def E(id, cat, lvl, pos, eq, goals, areas, dosage, name, steps, cue, feel, mistake,
       impact="low", easier=None, harder=None, avoid=None, adapt=None, note=None, camera=None, tempo=None, manual=False):
     ex = {
@@ -62,6 +65,9 @@ def E(id, cat, lvl, pos, eq, goals, areas, dosage, name, steps, cue, feel, mista
     if avoid: ex["avoidFor"] = avoid.split(",")
     if adapt: ex["adaptations"] = adapt
     if note: ex["physioNote"] = {"tr": note[0], "en": note[1]}
+    if not camera and cat != "breathing":
+        # Aile tabanlı koç (lib/features/coach/engine/specs/families.dart): analizör = hareket id.
+        camera = {"status": "beta", "view": COACH_VIEWS[id], "analyzer": id, "platforms": ["android"]}
     if camera: ex["camera"] = camera
     if manual: ex["manualOnly"] = True  # otomatik seanslara (yolculuk, program) girmez; kütüphanede kalır
     EX.append(ex)

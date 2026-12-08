@@ -3,12 +3,14 @@ import 'dart:math' as math;
 import '../geometry.dart';
 import '../movement_spec.dart';
 import '../pose_frame.dart';
+import 'families.dart';
 
 /// Kamera koçlu hareket tanımları. Eşiklerin gerekçeleri ve kaynakları:
 /// `docs/coach/MOVEMENT_RULES.md`. Bu değerler bilimsel kaynaklara dayalı
 /// ÖN değerlerdir; gerçek kişilerle doğrulama testlerinden geçmemiştir.
 abstract final class CoachSpecs {
   static final Map<String, MovementSpec> all = {
+    ...CoachFamilies.byExercise,
     neckSideBend.id: neckSideBend,
     squat.id: squat,
     sitToStand.id: sitToStand,
@@ -19,7 +21,7 @@ abstract final class CoachSpecs {
         'neckmovement' || 'neck_side_bend' || 'neck_lateral_flexion' => neckSideBend,
         'squat' => squat,
         'sit_to_stand' => sitToStand,
-        _ => null,
+        _ => key == null ? null : CoachFamilies.byExercise[key],
       };
 
   // ───────────────────────── ortak metrikler ─────────────────────────
@@ -140,6 +142,7 @@ abstract final class CoachSpecs {
     ],
     romMetric: 'tilt',
     romLabelKey: 'neckTilt',
+    hintKey: 'guide.hint.neck_side_bend',
   );
 
   // ───────────────────────── squat (yandan) ─────────────────────────
@@ -178,6 +181,7 @@ abstract final class CoachSpecs {
     romMetric: 'knee',
     romTransform: _kneeFlexion,
     romLabelKey: 'kneeFlexion',
+    hintKey: 'guide.hint.squat',
   );
 
   static double _kneeFlexion(double interior) => 180 - interior;
@@ -211,5 +215,6 @@ abstract final class CoachSpecs {
     ],
     romMetric: 'knee',
     romLabelKey: 'kneeExtension',
+    hintKey: 'guide.hint.sit_to_stand',
   );
 }

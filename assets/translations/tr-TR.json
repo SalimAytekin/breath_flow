@@ -1747,7 +1747,30 @@
           "neck_side_bend": "Başını çevirme, burnun karşıya baksın. Omuzlarını aşağıda tut.",
           "squat": "Topukların yerde, göğsün dik kalsın.",
           "sit_to_stand": "Ellerini kullanmadan kalk, tam dikleş."
-        }
+        },
+        "alternate": "Sırayla bir sağ, bir sol",
+        "armsUp": "Kollar yukarı",
+        "armsDown": "Kollar aşağı",
+        "chinIn": "Çeneni hafifçe içeri çek",
+        "curlUp": "Dirseği bükerek kaldır",
+        "getInPos": "Pozisyona geç",
+        "hingeDown": "Kalçanı geriye iterek eğil",
+        "hingeUp": "Kalçanı öne iterek dikleş",
+        "hipsUp": "Kalçanı kaldır",
+        "hipsDown": "Yavaşça indir",
+        "holdPos": "Böyle kal, nefes almayı unutma",
+        "keepGoing": "Güzel, böyle devam",
+        "legsUp": "Bacaklarını kaldır",
+        "lift": "Kaldır",
+        "lowerSlow": "Yavaşça indir",
+        "open": "Kollarını aç",
+        "press": "It",
+        "pull": "Çek",
+        "raise": "Kollarını kaldır",
+        "release": "Kontrollü bırak",
+        "rise": "Parmak uçlarına yüksel",
+        "rotate": "Gövdeni yana döndür",
+        "standUp": "Ayağa kalk"
       },
       "standTall": "Dik dur, ayaklar kalça genişliğinde",
       "sitDown": "Sandalyeye otur, ayaklar yerde",
@@ -1756,6 +1779,16 @@
       "chestUp": "Göğsünü biraz daha yukarıda tut",
       "heelsDown": "Topuklarını yerde tut",
       "standTallHips": "Yukarıda kalçanı tam aç",
+      "armsStraight": "Kolların düz, başlangıç pozisyonuna geç",
+      "lieBridge": "Sırtüstü uzan, dizler bükülü, ayaklar yerde",
+      "bodyLine": "Başından topuğuna düz bir çizgi; kalçayı düşürme",
+      "elbowsStill": "Dirseklerini gövdenin yanında sabit tut",
+      "hipsBack": "Dizleri fazla bükme, kalçanı geriye it",
+      "noHigher": "Omuz hizasından fazla kaldırma",
+      "noLean": "Yana eğilme, dik kal",
+      "stayHinged": "Öne eğik kal, sırtın düz",
+      "torsoUpright": "Gövdeni dik tut",
+      "keepMoving": "Devam et, hareketi sürdür",
       "issue": {
         "notVisible": "Seni göremiyorum, kadraja gir",
         "tooClose": "Biraz geri git",
@@ -2040,11 +2073,14 @@
       "setupStart": "Kamerayı aç",
       "lowConfidence": "Algılama zayıf; sonuçlar güvenilir olmayabilir"
     },
-    "view": {
-      "front": "Kameraya yüzün dönük",
-      "side": "Kameraya yan dön"
-    },
     "fault": {
+      "bodyLine": "Vücut hattının bozulması",
+      "elbowsStill": "Dirseğin öne kayması",
+      "hipsBack": "Menteşe yerine squat",
+      "noHigher": "Kolun omuz hizasını aşması",
+      "noLean": "Gövdenin yana eğilmesi",
+      "stayHinged": "Gövdenin dikleşmesi",
+      "torsoUpright": "Gövdenin öne eğilmesi",
       "shoulderHike": "Omuz yükselmesi",
       "noTurn": "Baş dönmesi (rotasyon)",
       "chestUp": "Gövdenin aşırı öne eğilmesi",
@@ -2052,9 +2088,19 @@
       "standTallHips": "Kalçanın tam açılmaması"
     },
     "rom": {
+      "elbowFlexion": "Dirsek bükülme açısı",
+      "hipFlexion": "Kalça bükülme açısı",
+      "hipExtension": "Kalça açılma açısı",
+      "rom": "Hareket açıklığı",
+      "reach": "Hareket genişliği",
+      "shoulderRaise": "Omuz kaldırma açısı",
       "neckTilt": "Boyun yana eğilme açısı",
       "kneeFlexion": "Diz bükülme açısı",
       "kneeExtension": "Diz açılma açısı"
+    },
+    "view": {
+      "front": "Kameraya yüzün dönük",
+      "side": "Kameraya yan dön"
     },
     "result": {
       "title": "Kamera seansı özeti",

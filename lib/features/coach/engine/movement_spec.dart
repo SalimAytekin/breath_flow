@@ -101,6 +101,41 @@ class AlternatingHoldPattern extends RepPattern {
   const AlternatingHoldPattern({required this.metric, this.neutralBand = 7, this.enter = 15, this.exit = 11, this.holdMs = 2000});
 }
 
+/// Pozisyonu süreyle tutma (plank, duvarda oturma, esnemeler, denge).
+/// Metrik [min]..[max] bandındayken süre işler; banttan [graceMs]'den uzun
+/// çıkılırsa "pozisyonu koru" uyarısı verilir. Süre hedefi seanstan gelir.
+class HoldPattern extends RepPattern {
+  @override
+  final String metric;
+  final double min;
+  final double max;
+  final int graceMs;
+  const HoldPattern({required this.metric, this.min = double.negativeInfinity, this.max = double.infinity, this.graceMs = 700});
+}
+
+/// İki yana sırayla tekrar (yerinde yürüyüş, kuş-köpek, omuz dokunuşu).
+/// Metrik işaretlidir: pozitif = sol taraf aktif, negatif = sağ. Her taraf
+/// hedefe gidip dinlenmeye dönünce bir tekrar sayılır.
+class AlternatingCyclicPattern extends RepPattern {
+  @override
+  final String metric;
+  final double rest;
+  final double target;
+  final int minRepMs;
+  const AlternatingCyclicPattern({required this.metric, required this.rest, required this.target, this.minRepMs = 250});
+}
+
+/// Yalnız hareketin sürdüğünü izleme (daireler, gölge boks, hızlı ayak).
+/// Metrik bir konum sinyalidir; değişim hızı eşiğin altında kalırsa
+/// "devam et" uyarısı verilir. Tekrar sayılmaz.
+class ActivityPattern extends RepPattern {
+  @override
+  final String metric;
+  final double minSpeed;
+  final int idleMs;
+  const ActivityPattern({required this.metric, this.minSpeed = 0.15, this.idleMs = 2500});
+}
+
 /// Ölçülebilir bir form hatası/kompansasyon kuralı.
 class FaultRule {
   /// Çeviri anahtarı: `ev.cue.<id>`.
@@ -177,6 +212,17 @@ class MovementSpec {
   final double Function(double extreme)? romTransform;
   final String romLabelKey;
 
+  /// Yerde yatarak/emekleyerek yapılan hareket: kadraj kontrolünde kişinin
+  /// boyu yatay uzunluğa göre ölçülür.
+  final bool lying;
+
+  /// Tekrar yönergesi: hedefe giderken ve dönerken (`ev.cue.<key>`).
+  final String guideGo;
+  final String guideBack;
+
+  /// Ek ipucu anahtarı (`ev.cue.<hintKey>`); yoksa hareketin kendi ipucu gösterilir.
+  final String? hintKey;
+
   const MovementSpec({
     required this.id,
     required this.view,
@@ -196,6 +242,10 @@ class MovementSpec {
     this.romMetric,
     this.romTransform,
     this.romLabelKey = 'rom',
+    this.lying = false,
+    this.guideGo = 'guide.down',
+    this.guideBack = 'guide.up',
+    this.hintKey,
   });
 
   /// Belirli bir taraf için gerekli nokta listesi.
