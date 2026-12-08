@@ -76,3 +76,21 @@ Kod: `lib/features/coach/engine/specs/specs.dart`. Testler: `test/coach/engine_t
 3. İpucu/hata anahtarlarını `tool/content/evenly_strings.py`'ye (`cue.*`, `fault.*`, `rom.*`) ekle.
 4. `test/coach/synthetic_pose.dart` ile sentetik test yaz. `translations_test` ve `body_content_test` eksik anahtar/spec'i yakalar.
 5. Bu belgeye eşik + kaynak + belirsizlik satırı ekle.
+
+## 7. Aile tabanlı kurallar (tüm egzersizler)
+
+Nefes dışındaki her egzersiz `lib/features/coach/engine/specs/families.dart` içindeki bir aileye bağlıdır
+(squat, lunge, menteşe, köprü, şınav, plank, çekiş, curl, omuz presi, kol kaldırma, sırayla sağ/sol, tutuş,
+hareket izleme). Eşik tablosu ve fizyo inceleme sütunu: [FAMILY_RULES.md](FAMILY_RULES.md)
+(`dart run tool/coach/dump_rules.dart` ile yeniden üretilir).
+
+Kademeler:
+- **Form ipuçlu sayım**: tekrar sayılır ve en az bir form kuralı uyarır.
+- **Yalnız sayım**: tekrar sayılır; güvenilir form ölçümü yok.
+- **Tutuş süresi**: pozisyonda kalınan süre ölçülür (plank, köprü tutuşu, esnemeler).
+- **Hareket/varlık izleme**: kardiyo gibi hareketlerde yalnız hareketin sürdüğü izlenir, durunca uyarılır.
+
+Seans içinde (`SessionPlayerScreen(coach: true)`): kamera seans boyunca açık kalır; her hareket değişiminde
+analizör yeniden kurulup kalibre edilir. Tekrarlı setlerde sayım kameradan gelir, "Bitti" her zaman yedektir.
+Süreli setlerde süre saatle işler; koç yalnız pozisyon ve form ipucu verir.
+Hepsi **beta**: gerçek kişilerle doğrulanmadan `validated` yapılmaz (bkz. bölüm 5).
