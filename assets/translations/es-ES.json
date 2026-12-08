@@ -1494,6 +1494,12 @@
     },
     "player": {
       "start": "Start session",
+      "coachStart": "Do it with the camera coach",
+      "coachToggle": "Camera coach",
+      "coachCounting": "The camera is counting your reps",
+      "coachNoCamera": "No camera for this one, follow the picture",
+      "coachBeta": "Camera coach is in beta: counts and cues can be wrong. Stop if it hurts.",
+      "coachNext": "Next position",
       "intensity": "Intensity {}%",
       "getReady": "Get ready",
       "rest": "Rest",

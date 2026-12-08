@@ -178,7 +178,22 @@ class EvenlyPoseCamera(
                     .build()
                 analysis.setAnalyzer(analysisExecutor!!) { proxy -> analyze(proxy) }
 
-                val cameraSelector = if (front) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
+                // İstenen kamera yoksa (ön kamerası olmayan tablet, emülatör) diğerine,
+                // o da yoksa bulunan ilk kameraya geçilir.
+                fun has(sel: CameraSelector) = try { p.hasCamera(sel) } catch (_: Exception) { false }
+                val wanted = if (front) CameraSelector.DEFAULT_FRONT_CAMERA else CameraSelector.DEFAULT_BACK_CAMERA
+                val other = if (front) CameraSelector.DEFAULT_BACK_CAMERA else CameraSelector.DEFAULT_FRONT_CAMERA
+                val usedFront: Boolean
+                val cameraSelector = when {
+                    has(wanted) -> { usedFront = front; wanted }
+                    has(other) -> { usedFront = !front; other }
+                    else -> {
+                        val info = p.availableCameraInfos.firstOrNull() ?: throw IllegalStateException("no camera")
+                        usedFront = info.lensFacing == CameraSelector.LENS_FACING_FRONT
+                        info.cameraSelector
+                    }
+                }
+                frontCamera = usedFront
                 p.unbindAll()
                 p.bindToLifecycle(lifecycleOwner, cameraSelector, preview, analysis)
                 running.set(true)
@@ -186,7 +201,7 @@ class EvenlyPoseCamera(
                 lastStatsMs = SystemClock.elapsedRealtime()
                 inferenceSumMs = 0
                 // textureId sözleşmesi korunur (0 = native görünüm); Dart yalnız "başladı" olarak kullanır.
-                result.success(mapOf("textureId" to 0, "front" to front))
+                result.success(mapOf("textureId" to 0, "front" to usedFront))
             } catch (e: Exception) {
                 Log.e(TAG, "start failed", e)
                 stop()

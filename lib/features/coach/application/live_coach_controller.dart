@@ -15,17 +15,31 @@ enum LiveCoachPhase { idle, starting, running, error, finished }
 ///
 /// UI'dan bağımsızdır; sahte bir [PoseSource] ile test edilir.
 class LiveCoachController extends ChangeNotifier {
-  final MovementSpec spec;
+  MovementSpec spec;
   final PoseSource source;
   final void Function(Cue cue)? onSpeak;
 
   /// Bu süre boyunca hiç kare gelmezse kamera durmuş sayılır.
   final Duration stallAfter;
 
-  LiveCoachController({required this.spec, required this.source, this.onSpeak, this.stallAfter = const Duration(seconds: 2)})
-      : analyzer = MovementAnalyzer(spec);
+  LiveCoachController({required this.spec, required this.source, this.onSpeak, this.stallAfter = const Duration(seconds: 2), int? targetHoldMs})
+      : analyzer = MovementAnalyzer(spec, targetHoldMs: targetHoldMs);
 
-  final MovementAnalyzer analyzer;
+  MovementAnalyzer analyzer;
+
+  /// Seans içinde hareket değişince: kamera açık kalır, yeni hareketin
+  /// analizörü sıfırdan (kalibrasyonla) başlar.
+  void switchSpec(MovementSpec next, {int? targetHoldMs}) {
+    spec = next;
+    analyzer = MovementAnalyzer(next, targetHoldMs: targetHoldMs);
+    if (paused) analyzer.pause();
+    output = null;
+    guide = null;
+    _lastGuideKey = null;
+    framesReceived = 0;
+    framesWithPose = 0;
+    notifyListeners();
+  }
 
   LiveCoachPhase phase = LiveCoachPhase.idle;
   AnalyzerOutput? output;

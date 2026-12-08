@@ -10,6 +10,7 @@ import '../domain/body_models.dart';
 import '../domain/session_builder.dart';
 import 'body_common.dart';
 import 'body_labels.dart';
+import '../../coach/ui/live_coach_screen.dart' show ensureCameraPermission;
 import 'session_player_screen.dart';
 
 /// Seans önizleme: süre seçimi (kısa / standart / uzun), uyarlama bilgisi ve
@@ -48,13 +49,31 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
     final pos = plan == null ? null : journeyPosition(context, plan);
     return EvPage(
       title: p?.name.of(lang) ?? 'ev.journey.title'.tr(),
-      bottom: EvButton(
-        'ev.player.start'.tr(),
-        icon: Icons.play_arrow_rounded,
-        onPressed: s.items.isEmpty
-            ? null
-            : () => Navigator.of(context).pushReplacement(EvPageRoute(builder: (_) => SessionPlayerScreen(session: s))),
-      ),
+      bottom: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (s.items.isNotEmpty && SessionPlayerScreen.coachAvailable(s)) ...[
+          EvButton(
+            'ev.player.coachStart'.tr(),
+            kind: EvButtonKind.coach,
+            icon: Icons.videocam_rounded,
+            onPressed: () async {
+              final nav = Navigator.of(context);
+              if (!await ensureCameraPermission(context)) return;
+              nav.pushReplacement(EvPageRoute(builder: (_) => SessionPlayerScreen(session: s, coach: true)));
+            },
+          ),
+          const SizedBox(height: 6),
+          Text('ev.player.coachBeta'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
+          const SizedBox(height: 10),
+        ],
+        EvButton(
+          'ev.player.start'.tr(),
+          icon: Icons.play_arrow_rounded,
+          kind: s.items.isNotEmpty && SessionPlayerScreen.coachAvailable(s) ? EvButtonKind.secondary : EvButtonKind.primary,
+          onPressed: s.items.isEmpty
+              ? null
+              : () => Navigator.of(context).pushReplacement(EvPageRoute(builder: (_) => SessionPlayerScreen(session: s))),
+        ),
+      ]),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 4, EvenlySpace.page, 32),
         children: [

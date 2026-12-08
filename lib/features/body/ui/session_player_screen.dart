@@ -1,4 +1,7 @@
+import 'dart:io' show Platform;
+
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
@@ -9,6 +12,13 @@ import '../../../evenly/mind/mind_catalog.dart';
 import '../domain/body_models.dart' show Exercise;
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
+import '../../coach/application/live_coach_controller.dart';
+import '../../coach/engine/cue_manager.dart';
+import '../../coach/engine/movement_spec.dart';
+import '../../coach/engine/specs/specs.dart';
+import '../../coach/platform/pose_stream.dart';
+import '../../coach/ui/coach_launcher.dart';
+import '../../coach/ui/live_coach_screen.dart';
 import '../application/body_state.dart';
 import '../application/evenly_voice.dart';
 import '../application/session_player_controller.dart';
@@ -16,21 +26,41 @@ import '../data/body_content.dart';
 import '../domain/session_builder.dart';
 import 'body_labels.dart';
 import 'exercise_media.dart';
+import 'session_coach_view.dart';
 import 'session_summary_screen.dart';
 
 class SessionPlayerScreen extends StatefulWidget {
   final BuiltSession session;
-  const SessionPlayerScreen({super.key, required this.session});
+
+  /// Kamera koçuyla başla (izin önceden alınmış olmalı).
+  final bool coach;
+  const SessionPlayerScreen({super.key, required this.session, this.coach = false});
+
+  /// Bu seansta kamera koçu kullanılabilir mi (Android'de en az bir hareket).
+  static bool coachAvailable(BuiltSession s) =>
+      !kIsWeb && Platform.isAndroid && s.items.any((it) => CoachLauncher.isAvailable(it.exercise));
 
   @override
   State<SessionPlayerScreen> createState() => _SessionPlayerScreenState();
 }
 
-class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
+class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsBindingObserver {
   late final SessionPlayerController _c;
   late final EvenlyVoice _voice;
   String _lang = 'tr';
   bool _navigated = false;
+
+  // ── kamera koçu ──
+  LiveCoachController? _coach;
+  bool _front = true;
+  String? _coachExId;
+  CameraView? _lastView;
+  int _repBase = 0;
+
+  MovementSpec? _specFor(Exercise e) => CoachLauncher.isAvailable(e) ? CoachSpecs.byAnalyzerKey(e.camera.analyzerKey) : null;
+
+  /// Şu anki hareket kamerayla izleniyor mu?
+  bool get _tracked => _coach != null && _coachExId == _c.item.exercise.id;
 
   @override
   void initState() {
@@ -43,6 +73,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       onEvent: _onEvent,
     )..addListener(_onChange);
     WakelockPlus.enable().catchError((_) {});
+    WidgetsBinding.instance.addObserver(this);
+    if (widget.coach && SessionPlayerScreen.coachAvailable(widget.session)) _enableCoach();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       _lang = evLang(context);
       await _voice.init(_lang);
@@ -52,11 +84,91 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     });
   }
 
+  void _enableCoach() {
+    final first = widget.session.items.map((it) => _specFor(it.exercise)).whereType<MovementSpec>().first;
+    _coach = LiveCoachController(spec: first, source: MethodChannelPoseSource(), onSpeak: _onCoachSpeak)..addListener(_onCoachChange);
+    _coachExId = null;
+    _lastView = null;
+    _syncCoach(announce: false);
+  }
+
+  Future<void> _toggleCoach() async {
+    if (_coach != null) {
+      final old = _coach!;
+      setState(() => _coach = null);
+      _c.setCameraMode(false);
+      old.removeListener(_onCoachChange);
+      old.dispose();
+      return;
+    }
+    _c.setPaused(true);
+    final ok = await ensureCameraPermission(context);
+    _c.setPaused(false);
+    if (!ok || !mounted) return;
+    setState(_enableCoach);
+  }
+
+  /// Kameradaki hareketi oynatıcının şu anki hareketiyle eşler. Hareket
+  /// değişince analizör yeniden kurulur ve yeni pozisyon sesle söylenir.
+  void _syncCoach({bool announce = true}) {
+    final coach = _coach;
+    if (coach == null) return;
+    final ex = _c.item.exercise;
+    final spec = _specFor(ex);
+    _c.setCameraMode(spec != null);
+    if (spec == null) {
+      _coachExId = null;
+      return;
+    }
+    if (_coachExId != ex.id) {
+      coach.switchSpec(spec, targetHoldMs: _c.isReps ? null : _c.dosage.amount * 1000);
+      _coachExId = ex.id;
+      _repBase = 0;
+      if (announce && _lastView != spec.view) _voice.say('ev.view.${spec.view.name}'.tr(), interrupt: false);
+      _lastView = spec.view;
+    }
+  }
+
+  void _onCoachSpeak(Cue cue) {
+    // Tekrar sayısını oynatıcı söyler; koç yalnız çalışma sırasında konuşur.
+    if (!_tracked || _c.phase != PlayerPhase.work || cue.kind == CueKind.rep || !_voice.enabled) return;
+    _voice.say(cueText(cue), interrupt: cue.kind == CueKind.safety);
+  }
+
+  void _onCoachChange() {
+    final out = _coach?.output;
+    if (out == null || !_tracked) return;
+    _c.setCameraReps(out.reps - _repBase);
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) {
+    final coach = _coach;
+    if (coach == null) return;
+    if (s == AppLifecycleState.paused && coach.running) {
+      coach.source.stop();
+    } else if (s == AppLifecycleState.resumed && coach.phase == LiveCoachPhase.running) {
+      coach.phase = LiveCoachPhase.idle;
+      coach.start(front: _front);
+    }
+  }
+
+  Future<void> _switchCamera() async {
+    final coach = _coach;
+    if (coach == null) return;
+    _front = !_front;
+    await coach.source.stop();
+    coach.phase = LiveCoachPhase.idle;
+    await coach.start(front: _front);
+  }
+
   void _onEvent(PlayerEvent e, SessionPlayerController c) {
     final name = c.item.exercise.name.of(_lang);
+    if (e == PlayerEvent.restStarted || e == PlayerEvent.sideSwitch || e == PlayerEvent.workStarted) _syncCoach();
     switch (e) {
       case PlayerEvent.workStarted:
         HapticFeedback.mediumImpact();
+        _repBase = _coach?.output?.reps ?? 0;
         _voice.say(c.isReps ? 'ev.voice.goReps'.tr(args: ['${c.dosage.amount}']) : 'ev.voice.go'.tr());
       case PlayerEvent.rep:
         _voice.say('${c.reps}');
@@ -94,6 +206,9 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _coach?.removeListener(_onCoachChange);
+    _coach?.dispose();
     _c.removeListener(_onChange);
     _c.dispose();
     _voice.stop();
@@ -180,10 +295,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     final accent = ex.isBreathing ? EvenlyColors.breath : EvenlyColors.move;
     final h = MediaQuery.of(context).size.height;
 
-    return Column(
-      children: [
-        // Üst çubuk
-        Padding(
+    final topBar = Padding(
           padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
           child: Row(
             children: [
@@ -222,9 +334,67 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
                 },
                 icon: Icon(_voice.enabled ? Icons.volume_up_rounded : Icons.volume_off_rounded, color: EvenlyColors.textBody),
               ),
+              if (SessionPlayerScreen.coachAvailable(widget.session))
+                IconButton(
+                  tooltip: 'ev.player.coachToggle'.tr(),
+                  onPressed: _toggleCoach,
+                  icon: Icon(_coach != null ? Icons.videocam_rounded : Icons.videocam_off_rounded,
+                      color: _coach != null ? EvenlyColors.coach : EvenlyColors.textBody),
+                ),
             ],
           ),
+        );
+
+    final controls = Padding(
+      padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 0, EvenlySpace.page, 16),
+      child: Row(
+        children: [
+          if (isRest && !c.restIsSideSwitch) ...[
+            Expanded(child: EvButton('ev.player.plus15'.tr(), kind: EvButtonKind.secondary, onPressed: () => c.addRest(15))),
+            const SizedBox(width: 10),
+          ],
+          _RoundButton(icon: Icons.pause_rounded, onTap: _openPause, label: 'ev.player.pause'.tr()),
+          const SizedBox(width: 10),
+          Expanded(
+            flex: 2,
+            child: EvButton(
+              isWork ? (c.isReps ? 'ev.player.doneSet'.tr() : 'ev.player.skip'.tr()) : 'ev.player.startNow'.tr(),
+              icon: isWork ? Icons.check_rounded : Icons.play_arrow_rounded,
+              onPressed: c.skip,
+            ),
+          ),
+        ],
+      ),
+    );
+
+    final coach = _coach;
+    if (coach != null) {
+      return Column(children: [
+        topBar,
+        Expanded(
+          child: ListenableBuilder(
+            listenable: coach,
+            builder: (context, _) => Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: SessionCoachView(
+                player: c,
+                coach: coach,
+                tracked: _tracked,
+                lang: _lang,
+                onCameraCreated: () => coach.start(front: _front),
+                onSwitchCamera: _switchCamera,
+                counter: _counter(c, accent),
+                controls: controls,
+              ),
+            ),
+          ),
         ),
+      ]);
+    }
+
+    return Column(
+      children: [
+        topBar,
         Expanded(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 16),
@@ -268,27 +438,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
             ),
           ),
         ),
-        Padding(
-          padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 0, EvenlySpace.page, 16),
-          child: Row(
-            children: [
-              if (isRest && !c.restIsSideSwitch) ...[
-                Expanded(child: EvButton('ev.player.plus15'.tr(), kind: EvButtonKind.secondary, onPressed: () => c.addRest(15))),
-                const SizedBox(width: 10),
-              ],
-              _RoundButton(icon: Icons.pause_rounded, onTap: _openPause, label: 'ev.player.pause'.tr()),
-              const SizedBox(width: 10),
-              Expanded(
-                flex: 2,
-                child: EvButton(
-                  isWork ? (c.isReps ? 'ev.player.doneSet'.tr() : 'ev.player.skip'.tr()) : 'ev.player.startNow'.tr(),
-                  icon: isWork ? Icons.check_rounded : Icons.play_arrow_rounded,
-                  onPressed: c.skip,
-                ),
-              ),
-            ],
-          ),
-        ),
+        controls,
       ],
     );
   }
@@ -335,9 +485,11 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              const Icon(Icons.speed_rounded, size: 14, color: EvenlyColors.textFaint),
+              Icon(c.cameraReps ? Icons.videocam_rounded : Icons.speed_rounded, size: 14, color: c.cameraReps ? EvenlyColors.coach : EvenlyColors.textFaint),
               const SizedBox(width: 4),
-              Flexible(child: Text('ev.player.tempoNote'.tr(args: ['${c.dosage.secondsPerRep}']), style: EvenlyText.small)),
+              Flexible(
+                  child: Text(c.cameraReps ? 'ev.player.coachCounting'.tr() : 'ev.player.tempoNote'.tr(args: ['${c.dosage.secondsPerRep}']),
+                      style: EvenlyText.small)),
             ],
           ),
           const SizedBox(height: 10),

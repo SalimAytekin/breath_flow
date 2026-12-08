@@ -23,6 +23,36 @@ import 'coach_result_screen.dart';
 /// Motor ipucu anahtarını ekrandaki/sesli metne çevirir.
 String cueText(Cue c) => c.kind == CueKind.rep ? c.args.join() : 'ev.cue.${c.key}'.tr(args: c.args.isEmpty ? null : c.args);
 
+/// Kamera iznini ister; reddedilirse açıklama (gerekirse ayarlara git) gösterir.
+Future<bool> ensureCameraPermission(BuildContext context) async {
+  var status = await Permission.camera.status;
+  if (!status.isGranted) status = await Permission.camera.request();
+  if (!context.mounted) return false;
+  if (!status.isGranted) {
+    await showDialog<void>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: EvenlyColors.surface,
+        title: Text('ev.live.permissionTitle'.tr(), style: EvenlyText.heading),
+        content: Text('ev.live.permissionBody'.tr(), style: EvenlyText.body),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('ev.common.cancel'.tr())),
+          if (status.isPermanentlyDenied)
+            TextButton(
+              onPressed: () {
+                Navigator.pop(ctx);
+                openAppSettings();
+              },
+              child: Text('ev.live.openSettings'.tr()),
+            ),
+        ],
+      ),
+    );
+    return false;
+  }
+  return true;
+}
+
 // ─────────────────────────── kurulum ───────────────────────────
 
 /// Kamera açılmadan önce: telefon yerleşimi, açı ve izin.
@@ -33,31 +63,7 @@ class CoachSetupScreen extends StatelessWidget {
   const CoachSetupScreen({super.key, required this.exercise, required this.spec, this.beta = true});
 
   Future<void> _open(BuildContext context) async {
-    var status = await Permission.camera.status;
-    if (!status.isGranted) status = await Permission.camera.request();
-    if (!context.mounted) return;
-    if (!status.isGranted) {
-      await showDialog<void>(
-        context: context,
-        builder: (ctx) => AlertDialog(
-          backgroundColor: EvenlyColors.surface,
-          title: Text('ev.live.permissionTitle'.tr(), style: EvenlyText.heading),
-          content: Text('ev.live.permissionBody'.tr(), style: EvenlyText.body),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(ctx), child: Text('ev.common.cancel'.tr())),
-            if (status.isPermanentlyDenied)
-              TextButton(
-                onPressed: () {
-                  Navigator.pop(ctx);
-                  openAppSettings();
-                },
-                child: Text('ev.live.openSettings'.tr()),
-              ),
-          ],
-        ),
-      );
-      return;
-    }
+    if (!await ensureCameraPermission(context) || !context.mounted) return;
     await Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => LiveCoachScreen(exercise: exercise, spec: spec, beta: beta)));
   }
 
@@ -135,7 +141,7 @@ class _LiveCoachScreenState extends State<LiveCoachScreen> with WidgetsBindingOb
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       voice.init(evLang(context));
-      // Native önizlemede kamera, görünüm oluşturulunca başlatılır (_CameraLayer.onCreated).
+      // Native önizlemede kamera, görünüm oluşturulunca başlatılır (CoachCameraLayer.onCreated).
       if (!_native) c.start(front: _front);
     });
   }
@@ -193,14 +199,14 @@ class _LiveCoachScreenState extends State<LiveCoachScreen> with WidgetsBindingOb
             child: Column(children: [
               Expanded(
                 child: Stack(fit: StackFit.expand, children: [
-                  ClipRect(child: _CameraLayer(c: c, native: _native, onCreated: () => c.start(front: _front))),
+                  ClipRect(child: CoachCameraLayer(c: c, native: _native, onCreated: () => c.start(front: _front))),
                   Align(
                     alignment: Alignment.topCenter,
                     child: _TopBar(c: c, beta: widget.beta, onClose: () => Navigator.maybePop(context), onSwitch: _switchCamera),
                   ),
                   // Form uyarıları görüntünün alt kenarına biner: sürekli görünmedikleri için
                   // panelde onlara ayrılmış boş bir şerit kamerayı küçültüyordu.
-                  Align(alignment: Alignment.bottomCenter, child: _WarningBadge(warning: _warningOf(c))),
+                  Align(alignment: Alignment.bottomCenter, child: CoachWarningBadge(warning: coachWarningOf(c))),
                 ]),
               ),
               _BottomPanel(c: c, exercise: widget.exercise, onFinish: _finish),
@@ -212,11 +218,11 @@ class _LiveCoachScreenState extends State<LiveCoachScreen> with WidgetsBindingOb
   }
 }
 
-class _CameraLayer extends StatelessWidget {
+class CoachCameraLayer extends StatelessWidget {
   final LiveCoachController c;
   final bool native;
   final VoidCallback onCreated;
-  const _CameraLayer({required this.c, required this.native, required this.onCreated});
+  const CoachCameraLayer({super.key, required this.c, required this.native, required this.onCreated});
 
   static const viewType = 'com.breathflow.app/evenly_pose_preview';
 
@@ -251,15 +257,15 @@ class _CameraLayer extends StatelessWidget {
 }
 
 /// Aktif takipte gösterilecek form/güvenlik uyarısı (yoksa null).
-Cue? _warningOf(LiveCoachController c) {
+Cue? coachWarningOf(LiveCoachController c) {
   final show = c.output?.show;
   if (_stateOf(c) != CoachState.active || c.guide == null || show == null) return null;
   return show.kind == CueKind.form || show.kind == CueKind.safety ? show : null;
 }
 
-class _WarningBadge extends StatelessWidget {
+class CoachWarningBadge extends StatelessWidget {
   final Cue? warning;
-  const _WarningBadge({required this.warning});
+  const CoachWarningBadge({super.key, required this.warning});
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -359,7 +365,7 @@ class _BottomPanel extends StatelessWidget {
           SizedBox(
             height: guideH * k,
             child: guide != null
-                ? _GuidePanel(step: guide, hint: c.spec.hintKey != null ? 'ev.cue.${c.spec.hintKey}'.tr() : exercise.cue.of(evLang(context)))
+                ? CoachGuidePanel(step: guide, hint: c.spec.hintKey != null ? 'ev.cue.${c.spec.hintKey}'.tr() : exercise.cue.of(evLang(context)))
                 : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                     if (message != null)
                       Text(message, style: EvenlyText.subheading, textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis),
@@ -399,10 +405,10 @@ class _BottomPanel extends StatelessWidget {
 
 /// "Şimdi ne yapmalıyım?" paneli: yönerge + oyunlaştırılmış hedef göstergesi
 /// + form notu. Gösterge hedefe yaklaşmayı gösterir; doğruluk puanı DEĞİLDİR.
-class _GuidePanel extends StatelessWidget {
+class CoachGuidePanel extends StatelessWidget {
   final GuideStep step;
   final String hint;
-  const _GuidePanel({required this.step, required this.hint});
+  const CoachGuidePanel({super.key, required this.step, required this.hint});
 
   @override
   Widget build(BuildContext context) {

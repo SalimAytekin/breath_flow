@@ -44,6 +44,10 @@ class SessionPlayerController extends ChangeNotifier {
   int skippedItems = 0;
   int easierSwaps = 0;
 
+  /// Kamera koçu açıkken tekrarları kamera sayar ([setCameraReps]); tempo
+  /// sayacı durur. Kullanıcı yine "Bitti" ile seti kapatabilir.
+  bool cameraReps = false;
+
   /// Dinlenme bir taraf değişimi mi?
   bool restIsSideSwitch = false;
 
@@ -87,7 +91,9 @@ class SessionPlayerController extends ChangeNotifier {
       case PlayerPhase.work:
         workSeconds++;
         workElapsed++;
-        if (isReps) {
+        if (isReps && cameraReps) {
+          // sayım kameradan gelir
+        } else if (isReps) {
           final spr = dosage.secondsPerRep < 1 ? 1 : dosage.secondsPerRep;
           if (workElapsed % spr == 0) {
             reps++;
@@ -154,6 +160,20 @@ class SessionPlayerController extends ChangeNotifier {
     remaining = 0;
     _timer?.cancel();
     _emit(PlayerEvent.finished);
+  }
+
+  /// Kameranın bu sette saydığı tekrar sayısı. Hedefe ulaşınca set biter.
+  void setCameraReps(int n) {
+    if (!cameraReps || !isReps || phase != PlayerPhase.work || paused || n <= reps) return;
+    reps = n;
+    _emit(PlayerEvent.rep);
+    if (reps >= dosage.amount) _completeWork();
+    notifyListeners();
+  }
+
+  void setCameraMode(bool on) {
+    cameraReps = on;
+    notifyListeners();
   }
 
   /// Çalışmada: seti bitirir. Dinlenmede: dinlenmeyi atlar.

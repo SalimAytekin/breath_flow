@@ -64,6 +64,30 @@ void main() {
       expect(c.phase, PlayerPhase.done);
     });
 
+    test('kamera modu: tempo saymaz, kamera sayar ve hedefte set biter', () {
+      final reps = <int>[];
+      final c = SessionPlayerController(
+        items: [_item(_ex('r', type: DosageType.reps, amount: 3, tempo: 2), sets: 2)],
+        onEvent: (e, c) {
+          if (e == PlayerEvent.rep) reps.add(c.reps);
+        },
+      )..setCameraMode(true);
+      c.setCameraReps(1); // hazırlıkta sayılmaz
+      _ticks(c, 3 + 20);
+      expect(c.phase, PlayerPhase.work);
+      expect(c.reps, 0, reason: 'tempo sayacı kamera modunda durur');
+      c.setCameraReps(1);
+      c.setCameraReps(1); // aynı sayı tekrar gelirse yok sayılır
+      c.setCameraReps(2);
+      expect(reps, [1, 2]);
+      c.setCameraReps(3);
+      expect(c.phase, PlayerPhase.rest);
+      expect(c.setIndex, 1);
+      c.setPaused(true);
+      c.setCameraReps(5);
+      expect(c.reps, 3, reason: 'duraklatılmışken sayılmaz');
+    });
+
     test('her taraf: iki çalışma ve taraf değişimi', () {
       final c = SessionPlayerController(items: [_item(_ex('s', amount: 4, perSide: true))]);
       _ticks(c, 3 + 4);
