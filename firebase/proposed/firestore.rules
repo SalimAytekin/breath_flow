@@ -1,8 +1,9 @@
-// ÖNERİLEN KURALLAR — DEPLOY EDİLMEDİ. Canlıya almadan önce:
-//  1) functions/ içindeki verifyPlayPurchase + playRtdn fonksiyonları deploy edilmeli,
-//  2) premium belgesini artık yazmayan istemci sürümü yayında olmalı,
-//  3) emulator testleri (functions/test/rules.test.ts) geçmeli.
-// Ayrıntı: docs/security/SECURITY_REVIEW.md
+// ÖNERİLEN KURALLAR — henüz deploy edilmedi.
+// Model (2026-12-10 kararı): premium'un tek kaynağı Google Play. Uygulama artık
+// premium kaydını Firestore'a yazmaz ve oradan okumaz; bu kurallar istemcinin
+// premium alanlarını yazmasını kapatır. Sunucu doğrulaması (functions/) ileride
+// kurulursa premium/status belgesini yalnız sunucu yazar.
+// Testler: functions/test/rules.test.ts. Ayrıntı: docs/security/SECURITY_REVIEW.md
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -17,8 +18,11 @@ service cloud.firestore {
         && request.auth.uid == userId
         && request.resource.data.keys().hasAll(['email', 'createdAt', 'lastLoginAt'])
         && request.resource.data.uid == userId
-        // GÜVENLİK: kullanıcı kendini premium olarak oluşturamaz
-        && !request.resource.data.keys().hasAny(['isPremium', 'premiumExpiryDate', 'purchaseToken', 'productId', 'premiumSource']);
+        // GÜVENLİK: kullanıcı kendini premium olarak oluşturamaz. Uygulama hesap
+        // açarken isPremium:false ve premiumExpiryDate:null yazar; buna izin verilir.
+        && request.resource.data.get('isPremium', false) == false
+        && request.resource.data.get('premiumExpiryDate', null) == null
+        && !request.resource.data.keys().hasAny(['purchaseToken', 'productId', 'premiumSource']);
         
       // Güncelleme sırasında critical alanları koruma
       allow update: if request.auth != null 

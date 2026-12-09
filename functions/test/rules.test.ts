@@ -45,6 +45,16 @@ test('kullanıcı kendini premium olarak oluşturamaz', async () => {
   await assertSucceeds(setDoc(doc(db, 'users/carol'), { uid: 'carol', email: 'c@x.co', createdAt: 1, lastLoginAt: 1 }));
 });
 
+test('uygulamanın hesap açarken yazdığı belge (isPremium:false) kabul edilir', async () => {
+  const db = env.authenticatedContext('dave').firestore();
+  const base = { uid: 'dave', email: 'd@x.co', createdAt: 1, lastLoginAt: 1 };
+  await assertFails(setDoc(doc(db, 'users/dave'), { ...base, isPremium: false, premiumExpiryDate: 5 }));
+  await assertFails(setDoc(doc(db, 'users/dave'), { ...base, isPremium: false, purchaseToken: 'x' }));
+  await assertSucceeds(setDoc(doc(db, 'users/dave'), { ...base, isPremium: false, premiumExpiryDate: null, streakDays: 0 }));
+  // aynı belgeyi yeniden yazmak (isPremium değişmeden) güncelleme olarak geçer
+  await assertSucceeds(setDoc(doc(db, 'users/dave'), { ...base, isPremium: false, premiumExpiryDate: null, streakDays: 1 }));
+});
+
 test('token eşlemeleri istemciye kapalı', async () => {
   await assertFails(getDoc(doc(env.authenticatedContext('alice').firestore(), 'purchase_tokens/abc')));
 });

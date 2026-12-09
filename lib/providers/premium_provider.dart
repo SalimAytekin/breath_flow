@@ -710,38 +710,6 @@ class PremiumProvider extends ChangeNotifier {
   // � YARDIMCI METODLAR
   // ================================
   
-  /// 🔐 Firestore'dan direkt premium verisi oku (race condition önlemek için)
-  Future<Map<String, dynamic>?> _getFirestorePremiumDataDirect() async {
-    if (!_syncService.isUserLoggedIn) return null;
-    
-    try {
-      final userId = FirebaseAuth.instance.currentUser?.uid;
-      if (userId == null) return null;
-      
-      final doc = await FirebaseFirestore.instance
-          .collection('users')
-          .doc(userId)
-          .collection('premium')
-          .doc('status')
-          .get();
-      
-      if (doc.exists) {
-        final data = doc.data() as Map<String, dynamic>;
-        return {
-          'isPremium': data['isPremium'] ?? false,
-          'expiryDate': data['expiryDate'] != null 
-              ? (data['expiryDate'] as Timestamp).toDate() 
-              : null,
-          'purchaseToken': data['purchaseToken'],
-          'productId': data['productId'],
-        };
-      }
-    } catch (e) {
-      debugPrint('❌ Firestore direkt okuma hatası: $e');
-    }
-    return null;
-  }
-  
   /// 🔐 İnternet bağlantısı kontrolü
   Future<bool> _hasInternetConnection() async {
     try {
@@ -751,8 +719,12 @@ class PremiumProvider extends ChangeNotifier {
           .get()
           .timeout(const Duration(seconds: 3));
       return true;
+    } on FirebaseException catch (e) {
+      // Sunucu "izin yok" diyorsa bağlantı vardır (bu belge kurallarla kapalı);
+      // yalnız ulaşılamıyorsa çevrimdışıyız.
+      return e.code != 'unavailable';
     } catch (e) {
-      return false;
+      return false; // zaman aşımı vb.
     }
   }
   
@@ -766,57 +738,16 @@ class PremiumProvider extends ChangeNotifier {
   // � FIRESTORE SYNC METODLARI
   // ================================
   
-  /// Firestore'dan premium durumunu yükle ve local ile birleştir
-  Future<void> _syncFromFirestore() async {
-    if (_isSyncing || !_syncService.isUserLoggedIn) return;
-    _isSyncing = true;
-    
-    try {
-      debugPrint('🔄 Premium Firestore sync başlatılıyor...');
-      
-      final remotePremium = await _syncService.loadPremiumStatus();
-      
-      if (remotePremium != null) {
-        final remoteIsPremium = remotePremium['isPremium'] as bool;
-        final remoteExpiry = remotePremium['expiryDate'] as DateTime?;
-        final remotePurchaseToken = remotePremium['purchaseToken'] as String?;
-        final remoteProductId = remotePremium['productId'] as String?;
-        
-        // 🔐 Firestore'daki premium durumunu kullan (kullanıcıya özgü)
-        // Local premium durumu önceki kullanıcıdan kalma olabilir, güvenme!
-        _isPremiumUser = remoteIsPremium;
-        _premiumExpiryDate = remoteExpiry;
-        _purchaseToken = remotePurchaseToken;
-        _productId = remoteProductId;
-        
-        await _savePremiumStatus();
-        debugPrint('✅ Premium durumu Firestore\'dan yüklendi: isPremium=$remoteIsPremium');
-        
-        notifyListeners();
-      }
-      
-      debugPrint('✅ Premium Firestore sync tamamlandı');
-    } catch (e) {
-      debugPrint('❌ Premium Firestore sync hatası: $e');
-    } finally {
-      _isSyncing = false;
-    }
-  }
+  /// GÜVENLİK (S1): Firestore'daki premium kaydı kullanıcı tarafından
+  /// yazılabildiği için artık premium VERMEZ. Tek doğruluk kaynağı Google
+  /// Play'dir ([performFullSync], satın alma geri çağrısı). Bu metot yalnız
+  /// eski çağrı noktaları için duruyor.
+  Future<void> _syncFromFirestore() async {}
   
-  /// Premium durumunu Firestore'a kaydet
-  Future<void> _syncPremiumToFirestore() async {
-    if (!_syncService.isUserLoggedIn) return;
-    
-    // Arka planda sync et
-    _syncService.syncPremiumStatus(
-      isPremium: _isPremiumUser,
-      expiryDate: _premiumExpiryDate,
-      purchaseToken: _purchaseToken,
-      productId: _productId,
-    ).catchError((e) {
-      debugPrint('❌ Premium sync hatası: $e');
-    });
-  }
+  /// Premium durumu artık istemciden Firestore'a YAZILMAZ: kurallar bu belgeyi
+  /// istemciye kapatır (firebase/proposed/firestore.rules). Sunucu doğrulaması
+  /// kurulursa belgeyi yalnız sunucu yazar.
+  Future<void> _syncPremiumToFirestore() async {}
   
   /// Manuel full sync (kullanıcı giriş yaptığında çağrılır)
   Future<void> performFullSync() async {
@@ -837,83 +768,31 @@ class PremiumProvider extends ChangeNotifier {
       _productId = null;
       _justPurchased = false;
       
-      // 📌 Offline kontrolü
+      // 📌 Çevrimdışı: Google Play'e sorulamaz; bu cihazda bu kullanıcı için
+      // daha önce Play'den doğrulanmış (süresi dolmamış) yerel kayıt kullanılır.
       final hasInternet = await _hasInternetConnection();
       if (!hasInternet) {
-        debugPrint('📴 Offline - cache kullanılıyor');
-        await _syncFromFirestore(); // Cache'den yükle
-        return;
-      }
-      
-      // � GÜVENLİK: Önce Firestore'dan kontrol et, sonra restore yap
-      // Böylece restore timeout olsa bile premium kullanıcılar engellenmez
-      final firestoreData = await _getFirestorePremiumDataDirect();
-      final bool firestorePremium = firestoreData?['isPremium'] ?? false;
-      final DateTime? firestoreExpiry = firestoreData?['expiryDate'];
-      
-      debugPrint('📊 Öncelik kontrolü: Firestore premium=$firestorePremium, expiry=$firestoreExpiry');
-      
-      // Eğer Firestore'da premium varsa ve süresi dolmamışsa, öncelikle bunu kabul et
-      if (firestorePremium && firestoreExpiry != null && firestoreExpiry.isAfter(DateTime.now())) {
-        debugPrint('✅ Firestore\'da premium aktif tespit edildi - Google Play sorgusu atlanıyor');
-        _isPremiumUser = true;
-        _premiumExpiryDate = firestoreExpiry;
-        _purchaseToken = firestoreData?['purchaseToken'];
-        _productId = firestoreData?['productId'];
-        
-        // Local'e kaydet ve çık
+        debugPrint('📴 Offline - yerel Google Play kaydı kullanılıyor');
+        await _paymentService.loadPremiumStatus();
+        if (_paymentService.isPremiumForCurrentUser()) {
+          _isPremiumUser = true;
+          _premiumExpiryDate = _paymentService.premiumExpiryDate;
+          _productId = _paymentService.activeSubscriptionId;
+        }
         await _savePremiumStatus();
-        debugPrint('✅ Premium full sync tamamlandı (isPremium: $_isPremiumUser)');
         return;
       }
       
-      //  Local'e Firestore verisini yükle
-      _isPremiumUser = firestorePremium;
-      _premiumExpiryDate = firestoreExpiry;
-      _purchaseToken = firestoreData?['purchaseToken'];
-      _productId = firestoreData?['productId'];
-      
-      // 🔄 Google Play'den retry mekanizması ile restore yap
+      // 🔐 GÜVENLİK (S1): premium YALNIZ Google Play'den. Firestore kaydı
+      // kullanıcı tarafından yazılabildiği için dikkate alınmaz.
       final googlePlayPremium = await _restoreWithRetry(maxRetries: 5);
-      
-      // 🎯 ÖNCelik Sırası: Google Play > Firestore > Varsayılan
       if (googlePlayPremium) {
-        // Google Play aktif = kesinlikle premium
         debugPrint('✅ Google Play aktif - premium onaylandı');
         _isPremiumUser = true;
         _premiumExpiryDate = _paymentService.premiumExpiryDate;
         _productId = _paymentService.activeSubscriptionId;
-      } else if (firestorePremium && firestoreExpiry != null) {
-        // Google Play aktif değil ama Firestore'da premium var
-        if (firestoreExpiry.isAfter(DateTime.now())) {
-          debugPrint('⚠️ Google Play timeout ama Firestore\'da premium aktif - durum korunuyor');
-          // Firestore durumunu koru
-          _isPremiumUser = true;
-          // _premiumExpiryDate ve _purchaseToken zaten yüklendi
-        } else {
-          debugPrint('⚠️ Firestore\'da premium süresi dolmuş - premium iptal ediliyor');
-          _isPremiumUser = false;
-          _premiumExpiryDate = null;
-          _purchaseToken = null;
-          _productId = null;
-          
-          // Firestore'u güncelle
-          await _syncPremiumToFirestore();
-        }
       } else {
-        // 🔔 YENİ KURAL: Google Play timeout olursa varsayılan olarak Firestore'a güven
-        // Eğer Firestore'da premium varsa (expiry kontrolü yapıldı), koru
-        if (firestorePremium) {
-          debugPrint('⚠️ Google Play timeout ama Firestore\'da premium var - varsayılan olarak korunuyor');
-          // Firestore durumunu koru (_premiumExpiryDate zaten yüklü)
-          _isPremiumUser = true;
-        } else {
-          debugPrint('❌ Premium bulunamadı - kullanıcı premium değil');
-          _isPremiumUser = false;
-          _premiumExpiryDate = null;
-          _purchaseToken = null;
-          _productId = null;
-        }
+        debugPrint('❌ Google Play aktif abonelik yok - premium değil');
       }
       
       // 💾 Local'e kaydet
@@ -926,32 +805,6 @@ class PremiumProvider extends ChangeNotifier {
     } finally {
       _isSyncing = false;
     }
-  }
-  
-  /// Premium durumunu gerçek zamanlı dinle (opsiyonel)
-  void startListeningToPremiumChanges() {
-    if (!_syncService.isUserLoggedIn) return;
-    
-    _syncService.watchPremiumStatus().listen((status) {
-      if (status != null) {
-        final remoteIsPremium = status['isPremium'] as bool;
-        final remoteExpiry = status['expiryDate'] as DateTime?;
-        
-        // Sadece değişiklik varsa güncelle
-        if (remoteIsPremium != _isPremiumUser || 
-            remoteExpiry != _premiumExpiryDate) {
-          _isPremiumUser = remoteIsPremium;
-          _premiumExpiryDate = remoteExpiry;
-          _purchaseToken = status['purchaseToken'] as String?;
-          _productId = status['productId'] as String?;
-          
-          _savePremiumStatus();
-          notifyListeners();
-          
-          debugPrint('🔄 Premium durumu real-time güncellendi');
-        }
-      }
-    });
   }
   
   // ================================
