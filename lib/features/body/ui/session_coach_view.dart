@@ -59,7 +59,9 @@ class SessionCoachView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cover = !_isWork || !tracked;
+    // Kamera hep görünür (kişi kendini görüp yerini alır); yalnız kamerasız
+    // harekette (nefes vb.) görsel kameranın yerini alır.
+    final cover = !tracked;
     final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.25);
     final k = scaler.scale(1);
     return MediaQuery(
@@ -71,6 +73,8 @@ class SessionCoachView extends StatelessWidget {
             child: Stack(fit: StackFit.expand, children: [
               ClipRect(child: CoachCameraLayer(c: coach, native: true, onCreated: onCameraCreated)),
               if (cover) _Cover(player: player, coach: coach, tracked: tracked, lang: lang, breath: breath),
+              if (tracked && !_isWork)
+                Align(alignment: Alignment.bottomLeft, child: _NextCard(player: player, coach: coach)),
               Align(alignment: Alignment.topCenter, child: _top(context)),
               if (tracked && _isWork) Align(alignment: Alignment.bottomCenter, child: CoachWarningBadge(warning: coachWarningOf(coach))),
               if (player.phase == PlayerPhase.rest && !player.restIsSideSwitch)
@@ -285,6 +289,42 @@ class _Cover extends StatelessWidget {
             ]),
           ] else if (breath == null)
             Text('ev.player.coachNoCamera'.tr(), style: EvenlyText.caption, textAlign: TextAlign.center),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Hazırlık/dinlenmede kameranın köşesinde küçük kart: sıradaki hareketin
+/// görseli ve kameraya göre duruş. Kamerayı kapatmaz.
+class _NextCard extends StatelessWidget {
+  final SessionPlayerController player;
+  final LiveCoachController coach;
+  const _NextCard({required this.player, required this.coach});
+
+  @override
+  Widget build(BuildContext context) {
+    final view = coach.spec.view == CameraView.side ? 'side' : 'front';
+    return Padding(
+      padding: const EdgeInsets.all(12),
+      child: Container(
+        width: 150,
+        padding: const EdgeInsets.all(8),
+        decoration: BoxDecoration(
+          color: Colors.black.withValues(alpha: 0.6),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: EvenlyColors.coach.withValues(alpha: 0.6)),
+        ),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          ClipRRect(borderRadius: BorderRadius.circular(10), child: ExerciseMedia(exercise: player.item.exercise, height: 100, animate: true)),
+          const SizedBox(height: 6),
+          Text('ev.player.coachNext'.tr().toUpperCase(), style: EvenlyText.overline.copyWith(color: EvenlyColors.coach, fontSize: 10)),
+          const SizedBox(height: 2),
+          Row(children: [
+            Icon(view == 'side' ? Icons.switch_account_rounded : Icons.person_rounded, color: EvenlyColors.coach, size: 16),
+            const SizedBox(width: 4),
+            Expanded(child: Text('ev.view.$view'.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.text), maxLines: 2)),
+          ]),
         ]),
       ),
     );

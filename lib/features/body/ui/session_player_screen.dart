@@ -62,6 +62,11 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
   CameraView? _lastView;
   int _repBase = 0;
 
+  /// Koçun son tekrar saydığı an: süreli setlerde süre ancak hareket
+  /// gerçekten yapılırken işler.
+  DateTime? _lastRepAt;
+  int _lastReps = 0;
+
   MovementSpec? _specFor(Exercise e) => CoachLauncher.isAvailable(e) ? CoachSpecs.byAnalyzerKey(e.camera.analyzerKey) : null;
 
   /// Şu anki hareket kamerayla izleniyor mu?
@@ -141,6 +146,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
       coach.switchSpec(spec, targetHoldMs: _c.isReps ? null : _c.dosage.amount * 1000);
       _coachExId = ex.id;
       _repBase = 0;
+      _lastReps = 0;
+      _lastRepAt = null;
       if (announce && _lastView != spec.view) _voice.say('ev.view.${spec.view.name}'.tr(), interrupt: false);
       _lastView = spec.view;
     }
@@ -155,10 +162,14 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
     if (!_tracked) return true;
     final out = _coach?.output;
     if (out == null || out.state != CoachState.active) return false;
+    final sinceRep = _lastRepAt == null ? null : DateTime.now().difference(_lastRepAt!);
     return switch (_coach!.spec.pattern) {
       HoldPattern() => out.phase == 'holding',
       ActivityPattern() => out.phase == 'moving',
-      _ => true,
+      // Tekrarlı desen ama süreli doz (ör. ayak bileği çevirme 30 sn): süre,
+      // koç son birkaç saniyede bir tekrar saydıysa işler.
+      AlternatingHoldPattern() => sinceRep != null && sinceRep < const Duration(seconds: 10),
+      _ => sinceRep != null && sinceRep < const Duration(seconds: 6),
     };
   }
 
@@ -173,6 +184,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
   void _onCoachChange() {
     final out = _coach?.output;
     if (out == null || !_tracked) return;
+    if (out.reps > _lastReps) _lastRepAt = DateTime.now();
+    _lastReps = out.reps;
     _c.setCameraReps(out.reps - _repBase);
   }
 
