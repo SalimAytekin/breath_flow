@@ -1509,6 +1509,8 @@
       "start": "Start session",
       "coachStart": "Do it with the camera coach",
       "noCamera": "Start without camera",
+      "waitingYou": "I'll start when I can see you. Get into position for the camera.",
+      "timePaused": "Not in position, timer paused",
       "seconds": "Seconds",
       "coachToggle": "Camera coach",
       "coachCounting": "The camera is counting your reps",

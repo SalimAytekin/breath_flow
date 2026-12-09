@@ -88,6 +88,39 @@ void main() {
       expect(c.reps, 3, reason: 'duraklatılmışken sayılmaz');
     });
 
+    test('kamera modu: koç görmeden çalışma başlamaz, pozisyon dışında süre işlemez', () {
+      var sees = false;
+      var inPos = false;
+      final c = SessionPlayerController(items: [_item(_ex('h', amount: 5))])
+        ..canStartWork = (() => sees)
+        ..canCountWork = (() => inPos);
+      _ticks(c, SessionPlayerController.readySeconds + 5);
+      expect(c.phase, PlayerPhase.ready);
+      expect(c.waitingForCoach, isTrue);
+      sees = true;
+      _ticks(c, 1);
+      expect(c.phase, PlayerPhase.work);
+      expect(c.waitingForCoach, isFalse);
+      _ticks(c, 4);
+      expect(c.remaining, 5, reason: 'pozisyon dışında süre durur');
+      expect(c.workTimePaused, isTrue);
+      inPos = true;
+      _ticks(c, 2);
+      expect(c.remaining, 3);
+      expect(c.workTimePaused, isFalse);
+      _ticks(c, 3);
+      expect(c.phase, PlayerPhase.done);
+      expect(c.workSeconds, 5);
+    });
+
+    test('kamera modu: beklerken "Şimdi başla" çalışmayı başlatır', () {
+      final c = SessionPlayerController(items: [_item(_ex('h', amount: 5))])..canStartWork = (() => false);
+      _ticks(c, 6);
+      expect(c.waitingForCoach, isTrue);
+      c.skip();
+      expect(c.phase, PlayerPhase.work);
+    });
+
     test('her taraf: iki çalışma ve taraf değişimi', () {
       final c = SessionPlayerController(items: [_item(_ex('s', amount: 4, perSide: true))]);
       _ticks(c, 3 + 4);

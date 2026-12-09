@@ -48,6 +48,18 @@ class SessionPlayerController extends ChangeNotifier {
   /// sayacı durur. Kullanıcı yine "Bitti" ile seti kapatabilir.
   bool cameraReps = false;
 
+  /// Kamera koçu açıkken: hazırlık/dinlenme bitince çalışmaya geçiş koçun
+  /// kişiyi görüp kalibre olmasını bekler ([canStartWork]); süreli setlerde
+  /// süre yalnız kişi pozisyondayken işler ([canCountWork]). null = beklemez.
+  bool Function()? canStartWork;
+  bool Function()? canCountWork;
+
+  /// Sayaç bitti ama koç henüz kişiyi görmedi.
+  bool waitingForCoach = false;
+
+  /// Süreli sette kişi pozisyonda değil, süre duruyor.
+  bool workTimePaused = false;
+
   /// Dinlenme bir taraf değişimi mi?
   bool restIsSideSwitch = false;
 
@@ -87,8 +99,20 @@ class SessionPlayerController extends ChangeNotifier {
       case PlayerPhase.rest:
         remaining--;
         if (remaining > 0 && remaining <= 3) _emit(PlayerEvent.countdown);
-        if (remaining <= 0) _beginWork();
+        if (remaining <= 0) {
+          if (canStartWork?.call() ?? true) {
+            _beginWork();
+          } else {
+            remaining = 0;
+            waitingForCoach = true;
+          }
+        }
       case PlayerPhase.work:
+        if (!isReps && !(canCountWork?.call() ?? true)) {
+          workTimePaused = true;
+          break;
+        }
+        workTimePaused = false;
         workSeconds++;
         workElapsed++;
         if (isReps && cameraReps) {
@@ -112,6 +136,8 @@ class SessionPlayerController extends ChangeNotifier {
   }
 
   void _beginWork() {
+    waitingForCoach = false;
+    workTimePaused = false;
     phase = PlayerPhase.work;
     workElapsed = 0;
     reps = 0;

@@ -14,6 +14,7 @@ import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../coach/application/live_coach_controller.dart';
 import '../../coach/engine/cue_manager.dart';
+import '../../coach/engine/movement_analyzer.dart';
 import '../../coach/engine/movement_spec.dart';
 import '../../coach/engine/specs/specs.dart';
 import '../../coach/platform/pose_stream.dart';
@@ -91,6 +92,9 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
   void _enableCoach() {
     final first = widget.session.items.map((it) => _specFor(it.exercise)).whereType<MovementSpec>().first;
     _coach = LiveCoachController(spec: first, source: MethodChannelPoseSource(), onSpeak: _onCoachSpeak)..addListener(_onCoachChange);
+    _c
+      ..canStartWork = _coachSeesYou
+      ..canCountWork = _coachInPosition;
     _coachExId = null;
     _lastView = null;
     _syncCoach(announce: false);
@@ -107,6 +111,9 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
       final old = _coach!;
       setState(() => _coach = null);
       _c.setCameraMode(false);
+      _c
+        ..canStartWork = null
+        ..canCountWork = null;
       old.removeListener(_onCoachChange);
       old.dispose();
       return;
@@ -139,9 +146,27 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
     }
   }
 
+  /// Koç kişiyi görüp kalibre oldu mu? Kamerasız harekette beklenmez.
+  bool _coachSeesYou() => !_tracked || _coach?.output?.state == CoachState.active;
+
+  /// Süreli sette süre işlesin mi: tutuşta pozisyondayken, kardiyoda hareket
+  /// sürerken, diğerlerinde kişi takip edilirken.
+  bool _coachInPosition() {
+    if (!_tracked) return true;
+    final out = _coach?.output;
+    if (out == null || out.state != CoachState.active) return false;
+    return switch (_coach!.spec.pattern) {
+      HoldPattern() => out.phase == 'holding',
+      ActivityPattern() => out.phase == 'moving',
+      _ => true,
+    };
+  }
+
   void _onCoachSpeak(Cue cue) {
-    // Tekrar sayısını oynatıcı söyler; koç yalnız çalışma sırasında konuşur.
-    if (!_tracked || _c.phase != PlayerPhase.work || cue.kind == CueKind.rep || !_voice.enabled) return;
+    // Tekrar sayısını oynatıcı söyler; koç çalışma sırasında, başlamayı
+    // beklerken de yalnız konum ipuçlarını söyler.
+    final waiting = _c.waitingForCoach && cue.kind == CueKind.positioning;
+    if (!_tracked || (_c.phase != PlayerPhase.work && !waiting) || cue.kind == CueKind.rep || !_voice.enabled) return;
     _voice.say(cueText(cue), interrupt: cue.kind == CueKind.safety);
   }
 

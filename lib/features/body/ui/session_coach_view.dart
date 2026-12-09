@@ -145,7 +145,7 @@ class SessionCoachView extends StatelessWidget {
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Expanded(
             child: Wrap(spacing: 6, runSpacing: 6, children: [
-              if (tracked && _isWork) CoachPill(text: 'ev.live.${state.name}'.tr(), color: stateColor),
+              if (tracked && (_isWork || c.waitingForCoach)) CoachPill(text: 'ev.live.${state.name}'.tr(), color: stateColor),
               if (setParts.isNotEmpty) CoachPill(text: setParts.join(' · '), color: EvenlyColors.text),
               CoachPill(text: 'ev.live.betaShort'.tr(), color: EvenlyColors.coach),
             ]),
@@ -167,7 +167,14 @@ class SessionCoachView extends StatelessWidget {
     }
     final String title;
     final String body;
-    if (c.phase == PlayerPhase.rest) {
+    final calibrating = tracked && (_isWork || c.waitingForCoach) && _state == CoachState.calibrating;
+    if (c.waitingForCoach) {
+      final show = coach.output?.show;
+      title = ex.name.of(lang);
+      body = calibrating
+          ? 'ev.cue.${coach.spec.startCue}'.tr()
+          : (show != null && show.kind == CueKind.positioning ? cueText(show) : 'ev.player.waitingYou'.tr());
+    } else if (c.phase == PlayerPhase.rest) {
       title = c.restIsSideSwitch ? 'ev.player.switchSide'.tr() : '${'ev.player.next'.tr()}: ${ex.name.of(lang)}';
       body = c.restIsSideSwitch ? ex.cue.of(lang) : dosageLabel(c.dosage);
     } else if (c.phase == PlayerPhase.ready) {
@@ -181,7 +188,7 @@ class SessionCoachView extends StatelessWidget {
       Text(title, style: EvenlyText.subheading, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
       const SizedBox(height: 6),
       Text(body, style: EvenlyText.body.copyWith(color: EvenlyColors.textBody), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
-      if (tracked && _isWork && _state == CoachState.calibrating) ...[
+      if (calibrating) ...[
         const SizedBox(height: 10),
         EvProgressBar(coach.output?.calibrationProgress ?? 0, color: EvenlyColors.coach),
       ],
@@ -200,7 +207,7 @@ class SessionCoachView extends StatelessWidget {
   Widget _controls(BuildContext context) {
     final c = player;
     final reps = _isWork && c.isReps;
-    final value = reps ? '${c.reps}' : _fmt(c.remaining);
+    final value = reps ? '${c.reps}' : (c.waitingForCoach ? '…' : _fmt(c.remaining));
     final color = c.phase == PlayerPhase.rest ? EvenlyColors.breath : EvenlyColors.text;
     final label = reps
         ? 'ev.live.reps'.tr()
@@ -212,7 +219,7 @@ class SessionCoachView extends StatelessWidget {
     final sub = reps
         ? 'ev.live.target'.tr(args: ['${c.dosage.amount}'])
         : _isWork
-            ? dosageLabel(c.dosage)
+            ? (c.workTimePaused && tracked ? 'ev.player.timePaused'.tr() : dosageLabel(c.dosage))
             : null;
     return Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
       // tekrar sayılınca sayı büyüyüp yerine oturur

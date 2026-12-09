@@ -1504,6 +1504,8 @@
       "start": "Seansı başlat",
       "coachStart": "Kamera koçuyla yap",
       "noCamera": "Kamerasız başlat",
+      "waitingYou": "Seni görünce başlayacağım. Kameraya göre pozisyona geç.",
+      "timePaused": "Pozisyonda değilsin, süre duruyor",
       "seconds": "Saniye",
       "coachToggle": "Kamera koçu",
       "coachCounting": "Tekrarları kamera sayıyor",
