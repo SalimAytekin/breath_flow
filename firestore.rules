@@ -1,3 +1,9 @@
+// ÖNERİLEN KURALLAR — henüz deploy edilmedi.
+// Model (2026-12-10 kararı): premium'un tek kaynağı Google Play. Uygulama artık
+// premium kaydını Firestore'a yazmaz ve oradan okumaz; bu kurallar istemcinin
+// premium alanlarını yazmasını kapatır. Sunucu doğrulaması (functions/) ileride
+// kurulursa premium/status belgesini yalnız sunucu yazar.
+// Testler: functions/test/rules.test.ts. Ayrıntı: docs/security/SECURITY_REVIEW.md
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -11,13 +17,20 @@ service cloud.firestore {
       allow create: if request.auth != null 
         && request.auth.uid == userId
         && request.resource.data.keys().hasAll(['email', 'createdAt', 'lastLoginAt'])
-        && request.resource.data.uid == userId;
+        && request.resource.data.uid == userId
+        // GÜVENLİK: kullanıcı kendini premium olarak oluşturamaz. Uygulama hesap
+        // açarken isPremium:false ve premiumExpiryDate:null yazar; buna izin verilir.
+        && request.resource.data.get('isPremium', false) == false
+        && request.resource.data.get('premiumExpiryDate', null) == null
+        && !request.resource.data.keys().hasAny(['purchaseToken', 'productId', 'premiumSource']);
         
       // Güncelleme sırasında critical alanları koruma
       allow update: if request.auth != null 
         && request.auth.uid == userId
         && request.resource.data.uid == userId
-        && request.resource.data.createdAt == resource.data.createdAt;
+        && request.resource.data.createdAt == resource.data.createdAt
+        // GÜVENLİK: premium alanları yalnızca sunucu (Admin SDK) tarafından değişir
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['isPremium', 'premiumExpiryDate', 'purchaseToken', 'productId', 'premiumSource']);
       
       // Hesap silme
       allow delete: if request.auth != null && request.auth.uid == userId;
@@ -65,8 +78,16 @@ service cloud.firestore {
     }
     
     // 🔄 YENİ: Premium durumu (premium)
+    // GÜVENLİK: premium durumu yalnızca doğrulanmış satın almadan sonra
+    // Cloud Functions (Admin SDK, kuralları atlar) tarafından yazılır.
     match /users/{userId}/premium/{doc} {
-      allow read, write: if request.auth != null && request.auth.uid == userId;
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if false;
+    }
+
+    // Satın alma token'ı → kullanıcı eşlemesi (token paylaşımını engeller). Yalnız sunucu.
+    match /purchase_tokens/{tokenHash} {
+      allow read, write: if false;
     }
     
     // Kullanıcı gizli verileri (günlük girişleri)
@@ -96,11 +117,13 @@ service cloud.firestore {
     }
     
     // Premium özellikleri kontrol fonksiyonu
+    // Premium kontrolü sunucunun yazdığı belgeye bakar.
     function isActivePremiumUser() {
-      return request.auth != null 
-        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isPremium == true
-        && (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.premiumExpiryDate == null 
-            || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.premiumExpiryDate > request.time);
+      let p = get(/databases/$(database)/documents/users/$(request.auth.uid)/premium/status).data;
+      return request.auth != null
+        && p.isPremium == true
+        && p.verified == true
+        && p.expiresAt > request.time;
     }
     
     // Premium içerik (sadece premium kullanıcılar)

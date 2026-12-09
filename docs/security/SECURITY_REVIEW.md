@@ -1,6 +1,8 @@
 # Güvenlik ve Backend İncelemesi
 
-> **Hiçbir şey deploy edilmedi.** Canlı Firestore/Storage kuralları, üretim veritabanı, Play Console ve ödeme yapılandırması DEĞİŞTİRİLMEDİ. Aşağıdaki "önerilen" dosyalar yalnızca depoda durur; canlıya alma kararı ve sırası sende.
+> **2026-12-10:** S1/S2 kapatıldı. Premium'un tek kaynağı Google Play (istemci Firestore premium kaydını okumaz/yazmaz) ve Firestore kuralları `breathe-flow-app`'e deploy edildi (emülatör testi 10/10). Sunucu doğrulaması (`functions/`) ve Storage kuralı (S6) hâlâ deploy edilmedi.
+>
+> **Önceki not:** Hiçbir şey deploy edilmedi. Canlı Firestore/Storage kuralları, üretim veritabanı, Play Console ve ödeme yapılandırması DEĞİŞTİRİLMEDİ. Aşağıdaki "önerilen" dosyalar yalnızca depoda durur; canlıya alma kararı ve sırası sende.
 
 ## 1. Bulgular (önem sırasıyla)
 

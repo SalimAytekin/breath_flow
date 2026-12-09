@@ -141,7 +141,7 @@ Ayrıntı, veri haritası, deploy adımı ve telefonda bakılacaklar: `docs/back
 **Görsel yenileme:** `docs/design/IMAGE_BRIEF_V2.md` — tekdüzeliğin nedeni (her promptta "aynı ışık/aynı stil" kuralı), aile başına yeni dil, ChatGPT'ye verilecek mesaj. Ekran görüntüleri `docs/design/screens/*.jpg` (`flutter test tool/screenshots/capture_screens_test.dart` + `python tool/screenshots/to_jpg.py`).
 
 ## 11. Açık işler / sonraki adımlar
-- [ ] `firebase deploy --only firestore:rules` (yeni sürüm yayınlanmadan önce; `docs/backend/DATA_MAP.md` §5). **Onayın gerekiyor.**
+- [x] Firestore kuralları deploy edildi (2026-12-10, `breathe-flow-app`): premium alanları istemciye kapalı; premium yalnız Google Play'den.
 - [ ] Cihaz testleri (§10, §10b'de kalanlar) ve squat/kalkma eşik ayarı.
 - [ ] Mind Faz 2–4'ü telefonda dene (`docs/mind/MIND_PROPOSAL.md` §6). Faz 4 silme işi onayla yapıldı.
 - [ ] Profil, giriş/kayıt, onboarding ve premium pencerelerini Evenly'ye taşı → sonra Nunito/Cinzel ve `GlobalBackground` silinebilir.

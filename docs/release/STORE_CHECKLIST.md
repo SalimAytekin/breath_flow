@@ -3,7 +3,7 @@
 Durum: kod `feat/journey` dalında. Sürüm `1.1.2+10` (pubspec). Android önce.
 
 ## A. Yayını engelleyenler (bunlar olmadan çıkılmaz)
-1. **Firestore kuralları (güvenlik açığı):** kullanıcı kendini premium yapabiliyor. Önerilen kurallar
+1. ~~**Firestore kuralları (güvenlik açığı)**~~ **Kapatıldı 2026-12-10** (premium yalnız Google Play; kurallar deploy edildi). Eski not: kullanıcı kendini premium yapabiliyor. Önerilen kurallar
    `firebase/proposed/`, sunucu doğrulaması `functions/` hazır; canlıya alınmadı. Sıra:
    `docs/security/SECURITY_REVIEW.md` §4. **Onayın gerekiyor.**
 2. **Gerçek cihaz testi:** kamera koçu (seans içi dahil), ödeme ekranı, sesli rehber, bildirimler
