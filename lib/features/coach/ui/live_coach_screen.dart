@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -231,7 +232,15 @@ class CoachCameraLayer extends StatelessWidget {
     // Önizleme ve iskelet native görünümde çizilir (CameraX PreviewView + ML Kit
     // örneğinin GraphicOverlay'i): yön, ön kamera aynası ve kırpma orada çözülür.
     return Stack(fit: StackFit.expand, children: [
-      if (native)
+      if (native && defaultTargetPlatform == TargetPlatform.iOS)
+        // iOS köprüsü: ios/Runner/Evenly/EvenlyPoseCamera.swift (cihazda henüz denenmedi)
+        UiKitView(
+          viewType: viewType,
+          layoutDirection: Directionality.of(context),
+          creationParamsCodec: const StandardMessageCodec(),
+          onPlatformViewCreated: (_) => onCreated(),
+        )
+      else if (native)
         AndroidView(
           viewType: viewType,
           layoutDirection: Directionality.of(context),

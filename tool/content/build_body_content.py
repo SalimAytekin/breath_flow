@@ -67,7 +67,8 @@ def E(id, cat, lvl, pos, eq, goals, areas, dosage, name, steps, cue, feel, mista
     if note: ex["physioNote"] = {"tr": note[0], "en": note[1]}
     if not camera and cat != "breathing":
         # Aile tabanlı koç (lib/features/coach/engine/specs/families.dart): analizör = hareket id.
-        camera = {"status": "beta", "view": COACH_VIEWS[id], "analyzer": id, "platforms": ["android"]}
+        # iOS köprüsü yazıldı; uygulamada CoachLauncher.iosBridgeEnabled ile açılır.
+        camera = {"status": "beta", "view": COACH_VIEWS[id], "analyzer": id, "platforms": ["android", "ios"]}
     if camera: ex["camera"] = camera
     if manual: ex["manualOnly"] = True  # otomatik seanslara (yolculuk, program) girmez; kütüphanede kalır
     EX.append(ex)

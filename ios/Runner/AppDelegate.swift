@@ -8,6 +8,9 @@ import UIKit
     private let eventChannelName = "com.breathflow.app/pose_data"
     
     private var exerciseCoachProcessor: ExerciseCoachProcessor?
+
+    /// Evenly AI koçu: kamera + poz köprüsü (Android'deki EvenlyPoseCamera karşılığı).
+    private var evenlyPose: EvenlyPoseCamera?
     
     override func application(
         _ application: UIApplication,
@@ -20,6 +23,13 @@ import UIKit
         }
         
         let binaryMessenger = controller.binaryMessenger
+
+        // Evenly AI koçu: kanallar + kamera önizleme platform görünümü
+        let pose = EvenlyPoseCamera(messenger: binaryMessenger)
+        evenlyPose = pose
+        if let registrar = self.registrar(forPlugin: "EvenlyPosePreview") {
+            registrar.register(EvenlyPosePreviewFactory(camera: pose), withId: EvenlyPoseCamera.previewViewType)
+        }
         
         // ExerciseCoachProcessor oluştur
         exerciseCoachProcessor = ExerciseCoachProcessor()

@@ -1,5 +1,3 @@
-import 'dart:io' show Platform;
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -39,7 +37,7 @@ class SessionPlayerScreen extends StatefulWidget {
 
   /// Bu seansta kamera koçu kullanılabilir mi (Android'de en az bir hareket).
   static bool coachAvailable(BuiltSession s) =>
-      !kIsWeb && Platform.isAndroid && s.items.any((it) => CoachLauncher.isAvailable(it.exercise));
+      !kIsWeb && s.items.any((it) => CoachLauncher.isAvailable(it.exercise));
 
   /// Kamera koçu varsayılandır: uygunsa izni ister; izin yoksa seans kamerasız açılır.
   static Future<bool> wantsCoach(BuildContext context, BuiltSession s) async =>

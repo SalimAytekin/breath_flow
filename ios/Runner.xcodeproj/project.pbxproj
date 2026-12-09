@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		C7502F3FF0ED673FD497F64B /* EvenlyPoseCamera.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6901C0A41232DEAB239DDA93 /* EvenlyPoseCamera.swift */; };
 		1498D2341E8E89220040F4C2 /* GeneratedPluginRegistrant.m in Sources */ = {isa = PBXBuildFile; fileRef = 1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */; };
 		1BEAFBE3A9F417721AF91D8E /* ExerciseAnalyzerFactory.swift in Sources */ = {isa = PBXBuildFile; fileRef = 23513A06E155B02A63CB3F01 /* ExerciseAnalyzerFactory.swift */; };
 		2FF74F93DEFE697493A8B6CD /* ShoulderStretchAnalyzer.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF5A11414041D372CE603551 /* ShoulderStretchAnalyzer.swift */; };
@@ -56,6 +57,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		6901C0A41232DEAB239DDA93 /* EvenlyPoseCamera.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = EvenlyPoseCamera.swift; sourceTree = "<group>"; };
 		0EAD78E0E2E08778E91F2C5B /* PoseDetectorProcessor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = PoseDetectorProcessor.swift; sourceTree = "<group>"; };
 		1498D2321E8E86230040F4C2 /* GeneratedPluginRegistrant.h */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.c.h; path = GeneratedPluginRegistrant.h; sourceTree = "<group>"; };
 		1498D2331E8E89220040F4C2 /* GeneratedPluginRegistrant.m */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = sourcecode.c.objc; path = GeneratedPluginRegistrant.m; sourceTree = "<group>"; };
@@ -115,6 +117,15 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		437636D4FC79BE0AC9598F79 /* Evenly */ = {
+			isa = PBXGroup;
+			children = (
+				6901C0A41232DEAB239DDA93 /* EvenlyPoseCamera.swift */,
+			);
+			name = Evenly;
+			path = Evenly;
+			sourceTree = "<group>";
+		};
 		2A0B0FF8775A4B65179C5F26 /* PoseDetection */ = {
 			isa = PBXGroup;
 			children = (
@@ -201,6 +212,7 @@
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 				E45700206CC4E2FF5D786034 /* ExerciseCoaching */,
 				2A0B0FF8775A4B65179C5F26 /* PoseDetection */,
+				437636D4FC79BE0AC9598F79 /* Evenly */,
 			);
 			path = Runner;
 			sourceTree = "<group>";
@@ -461,6 +473,7 @@
 				CF427A36D3B0E7853F3DAD8F /* BaseExerciseAnalyzer.swift in Sources */,
 				CCE56F028D6B43439622E14E /* ExerciseCoachProcessor.swift in Sources */,
 				B1769DF504B304BB1C9A746A /* PoseStabilizer.swift in Sources */,
+				C7502F3FF0ED673FD497F64B /* EvenlyPoseCamera.swift in Sources */,
 				1BEAFBE3A9F417721AF91D8E /* ExerciseAnalyzerFactory.swift in Sources */,
 				5308BD128172E1FB7F0423AA /* PoseDetectorToExerciseAdapter.swift in Sources */,
 				501DBBD786A3AA0CF8249D3E /* NeckSideBendAnalyzer.swift in Sources */,

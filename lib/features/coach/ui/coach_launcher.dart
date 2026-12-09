@@ -27,11 +27,16 @@ import '../../body/ui/body_common.dart';
 /// Eski native akış (ExerciseCoachingActivity + NeckSideBendAnalyzer) referans
 /// olarak kodda duruyor ama buradan açılmıyor; bkz. docs/coach/ARCHITECTURE.md.
 abstract final class CoachLauncher {
+  /// iOS kamera köprüsü (ios/Runner/Evenly/EvenlyPoseCamera.swift) yazıldı ama
+  /// gerçek iPhone'da derlenip denenmedi. Mac'te derleyip cihazda doğrulayınca
+  /// true yap; o zamana kadar iOS'ta koç kapalı kalır. Bkz. docs/coach/IOS_BRIDGE.md.
+  static const iosBridgeEnabled = false;
+
   static bool platformSupported(Exercise e) {
     if (kIsWeb) return false;
     final p = e.camera.platforms;
     if (p.isEmpty) return false;
-    return (Platform.isAndroid && p.contains('android')) || (Platform.isIOS && p.contains('ios'));
+    return (Platform.isAndroid && p.contains('android')) || (Platform.isIOS && iosBridgeEnabled && p.contains('ios'));
   }
 
   static bool isAvailable(Exercise e) {
