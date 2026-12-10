@@ -124,3 +124,13 @@ Kod: `lib/features/body/domain/journey_v2/` (`v2_engine.dart`, `day_types.dart`,
 - **Karşılaştırma metriği değişikliği:** geri bildirim monotonluğu artık hareket bazında ölçülür
   (aynı hareket: set×doz azalmaz; farklı hareket: seviye düşmez). Üst basamağa geçişte doz aralığın
   altından başladığı için toplam tekrar düşebilir; bu kolaylaşma değildir. V1 sonucu değişmedi (0).
+
+## Uygulama notları (A5–A11)
+
+- Yeni yolculuklar `journey.engine = v2` ile başlar; bayrağı olmayan (devam eden) yolculuklar V1'de kalır.
+- Hareket kaydı (`xlog`, 600 sınırı) ve tercihler (`xprefs`) hesap yedeğine gider; rahatsızlık işareti ve tarama sonucu yalnızca cihazda kalır, geri yüklemede korunur.
+- Tarama: ciddi cevap → onay beyanına kadar seans yok; beyan sonrası ve diğer evetlerde muhafazakâr mod. Soru cevapları saklanmaz.
+- Seans içi ağrı: ciddi belirti → seans güvenlik mesajıyla biter; olağan → başka aileden, daha zor olmayan alternatif ya da çıkarma.
+- Değiştirme: ilk 5 + tümü; kapsamlar bugün / tercih / daha sık / çıkar; atla; sıfırla. Doz yeni harekete göre yeniden hesaplanır ve süre sınırına sığdırılır.
+- Kamera sayımı (A9) karar verisi değildir.
+- Sonuç raporu: `docs/review/JOURNEY_V2_REPORT.md`.
