@@ -27,11 +27,11 @@ import '../../body/ui/body_common.dart';
 /// Eski native akış (ExerciseCoachingActivity + NeckSideBendAnalyzer) referans
 /// olarak kodda duruyor ama buradan açılmıyor; bkz. docs/coach/ARCHITECTURE.md.
 abstract final class CoachLauncher {
-  /// iOS kamera köprüsü (ios/Runner/Evenly/EvenlyPoseCamera.swift) yazıldı ama
-  /// gerçek iPhone'da derlenip denenmedi. Varsayılan kapalı; cihaz testi için
-  /// kod değiştirmeden açılır: `flutter run --dart-define=EVENLY_IOS_COACH=true`.
-  /// Cihazda doğrulanmadan yayın derlemesinde açılmaz. Bkz. docs/review/AI_COACH_SYSTEM_AUDIT.md.
-  static const iosBridgeEnabled = bool.fromEnvironment('EVENLY_IOS_COACH');
+  /// iOS kamera köprüsü (ios/Runner/Evenly/EvenlyPoseCamera.swift) Mac'te derlendi
+  /// ve iPhone'a kuruldu. Kamera/iskelet/sayım kontrol listesi henüz tamamlanmadı.
+  /// Varsayılan açık; sorun çıkarsa kod değiştirmeden kapatılır:
+  /// `--dart-define=EVENLY_IOS_COACH=false`. Bkz. docs/review/AI_COACH_SYSTEM_AUDIT.md.
+  static const iosBridgeEnabled = bool.fromEnvironment('EVENLY_IOS_COACH', defaultValue: true);
 
   static bool platformSupported(Exercise e) {
     if (kIsWeb) return false;
