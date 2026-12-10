@@ -1,0 +1,50 @@
+P20 · Ara vermiş, kas, halter + mat, haftada 2 × 45 dk
+  plan: 16 hf · kademe c2 · Tüm vücut kuvvet A | Tüm vücut kuvvet B
+  #1
+    Tüm vücut kuvvet A · hf 1 gün 1
+    ısınma: ankle_circles(L1 1x30sn/t r5), wall_angel(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)
+    ana: sumo_squat(L1 3x14tk r45 primary), knee_push_up(L1 3x12tk r45 primary), standing_hip_extension(L1 3x12tk/t r45 primary), prone_elbow_row(L1 3x12tk r45 primary), straight_leg_raise(L1 2x12tk/t r30 accessory), dead_bug(L1 2x10tk/t r30 core), side_plank(L1 2x20sn/t r30 core)
+    soğuma: standing_quad_stretch(L1 1x30sn/t r5), childs_pose(L1 1x45sn r5)
+    süre ≈ 33.0 dk · notlar: v2.note.short(33)
+  #2
+    Tüm vücut kuvvet B · hf 1 gün 2
+    ısınma: hip_hinge_drill(L1 1x10tk r5), arm_circles(L1 1x30sn r5), step_jack(L1 1x40sn r5)
+    ana: split_squat(L1 3x9tk/t r45 primary), prone_elbow_row(L1 3x14tk r45 primary), knee_push_up(L1 3x14tk r45 primary), standing_hip_extension(L1 3x14tk/t r45 secondary), side_lying_hip_abduction(L1 2x14tk/t r30 accessory), side_plank(L1 2x25sn/t r30 core), dead_bug(L1 2x12tk/t r30 core)
+    soğuma: childs_pose(L1 1x45sn r5), calf_stretch(L1 1x30sn/t r5)
+    süre ≈ 34.6 dk · notlar: v2.note.short(35)
+  #3
+    Tüm vücut kuvvet A · hf 2 gün 1
+    ısınma: ankle_circles(L1 1x30sn/t r5), wall_angel(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)
+    ana: sumo_squat(L1 3x16tk r45 primary), knee_push_up(L1 3x15tk r45 primary), standing_hip_extension(L1 3x15tk/t r45 primary), prone_elbow_row(L1 3x15tk r45 primary), straight_leg_raise(L1 2x14tk/t r30 accessory), dead_bug(L1 2x10tk/t r30 core), side_plank(L1 2x30sn/t r30 core)
+    soğuma: standing_quad_stretch(L1 1x30sn/t r5), childs_pose(L1 1x45sn r5)
+    süre ≈ 36.3 dk
+  #4
+    Tüm vücut kuvvet B · hf 2 gün 2
+    ısınma: hip_hinge_drill(L1 1x10tk r5), arm_circles(L1 1x30sn r5), step_jack(L1 1x40sn r5)
+    ana: split_squat(L1 3x11tk/t r45 primary), prone_elbow_row(L1 3x15tk r45 primary), knee_push_up(L1 3x15tk r45 primary), standing_hip_extension(L1 3x15tk/t r45 secondary), standing_hip_abduction(L1 2x14tk/t r30 accessory), side_plank(L1 2x35sn/t r30 core), dead_bug(L1 2x12tk/t r30 core)
+    soğuma: childs_pose(L1 1x45sn r5), calf_stretch(L1 1x30sn/t r5)
+    süre ≈ 36.5 dk
+  #5
+    Tüm vücut kuvvet A · hf 3 gün 1 · TOPARLANMA
+    ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
+    ana: sumo_squat(L1 3x10tk r45 primary), knee_push_up(L1 3x8tk r45 primary), standing_hip_extension(L1 3x8tk/t r45 primary), prone_elbow_row(L1 2x8tk r45 primary), seated_towel_row(L2 2x5tk r45 secondary), calf_raise(L1 2x12tk r30 accessory), wall_plank(L1 2x20sn r30 core), side_plank(L1 2x20sn/t r30 core)
+    soğuma: calf_stretch(L1 1x30sn/t r5)
+    süre ≈ 26.0 dk · notlar: v2.note.adaptiveDeload
+  #6
+    Tüm vücut kuvvet B · hf 3 gün 2 · TOPARLANMA
+    ısınma: hip_circles(L1 1x8tk/t r5), step_jack(L1 1x40sn r5)
+    ana: split_squat(L1 3x6tk/t r45 primary), seated_towel_row(L2 2x5tk r45 primary), knee_push_up(L1 2x8tk r45 primary), standing_hip_extension(L1 2x8tk/t r45 secondary), floor_to_stand(L2 2x2tk r45 secondary), short_arc_quad(L1 2x10tk/t r30 accessory), standing_bird_dog(L1 2x6tk/t r30 core), wall_plank(L1 2x20sn r30 core)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 25.1 dk · notlar: v2.note.adaptiveDeload
+  #7
+    Tüm vücut kuvvet A · hf 4 gün 1
+    ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
+    ana: sumo_squat(L1 4x12tk r45 primary), knee_push_up(L1 4x10tk r45 primary), standing_hip_extension(L1 4x10tk/t r45 primary), seated_towel_row(L2 3x7tk r45 primary), prone_elbow_row(L1 2x10tk r45 secondary), calf_raise(L1 3x14tk r30 accessory), wall_plank(L1 2x25sn r30 core), side_plank(L1 2x25sn/t r30 core)
+    soğuma: calf_stretch(L1 1x30sn/t r5)
+    süre ≈ 35.5 dk · notlar: v2.note.short(36)
+  #8
+    Tüm vücut kuvvet B · hf 4 gün 2
+    ısınma: hip_circles(L1 1x8tk/t r5), step_jack(L1 1x40sn r5)
+    ana: split_squat(L1 4x8tk/t r45 primary), prone_elbow_row(L1 4x12tk r45 primary), knee_push_up(L1 4x12tk r45 primary), standing_hip_extension(L1 2x12tk/t r45 secondary), floor_to_stand(L2 2x4tk r45 secondary), quad_set(L1 3x12tk r30 accessory), bird_dog(L1 2x10tk/t r30 core), wall_plank(L1 2x30sn r30 core)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 36.4 dk

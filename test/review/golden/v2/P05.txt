@@ -1,0 +1,50 @@
+P05 · Yurtta kalan, sessiz olmalı, günde 10 dk
+  plan: 8 hf · kademe c0 · Sırt ve kürek kemiği | Boyun, göğüs kafesi ve core
+  #1
+    Sırt ve kürek kemiği · hf 1 gün 1
+    ısınma: chin_tuck(L1 1x10tk r5)
+    ana: towel_pull_apart(L1 2x8tk r45 primary), glute_bridge(L1 2x12tk r45 primary), side_plank(L1 2x20sn/t r30 core)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 10.1 dk · notlar: v2.note.slotSkipped(1)
+  #2
+    Boyun, göğüs kafesi ve core · hf 1 gün 2
+    ısınma: arm_circles(L1 1x30sn r5), step_jack(L1 1x40sn r5)
+    ana: towel_pull_apart(L1 2x10tk r45 primary), scapular_retraction(L1 2x12tk r45 secondary), chin_tuck(L1 1x10tk r10 mobility)
+    soğuma: upper_trap_stretch(L1 1x30sn/t r5)
+    süre ≈ 9.6 dk
+  #3
+    Sırt ve kürek kemiği · hf 2 gün 1
+    ısınma: chin_tuck(L1 1x10tk r5)
+    ana: towel_pull_apart(L1 2x8tk r45 primary), glute_bridge(L1 2x14tk r45 primary), side_plank(L1 2x20sn/t r30 core)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 10.3 dk · notlar: v2.note.slotSkipped(1)
+  #4
+    Boyun, göğüs kafesi ve core · hf 2 gün 2
+    ısınma: arm_circles(L1 1x30sn r5), step_jack(L1 1x40sn r5)
+    ana: towel_pull_apart(L1 2x10tk r45 primary), scapular_retraction(L1 2x12tk r45 secondary), chin_tuck(L1 1x10tk r10 mobility)
+    soğuma: upper_trap_stretch(L1 1x30sn/t r5)
+    süre ≈ 9.6 dk
+  #5
+    Sırt ve kürek kemiği · hf 3 gün 1 · TOPARLANMA
+    ısınma: neck_rotation(L1 1x6tk/t r5)
+    ana: towel_pull_apart(L1 2x8tk r45 primary), glute_bridge(L1 2x12tk r45 primary), bird_dog(L1 2x8tk/t r30 core)
+    soğuma: upper_trap_stretch(L1 1x30sn/t r5)
+    süre ≈ 10.4 dk · notlar: v2.note.adaptiveDeload; v2.note.slotSkipped(1)
+  #6
+    Boyun, göğüs kafesi ve core · hf 3 gün 2 · TOPARLANMA
+    ısınma: open_book(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)
+    ana: towel_pull_apart(L1 2x8tk r45 primary), scapular_retraction(L1 2x12tk r45 secondary), chin_tuck(L1 1x10tk r10 mobility)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 9.5 dk · notlar: v2.note.adaptiveDeload
+  #7
+    Sırt ve kürek kemiği · hf 4 gün 1
+    ısınma: neck_rotation(L1 1x6tk/t r5)
+    ana: towel_pull_apart(L1 2x8tk r45 primary), glute_bridge(L1 2x12tk r45 primary), bird_dog(L1 2x8tk/t r30 core)
+    soğuma: upper_trap_stretch(L1 1x30sn/t r5)
+    süre ≈ 10.4 dk · notlar: v2.note.slotSkipped(1)
+  #8
+    Boyun, göğüs kafesi ve core · hf 4 gün 2
+    ısınma: open_book(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)
+    ana: towel_pull_apart(L1 2x10tk r45 primary), scapular_retraction(L1 2x12tk r45 secondary), chin_tuck(L1 1x10tk r10 mobility)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 9.9 dk

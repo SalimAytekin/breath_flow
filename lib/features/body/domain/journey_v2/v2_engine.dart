@@ -1,0 +1,655 @@
+/// Exercise Journey V2 motoru (plan §3–§4, docs/journey/V2_DECISIONS.md).
+///
+/// İki geçişte çalışır:
+/// 1. YAPI: hangi yuvaların dolduğu ve set sayıları, geri bildirimden bağımsız
+///    taban dozla seçilen süreye sığdırılır (dolgu yok, üst sınır kesin).
+/// 2. KİŞİSELLEŞTİRME: aile ilerlemesi (basamak, tekrar, set, yük), toparlanma,
+///    ara sonrası dönüş ve günün enerjisi yalnızca doza/basamağa uygulanır.
+/// Böylece "kolay/zor" cevabı hareket sayısını asla değiştirmez.
+library;
+
+import 'dart:math' as math;
+
+import '../body_models.dart';
+import '../journey.dart';
+import '../session_builder.dart';
+import 'capacity.dart';
+import 'clinical_rules.dart';
+import 'day_types.dart';
+import 'dose.dart';
+import 'engine.dart';
+import 'families.dart';
+import 'performance.dart';
+import 'progression.dart';
+import 'readiness.dart';
+import 'recovery.dart';
+import 'screening.dart';
+
+class _Pick {
+  final SlotV2 slot;
+
+  /// 0 gün şablonu, 1 ikincil hedef, 2 üçüncül hedef, 3 uzatma.
+  final int prio;
+  final String family;
+
+  /// Kesilme önceliği: büyük olan önce çıkar (0 günün ilk üç yuvası).
+  final int rank;
+  Exercise base;
+  int sets;
+  Dose dose;
+  _Pick(this.slot, this.prio, this.family, this.rank, this.base, this.sets, this.dose);
+}
+
+class V2JourneyEngine implements JourneyEngine {
+  final Map<String, Exercise> exercises;
+  final Map<String, List<Exercise>> _fam = {};
+  late final List<String> _famNames;
+  late final List<Exercise> _breathing;
+
+  V2JourneyEngine(this.exercises) {
+    for (final e in exercises.values) {
+      if (e.family == null || e.manualOnly || e.isBreathing) continue;
+      _fam.putIfAbsent(e.family!, () => []).add(e);
+    }
+    for (final l in _fam.values) {
+      l.sort((a, b) => a.level != b.level ? a.level.compareTo(b.level) : a.id.compareTo(b.id));
+    }
+    _famNames = _fam.keys.toList()..sort();
+    _breathing = exercises.values.where((e) => e.isBreathing && !e.manualOnly).toList()..sort((a, b) => a.id.compareTo(b.id));
+  }
+
+  @override
+  String get id => 'v2';
+
+  Capacity capacityOf(JourneyUser u, JourneyHistory h) =>
+      Capacity.of(u.experience, u.activeDays, conservative: parseScreening(h.screening)?.conservativeMode ?? false);
+
+  /// Faz takvimi: toplam süre V1 ile aynı mantık, Temel faz kapasiteye göre.
+  List<PhaseSpan> phasesFor(JourneyUser u, Capacity cap) {
+    final v1 = JourneyPlanner.create(
+        goals: u.goals, experience: u.experience, daysPerWeek: u.daysPerWeek, weightKg: u.weightKg, targetWeightKg: u.targetWeightKg);
+    final f = cap.foundationWeeks;
+    var total = v1.totalWeeks;
+    if (total < f + 4) total = f + 4;
+    final rest = total - f;
+    final hasStrength = total >= 12;
+    final dev = hasStrength ? (rest / 2).round() : rest;
+    final str = hasStrength ? rest - dev : 0;
+    return [
+      PhaseSpan(JourneyPhase.foundation, 0, f),
+      PhaseSpan(JourneyPhase.development, f, dev),
+      if (str > 0) PhaseSpan(JourneyPhase.strength, f + dev, str),
+      PhaseSpan(JourneyPhase.maintenance, total, 0),
+    ];
+  }
+
+  static int _perWeek(JourneyUser u) => u.daysPerWeek.clamp(2, 6);
+
+  @override
+  JourneyOverview overview(JourneyUser u) {
+    final cap = Capacity.of(u.experience, u.activeDays);
+    final phases = phasesFor(u, cap);
+    final tpl = weekTemplate(u.primary, _perWeek(u));
+    return JourneyOverview(
+      phases: phases,
+      days: [for (final t in tpl) dayTypeNames[t]!],
+      totalWeeks: phases.where((p) => p.phase != JourneyPhase.maintenance).fold(0, (s, p) => s + p.weeks),
+      tier: cap.tier.name,
+    );
+  }
+
+  int _depth(Exercise e) {
+    var d = 0;
+    var cur = e;
+    final seen = <String>{};
+    while (cur.easier != null && seen.add(cur.id)) {
+      final n = exercises[cur.easier!];
+      if (n == null || n.family != e.family) break;
+      d++;
+      cur = n;
+    }
+    return d;
+  }
+
+  @override
+  JourneySession session(JourneyUser u, JourneyHistory h, int index, {Readiness today = Readiness.normal, DateTime? now}) {
+    final at = now ?? DateTime.now();
+    final perWeek = _perWeek(u);
+    final tpl = weekTemplate(u.primary, perWeek);
+    final scr = parseScreening(h.screening);
+    if (scr != null && scr.blocksSessions) {
+      final title = dayTypeNames[tpl[index % perWeek]]!;
+      return JourneySession(
+        built: BuiltSession(programId: 'journey', sessionIndex: index, title: title, items: const []),
+        week: index ~/ perWeek,
+        day: index % perWeek,
+        title: title,
+        notes: const [JourneyNote('v2.note.screeningBlocked')],
+        blockedReason: 'screening',
+        countsForProgression: false,
+      );
+    }
+
+    final cap = capacityOf(u, h);
+    final phases = phasesFor(u, cap);
+    int phaseIdxAt(int w) => phases.firstWhere((p) => p.contains(w), orElse: () => phases.last).phase.index;
+    final rec = recoveryFor(h: h, now: at, index: index, perWeek: perWeek, cap: cap, phaseIndexAt: phaseIdxAt);
+    final week = ((index ~/ perWeek) - rec.weekOffset).clamp(0, 1 << 20);
+    final day = index % perWeek;
+    final phaseIdx = phaseIdxAt(week);
+    final type = dayTypeAt(tpl, week, day);
+    final t = dayTemplates[type]!;
+    final minutes = today.minutes ?? u.minutes;
+    final notes = <JourneyNote>[];
+
+    // ── Bağlam ve uygunluk
+    final gear = {...u.equipment}..removeAll(today.missing);
+    final prefs = {...u.preferences, if (today.quiet) MovementPreference.quiet};
+    final ctx = BuildContextData(preferences: prefs, equipment: gear);
+    final hasLoadedGear = gear.any(loadedGear.contains);
+    final discomfort = recentDiscomfort(h.log, at);
+    bool recentRegion(bool Function(Exercise) sensitive) =>
+        h.log.any((l) => l.discomfort && at.difference(l.at).inDays <= ClinicalRules.discomfortPauseDays && exercises[l.exerciseId] != null && sensitive(exercises[l.exerciseId]!));
+    final foundation = phaseIdx == 0;
+    final el = Eligibility(
+      ctx: ctx,
+      noImpact: cap.conservative || (foundation && (cap.tier == Tier.c0 || cap.tier == Tier.c1)) || (week < 4 && u.experience != Experience.regular),
+      sensitiveStart: week < math.max(4, cap.foundationWeeks),
+      pausedFamilies: {for (final e in discomfort.entries) if (e.value >= ClinicalRules.discomfortPauseCount) e.key},
+      recentKneeDiscomfort: recentRegion((e) => e.knee != Suitability.ok),
+      recentBackDiscomfort: recentRegion((e) => e.back != Suitability.ok),
+      excluded: h.prefs.excluded,
+    );
+    var capLevel = levelCap(phaseIndex: phaseIdx, cap: cap);
+    if (u.experience == Experience.newcomer && week < 4) capLevel = 1;
+    final dctx = DoseContext(goal: u.primary, phaseIndex: phaseIdx == 3 ? 1 : phaseIdx, cap: cap, circuit: t.circuit, light: t.light);
+
+    // ── Aile durumları (kayıtlardan türetilir)
+    final states = <String, FamilyState>{};
+    FamilyState stateOf(String fam, Role r) => states.putIfAbsent(fam, () => familyState(fam, h.log, exercises, (e) {
+          final d = doseFor(e, r, dctx);
+          return (d.lo, d.hi);
+        }));
+
+    // Kullanıcı genel olarak ilerlediyse yeni gelen aile de bir basamak yukarıdan başlar.
+    final lastByFam = <String, String>{};
+    for (final l in h.log) {
+      if (l.family != null && !l.skipped && !l.lowEnergy) lastByFam[l.family!] = l.exerciseId;
+    }
+    final curLevels = [for (final id in lastByFam.values) if (exercises[id] != null) exercises[id]!.level];
+    var freshLevel = cap.startLevel;
+    if (curLevels.length >= 3 && curLevels.where((l) => l > freshLevel).length * 2 > curLevels.length) freshLevel++;
+    // Son seanslar çoğunlukla "zor" ise yeni aile en alttan başlar (faz tavanı yükselse bile).
+    final recent = h.sessions.length > 6 ? h.sessions.sublist(h.sessions.length - 6) : h.sessions;
+    final hardHeavy = recent.length >= 3 && recent.where((x) => x.effort == ItemEffort.hard).length * 2 >= recent.length;
+    if (hardHeavy) freshLevel = 1;
+
+    const compoundRole = {Role.primary, Role.secondary};
+    final usedFam = <String>{};
+    final usedIds = <String>{};
+    final moreOftenFams = {for (final id in h.prefs.moreOften) if (exercises[id]?.family != null) exercises[id]!.family!};
+
+    bool fits(Exercise e, SlotV2 s, {bool anyPattern = false, String? allow}) =>
+        el.safe(e) &&
+        e.level <= capLevel &&
+        (e.id == allow || !usedIds.contains(e.id)) &&
+        (anyPattern || s.patterns.contains(e.pattern)) &&
+        (s.areas.isEmpty || e.areas.any(s.areas.contains));
+
+    Exercise? baseVariant(String fam, SlotV2 s, bool anyPattern, bool strict) {
+      final ok = [for (final e in _fam[fam]!) if (fits(e, s, anyPattern: anyPattern)) e];
+      if (ok.isEmpty) return null;
+      final pref = h.prefs.preferred[fam];
+      for (final e in ok) {
+        if (e.id == pref) return e;
+      }
+      final cur = lastByFam[fam] == null ? null : exercises[lastByFam[fam]!];
+      if (cur != null) {
+        if (ok.contains(cur)) {
+          // Zor gelen ve ailede daha kolay basamağı olmayan hareket: önce başka aile denenir.
+          if (strict && (hardHeavy || stateOf(fam, s.role).regress) && !ok.any((e) => e.level < cur.level) && cur.level > freshLevel) return null;
+          if (compoundRole.contains(s.role)) return cur;
+          // Yardımcı/core/kondisyon: aynı seviyedeki kardeş varyant 4 haftada bir döner.
+          final sib = ok.where((e) => e.level == cur.level).toList()
+            ..sort((a, b) => _depth(a) != _depth(b) ? _depth(a).compareTo(_depth(b)) : a.id.compareTo(b.id));
+          return sib.length < 2 ? cur : sib[(week ~/ ClinicalRules.mainRotationWeeks) % sib.length];
+        }
+        final lower = ok.where((e) => e.level <= cur.level).toList();
+        if (lower.isNotEmpty) return lower.reduce((a, b) => b.level > a.level ? b : a);
+        if (strict && ok.first.level > freshLevel) return null;
+        return ok.first;
+      }
+      var c = ok.where((e) => e.level <= freshLevel).toList();
+      if (c.isEmpty) {
+        if (strict) return null;
+        c = [ok.first];
+      }
+      final top = c.map((e) => e.level).reduce(math.max);
+      c = c.where((e) => e.level == top).toList();
+      if (isStrengthRole(s.role) && hasLoadedGear) {
+        final l = c.where(isLoaded).toList();
+        if (l.isNotEmpty) c = l;
+      }
+      c.sort((a, b) => _depth(a) != _depth(b) ? _depth(a).compareTo(_depth(b)) : a.id.compareTo(b.id));
+      final i = cap.tier == Tier.c0 || cap.conservative ? 0 : (cap.tier == Tier.c1 ? 1 : c.length - 1);
+      return c[math.min(i, c.length - 1)];
+    }
+
+    int patternRank(String fam, SlotV2 s) {
+      var i = 0;
+      for (final p in s.patterns) {
+        if (_fam[fam]!.any((e) => e.pattern == p)) return i;
+        i++;
+      }
+      return i;
+    }
+
+    List<String> famOrder(SlotV2 s, Set<String> only, bool anyPattern, int salt) {
+      final fams = [
+        for (final f in _famNames)
+          if ((only.isEmpty || only.contains(f)) && !usedFam.contains(f) && _fam[f]!.any((e) => fits(e, s, anyPattern: anyPattern))) f
+      ];
+      if (fams.length <= 1) return fams;
+      int score(String f) => (h.prefs.preferred.containsKey(f) ? 2 : 0) + (moreOftenFams.contains(f) ? 1 : 0);
+      if (compoundRole.contains(s.role)) {
+        // Ana hareket tekrar eder: aile sabittir, ilerleme merdivende olur.
+        int count(String f) => _fam[f]!.where((e) => fits(e, s, anyPattern: anyPattern)).length;
+        return fams
+          ..sort((a, b) {
+            if (score(a) != score(b)) return score(b).compareTo(score(a));
+            final ra = patternRank(a, s), rb = patternRank(b, s);
+            if (ra != rb) return ra.compareTo(rb);
+            // Yüklü ekipmanı olan kullanıcıda ana hareket yüklenebilen aileden (ör. RDL > köprü).
+            if (hasLoadedGear && isStrengthRole(s.role)) {
+              int loadedTop(String f) => _fam[f]!.where((e) => isLoaded(e) && fits(e, s, anyPattern: anyPattern)).fold(0, (m, e) => math.max(m, e.level));
+              final la = loadedTop(a), lb = loadedTop(b);
+              if (la != lb) return lb.compareTo(la);
+            }
+            if (count(a) != count(b)) return count(b).compareTo(count(a));
+            return a.compareTo(b);
+          });
+      }
+      // Yardımcı/core/mobilite: K-12'ye göre 2 haftada bir döner; "daha sık" iki kez sayılır.
+      final pool = [for (final f in fams) ...[f, if (moreOftenFams.contains(f)) f]];
+      final pinned = [for (final f in fams) if (h.prefs.preferred.containsKey(f)) f];
+      final start = (week ~/ ClinicalRules.accessoryRotationWeeks + salt) % pool.length;
+      final rotated = [...pinned, ...pool.sublist(start), ...pool.sublist(0, start)];
+      return {...rotated}.toList();
+    }
+
+    final knee = prefs.contains(MovementPreference.kneeFriendly);
+    const legPatterns = {MovementPattern.squat, MovementPattern.lunge};
+    _Pick? fill(SlotV2 s, int prio, int salt, int rank) {
+      final passes = <(Set<String>, bool)>[
+        (s.families, false),
+        if (s.families.isNotEmpty) (const <String>{}, false),
+        if (knee && s.patterns.any(legPatterns.contains)) (kneeFriendlyLegFamilies, true),
+      ];
+      // Önce kullanıcının bugünkü seviyesine uyan aile; yoksa tavan içindeki en kolayı.
+      for (final strict in const [true, false]) {
+        for (final (only, any) in passes) {
+          for (final fam in famOrder(s, only, any, salt)) {
+            final e = baseVariant(fam, s, any, strict);
+            if (e == null) continue;
+            usedFam.add(fam);
+            usedIds.add(e.id);
+            final d = doseFor(e, s.role, dctx);
+            return _Pick(s, prio, fam, rank, e, d.sets, d);
+          }
+        }
+      }
+      return null;
+    }
+
+    // ── Hedef blokları (K-11): ikincil hedef haftada 2, üçüncül 1 gün
+    final goals = {...u.goals}.toList();
+    final weekTypes = [for (var d = 0; d < perWeek; d++) dayTypeAt(tpl, week, d)];
+    bool heavyGoal(Goal g) => g == Goal.buildMuscle || g == Goal.conditioning || g == Goal.loseWeight;
+    List<int> blockDays(Goal g, int n, Set<int> avoid) {
+      final cand = [
+        for (var d = 0; d < perWeek; d++)
+          if (!servesGoals(weekTypes[d]).contains(g) && !(heavyGoal(g) && dayTemplates[weekTypes[d]]!.light)) d
+      ];
+      if (cand.isEmpty) return const [];
+      final free = cand.where((d) => !avoid.contains(d)).toList();
+      final src = free.length >= n ? free : cand;
+      if (n == 1 || src.length == 1) return [src.last];
+      return [src.first, src[src.length ~/ 2]];
+    }
+
+    final g2 = goals.length > 1 ? goals[1] : null;
+    final g3 = goals.length > 2 ? goals[2] : null;
+    final g2Days = g2 == null ? const <int>[] : blockDays(g2, ClinicalRules.secondaryBlocksPerWeek, const {});
+    final g3Days = g3 == null ? const <int>[] : blockDays(g3, ClinicalRules.tertiaryBlocksPerWeek, g2Days.toSet());
+
+    // ── 1. geçiş: yapı
+    final picks = <_Pick>[];
+    var skipped = 0;
+    for (var i = 0; i < t.main.length; i++) {
+      final p = fill(t.main[i], 0, day + i, i < 3 ? 0 : 2);
+      if (p == null) {
+        skipped++;
+      } else {
+        picks.add(p);
+      }
+    }
+    final trimmedGoals = <Goal>{};
+    void addBlock(Goal? g, List<int> days, int prio) {
+      if (g == null || !days.contains(day)) return;
+      final b = blockFor(g);
+      var first = true;
+      for (var i = 0; i < b.length; i++) {
+        // Bloğun dolan ilk yuvası korunur (hedef bütçesi), diğerleri süre izin verirse.
+        final p = fill(b[i], prio, day + i + prio, prio == 1 ? (first ? 1 : 4) : (first ? 3 : 5));
+        if (p == null) continue;
+        picks.add(p);
+        first = false;
+      }
+    }
+
+    addBlock(g2, g2Days, 1);
+    addBlock(g3, g3Days, 2);
+
+    // Devrede hareketler kısa ve dinlenme 15 sn: bir hareket fazlası aynı süreye sığar.
+    final maxMain = ClinicalRules.maxMainExercises(minutes) + (t.circuit ? 1 : 0);
+    void dropPick(_Pick p) {
+      picks.remove(p);
+      usedFam.remove(p.family);
+      usedIds.remove(p.base.id);
+    }
+
+    _Pick? lastWhere(bool Function(_Pick) f) {
+      for (var i = picks.length - 1; i >= 0; i--) {
+        if (f(picks[i])) return picks[i];
+      }
+      return null;
+    }
+
+    _Pick? highest({int minRank = 0, int maxRank = 99}) {
+      _Pick? best;
+      for (final p in picks) {
+        if (p.rank < minRank || p.rank > maxRank) continue;
+        if (best == null || p.rank >= best.rank) best = p;
+      }
+      return best;
+    }
+
+    while (picks.length > maxMain) {
+      dropPick(highest()!);
+    }
+
+    // Isınma ve soğuma (ana hareketlerden sonra seçilir: aile tekrarı yok)
+    Exercise? light(MovementPattern pat, Set<String> areas, int salt, {bool cardio = false}) {
+      final slot = SlotV2(Role.mobility, {pat}, areas: areas);
+      for (final fam in famOrder(slot, const {}, false, salt)) {
+        final c = [
+          for (final e in _fam[fam]!)
+            if (e.level == 1 && !e.highImpact && fits(e, slot) && (!cardio || !isLoaded(e))) e
+        ];
+        if (c.isEmpty) continue;
+        usedFam.add(fam);
+        usedIds.add(c.first.id);
+        return c.first;
+      }
+      return null;
+    }
+
+    final warm = <Exercise>[];
+    final w1 = light(MovementPattern.mobility, t.warmAreas, day) ?? light(MovementPattern.mobility, const {}, day);
+    if (w1 != null) warm.add(w1);
+    if (!t.light) {
+      final w2 = light(MovementPattern.cardio, const {}, day, cardio: true);
+      if (w2 != null) warm.add(w2);
+    }
+    final cool = <Exercise>[];
+    final c1 = light(MovementPattern.flexibility, t.coolAreas, day) ?? light(MovementPattern.flexibility, const {}, day);
+    if (c1 != null) cool.add(c1);
+    if (t.light && _breathing.isNotEmpty) cool.add(_breathing[(week + day) % _breathing.length]);
+    var warmN = warm.length;
+    var coolN = cool.length;
+
+    List<BuiltItem> items(List<_Pick> main) => [
+          for (final e in warm.take(warmN)) BuiltItem(exercise: e, block: BlockKind.warmup, sets: 1, dosage: e.dosage, restSeconds: 5),
+          for (final p in _ordered(main, t.circuit))
+            BuiltItem(
+                exercise: p.base, block: BlockKind.main, sets: p.sets, dosage: p.dose.dosageOf(p.base), restSeconds: p.dose.rest),
+          for (final e in cool.take(coolN)) BuiltItem(exercise: e, block: BlockKind.cooldown, sets: 1, dosage: e.dosage, restSeconds: 5),
+        ];
+    int dur() => SessionBuilder.durationOf(items(picks));
+    final limit = minutes * 60 + ClinicalRules.durationGraceSeconds;
+    final lower = minutes * 60 * ClinicalRules.durationLowerShare;
+
+    // Küçültme sırası: ısınma → ek blok yuvaları → yardımcı setleri → üçüncül hedef →
+    // ana set → ikincil hedef ve şablonun geri kalanı (en az 2) → tek set → soğuma/ısınma.
+    bool dropRank(int minRank) {
+      if (picks.length <= 2) return false;
+      final p = highest(minRank: minRank);
+      if (p == null) return false;
+      dropPick(p);
+      return true;
+    }
+
+    bool reduceSets(bool Function(_Pick) f, int floor) {
+      final p = lastWhere((p) => f(p) && p.sets > floor);
+      if (p == null) return false;
+      p.sets--;
+      return true;
+    }
+
+    final shrink = <bool Function()>[
+      () {
+        if (warmN <= 1) return false;
+        warmN = 1;
+        return true;
+      },
+      () => dropRank(4),
+      () => reduceSets((p) => !compoundRole.contains(p.slot.role), 2),
+      () => dropRank(3),
+      () => reduceSets((p) => compoundRole.contains(p.slot.role), 2),
+      () => dropRank(1),
+      () => dropRank(0),
+      () => reduceSets((p) => true, 1),
+      () {
+        if (coolN == 0) return false;
+        coolN = 0;
+        return true;
+      },
+      () {
+        if (warmN == 0) return false;
+        warmN = 0;
+        return true;
+      },
+    ];
+    var droppedTemplate = 0;
+    for (final step in shrink) {
+      while (dur() > limit) {
+        final before = picks.where((p) => p.prio == 0).length;
+        if (!step()) break;
+        droppedTemplate += before - picks.where((p) => p.prio == 0).length;
+      }
+      if (dur() <= limit) break;
+    }
+
+    // Büyütme: günün bölgesiyle ilgili uzatmalar, sonra (Temel faz dışında) bir ek set.
+    if (dur() < lower) {
+      for (var i = 0; i < t.extensions.length && dur() < lower && picks.length < maxMain; i++) {
+        final p = fill(t.extensions[i], 3, day + i + 7, 6);
+        if (p == null) continue;
+        picks.add(p);
+        if (dur() > limit) dropPick(p);
+      }
+    }
+    // Ek set: Temel fazda yalnızca deneyimli kademelerde (C2–C3), K-23.
+    if (dur() < lower && (phaseIdx > 0 || cap.tier.index >= Tier.c2.index) && !cap.conservative && !t.light) {
+      for (final p in [...picks.where((p) => compoundRole.contains(p.slot.role))]) {
+        if (dur() >= lower || p.sets >= p.dose.sets + 1 || p.sets >= (phaseIdx == 0 ? 3 : 4)) continue;
+        p.sets++;
+        if (dur() > limit) p.sets--;
+      }
+    }
+    // Hâlâ kısaysa ısınma ve soğuma birer hareket uzar (dolgu değil, günün bölgesi).
+    if (dur() < lower && warmN == warm.length) {
+      final x = light(MovementPattern.mobility, t.warmAreas, day + 3);
+      if (x != null) {
+        warm.insert(1, x);
+        warmN++;
+        if (dur() > limit) {
+          warm.removeAt(1);
+          warmN--;
+        }
+      }
+    }
+    if (dur() < lower && coolN == cool.length) {
+      final x = light(MovementPattern.flexibility, t.coolAreas, day + 3);
+      if (x != null) {
+        cool.insert(0, x);
+        coolN++;
+        if (dur() > limit) {
+          cool.removeAt(0);
+          coolN--;
+        }
+      }
+    }
+
+    // ── 2. geçiş: kişiselleştirme
+    final lowEnergy = today.energy == Energy.low;
+    final infos = <ItemInfo>[];
+    final extraSet = <_Pick>{};
+    var slotNo = 0;
+    for (final p in picks) {
+      final st = stateOf(p.family, p.slot.role);
+      var e = p.base;
+      var change = 0;
+      final mine = st.currentId == p.base.id && h.prefs.preferred[p.family] != p.base.id;
+      final okHere = [for (final x in _fam[p.family]!) if (fits(x, p.slot, allow: p.base.id, anyPattern: !p.slot.patterns.contains(p.base.pattern))) x];
+      Exercise? easierOf(Exercise b) {
+        final ez = b.easier == null ? null : exercises[b.easier!];
+        if (ez != null && ez.family == b.family && okHere.contains(ez)) return ez;
+        final lowerL = okHere.where((x) => x.level < b.level).toList();
+        return lowerL.isEmpty ? null : lowerL.reduce((a, c) => c.level > a.level ? c : a);
+      }
+
+      if (mine && (st.regress || rec.levelShift < 0)) {
+        final ez = easierOf(p.base);
+        if (ez != null) {
+          e = ez;
+          change = -1;
+        }
+      } else if (mine && st.ready && !isWeighted(p.base) && !rec.deload) {
+        final hr = p.base.harder == null ? null : exercises[p.base.harder!];
+        Exercise? up = hr != null && hr.family == p.family && okHere.contains(hr) ? hr : null;
+        if (up == null) {
+          final c = okHere.where((x) => x.level > p.base.level).toList()
+            ..sort((a, b) => a.level != b.level ? a.level.compareTo(b.level) : _depth(a).compareTo(_depth(b)));
+          up = c.isEmpty ? null : c.first;
+        }
+        if (up != null) {
+          e = up;
+          change = 1;
+        } else if (phaseIdx > 0 && compoundRole.contains(p.slot.role) && p.sets < 4) {
+          extraSet.add(p);
+        }
+      }
+      if (e.id != p.base.id) {
+        usedIds
+          ..remove(p.base.id)
+          ..add(e.id);
+      }
+      var d = doseFor(e, p.slot.role, dctx.copyWithDeload(rec.deload), personalTarget: change == 0 && st.currentId == e.id ? st.nextTarget : null);
+      if (change != 0) d = d.copyWith(target: d.lo); // K-26: yeni basamak aralığın altından
+      if (rec.deload) d = d.copyWith(target: d.lo);
+      var sets = p.sets;
+      // Toparlanma: 3+ setli hareketlerde bir set az, hepsinde aralığın altı (K-30).
+      if (rec.deload && sets >= 3) sets--;
+      if (extraSet.contains(p) && !rec.deload) sets++;
+      var amount = d.target;
+      if (rec.volumeFactor < 1) amount = math.max(1, (amount * rec.volumeFactor).round());
+      p
+        ..base = e
+        ..sets = sets
+        ..dose = Dose(sets: sets, lo: d.lo, hi: d.hi, target: amount, timed: d.timed, rest: d.rest);
+      final load = isWeighted(e) && st.currentId == e.id ? suggestedLoad(e, st) : null;
+      infos.add(ItemInfo(
+        exerciseId: e.id,
+        role: p.slot.role.name,
+        family: p.family,
+        goal: p.slot.goal ?? u.primary,
+        min: d.lo,
+        max: d.hi,
+        loadKg: load,
+        loadAdvice: isWeighted(e) && st.currentId == e.id ? st.loadAdvice.name : null,
+        levelChange: change,
+        slot: 'd${day}s${slotNo++}',
+      ));
+    }
+
+    // Kişiselleştirme süreyi aşarsa: önce ek set, sonra hedefler tabana, sonra setler.
+    for (final p in picks.where(extraSet.contains)) {
+      if (dur() <= limit) break;
+      p.sets--;
+      p.dose = p.dose.copyWith(sets: p.sets);
+    }
+    for (final p in picks.reversed) {
+      if (dur() <= limit) break;
+      p.dose = Dose(sets: p.sets, lo: p.dose.lo, hi: p.dose.hi, target: math.min(p.dose.target, p.dose.lo), timed: p.dose.timed, rest: p.dose.rest);
+    }
+    for (final p in picks.reversed) {
+      while (dur() > limit && p.sets > 1) {
+        p.sets--;
+      }
+    }
+    // Düşük enerji en son: aynı hareketler, bir set az; ilerlemeye sayılmaz (K-34).
+    if (lowEnergy) {
+      for (final p in picks) {
+        p.sets = math.max(1, p.sets - 1);
+      }
+    }
+
+    // ── Notlar (dürüst açıklama)
+    if (cap.conservative) notes.add(const JourneyNote('v2.note.conservative'));
+    if (rec.deload) notes.add(JourneyNote(rec.adaptiveDeload ? 'v2.note.adaptiveDeload' : 'v2.note.deload'));
+    if (rec.gapDays > 0) notes.add(JourneyNote('v2.note.comeback', ['${rec.gapDays}']));
+    if (lowEnergy) notes.add(const JourneyNote('v2.note.lowEnergy'));
+    if (skipped > 0) notes.add(JourneyNote('v2.note.slotSkipped', ['$skipped']));
+    // Bugün planlanan hedef bloğundan hiçbir hareket sığmadıysa söylenir (kısmi kesme bütçedir).
+    for (final (g, days) in [(g2, g2Days), (g3, g3Days)]) {
+      if (g != null && days.contains(day) && !picks.any((p) => p.prio > 0 && p.prio < 3 && p.slot.goal == g)) trimmedGoals.add(g);
+    }
+    if (trimmedGoals.isNotEmpty) notes.add(JourneyNote('v2.note.goalsTrimmed', [for (final g in trimmedGoals) g.name]));
+    if (droppedTemplate > 0) notes.add(JourneyNote('v2.note.shortened', ['$droppedTemplate']));
+    if (minutes <= 10 && goals.length >= 2 && trimmedGoals.isEmpty) notes.add(const JourneyNote('v2.note.limitedTime'));
+    final built = BuiltSession(programId: 'journey', sessionIndex: index, title: dayTypeNames[type]!, items: items(picks));
+    if (built.totalSeconds < lower && notes.isEmpty) notes.add(JourneyNote('v2.note.short', ['${(built.totalSeconds / 60).round()}']));
+
+    // Bilgileri son sıraya göre hizala
+    final ordered = [for (final it in built.block(BlockKind.main)) infos.firstWhere((i) => i.exerciseId == it.exercise.id)];
+    return JourneySession(
+      built: built,
+      week: week,
+      day: day,
+      title: dayTypeNames[type]!,
+      info: ordered,
+      notes: notes,
+      deload: rec.deload,
+      countsForProgression: !lowEnergy,
+    );
+  }
+
+  /// K-20: beceri → ana → ikincil → kondisyon → yardımcı → core → mobilite → esneme.
+  /// Devre günlerinde şablon sırası korunur (dönüşümlü kas grupları).
+  static List<_Pick> _ordered(List<_Pick> main, bool circuit) {
+    if (circuit) return main;
+    const rank = {
+      Role.skill: 0,
+      Role.primary: 1,
+      Role.secondary: 2,
+      Role.conditioning: 3,
+      Role.accessory: 4,
+      Role.core: 5,
+      Role.mobility: 6,
+      Role.flexibility: 7,
+    };
+    final idx = {for (var i = 0; i < main.length; i++) main[i]: i};
+    return [...main]..sort((a, b) => rank[a.slot.role] != rank[b.slot.role] ? rank[a.slot.role]!.compareTo(rank[b.slot.role]!) : idx[a]!.compareTo(idx[b]!));
+  }
+}

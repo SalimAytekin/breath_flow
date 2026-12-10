@@ -96,3 +96,31 @@ Bu bulgular "katı tekrar → set → yük sırası" yerine **esnek progresyon**
 | `painFlagsInBackup` | **kapalı** | Sağlık verisi; hukuk görüşü gelene kadar yalnızca cihazda |
 | `screeningInBackup` | **kapalı** | Sağlık verisi; sonuç yalnızca cihazda, cevaplar hiç saklanmaz |
 | `cameraEvidence` | açık ama yalnızca `validated` (bugün 0 hareket) | K-35 |
+
+## Uygulama notları (A2–A4, V2 motoru)
+
+Kod: `lib/features/body/domain/journey_v2/` (`v2_engine.dart`, `day_types.dart`, `dose.dart`,
+`families.dart`, `progression.dart`, `recovery.dart`, `capacity.dart`, `clinical_rules.dart`, `screening.dart`).
+
+- **Merdivenler ayrı dosyada tutulmaz.** Aile = içerikteki `family`; merdiven = aynı ailenin
+  seviyeye ve `easier/harder` bağlarına göre sırası. Yeni hareket eklemek merdiveni otomatik uzatır.
+- **İki geçiş.** Yapı (hangi yuvalar, kaç set) geri bildirimden bağımsız taban dozla süreye
+  sığdırılır; ilerleme, toparlanma, ara dönüşü ve düşük enerji yalnızca doza/basamağa uygulanır.
+  "Kolay/zor" cevabı hareket sayısını değiştirmez. Düşük enerji en son uygulanır (aynı hareketler, 1 set az).
+- **Ana hareket aileleri sabittir** (yüklü ekipmanı olanda yüklenebilen aile önce, ör. RDL > köprü);
+  değişim merdivende olur. Yardımcı/core/kondisyon aileleri 2 haftada bir, aynı seviyedeki kardeş
+  varyant 4 haftada bir döner. Tek varyantlı yuvada hareket uzun süre aynı kalabilir (bilinçli).
+- **Yeni gelen aile** kullanıcının bugünkü seviyesinden başlar: son 6 seansın yarısı "zor" ise
+  en alttan; kolay basamağı olmayan ve zor gelen aile önce başka aileyle değiştirilir.
+- **Kesme önceliği:** günün ilk üç yuvası → ikincil hedefin ilk yuvası → şablonun kalanı → üçüncül
+  hedef → ek blok yuvaları → uzatmalar. Bugün planlanan hedef bloğundan hiçbir şey sığmazsa not gösterilir.
+- **Süre:** üst sınır seçilen dk + 30 sn (kesin). %80'in altında kalan her seansta açıklama notu var.
+  Devre günlerinde ana hareket tavanı +1 (kısa hareket, 15 sn dinlenme).
+- **Set:** C3 kas hedefinde Temel fazda ana hareket 3 set; Temel fazda ek set yalnız C2–C3'te ve en çok 3.
+  Kondisyon: C2–C3 Temel fazda 3 tur ve aralıklar bir basamak ileriden (30:30).
+- **Toparlanma:** planlı toparlanma yalnız C2–C3 ve (Güç fazı ya da ≥4 gün). Uyarlanabilir toparlanma
+  (son 6 seansın ≥%50'si zor ya da tamamlama <%70) tetiklendikten sonra pencere sıfırlanır ve en az
+  3 hafta yeniden tetiklenmez. Toparlanmada 3+ setli hareket 1 set azalır, hedef aralığın altına iner.
+- **Karşılaştırma metriği değişikliği:** geri bildirim monotonluğu artık hareket bazında ölçülür
+  (aynı hareket: set×doz azalmaz; farklı hareket: seviye düşmez). Üst basamağa geçişte doz aralığın
+  altından başladığı için toplam tekrar düşebilir; bu kolaylaşma değildir. V1 sonucu değişmedi (0).

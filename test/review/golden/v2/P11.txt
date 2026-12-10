@@ -1,0 +1,74 @@
+P11 · Ara vermiş, kas hedefi, dambıl, bel hassas
+  plan: 16 hf · kademe c2 · Tüm vücut kuvvet A | Tüm vücut kuvvet B | Tüm vücut kuvvet A
+  #1
+    Tüm vücut kuvvet A · hf 1 gün 1
+    ısınma: ankle_circles(L1 1x30sn/t r5), shadow_boxing(L1 1x40sn r5)
+    ana: sumo_squat(L1 2x14tk r45 primary), knee_push_up(L1 2x12tk r45 primary), dumbbell_glute_bridge(L1 2x12tk r75 primary), prone_elbow_row(L1 2x12tk r45 primary), dead_bug(L1 2x10tk/t r30 core)
+    soğuma: childs_pose(L1 1x45sn r5)
+    süre ≈ 18.2 dk
+  #2
+    Tüm vücut kuvvet B · hf 1 gün 2
+    ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
+    ana: split_squat(L1 2x9tk/t r45 primary), prone_elbow_row(L1 2x14tk r45 primary), knee_push_up(L1 2x14tk r45 primary), dumbbell_glute_bridge(L1 2x13tk r75 secondary), side_plank(L1 2x20sn/t r30 core)
+    soğuma: calf_stretch(L1 1x30sn/t r5)
+    süre ≈ 18.1 dk
+  #3
+    Tüm vücut kuvvet A · hf 1 gün 3
+    ısınma: hip_circles(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)
+    ana: sumo_squat(L1 2x16tk r45 primary), knee_push_up(L1 2x15tk r45 primary), dumbbell_glute_bridge(L1 2x14tk r75 primary), prone_elbow_row(L1 2x15tk r45 primary), dead_bug(L1 2x12tk/t r30 core)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 19.6 dk
+  #4
+    Tüm vücut kuvvet B · hf 2 gün 1
+    ısınma: ankle_circles(L1 1x30sn/t r5), shadow_boxing(L1 1x40sn r5)
+    ana: split_squat(L1 2x11tk/t r45 primary), prone_elbow_row(L1 2x15tk r45 primary), knee_push_up(L1 2x15tk r45 primary), dumbbell_glute_bridge(L1 2x14tk r75 secondary), standing_bird_dog(L1 2x8tk/t r30 core)
+    soğuma: childs_pose(L1 1x45sn r5)
+    süre ≈ 19.9 dk
+  #5
+    Tüm vücut kuvvet A · hf 2 gün 2
+    ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
+    ana: sumo_squat(L1 2x18tk r45 primary), knee_push_up(L1 2x15tk r45 primary), dumbbell_glute_bridge(L1 2x10tk r75 primary), prone_elbow_row(L1 2x15tk r45 primary), wall_plank(L1 2x20sn r30 core)
+    soğuma: calf_stretch(L1 1x30sn/t r5)
+    süre ≈ 17.4 dk
+  #6
+    Tüm vücut kuvvet B · hf 2 gün 3
+    ısınma: hip_circles(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)
+    ana: split_squat(L1 2x12tk/t r45 primary), prone_elbow_row(L1 2x15tk r45 primary), knee_push_up(L1 2x15tk r45 primary), dumbbell_glute_bridge(L1 2x11tk r75 secondary), bird_dog(L1 2x10tk/t r30 core)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 19.7 dk
+  #7
+    Tüm vücut kuvvet A · hf 3 gün 1
+    ısınma: hip_hinge_drill(L1 1x10tk r5)
+    ana: sumo_squat(L1 3x18tk r45 primary), push_up(L2 3x8tk r45 primary), dumbbell_glute_bridge(L1 3x12tk r75 primary), ytw_raise(L2 2x5tk r45 primary), wall_plank(L1 2x25sn r30 core)
+    soğuma: calf_stretch(L1 1x30sn/t r5)
+    süre ≈ 19.9 dk
+  #8
+    Tüm vücut kuvvet B · hf 3 gün 2
+    ısınma: hip_circles(L1 1x8tk/t r5)
+    ana: split_squat(L1 3x12tk/t r45 primary), ytw_raise(L2 3x7tk r45 primary), push_up(L2 2x10tk r45 primary), dumbbell_glute_bridge(L1 2x13tk r75 secondary), bird_dog(L1 2x8tk/t r30 core)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 20.4 dk
+  #9
+    Tüm vücut kuvvet A · hf 3 gün 3
+    ısınma: pelvic_tilt(L1 1x12tk r5)
+    ana: tempo_squat(L2 3x6tk r45 primary), push_up(L2 3x12tk r45 primary), dumbbell_glute_bridge(L1 3x14tk r75 primary), ytw_raise(L2 2x5tk r45 primary), wall_plank(L1 2x30sn r30 core)
+    soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
+    süre ≈ 20.1 dk
+  #10
+    Tüm vücut kuvvet B · hf 4 gün 1
+    ısınma: hip_hinge_drill(L1 1x10tk r5)
+    ana: reverse_lunge(L2 3x6tk/t r45 primary), ytw_raise(L2 3x7tk r45 primary), push_up(L2 3x10tk r45 primary), dumbbell_glute_bridge(L1 2x10tk r75 secondary), side_plank(L1 2x25sn/t r30 core)
+    soğuma: calf_stretch(L1 1x30sn/t r5)
+    süre ≈ 19.4 dk
+  #11
+    Tüm vücut kuvvet A · hf 4 gün 2
+    ısınma: hip_circles(L1 1x8tk/t r5)
+    ana: tempo_squat(L2 3x8tk r45 primary), push_up(L2 3x12tk r45 primary), dumbbell_glute_bridge(L1 2x11tk r75 primary), ytw_raise(L2 2x5tk r45 primary), dead_bug(L1 2x10tk/t r30 core)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 19.7 dk
+  #12
+    Tüm vücut kuvvet B · hf 4 gün 3
+    ısınma: pelvic_tilt(L1 1x12tk r5)
+    ana: reverse_lunge(L2 3x8tk/t r45 primary), ytw_raise(L2 3x7tk r45 primary), push_up(L2 2x10tk r45 primary), dumbbell_glute_bridge(L1 2x12tk r75 secondary), side_plank(L1 2x30sn/t r30 core)
+    soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
+    süre ≈ 19.3 dk

@@ -1,0 +1,98 @@
+P15 · Masa başı, duruş, bel hassas, sandalye + mat
+  plan: 8 hf · kademe c0 · Sırt ve kürek kemiği | Boyun, göğüs kafesi ve core | Tüm vücut kuvvet A | Hareketlilik ve esneme
+  #1
+    Sırt ve kürek kemiği · hf 1 gün 1
+    ısınma: chin_tuck(L1 1x10tk r5), neck_rotation(L1 1x6tk/t r5), shadow_boxing(L1 1x40sn r5)
+    ana: towel_pull_apart(L1 2x8tk r45 primary), glute_bridge(L1 2x12tk r45 primary), side_plank(L1 2x20sn/t r30 core), thoracic_extension_chair(L1 1x8tk r10 mobility), scapular_retraction(L1 1x12tk r10 mobility)
+    soğuma: upper_trap_stretch(L1 1x30sn/t r5), doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 14.3 dk · notlar: v2.note.slotSkipped(1)
+  #2
+    Boyun, göğüs kafesi ve core · hf 1 gün 2
+    ısınma: arm_circles(L1 1x30sn r5), neck_rotation(L1 1x6tk/t r5), step_jack(L1 1x40sn r5)
+    ana: towel_pull_apart(L1 2x10tk r45 primary), scapular_retraction(L1 2x12tk r45 secondary), dead_bug(L1 2x8tk/t r30 core), chin_tuck(L1 1x10tk r10 mobility), open_book(L1 1x8tk/t r10 mobility)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5), upper_trap_stretch(L1 1x30sn/t r5)
+    süre ≈ 15.3 dk · notlar: v2.note.short(15)
+  #3
+    Tüm vücut kuvvet A · hf 1 gün 3
+    ısınma: hip_circles(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)
+    ana: box_squat(L1 2x10tk r45 primary), wall_push_up(L1 2x10tk r45 primary), glute_bridge(L1 2x14tk r45 primary), towel_pull_apart(L1 2x8tk r45 primary), dead_bug(L1 2x10tk/t r30 core)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 17.2 dk
+  #4
+    Hareketlilik ve esneme · hf 1 gün 4
+    ısınma: neck_rotation(L1 1x6tk/t r5), cat_cow(L1 1x10tk r5)
+    ana: hip_circles(L1 2x8tk/t r10 mobility), thoracic_extension_chair(L1 2x8tk r10 mobility), hamstring_stretch(L1 2x30sn/t r10 flexibility), hip_flexor_stretch(L1 2x30sn/t r10 flexibility), figure_four_stretch(L1 2x30sn/t r10 flexibility)
+    soğuma: calf_stretch(L1 1x30sn/t r5), upper_trap_stretch(L1 1x30sn/t r5), box_breathing(L1 1x60sn r5)
+    süre ≈ 15.3 dk · notlar: v2.note.short(15)
+  #5
+    Sırt ve kürek kemiği · hf 2 gün 1 · TOPARLANMA
+    ısınma: chin_tuck(L1 1x10tk r5), neck_rotation(L1 1x6tk/t r5), shadow_boxing(L1 1x40sn r5)
+    ana: towel_pull_apart(L1 2x8tk r45 primary), glute_bridge(L1 2x12tk r45 primary), side_plank(L1 2x20sn/t r30 core), thoracic_extension_chair(L1 1x8tk r10 mobility), scapular_retraction(L1 1x12tk r10 mobility)
+    soğuma: upper_trap_stretch(L1 1x30sn/t r5), doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 14.3 dk · notlar: v2.note.adaptiveDeload; v2.note.slotSkipped(1)
+  #6
+    Boyun, göğüs kafesi ve core · hf 2 gün 2 · TOPARLANMA
+    ısınma: arm_circles(L1 1x30sn r5), neck_rotation(L1 1x6tk/t r5), step_jack(L1 1x40sn r5)
+    ana: towel_pull_apart(L1 2x8tk r45 primary), scapular_retraction(L1 2x12tk r45 secondary), dead_bug(L1 2x8tk/t r30 core), chin_tuck(L1 1x10tk r10 mobility), open_book(L1 1x8tk/t r10 mobility)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5), upper_trap_stretch(L1 1x30sn/t r5)
+    süre ≈ 14.9 dk · notlar: v2.note.adaptiveDeload
+  #7
+    Tüm vücut kuvvet A · hf 2 gün 3 · TOPARLANMA
+    ısınma: hip_circles(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)
+    ana: box_squat(L1 2x10tk r45 primary), wall_push_up(L1 2x10tk r45 primary), glute_bridge(L1 2x12tk r45 primary), towel_pull_apart(L1 2x8tk r45 primary), dead_bug(L1 2x8tk/t r30 core)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 16.6 dk · notlar: v2.note.adaptiveDeload
+  #8
+    Hareketlilik ve esneme · hf 2 gün 4 · TOPARLANMA
+    ısınma: neck_rotation(L1 1x6tk/t r5), cat_cow(L1 1x10tk r5)
+    ana: hip_circles(L1 2x8tk/t r10 mobility), thoracic_extension_chair(L1 2x8tk r10 mobility), hamstring_stretch(L1 2x30sn/t r10 flexibility), hip_flexor_stretch(L1 2x30sn/t r10 flexibility), figure_four_stretch(L1 2x30sn/t r10 flexibility)
+    soğuma: calf_stretch(L1 1x30sn/t r5), upper_trap_stretch(L1 1x30sn/t r5), diaphragmatic_breathing(L1 1x60sn r5)
+    süre ≈ 15.3 dk · notlar: v2.note.adaptiveDeload
+  #9
+    Sırt ve kürek kemiği · hf 3 gün 1
+    ısınma: neck_rotation(L1 1x6tk/t r5), arm_circles(L1 1x30sn r5), step_jack(L1 1x40sn r5)
+    ana: towel_pull_apart(L1 2x10tk r45 primary), glute_bridge(L1 2x14tk r45 primary), bird_dog(L1 2x8tk/t r30 core), open_book(L1 1x8tk/t r10 mobility), scapular_retraction(L1 1x12tk r10 mobility)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5), upper_trap_stretch(L1 1x30sn/t r5)
+    süre ≈ 15.6 dk · notlar: v2.note.slotSkipped(1)
+  #10
+    Boyun, göğüs kafesi ve core · hf 3 gün 2
+    ısınma: thoracic_extension_chair(L1 1x8tk r5), open_book(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)
+    ana: towel_pull_apart(L1 2x8tk r45 primary), scapular_retraction(L1 2x12tk r45 secondary), incline_plank(L1 2x30sn r30 core), chin_tuck(L1 1x10tk r10 mobility), cat_cow(L1 1x10tk r10 mobility)
+    soğuma: upper_trap_stretch(L1 1x30sn/t r5), doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 14.1 dk · notlar: v2.note.short(14)
+  #11
+    Tüm vücut kuvvet A · hf 3 gün 3
+    ısınma: pelvic_tilt(L1 1x12tk r5), hip_hinge_drill(L1 1x10tk r5), incline_mountain_climber(L1 1x30sn r5)
+    ana: box_squat(L1 2x12tk r45 primary), wall_push_up(L1 2x12tk r45 primary), glute_bridge(L1 2x12tk r45 primary), towel_pull_apart(L1 2x10tk r45 primary), incline_plank(L1 2x35sn r30 core)
+    soğuma: figure_four_stretch(L1 1x30sn/t r5)
+    süre ≈ 17.3 dk
+  #12
+    Hareketlilik ve esneme · hf 3 gün 4
+    ısınma: neck_rotation(L1 1x6tk/t r5), thoracic_extension_chair(L1 1x8tk r5)
+    ana: pelvic_tilt(L1 2x12tk r10 mobility), open_book(L1 2x8tk/t r10 mobility), hamstring_stretch(L1 2x30sn/t r10 flexibility), standing_quad_stretch(L1 2x30sn/t r10 flexibility), doorway_chest_stretch(L1 2x30sn/t r10 flexibility)
+    soğuma: figure_four_stretch(L1 1x30sn/t r5), upper_trap_stretch(L1 1x30sn/t r5), extended_exhale(L1 1x60sn r5)
+    süre ≈ 15.6 dk · notlar: v2.note.short(16)
+  #13
+    Sırt ve kürek kemiği · hf 4 gün 1
+    ısınma: neck_rotation(L1 1x6tk/t r5), arm_circles(L1 1x30sn r5), step_jack(L1 1x40sn r5)
+    ana: towel_pull_apart(L1 2x12tk r45 primary), glute_bridge(L1 2x14tk r45 primary), bird_dog(L1 2x10tk/t r30 core), open_book(L1 1x8tk/t r10 mobility), scapular_retraction(L1 1x12tk r10 mobility)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5), upper_trap_stretch(L1 1x30sn/t r5)
+    süre ≈ 16.4 dk · notlar: v2.note.slotSkipped(1)
+  #14
+    Boyun, göğüs kafesi ve core · hf 4 gün 2
+    ısınma: thoracic_extension_chair(L1 1x8tk r5), open_book(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)
+    ana: towel_pull_apart(L1 2x10tk r45 primary), scapular_retraction(L1 2x12tk r45 secondary), incline_plank(L1 2x30sn r30 core), chin_tuck(L1 1x10tk r10 mobility), cat_cow(L1 1x10tk r10 mobility)
+    soğuma: upper_trap_stretch(L1 1x30sn/t r5), doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 14.5 dk · notlar: v2.note.short(14)
+  #15
+    Tüm vücut kuvvet A · hf 4 gün 3
+    ısınma: pelvic_tilt(L1 1x12tk r5), hip_hinge_drill(L1 1x10tk r5), incline_mountain_climber(L1 1x30sn r5)
+    ana: box_squat(L1 2x10tk r45 primary), wall_push_up(L1 2x10tk r45 primary), glute_bridge(L1 2x16tk r45 primary), towel_pull_apart(L1 2x12tk r45 primary), incline_plank(L1 2x35sn r30 core)
+    soğuma: figure_four_stretch(L1 1x30sn/t r5)
+    süre ≈ 17.7 dk
+  #16
+    Hareketlilik ve esneme · hf 4 gün 4
+    ısınma: neck_rotation(L1 1x6tk/t r5), thoracic_extension_chair(L1 1x8tk r5)
+    ana: pelvic_tilt(L1 2x12tk r10 mobility), open_book(L1 2x8tk/t r10 mobility), hamstring_stretch(L1 2x30sn/t r10 flexibility), standing_quad_stretch(L1 2x30sn/t r10 flexibility), doorway_chest_stretch(L1 2x30sn/t r10 flexibility)
+    soğuma: figure_four_stretch(L1 1x30sn/t r5), upper_trap_stretch(L1 1x30sn/t r5), box_breathing(L1 1x60sn r5)
+    süre ≈ 15.6 dk · notlar: v2.note.short(16)

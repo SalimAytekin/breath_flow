@@ -1,0 +1,74 @@
+P16 · Yeni başlayan, denge + esneklik, yere inmez, zıplamaz
+  plan: 8 hf · kademe c0 · Denge ve bacaklar | Tüm vücut kuvvet A | Dinamik denge ve kalça
+  #1
+    Denge ve bacaklar · hf 1 gün 1
+    ısınma: ankle_circles(L1 1x30sn/t r5)
+    ana: single_leg_stand(L1 3x20sn/t r20 skill), heel_toe_walk(L1 3x10tk r20 skill), box_squat(L1 2x8tk r45 primary)
+    soğuma: calf_stretch(L1 1x30sn/t r5)
+    süre ≈ 10.2 dk · notlar: v2.note.goalsTrimmed(flexibility)
+  #2
+    Tüm vücut kuvvet A · hf 1 gün 2
+    ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
+    ana: box_squat(L1 2x8tk r45 primary), wall_push_up(L1 2x8tk r45 primary), standing_hip_extension(L1 2x8tk/t r45 primary)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 10.4 dk · notlar: v2.note.goalsTrimmed(flexibility)
+  #3
+    Dinamik denge ve kalça · hf 1 gün 3
+    ısınma: hip_circles(L1 1x8tk/t r5)
+    ana: heel_toe_walk(L1 3x11tk r20 skill), single_leg_stand(L1 2x20sn/t r20 skill), standing_hip_extension(L1 2x10tk/t r45 primary)
+    soğuma: hamstring_stretch(L1 1x30sn/t r5)
+    süre ≈ 10.4 dk · notlar: v2.note.limitedTime
+  #4
+    Denge ve bacaklar · hf 2 gün 1
+    ısınma: ankle_circles(L1 1x30sn/t r5)
+    ana: single_leg_stand(L1 3x20sn/t r20 skill), heel_toe_walk(L1 3x10tk r20 skill), box_squat(L1 2x8tk r45 primary)
+    soğuma: calf_stretch(L1 1x30sn/t r5)
+    süre ≈ 10.2 dk · notlar: v2.note.goalsTrimmed(flexibility)
+  #5
+    Tüm vücut kuvvet A · hf 2 gün 2
+    ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
+    ana: box_squat(L1 2x8tk r45 primary), wall_push_up(L1 2x8tk r45 primary), standing_hip_extension(L1 2x8tk/t r45 primary)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 10.4 dk · notlar: v2.note.goalsTrimmed(flexibility)
+  #6
+    Dinamik denge ve kalça · hf 2 gün 3
+    ısınma: hip_circles(L1 1x8tk/t r5)
+    ana: heel_toe_walk(L1 3x11tk r20 skill), single_leg_stand(L1 2x20sn/t r20 skill), standing_hip_extension(L1 2x10tk/t r45 primary)
+    soğuma: hamstring_stretch(L1 1x30sn/t r5)
+    süre ≈ 10.4 dk · notlar: v2.note.limitedTime
+  #7
+    Denge ve bacaklar · hf 3 gün 1
+    ısınma: hip_hinge_drill(L1 1x10tk r5)
+    ana: single_leg_stand(L1 3x25sn/t r20 skill), heel_toe_walk(L1 3x10tk r20 skill), box_squat(L1 2x10tk r45 primary)
+    soğuma: figure_four_stretch(L1 1x30sn/t r5)
+    süre ≈ 10.4 dk · notlar: v2.note.goalsTrimmed(flexibility)
+  #8
+    Tüm vücut kuvvet A · hf 3 gün 2
+    ısınma: hip_circles(L1 1x8tk/t r5)
+    ana: box_squat(L1 2x12tk r45 primary), wall_push_up(L1 2x8tk r45 primary), standing_hip_extension(L1 2x8tk/t r45 primary)
+    soğuma: figure_four_stretch(L1 1x30sn/t r5)
+    süre ≈ 10.3 dk · notlar: v2.note.goalsTrimmed(flexibility)
+  #9
+    Dinamik denge ve kalça · hf 3 gün 3
+    ısınma: standing_pelvic_tilt(L1 1x12tk r5)
+    ana: heel_toe_walk(L1 3x11tk r20 skill), single_leg_stand(L1 2x20sn/t r20 skill), standing_hip_extension(L1 2x10tk/t r45 primary)
+    soğuma: standing_quad_stretch(L1 1x30sn/t r5)
+    süre ≈ 10.2 dk · notlar: v2.note.limitedTime
+  #10
+    Denge ve bacaklar · hf 4 gün 1
+    ısınma: hip_hinge_drill(L1 1x10tk r5)
+    ana: single_leg_stand(L1 3x25sn/t r20 skill), heel_toe_walk(L1 3x10tk r20 skill), box_squat(L1 2x10tk r45 primary)
+    soğuma: figure_four_stretch(L1 1x30sn/t r5)
+    süre ≈ 10.4 dk · notlar: v2.note.goalsTrimmed(flexibility)
+  #11
+    Tüm vücut kuvvet A · hf 4 gün 2
+    ısınma: hip_circles(L1 1x8tk/t r5)
+    ana: box_squat(L1 2x12tk r45 primary), wall_push_up(L1 2x8tk r45 primary), standing_hip_extension(L1 2x8tk/t r45 primary)
+    soğuma: figure_four_stretch(L1 1x30sn/t r5)
+    süre ≈ 10.3 dk · notlar: v2.note.goalsTrimmed(flexibility)
+  #12
+    Dinamik denge ve kalça · hf 4 gün 3
+    ısınma: standing_pelvic_tilt(L1 1x12tk r5)
+    ana: heel_toe_walk(L1 3x11tk r20 skill), single_leg_stand(L1 2x20sn/t r20 skill), standing_hip_extension(L1 2x10tk/t r45 primary)
+    soğuma: standing_quad_stretch(L1 1x30sn/t r5)
+    süre ≈ 10.2 dk · notlar: v2.note.limitedTime

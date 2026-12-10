@@ -109,8 +109,14 @@ class ItemInfo {
   final int min;
   final int max;
 
-  /// Önerilen yük (kg); bilinmiyorsa null.
+  /// Son kullanılan / önerilen yük (kg); bilinmiyorsa null.
   final double? loadKg;
+
+  /// Yük tavsiyesi: same, heavier, lighter (yalnız dambıl/halter).
+  final String? loadAdvice;
+
+  /// Ailenin bu seansta bir basamak ilerlediği / gerilediği.
+  final int levelChange;
 
   /// Yuva kimliği: değiştirme ve kayıt için ("d2s1" gibi).
   final String slot;
@@ -123,6 +129,8 @@ class ItemInfo {
     required this.min,
     required this.max,
     this.loadKg,
+    this.loadAdvice,
+    this.levelChange = 0,
     required this.slot,
   });
 }

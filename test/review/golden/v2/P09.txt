@@ -1,0 +1,74 @@
+P09 · Yeni başlayan, denge hedefi, ekipmansız
+  plan: 8 hf · kademe c0 · Denge ve bacaklar | Tüm vücut kuvvet A | Dinamik denge ve kalça
+  #1
+    Denge ve bacaklar · hf 1 gün 1
+    ısınma: ankle_circles(L1 1x30sn/t r5), shadow_boxing(L1 1x40sn r5)
+    ana: single_leg_stand(L1 3x20sn/t r20 skill), heel_toe_walk(L1 3x10tk r20 skill), supported_partial_squat(L1 2x8tk r45 primary), standing_hip_abduction(L1 2x10tk/t r30 accessory)
+    soğuma: childs_pose(L1 1x45sn r5)
+    süre ≈ 13.9 dk
+  #2
+    Tüm vücut kuvvet A · hf 1 gün 2
+    ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
+    ana: supported_partial_squat(L1 2x10tk r45 primary), wall_push_up(L1 2x8tk r45 primary), glute_bridge(L1 2x10tk r45 primary), towel_pull_apart(L1 2x6tk r45 primary)
+    soğuma: calf_stretch(L1 1x30sn/t r5)
+    süre ≈ 12.8 dk
+  #3
+    Dinamik denge ve kalça · hf 1 gün 3
+    ısınma: hip_circles(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)
+    ana: heel_toe_walk(L1 3x11tk r20 skill), single_leg_stand(L1 3x25sn/t r20 skill), glute_bridge(L1 2x12tk r45 primary), split_squat(L1 2x6tk/t r45 secondary)
+    soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
+    süre ≈ 14.7 dk
+  #4
+    Denge ve bacaklar · hf 2 gün 1
+    ısınma: ankle_circles(L1 1x30sn/t r5), shadow_boxing(L1 1x40sn r5)
+    ana: single_leg_stand(L1 3x20sn/t r20 skill), heel_toe_walk(L1 3x12tk r20 skill), supported_partial_squat(L1 2x12tk r45 primary), standing_hip_abduction(L1 2x12tk/t r30 accessory)
+    soğuma: childs_pose(L1 1x45sn r5)
+    süre ≈ 15.0 dk
+  #5
+    Tüm vücut kuvvet A · hf 2 gün 2
+    ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
+    ana: supported_partial_squat(L1 2x10tk r45 primary), wall_push_up(L1 2x10tk r45 primary), glute_bridge(L1 2x14tk r45 primary), towel_pull_apart(L1 2x8tk r45 primary)
+    soğuma: calf_stretch(L1 1x30sn/t r5)
+    süre ≈ 13.8 dk
+  #6
+    Dinamik denge ve kalça · hf 2 gün 3
+    ısınma: hip_circles(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)
+    ana: heel_toe_walk(L1 3x11tk r20 skill), single_leg_stand(L1 3x25sn/t r20 skill), glute_bridge(L1 2x12tk r45 primary), split_squat(L1 2x8tk/t r45 secondary)
+    soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
+    süre ≈ 15.1 dk
+  #7
+    Denge ve bacaklar · hf 3 gün 1 · TOPARLANMA
+    ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
+    ana: single_leg_stand(L1 2x20sn/t r20 skill), heel_toe_walk(L1 2x10tk r20 skill), supported_partial_squat(L1 2x8tk r45 primary), calf_raise(L1 2x12tk r30 accessory)
+    soğuma: calf_stretch(L1 1x30sn/t r5)
+    süre ≈ 11.0 dk · notlar: v2.note.adaptiveDeload
+  #8
+    Tüm vücut kuvvet A · hf 3 gün 2 · TOPARLANMA
+    ısınma: hip_circles(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)
+    ana: supported_partial_squat(L1 2x8tk r45 primary), wall_push_up(L1 2x8tk r45 primary), glute_bridge(L1 2x10tk r45 primary), towel_pull_apart(L1 2x6tk r45 primary)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 12.9 dk · notlar: v2.note.adaptiveDeload
+  #9
+    Dinamik denge ve kalça · hf 3 gün 3 · TOPARLANMA
+    ısınma: pelvic_tilt(L1 1x12tk r5), skater_step(L1 1x30sn r5)
+    ana: heel_toe_walk(L1 2x10tk r20 skill), single_leg_stand(L1 2x20sn/t r20 skill), glute_bridge(L1 2x10tk r45 primary), split_squat(L1 2x6tk/t r45 secondary)
+    soğuma: standing_quad_stretch(L1 1x30sn/t r5)
+    süre ≈ 11.6 dk · notlar: v2.note.adaptiveDeload
+  #10
+    Denge ve bacaklar · hf 4 gün 1
+    ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
+    ana: single_leg_stand(L1 3x25sn/t r20 skill), heel_toe_walk(L1 3x11tk r20 skill), supported_partial_squat(L1 2x10tk r45 primary), calf_raise(L1 2x14tk r30 accessory)
+    soğuma: calf_stretch(L1 1x30sn/t r5)
+    süre ≈ 13.9 dk
+  #11
+    Tüm vücut kuvvet A · hf 4 gün 2
+    ısınma: hip_circles(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)
+    ana: supported_partial_squat(L1 2x12tk r45 primary), wall_push_up(L1 2x10tk r45 primary), glute_bridge(L1 2x12tk r45 primary), towel_pull_apart(L1 2x8tk r45 primary)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 14.1 dk
+  #12
+    Dinamik denge ve kalça · hf 4 gün 3
+    ısınma: pelvic_tilt(L1 1x12tk r5), skater_step(L1 1x30sn r5)
+    ana: heel_toe_walk(L1 3x12tk r20 skill), single_leg_stand(L1 3x20sn/t r20 skill), glute_bridge(L1 2x14tk r45 primary), split_squat(L1 2x8tk/t r45 secondary)
+    soğuma: standing_quad_stretch(L1 1x30sn/t r5)
+    süre ≈ 14.6 dk

@@ -1,0 +1,74 @@
+P18 · Yeni başlayan, duruş + denge, yer/diz/zıplama yok
+  plan: 8 hf · kademe c0 · Sırt ve kürek kemiği | Boyun, göğüs kafesi ve core | Tüm vücut kuvvet A
+  #1
+    Sırt ve kürek kemiği · hf 1 gün 1
+    ısınma: chin_tuck(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)
+    ana: single_leg_stand(L1 2x20sn/t r20 skill), towel_pull_apart(L1 2x8tk r45 primary), standing_hip_extension(L1 2x10tk/t r45 primary), standing_bird_dog(L1 2x6tk/t r30 core)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 14.0 dk · notlar: v2.note.slotSkipped(1)
+  #2
+    Boyun, göğüs kafesi ve core · hf 1 gün 2
+    ısınma: arm_circles(L1 1x30sn r5), neck_rotation(L1 1x6tk/t r5), step_jack(L1 1x40sn r5)
+    ana: heel_toe_walk(L1 2x10tk r20 skill), towel_pull_apart(L1 2x10tk r45 primary), scapular_retraction(L1 2x12tk r45 secondary), chin_tuck(L1 1x10tk r10 mobility)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5), upper_trap_stretch(L1 1x30sn/t r5)
+    süre ≈ 13.3 dk
+  #3
+    Tüm vücut kuvvet A · hf 1 gün 3
+    ısınma: hip_circles(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)
+    ana: supported_partial_squat(L1 2x10tk r45 primary), wall_push_up(L1 2x10tk r45 primary), standing_hip_extension(L1 2x12tk/t r45 primary), towel_pull_apart(L1 2x8tk r45 primary)
+    soğuma: standing_quad_stretch(L1 1x30sn/t r5)
+    süre ≈ 15.1 dk
+  #4
+    Sırt ve kürek kemiği · hf 2 gün 1
+    ısınma: chin_tuck(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)
+    ana: single_leg_stand(L1 2x25sn/t r20 skill), towel_pull_apart(L1 2x10tk r45 primary), standing_hip_extension(L1 2x10tk/t r45 primary), standing_bird_dog(L1 2x8tk/t r30 core)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 15.3 dk · notlar: v2.note.slotSkipped(1)
+  #5
+    Boyun, göğüs kafesi ve core · hf 2 gün 2
+    ısınma: arm_circles(L1 1x30sn r5), neck_rotation(L1 1x6tk/t r5), step_jack(L1 1x40sn r5)
+    ana: heel_toe_walk(L1 2x11tk r20 skill), towel_pull_apart(L1 2x8tk r45 primary), scapular_retraction(L1 2x12tk r45 secondary), chin_tuck(L1 1x10tk r10 mobility)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5), upper_trap_stretch(L1 1x30sn/t r5)
+    süre ≈ 13.0 dk
+  #6
+    Tüm vücut kuvvet A · hf 2 gün 3
+    ısınma: hip_circles(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)
+    ana: supported_partial_squat(L1 2x12tk r45 primary), wall_push_up(L1 2x12tk r45 primary), standing_hip_extension(L1 2x10tk/t r45 primary), towel_pull_apart(L1 2x8tk r45 primary)
+    soğuma: standing_quad_stretch(L1 1x30sn/t r5)
+    süre ≈ 15.1 dk
+  #7
+    Sırt ve kürek kemiği · hf 3 gün 1 · TOPARLANMA
+    ısınma: neck_rotation(L1 1x6tk/t r5), step_jack(L1 1x40sn r5)
+    ana: heel_toe_walk(L1 2x10tk r20 skill), towel_pull_apart(L1 2x8tk r45 primary), standing_hip_extension(L1 2x10tk/t r45 primary), standing_bird_dog(L1 2x6tk/t r30 core)
+    soğuma: upper_trap_stretch(L1 1x30sn/t r5)
+    süre ≈ 13.8 dk · notlar: v2.note.adaptiveDeload; v2.note.slotSkipped(1)
+  #8
+    Boyun, göğüs kafesi ve core · hf 3 gün 2 · TOPARLANMA
+    ısınma: standing_trunk_rotation(L1 1x8tk/t r5), arm_circles(L1 1x30sn r5), march_in_place(L1 1x40sn r5)
+    ana: single_leg_stand(L1 2x20sn/t r20 skill), towel_pull_apart(L1 2x8tk r45 primary), scapular_retraction(L1 2x12tk r45 secondary), chin_tuck(L1 1x10tk r10 mobility)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 12.3 dk · notlar: v2.note.adaptiveDeload
+  #9
+    Tüm vücut kuvvet A · hf 3 gün 3 · TOPARLANMA
+    ısınma: standing_pelvic_tilt(L1 1x12tk r5), shadow_boxing(L1 1x40sn r5)
+    ana: supported_partial_squat(L1 2x10tk r45 primary), wall_push_up(L1 2x10tk r45 primary), standing_hip_extension(L1 2x10tk/t r45 primary), towel_pull_apart(L1 2x8tk r45 primary)
+    soğuma: calf_stretch(L1 1x30sn/t r5)
+    süre ≈ 14.5 dk · notlar: v2.note.adaptiveDeload
+  #10
+    Sırt ve kürek kemiği · hf 4 gün 1
+    ısınma: neck_rotation(L1 1x6tk/t r5), step_jack(L1 1x40sn r5)
+    ana: heel_toe_walk(L1 2x11tk r20 skill), towel_pull_apart(L1 2x10tk r45 primary), standing_hip_extension(L1 2x12tk/t r45 primary), standing_bird_dog(L1 2x8tk/t r30 core)
+    soğuma: upper_trap_stretch(L1 1x30sn/t r5)
+    süre ≈ 15.2 dk · notlar: v2.note.slotSkipped(1)
+  #11
+    Boyun, göğüs kafesi ve core · hf 4 gün 2
+    ısınma: standing_trunk_rotation(L1 1x8tk/t r5), arm_circles(L1 1x30sn r5), march_in_place(L1 1x40sn r5)
+    ana: single_leg_stand(L1 2x25sn/t r20 skill), towel_pull_apart(L1 2x12tk r45 primary), scapular_retraction(L1 2x12tk r45 secondary), chin_tuck(L1 1x10tk r10 mobility)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 13.4 dk
+  #12
+    Tüm vücut kuvvet A · hf 4 gün 3
+    ısınma: standing_pelvic_tilt(L1 1x12tk r5), shadow_boxing(L1 1x40sn r5)
+    ana: supported_partial_squat(L1 2x12tk r45 primary), wall_push_up(L1 2x12tk r45 primary), standing_hip_extension(L1 2x10tk/t r45 primary), towel_pull_apart(L1 2x8tk r45 primary)
+    soğuma: calf_stretch(L1 1x30sn/t r5)
+    süre ≈ 14.9 dk

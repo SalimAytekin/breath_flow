@@ -32,6 +32,22 @@ JourneyHistory historyBefore(List<SimStep> steps, int k, JourneyHistory base) =>
       log: [for (final s in steps.take(k)) ...s.logs],
     );
 
+/// [a] seansı [b]'den kolay değil mi: aynı sıradaki hareket aynıysa set×doz
+/// azalmaz; farklıysa seviye düşmez (üst basamağa geçişte doz aralığın altından
+/// başladığı için toplam tekrar düşebilir, bu kolaylaşma değildir).
+bool notEasier(JourneySession a, JourneySession b) {
+  final x = mainOf(a), y = mainOf(b);
+  for (var i = 0; i < x.length && i < y.length; i++) {
+    final p = x[i], q = y[i];
+    if (p.exercise.id == q.exercise.id) {
+      if (p.sets * p.dosage.amount < q.sets * q.dosage.amount) return false;
+    } else if (p.exercise.level < q.exercise.level) {
+      return false;
+    }
+  }
+  return true;
+}
+
 EngineReport evaluate(JourneyEngine engine, Map<String, Exercise> ex) {
   final r = EngineReport(engine.id);
   final all = [...profiles, ...edgeProfiles];
@@ -92,7 +108,7 @@ EngineReport evaluate(JourneyEngine engine, Map<String, Exercise> ex) {
     JourneySession at4(ItemEffort e) => simulate(engine, p, Scenario('F', 'f', forcedEffort: e), weeks: 3)[4].session;
     final easy = at4(ItemEffort.easy), right = at4(ItemEffort.right), hard = at4(ItemEffort.hard);
     final n = {mainOf(easy).length, mainOf(right).length, mainOf(hard).length};
-    if (n.length > 1 || mainVolume(easy) < mainVolume(right) || mainVolume(hard) > mainVolume(right)) {
+    if (n.length > 1 || !notEasier(easy, right) || !notEasier(right, hard)) {
       mono++;
       r.details.add('Monotonluk ihlali ${p.id}: hareket sayısı kolay/uygun/zor ${mainOf(easy).length}/${mainOf(right).length}/${mainOf(hard).length}, '
           'hacim ${mainVolume(easy)}/${mainVolume(right)}/${mainVolume(hard)}');
@@ -242,17 +258,23 @@ EngineReport evaluate(JourneyEngine engine, Map<String, Exercise> ex) {
   r.values['S4 aradan sonraki ilk seans hacmi (arasız aynı seansa göre)'] = gapLines.join(', ');
 
   // 15. Toparlanma
-  var deloadLow = 0;
+  var deloadLow = 0, adaptiveLow = 0;
   final deloadDur = <double>[];
   for (final p in all.where((p) => p.exp == Experience.newcomer && p.activeDays == 0)) {
     for (final st in run(p, s1)) {
       if (st.session.deload) {
-        deloadLow++;
+        // V2: kötü giden haftaya tepki (uyarlanabilir) takvimli toparlanmadan ayrı sayılır.
+        if (st.session.notes.any((n) => n.key == 'v2.note.adaptiveDeload')) {
+          adaptiveLow++;
+        } else {
+          deloadLow++;
+        }
         deloadDur.add(st.session.built.totalSeconds / (p.minutes * 60));
       }
     }
   }
   r.values['Düşük kapasite (yeni + 0 gün) profillerde planlı toparlanma seansı'] = '$deloadLow';
+  r.values['Düşük kapasite profillerde uyarlanabilir (zorluğa tepki) toparlanma seansı'] = '$adaptiveLow';
   if (deloadDur.isNotEmpty) {
     r.values['Toparlanma seansı süresi / seçilen süre (en düşük)'] = '%${(deloadDur.reduce((a, b) => a < b ? a : b) * 100).round()}';
   }
