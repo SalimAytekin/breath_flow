@@ -86,11 +86,20 @@ abstract final class EvenlyAssets {
       AssetSlot('coach_${pose.name}', '$root/brand/coach_${pose.name}.webp', aspect: 1, focal: Alignment.topCenter);
 
   // ── öğretici hareket görselleri ──
-  /// Hareketin ikinci pozu (bitiş). Varsa oynatıcı iki pozu tempo ile değiştirir.
-  static AssetSlot exerciseEnd(String id) =>
-      AssetSlot('exercise_${id}_b', '$root/exercises/${id}_b.webp', aspect: 4 / 3, kind: AssetKind.instructional, focal: Alignment.center);
   static AssetSlot exercise(String id) =>
       AssetSlot('exercise_$id', '$root/exercises/$id.webp', aspect: 4 / 3, kind: AssetKind.instructional, focal: Alignment.center);
+
+  /// Hareketin pozları sırayla: `<id>.webp`, `<id>_b.webp`, `<id>_c.webp`,
+  /// `<id>_d.webp`. Sıra bozulursa (ör. `_b` yok) sonrakiler alınmaz.
+  static List<String> exerciseFrames(String id) {
+    final out = <String>[];
+    for (final suffix in const ['', '_b', '_c', '_d']) {
+      final path = '$root/exercises/$id$suffix.webp';
+      if (!has(AssetSlot('exercise_$id$suffix', path, aspect: 4 / 3))) break;
+      out.add(path);
+    }
+    return out;
+  }
 
   static Set<String>? _available;
 

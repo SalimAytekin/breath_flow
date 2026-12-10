@@ -9,10 +9,11 @@ import 'body_labels.dart';
 /// Hareket görseli. [Exercise.media] ya da `exercises/<id>.webp` varsa o
 /// gösterilir, yoksa kategori rengiyle çizilen GEÇİCİ bir yer tutucu.
 ///
-/// [animate] açıksa ve hareketin ikinci pozu (`exercises/<id>_b.webp`) varsa
-/// iki poz [cycle] süresinde yumuşakça yer değiştirir: başlangıç → bitiş →
-/// başlangıç. Böylece video olmadan hareketin yönü görünür. "Animasyonları
-/// azalt" açıksa yalnızca ilk poz gösterilir.
+/// [animate] açıksa ve hareketin başka pozları (`exercises/<id>_b.webp`,
+/// `_c`, `_d`) varsa pozlar sırayla yumuşakça yer değiştirir; her poz geçişi
+/// [cycle]'ın yarısı kadar sürer (iki pozda bir tur = [cycle]). Böylece video
+/// olmadan hareketin akışı görünür. "Animasyonları azalt" açıksa yalnızca ilk
+/// poz gösterilir.
 class ExerciseMedia extends StatefulWidget {
   final Exercise exercise;
   final double height;
@@ -37,10 +38,7 @@ class ExerciseMedia extends StatefulWidget {
 class _ExerciseMediaState extends State<ExerciseMedia> with SingleTickerProviderStateMixin {
   AnimationController? _c;
 
-  String? get _endPath {
-    final end = EvenlyAssets.exerciseEnd(widget.exercise.id);
-    return EvenlyAssets.has(end) ? end.path : null;
-  }
+  List<String> get _frames => widget.exercise.media != null ? const [] : EvenlyAssets.exerciseFrames(widget.exercise.id);
 
   @override
   void didChangeDependencies() {
@@ -56,10 +54,11 @@ class _ExerciseMediaState extends State<ExerciseMedia> with SingleTickerProvider
 
   void _sync() {
     final still = MediaQuery.maybeOf(context)?.disableAnimations ?? false;
-    final want = widget.animate && !still && _endPath != null;
+    final frames = _frames.length;
+    final want = widget.animate && !still && frames > 1;
     if (want) {
       final c = _c ??= AnimationController(vsync: this);
-      c.duration = widget.cycle;
+      c.duration = widget.cycle * (frames / 2);
       if (!c.isAnimating) c.repeat();
     } else {
       _c?.stop();
@@ -73,12 +72,14 @@ class _ExerciseMediaState extends State<ExerciseMedia> with SingleTickerProvider
     super.dispose();
   }
 
-  /// 0..1 döngüde bitiş pozunun görünürlüğü: başta ve sonda bekler.
-  static double _endOpacity(double t) {
-    double ramp(double a, double b, double x) => ((x - a) / (b - a)).clamp(0.0, 1.0);
-    final up = Curves.easeInOut.transform(ramp(0.25, 0.45, t));
-    final down = Curves.easeInOut.transform(ramp(0.75, 0.95, t));
-    return up - down;
+  /// Döngüde her poz bir dilim: dilimin ilk %60'ında poz bekler, kalan
+  /// %40'ında bir sonrakine yumuşakça geçer (sondan sonra ilk poza döner).
+  static (int, int, double) _blend(double t, int n) {
+    final x = (t * n) % n;
+    final i = x.floor() % n;
+    final local = x - x.floor();
+    final fade = Curves.easeInOut.transform(((local - 0.6) / 0.4).clamp(0.0, 1.0));
+    return (i, (i + 1) % n, fade);
   }
 
   @override
@@ -87,7 +88,7 @@ class _ExerciseMediaState extends State<ExerciseMedia> with SingleTickerProvider
     final c = exercise.category.color;
     final slot = EvenlyAssets.exercise(exercise.id);
     final media = exercise.media ?? (EvenlyAssets.has(slot) ? slot.path : null);
-    final end = _endPath;
+    final frames = _frames;
     final controller = _c;
     Widget img(String path) => Image.asset(path, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, __, ___) => _placeholder(c));
     return ClipRRect(
@@ -97,18 +98,20 @@ class _ExerciseMediaState extends State<ExerciseMedia> with SingleTickerProvider
         width: double.infinity,
         child: media == null
             ? _placeholder(c)
-            : (end == null || controller == null || !controller.isAnimating)
+            : (frames.length < 2 || controller == null || !controller.isAnimating)
                 ? img(media)
-                : Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      img(media),
-                      AnimatedBuilder(
-                        animation: controller,
-                        builder: (_, child) => Opacity(opacity: _endOpacity(controller.value), child: child),
-                        child: img(end),
-                      ),
-                    ],
+                : AnimatedBuilder(
+                    animation: controller,
+                    builder: (_, __) {
+                      final (from, to, fade) = _blend(controller.value, frames.length);
+                      return Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          img(frames[from]),
+                          if (fade > 0) Opacity(opacity: fade, child: img(frames[to])),
+                        ],
+                      );
+                    },
                   ),
       ),
     );
