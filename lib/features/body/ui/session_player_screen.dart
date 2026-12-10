@@ -406,6 +406,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
             children: [
               Text('ev.pain.title'.tr(), style: EvenlyText.heading, textAlign: TextAlign.center),
               const SizedBox(height: 8),
+              Text('ev.pain.fatigue'.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.textMuted), textAlign: TextAlign.center),
+              const SizedBox(height: 8),
               Text('ev.pain.redFlags'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
               const SizedBox(height: 10),
               EvButton('ev.pain.severe'.tr(), kind: EvButtonKind.secondary, icon: Icons.emergency_outlined, onPressed: () => Navigator.pop(ctx, 'severe')),

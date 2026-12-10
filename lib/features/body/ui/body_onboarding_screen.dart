@@ -17,6 +17,7 @@ import '../domain/journey_v2/engine.dart' show JourneyUser;
 import '../domain/journey_v2/screening.dart';
 import 'body_common.dart';
 import 'gains_widgets.dart';
+import 'journey_v2_widgets.dart' show ScreeningQuestions;
 import 'journey_widgets.dart';
 import 'body_labels.dart';
 import 'coach_message_widgets.dart' show applyJourneyReminder;
@@ -484,40 +485,12 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
         ),
       ),
       const SizedBox(height: 16),
-      Text('ev.screen.title'.tr(), style: EvenlyText.subheading),
-      const SizedBox(height: 4),
-      Text('ev.screen.sub'.tr(), style: EvenlyText.small),
-      const SizedBox(height: 8),
-      for (final q in ScreeningQ.values)
-        Padding(
-          padding: const EdgeInsets.symmetric(vertical: 4),
-          child: Row(children: [
-            Expanded(child: Text('ev.screen.q.${q.name}'.tr(), style: EvenlyText.body.copyWith(color: EvenlyColors.text))),
-            const SizedBox(width: 8),
-            EvChip('ev.screen.yes'.tr(),
-                selected: _screenYes.contains(q),
-                onTap: () => setState(() => _screenYes.contains(q) ? _screenYes.remove(q) : _screenYes.add(q))),
-          ]),
-        ),
-      if (evaluateScreening(_screenYes) != ScreeningResult.clear) ...[
-        const SizedBox(height: 10),
-        EvCard(
-          color: EvenlyColors.surfaceBreath,
-          borderColor: EvenlyColors.breath.withValues(alpha: 0.35),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(
-                evaluateScreening(_screenYes) == ScreeningResult.needsClearance ? 'ev.screen.needsClearance'.tr() : 'ev.screen.conservative'.tr(),
-                style: EvenlyText.body.copyWith(color: EvenlyColors.text)),
-            if (evaluateScreening(_screenYes) == ScreeningResult.needsClearance)
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                value: _cleared,
-                onChanged: (v) => setState(() => _cleared = v ?? false),
-                title: Text('ev.screen.cleared'.tr(), style: EvenlyText.small),
-              ),
-          ]),
-        ),
-      ],
+      ScreeningQuestions(
+        yes: _screenYes,
+        cleared: _cleared,
+        onToggle: (q) => setState(() => _screenYes.contains(q) ? _screenYes.remove(q) : _screenYes.add(q)),
+        onCleared: (v) => setState(() => _cleared = v),
+      ),
     ],
   );
 

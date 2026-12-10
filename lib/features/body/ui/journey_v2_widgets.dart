@@ -8,7 +8,9 @@ import '../../../evenly/widgets/evenly_widgets.dart';
 import '../domain/body_models.dart';
 import '../domain/journey_v2/engine.dart';
 import '../domain/journey_v2/readiness.dart';
+import '../domain/journey_v2/screening.dart';
 import '../domain/journey_v2/swap.dart';
+import '../domain/journey_v2/volume.dart' show volumeGroups;
 import 'body_common.dart';
 import 'body_labels.dart';
 
@@ -62,7 +64,10 @@ class JourneyNotesCard extends StatelessWidget {
 
   static String text(JourneyNote n) {
     final args = [
-      for (final a in n.args) Goal.values.any((g) => g.name == a) ? 'ev.goal.$a'.tr() : a,
+      for (final a in n.args)
+        Goal.values.any((g) => g.name == a)
+            ? 'ev.goal.$a'.tr()
+            : (volumeGroups.contains(a) ? 'ev.muscleGroup.$a'.tr() : a),
     ];
     return 'ev.${n.key}'.tr(args: [args.join(', ')]);
   }
@@ -212,4 +217,94 @@ class _SwapSheetState extends State<_SwapSheet> {
       ),
     );
   }
+}
+
+/// Kısa sağlık kontrolü (onboarding ve cihazda sonuç yokken). Cevaplar saklanmaz;
+/// yalnızca sonuç ([evaluateScreening]) cihazda tutulur.
+class ScreeningQuestions extends StatelessWidget {
+  final Set<ScreeningQ> yes;
+  final bool cleared;
+  final ValueChanged<ScreeningQ> onToggle;
+  final ValueChanged<bool> onCleared;
+  const ScreeningQuestions({super.key, required this.yes, required this.cleared, required this.onToggle, required this.onCleared});
+
+  @override
+  Widget build(BuildContext context) {
+    final r = evaluateScreening(yes);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text('ev.screen.title'.tr(), style: EvenlyText.subheading),
+        const SizedBox(height: 4),
+        Text('ev.screen.sub'.tr(), style: EvenlyText.small),
+        const SizedBox(height: 8),
+        for (final q in ScreeningQ.values)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 4),
+            child: Row(children: [
+              Expanded(child: Text('ev.screen.q.${q.name}'.tr(), style: EvenlyText.body.copyWith(color: EvenlyColors.text))),
+              const SizedBox(width: 8),
+              EvChip('ev.screen.yes'.tr(), selected: yes.contains(q), onTap: () => onToggle(q)),
+            ]),
+          ),
+        if (r != ScreeningResult.clear) ...[
+          const SizedBox(height: 10),
+          EvCard(
+            color: EvenlyColors.surfaceBreath,
+            borderColor: EvenlyColors.breath.withValues(alpha: 0.35),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(r == ScreeningResult.needsClearance ? 'ev.screen.needsClearance'.tr() : 'ev.screen.conservative'.tr(),
+                  style: EvenlyText.body.copyWith(color: EvenlyColors.text)),
+              if (r == ScreeningResult.needsClearance)
+                CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
+                  value: cleared,
+                  onChanged: (v) => onCleared(v ?? false),
+                  title: Text('ev.screen.cleared'.tr(), style: EvenlyText.small),
+                ),
+            ]),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
+/// Cihazda tarama sonucu yoksa (yeni cihaz, hesap değişikliği, yedekten geri yükleme)
+/// kontrolü yeniden yaptırır; sonucu döndürür (kapatılırsa null).
+Future<ScreeningResult?> showScreeningSheet(BuildContext context) {
+  final yes = <ScreeningQ>{};
+  var cleared = false;
+  return showModalBottomSheet<ScreeningResult>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: EvenlyColors.surface,
+    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+    builder: (ctx) => StatefulBuilder(
+      builder: (ctx, set) => SafeArea(
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.9),
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                ScreeningQuestions(
+                  yes: yes,
+                  cleared: cleared,
+                  onToggle: (q) => set(() => yes.contains(q) ? yes.remove(q) : yes.add(q)),
+                  onCleared: (v) => set(() => cleared = v),
+                ),
+                const SizedBox(height: 14),
+                EvButton('ev.common.save'.tr(), onPressed: () {
+                  final r = evaluateScreening(yes);
+                  Navigator.pop(ctx, r == ScreeningResult.needsClearance && cleared ? ScreeningResult.cleared : r);
+                }),
+              ],
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }

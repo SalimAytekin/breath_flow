@@ -64,6 +64,48 @@ void main() {
       expect(ExercisePrefs.fromJson(m['xprefs']).excluded, {'y'});
     });
 
+    test('başka cihaza geri yükleme: tarama sonucu gelmez, yeniden sorulur (kısıt düşmez)', () async {
+      final a = BodyProgress(persist: false);
+      await a.startJourney(at: start);
+      await a.setScreening('needsClearance');
+      final fresh = BodyProgress(persist: false);
+      await fresh.applyBackup(a.toBackup());
+      expect(fresh.journeyIsV2, isTrue);
+      expect(fresh.screening, isNull); // önizleme kontrolü yeniden ister, seans açılmaz
+      await fresh.clearAll();
+      expect(fresh.screening, isNull);
+    });
+
+    test('V1 ve V2 yedekleri birleşir: yeni ayar tarafı yolculuğu belirler, kayıt kaybolmaz', () {
+      final v1Remote = {
+        'history': [
+          {'programId': 'journey', 'sessionIndex': 0, 'at': start.toIso8601String(), 'seconds': 900}
+        ],
+        'completed': {'journey': 1},
+        'intensity': {},
+        'active': 'journey',
+        'journey': {'at': start.toIso8601String(), 'from': 0},
+        'settingsAt': start.toIso8601String(),
+      };
+      final v2Local = {
+        'history': [],
+        'completed': {},
+        'intensity': {},
+        'active': 'journey',
+        'journey': {'at': start.add(const Duration(days: 3)).toIso8601String(), 'from': 1, 'engine': 'v2'},
+        'settingsAt': start.add(const Duration(days: 3)).toIso8601String(),
+        'xlog': [log(ex.keys.first, 0).toJson(withSensitive: false)],
+      };
+      final m = mergeProgress(v2Local, v1Remote);
+      expect((m['journey'] as Map)['engine'], 'v2');
+      expect((m['history'] as List).length, 1);
+      expect((m['completed'] as Map)['journey'], 1);
+      expect((m['xlog'] as List).length, 1);
+      // Ters yön: eski V1 cihazı yeni V2 yedeğini almaz (ayar zamanı eski).
+      final back = mergeProgress(v1Remote, v2Local);
+      expect((back['journey'] as Map)['engine'], 'v2');
+    });
+
     test('devam eden V1 yolculuğu V1 kalır (göç yok)', () async {
       final p = BodyProgress(persist: false);
       await p.applyBackup({

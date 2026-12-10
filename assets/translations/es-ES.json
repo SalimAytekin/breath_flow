@@ -2337,7 +2337,9 @@
         "shortened": "{} move(s) removed to fit your time.",
         "limitedTime": "Your time is short for several goals; we prioritized your main goal.",
         "short": "Today's session is about {} minutes; we didn't add filler.",
-        "screeningBlocked": "Based on your health answers, please check with a health professional first."
+        "screeningBlocked": "Based on your health answers, please check with a health professional first.",
+        "volumeLimited": "With your chosen time and days, these muscle groups stay below the recommended weekly volume: {}. Adding time or a day balances the program; steady training still brings gains.",
+        "screeningMissing": "Redo the quick health check before sessions."
       }
     },
     "swap": {
@@ -2367,7 +2369,8 @@
       "mild": "Ordinary effort or mild discomfort:",
       "tryInstead": "Try instead: {}",
       "remove": "Remove this move today",
-      "safetyMessage": "We stopped the session for your safety. If symptoms persist or are severe, see a health professional; in an emergency call your local emergency number."
+      "safetyMessage": "We stopped the session for your safety. If symptoms persist or are severe, see a health professional; in an emergency call your local emergency number.",
+      "fatigue": "Muscle burn, fatigue and being out of breath are normal; that is not pain. If it's just hard, \"Easier\" or \"Skip\" is enough; those don't create a health record."
     },
     "load": {
       "same": "Stay with last time's weight",
@@ -2391,7 +2394,21 @@
       "conservative": "We'll start carefully: a longer foundation and slower progress.",
       "needsClearance": "Please check with a health professional before you start. If you've been cleared, tick below.",
       "cleared": "A health professional has cleared me to exercise",
-      "blocked": "Based on your health answers, sessions open after a health professional clears you."
+      "blocked": "Based on your health answers, sessions open after a health professional clears you.",
+      "missing": "There's no health check result on this device. Let's redo it before sessions so your program stays safe; answers never leave your device.",
+      "start": "Do the quick check"
+    },
+    "muscleGroup": {
+      "chest": "chest",
+      "back": "back",
+      "shoulders": "shoulders",
+      "biceps": "biceps",
+      "triceps": "triceps",
+      "quads": "quads",
+      "hamstrings": "hamstrings",
+      "glutes": "glutes",
+      "calves": "calves",
+      "core": "core"
     }
   }
 }

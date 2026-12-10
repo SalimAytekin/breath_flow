@@ -97,6 +97,22 @@ int lengthMinutes(int base, SessionLength length) => switch (length) {
 /// V2 yolculuğunun sıradaki seansı (kayıt için mutlak sıra ile).
 JourneySession buildJourneyV2(BuildContext context, {Readiness today = Readiness.normal}) {
   final progress = context.read<BodyProgress>();
+  // Tarama sonucu yalnızca cihazda: yoksa (yeni cihaz, hesap değişikliği, geri yükleme)
+  // güvenlik kısıtları sessizce düşmesin diye seanslar kontrol yenilenene kadar açılmaz.
+  if (progress.screening == null) {
+    final perWeek = context.read<BodyProfile>().daysPerWeek.clamp(2, 6);
+    final plan = journeyPlan(context);
+    final i = progress.journeyIndex;
+    return JourneySession(
+      built: BuiltSession(programId: BodyProgress.journeyId, sessionIndex: progress.journeyFrom + i, title: plan.dayTitle(i % perWeek), items: const []),
+      week: i ~/ perWeek,
+      day: i % perWeek,
+      title: plan.dayTitle(i % perWeek),
+      notes: const [JourneyNote('v2.note.screeningMissing')],
+      blockedReason: 'screeningMissing',
+      countsForProgression: false,
+    );
+  }
   final s = journeyEngineV2(context)
       .session(journeyUserOf(context.read<BodyProfile>()), progress.journeyHistory(), progress.journeyIndex, today: today, now: DateTime.now());
   return JourneySession(

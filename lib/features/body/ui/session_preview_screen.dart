@@ -113,7 +113,7 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
     };
     final s = sessions[_length]!;
     final js = v2Sessions?[_length];
-    final blocked = js?.blockedReason == 'screening';
+    final blocked = js?.blockedReason == 'screening' || js?.blockedReason == 'screeningMissing';
     final step = progress.intensityFor(p?.id ?? BodyProgress.journeyId);
     final plan = p == null ? journeyPlan(context) : null;
     final pos = plan == null ? null : journeyPosition(context, plan);
@@ -198,7 +198,23 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
           const SizedBox(height: 6),
           EnergyNote(kcal: EnergyEstimate.display(EnergyEstimate.forItems(s.items, basis: context.watch<BodyProfile>().energyBasis))),
           ],
-          if (blocked) ...[
+          if (js?.blockedReason == 'screeningMissing') ...[
+            const SizedBox(height: 14),
+            EvCard(
+              color: EvenlyColors.surfaceMove,
+              padding: const EdgeInsets.all(14),
+              radius: EvenlySpace.radiusTile,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text('ev.screen.missing'.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.textBody)),
+                const SizedBox(height: 10),
+                EvButton('ev.screen.start'.tr(), kind: EvButtonKind.secondary, onPressed: () async {
+                  final progress = context.read<BodyProgress>();
+                  final r = await showScreeningSheet(context);
+                  if (r != null) await progress.setScreening(r.name);
+                }),
+              ]),
+            ),
+          ] else if (blocked) ...[
             const SizedBox(height: 14),
             EvCard(
               color: EvenlyColors.surfaceMove,

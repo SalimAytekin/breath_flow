@@ -8,6 +8,7 @@ import 'package:breathe_flow/features/body/domain/coach_messages.dart' show Coac
 import 'package:breathe_flow/features/body/domain/journey.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/screening.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/swap.dart';
+import 'package:breathe_flow/features/body/domain/journey_v2/volume.dart';
 import 'package:breathe_flow/features/coach/application/coach_catalog.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
@@ -82,9 +83,10 @@ Set<String> _usedKeys() {
     'ev.swap.scope.': SwapScope.values.map((e) => e.name).toList(),
     'ev.screen.q.': ScreeningQ.values.map((e) => e.name).toList(),
     'ev.load.': ['same', 'heavier', 'lighter'],
+    'ev.muscleGroup.': volumeGroups,
     // V2 motorunun not anahtarları (JourneyNote.key)
     'ev.': [
-      for (final k in ['conservative', 'deload', 'adaptiveDeload', 'comeback', 'lowEnergy', 'slotSkipped', 'goalsTrimmed', 'shortened', 'limitedTime', 'short', 'screeningBlocked'])
+      for (final k in ['conservative', 'deload', 'adaptiveDeload', 'comeback', 'lowEnergy', 'slotSkipped', 'goalsTrimmed', 'shortened', 'limitedTime', 'short', 'screeningBlocked', 'volumeLimited', 'screeningMissing'])
         'v2.note.$k'
     ],
     'ev.source.': RepSource.values.map((e) => e.name).toList(),

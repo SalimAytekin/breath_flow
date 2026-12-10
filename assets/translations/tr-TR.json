@@ -2355,7 +2355,9 @@
         "shortened": "Süreye sığması için {} hareket çıkarıldı.",
         "limitedTime": "Seçtiğin süre birden çok hedef için kısa; ana hedefe öncelik verdik.",
         "short": "Bugünkü seans yaklaşık {} dakika; dolgu hareketi eklemedik.",
-        "screeningBlocked": "Sağlık cevaplarına göre önce bir sağlık profesyoneline danışmanı öneriyoruz."
+        "screeningBlocked": "Sağlık cevaplarına göre önce bir sağlık profesyoneline danışmanı öneriyoruz.",
+        "volumeLimited": "Seçtiğin süre ve gün sayısıyla bu hafta şu kas gruplarına önerilen hacmin altında kalıyorsun: {}. Süre ya da gün eklersen program dengelenir; eklemesen de düzenli devam etmek kazanım sağlar.",
+        "screeningMissing": "Seanslardan önce kısa sağlık kontrolünü yenile."
       }
     },
     "swap": {
@@ -2385,7 +2387,8 @@
       "mild": "Olağan zorlanma ya da hafif rahatsızlık:",
       "tryInstead": "Bunun yerine: {}",
       "remove": "Bu hareketi bugün çıkar",
-      "safetyMessage": "Seansı güvenliğin için durdurduk. Belirtiler geçmezse ya da şiddetliyse bir sağlık profesyoneline başvur; acil durumda 112'yi ara."
+      "safetyMessage": "Seansı güvenliğin için durdurduk. Belirtiler geçmezse ya da şiddetliyse bir sağlık profesyoneline başvur; acil durumda 112'yi ara.",
+      "fatigue": "Kaslarda yanma, yorgunluk ve nefes nefese kalmak normaldir; bu ağrı değildir. Zorlandıysan \"Daha kolay\" ya da \"Atla\" yeter; bu seçimler sağlık kaydı oluşturmaz."
     },
     "load": {
       "same": "Geçen seferki ağırlıkla devam",
@@ -2409,7 +2412,21 @@
       "conservative": "Temkinli başlayacağız: daha uzun temel dönem, daha yavaş artış.",
       "needsClearance": "Başlamadan önce bir sağlık profesyoneline danışmanı öneriyoruz. Onay aldıysan aşağıdan işaretle.",
       "cleared": "Bir sağlık profesyoneli egzersiz yapmamı onayladı",
-      "blocked": "Sağlık cevaplarına göre seanslar, bir sağlık profesyonelinin onayından sonra açılır."
+      "blocked": "Sağlık cevaplarına göre seanslar, bir sağlık profesyonelinin onayından sonra açılır.",
+      "missing": "Bu cihazda kısa sağlık kontrolünün sonucu yok. Güvenli bir program için seanslardan önce yeniden yapalım; cevaplar cihazından çıkmaz.",
+      "start": "Kısa kontrolü yap"
+    },
+    "muscleGroup": {
+      "chest": "göğüs",
+      "back": "sırt",
+      "shoulders": "omuz",
+      "biceps": "biceps",
+      "triceps": "triceps",
+      "quads": "ön bacak",
+      "hamstrings": "arka bacak",
+      "glutes": "kalça",
+      "calves": "baldır",
+      "core": "gövde"
     }
   }
 }
