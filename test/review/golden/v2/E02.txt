@@ -3,96 +3,96 @@ E02 · Deneyimli, kas, bel hassas, halter + dambıl + mat, 45 dk × 4
   #1
     Üst vücut: itme ve çekme · hf 1 gün 1
     ısınma: chin_tuck(L1 1x10tk r5), open_book(L1 1x8tk/t r5), shadow_boxing(L1 1x40sn r5)
-    ana: dumbbell_floor_press(L2 3x10tk r75 primary), seated_towel_row(L2 3x7tk r45 primary), ytw_raise(L2 3x7tk r45 secondary), barbell_curl(L2 2x10tk r30 accessory), dumbbell_lying_triceps_extension(L2 2x10tk r30 accessory), dumbbell_lateral_raise(L1 2x12tk r30 accessory), standing_bird_dog(L1 2x8tk/t r30 core)
+    ana: dumbbell_floor_press(L2 4x10tk r75 primary), seated_towel_row(L2 4x7tk r45 primary), ytw_raise(L2 3x7tk r45 secondary), barbell_curl(L2 2x10tk r30 accessory), dumbbell_lateral_raise(L1 3x12tk r30 accessory), dumbbell_lying_triceps_extension(L2 2x10tk r30 accessory), standing_bird_dog(L1 2x8tk/t r30 core)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5), doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 27.4 dk · notlar: v2.note.slotSkipped(1)
+    süre ≈ 31.8 dk · notlar: v2.note.slotSkipped(1); v2.note.volumeLimited(hamstrings)
   #2
     Alt vücut: squat odaklı · hf 1 gün 2
     ısınma: hip_hinge_drill(L1 1x10tk r5), hip_circles(L1 1x8tk/t r5), step_jack(L1 1x40sn r5)
-    ana: tempo_squat(L2 3x9tk r45 primary), barbell_glute_bridge(L2 3x10tk r75 primary), dumbbell_reverse_lunge(L2 3x8tk/t r75 secondary), dumbbell_calf_raise(L1 2x14tk r30 accessory), side_lying_hip_abduction(L1 2x14tk/t r30 accessory), plank(L2 2x30sn r30 core), bird_dog(L1 2x10tk/t r30 core)
+    ana: tempo_squat(L2 4x9tk r45 primary), barbell_glute_bridge(L2 3x10tk r75 primary), dumbbell_reverse_lunge(L2 3x8tk/t r75 secondary), dumbbell_calf_raise(L1 3x14tk r30 accessory), side_lying_hip_abduction(L1 2x14tk/t r30 accessory), plank(L2 2x30sn r30 core), bird_dog(L1 2x10tk/t r30 core)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5), calf_stretch(L1 1x30sn/t r5)
-    süre ≈ 32.8 dk · notlar: v2.note.short(33)
+    süre ≈ 35.6 dk · notlar: v2.note.short(36)
   #3
     Üst vücut: omuz ve kollar · hf 1 gün 3
     ısınma: scapular_retraction(L1 1x12tk r5), neck_rotation(L1 1x6tk/t r5), step_jack(L1 1x40sn r5)
-    ana: dumbbell_floor_press(L2 3x11tk r75 primary), ytw_raise(L2 3x9tk r45 primary), dumbbell_lateral_raise(L1 2x13tk r30 accessory), dumbbell_lying_triceps_extension(L2 2x11tk r30 accessory), barbell_curl(L2 2x11tk r30 accessory), dead_bug(L1 2x10tk/t r30 core)
+    ana: dumbbell_floor_press(L2 4x11tk r75 primary), ytw_raise(L2 4x9tk r45 primary), dumbbell_lateral_raise(L1 3x13tk r30 accessory), dumbbell_lying_triceps_extension(L2 2x11tk r30 accessory), barbell_curl(L2 2x11tk r30 accessory), dead_bug(L1 2x10tk/t r30 core)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5), doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 23.5 dk · notlar: v2.note.slotSkipped(1)
+    süre ≈ 27.7 dk · notlar: v2.note.slotSkipped(1)
   #4
     Alt vücut: kalça odaklı · hf 1 gün 4
     ısınma: pelvic_tilt(L1 1x12tk r5), ankle_circles(L1 1x30sn/t r5), march_in_place(L1 1x40sn r5)
-    ana: barbell_glute_bridge(L2 3x11tk r75 primary), dumbbell_reverse_lunge(L2 3x9tk/t r75 primary), calf_raise(L1 2x16tk r30 accessory), short_arc_quad(L1 2x14tk/t r30 accessory), shoulder_tap(L2 2x13tk/t r30 core), plank(L2 2x35sn r30 core)
+    ana: barbell_glute_bridge(L2 3x11tk r75 primary), dumbbell_reverse_lunge(L2 4x9tk/t r75 primary), calf_raise(L1 3x16tk r30 accessory), shoulder_tap(L2 2x13tk/t r30 core), plank(L2 2x35sn r30 core)
     soğuma: childs_pose(L1 1x45sn r5), standing_quad_stretch(L1 1x30sn/t r5)
-    süre ≈ 30.1 dk · notlar: v2.note.slotSkipped(1)
+    süre ≈ 28.8 dk · notlar: v2.note.slotSkipped(1)
   #5
     Üst vücut: itme ve çekme · hf 2 gün 1
     ısınma: chin_tuck(L1 1x10tk r5), open_book(L1 1x8tk/t r5), shadow_boxing(L1 1x40sn r5)
-    ana: dumbbell_floor_press(L2 3x12tk r75 primary), seated_towel_row(L2 3x9tk r45 primary), ytw_raise(L2 3x9tk r45 secondary), barbell_curl(L2 2x12tk r30 accessory), dumbbell_lying_triceps_extension(L2 2x12tk r30 accessory), dumbbell_lateral_raise(L1 2x14tk r30 accessory), bird_dog(L1 2x12tk/t r30 core)
+    ana: dumbbell_floor_press(L2 4x12tk r75 primary), seated_towel_row(L2 4x9tk r45 primary), ytw_raise(L2 3x9tk r45 secondary), barbell_curl(L2 2x12tk r30 accessory), dumbbell_lateral_raise(L1 3x14tk r30 accessory), dumbbell_lying_triceps_extension(L2 2x12tk r30 accessory), bird_dog(L1 2x12tk/t r30 core)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5), doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 29.5 dk · notlar: v2.note.slotSkipped(1)
+    süre ≈ 34.2 dk · notlar: v2.note.slotSkipped(1); v2.note.volumeLimited(hamstrings)
   #6
     Alt vücut: squat odaklı · hf 2 gün 2
     ısınma: hip_hinge_drill(L1 1x10tk r5), hip_circles(L1 1x8tk/t r5), step_jack(L1 1x40sn r5)
-    ana: tempo_squat(L2 3x11tk r45 primary), barbell_glute_bridge(L2 3x12tk r75 primary), dumbbell_reverse_lunge(L2 3x10tk/t r75 secondary), calf_raise(L1 2x18tk r30 accessory), standing_hip_abduction(L1 2x14tk/t r30 accessory), plank(L2 2x40sn r30 core), bird_dog(L1 2x12tk/t r30 core)
+    ana: tempo_squat(L2 4x11tk r45 primary), barbell_glute_bridge(L2 3x12tk r75 primary), dumbbell_reverse_lunge(L2 3x10tk/t r75 secondary), calf_raise(L1 3x18tk r30 accessory), standing_hip_abduction(L1 2x14tk/t r30 accessory), plank(L2 2x40sn r30 core), bird_dog(L1 2x12tk/t r30 core)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5), calf_stretch(L1 1x30sn/t r5)
-    süre ≈ 35.4 dk · notlar: v2.note.short(35)
+    süre ≈ 38.6 dk
   #7
     Üst vücut: omuz ve kollar · hf 2 gün 3
     ısınma: scapular_retraction(L1 1x12tk r5), neck_rotation(L1 1x6tk/t r5), step_jack(L1 1x40sn r5)
-    ana: dumbbell_floor_press(L2 3x12tk r75 primary), ytw_raise(L2 3x9tk r45 primary), dumbbell_lateral_raise(L1 2x14tk r30 accessory), dumbbell_lying_triceps_extension(L2 2x12tk r30 accessory), barbell_curl(L2 2x12tk r30 accessory), dead_bug(L1 2x12tk/t r30 core)
+    ana: dumbbell_floor_press(L2 4x12tk r75 primary), ytw_raise(L2 4x9tk r45 primary), dumbbell_lateral_raise(L1 3x14tk r30 accessory), dumbbell_lying_triceps_extension(L2 2x12tk r30 accessory), barbell_curl(L2 2x12tk r30 accessory), dead_bug(L1 2x12tk/t r30 core)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5), doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 24.4 dk · notlar: v2.note.slotSkipped(1)
+    süre ≈ 28.6 dk · notlar: v2.note.slotSkipped(1)
   #8
     Alt vücut: kalça odaklı · hf 2 gün 4
     ısınma: pelvic_tilt(L1 1x12tk r5), ankle_circles(L1 1x30sn/t r5), march_in_place(L1 1x40sn r5)
-    ana: barbell_glute_bridge(L2 3x12tk r75 primary), dumbbell_reverse_lunge(L2 3x10tk/t r75 primary), calf_raise(L1 2x20tk r30 accessory), quad_set(L1 2x12tk r30 accessory), shoulder_tap(L2 2x15tk/t r30 core), plank(L2 2x45sn r30 core)
+    ana: barbell_glute_bridge(L2 3x12tk r75 primary), dumbbell_reverse_lunge(L2 4x10tk/t r75 primary), calf_raise(L1 3x20tk r30 accessory), shoulder_tap(L2 2x15tk/t r30 core), plank(L2 2x45sn r30 core)
     soğuma: childs_pose(L1 1x45sn r5), standing_quad_stretch(L1 1x30sn/t r5)
-    süre ≈ 30.4 dk · notlar: v2.note.slotSkipped(1)
+    süre ≈ 30.6 dk · notlar: v2.note.slotSkipped(1)
   #9
     Üst vücut: itme ve çekme · hf 3 gün 1
     ısınma: neck_rotation(L1 1x6tk/t r5), chin_tuck(L1 1x10tk r5), step_jack(L1 1x40sn r5)
-    ana: dumbbell_floor_press(L2 4x8tk r75 primary), seated_towel_row(L2 4x9tk r45 primary), ytw_raise(L2 4x9tk r45 secondary), barbell_curl(L2 3x8tk r30 accessory), dumbbell_lying_triceps_extension(L2 3x8tk r30 accessory), dumbbell_lateral_raise(L1 3x10tk r30 accessory), shoulder_tap(L2 2x15tk/t r30 core)
-    soğuma: doorway_chest_stretch(L1 1x30sn/t r5), upper_trap_stretch(L1 1x30sn/t r5)
-    süre ≈ 35.4 dk · notlar: v2.note.slotSkipped(1)
+    ana: dumbbell_floor_press(L2 5x8tk r75 primary), seated_towel_row(L2 5x9tk r45 primary), ytw_raise(L2 4x9tk r45 secondary), barbell_curl(L2 3x8tk r30 accessory), dumbbell_lateral_raise(L1 3x10tk r30 accessory), dumbbell_lying_triceps_extension(L2 3x8tk r30 accessory), shoulder_tap(L2 2x15tk/t r30 core)
+    soğuma: upper_trap_stretch(L1 1x30sn/t r5)
+    süre ≈ 37.5 dk · notlar: v2.note.slotSkipped(1); v2.note.volumeLimited(hamstrings)
   #10
     Alt vücut: squat odaklı · hf 3 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5), step_jack(L1 1x40sn r5)
-    ana: tempo_squat(L2 4x12tk r45 primary), barbell_glute_bridge(L2 4x8tk r75 primary), dumbbell_reverse_lunge(L2 2x6tk/t r75 secondary), standing_hip_abduction(L1 3x16tk/t r30 accessory), calf_raise(L1 3x20tk r30 accessory), dead_bug(L1 2x12tk/t r30 core), shoulder_tap(L2 2x15tk/t r30 core)
+    ana: tempo_squat(L2 5x12tk r45 primary), barbell_glute_bridge(L2 4x8tk r75 primary), dumbbell_reverse_lunge(L2 2x6tk/t r75 secondary), calf_raise(L1 4x20tk r30 accessory), standing_hip_abduction(L1 3x16tk/t r30 accessory), dead_bug(L1 2x12tk/t r30 core)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
-    süre ≈ 39.7 dk
+    süre ≈ 39.0 dk
   #11
     Üst vücut: omuz ve kollar · hf 3 gün 3
     ısınma: arm_circles(L1 1x30sn r5), scapular_retraction(L1 1x12tk r5), march_in_place(L1 1x40sn r5)
-    ana: dumbbell_floor_press(L2 4x9tk r75 primary), ytw_raise(L2 4x9tk r45 primary), dumbbell_lateral_raise(L1 3x11tk r30 accessory), dumbbell_lying_triceps_extension(L2 3x9tk r30 accessory), barbell_curl(L2 3x9tk r30 accessory), plank(L2 2x50sn r30 core)
+    ana: dumbbell_floor_press(L2 5x9tk r75 primary), ytw_raise(L2 4x9tk r45 primary), dumbbell_lateral_raise(L1 3x11tk r30 accessory), barbell_curl(L2 3x9tk r30 accessory), plank(L2 2x50sn r30 core)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5), upper_trap_stretch(L1 1x30sn/t r5)
-    süre ≈ 28.1 dk · notlar: v2.note.slotSkipped(1)
+    süre ≈ 26.8 dk · notlar: v2.note.slotSkipped(1)
   #12
     Alt vücut: kalça odaklı · hf 3 gün 4
     ısınma: ankle_circles(L1 1x30sn/t r5), hip_circles(L1 1x8tk/t r5), skater_step(L1 1x30sn r5)
-    ana: barbell_glute_bridge(L2 4x9tk r75 primary), dumbbell_reverse_lunge(L2 4x7tk/t r75 primary), standing_hip_abduction(L1 3x18tk/t r30 accessory), straight_leg_raise(L1 3x12tk/t r30 accessory), side_plank(L1 2x20sn/t r30 core), dead_bug(L1 2x12tk/t r30 core)
-    soğuma: childs_pose(L1 1x45sn r5)
-    süre ≈ 37.6 dk · notlar: v2.note.slotSkipped(1)
+    ana: barbell_glute_bridge(L2 4x9tk r75 primary), dumbbell_reverse_lunge(L2 5x7tk/t r75 primary), calf_raise(L1 3x20tk r30 accessory), side_plank(L1 2x20sn/t r30 core), dead_bug(L1 2x12tk/t r30 core)
+    soğuma: hip_flexor_stretch(L1 1x30sn/t r5), childs_pose(L1 1x45sn r5)
+    süre ≈ 31.9 dk · notlar: v2.note.slotSkipped(1)
   #13
     Üst vücut: itme ve çekme · hf 4 gün 1
     ısınma: neck_rotation(L1 1x6tk/t r5), chin_tuck(L1 1x10tk r5), step_jack(L1 1x40sn r5)
-    ana: dumbbell_floor_press(L2 4x10tk r75 primary), seated_towel_row(L2 4x9tk r45 primary), ytw_raise(L2 4x9tk r45 secondary), barbell_curl(L2 3x10tk r30 accessory), dumbbell_lying_triceps_extension(L2 3x10tk r30 accessory), dumbbell_lateral_raise(L1 3x12tk r30 accessory), shoulder_tap(L2 2x15tk/t r30 core)
-    soğuma: doorway_chest_stretch(L1 1x30sn/t r5), upper_trap_stretch(L1 1x30sn/t r5)
-    süre ≈ 36.7 dk · notlar: v2.note.slotSkipped(1)
+    ana: dumbbell_floor_press(L2 5x10tk r75 primary), seated_towel_row(L2 5x9tk r45 primary), ytw_raise(L2 4x9tk r45 secondary), barbell_curl(L2 3x10tk r30 accessory), dumbbell_lateral_raise(L1 3x12tk r30 accessory), dumbbell_lying_triceps_extension(L2 3x9tk r30 accessory), shoulder_tap(L2 2x15tk/t r30 core)
+    soğuma: upper_trap_stretch(L1 1x30sn/t r5)
+    süre ≈ 38.8 dk · notlar: v2.note.slotSkipped(1); v2.note.volumeLimited(hamstrings)
   #14
     Alt vücut: squat odaklı · hf 4 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5), step_jack(L1 1x40sn r5)
-    ana: tempo_squat(L2 4x12tk r45 primary), barbell_glute_bridge(L2 4x10tk r75 primary), dumbbell_reverse_lunge(L2 2x8tk/t r75 secondary), side_lying_hip_abduction(L1 3x10tk/t r30 accessory), calf_raise(L1 3x20tk r30 accessory), dead_bug(L1 2x12tk/t r30 core), shoulder_tap(L2 2x15tk/t r30 core)
+    ana: tempo_squat(L2 5x12tk r45 primary), barbell_glute_bridge(L2 4x10tk r75 primary), dumbbell_reverse_lunge(L2 2x8tk/t r75 secondary), calf_raise(L1 4x20tk r30 accessory), standing_hip_abduction(L1 3x18tk/t r30 accessory), dead_bug(L1 2x12tk/t r30 core)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
-    süre ≈ 38.7 dk
+    süre ≈ 40.5 dk
   #15
     Üst vücut: omuz ve kollar · hf 4 gün 3
     ısınma: arm_circles(L1 1x30sn r5), scapular_retraction(L1 1x12tk r5), march_in_place(L1 1x40sn r5)
-    ana: dumbbell_floor_press(L2 4x11tk r75 primary), ytw_raise(L2 4x9tk r45 primary), dumbbell_lateral_raise(L1 3x13tk r30 accessory), dumbbell_lying_triceps_extension(L2 3x11tk r30 accessory), barbell_curl(L2 3x11tk r30 accessory), plank(L2 2x45sn r30 core)
+    ana: dumbbell_floor_press(L2 5x11tk r75 primary), ytw_raise(L2 4x9tk r45 primary), dumbbell_lateral_raise(L1 3x13tk r30 accessory), barbell_curl(L2 3x11tk r30 accessory), plank(L2 2x45sn r30 core)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5), upper_trap_stretch(L1 1x30sn/t r5)
-    süre ≈ 29.2 dk · notlar: v2.note.slotSkipped(1)
+    süre ≈ 27.8 dk · notlar: v2.note.slotSkipped(1)
   #16
     Alt vücut: kalça odaklı · hf 4 gün 4
     ısınma: ankle_circles(L1 1x30sn/t r5), hip_circles(L1 1x8tk/t r5), skater_step(L1 1x30sn r5)
-    ana: barbell_glute_bridge(L2 4x11tk r75 primary), dumbbell_reverse_lunge(L2 4x9tk/t r75 primary), standing_hip_abduction(L1 3x14tk/t r30 accessory), straight_leg_raise(L1 3x14tk/t r30 accessory), side_plank(L1 2x25sn/t r30 core), dead_bug(L1 2x12tk/t r30 core)
-    soğuma: childs_pose(L1 1x45sn r5)
-    süre ≈ 38.7 dk · notlar: v2.note.slotSkipped(1)
+    ana: barbell_glute_bridge(L2 4x11tk r75 primary), dumbbell_reverse_lunge(L2 5x9tk/t r75 primary), calf_raise(L1 3x20tk r30 accessory), side_plank(L1 2x25sn/t r30 core), dead_bug(L1 2x12tk/t r30 core)
+    soğuma: hip_flexor_stretch(L1 1x30sn/t r5), childs_pose(L1 1x45sn r5)
+    süre ≈ 33.6 dk · notlar: v2.note.slotSkipped(1)

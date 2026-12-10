@@ -5,7 +5,7 @@ E03 · Yeni başlayan, 3 hedef, 10 dk × 2 (hedeflerin hepsi sığmaz)
     ısınma: ankle_circles(L1 1x30sn/t r5), shadow_boxing(L1 1x40sn r5)
     ana: supported_partial_squat(L1 2x8tk r45 primary), wall_push_up(L1 2x8tk r45 primary), glute_bridge(L1 2x10tk r45 primary)
     soğuma: childs_pose(L1 1x45sn r5)
-    süre ≈ 10.1 dk · notlar: v2.note.goalsTrimmed(flexibility)
+    süre ≈ 10.1 dk · notlar: v2.note.goalsTrimmed(flexibility); v2.note.volumeLimited(back,shoulders,hamstrings)
   #2
     Tüm vücut kuvvet B · hf 1 gün 2
     ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
@@ -17,7 +17,7 @@ E03 · Yeni başlayan, 3 hedef, 10 dk × 2 (hedeflerin hepsi sığmaz)
     ısınma: ankle_circles(L1 1x30sn/t r5), shadow_boxing(L1 1x40sn r5)
     ana: supported_partial_squat(L1 2x10tk r45 primary), wall_push_up(L1 2x10tk r45 primary), glute_bridge(L1 2x10tk r45 primary)
     soğuma: childs_pose(L1 1x45sn r5)
-    süre ≈ 10.5 dk · notlar: v2.note.goalsTrimmed(flexibility)
+    süre ≈ 10.5 dk · notlar: v2.note.goalsTrimmed(flexibility); v2.note.volumeLimited(back,shoulders,hamstrings)
   #4
     Tüm vücut kuvvet B · hf 2 gün 2
     ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
@@ -29,7 +29,7 @@ E03 · Yeni başlayan, 3 hedef, 10 dk × 2 (hedeflerin hepsi sığmaz)
     ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
     ana: supported_partial_squat(L1 2x12tk r45 primary), wall_push_up(L1 2x10tk r45 primary), glute_bridge(L1 2x10tk r45 primary)
     soğuma: calf_stretch(L1 1x30sn/t r5)
-    süre ≈ 10.4 dk · notlar: v2.note.goalsTrimmed(flexibility)
+    süre ≈ 10.4 dk · notlar: v2.note.goalsTrimmed(flexibility); v2.note.volumeLimited(back,shoulders,hamstrings)
   #6
     Tüm vücut kuvvet B · hf 3 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5)
@@ -41,7 +41,7 @@ E03 · Yeni başlayan, 3 hedef, 10 dk × 2 (hedeflerin hepsi sığmaz)
     ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
     ana: supported_partial_squat(L1 2x10tk r45 primary), wall_push_up(L1 2x10tk r45 primary), glute_bridge(L1 2x12tk r45 primary)
     soğuma: calf_stretch(L1 1x30sn/t r5)
-    süre ≈ 10.4 dk · notlar: v2.note.goalsTrimmed(flexibility)
+    süre ≈ 10.4 dk · notlar: v2.note.goalsTrimmed(flexibility); v2.note.volumeLimited(back,shoulders,hamstrings)
   #8
     Tüm vücut kuvvet B · hf 4 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5)

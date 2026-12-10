@@ -3,7 +3,9 @@
 // Güvenlik kontrolleri içerikteki alanlara değil, burada yazılı BAĞIMSIZ
 // kurallara da dayanır: içerik yanlış etiketlense bile test yakalar.
 import 'package:breathe_flow/features/body/domain/body_models.dart';
+import 'package:breathe_flow/features/body/domain/journey_v2/day_types.dart' show Role;
 import 'package:breathe_flow/features/body/domain/journey_v2/engine.dart';
+import 'package:breathe_flow/features/body/domain/journey_v2/volume.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
 
 import 'fixtures/audit_profiles.dart';
@@ -89,38 +91,13 @@ bool hasLoaded(JourneySession s) => mainOf(s).any((i) => i.exercise.equipment.an
 /// Ana blok dozu: set × tekrar/süre toplamı (geri bildirim monotonluğu için).
 int mainVolume(JourneySession s) => mainOf(s).fold(0, (a, i) => a + i.sets * i.dosage.amount);
 
-/// Haftalık set sayısı (kas grubu → set; birincil 1, ikincil 0,5).
-Map<String, double> weeklySets(Iterable<JourneySession> week) {
-  final m = <String, double>{};
-  for (final s in week) {
-    for (final it in mainOf(s)) {
-      final e = it.exercise;
-      final prim = e.primaryMuscles.isNotEmpty ? e.primaryMuscles : _areaMuscles(e);
-      for (final g in prim.map(muscleGroup).toSet()) {
-        m[g] = (m[g] ?? 0) + it.sets;
-      }
-      for (final g in e.secondaryMuscles.map(muscleGroup).toSet().difference(prim.map(muscleGroup).toSet())) {
-        m[g] = (m[g] ?? 0) + it.sets * 0.5;
-      }
-    }
-  }
-  return m;
-}
-
-List<String> _areaMuscles(Exercise e) => [
-      for (final a in e.areas)
-        switch (a) {
-          'legs' || 'quads' => 'quads',
-          'glutes' => 'glutes',
-          'hamstrings' => 'hamstrings',
-          'chest' => 'chest',
-          'upper_back' || 'back' => 'upper_back',
-          'shoulders' => 'delts',
-          'arms' => 'arms',
-          'core' || 'obliques' => 'abs',
-          _ => a,
-        },
-    ];
+/// Haftalık çalışma seti (V2 hacim kuralı, `volume.dart`): birincil 1, sinerjist 0,5;
+/// ısınma/soğuma, mobilite, esneme, kondisyon ve aktivasyon sayılmaz. V1 seansında
+/// rol bilgisi yoktur: ana bloktaki çalışma kalıbı "accessory" rolüyle sayılır.
+Map<String, double> weeklySets(Iterable<JourneySession> week) => volumeOf([
+      for (final s in week)
+        for (final it in mainOf(s)) (it.exercise, it.sets, s.infoFor(it.exercise.id)?.role ?? Role.accessory.name),
+    ]);
 
 /// Büyük kas grupları (hacim raporu).
 String muscleGroup(String m) => switch (m) {

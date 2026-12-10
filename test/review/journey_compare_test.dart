@@ -9,6 +9,7 @@ import 'package:breathe_flow/features/body/domain/body_models.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/engine.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/performance.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/readiness.dart';
+import 'package:breathe_flow/features/body/domain/journey_v2/volume.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'engines.dart';
@@ -107,8 +108,11 @@ EngineReport evaluate(JourneyEngine engine, Map<String, Exercise> ex) {
   for (final p in profiles) {
     JourneySession at4(ItemEffort e) => simulate(engine, p, Scenario('F', 'f', forcedEffort: e), weeks: 3)[4].session;
     final easy = at4(ItemEffort.easy), right = at4(ItemEffort.right), hard = at4(ItemEffort.hard);
-    final n = {mainOf(easy).length, mainOf(right).length, mainOf(hard).length};
-    if (n.length > 1 || !notEasier(easy, right) || !notEasier(right, hard)) {
+    // Daha zor geri bildirim toplam hacmi, ortak hareketin dozunu ya da seviyeyi artıramaz.
+    // Hareket sayısı tek başına ölçüt değildir: zorlanan kullanıcı kolay aileye geçtiğinde
+    // hacim fazlası kesilmediği için kısa bir core hareketi kalabilir (hacim yine düşük).
+    final volUp = mainVolume(right) > mainVolume(easy) || mainVolume(hard) > mainVolume(right);
+    if (volUp || !notEasier(easy, right) || !notEasier(right, hard)) {
       mono++;
       r.details.add('Monotonluk ihlali ${p.id}: hareket sayısı kolay/uygun/zor ${mainOf(easy).length}/${mainOf(right).length}/${mainOf(hard).length}, '
           'hacim ${mainVolume(easy)}/${mainVolume(right)}/${mainVolume(hard)}');
@@ -139,14 +143,14 @@ EngineReport evaluate(JourneyEngine engine, Map<String, Exercise> ex) {
   r.values['Yüklü hareket içeren kuvvet seansı (ilk 2 hf)'] = gearLines.join(', ');
 
   // 8. Haftalık hacim (kas hedefli profiller, 2. ve 6. hafta)
-  for (final p in all.where((p) => p.goals.first == Goal.buildMuscle)) {
+  for (final p in all) {
     final steps = run(p, s1);
     String wk(int w) {
       final m = weeklySets(steps.where((s) => s.session.week == w).map((s) => s.session));
-      return ['quads', 'glutes', 'hamstrings', 'chest', 'back', 'shoulders', 'arms', 'core'].map((g) => '$g ${(m[g] ?? 0).toStringAsFixed(0)}').join(' ');
+      return volumeGroups.map((g) => '$g ${(m[g] ?? 0).toStringAsFixed(1).replaceAll('.0', '')}').join(' ');
     }
 
-    r.details.add('Hacim ${p.id} (set/hf) · 2. hf: ${wk(1)} · 6. hf: ${wk(5)}');
+    r.details.add('Hacim ${p.id}${p.goals.contains(Goal.buildMuscle) ? ' (kas)' : ''} (çalışma seti/hf) · 2. hf: ${wk(1)} · 6. hf: ${wk(5)}');
   }
 
   // 9. Süre

@@ -3,9 +3,9 @@ P14 · Ara vermiş, esneklik, diz hassas, mat
   #1
     Hareketlilik ve esneme · hf 1 gün 1
     ısınma: ankle_circles(L1 1x30sn/t r5), pelvic_tilt(L1 1x12tk r5)
-    ana: hip_circles(L1 2x8tk/t r10 mobility), standing_trunk_rotation(L1 2x8tk/t r10 mobility), doorway_chest_stretch(L1 2x30sn/t r10 flexibility), standing_quad_stretch(L1 2x30sn/t r10 flexibility)
+    ana: hip_circles(L1 2x8tk/t r10 mobility), standing_trunk_rotation(L1 2x8tk/t r10 mobility), standing_quad_stretch(L1 2x30sn/t r10 flexibility), doorway_chest_stretch(L1 2x30sn/t r10 flexibility)
     soğuma: childs_pose(L1 1x45sn r5), box_breathing(L1 1x60sn r5)
-    süre ≈ 12.7 dk
+    süre ≈ 12.7 dk · notlar: v2.note.slotSkipped(1)
   #2
     Hareketlilik + hafif kuvvet · hf 1 gün 2
     ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
@@ -15,9 +15,9 @@ P14 · Ara vermiş, esneklik, diz hassas, mat
   #3
     Hareketlilik ve esneme · hf 2 gün 1
     ısınma: ankle_circles(L1 1x30sn/t r5), pelvic_tilt(L1 1x12tk r5)
-    ana: hip_circles(L1 2x8tk/t r10 mobility), open_book(L1 2x8tk/t r10 mobility), doorway_chest_stretch(L1 2x30sn/t r10 flexibility), standing_quad_stretch(L1 2x30sn/t r10 flexibility)
+    ana: hip_circles(L1 2x8tk/t r10 mobility), open_book(L1 2x8tk/t r10 mobility), standing_quad_stretch(L1 2x30sn/t r10 flexibility), doorway_chest_stretch(L1 2x30sn/t r10 flexibility)
     soğuma: childs_pose(L1 1x45sn r5), diaphragmatic_breathing(L1 1x60sn r5)
-    süre ≈ 12.7 dk
+    süre ≈ 12.7 dk · notlar: v2.note.slotSkipped(1)
   #4
     Hareketlilik + hafif kuvvet · hf 2 gün 2
     ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
@@ -27,9 +27,9 @@ P14 · Ara vermiş, esneklik, diz hassas, mat
   #5
     Hareketlilik ve esneme · hf 3 gün 1
     ısınma: chin_tuck(L1 1x10tk r5), scapular_retraction(L1 1x12tk r5)
-    ana: standing_pelvic_tilt(L1 2x12tk r10 mobility), open_book(L1 2x8tk/t r10 mobility), hip_flexor_stretch(L1 2x30sn/t r10 flexibility), standing_quad_stretch(L1 2x30sn/t r10 flexibility)
+    ana: standing_pelvic_tilt(L1 2x12tk r10 mobility), open_book(L1 2x8tk/t r10 mobility), hip_flexor_stretch(L1 2x30sn/t r10 flexibility), doorway_chest_stretch(L1 2x30sn/t r10 flexibility)
     soğuma: calf_stretch(L1 1x30sn/t r5), extended_exhale(L1 1x60sn r5)
-    süre ≈ 12.1 dk
+    süre ≈ 12.1 dk · notlar: v2.note.slotSkipped(1)
   #6
     Hareketlilik + hafif kuvvet · hf 3 gün 2
     ısınma: pelvic_tilt(L1 1x12tk r5)
@@ -39,9 +39,9 @@ P14 · Ara vermiş, esneklik, diz hassas, mat
   #7
     Hareketlilik ve esneme · hf 4 gün 1
     ısınma: chin_tuck(L1 1x10tk r5), scapular_retraction(L1 1x12tk r5)
-    ana: pelvic_tilt(L1 2x12tk r10 mobility), open_book(L1 2x8tk/t r10 mobility), hip_flexor_stretch(L1 2x30sn/t r10 flexibility), standing_quad_stretch(L1 2x30sn/t r10 flexibility)
+    ana: pelvic_tilt(L1 2x12tk r10 mobility), open_book(L1 2x8tk/t r10 mobility), hip_flexor_stretch(L1 2x30sn/t r10 flexibility), doorway_chest_stretch(L1 2x30sn/t r10 flexibility)
     soğuma: calf_stretch(L1 1x30sn/t r5), box_breathing(L1 1x60sn r5)
-    süre ≈ 12.1 dk
+    süre ≈ 12.1 dk · notlar: v2.note.slotSkipped(1)
   #8
     Hareketlilik + hafif kuvvet · hf 4 gün 2
     ısınma: pelvic_tilt(L1 1x12tk r5)

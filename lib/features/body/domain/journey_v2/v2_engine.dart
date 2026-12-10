@@ -25,6 +25,7 @@ import 'readiness.dart';
 import 'recovery.dart';
 import 'screening.dart';
 import 'swap.dart';
+import 'volume.dart';
 
 class _Pick {
   final SlotV2 slot;
@@ -64,6 +65,9 @@ class V2JourneyEngine implements JourneyEngine {
   late final List<String> _famNames;
   late final List<Exercise> _breathing;
 
+  /// Grup → o grubu birincil çalıştıran aileler (hacim dengesi için).
+  final Map<String, Set<String>> _famsByGroup = {};
+
   V2JourneyEngine(this.exercises) {
     for (final e in exercises.values) {
       if (e.family == null || e.manualOnly || e.isBreathing) continue;
@@ -73,6 +77,13 @@ class V2JourneyEngine implements JourneyEngine {
       l.sort((a, b) => a.level != b.level ? a.level.compareTo(b.level) : a.id.compareTo(b.id));
     }
     _famNames = _fam.keys.toList()..sort();
+    for (final f in _famNames) {
+      for (final e in _fam[f]!) {
+        setShare(e).forEach((g, w) {
+          if (w == 1) _famsByGroup.putIfAbsent(g, () => {}).add(f);
+        });
+      }
+    }
     _breathing = exercises.values.where((e) => e.isBreathing && !e.manualOnly).toList()..sort((a, b) => a.id.compareTo(b.id));
   }
 
@@ -197,7 +208,40 @@ class V2JourneyEngine implements JourneyEngine {
   }
 
   @override
-  JourneySession session(JourneyUser u, JourneyHistory h, int index, {Readiness today = Readiness.normal, DateTime? now}) {
+  JourneySession session(JourneyUser u, JourneyHistory h, int index, {Readiness today = Readiness.normal, DateTime? now}) =>
+      _build(u, h, index, today: today, now: now);
+
+  Set<String> _groupsOfFam(String f) => {
+        for (final e in _fam[f] ?? const <Exercise>[])
+          for (final x in setShare(e).entries)
+            if (x.value == 1) x.key
+      };
+
+  /// Haftanın diğer günlerinin yapı tahmini (dengesiz): grup → çalışma seti ve grup →
+  /// o grubu birincil çalıştıran gün sayısı.
+  (Map<String, double>, Map<String, int>) _weekEstimate(JourneyUser u, JourneyHistory h, int index, int perWeek, DateTime at) {
+    final vol = <String, double>{};
+    final serve = <String, int>{};
+    final base = index - index % perWeek;
+    for (var i = base; i < base + perWeek; i++) {
+      if (i == index) continue;
+      final s = _build(u, h, i, now: at, balance: false);
+      final items = [for (final it in s.built.block(BlockKind.main)) (it.exercise, it.sets, s.infoFor(it.exercise.id)?.role ?? '')];
+      volumeOf(items).forEach((g, x) => vol[g] = (vol[g] ?? 0) + x);
+      final prim = <String>{
+        for (final (e, _, role) in items)
+          if (isWorkRole(role))
+            for (final x in setShare(e).entries)
+              if (x.value == 1) x.key
+      };
+      for (final g in prim) {
+        serve[g] = (serve[g] ?? 0) + 1;
+      }
+    }
+    return (vol, serve);
+  }
+
+  JourneySession _build(JourneyUser u, JourneyHistory h, int index, {Readiness today = Readiness.normal, DateTime? now, bool balance = true}) {
     final at = now ?? DateTime.now();
     final perWeek = _perWeek(u);
     final tpl = weekTemplate(u.primary, perWeek);
@@ -243,6 +287,8 @@ class V2JourneyEngine implements JourneyEngine {
     if (hardHeavy) freshLevel = 1;
 
     const compoundRole = {Role.primary, Role.secondary};
+    // Diz rehabilitasyon tarzı aktivasyonlar yalnız diz hassasiyetinde, C0'da ya da muhafazakâr modda.
+    final rehabOk = prefs.contains(MovementPreference.kneeFriendly) || cap.tier == Tier.c0 || cap.conservative;
     final usedFam = <String>{};
     final usedIds = <String>{};
     final moreOftenFams = {for (final id in h.prefs.moreOften) if (exercises[id]?.family != null) exercises[id]!.family!};
@@ -305,7 +351,11 @@ class V2JourneyEngine implements JourneyEngine {
     List<String> famOrder(SlotV2 s, Set<String> only, bool anyPattern, int salt) {
       final fams = [
         for (final f in _famNames)
-          if ((only.isEmpty || only.contains(f)) && !usedFam.contains(f) && _fam[f]!.any((e) => fits(e, s, anyPattern: anyPattern))) f
+          if ((only.isEmpty || only.contains(f)) &&
+              !usedFam.contains(f) &&
+              (rehabOk || !rehabFamilies.contains(f)) &&
+              _fam[f]!.any((e) => fits(e, s, anyPattern: anyPattern)))
+            f
       ];
       if (fams.length <= 1) return fams;
       int score(String f) => (h.prefs.preferred.containsKey(f) ? 2 : 0) + (moreOftenFams.contains(f) ? 1 : 0);
@@ -338,9 +388,18 @@ class V2JourneyEngine implements JourneyEngine {
     final knee = prefs.contains(MovementPreference.kneeFriendly);
     const legPatterns = {MovementPattern.squat, MovementPattern.lunge};
     _Pick? fill(SlotV2 s, int prio, int salt, int rank) {
+      // Aile listesi dolmazsa yedek: yalnız aynı kas gruplarını çalıştıran aileler (alt vücut
+      // yuvasına kol hareketi gelmez); isteğe bağlı uzatmalarda yedek yok.
+      final sameGroups = s.families.isEmpty || s.optional
+          ? const <String>{}
+          : {
+              for (final f in s.families)
+                for (final g in _groupsOfFam(f))
+                  ...?_famsByGroup[g]
+            };
       final passes = <(Set<String>, bool)>[
         (s.families, false),
-        if (s.families.isNotEmpty) (const <String>{}, false),
+        if (sameGroups.isNotEmpty) (sameGroups, false),
         if (knee && s.patterns.any(legPatterns.contains)) (kneeFriendlyLegFamilies, true),
       ];
       // Önce kullanıcının bugünkü seviyesine uyan aile; yoksa tavan içindeki en kolayı.
@@ -541,19 +600,153 @@ class V2JourneyEngine implements JourneyEngine {
       if (dur() <= limit) break;
     }
 
+    // ── Hacim dengesi (V2_DECISIONS, hacim): haftanın diğer günleri (yapı tahmini) + bugün.
+    // Hedefin altındaki gruba bugünün payı kadar set ya da hareket eklenir; üst sınırı
+    // aşan gruptan yardımcı hareket çıkar ya da set azalır. Bölge dışına taşmaz,
+    // süre sınırını aşmaz; ulaşılamayan hedef zorlanmaz (dürüst not).
+    final muscleW = u.primary == Goal.buildMuscle ? 1.0 : (u.goals.contains(Goal.buildMuscle) ? 0.5 : 0.0);
+    final region = dayGroups(type);
+    var others = const <String, double>{};
+    var serve = const <String, int>{};
+    final balancing = balance && region.isNotEmpty && !t.light;
+    // 1. geçiş geri bildirimden bağımsızdır: denge setleri burada eklenir, zorlanan
+    // kullanıcıda ya da toparlanma haftasında 2. geçişte geri alınır (monotonluk).
+    final mayAddSets = !hardHeavy && !rec.deload;
+    final balanceSets = <_Pick, int>{};
+    if (balancing) (others, serve) = _weekEstimate(u, h, index, perWeek, at);
+    Map<String, double> todayVol() => volumeOf([for (final p in picks) (p.base, p.sets, p.slot.role.name)]);
+    VolumeTarget tg(String g) => volumeTarget(g, cap.tier, phaseIdx, muscleW);
+    final today0 = todayVol();
+    double serveOf(String g) => (serve[g] ?? 0) + 1.0;
+    // Bugünün grup tavanı: haftalık boşluğun (ya da fazlanın) bugüne düşen payı.
+    final todayMax = <String, double>{
+      for (final g in volumeGroups) g: (today0[g] ?? 0) + (tg(g).max - (others[g] ?? 0) - (today0[g] ?? 0)) / serveOf(g),
+    };
+    // Haftalık üst sınır. Açığı olan grup [forGroup] için eklerken yan gruplara %25 pay:
+    // diğer günlerin tahmini henüz kesilmemiş yardımcı hareketleri de sayar.
+    bool fitsMax(Exercise e, int addSets, {String? forGroup}) {
+      final tv = todayVol();
+      for (final x in setShare(e).entries) {
+        final cap = tg(x.key).max * (forGroup != null && x.key != forGroup ? 1.25 : 1.0);
+        if ((others[x.key] ?? 0) + (tv[x.key] ?? 0) + x.value * addSets > cap + 0.01) return false;
+      }
+      return true;
+    }
+
+    // Hedefinin altında kalan grubu birincil çalıştıran hareket kesilmez.
+    bool servesDeficit(_Pick p) => setShare(p.base).entries.any((x) => x.value == 1 && (others[x.key] ?? 0) + (todayVol()[x.key] ?? 0) < tg(x.key).min);
+    if (balancing && muscleW > 0) {
+      // Fazla (kas programı): açığı olan gruba hizmet etmeyen yardımcı yuvayı çıkar, sonra
+      // setini azalt (en az 2). Devre günlerinde yapı korunur (yalnız set).
+      for (final g in volumeGroups) {
+        var guard = 0;
+        while ((todayVol()[g] ?? 0) > todayMax[g]! + 0.01 && guard++ < 12) {
+          final drop = lastWhere((p) => p.rank >= 2 && p.slot.role != Role.core && (setShare(p.base)[g] ?? 0) == 1 && !servesDeficit(p));
+          if (drop != null && picks.length > 3 && !t.circuit) {
+            dropPick(drop);
+            continue;
+          }
+          final red = lastWhere((p) => (setShare(p.base)[g] ?? 0) > 0 && p.sets > 2 && !servesDeficit(p));
+          if (red == null) break;
+          red.sets--;
+        }
+      }
+      // Eksik: kas hedefinde, bugünün bölgesinde, payı kadar.
+      // Yapı (hareket ekleme/çıkarma) geri bildirimden bağımsızdır; zorlanan kullanıcıya
+      // yalnız set eklenmez (geri bildirim monotonluğu, güvenlik).
+      if (muscleW > 0 && !cap.conservative && !t.circuit) {
+        final need = <String, double>{
+          for (final g in region) g: math.max(0, tg(g).min - (others[g] ?? 0) - (today0[g] ?? 0)) / serveOf(g),
+        };
+        final order = [...region]..sort((a, b) => need[b]!.compareTo(need[a]!));
+        // Açığı kapatmak için hareket başına set tavanı: C0–C1 Temel fazda doz sabit (K-23);
+        // C2–C3 Temel fazda 4, sonra 5 set (seans başına kas grubu ~6–8 set ile sınırlı).
+        int setCap(_Pick p) {
+          if (phaseIdx == 0 && cap.tier.index < Tier.c2.index) return p.dose.sets;
+          final compound = compoundRole.contains(p.slot.role);
+          if (cap.tier.index < Tier.c2.index) return compound ? 4 : 3;
+          return compound ? (phaseIdx == 0 ? 4 : 5) : (phaseIdx == 0 ? 3 : 4);
+        }
+
+        // Açığı olan grup varken, hedefinin rahatça üstündeki bir grubun yardımcı hareketi
+        // çıkarılır (yer ve süre açığı olan gruba geçer).
+        bool comfortable(String g) => (others[g] ?? 0) + (todayVol()[g] ?? 0) >= math.max(tg(g).min * 1.3, tg(g).min + 3);
+        if (order.isNotEmpty && need[order.first]! >= 1) {
+          final spare = lastWhere((p) =>
+              p.rank >= 2 &&
+              !compoundRole.contains(p.slot.role) &&
+              p.slot.role != Role.core &&
+              setShare(p.base).entries.where((x) => x.value == 1).every((x) => comfortable(x.key)) &&
+              setShare(p.base).isNotEmpty);
+          if (spare != null && picks.length > 3) dropPick(spare);
+        }
+
+        for (final g in order) {
+          if (!mayAddSets) break; // zorlanan kullanıcıya ya da toparlanma haftasında ekleme yok
+          final goal = (today0[g] ?? 0) + need[g]!;
+          var guard = 0;
+          while ((todayVol()[g] ?? 0) < goal - 0.25 && dur() < limit && guard++ < 8) {
+            _Pick? up;
+            for (final p in picks) {
+              if ((setShare(p.base)[g] ?? 0) == 1 && p.sets < setCap(p) && fitsMax(p.base, 1, forGroup: g) && (up == null || p.rank < up.rank)) up = p;
+            }
+            if (up != null) {
+              up.sets++;
+              if (dur() > limit) {
+                up.sets--;
+                break;
+              }
+              balanceSets[up] = (balanceSets[up] ?? 0) + 1;
+              continue;
+            }
+            if (picks.length >= maxMain) break;
+            final fams = {...?_famsByGroup[g]}..removeAll(usedFam);
+            if (fams.isEmpty) break;
+            // Büyük gruba önce çok eklemli, küçük gruba (kol, omuz yanı, baldır, core) önce tek eklemli.
+            bool compoundFam(String f) => _fam[f]!.any((e) => compoundPatterns.contains(e.pattern));
+            final groupsInOrder = [
+              {for (final f in fams) if (compoundFam(f) == majorGroups.contains(g)) f},
+              {for (final f in fams) if (compoundFam(f) != majorGroups.contains(g)) f},
+            ];
+            _Pick? added;
+            for (final fs in groupsInOrder) {
+              if (fs.isEmpty) continue;
+              final comp = fs.any(compoundFam);
+              final pats = {for (final f in fs) for (final e in _fam[f]!) if (e.pattern != null && isWorkPattern(e.pattern!)) e.pattern!};
+              added = fill(SlotV2(comp ? Role.secondary : Role.accessory, pats, families: fs), 3, day + 11 + guard, 6);
+              if (added != null) break;
+            }
+            if (added == null) break;
+            picks.add(added);
+            if ((setShare(added.base)[g] ?? 0) < 1 || !fitsMax(added.base, 0, forGroup: g)) {
+              dropPick(added);
+              break;
+            }
+            while (dur() > limit && added.sets > 2) {
+              added.sets--;
+            }
+            if (dur() > limit) {
+              dropPick(added);
+              break;
+            }
+          }
+        }
+      }
+    }
+
     // Büyütme: günün bölgesiyle ilgili uzatmalar, sonra (Temel faz dışında) bir ek set.
     if (dur() < lower) {
       for (var i = 0; i < t.extensions.length && dur() < lower && picks.length < maxMain; i++) {
         final p = fill(t.extensions[i], 3, day + i + 7, 6);
         if (p == null) continue;
         picks.add(p);
-        if (dur() > limit) dropPick(p);
+        if (dur() > limit || !fitsMax(p.base, 0)) dropPick(p);
       }
     }
     // Ek set: Temel fazda yalnızca deneyimli kademelerde (C2–C3), K-23.
     if (dur() < lower && (phaseIdx > 0 || cap.tier.index >= Tier.c2.index) && !cap.conservative && !t.light) {
       for (final p in [...picks.where((p) => compoundRole.contains(p.slot.role))]) {
-        if (dur() >= lower || p.sets >= p.dose.sets + 1 || p.sets >= (phaseIdx == 0 ? 3 : 4)) continue;
+        if (dur() >= lower || p.sets >= p.dose.sets + 1 || p.sets >= (phaseIdx == 0 ? 3 : 4) || !fitsMax(p.base, 1)) continue;
         p.sets++;
         if (dur() > limit) p.sets--;
       }
@@ -633,6 +826,7 @@ class V2JourneyEngine implements JourneyEngine {
       // Toparlanma: 3+ setli hareketlerde bir set az, hepsinde aralığın altı (K-30).
       if (rec.deload && sets >= 3) sets--;
       if (extraSet.contains(p) && !rec.deload) sets++;
+      if (!mayAddSets) sets = math.max(1, sets - (balanceSets[p] ?? 0));
       var amount = d.target;
       if (rec.volumeFactor < 1) amount = math.max(1, (amount * rec.volumeFactor).round());
       p
@@ -689,6 +883,15 @@ class V2JourneyEngine implements JourneyEngine {
     if (trimmedGoals.isNotEmpty) notes.add(JourneyNote('v2.note.goalsTrimmed', [for (final g in trimmedGoals) g.name]));
     if (droppedTemplate > 0) notes.add(JourneyNote('v2.note.shortened', ['$droppedTemplate']));
     if (minutes <= 10 && goals.length >= 2 && trimmedGoals.isEmpty) notes.add(const JourneyNote('v2.note.limitedTime'));
+    // Haftanın ilk seansında: süre/gün kas hedefinin önerilen alt sınırına yetmiyorsa söylenir.
+    if (balancing && day == 0 && muscleW == 1) {
+      final tv = todayVol();
+      final weekGroups = {for (var d = 0; d < perWeek; d++) ...dayGroups(dayTypeAt(tpl, week, d))};
+      // Diğer günler de payını ekleyecek: bugünün eklemesi o günler için de varsayılır.
+      double projected(String g) => (others[g] ?? 0) + (tv[g] ?? 0) + math.max(0, (tv[g] ?? 0) - (today0[g] ?? 0)) * (serve[g] ?? 0);
+      final low = [for (final g in volumeGroups) if (majorGroups.contains(g) && weekGroups.contains(g) && projected(g) < tg(g).min * 0.75) g];
+      if (low.isNotEmpty) notes.add(JourneyNote('v2.note.volumeLimited', low));
+    }
     final built = BuiltSession(programId: 'journey', sessionIndex: index, title: dayTypeNames[type]!, items: items(picks));
     if (built.totalSeconds < lower && notes.isEmpty) notes.add(JourneyNote('v2.note.short', ['${(built.totalSeconds / 60).round()}']));
 
@@ -755,6 +958,15 @@ class V2JourneyEngine implements JourneyEngine {
     final pg = primaryGroups(orig), sg = secondaryGroups(orig);
     final mainOthers = others.where((o) => o.block == BlockKind.main).toList();
     final dctx = pr.dctx.copyWithDeload(s.deload);
+    // Ana bölümde haftalık hacim: hedefin altındaki gruba artı, üst sınırı aşan gruba eksi.
+    final muscleW = u.primary == Goal.buildMuscle ? 1.0 : (u.goals.contains(Goal.buildMuscle) ? 0.5 : 0.0);
+    final weekVol = <String, double>{};
+    if (it.block == BlockKind.main) {
+      final perWeek = _perWeek(u);
+      weekVol.addAll(_weekEstimate(u, h, index, perWeek, now ?? DateTime.now()).$1);
+      volumeOf([for (final o in mainOthers) (o.exercise, o.sets, s.infoFor(o.exercise.id)?.role ?? role.name)]).forEach((g, x) => weekVol[g] = (weekVol[g] ?? 0) + x);
+    }
+    final light = it.block != BlockKind.main || role == Role.mobility || role == Role.flexibility;
     final out = <SwapOption>[];
     for (final e in exercises.values) {
       if (e.id == orig.id || e.manualOnly || e.isBreathing || usedIds.contains(e.id)) continue;
@@ -766,7 +978,10 @@ class V2JourneyEngine implements JourneyEngine {
       final pj = _jac(pg, cg);
       final samePattern = e.pattern == orig.pattern;
       final sameFamily = e.family != null && e.family == orig.family;
-      if (it.block == BlockKind.main && pj == 0 && !samePattern && !sameFamily) continue;
+      if (it.block == BlockKind.main && !light && pj == 0 && !samePattern && !sameFamily) continue;
+      // Isınma/soğuma/mobilite: aynı tip (mobilite↔mobilite, kardiyo↔kardiyo, esneme↔esneme)
+      // ve aynı bölge; ilgisiz bölge önerilmez (çene içe çekme yerine ayak bileği yok).
+      if (light && (!samePattern || (orig.areas.isNotEmpty && !e.areas.any(orig.areas.contains)))) continue;
       final reasons = <String>[];
       var sc = 3 * pj + _jac(sg, secondaryGroups(e));
       if (pj > 0) reasons.add('muscles');
@@ -786,6 +1001,16 @@ class V2JourneyEngine implements JourneyEngine {
       }
       final crowd = mainOthers.where((o) => primaryGroups(o.exercise).intersection(cg).isNotEmpty).length;
       if (crowd >= 2) sc -= 0.5 * (crowd - 1);
+      if (weekVol.isNotEmpty) {
+        final tier = pr.cap.tier, ph = pr.phaseIdx;
+        for (final x in setShare(e).entries) {
+          if (x.value < 1) continue;
+          final t = volumeTarget(x.key, tier, ph, muscleW);
+          final v = weekVol[x.key] ?? 0;
+          if (v >= t.max) sc -= 1;
+          if (muscleW > 0 && v < t.min) sc += 0.3;
+        }
+      }
       final dose = it.block == BlockKind.main
           ? doseFor(e, role, dctx)
           : Dose(sets: 1, lo: e.dosage.amount, hi: e.dosage.amount, target: e.dosage.amount, timed: e.dosage.type == DosageType.time, rest: 5);
