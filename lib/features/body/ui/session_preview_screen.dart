@@ -113,6 +113,7 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
     };
     final s = sessions[_length]!;
     final js = v2Sessions?[_length];
+    final blocked = js?.blockedReason == 'screening';
     final step = progress.intensityFor(p?.id ?? BodyProgress.journeyId);
     final plan = p == null ? journeyPlan(context) : null;
     final pos = plan == null ? null : journeyPosition(context, plan);
@@ -165,6 +166,7 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                 style: EvenlyText.overline),
           const SizedBox(height: 6),
           Text(s.title.of(lang), style: EvenlyText.title),
+          if (!blocked) ...[
           const SizedBox(height: 18),
           Row(
             children: [
@@ -195,7 +197,8 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
           ),
           const SizedBox(height: 6),
           EnergyNote(kcal: EnergyEstimate.display(EnergyEstimate.forItems(s.items, basis: context.watch<BodyProfile>().energyBasis))),
-          if (js != null && js.blockedReason == 'screening') ...[
+          ],
+          if (blocked) ...[
             const SizedBox(height: 14),
             EvCard(
               color: EvenlyColors.surfaceMove,
@@ -255,7 +258,7 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                   exercise: it.exercise,
                   note: it.adaptedFrom != null ? 'ev.plan.adaptedFrom'.tr(args: [it.adaptedFrom!.name.of(lang)]) : null,
                   trailingText: it.sets > 1 ? '${it.sets} × ${dosageLabel(it.dosage)}' : dosageLabel(it.dosage),
-                  trailing: js == null
+                  trailing: js == null || k != BlockKind.main
                       ? null
                       : Row(mainAxisSize: MainAxisSize.min, children: [
                           Text(it.sets > 1 ? '${it.sets} × ${dosageLabel(it.dosage)}' : dosageLabel(it.dosage), style: EvenlyText.caption),

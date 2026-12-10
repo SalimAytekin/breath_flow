@@ -68,12 +68,17 @@ JourneyUser journeyUserOf(BodyProfile p) => JourneyUser(
       targetWeightKg: p.targetWeightKg,
     );
 
-final _v2Engines = Expando<V2JourneyEngine>();
+final _v2Engines = Expando<(int, V2JourneyEngine)>();
 
-/// İçerik başına tek V2 motoru (hareket grupları bir kez kurulur).
+/// İçerik başına tek V2 motoru (hareket grupları bir kez kurulur). İçerik haritası
+/// yüklenince yerinde dolduğu için önbellek hareket sayısı değişince yenilenir.
 V2JourneyEngine journeyEngineV2(BuildContext context) {
   final ex = context.read<BodyContent>().exercises;
-  return _v2Engines[ex] ??= V2JourneyEngine(ex);
+  final cached = _v2Engines[ex];
+  if (cached != null && cached.$1 == ex.length) return cached.$2;
+  final e = V2JourneyEngine(ex);
+  _v2Engines[ex] = (ex.length, e);
+  return e;
 }
 
 /// Seans uzunluğu seçeneğinin dakikası (V1 ile aynı ölçek).

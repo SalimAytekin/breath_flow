@@ -189,7 +189,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
                         ),
                         if (info?.loadAdvice != null && info!.loadAdvice != 'none') ...[
                           const SizedBox(width: 10),
-                          Expanded(child: Text('ev.load.${info!.loadAdvice}'.tr(), style: EvenlyText.small)),
+                          Expanded(child: Text('ev.load.${info.loadAdvice}'.tr(), style: EvenlyText.small)),
                         ],
                       ]),
                     ],

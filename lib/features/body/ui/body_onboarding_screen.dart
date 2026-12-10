@@ -542,7 +542,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
         preferences: Set.of(_prefs),
         weightKg: _weight.toDouble(),
         targetWeightKg: _losing ? _targetKg.toDouble() : null,
-      ));
+      ), screening: _screening.name);
 
   /// Antrenman günlerinde hatırlatma: varsayılan açık; izin "Yolculuğa başla"da istenir.
   Widget _reminderCard() {
