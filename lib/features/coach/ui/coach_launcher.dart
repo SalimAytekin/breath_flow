@@ -28,9 +28,10 @@ import '../../body/ui/body_common.dart';
 /// olarak kodda duruyor ama buradan açılmıyor; bkz. docs/coach/ARCHITECTURE.md.
 abstract final class CoachLauncher {
   /// iOS kamera köprüsü (ios/Runner/Evenly/EvenlyPoseCamera.swift) yazıldı ama
-  /// gerçek iPhone'da derlenip denenmedi. Mac'te derleyip cihazda doğrulayınca
-  /// true yap; o zamana kadar iOS'ta koç kapalı kalır. Bkz. docs/coach/IOS_BRIDGE.md.
-  static const iosBridgeEnabled = false;
+  /// gerçek iPhone'da derlenip denenmedi. Varsayılan kapalı; cihaz testi için
+  /// kod değiştirmeden açılır: `flutter run --dart-define=EVENLY_IOS_COACH=true`.
+  /// Cihazda doğrulanmadan yayın derlemesinde açılmaz. Bkz. docs/review/AI_COACH_SYSTEM_AUDIT.md.
+  static const iosBridgeEnabled = bool.fromEnvironment('EVENLY_IOS_COACH');
 
   static bool platformSupported(Exercise e) {
     if (kIsWeb) return false;

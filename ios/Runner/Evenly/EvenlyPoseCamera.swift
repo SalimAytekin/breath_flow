@@ -47,6 +47,8 @@ final class EvenlyPoseCamera: NSObject, FlutterStreamHandler, AVCaptureVideoData
 
     /// Ekrandaki önizleme (platform görünümü); iskelet de burada çizilir.
     weak var preview: EvenlyPosePreviewView?
+    /// Son açılan kameranın ön kamera olup olmadığı (ana iş parçacığında güncellenir).
+    private(set) var usingFront = true
 
     // basit ölçümler (Dart'a durum olarak gönderilir)
     private var framesProcessed = 0
@@ -119,6 +121,7 @@ final class EvenlyPoseCamera: NSObject, FlutterStreamHandler, AVCaptureVideoData
                     self.lastStats = CACurrentMediaTime()
                 }
                 DispatchQueue.main.async {
+                    self.usingFront = usedFront
                     self.preview?.attach(session: self.session, front: usedFront)
                     // textureId sözleşmesi korunur (0 = native görünüm).
                     result(["textureId": 0, "front": usedFront])
@@ -370,7 +373,7 @@ final class EvenlyPosePreview: NSObject, FlutterPlatformView {
         super.init()
         camera.preview = host
         // Kamera görünümden önce başlatıldıysa oturumu hemen bağla.
-        if camera.session.isRunning { host.attach(session: camera.session, front: true) }
+        if camera.session.isRunning { host.attach(session: camera.session, front: camera.usingFront) }
     }
 
     func view() -> UIView { host }

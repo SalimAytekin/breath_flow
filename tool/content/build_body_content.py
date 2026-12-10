@@ -206,7 +206,7 @@ E("squat", "strength", 1, "standing", "", "MWC", "legs,glutes", "r12",
   easier="box_squat", harder="tempo_squat", adapt={"kneeFriendly": "box_squat"},
   note=("Derinlik zamanla gelir. Dizin ayak ucunu biraz geçmesi sorun değil; önemli olan dizin içe kapanmaması.",
         "Depth comes with time. Knees passing the toes a little is fine; what matters is that they don't cave in."),
-  camera={"status": "beta", "view": "side", "analyzer": "squat", "platforms": ["android"]})
+  camera={"status": "beta", "view": "side", "analyzer": "squat", "platforms": ["android", "ios"]})
 E("sumo_squat", "strength", 1, "standing", "", "MW", "legs,glutes,inner_thigh", "r12",
   ("Sumo squat", "Sumo squat"),
   ("Ayaklarını geniş aç, ayak uçları dışa. / Dizlerini ayak yönünde bükerek aşağı in. / Kalçanı sıkarak kalk.",
@@ -500,7 +500,7 @@ E("neck_side_bend", "mobility", 1, "seated", "", "PF", "neck", "r6s",
   ("Omzu kulağa doğru kaldırmak", "Lifting the shoulder to the ear"),
   note=("Hareketi rahat açıklıkta tut; zorlamak değil, düzenli yapmak önemli.",
         "Stay within a comfortable range; regular practice matters more than pushing."),
-  camera={"status": "beta", "view": "front", "analyzer": "neckmovement", "platforms": ["android"]})
+  camera={"status": "beta", "view": "front", "analyzer": "neckmovement", "platforms": ["android", "ios"]})
 E("chin_tuck", "mobility", 1, "seated", "", "P", "neck", "r10",
   ("Çene içe çekme", "Chin tuck"),
   ("Dik otur, gözlerin karşıya baksın. / Başını düz bir çizgide geriye kaydır, çift çene yap. / İki saniye bekle, bırak.",
@@ -759,7 +759,7 @@ E("sit_to_stand", "functional", 1, "standing", "chair", "BM", "legs,glutes", "r1
   ("Sandalyeye çökmek", "Dropping into the chair"), harder="box_squat",
   note=("Günlük hayatta en çok kullandığın güç hareketlerinden biri. Gerekirse önce ellerinle destekle.",
         "One of the strength moves you use most in daily life. Use your hands at first if you need to."),
-  camera={"status": "beta", "view": "side", "analyzer": "sit_to_stand", "platforms": ["android"]})
+  camera={"status": "beta", "view": "side", "analyzer": "sit_to_stand", "platforms": ["android", "ios"]})
 E("seated_march", "functional", 1, "seated", "chair", "CB", "hips,core", "t30",
   ("Oturarak yürüyüş", "Seated march"),
   ("Sandalyede dik otur. / Dizlerini sırayla yukarı kaldır. / Kollarını da yürür gibi salla.",
