@@ -24,6 +24,7 @@ import 'progression.dart';
 import 'readiness.dart';
 import 'recovery.dart';
 import 'screening.dart';
+import 'swap.dart';
 
 class _Pick {
   final SlotV2 slot;
@@ -38,6 +39,23 @@ class _Pick {
   int sets;
   Dose dose;
   _Pick(this.slot, this.prio, this.family, this.rank, this.base, this.sets, this.dose);
+}
+
+class _Prep {
+  final Capacity cap;
+  final RecoveryState rec;
+  final int week, day, phaseIdx;
+  final DayType type;
+  final DayTemplate t;
+  final int minutes;
+  final Set<Equipment> gear;
+  final Set<MovementPreference> prefs;
+  final bool hasLoadedGear;
+  final Eligibility el;
+  final int capLevel;
+  final DoseContext dctx;
+  const _Prep(this.cap, this.rec, this.week, this.day, this.phaseIdx, this.type, this.t, this.minutes, this.gear, this.prefs, this.hasLoadedGear, this.el,
+      this.capLevel, this.dctx);
 }
 
 class V2JourneyEngine implements JourneyEngine {
@@ -98,6 +116,32 @@ class V2JourneyEngine implements JourneyEngine {
     );
   }
 
+  /// Ekranlar için plan görünümü: V2 faz takvimi, gün adları ve takvimli toparlanma haftaları.
+  JourneyPlan planView(JourneyUser u, {String? screening}) {
+    final cap = Capacity.of(u.experience, u.activeDays, conservative: parseScreening(screening)?.conservativeMode ?? false);
+    final phases = phasesFor(u, cap);
+    final perWeek = _perWeek(u);
+    final tpl = weekTemplate(u.primary, perWeek);
+    final total = phases.where((p) => p.phase != JourneyPhase.maintenance).fold(0, (s, p) => s + p.weeks);
+    int phaseAt(int w) => phases.firstWhere((p) => p.contains(w), orElse: () => phases.last).phase.index;
+    final highTier = cap.tier == Tier.c2 || cap.tier == Tier.c3;
+    final v1 = JourneyPlanner.create(
+        goals: u.goals, experience: u.experience, daysPerWeek: u.daysPerWeek, weightKg: u.weightKg, targetWeightKg: u.targetWeightKg);
+    return JourneyPlan(
+      goals: v1.goals,
+      experience: u.experience,
+      daysPerWeek: perWeek,
+      phases: phases,
+      week: [for (final t in tpl) dayFocusOf(t)],
+      weight: v1.weight,
+      dayTitles: [for (final t in tpl) dayTypeNames[t]!],
+      recoveryWeeks: {
+        for (var w = 1; w < total; w++)
+          if (highTier && (phaseAt(w) == 2 || perWeek >= 4) && phaseAt(w) < 3 && (w + 1) % ClinicalRules.plannedDeloadEvery == 0) w
+      },
+    );
+  }
+
   int _depth(Exercise e) {
     var d = 0;
     var cur = e;
@@ -111,25 +155,11 @@ class V2JourneyEngine implements JourneyEngine {
     return d;
   }
 
-  @override
-  JourneySession session(JourneyUser u, JourneyHistory h, int index, {Readiness today = Readiness.normal, DateTime? now}) {
-    final at = now ?? DateTime.now();
+
+  /// Seansın bağlamı: kapasite, takvim, toparlanma, uygunluk ve doz bağlamı.
+  _Prep _prepare(JourneyUser u, JourneyHistory h, int index, Readiness today, DateTime at) {
     final perWeek = _perWeek(u);
     final tpl = weekTemplate(u.primary, perWeek);
-    final scr = parseScreening(h.screening);
-    if (scr != null && scr.blocksSessions) {
-      final title = dayTypeNames[tpl[index % perWeek]]!;
-      return JourneySession(
-        built: BuiltSession(programId: 'journey', sessionIndex: index, title: title, items: const []),
-        week: index ~/ perWeek,
-        day: index % perWeek,
-        title: title,
-        notes: const [JourneyNote('v2.note.screeningBlocked')],
-        blockedReason: 'screening',
-        countsForProgression: false,
-      );
-    }
-
     final cap = capacityOf(u, h);
     final phases = phasesFor(u, cap);
     int phaseIdxAt(int w) => phases.firstWhere((p) => p.contains(w), orElse: () => phases.last).phase.index;
@@ -140,7 +170,6 @@ class V2JourneyEngine implements JourneyEngine {
     final type = dayTypeAt(tpl, week, day);
     final t = dayTemplates[type]!;
     final minutes = today.minutes ?? u.minutes;
-    final notes = <JourneyNote>[];
 
     // ── Bağlam ve uygunluk
     final gear = {...u.equipment}..removeAll(today.missing);
@@ -163,6 +192,35 @@ class V2JourneyEngine implements JourneyEngine {
     var capLevel = levelCap(phaseIndex: phaseIdx, cap: cap);
     if (u.experience == Experience.newcomer && week < 4) capLevel = 1;
     final dctx = DoseContext(goal: u.primary, phaseIndex: phaseIdx == 3 ? 1 : phaseIdx, cap: cap, circuit: t.circuit, light: t.light);
+
+    return _Prep(cap, rec, week, day, phaseIdx, type, t, minutes, gear, prefs, hasLoadedGear, el, capLevel, dctx);
+  }
+
+  @override
+  JourneySession session(JourneyUser u, JourneyHistory h, int index, {Readiness today = Readiness.normal, DateTime? now}) {
+    final at = now ?? DateTime.now();
+    final perWeek = _perWeek(u);
+    final tpl = weekTemplate(u.primary, perWeek);
+    final scr = parseScreening(h.screening);
+    if (scr != null && scr.blocksSessions) {
+      final title = dayTypeNames[tpl[index % perWeek]]!;
+      return JourneySession(
+        built: BuiltSession(programId: 'journey', sessionIndex: index, title: title, items: const []),
+        week: index ~/ perWeek,
+        day: index % perWeek,
+        title: title,
+        notes: const [JourneyNote('v2.note.screeningBlocked')],
+        blockedReason: 'screening',
+        countsForProgression: false,
+      );
+    }
+
+    final pr = _prepare(u, h, index, today, at);
+    final cap = pr.cap, rec = pr.rec, week = pr.week, day = pr.day, phaseIdx = pr.phaseIdx, type = pr.type, t = pr.t;
+    final minutes = pr.minutes, prefs = pr.prefs, hasLoadedGear = pr.hasLoadedGear;
+    final el = pr.el, dctx = pr.dctx;
+    final capLevel = pr.capLevel;
+    final notes = <JourneyNote>[];
 
     // ── Aile durumları (kayıtlardan türetilir)
     final states = <String, FamilyState>{};
@@ -289,6 +347,19 @@ class V2JourneyEngine implements JourneyEngine {
       for (final strict in const [true, false]) {
         for (final (only, any) in passes) {
           for (final fam in famOrder(s, only, any, salt)) {
+            // "Bundan sonra bunu kullan": kullanıcı bu ailenin yerine başka bir hareketi seçti.
+            final pref = exercises[h.prefs.preferred[fam] ?? ''];
+            if (pref != null &&
+                pref.family != fam &&
+                el.safe(pref) &&
+                pref.level <= capLevel &&
+                !usedIds.contains(pref.id) &&
+                (pref.family == null || !usedFam.contains(pref.family))) {
+              usedFam.addAll([fam, if (pref.family != null) pref.family!]);
+              usedIds.add(pref.id);
+              final d = doseFor(pref, s.role, dctx);
+              return _Pick(s, prio, pref.family ?? fam, rank, pref, d.sets, d);
+            }
             final e = baseVariant(fam, s, any, strict);
             if (e == null) continue;
             usedFam.add(fam);
@@ -633,6 +704,95 @@ class V2JourneyEngine implements JourneyEngine {
       deload: rec.deload,
       countsForProgression: !lowEnergy,
     );
+  }
+
+  // ───────────── Hareket değiştirme (plan §4.13) ─────────────
+
+  static Role _roleOf(JourneySession s, BuiltItem it) {
+    final info = s.infoFor(it.exercise.id);
+    if (info != null) {
+      for (final r in Role.values) {
+        if (r.name == info.role) return r;
+      }
+    }
+    return switch (it.block) {
+      BlockKind.warmup => Role.mobility,
+      BlockKind.cooldown => Role.flexibility,
+      BlockKind.main => isStrengthPattern(it.exercise.pattern) ? Role.primary : Role.mobility,
+    };
+  }
+
+  /// Rolün kabul ettiği kalıplar (çömelmenin yerine esneme önerilmez).
+  static bool _compatible(Role r, BlockKind b, MovementPattern? p) {
+    if (p == null) return false;
+    if (b == BlockKind.warmup) return p == MovementPattern.mobility || p == MovementPattern.cardio;
+    return switch (r) {
+      Role.primary || Role.secondary || Role.accessory => isStrengthPattern(p),
+      Role.core => coreFamilyPatterns.contains(p),
+      Role.conditioning => p == MovementPattern.cardio,
+      Role.skill => p == MovementPattern.balance,
+      Role.mobility => p == MovementPattern.mobility,
+      Role.flexibility => p == MovementPattern.flexibility,
+    };
+  }
+
+  static double _jac(Set<String> a, Set<String> b) => a.isEmpty && b.isEmpty ? 0 : a.intersection(b).length / a.union(b).length;
+
+  /// [s] seansındaki [exerciseId] yerine geçebilecek güvenli hareketler, en uygun önce.
+  /// Puan: birincil/ikincil kaslar, kalıp, aile, rol, seviye, ekipman, "daha sık" tercihi
+  /// ve seansın diğer hareketleriyle kas yığılması. Güvenlik süzgeci gevşemez.
+  /// [afterDiscomfort]: ağrı sonrası öneri: aynı aile ve daha zor seviye hariç.
+  List<SwapOption> alternatives(JourneyUser u, JourneyHistory h, JourneySession s, int index, String exerciseId,
+      {Readiness today = Readiness.normal, DateTime? now, bool afterDiscomfort = false}) {
+    final it = s.built.items.where((i) => i.exercise.id == exerciseId).firstOrNull;
+    if (it == null) return const [];
+    final orig = it.exercise;
+    final pr = _prepare(u, h, index, today, now ?? DateTime.now());
+    final role = _roleOf(s, it);
+    final others = s.built.items.where((i) => i.exercise.id != exerciseId).toList();
+    final usedIds = {for (final o in others) o.exercise.id};
+    final usedFam = {for (final o in others) if (o.exercise.family != null) o.exercise.family!};
+    final pg = primaryGroups(orig), sg = secondaryGroups(orig);
+    final mainOthers = others.where((o) => o.block == BlockKind.main).toList();
+    final dctx = pr.dctx.copyWithDeload(s.deload);
+    final out = <SwapOption>[];
+    for (final e in exercises.values) {
+      if (e.id == orig.id || e.manualOnly || e.isBreathing || usedIds.contains(e.id)) continue;
+      if (e.family != null && usedFam.contains(e.family)) continue;
+      if (!pr.el.safe(e) || e.level > pr.capLevel) continue;
+      if (!_compatible(role, it.block, e.pattern)) continue;
+      if (afterDiscomfort && (e.family == orig.family || e.level > orig.level)) continue;
+      final cg = primaryGroups(e);
+      final pj = _jac(pg, cg);
+      final samePattern = e.pattern == orig.pattern;
+      final sameFamily = e.family != null && e.family == orig.family;
+      if (it.block == BlockKind.main && pj == 0 && !samePattern && !sameFamily) continue;
+      final reasons = <String>[];
+      var sc = 3 * pj + _jac(sg, secondaryGroups(e));
+      if (pj > 0) reasons.add('muscles');
+      if (samePattern) {
+        sc += 2;
+        reasons.add('pattern');
+      }
+      if (sameFamily) {
+        sc += 1.5;
+        reasons.add('family');
+      }
+      sc -= 0.6 * (e.level - orig.level).abs() + (e.level > orig.level ? 0.4 : 0);
+      if (isLoaded(e) == isLoaded(orig)) sc += 0.5;
+      if (h.prefs.moreOften.contains(e.id)) {
+        sc += 0.75;
+        reasons.add('moreOften');
+      }
+      final crowd = mainOthers.where((o) => primaryGroups(o.exercise).intersection(cg).isNotEmpty).length;
+      if (crowd >= 2) sc -= 0.5 * (crowd - 1);
+      final dose = it.block == BlockKind.main
+          ? doseFor(e, role, dctx)
+          : Dose(sets: 1, lo: e.dosage.amount, hi: e.dosage.amount, target: e.dosage.amount, timed: e.dosage.type == DosageType.time, rest: 5);
+      out.add(SwapOption(e, sc, dose, role, reasons));
+    }
+    out.sort((a, b) => a.score != b.score ? b.score.compareTo(a.score) : a.exercise.id.compareTo(b.exercise.id));
+    return out;
   }
 
   /// K-20: beceri → ana → ikincil → kondisyon → yardımcı → core → mobilite → esneme.

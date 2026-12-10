@@ -4,6 +4,8 @@
 ///   iki cihazda yapılan seansların hiçbiri kaybolmaz.
 /// - Kontrol noktası sonuçları da birleşir (aynı an + hafta tek kayıt).
 /// - Plan ilerlemesi (tamamlanan seans) her program için **büyük olan** alınır.
+/// - V2 hareket kayıtları birleşir; hareket tercihleri son değişenden alınır.
+///   Rahatsızlık işareti ve tarama sonucu yedeğe hiç girmez.
 /// - Aktif plan ve yoğunluk ayarı, Body profili: **son değişen** kazanır;
 ///   zamanı olmayan (eski sürüm) en eski sayılır, eşitlikte cihaz kalır.
 library;
@@ -11,6 +13,7 @@ library;
 const progressHistoryCap = 500;
 const coachCap = 100;
 const checkpointCap = 60;
+const exerciseLogCap = 600;
 
 DateTime? _time(dynamic v) => v is String ? DateTime.tryParse(v) : null;
 int _ms(dynamic v) => _time(v)?.millisecondsSinceEpoch ?? 0;
@@ -75,6 +78,10 @@ Map<String, dynamic> mergeProgress(Map<String, dynamic> local, Map<String, dynam
   final checkpoints = _union(_maps(local['checkpoints']), _maps(remote['checkpoints']), _checkpointKey, checkpointCap);
   final fav = _newerOrSame(local['favoritesAt'], remote['favoritesAt']) ? local : remote;
   final custom = _newerOrSame(local['customAt'], remote['customAt']) ? local : remote;
+  // V2 hareket kayıtları birleşir (aynı an + hareket tek kayıt); tercihler: son değişen kazanır.
+  final xlog = _union(_maps(local['xlog']), _maps(remote['xlog']), _coachKey, exerciseLogCap);
+  final lp = local['xprefs'], rp = remote['xprefs'];
+  final xprefs = lp is Map && (rp is! Map || _newerOrSame(lp['at'], rp['at'])) ? lp : rp;
   return {
     'history': _union(_maps(local['history']), _maps(remote['history']), _sessionKey, progressHistoryCap),
     'completed': {for (final k in keys) k: completed[k]!},
@@ -87,6 +94,8 @@ Map<String, dynamic> mergeProgress(Map<String, dynamic> local, Map<String, dynam
     if (fav['favoritesAt'] != null) 'favoritesAt': fav['favoritesAt'],
     if (custom['custom'] is List && (custom['custom'] as List).isNotEmpty) 'custom': custom['custom'],
     if (custom['customAt'] != null) 'customAt': custom['customAt'],
+    if (xlog.isNotEmpty) 'xlog': xlog,
+    if (xprefs is Map) 'xprefs': xprefs,
   };
 }
 

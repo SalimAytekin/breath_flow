@@ -8,6 +8,8 @@ import '../domain/custom_session.dart';
 import '../domain/energy.dart';
 import '../domain/body_models.dart';
 import '../domain/journey.dart';
+import '../domain/journey_v2/engine.dart';
+import '../domain/journey_v2/performance.dart';
 import '../domain/session_builder.dart';
 
 Map<String, int> _sorted(Map<String, int> m) => {for (final k in m.keys.toList()..sort()) k: m[k]!};
@@ -374,6 +376,22 @@ class BodyProgress extends ChangeNotifier {
   static const journeyId = 'journey';
   DateTime? journeyAt;
   int journeyFrom = 0;
+
+  /// Yolculuğu kuran motor: 'v2' yeni yolculuklarda; eski (değeri olmayan) yolculuk V1'de kalır.
+  String? journeyEngine;
+  static const engineV2 = 'v2';
+  bool get journeyIsV2 => journeyEngine == engineV2;
+
+  /// Hareket bazında performans kaydı (eskiden yeniye, en çok [exerciseLogCap]).
+  /// Hesap yedeğine rahatsızlık işareti olmadan girer; işaret yalnızca cihazda kalır.
+  final List<ExerciseLog> exerciseLog = [];
+  static const exerciseLogCap = 600;
+
+  /// Hareket tercihleri (değiştirme sistemi). Hesapta son değiştiren kazanır.
+  ExercisePrefs exercisePrefs = const ExercisePrefs();
+
+  /// Uygunluk taraması SONUCU (cevaplar saklanmaz). Yalnızca cihazda; hesap yedeğine girmez.
+  String? screening;
   /// Yolculuk, kütüphaneden ayrı bir program başlatılsa da sürer.
   bool get onJourney => journeyAt != null;
   int get journeyIndex => (completedFor(journeyId) - journeyFrom).clamp(0, 1 << 20);
@@ -479,6 +497,13 @@ class BodyProgress extends ChangeNotifier {
     final jr = j['journey'];
     journeyAt = jr is Map && jr['at'] is String ? DateTime.tryParse(jr['at'] as String) : null;
     journeyFrom = jr is Map ? (jr['from'] as num?)?.toInt() ?? 0 : 0;
+    journeyEngine = jr is Map ? jr['engine'] as String? : null;
+    exerciseLog
+      ..clear()
+      ..addAll([for (final e in (j['xlog'] as List? ?? const [])) if (e is Map) ExerciseLog.fromJson(Map<String, dynamic>.from(e))].whereType<ExerciseLog>());
+    exerciseLog.sort((a, b) => a.at.compareTo(b.at));
+    exercisePrefs = ExercisePrefs.fromJson(j['xprefs']);
+    if (j.containsKey('screening')) screening = j['screening'] as String?;
     settingsAt = j['settingsAt'] is String ? DateTime.tryParse(j['settingsAt'] as String) : null;
     favorites
       ..clear()
@@ -496,7 +521,9 @@ class BodyProgress extends ChangeNotifier {
         'completed': _sorted(completed),
         'intensity': _sorted(intensity),
         'active': activeProgramId,
-        if (journeyAt != null) 'journey': {'at': journeyAt!.toIso8601String(), 'from': journeyFrom},
+        if (journeyAt != null) 'journey': {'at': journeyAt!.toIso8601String(), 'from': journeyFrom, if (journeyEngine != null) 'engine': journeyEngine},
+        if (exerciseLog.isNotEmpty) 'xlog': [for (final l in exerciseLog) l.toJson(withSensitive: false)],
+        if (!exercisePrefs.isEmpty || exercisePrefs.at != null) 'xprefs': exercisePrefs.toJson(),
         if (checkpoints.isNotEmpty) 'checkpoints': checkpoints.map((e) => e.toJson()).toList(),
         if (settingsAt != null) 'settingsAt': settingsAt!.toIso8601String(),
         if (favorites.isNotEmpty) 'favorites': List.of(favorites),
@@ -507,15 +534,83 @@ class BodyProgress extends ChangeNotifier {
 
   /// Hesapla birleşmiş ilerlemeyi uygular.
   Future<void> applyBackup(Map<String, dynamic> j) async {
+    // Yalnızca cihazda tutulanlar (rahatsızlık işaretleri, tarama sonucu) yedekle silinmez.
+    final sensitive = {for (final l in exerciseLog) if (l.discomfort) l.key};
+    final keepScreening = screening;
     _apply(j);
+    screening = keepScreening;
+    for (var i = 0; i < exerciseLog.length; i++) {
+      if (sensitive.contains(exerciseLog[i].key)) exerciseLog[i] = exerciseLog[i].copyWith(discomfort: true);
+    }
     await _save();
   }
+
+  /// Cihazdaki kayıt: hesap yedeği + yalnızca cihazda kalan alanlar.
+  Map<String, dynamic> toLocal() => {
+        ...toBackup(),
+        if (exerciseLog.isNotEmpty) 'xlog': [for (final l in exerciseLog) l.toJson()],
+        if (screening != null) 'screening': screening,
+      };
 
   Future<void> _save() async {
     notifyListeners();
     if (!persist) return;
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_key, jsonEncode(toBackup()));
+    await prefs.setString(_key, jsonEncode(toLocal()));
+  }
+
+  // ── Exercise Journey V2 ──
+
+  /// Seansın hareket kayıtlarını ekler (aynı anahtar varsa yenisi geçerli).
+  Future<void> recordExerciseLogs(List<ExerciseLog> logs) async {
+    if (logs.isEmpty) return;
+    final keys = {for (final l in logs) l.key};
+    exerciseLog
+      ..removeWhere((l) => keys.contains(l.key))
+      ..addAll(logs)
+      ..sort((a, b) => a.at.compareTo(b.at));
+    if (exerciseLog.length > exerciseLogCap) exerciseLog.removeRange(0, exerciseLog.length - exerciseLogCap);
+    await _save();
+  }
+
+  /// Son seansın hareket kayıtlarını günceller (özet ekranında zorluk/kg değişince).
+  Future<void> updateExerciseLogs(List<ExerciseLog> logs) => recordExerciseLogs(logs);
+
+  Future<void> setExercisePrefs(ExercisePrefs p) async {
+    exercisePrefs = p;
+    await _save();
+  }
+
+  /// Tarama sonucunu kaydeder (yalnızca cihazda).
+  Future<void> setScreening(String? result) async {
+    screening = result;
+    await _save();
+  }
+
+  /// Motorun gördüğü yolculuk geçmişi (yalnızca bu yolculuk).
+  JourneyHistory journeyHistory() {
+    final from = journeyAt;
+    bool inJourney(DateTime at) => from == null || !at.isBefore(from);
+    final recs = [
+      for (final r in history.reversed)
+        if (r.programId == journeyId && r.sessionIndex != null && inJourney(r.at)) r
+    ];
+    return JourneyHistory(
+      sessions: [
+        for (final r in recs)
+          SessionOutcome(
+            at: r.at,
+            index: (r.sessionIndex! - journeyFrom).clamp(0, 1 << 20),
+            effort: switch (r.effort) { Effort.easy => ItemEffort.easy, Effort.hard => ItemEffort.hard, Effort.right => ItemEffort.right, null => null },
+          ),
+      ],
+      log: [for (final l in exerciseLog) if (inJourney(l.at)) l],
+      prefs: exercisePrefs,
+      checkpoints: journeyCheckpoints,
+      startedAt: journeyAt,
+      screening: screening,
+      v1IntensityStep: intensityFor(journeyId),
+    );
   }
 
   int completedFor(String programId) => completed[programId] ?? 0;
@@ -530,10 +625,12 @@ class BodyProgress extends ChangeNotifier {
   }
 
   /// Yeni bir yolculuk başlatır (ya da baştan başlatır). Geçmiş silinmez.
-  Future<void> startJourney({DateTime? at}) async {
+  /// [engine]: yeni yolculuklar V2 ile kurulur (V2_DECISIONS: journeyEngine bayrağı).
+  Future<void> startJourney({DateTime? at, String? engine = engineV2}) async {
     activeProgramId = journeyId;
     journeyAt = at ?? DateTime.now();
     journeyFrom = completedFor(journeyId);
+    journeyEngine = engine;
     intensity.remove(journeyId);
     easyStreak.remove(journeyId);
     settingsAt = DateTime.now();
@@ -663,6 +760,10 @@ class BodyProgress extends ChangeNotifier {
     activeProgramId = null;
     journeyAt = null;
     journeyFrom = 0;
+    journeyEngine = null;
+    exerciseLog.clear();
+    exercisePrefs = const ExercisePrefs();
+    screening = null;
     settingsAt = null;
     await _save();
   }

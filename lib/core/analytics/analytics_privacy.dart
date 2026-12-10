@@ -13,6 +13,8 @@ abstract final class AnalyticsPrivacy {
     'email', 'phone', 'name', 'address', 'location', 'lat', 'lng', 'ip',
     'landmark', 'landmarks', 'pose', 'frame', 'frames', 'image', 'photo', 'video', 'camera', 'rom', 'angle', 'fault', 'faults',
     'token', 'password', 'secret', 'uid',
+    // Exercise Journey V2: tarama, rahatsızlık, yük ve kişisel hareket tercihleri
+    'screening', 'discomfort', 'clearance', 'cleared', 'kg', 'load', 'effort', 'excluded', 'prefs',
   };
 
   /// Açıkça zararsız olduğu bilinen anahtarlar.

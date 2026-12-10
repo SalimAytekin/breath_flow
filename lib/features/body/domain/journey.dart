@@ -55,6 +55,12 @@ class JourneyPlan {
   final List<DayFocus> week;
   final WeightTimeline? weight;
 
+  /// V2: günlerin kendi adları (yoksa [dayFocusNames]).
+  final List<LText>? dayTitles;
+
+  /// V2: takvimli toparlanma haftaları (yoksa her 4. hafta kuralı).
+  final Set<int>? recoveryWeeks;
+
   const JourneyPlan({
     required this.goals,
     required this.experience,
@@ -62,7 +68,12 @@ class JourneyPlan {
     required this.phases,
     required this.week,
     this.weight,
+    this.dayTitles,
+    this.recoveryWeeks,
   });
+
+  /// Gün [day]'in ekrandaki adı.
+  LText dayTitle(int day) => dayTitles != null ? dayTitles![day % dayTitles!.length] : dayFocusNames[week[day % week.length]]!;
 
   Goal get primary => goals.isEmpty ? Goal.posture : goals.first;
 
@@ -79,7 +90,8 @@ class JourneyPlan {
   }
 
   /// Her 4. hafta toparlanma: hacim %30 düşer. Sürdürmede yok.
-  bool isRecoveryWeek(int week) => week > 0 && (week + 1) % 4 == 0 && phaseAt(week).phase != JourneyPhase.maintenance;
+  bool isRecoveryWeek(int week) =>
+      recoveryWeeks != null ? recoveryWeeks!.contains(week) : week > 0 && (week + 1) % 4 == 0 && phaseAt(week).phase != JourneyPhase.maintenance;
 
   /// Başlangıç (0. hafta) ve her 4 haftada bir kontrol testi; toparlanma haftasının ardından.
   bool isCheckpointWeek(int week) => week % 4 == 0 && week <= totalWeeks;

@@ -28,4 +28,11 @@ void main() {
       expect(AnalyticsPrivacy.isBlockedKey(k), isFalse, reason: k);
     }
   });
+
+  test('V2 sağlık taraması, rahatsızlık ve yük verisi atılır', () {
+    for (final k in ['screening', 'screening_result', 'discomfort', 'pain_flag', 'load_kg', 'effort', 'excluded_exercises', 'exercise_prefs', 'clearance']) {
+      expect(AnalyticsPrivacy.isBlockedKey(k), isTrue, reason: k);
+    }
+    expect(AnalyticsPrivacy.isBlockedKey('screen_name'), isFalse);
+  });
 }

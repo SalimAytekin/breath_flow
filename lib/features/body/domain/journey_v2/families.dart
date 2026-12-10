@@ -102,3 +102,17 @@ int levelCap({required int phaseIndex, required Capacity cap}) {
 List<Exercise> ladder(String family, Map<String, Exercise> ex) =>
     ex.values.where((e) => e.family == family && !e.manualOnly).toList()
       ..sort((a, b) => a.level != b.level ? a.level.compareTo(b.level) : (isLoaded(a) != isLoaded(b) ? (isLoaded(a) ? 1 : -1) : a.id.compareTo(b.id)));
+
+const coreFamilyPatterns = {MovementPattern.coreAntiExt, MovementPattern.coreAntiRot, MovementPattern.coreFlex};
+
+/// Kuvvet rolünün kabul ettiği kalıplar.
+bool isStrengthPattern(MovementPattern? p) => const {
+      MovementPattern.squat,
+      MovementPattern.lunge,
+      MovementPattern.hinge,
+      MovementPattern.pushH,
+      MovementPattern.pushV,
+      MovementPattern.pullH,
+      MovementPattern.accessory,
+      MovementPattern.carry,
+    }.contains(p);

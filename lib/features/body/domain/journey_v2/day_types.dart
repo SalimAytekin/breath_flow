@@ -2,6 +2,7 @@
 library;
 
 import '../body_models.dart';
+import '../journey.dart';
 
 /// Yuvanın programdaki rolü: doz, dinlenme ve sıralama buna göre belirlenir.
 enum Role { skill, primary, secondary, accessory, core, conditioning, mobility, flexibility }
@@ -367,3 +368,18 @@ List<SlotV2> blockFor(Goal g) => switch (g) {
 
 /// Kuvvet yuvası mı (hacim sayımı ve sıralama için).
 bool isStrengthRole(Role r) => r == Role.primary || r == Role.secondary || r == Role.accessory;
+
+/// Koç mesajlarındaki odak adı için en yakın V1 gün odağı.
+DayFocus dayFocusOf(DayType t) => switch (t) {
+      DayType.fullA => DayFocus.fullA,
+      DayType.fullB => DayFocus.fullB,
+      DayType.upperA || DayType.upperB => DayFocus.upper,
+      DayType.lowerA || DayType.lowerB => DayFocus.lower,
+      DayType.metabolic => DayFocus.fullConditioning,
+      DayType.intervals => DayFocus.conditioningCore,
+      DayType.postureA => DayFocus.postureBack,
+      DayType.postureB => DayFocus.postureNeck,
+      DayType.mobility || DayType.mobilityStrength => DayFocus.mobilityFlow,
+      DayType.balanceA || DayType.balanceB => DayFocus.balanceLegs,
+      DayType.recovery => DayFocus.activeRecovery,
+    };

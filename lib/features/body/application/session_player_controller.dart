@@ -44,6 +44,25 @@ class SessionPlayerController extends ChangeNotifier {
   int skippedItems = 0;
   int easierSwaps = 0;
 
+  // ── Hareket bazında sonuç (Exercise Journey V2 performans kaydı) ──
+  /// Hareket sırası → tamamlanan set sayısı.
+  final Map<int, int> setsDoneAt = {};
+
+  /// Süreli sette "Bitti" ile erken kapatılan en kısa süre (sn).
+  final Map<int, int> shortAt = {};
+
+  /// Kullanıcının atladığı hareketler.
+  final Set<int> skippedAt = {};
+
+  /// Rahatsızlık nedeniyle durdurulan hareketler ve o ana kadar yapılan set.
+  final List<(BuiltItem, int)> stoppedForDiscomfort = [];
+
+  /// Rahatsızlıktan sonra yerine bir şey konmadan çıkarılan sıralar.
+  final Set<int> removedAt = {};
+
+  /// Seans erken bitirildiyse o andaki sıra (sonrakiler yapılmadı).
+  int? endedAt;
+
   /// Kamera koçu açıkken tekrarları kamera sayar ([setCameraReps]); tempo
   /// sayacı durur. Kullanıcı yine "Bitti" ile seti kapatabilir.
   bool cameraReps = false;
@@ -160,6 +179,7 @@ class SessionPlayerController extends ChangeNotifier {
       return;
     }
     side = 0;
+    setsDoneAt[itemIndex] = (setsDoneAt[itemIndex] ?? 0) + 1;
     if (setIndex < item.sets - 1) {
       setIndex++;
       _rest(item.restSeconds);
@@ -206,6 +226,11 @@ class SessionPlayerController extends ChangeNotifier {
   void skip() {
     if (phase == PlayerPhase.done) return;
     if (phase == PlayerPhase.work) {
+      if (!isReps && remaining > 0) {
+        final done = dosage.amount - remaining;
+        final prev = shortAt[itemIndex];
+        shortAt[itemIndex] = prev == null || done < prev ? done : prev;
+      }
       _completeWork();
     } else {
       _beginWork();
@@ -217,6 +242,7 @@ class SessionPlayerController extends ChangeNotifier {
   void skipItem() {
     if (phase == PlayerPhase.done) return;
     skippedItems++;
+    skippedAt.add(itemIndex);
     _nextItem();
     notifyListeners();
   }
@@ -251,9 +277,38 @@ class SessionPlayerController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Şu anki hareketi başka bir hareketle değiştirir (seans içi değiştirme) ve seti baştan başlatır.
+  void replaceCurrent(BuiltItem replacement) {
+    if (phase == PlayerPhase.done) return;
+    items[itemIndex] = replacement;
+    setsDoneAt.remove(itemIndex);
+    shortAt.remove(itemIndex);
+    setIndex = 0;
+    side = 0;
+    _rest(readySeconds);
+    notifyListeners();
+  }
+
+  /// Ağrı/rahatsızlık: hareket durur. [replacement] varsa onunla devam edilir,
+  /// yoksa hareket bu seanstan çıkarılır. Kayıt yalnızca cihazda tutulur.
+  void reportDiscomfort({BuiltItem? replacement}) {
+    if (phase == PlayerPhase.done) return;
+    stoppedForDiscomfort.add((item, setsDoneAt[itemIndex] ?? 0));
+    if (replacement != null) {
+      replaceCurrent(replacement);
+      return;
+    }
+    setsDoneAt.remove(itemIndex);
+    shortAt.remove(itemIndex);
+    removedAt.add(itemIndex);
+    _nextItem();
+    notifyListeners();
+  }
+
   /// Kullanıcı seansı erken bitirir.
   void finishNow() {
     if (phase == PlayerPhase.done) return;
+    endedAt = itemIndex;
     _finish();
     notifyListeners();
   }
