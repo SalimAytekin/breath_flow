@@ -362,8 +362,17 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
         today: Readiness(energy: widget.lowEnergy ? Energy.low : Energy.normal), afterDiscomfort: afterDiscomfort);
   }
 
-  BuiltItem _itemOf(SwapOption o) =>
-      BuiltItem(exercise: o.exercise, block: _c.item.block, sets: o.dose.sets, dosage: o.dose.dosageOf(o.exercise), restSeconds: o.dose.rest, adaptedFrom: _c.item.adaptedFrom ?? _c.item.exercise);
+  BuiltItem _itemOf(SwapOption o) {
+    // Orijinal harekete geri dönülürse "yerine" notu kalkar.
+    final from = _c.item.adaptedFrom ?? _c.item.exercise;
+    return BuiltItem(
+        exercise: o.exercise,
+        block: _c.item.block,
+        sets: o.dose.sets,
+        dosage: o.dose.dosageOf(o.exercise),
+        restSeconds: o.dose.rest,
+        adaptedFrom: from.id == o.exercise.id ? null : from);
+  }
 
   /// Seans içi değiştirme (önizlemedeki sayfanın aynısı).
   Future<void> _swapCurrent() async {

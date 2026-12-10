@@ -175,7 +175,9 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
                           width: 110,
                           child: TextField(
                             keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            decoration: InputDecoration(isDense: true, suffixText: 'kg', hintText: info?.loadKg?.toStringAsFixed(1)),
+                            // Boşken de ne girileceği görünsün (suffix yalnız odakta görünür).
+                            decoration: InputDecoration(
+                                isDense: true, suffixText: 'kg', hintText: info?.loadKg != null ? '${info!.loadKg!.toStringAsFixed(1)} kg' : 'kg'),
                             onChanged: (v) {
                               final kg = double.tryParse(v.replaceAll(',', '.'));
                               if (kg == null || kg <= 0 || kg > 300) {

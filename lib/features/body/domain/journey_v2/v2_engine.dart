@@ -635,8 +635,8 @@ class V2JourneyEngine implements JourneyEngine {
 
     // Hedefinin altında kalan grubu birincil çalıştıran hareket kesilmez.
     bool servesDeficit(_Pick p) => setShare(p.base).entries.any((x) => x.value == 1 && (others[x.key] ?? 0) + (todayVol()[x.key] ?? 0) < tg(x.key).min);
-    if (balancing && muscleW > 0) {
-      // Fazla (kas programı): açığı olan gruba hizmet etmeyen yardımcı yuvayı çıkar, sonra
+    if (balancing && muscleW >= 1) {
+      // Fazla (yalnız birincil hedef kas; kilo/kondisyonda süre korunur): açığı olan gruba hizmet etmeyen yardımcı yuvayı çıkar, sonra
       // setini azalt (en az 2). Devre günlerinde yapı korunur (yalnız set).
       for (final g in volumeGroups) {
         var guard = 0;
@@ -978,7 +978,11 @@ class V2JourneyEngine implements JourneyEngine {
       final pj = _jac(pg, cg);
       final samePattern = e.pattern == orig.pattern;
       final sameFamily = e.family != null && e.family == orig.family;
-      if (it.block == BlockKind.main && !light && pj == 0 && !samePattern && !sameFamily) continue;
+      // Ana bölüm: ortak birincil kas ya da aynı aile. Kaslar ortak değilse yalnız aynı
+      // çok eklemli kalıp ve aynı bölge (tek eklemli "yardımcı" kalıbı tek başına yetmez:
+      // baldır yerine biceps önerilmez).
+      final sameCompound = samePattern && compoundPatterns.contains(e.pattern) && e.areas.any(orig.areas.contains);
+      if (it.block == BlockKind.main && !light && pj == 0 && !sameFamily && !sameCompound) continue;
       // Isınma/soğuma/mobilite: aynı tip (mobilite↔mobilite, kardiyo↔kardiyo, esneme↔esneme)
       // ve aynı bölge; ilgisiz bölge önerilmez (çene içe çekme yerine ayak bileği yok).
       if (light && (!samePattern || (orig.areas.isNotEmpty && !e.areas.any(orig.areas.contains)))) continue;

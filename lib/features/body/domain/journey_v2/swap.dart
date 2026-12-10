@@ -48,6 +48,9 @@ JourneySession applySwap(JourneySession s, String fromId, SwapOption o, {require
   final i = items.indexWhere((x) => x.exercise.id == fromId);
   if (i < 0) return s;
   final old = items[i];
+  // Orijinal harekete geri dönülürse "yerine" notu kalkar.
+  final origin = old.adaptedFrom ?? old.exercise;
+  final from = origin.id == o.exercise.id ? null : origin;
   var dose = o.dose;
   BuiltItem make(Dose d) => BuiltItem(
         exercise: o.exercise,
@@ -55,7 +58,7 @@ JourneySession applySwap(JourneySession s, String fromId, SwapOption o, {require
         sets: d.sets,
         dosage: d.dosageOf(o.exercise),
         restSeconds: d.rest,
-        adaptedFrom: old.adaptedFrom ?? old.exercise,
+        adaptedFrom: from,
       );
   items[i] = make(dose);
   if (SessionBuilder.durationOf(items) > limitSeconds && dose.target > dose.lo) {

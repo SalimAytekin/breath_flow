@@ -144,6 +144,15 @@ void main() {
       expect(swapped.built.totalSeconds, lessThanOrEqualTo(limit));
     });
 
+    test('orijinal harekete geri dönünce "yerine" notu kalkar', () {
+      final limit = user.minutes * 60 + ClinicalRules.durationGraceSeconds;
+      final swapped = applySwap(s, main.id, opts.first, limitSeconds: limit);
+      final o = opts.first;
+      final back = SwapOption(main, o.score, o.dose, o.role, o.reasons);
+      final again = applySwap(swapped, opts.first.exercise.id, back, limitSeconds: limit);
+      expect(again.built.items.firstWhere((i) => i.exercise.id == main.id).adaptedFrom, isNull);
+    });
+
     test('kapsamlar gelecek seanslara yansır; sıfırlama geri alır', () {
       final to = opts.first.exercise;
       final removed = prefsAfterSwap(const ExercisePrefs(), main, to, SwapScope.remove, start);

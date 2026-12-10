@@ -2,6 +2,7 @@
 import 'package:breathe_flow/features/body/domain/body_models.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/capacity.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/engine.dart';
+import 'package:breathe_flow/features/body/domain/journey_v2/families.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/v2_engine.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/volume.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
@@ -89,6 +90,21 @@ void main() {
           for (final o in eng.alternatives(u, JourneyHistory.empty, s, i, it.exercise.id, now: start)) {
             expect(o.exercise.pattern, it.exercise.pattern, reason: '${it.exercise.id} → ${o.exercise.id}');
             expect(o.exercise.areas.any(it.exercise.areas.contains), isTrue, reason: '${it.exercise.id} → ${o.exercise.id}');
+          }
+        }
+      }
+    });
+
+    test('ana bölüm alternatifleri ortak kas ya da aynı çok eklemli kalıp (baldır yerine biceps yok)', () {
+      const m = JourneyUser(goals: [Goal.buildMuscle], experience: Experience.regular, activeDays: 3, minutes: 20, daysPerWeek: 4, equipment: {Equipment.dumbbell, Equipment.mat});
+      for (var i = 0; i < 8; i++) {
+        final s = eng.session(m, JourneyHistory.empty, i, now: start);
+        for (final it in s.built.block(BlockKind.main)) {
+          final pg = primaryGroups(it.exercise);
+          for (final o in eng.alternatives(m, JourneyHistory.empty, s, i, it.exercise.id, now: start)) {
+            final shared = primaryGroups(o.exercise).intersection(pg).isNotEmpty;
+            final sameCompound = o.exercise.pattern == it.exercise.pattern && compoundPatterns.contains(o.exercise.pattern);
+            expect(shared || sameCompound || o.exercise.family == it.exercise.family, isTrue, reason: '${it.exercise.id} → ${o.exercise.id}');
           }
         }
       }
