@@ -67,7 +67,7 @@ dependencies:
   animate_do: ^3.3.4
   
   # Glass effect
-  intl: ^0.20.2
+  intl: ">=0.19.0 <0.21.0"
   
   # Charts for HRV visualization
   fl_chart: ^0.68.0
