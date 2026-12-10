@@ -130,23 +130,33 @@ class JourneySessionBuilder {
     final focus = plan.week[day % plan.week.length];
     final light = _isLight(focus);
     final (prefLevel, maxLevel) = _levels(plan, week);
-    var (sets, factor) = _load(plan, week);
+    var (sets, phaseFactor) = _load(plan, week);
     if (light) {
       sets = 1;
-      factor = 1.0;
+      phaseFactor = 1.0;
     }
-    factor *= 1 + 0.1 * ctx.intensityStep;
+    // D1: süreye sığdırma yoğunluk adımı uygulanmamış taban dozla yapılır;
+    // adım (kolay/zor geri bildirimi) seçimden SONRA uygulanır. Böylece
+    // geri bildirim hareket sayısını asla değiştirmez, yalnızca dozu.
+    final baseFactor = phaseFactor;
     final rotation = week ~/ 2;
     final used = <String>{};
     final phase = plan.phaseAt(week).phase;
     // Yeni başlayana Temel fazda zıplama yok (eklemler ve kilo için yumuşak başlangıç).
     final noImpact = phase == JourneyPhase.foundation && plan.experience != Experience.regular;
 
-    Exercise? pick(Set<MovementPattern> patterns, Set<String> areas, int salt, {int? onlyLevel}) {
+    final usedMain = <Exercise>[];
+    // D7: aynı hareketin iki varyantı (aynı aile ya da doğrudan kolay/zor bağı) ana blokta yan yana gelmez.
+    bool related(Exercise a, Exercise b) =>
+        (a.family != null && a.family == b.family) || a.easier == b.id || a.harder == b.id || b.easier == a.id || b.harder == a.id;
+
+    Exercise? pick(Set<MovementPattern> patterns, Set<String> areas, int salt, {int? onlyLevel, bool main = false}) {
       final all = exercises.values
           .where((e) =>
               e.pattern != null &&
               !e.manualOnly &&
+              !e.v2Only &&
+              !(main && usedMain.any((u) => related(u, e))) &&
               patterns.contains(e.pattern) &&
               !used.contains(e.id) &&
               (areas.isEmpty || e.areas.any(areas.contains)) &&
@@ -169,6 +179,7 @@ class JourneySessionBuilder {
       final useLoaded = onlyLevel == null && loaded.isNotEmpty && (rotation + salt).isEven;
       final e = useLoaded ? loaded[((rotation + salt) ~/ 2) % loaded.length] : pool[(rotation + salt) % pool.length];
       used.add(e.id);
+      if (main) usedMain.add(e);
       return e;
     }
 
@@ -194,10 +205,11 @@ class JourneySessionBuilder {
     final defs = mainSlots[focus]!;
     for (var i = 0; i < defs.length; i++) {
       final s = defs[i];
-      final e = pick(s.patterns, s.areas, day * 3 + i) ?? pick(_fallback(s.patterns), const {}, day * 3 + i);
+      final e = pick(s.patterns, s.areas, day * 3 + i, main: true) ?? pick(_fallback(s.patterns), const {}, day * 3 + i, main: true);
       if (e != null) slots.add((s, e));
     }
 
+    var factor = baseFactor;
     BuiltSession assemble(List<(Slot, Exercise)> main, int setCount, List<SessionItem> warmup, List<SessionItem> cooldown) {
       final tpl = SessionTemplate(
         id: 'journey_w${week}_d$day',
@@ -266,9 +278,29 @@ class JourneySessionBuilder {
       final extras = light ? _lightExtras : _finisher;
       for (var i = 0; i < extras.length && short(); i++) {
         final x = extras[i];
-        final e = pick(x.patterns, x.areas, day * 5 + i);
+        final e = pick(x.patterns, x.areas, day * 5 + i, main: true);
         if (e == null) continue;
-        if (!tryWith([...main, (x, e)], sets, warmup, cooldown)) used.remove(e.id);
+        if (!tryWith([...main, (x, e)], sets, warmup, cooldown)) {
+          used.remove(e.id);
+          usedMain.remove(e);
+        }
+      }
+    }
+    // Yoğunluk adımı: hafifletme her zaman uygulanır; artırma süre sınırını
+    // aşacaksa sığan en büyük adıma iner (doz yine tabandan az olmaz).
+    final step = ctx.intensityStep;
+    if (step < 0) {
+      factor = baseFactor * (1 + 0.1 * step);
+      s = assemble(main, sets, warmup, cooldown);
+    } else {
+      for (var k = step; k > 0; k--) {
+        factor = baseFactor * (1 + 0.1 * k);
+        final next = assemble(main, sets, warmup, cooldown);
+        if (next.totalSeconds <= target * 1.1 || k == 0) {
+          s = next;
+          break;
+        }
+        factor = baseFactor;
       }
     }
     return s;

@@ -23,7 +23,7 @@ void main() {
   });
 
   test('içerik sayıları korunuyor', () {
-    expect(ex.length, 121);
+    expect(ex.length, 134); // 121 + 13 V2 hareketi (docs/journey/V2_DECISIONS.md K-17, K-19)
     expect(pr.length, 24);
     expect(byId.length, ex.length, reason: 'yinelenen hareket kimliği');
   });

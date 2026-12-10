@@ -1248,6 +1248,15 @@ E("barbell_curl", "strength", 2, "standing", "barbell", "M", "arms,forearms", "r
   easier="dumbbell_biceps_curl")
 
 
+# ─────────── EXERCISE JOURNEY V2 (2026-12-10) ───────────
+# Yeni hareketler yalnızca V2 motoru tarafından otomatik seçilir ("v2": true).
+import sys  # noqa: E402
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from body_v2_meta import PATTERN_V2, add_new_exercises, annotate  # noqa: E402
+
+add_new_exercises(E, EX)
+
+
 # Hareket kalıbı: Hedef Yolculuğu'nda seans yuvalarını doldurmak için.
 # squat, lunge, hinge, push_h, push_v, pull_h, core_anti_ext, core_anti_rot,
 # core_flex, carry, cardio, mobility, flexibility, balance, breathing, accessory
@@ -1279,9 +1288,12 @@ PATTERN = {
     "dumbbell_lateral_raise": "accessory", "dumbbell_biceps_curl": "accessory",
     "dumbbell_lying_triceps_extension": "accessory", "dumbbell_calf_raise": "accessory", "barbell_curl": "accessory",
 }
+PATTERN.update(PATTERN_V2)
 for e in EX:
     e["pattern"] = PATTERN.get(e["id"], e["category"] if e["category"] in
                                ("cardio", "mobility", "flexibility", "balance", "breathing") else None)
+
+annotate(EX)
 
 
 def check():

@@ -319,6 +319,9 @@ EngineReport evaluate(JourneyEngine engine, Map<String, Exercise> ex) {
   return r;
 }
 
+/// Windows checkout'unda CRLF'e dönen altın dosyaları için.
+String _normalize(String s) => s.replaceAll(String.fromCharCode(13), '');
+
 void writeGoldens(JourneyEngine engine) {
   final dir = Directory('test/review/golden/${engine.id}')..createSync(recursive: true);
   final mismatches = <String>[];
@@ -335,7 +338,7 @@ void writeGoldens(JourneyEngine engine) {
     final text = b.toString();
     if (update || !f.existsSync()) {
       f.writeAsStringSync(text);
-    } else if (f.readAsStringSync() != text) {
+    } else if (_normalize(f.readAsStringSync()) != text) {
       mismatches.add(p.id);
     }
   }

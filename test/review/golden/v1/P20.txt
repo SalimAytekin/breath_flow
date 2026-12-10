@@ -9,9 +9,9 @@ P20 · Ara vermiş, kas, halter + mat, haftada 2 × 45 dk
   #2
     Tüm vücut + kondisyon · hf 1 gün 2
     ısınma: arm_circles(L1 1x30sn r5), shadow_boxing(L1 1x40sn r5)
-    ana: sumo_squat(L1 2x13tk r20), march_in_place(L1 2x44sn r20), wall_push_up(L1 2x11tk r20), prone_elbow_row(L1 2x11tk r20), standing_knee_drive(L1 2x33sn/t r20), split_squat(L1 2x9tk/t r20), wall_plank(L1 2x22sn r20), skater_step(L1 2x33sn r20), side_plank(L1 2x22sn/t r20), standing_side_crunch(L1 2x11tk/t r20), step_jack(L1 2x44sn r20), shoulder_roll(L1 2x33sn r20), tandem_stance(L1 2x22sn/t r20), calf_raise(L1 2x17tk r20)
+    ana: sumo_squat(L1 2x13tk r20), march_in_place(L1 2x44sn r20), wall_push_up(L1 2x11tk r20), prone_elbow_row(L1 2x11tk r20), step_jack(L1 2x44sn r20), split_squat(L1 2x9tk/t r20), wall_plank(L1 2x22sn r20), skater_step(L1 2x33sn r20), side_plank(L1 2x22sn/t r20), standing_side_crunch(L1 2x11tk/t r20), shoulder_roll(L1 2x33sn r20), tandem_stance(L1 2x22sn/t r20), calf_raise(L1 2x17tk r20)
     soğuma: childs_pose(L1 1x45sn r5)
-    süre ≈ 33.0 dk
+    süre ≈ 30.0 dk
   #3
     Tüm vücut · hf 2 gün 1
     ısınma: ankle_circles(L1 1x30sn/t r5), march_in_place(L1 1x40sn r5)
@@ -21,9 +21,9 @@ P20 · Ara vermiş, kas, halter + mat, haftada 2 × 45 dk
   #4
     Tüm vücut + kondisyon · hf 2 gün 2
     ısınma: arm_circles(L1 1x30sn r5), shadow_boxing(L1 1x40sn r5)
-    ana: sumo_squat(L1 2x14tk r20), march_in_place(L1 2x48sn r20), wall_push_up(L1 2x12tk r20), prone_elbow_row(L1 2x12tk r20), standing_knee_drive(L1 2x36sn/t r20), split_squat(L1 2x10tk/t r20), wall_plank(L1 2x24sn r20), skater_step(L1 2x36sn r20), side_plank(L1 2x24sn/t r20), standing_side_crunch(L1 2x12tk/t r20), step_jack(L1 2x48sn r20), shoulder_roll(L1 2x36sn r20), tandem_stance(L1 2x24sn/t r20), calf_raise(L1 2x18tk r20)
+    ana: sumo_squat(L1 2x14tk r20), march_in_place(L1 2x48sn r20), wall_push_up(L1 2x12tk r20), prone_elbow_row(L1 2x12tk r20), step_jack(L1 2x48sn r20), split_squat(L1 2x10tk/t r20), wall_plank(L1 2x24sn r20), skater_step(L1 2x36sn r20), side_plank(L1 2x24sn/t r20), standing_side_crunch(L1 2x12tk/t r20), shoulder_roll(L1 2x36sn r20), tandem_stance(L1 2x24sn/t r20), calf_raise(L1 2x18tk r20)
     soğuma: childs_pose(L1 1x45sn r5)
-    süre ≈ 34.8 dk
+    süre ≈ 31.6 dk
   #5
     Tüm vücut · hf 3 gün 1
     ısınma: arm_circles(L1 1x30sn r5), shadow_boxing(L1 1x40sn r5)
@@ -33,9 +33,9 @@ P20 · Ara vermiş, kas, halter + mat, haftada 2 × 45 dk
   #6
     Tüm vücut + kondisyon · hf 3 gün 2
     ısınma: cat_cow(L1 1x10tk r5), skater_step(L1 1x30sn r5)
-    ana: squat(L1 2x14tk r20), shadow_boxing(L1 2x48sn r20), knee_push_up(L1 2x12tk r20), towel_pull_apart(L1 2x10tk r20), step_jack(L1 2x48sn r20), split_squat(L1 2x10tk/t r20), dead_bug(L1 2x10tk/t r20), standing_knee_drive(L1 2x36sn/t r20), standing_bird_dog(L1 2x7tk/t r20), standing_side_crunch(L1 2x12tk/t r20), march_in_place(L1 2x48sn r20), standing_pelvic_tilt(L1 2x14tk r20), heel_toe_walk(L1 2x12tk r20), calf_raise(L1 2x18tk r20)
+    ana: squat(L1 2x14tk r20), shadow_boxing(L1 2x48sn r20), knee_push_up(L1 2x12tk r20), towel_pull_apart(L1 2x10tk r20), step_jack(L1 2x48sn r20), split_squat(L1 2x10tk/t r20), dead_bug(L1 2x10tk/t r20), standing_knee_drive(L1 2x36sn/t r20), standing_bird_dog(L1 2x7tk/t r20), standing_side_crunch(L1 2x12tk/t r20), standing_pelvic_tilt(L1 2x14tk r20), heel_toe_walk(L1 2x12tk r20), calf_raise(L1 2x18tk r20)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 37.3 dk
+    süre ≈ 35.0 dk
   #7
     Tüm vücut · hf 4 gün 1 · TOPARLANMA
     ısınma: arm_circles(L1 1x30sn r5), shadow_boxing(L1 1x40sn r5)
@@ -45,6 +45,6 @@ P20 · Ara vermiş, kas, halter + mat, haftada 2 × 45 dk
   #8
     Tüm vücut + kondisyon · hf 4 gün 2 · TOPARLANMA
     ısınma: cat_cow(L1 1x10tk r5), skater_step(L1 1x30sn r5)
-    ana: squat(L1 1x12tk r20), shadow_boxing(L1 1x38sn r20), knee_push_up(L1 1x10tk r20), towel_pull_apart(L1 1x8tk r20), step_jack(L1 1x38sn r20), split_squat(L1 1x8tk/t r20), dead_bug(L1 1x8tk/t r20), standing_knee_drive(L1 1x29sn/t r20), standing_bird_dog(L1 1x6tk/t r20), standing_side_crunch(L1 1x10tk/t r20), march_in_place(L1 1x38sn r20), standing_pelvic_tilt(L1 1x12tk r20), heel_toe_walk(L1 1x10tk r20), calf_raise(L1 1x14tk r20)
+    ana: squat(L1 1x12tk r20), shadow_boxing(L1 1x38sn r20), knee_push_up(L1 1x10tk r20), towel_pull_apart(L1 1x8tk r20), step_jack(L1 1x38sn r20), split_squat(L1 1x8tk/t r20), dead_bug(L1 1x8tk/t r20), standing_knee_drive(L1 1x29sn/t r20), standing_bird_dog(L1 1x6tk/t r20), standing_side_crunch(L1 1x10tk/t r20), standing_pelvic_tilt(L1 1x12tk r20), heel_toe_walk(L1 1x10tk r20), calf_raise(L1 1x14tk r20)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 18.1 dk
+    süre ≈ 17.1 dk

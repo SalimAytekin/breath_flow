@@ -42,6 +42,9 @@ void main() {
           continue;
         }
         final cam = e['camera'] as Map?;
+        // Kamera desteği bilinçli olarak yok (V2 ile eklenen hareketler; kamera
+        // doğrulama çalışması ayrı yürür).
+        if (cam?['status'] == 'none') continue;
         final key = cam?['analyzer'] as String?;
         if (cam == null || cam['status'] != 'beta' || !(cam['platforms'] as List).contains('android') || CoachSpecs.byAnalyzerKey(key) == null) {
           missing.add(e['id'] as String);

@@ -256,4 +256,43 @@ void main() {
       expect(gen.build(plan, 2, 1, all, minutes: 20).sessionIndex, 7);
     });
   });
+  group('V1 düzeltmeleri (V2 planı A1)', () {
+    final plan = JourneyPlanner.create(goals: const [Goal.loseWeight], experience: Experience.newcomer, daysPerWeek: 3);
+    List<String> ids(BuiltSession s) => s.block(BlockKind.main).map((i) => i.exercise.id).toList();
+    int volume(BuiltSession s) => s.block(BlockKind.main).fold(0, (a, i) => a + i.sets * i.dosage.amount);
+
+    test('D1: kolay/zor geri bildirimi hareketleri değiştirmez, doz monotondur', () {
+      for (final minutes in const [10, 20, 45]) {
+        BuiltSession at(int step) => gen.build(plan, 1, 0, BuildContextData(equipment: const {Equipment.none}, intensityStep: step), minutes: minutes);
+        final base = at(0);
+        for (final step in const [-2, -1, 1, 2]) {
+          expect(ids(at(step)), ids(base), reason: '$minutes dk, adım $step');
+        }
+        expect(volume(at(-2)), lessThanOrEqualTo(volume(at(-1))));
+        expect(volume(at(-1)), lessThanOrEqualTo(volume(base)));
+        expect(volume(at(1)), greaterThanOrEqualTo(volume(base)));
+        expect(volume(at(2)), greaterThanOrEqualTo(volume(at(1))));
+      }
+    });
+
+    test('D2: mat zorunlu değil; ekipmansız kullanıcı zemin hareketlerini görür', () {
+      final floor = content.exercises.values.where((e) => e.position == Position.floor && !e.manualOnly);
+      for (final e in floor) {
+        expect(e.equipment, isNot(contains(Equipment.mat)), reason: e.id);
+        expect(e.recommended, contains(Equipment.mat), reason: e.id);
+      }
+      expect(SessionBuilder.hasEquipment(content.exercise('glute_bridge')!, const {Equipment.none}), isTrue);
+      // yere inmek istemeyene yine gelmez
+      expect(SessionBuilder.conflicts(content.exercise('glute_bridge')!, const BuildContextData(preferences: {MovementPreference.noFloor})), isTrue);
+    });
+
+    test('D7: ana blokta aynı aileden iki hareket yok; V2 hareketlerini V1 seçmez', () {
+      for (var i = 0; i < 24; i++) {
+        final s = gen.build(plan, i ~/ 3, i % 3, const BuildContextData(equipment: {Equipment.none, Equipment.dumbbell, Equipment.chair}), minutes: 45);
+        final fams = s.block(BlockKind.main).map((x) => x.exercise.family).toList();
+        expect(fams.toSet().length, fams.length, reason: 'seans $i: $fams');
+        expect(s.items.where((x) => x.exercise.v2Only), isEmpty);
+      }
+    });
+  });
 }

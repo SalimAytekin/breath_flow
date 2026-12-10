@@ -15,9 +15,9 @@ P03 · Esneklik + duruş, matı var, ara vermiş
   #3
     Hareketlilik akışı · hf 1 gün 3
     ısınma: cat_cow(L1 1x10tk r5)
-    ana: neck_side_bend(L1 1x7tk/t r30), pelvic_tilt(L1 1x13tk r30), hip_flexor_stretch(L1 1x33sn/t r30), standing_pelvic_tilt(L1 1x13tk r30), calf_stretch(L1 1x33sn/t r30), tandem_stance(L1 1x22sn/t r30), wall_angel(L1 1x11tk r30)
+    ana: neck_side_bend(L1 1x7tk/t r30), scapular_retraction(L1 1x13tk r30), hip_flexor_stretch(L1 1x33sn/t r30), standing_trunk_rotation(L1 1x9tk/t r30), calf_stretch(L1 1x33sn/t r30), tandem_stance(L1 1x22sn/t r30), arm_circles(L1 1x33sn r30)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5), extended_exhale(L1 1x60sn r5)
-    süre ≈ 12.4 dk
+    süre ≈ 12.7 dk
   #4
     Hareketlilik akışı · hf 2 gün 1
     ısınma: ankle_circles(L1 1x30sn/t r5)
@@ -33,15 +33,15 @@ P03 · Esneklik + duruş, matı var, ara vermiş
   #6
     Hareketlilik akışı · hf 2 gün 3
     ısınma: cat_cow(L1 1x10tk r5)
-    ana: neck_side_bend(L1 1x7tk/t r30), pelvic_tilt(L1 1x14tk r30), hip_flexor_stretch(L1 1x36sn/t r30), standing_pelvic_tilt(L1 1x14tk r30), calf_stretch(L1 1x36sn/t r30), tandem_stance(L1 1x24sn/t r30), wall_angel(L1 1x12tk r30)
+    ana: neck_side_bend(L1 1x7tk/t r30), scapular_retraction(L1 1x14tk r30), hip_flexor_stretch(L1 1x36sn/t r30), standing_trunk_rotation(L1 1x10tk/t r30), calf_stretch(L1 1x36sn/t r30), tandem_stance(L1 1x24sn/t r30), arm_circles(L1 1x36sn r30)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5), extended_exhale(L1 1x60sn r5)
-    süre ≈ 12.8 dk
+    süre ≈ 13.1 dk
   #7
     Hareketlilik akışı · hf 3 gün 1
     ısınma: arm_circles(L1 1x30sn r5)
-    ana: cat_cow(L1 1x12tk r30), hip_circles(L1 1x10tk/t r30), side_bend_stretch(L1 1x24sn/t r30), neck_side_bend(L1 1x7tk/t r30), calf_stretch(L1 1x36sn/t r30), heel_toe_walk(L1 1x12tk r30), chin_tuck(L1 1x12tk r30)
+    ana: cat_cow(L1 1x12tk r30), hip_circles(L1 1x10tk/t r30), side_bend_stretch(L1 1x24sn/t r30), neck_side_bend(L1 1x7tk/t r30), calf_stretch(L1 1x36sn/t r30), heel_toe_walk(L1 1x12tk r30), chin_tuck(L1 1x12tk r30), standing_quad_stretch(L1 1x36sn/t r30)
     soğuma: childs_pose(L1 1x45sn r5), diaphragmatic_breathing(L1 1x60sn r5)
-    süre ≈ 12.2 dk
+    süre ≈ 13.9 dk
   #8
     Tüm vücut · hf 3 gün 2
     ısınma: cat_cow(L1 1x10tk r5), skater_step(L1 1x30sn r5)
@@ -51,9 +51,9 @@ P03 · Esneklik + duruş, matı var, ara vermiş
   #9
     Hareketlilik akışı · hf 3 gün 3
     ısınma: chin_tuck(L1 1x10tk r5)
-    ana: open_book(L1 1x10tk/t r30), scapular_retraction(L1 1x14tk r30), side_bend_stretch(L1 1x24sn/t r30), standing_trunk_rotation(L1 1x10tk/t r30), childs_pose(L1 1x54sn r30), heel_toe_walk(L1 1x12tk r30), wrist_mobility(L1 1x36sn r30)
+    ana: open_book(L1 1x10tk/t r30), scapular_retraction(L1 1x14tk r30), side_bend_stretch(L1 1x24sn/t r30), wrist_mobility(L1 1x36sn r30), childs_pose(L1 1x54sn r30), heel_toe_walk(L1 1x12tk r30), arm_circles(L1 1x36sn r30), calf_stretch(L1 1x36sn/t r30)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5), box_breathing(L1 1x60sn r5)
-    süre ≈ 12.5 dk
+    süre ≈ 13.9 dk
   #10
     Hareketlilik akışı · hf 4 gün 1 · TOPARLANMA
     ısınma: arm_circles(L1 1x30sn r5)
@@ -63,12 +63,12 @@ P03 · Esneklik + duruş, matı var, ara vermiş
   #11
     Tüm vücut · hf 4 gün 2 · TOPARLANMA
     ısınma: cat_cow(L1 1x10tk r5), skater_step(L1 1x30sn r5)
-    ana: squat(L1 1x12tk r30), wall_push_up(L1 1x10tk r30), glute_bridge(L1 1x12tk r30), towel_pull_apart(L1 1x8tk r30), dead_bug(L1 1x8tk/t r30)
+    ana: squat(L1 1x12tk r30), wall_push_up(L1 1x10tk r30), glute_bridge(L1 1x12tk r30), towel_pull_apart(L1 1x8tk r30), dead_bug(L1 1x8tk/t r30), wall_plank(L1 1x19sn r30)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 8.6 dk
+    süre ≈ 9.4 dk
   #12
     Hareketlilik akışı · hf 4 gün 3 · TOPARLANMA
     ısınma: chin_tuck(L1 1x10tk r5)
-    ana: open_book(L1 1x10tk/t r30), scapular_retraction(L1 1x14tk r30), side_bend_stretch(L1 1x24sn/t r30), standing_trunk_rotation(L1 1x10tk/t r30), childs_pose(L1 1x54sn r30), heel_toe_walk(L1 1x12tk r30)
+    ana: open_book(L1 1x10tk/t r30), scapular_retraction(L1 1x14tk r30), side_bend_stretch(L1 1x24sn/t r30), wrist_mobility(L1 1x36sn r30), childs_pose(L1 1x54sn r30), heel_toe_walk(L1 1x12tk r30)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5), box_breathing(L1 1x60sn r5)
-    süre ≈ 11.3 dk
+    süre ≈ 10.9 dk

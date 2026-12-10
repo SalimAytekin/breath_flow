@@ -3,72 +3,72 @@ P09 · Yeni başlayan, denge hedefi, ekipmansız
   #1
     Denge ve bacaklar · hf 1 gün 1
     ısınma: ankle_circles(L1 1x30sn/t r5), march_in_place(L1 1x40sn r5)
-    ana: heel_toe_walk(L1 2x10tk r30), sumo_squat(L1 2x12tk r30), single_leg_stand(L1 2x20sn/t r30), split_squat(L1 2x8tk/t r30), standing_bird_dog(L1 2x6tk/t r30)
+    ana: heel_toe_walk(L1 2x10tk r30), sumo_squat(L1 2x12tk r30), single_leg_stand(L1 2x20sn/t r30), split_squat(L1 2x8tk/t r30), side_plank(L1 2x20sn/t r30)
     soğuma: calf_stretch(L1 1x30sn/t r5)
-    süre ≈ 15.2 dk
+    süre ≈ 14.9 dk
   #2
     Tüm vücut · hf 1 gün 2
     ısınma: arm_circles(L1 1x30sn r5), shadow_boxing(L1 1x40sn r5)
-    ana: sumo_squat(L1 2x12tk r30), wall_push_up(L1 2x10tk r30), standing_hip_extension(L1 2x10tk/t r30), towel_pull_apart(L1 2x8tk r30), wall_plank(L1 2x20sn r30)
-    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 14.4 dk
+    ana: sumo_squat(L1 2x12tk r30), knee_push_up(L1 2x10tk r30), standing_hip_extension(L1 2x10tk/t r30), prone_elbow_row(L1 2x10tk r30), wall_plank(L1 2x20sn r30)
+    soğuma: childs_pose(L1 1x45sn r5)
+    süre ≈ 13.5 dk
   #3
     Denge ve bacaklar · hf 1 gün 3
     ısınma: hip_hinge_drill(L1 1x10tk r5), skater_step(L1 1x30sn r5)
-    ana: heel_toe_walk(L1 2x10tk r30), sumo_squat(L1 2x12tk r30), single_leg_stand(L1 2x20sn/t r30), split_squat(L1 2x8tk/t r30), standing_bird_dog(L1 2x6tk/t r30)
-    soğuma: calf_stretch(L1 1x30sn/t r5)
-    süre ≈ 14.5 dk
+    ana: heel_toe_walk(L1 2x10tk r30), sumo_squat(L1 2x12tk r30), single_leg_stand(L1 2x20sn/t r30), split_squat(L1 2x8tk/t r30), side_plank(L1 2x20sn/t r30)
+    soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
+    süre ≈ 14.2 dk
   #4
     Denge ve bacaklar · hf 2 gün 1
     ısınma: ankle_circles(L1 1x30sn/t r5), march_in_place(L1 1x40sn r5)
-    ana: heel_toe_walk(L1 2x10tk r30), sumo_squat(L1 2x12tk r30), single_leg_stand(L1 2x20sn/t r30), split_squat(L1 2x8tk/t r30), standing_bird_dog(L1 2x6tk/t r30)
+    ana: heel_toe_walk(L1 2x10tk r30), sumo_squat(L1 2x12tk r30), single_leg_stand(L1 2x20sn/t r30), split_squat(L1 2x8tk/t r30), side_plank(L1 2x20sn/t r30)
     soğuma: calf_stretch(L1 1x30sn/t r5)
-    süre ≈ 15.2 dk
+    süre ≈ 14.9 dk
   #5
     Tüm vücut · hf 2 gün 2
     ısınma: arm_circles(L1 1x30sn r5), shadow_boxing(L1 1x40sn r5)
-    ana: sumo_squat(L1 2x12tk r30), wall_push_up(L1 2x10tk r30), standing_hip_extension(L1 2x10tk/t r30), towel_pull_apart(L1 2x8tk r30), wall_plank(L1 2x20sn r30)
-    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 14.4 dk
+    ana: sumo_squat(L1 2x12tk r30), knee_push_up(L1 2x10tk r30), standing_hip_extension(L1 2x10tk/t r30), prone_elbow_row(L1 2x10tk r30), wall_plank(L1 2x20sn r30)
+    soğuma: childs_pose(L1 1x45sn r5)
+    süre ≈ 13.5 dk
   #6
     Denge ve bacaklar · hf 2 gün 3
     ısınma: hip_hinge_drill(L1 1x10tk r5), skater_step(L1 1x30sn r5)
-    ana: heel_toe_walk(L1 2x10tk r30), sumo_squat(L1 2x12tk r30), single_leg_stand(L1 2x20sn/t r30), split_squat(L1 2x8tk/t r30), standing_bird_dog(L1 2x6tk/t r30)
-    soğuma: calf_stretch(L1 1x30sn/t r5)
-    süre ≈ 14.5 dk
+    ana: heel_toe_walk(L1 2x10tk r30), sumo_squat(L1 2x12tk r30), single_leg_stand(L1 2x20sn/t r30), split_squat(L1 2x8tk/t r30), side_plank(L1 2x20sn/t r30)
+    soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
+    süre ≈ 14.2 dk
   #7
     Denge ve bacaklar · hf 3 gün 1
     ısınma: hip_circles(L1 1x8tk/t r5), shadow_boxing(L1 1x40sn r5)
-    ana: single_leg_stand(L1 2x20sn/t r30), squat(L1 2x12tk r30), tandem_stance(L1 2x20sn/t r30), split_squat(L1 2x8tk/t r30), standing_bird_dog(L1 2x6tk/t r30)
-    soğuma: standing_quad_stretch(L1 1x30sn/t r5)
-    süre ≈ 15.3 dk
+    ana: single_leg_stand(L1 2x20sn/t r30), squat(L1 2x12tk r30), heel_toe_walk(L1 2x10tk r30), split_squat(L1 2x8tk/t r30), standing_bird_dog(L1 2x6tk/t r30)
+    soğuma: childs_pose(L1 1x45sn r5)
+    süre ≈ 14.7 dk
   #8
     Tüm vücut · hf 3 gün 2
-    ısınma: chin_tuck(L1 1x10tk r5), skater_step(L1 1x30sn r5)
-    ana: squat(L1 2x12tk r30), wall_push_up(L1 2x10tk r30), pick_up_hinge(L1 2x8tk r30), towel_pull_apart(L1 2x8tk r30), wall_plank(L1 2x20sn r30)
-    soğuma: side_bend_stretch(L1 1x20sn/t r5)
-    süre ≈ 12.7 dk
+    ısınma: cat_cow(L1 1x10tk r5), skater_step(L1 1x30sn r5)
+    ana: squat(L1 2x12tk r30), wall_push_up(L1 2x10tk r30), glute_bridge(L1 2x12tk r30), towel_pull_apart(L1 2x8tk r30), dead_bug(L1 2x8tk/t r30)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 14.3 dk
   #9
     Denge ve bacaklar · hf 3 gün 3
-    ısınma: standing_pelvic_tilt(L1 1x12tk r5), standing_knee_drive(L1 1x30sn/t r5)
-    ana: single_leg_stand(L1 2x20sn/t r30), squat(L1 2x12tk r30), tandem_stance(L1 2x20sn/t r30), split_squat(L1 2x8tk/t r30), standing_bird_dog(L1 2x6tk/t r30)
+    ısınma: pelvic_tilt(L1 1x12tk r5), standing_knee_drive(L1 1x30sn/t r5)
+    ana: single_leg_stand(L1 2x20sn/t r30), squat(L1 2x12tk r30), heel_toe_walk(L1 2x10tk r30), split_squat(L1 2x8tk/t r30), standing_bird_dog(L1 2x6tk/t r30)
     soğuma: standing_quad_stretch(L1 1x30sn/t r5)
-    süre ≈ 15.4 dk
+    süre ≈ 15.1 dk
   #10
     Denge ve bacaklar · hf 4 gün 1 · TOPARLANMA
     ısınma: hip_circles(L1 1x8tk/t r5), shadow_boxing(L1 1x40sn r5)
-    ana: single_leg_stand(L1 1x16sn/t r30), squat(L1 1x10tk r30), tandem_stance(L1 1x16sn/t r30), split_squat(L1 1x6tk/t r30), standing_bird_dog(L1 1x5tk/t r30)
-    soğuma: standing_quad_stretch(L1 1x30sn/t r5)
-    süre ≈ 8.6 dk
+    ana: single_leg_stand(L1 1x16sn/t r30), squat(L1 1x10tk r30), heel_toe_walk(L1 1x8tk r30), split_squat(L1 1x6tk/t r30), standing_bird_dog(L1 1x5tk/t r30), wall_plank(L1 1x16sn r30)
+    soğuma: childs_pose(L1 1x45sn r5)
+    süre ≈ 9.0 dk
   #11
     Tüm vücut · hf 4 gün 2 · TOPARLANMA
-    ısınma: chin_tuck(L1 1x10tk r5), skater_step(L1 1x30sn r5)
-    ana: squat(L1 1x11tk r30), wall_push_up(L1 1x9tk r30), pick_up_hinge(L1 1x7tk r30), towel_pull_apart(L1 1x7tk r30), wall_plank(L1 1x18sn r30), step_jack(L1 1x35sn r30)
-    soğuma: side_bend_stretch(L1 1x20sn/t r5)
-    süre ≈ 8.4 dk
+    ısınma: cat_cow(L1 1x10tk r5), skater_step(L1 1x30sn r5)
+    ana: squat(L1 1x11tk r30), wall_push_up(L1 1x9tk r30), glute_bridge(L1 1x11tk r30), towel_pull_apart(L1 1x7tk r30), dead_bug(L1 1x7tk/t r30), wall_plank(L1 1x18sn r30)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 9.1 dk
   #12
     Denge ve bacaklar · hf 4 gün 3 · TOPARLANMA
-    ısınma: standing_pelvic_tilt(L1 1x12tk r5), standing_knee_drive(L1 1x30sn/t r5)
-    ana: single_leg_stand(L1 1x18sn/t r30), squat(L1 1x11tk r30), tandem_stance(L1 1x18sn/t r30), split_squat(L1 1x7tk/t r30), standing_bird_dog(L1 1x5tk/t r30)
+    ısınma: pelvic_tilt(L1 1x12tk r5), standing_knee_drive(L1 1x30sn/t r5)
+    ana: single_leg_stand(L1 1x18sn/t r30), squat(L1 1x11tk r30), heel_toe_walk(L1 1x9tk r30), split_squat(L1 1x7tk/t r30), standing_bird_dog(L1 1x5tk/t r30)
     soğuma: standing_quad_stretch(L1 1x30sn/t r5)
-    süre ≈ 9.0 dk
+    süre ≈ 8.8 dk
