@@ -41,7 +41,7 @@ Senaryolar sabit kapasiteli **sanal kullanıcı** modelidir; gerçek kullanıcı
 | A11 | `3e2bf85` | Emülatör bulgularının düzeltmesi |
 | Hacim | `dedabe1` | Kas eşlemeleri, haftalık hacim sayımı, motorda hacim dengesi |
 | Kalite | `c8c9e9c` | Alternatif kalitesi, ağrı/yorgunluk ayrımı, tarama yenileme |
-| E2E | (bu tur) | Emülatör bulgularının düzeltmesi ve bu rapor |
+| E2E | `4d311d0`, `4790f4e` | Emülatör bulgularının düzeltmesi ve bu rapor |
 
 A9 (kamera kanıtı): bilinçli olarak **kullanılmıyor**. Doğrulanmamış kamera sayımı hiçbir karara girmiyor (K-35); oynatıcı kaydı yalnızca kullanıcı bildirimi ve tempo ile yazılıyor.
 
