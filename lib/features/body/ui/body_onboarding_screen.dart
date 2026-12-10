@@ -13,6 +13,8 @@ import '../application/body_state.dart';
 import '../application/journey_reminder.dart';
 import '../domain/body_models.dart';
 import '../domain/journey.dart';
+import '../domain/journey_v2/engine.dart' show JourneyUser;
+import '../domain/journey_v2/screening.dart';
 import 'body_common.dart';
 import 'gains_widgets.dart';
 import 'journey_widgets.dart';
@@ -48,6 +50,15 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   int get _days => _weekdays.length;
   final Set<Equipment> _eq = {Equipment.none};
   final Set<MovementPreference> _prefs = {};
+
+  /// Uygunluk taraması: "evet" denen sorular. Cevaplar saklanmaz; yalnızca sonuç cihazda tutulur.
+  final Set<ScreeningQ> _screenYes = {};
+  bool _cleared = false;
+
+  ScreeningResult get _screening {
+    final r = evaluateScreening(_screenYes);
+    return r == ScreeningResult.needsClearance && _cleared ? ScreeningResult.cleared : r;
+  }
   Sex? _sex;
   int _age = 30;
   int _height = 168;
@@ -128,6 +139,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     }
     // Herkes kişisel yolculuğuyla başlar; hazır programlar kütüphanede kalır.
     await progress.startJourney();
+    await progress.setScreening(_screening.name);
     if (!mounted) return;
     if (widget.root) {
       await context.read<UserPreferencesProvider>().setIsFirstLaunch(false);
@@ -471,6 +483,41 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
           ],
         ),
       ),
+      const SizedBox(height: 16),
+      Text('ev.screen.title'.tr(), style: EvenlyText.subheading),
+      const SizedBox(height: 4),
+      Text('ev.screen.sub'.tr(), style: EvenlyText.small),
+      const SizedBox(height: 8),
+      for (final q in ScreeningQ.values)
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 4),
+          child: Row(children: [
+            Expanded(child: Text('ev.screen.q.${q.name}'.tr(), style: EvenlyText.body.copyWith(color: EvenlyColors.text))),
+            const SizedBox(width: 8),
+            EvChip('ev.screen.yes'.tr(),
+                selected: _screenYes.contains(q),
+                onTap: () => setState(() => _screenYes.contains(q) ? _screenYes.remove(q) : _screenYes.add(q))),
+          ]),
+        ),
+      if (evaluateScreening(_screenYes) != ScreeningResult.clear) ...[
+        const SizedBox(height: 10),
+        EvCard(
+          color: EvenlyColors.surfaceBreath,
+          borderColor: EvenlyColors.breath.withValues(alpha: 0.35),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(
+                evaluateScreening(_screenYes) == ScreeningResult.needsClearance ? 'ev.screen.needsClearance'.tr() : 'ev.screen.conservative'.tr(),
+                style: EvenlyText.body.copyWith(color: EvenlyColors.text)),
+            if (evaluateScreening(_screenYes) == ScreeningResult.needsClearance)
+              CheckboxListTile(
+                contentPadding: EdgeInsets.zero,
+                value: _cleared,
+                onChanged: (v) => setState(() => _cleared = v ?? false),
+                title: Text('ev.screen.cleared'.tr(), style: EvenlyText.small),
+              ),
+          ]),
+        ),
+      ],
     ],
   );
 
@@ -484,13 +531,18 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
         _weekdays.sort();
       });
 
-  JourneyPlan get _plan => JourneyPlanner.create(
-    goals: _goals,
-    experience: _exp,
-    daysPerWeek: _days,
-    weightKg: _weight.toDouble(),
-    targetWeightKg: _losing ? _targetKg.toDouble() : null,
-  );
+  /// Yeni yolculuklar V2 ile kurulur: özet ekranı V2 planını gösterir.
+  JourneyPlan get _plan => journeyEngineV2(context).planView(JourneyUser(
+        goals: _goals,
+        experience: _exp,
+        activeDays: _active,
+        minutes: _minutes,
+        daysPerWeek: _days,
+        equipment: Set.of(_eq),
+        preferences: Set.of(_prefs),
+        weightKg: _weight.toDouble(),
+        targetWeightKg: _losing ? _targetKg.toDouble() : null,
+      ));
 
   /// Antrenman günlerinde hatırlatma: varsayılan açık; izin "Yolculuğa başla"da istenir.
   Widget _reminderCard() {
@@ -539,7 +591,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
           delay: 240,
           child: EvMeta(
             Icons.flag_rounded,
-            '${'ev.journey.firstStep'.tr()}: ${'ev.check.firstStep'.tr(args: [dayFocusNames[plan.week.first]!.of(lang)])}',
+            '${'ev.journey.firstStep'.tr()}: ${'ev.check.firstStep'.tr(args: [plan.dayTitle(0).of(lang)])}',
             color: EvenlyColors.textBody,
             maxLines: 2,
           ),

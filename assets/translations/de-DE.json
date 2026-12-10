@@ -1557,7 +1557,8 @@
       "notRecorded": "This session was too short to be saved to your history.",
       "repSources": "Rep sources",
       "kcal": "kcal (approx.)",
-      "easierNote": "{} moves were made easier for you."
+      "easierNote": "{} moves were made easier for you.",
+      "perItem": "Rate each exercise (optional)"
     },
     "effort": {
       "easy": "Easy",
@@ -1646,7 +1647,10 @@
       "quickEvening": "To unwind in the evening",
       "quickNight": "Before sleep",
       "quickAfter": "Stretch after today's session",
-      "quickRest": "Rest day: a short break is enough"
+      "quickRest": "Rest day: a short break is enough",
+      "title": "Today",
+      "lowEnergy": "Low energy",
+      "noGear": "No {}"
     },
     "progress": {
       "title": "Your progress",
@@ -2320,6 +2324,74 @@
       "female": "Female",
       "male": "Male",
       "unspecified": "Prefer not to say"
+    },
+    "v2": {
+      "note": {
+        "conservative": "Based on your health answers we start carefully: a longer foundation and slower progress.",
+        "deload": "Recovery week: a bit lighter, same moves.",
+        "adaptiveDeload": "Recent sessions felt hard, so we eased the load this week.",
+        "comeback": "You took a {}-day break; this session is lighter so you can ease back in.",
+        "lowEnergy": "Low energy: fewer sets and a shorter session. It won't affect your progress.",
+        "slotSkipped": "No safe option for {} move(s), so we didn't force one in.",
+        "goalsTrimmed": "Time didn't fit this goal today: {}. It's on your other days this week.",
+        "shortened": "{} move(s) removed to fit your time.",
+        "limitedTime": "Your time is short for several goals; we prioritized your main goal.",
+        "short": "Today's session is about {} minutes; we didn't add filler.",
+        "screeningBlocked": "Based on your health answers, please check with a health professional first."
+      }
+    },
+    "swap": {
+      "title": "Swap exercise",
+      "sub": "Instead of {}",
+      "none": "There's no safe alternative for this slot right now. You can skip it today.",
+      "seeAll": "See all suitable moves ({})",
+      "apply": "Swap",
+      "skipToday": "Skip today",
+      "reset": "Reset my exercise preferences",
+      "why": {
+        "muscles": "same muscles",
+        "pattern": "same movement type"
+      },
+      "scope": {
+        "today": "Only today",
+        "prefer": "Prefer this from now on",
+        "moreOften": "Show this more often",
+        "remove": "Remove the old one from programs"
+      }
+    },
+    "pain": {
+      "button": "Pain / discomfort",
+      "title": "We stopped the exercise",
+      "redFlags": "If you have chest pain, shortness of breath, dizziness, palpitations, or sharp or spreading pain, end the session.",
+      "severe": "I have one of these: end the session",
+      "mild": "Ordinary effort or mild discomfort:",
+      "tryInstead": "Try instead: {}",
+      "remove": "Remove this move today",
+      "safetyMessage": "We stopped the session for your safety. If symptoms persist or are severe, see a health professional; in an emergency call your local emergency number."
+    },
+    "load": {
+      "same": "Stay with last time's weight",
+      "heavier": "Next time you can try a little heavier",
+      "lighter": "Next time go a little lighter"
+    },
+    "screen": {
+      "title": "Quick health check",
+      "sub": "Tick if yes. Your answers never leave your device; only the result is stored.",
+      "yes": "Yes",
+      "q": {
+        "heartCondition": "Has a doctor said you have a heart condition?",
+        "chestPain": "Do you get chest pain when you're active?",
+        "dizziness": "Have you lost balance from dizziness or fainted?",
+        "supervisedOnly": "Has a doctor said to exercise only under supervision?",
+        "bloodPressure": "Do you have uncontrolled high blood pressure?",
+        "chronicCondition": "Do you have a chronic condition such as diabetes?",
+        "boneJoint": "Do you have a bone or joint problem that gets worse with movement?",
+        "pregnancySurgery": "Are you pregnant or have you had surgery in the last 6 months?"
+      },
+      "conservative": "We'll start carefully: a longer foundation and slower progress.",
+      "needsClearance": "Please check with a health professional before you start. If you've been cleared, tick below.",
+      "cleared": "A health professional has cleared me to exercise",
+      "blocked": "Based on your health answers, sessions open after a health professional clears you."
     }
   }
 }

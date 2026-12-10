@@ -147,7 +147,7 @@ class WeekPlanList extends StatelessWidget {
             child: Row(
               children: [
                 SizedBox(width: 44, child: Text(weekdayShort(context, days[i]), style: EvenlyText.caption.copyWith(color: EvenlyColors.text))),
-                Expanded(child: Text(dayFocusNames[plan.week[i]]!.of(lang), style: EvenlyText.body.copyWith(color: EvenlyColors.text))),
+                Expanded(child: Text(plan.dayTitle(i).of(lang), style: EvenlyText.body.copyWith(color: EvenlyColors.text))),
                 if (doneThisWeek != null)
                   Icon(
                     i < doneThisWeek! ? Icons.check_circle_rounded : (i == doneThisWeek ? Icons.radio_button_checked_rounded : Icons.circle_outlined),
@@ -255,14 +255,14 @@ class JourneyNextCard extends StatelessWidget {
       topSpace: compact ? 110 : 150,
       onTap: () => openJourneySession(context),
       padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
-      semanticsLabel: '$over. ${'ev.journey.next'.tr()}: ${dayFocusNames[focus]!.of(lang)}',
+      semanticsLabel: '$over. ${'ev.journey.next'.tr()}: ${plan.dayTitle(pos.day).of(lang)}',
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(over.toUpperCase(), style: EvenlyText.overline.copyWith(color: phaseColor(phase))),
           const SizedBox(height: 6),
-          Text(dayFocusNames[focus]!.of(lang), style: EvenlyText.title),
+          Text(plan.dayTitle(pos.day).of(lang), style: EvenlyText.title),
           const SizedBox(height: 4),
           Text(
             '${minutesLabel(s.totalMinutes)} · ${'ev.unit.moves'.tr(args: ['${s.block(BlockKind.main).length}'])}',

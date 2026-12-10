@@ -9,6 +9,10 @@ import '../../../evenly/widgets/ev_celebration.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
 import '../application/gains.dart' show MilestoneState;
+import '../application/journey_logs.dart';
+import '../data/body_content.dart';
+import '../domain/journey_v2/engine.dart';
+import '../domain/journey_v2/performance.dart';
 import '../domain/energy.dart';
 import '../domain/session_builder.dart';
 import '../domain/coach_messages.dart';
@@ -16,14 +20,24 @@ import 'body_common.dart';
 import 'coach_message_widgets.dart';
 import 'gains_widgets.dart';
 
-/// Seans özeti. "Nasıl geçti?" cevabı bir sonraki seansın yoğunluğunu
-/// ±%10 ayarlar; ağrı ya da sağlık bilgisi sorulmaz.
+/// Seans özeti. "Nasıl geçti?" cevabı V1 yolculukta bir sonraki seansın yoğunluğunu
+/// ±%10 ayarlar; V2'de hareket bazında kayda yazılır (isteğe bağlı hareket bazında
+/// zorluk ve kg). Rahatsızlık işareti yalnızca cihazda kalır.
 class SessionSummaryScreen extends StatefulWidget {
   final BuiltSession session;
   final int seconds;
   final int workSeconds;
   final int completedItems;
   final int easierSwaps;
+
+  /// V2 yolculuk seansı (hareket bilgisi ve yük önerisi için).
+  final JourneySession? journey;
+
+  /// Hareket bazında kayıtlar (yolculuk seansları). Zorluk ve kg burada eklenir.
+  final List<ExerciseLog> exerciseLogs;
+
+  /// Ciddi belirti nedeniyle seans durduruldu: güvenlik mesajı gösterilir.
+  final bool stoppedForSafety;
   const SessionSummaryScreen({
     super.key,
     required this.session,
@@ -31,6 +45,9 @@ class SessionSummaryScreen extends StatefulWidget {
     required this.workSeconds,
     required this.completedItems,
     this.easierSwaps = 0,
+    this.journey,
+    this.exerciseLogs = const [],
+    this.stoppedForSafety = false,
   });
 
   /// Bu kadar kısa seanslar geçmişe yazılmaz (yanlışlıkla başlatıp kapatma).
@@ -43,6 +60,31 @@ class SessionSummaryScreen extends StatefulWidget {
 class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
   Effort? _effort;
   bool _recorded = false;
+
+  // ── Hareket bazında kayıt (V2) ──
+  late List<ExerciseLog> _logs = List.of(widget.exerciseLogs);
+  final Map<String, ItemEffort> _itemEffort = {};
+  final Map<String, double> _kg = {};
+  bool _perItem = false;
+
+  static ItemEffort _item(Effort e) => switch (e) { Effort.easy => ItemEffort.easy, Effort.right => ItemEffort.right, Effort.hard => ItemEffort.hard };
+
+  /// Genel cevap, hareket bazında seçilmeyenlere uygulanır; kg girildiyse yazılır.
+  List<ExerciseLog> _resolved() => [
+        for (final l in _logs)
+          l.discomfort
+              ? l
+              : l.copyWith(
+                  effort: _itemEffort[l.exerciseId] ?? (_effort == null ? null : _item(_effort!)),
+                  loadKg: _kg[l.exerciseId],
+                ),
+      ];
+
+  Future<void> _saveLogs() async {
+    if (_logs.isEmpty) return;
+    _logs = _resolved();
+    await context.read<BodyProgress>().updateExerciseLogs(_logs);
+  }
 
   /// Yolculuk seansıysa koçun satırı (kayıttan önce, seansın sırasından hesaplanır).
   CoachMessage? _coach;
@@ -59,6 +101,10 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
   void initState() {
     super.initState();
     if (_counts) _coach = CoachAfterSessionLine.forSession(context, widget.session.programId, widget.session.sessionIndex);
+    // Rahatsızlık kaydı seans kısa olsa da tutulur (bir sonraki seansın güvenliği için; yalnızca cihazda).
+    if (!_counts && _logs.any((l) => l.discomfort)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => context.read<BodyProgress>().recordExerciseLogs(_logs.where((l) => l.discomfort).toList()));
+    }
     if (_counts) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         final before = milestonesOf(context, listen: false).where((m) => m.done).map((m) => m.m).toSet();
@@ -73,6 +119,8 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
             ));
         _recorded = true;
         if (!mounted) return;
+        await _saveLogs();
+        if (!mounted) return;
         final fresh = milestonesOf(context, listen: false).where((m) => m.done && !before.contains(m.m)).toList();
         if (fresh.isNotEmpty) setState(() => _newBadges = fresh);
       });
@@ -81,7 +129,76 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
 
   Future<void> _rate(Effort e) async {
     setState(() => _effort = e);
-    if (_recorded) await context.read<BodyProgress>().updateLastEffort(e);
+    if (_recorded) {
+      await context.read<BodyProgress>().updateLastEffort(e);
+      if (mounted) await _saveLogs();
+    }
+  }
+
+  Widget _perItemSection(BuildContext context) {
+    final lang = evLang(context);
+    final content = context.read<BodyContent>();
+    final rows = [for (final l in _logs) if (!l.discomfort && !l.skipped) l];
+    if (rows.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        TextButton.icon(
+          onPressed: () => setState(() => _perItem = !_perItem),
+          icon: Icon(_perItem ? Icons.expand_less_rounded : Icons.expand_more_rounded),
+          label: Text('ev.summary.perItem'.tr()),
+        ),
+        if (_perItem)
+          for (final l in rows)
+            Builder(builder: (context) {
+              final ex = content.exercises[l.exerciseId];
+              final info = widget.journey?.infoFor(l.exerciseId);
+              final current = _itemEffort[l.exerciseId] ?? (_effort == null ? null : _item(_effort!));
+              return Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(ex?.name.of(lang) ?? l.exerciseId, style: EvenlyText.bodyStrong),
+                    const SizedBox(height: 6),
+                    Wrap(spacing: 8, runSpacing: 6, children: [
+                      for (final e in ItemEffort.values)
+                        EvChip('ev.effort.${e.name}'.tr(), selected: current == e, onTap: () {
+                          setState(() => _itemEffort[l.exerciseId] = e);
+                          if (_recorded) _saveLogs();
+                        }),
+                    ]),
+                    if (ex != null && tracksLoad(ex)) ...[
+                      const SizedBox(height: 6),
+                      Row(children: [
+                        SizedBox(
+                          width: 110,
+                          child: TextField(
+                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            decoration: InputDecoration(isDense: true, suffixText: 'kg', hintText: info?.loadKg?.toStringAsFixed(1)),
+                            onChanged: (v) {
+                              final kg = double.tryParse(v.replaceAll(',', '.'));
+                              if (kg == null || kg <= 0 || kg > 300) {
+                                _kg.remove(l.exerciseId);
+                              } else {
+                                _kg[l.exerciseId] = kg;
+                              }
+                              if (_recorded) _saveLogs();
+                            },
+                          ),
+                        ),
+                        if (info?.loadAdvice != null && info!.loadAdvice != 'none') ...[
+                          const SizedBox(width: 10),
+                          Expanded(child: Text('ev.load.${info!.loadAdvice}'.tr(), style: EvenlyText.small)),
+                        ],
+                      ]),
+                    ],
+                  ],
+                ),
+              );
+            }),
+      ],
+    );
   }
 
   @override
@@ -152,6 +269,15 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
               padding: const EdgeInsets.only(top: 4),
               child: Text('ev.summary.easierNote'.tr(args: ['${widget.easierSwaps}']), style: EvenlyText.small),
             ),
+          if (widget.stoppedForSafety) ...[
+            const SizedBox(height: 16),
+            EvCard(
+              color: EvenlyColors.surfaceMove,
+              padding: const EdgeInsets.all(14),
+              radius: EvenlySpace.radiusTile,
+              child: Text('ev.pain.safetyMessage'.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.textBody)),
+            ),
+          ],
           if (_counts && hasProgram) ...[
             const SizedBox(height: 26),
             Text('ev.summary.how'.tr(), style: EvenlyText.heading, textAlign: TextAlign.center),
@@ -194,6 +320,10 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
             if (_effort != null) ...[
               const SizedBox(height: 12),
               Text('ev.effortResult.${_effort!.name}'.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.move), textAlign: TextAlign.center),
+            ],
+            if (widget.journey != null && _logs.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              _perItemSection(context),
             ],
           ],
           if (!_counts) ...[

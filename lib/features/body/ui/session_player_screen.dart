@@ -8,6 +8,12 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import '../../../evenly/mind/breath_visual.dart';
 import '../../../evenly/mind/mind_catalog.dart';
 import '../domain/body_models.dart' show Exercise;
+import '../domain/journey_v2/engine.dart';
+import '../domain/journey_v2/readiness.dart';
+import '../domain/journey_v2/swap.dart';
+import '../application/journey_logs.dart';
+import 'body_common.dart' show journeyEngineV2, journeyUserOf;
+import 'journey_v2_widgets.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../coach/application/live_coach_controller.dart';
@@ -33,7 +39,13 @@ class SessionPlayerScreen extends StatefulWidget {
 
   /// Kamera koçuyla başla (izin önceden alınmış olmalı).
   final bool coach;
-  const SessionPlayerScreen({super.key, required this.session, this.coach = false});
+
+  /// V2 yolculuk seansı: hareket bilgisi, seans içi değiştirme ve ağrıda alternatif.
+  final JourneySession? journey;
+
+  /// Bugün düşük enerji seçildi (kayıtlar ilerlemeye sayılmaz).
+  final bool lowEnergy;
+  const SessionPlayerScreen({super.key, required this.session, this.coach = false, this.journey, this.lowEnergy = false});
 
   /// Bu seansta kamera koçu kullanılabilir mi (Android'de en az bir hareket).
   static bool coachAvailable(BuiltSession s) =>
@@ -244,6 +256,15 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
             workSeconds: _c.workSeconds,
             completedItems: _c.completedItems,
             easierSwaps: _c.easierSwaps,
+            journey: widget.journey,
+            exerciseLogs: widget.session.programId == BodyProgress.journeyId
+                ? logsFromPlayer(_c,
+                    journey: widget.journey,
+                    index: (widget.session.sessionIndex ?? 0) - context.read<BodyProgress>().journeyFrom,
+                    at: DateTime.now(),
+                    lowEnergy: widget.lowEnergy)
+                : const [],
+            stoppedForSafety: _stoppedForSafety,
           ),
         ));
       });
@@ -286,9 +307,17 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
                 EvButton('ev.player.easier'.tr(args: [easier.name.of(_lang)]),
                     kind: EvButtonKind.secondary, icon: Icons.south_rounded, onPressed: () => Navigator.pop(ctx, 'easier')),
               ],
+              if (widget.journey != null && _c.item.block == BlockKind.main) ...[
+                const SizedBox(height: 10),
+                EvButton('ev.swap.title'.tr(),
+                    kind: EvButtonKind.secondary, icon: Icons.swap_horiz_rounded, onPressed: () => Navigator.pop(ctx, 'swap')),
+              ],
               const SizedBox(height: 10),
               EvButton('ev.player.skipExercise'.tr(),
                   kind: EvButtonKind.secondary, icon: Icons.skip_next_rounded, onPressed: () => Navigator.pop(ctx, 'skipItem')),
+              const SizedBox(height: 10),
+              EvButton('ev.pain.button'.tr(),
+                  kind: EvButtonKind.secondary, icon: Icons.healing_outlined, onPressed: () => Navigator.pop(ctx, 'pain')),
               const SizedBox(height: 10),
               EvButton('ev.player.end'.tr(), kind: EvButtonKind.ghost, onPressed: () => Navigator.pop(ctx, 'end')),
               const SizedBox(height: 6),
@@ -305,10 +334,111 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
         _voice.say('ev.voice.getReady'.tr(args: [_c.item.exercise.name.of(_lang)]));
       case 'skipItem':
         _c.skipItem();
+      case 'swap':
+        await _swapCurrent();
+      case 'pain':
+        await _pain();
       case 'end':
         _c.finishNow();
     }
-    _c.setPaused(false);
+    if (mounted) _c.setPaused(false);
+  }
+
+  bool _stoppedForSafety = false;
+
+  List<SwapOption> _alternatives(String id, {bool afterDiscomfort = false}) {
+    final js = widget.journey;
+    if (js == null) return const [];
+    final progress = context.read<BodyProgress>();
+    final s = JourneySession(
+      built: BuiltSession(title: js.title, items: _c.items, programId: js.built.programId, sessionIndex: js.built.sessionIndex),
+      week: js.week,
+      day: js.day,
+      title: js.title,
+      info: js.info,
+      deload: js.deload,
+    );
+    return journeyEngineV2(context).alternatives(journeyUserOf(context.read<BodyProfile>()), progress.journeyHistory(), s, progress.journeyIndex, id,
+        today: Readiness(energy: widget.lowEnergy ? Energy.low : Energy.normal), afterDiscomfort: afterDiscomfort);
+  }
+
+  BuiltItem _itemOf(SwapOption o) =>
+      BuiltItem(exercise: o.exercise, block: _c.item.block, sets: o.dose.sets, dosage: o.dose.dosageOf(o.exercise), restSeconds: o.dose.rest, adaptedFrom: _c.item.adaptedFrom ?? _c.item.exercise);
+
+  /// Seans içi değiştirme (önizlemedeki sayfanın aynısı).
+  Future<void> _swapCurrent() async {
+    final from = _c.item.exercise;
+    final c = await showSwapSheet(context, from: from, options: _alternatives(from.id));
+    if (c == null || !mounted) return;
+    final progress = context.read<BodyProgress>();
+    if (c.reset) {
+      await progress.setExercisePrefs(resetPrefs(DateTime.now()));
+      return;
+    }
+    if (c.skip) {
+      _c.skipItem();
+      return;
+    }
+    final o = c.option!;
+    if (c.scope != SwapScope.today) {
+      await progress.setExercisePrefs(prefsAfterSwap(progress.exercisePrefs, from, o.exercise, c.scope, DateTime.now()));
+    }
+    _c.replaceCurrent(_itemOf(o));
+    _voice.say('ev.voice.getReady'.tr(args: [o.exercise.name.of(_lang)]));
+  }
+
+  /// Ağrı/rahatsızlık: hareket durur. Ciddi belirtide seans güvenlik mesajıyla biter;
+  /// olağan zorlanmada ağrısız bir alternatif (varsa) önerilir, yoksa hareket çıkarılır.
+  Future<void> _pain() async {
+    final from = _c.item.exercise;
+    final alt = _alternatives(from.id, afterDiscomfort: true).take(3).toList();
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: EvenlyColors.surface,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text('ev.pain.title'.tr(), style: EvenlyText.heading, textAlign: TextAlign.center),
+              const SizedBox(height: 8),
+              Text('ev.pain.redFlags'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
+              const SizedBox(height: 10),
+              EvButton('ev.pain.severe'.tr(), kind: EvButtonKind.secondary, icon: Icons.emergency_outlined, onPressed: () => Navigator.pop(ctx, 'severe')),
+              const SizedBox(height: 16),
+              Text('ev.pain.mild'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
+              const SizedBox(height: 8),
+              for (final o in alt) ...[
+                EvButton('ev.pain.tryInstead'.tr(args: [o.exercise.name.of(_lang)]),
+                    kind: EvButtonKind.secondary, icon: Icons.swap_horiz_rounded, onPressed: () => Navigator.pop(ctx, 'alt:${o.exercise.id}')),
+                const SizedBox(height: 8),
+              ],
+              EvButton('ev.pain.remove'.tr(), kind: EvButtonKind.secondary, icon: Icons.remove_circle_outline_rounded, onPressed: () => Navigator.pop(ctx, 'remove')),
+              const SizedBox(height: 4),
+              EvButton('ev.player.resume'.tr(), kind: EvButtonKind.ghost, onPressed: () => Navigator.pop(ctx)),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (choice == null || !mounted) return;
+    if (choice == 'severe') {
+      _c.reportDiscomfort();
+      _stoppedForSafety = true;
+      _c.finishNow();
+      return;
+    }
+    if (choice == 'remove') {
+      _c.reportDiscomfort();
+      return;
+    }
+    final o = alt.firstWhere((x) => 'alt:${x.exercise.id}' == choice);
+    _c.reportDiscomfort(replacement: _itemOf(o));
+    _voice.say('ev.voice.getReady'.tr(args: [o.exercise.name.of(_lang)]));
   }
 
   @override

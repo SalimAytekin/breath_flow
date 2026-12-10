@@ -10,6 +10,12 @@ import '../domain/body_models.dart';
 import '../domain/session_builder.dart';
 import 'body_common.dart';
 import 'body_labels.dart';
+import '../domain/journey_v2/clinical_rules.dart';
+import '../domain/journey_v2/engine.dart';
+import '../domain/journey_v2/readiness.dart';
+import '../domain/journey_v2/screening.dart';
+import '../domain/journey_v2/swap.dart';
+import 'journey_v2_widgets.dart';
 import 'session_player_screen.dart';
 
 /// Seans önizleme: süre seçimi (kısa / standart / uzun), uyarlama bilgisi ve
@@ -33,16 +39,80 @@ class SessionPreviewScreen extends StatefulWidget {
 class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
   SessionLength _length = SessionLength.standard;
 
+  // ── V2 yolculuk: günün uyarlaması ve bugünlük değişiklikler ──
+  Readiness _today = Readiness.normal;
+
+  /// (yuva ya da hareket id, yeni hareket id; null = bugün atla)
+  final List<(String, String?)> _ops = [];
+
+  Readiness _todayFor(SessionLength l) => _today.copyWith(minutes: lengthMinutes(context.read<BodyProfile>().minutes, l));
+
+  List<SwapOption> _alternatives(JourneySession s, String from, Readiness today, {bool afterDiscomfort = false}) {
+    final progress = context.read<BodyProgress>();
+    return journeyEngineV2(context).alternatives(journeyUserOf(context.read<BodyProfile>()), progress.journeyHistory(), s, progress.journeyIndex, from,
+        today: today, afterDiscomfort: afterDiscomfort);
+  }
+
+  String? _idAt(JourneySession s, String key) {
+    for (final i in s.info) {
+      if (i.slot == key) return i.exerciseId;
+    }
+    return s.built.items.any((i) => i.exercise.id == key) ? key : null;
+  }
+
+  JourneySession _v2For(SessionLength l) {
+    final today = _todayFor(l);
+    var s = buildJourneyV2(context, today: today);
+    for (final (key, to) in _ops) {
+      final from = _idAt(s, key);
+      if (from == null) continue;
+      if (to == null) {
+        s = removeFromSession(s, from);
+        continue;
+      }
+      final o = _alternatives(s, from, today).where((x) => x.exercise.id == to).firstOrNull;
+      if (o != null) s = applySwap(s, from, o, limitSeconds: (today.minutes ?? 0) * 60 + ClinicalRules.durationGraceSeconds);
+    }
+    return s;
+  }
+
+  Future<void> _swap(JourneySession s, BuiltItem it) async {
+    final progress = context.read<BodyProgress>();
+    final options = _alternatives(s, it.exercise.id, _todayFor(_length));
+    final c = await showSwapSheet(context, from: it.exercise, options: options);
+    if (c == null || !mounted) return;
+    final key = s.infoFor(it.exercise.id)?.slot ?? it.exercise.id;
+    if (c.reset) {
+      await progress.setExercisePrefs(resetPrefs(DateTime.now()));
+      setState(_ops.clear);
+      return;
+    }
+    if (c.skip) {
+      setState(() => _ops.add((key, null)));
+      return;
+    }
+    final o = c.option!;
+    if (c.scope != SwapScope.today) {
+      await progress.setExercisePrefs(prefsAfterSwap(progress.exercisePrefs, it.exercise, o.exercise, c.scope, DateTime.now()));
+    }
+    setState(() => _ops.add((key, o.exercise.id)));
+  }
+
   @override
   Widget build(BuildContext context) {
     final lang = evLang(context);
     final p = widget.program;
     final progress = context.watch<BodyProgress>();
+    final v2 = p == null && progress.journeyIsV2;
+    final v2Sessions = v2 ? {for (final l in SessionLength.values) l: _v2For(l)} : null;
     final sessions = {
       for (final l in SessionLength.values)
-        l: p == null ? buildJourneySession(context, length: l) : buildFor(context, p, widget.sessionIndex, length: l)
+        l: v2Sessions != null
+            ? v2Sessions[l]!.built
+            : (p == null ? buildJourneySession(context, length: l) : buildFor(context, p, widget.sessionIndex, length: l))
     };
     final s = sessions[_length]!;
+    final js = v2Sessions?[_length];
     final step = progress.intensityFor(p?.id ?? BodyProgress.journeyId);
     final plan = p == null ? journeyPlan(context) : null;
     final pos = plan == null ? null : journeyPosition(context, plan);
@@ -58,7 +128,8 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
               : () async {
                   final nav = Navigator.of(context);
                   final coach = await SessionPlayerScreen.wantsCoach(context, s);
-                  nav.pushReplacement(EvPageRoute(builder: (_) => SessionPlayerScreen(session: s, coach: coach)));
+                  nav.pushReplacement(EvPageRoute(
+                      builder: (_) => SessionPlayerScreen(session: s, coach: coach, journey: js, lowEnergy: js != null && _today.energy == Energy.low)));
                 },
         ),
         if (s.items.isNotEmpty && SessionPlayerScreen.coachAvailable(s)) ...[
@@ -69,7 +140,8 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
             'ev.player.noCamera'.tr(),
             kind: EvButtonKind.ghost,
             icon: Icons.play_arrow_rounded,
-            onPressed: () => Navigator.of(context).pushReplacement(EvPageRoute(builder: (_) => SessionPlayerScreen(session: s))),
+            onPressed: () => Navigator.of(context).pushReplacement(EvPageRoute(
+                builder: (_) => SessionPlayerScreen(session: s, journey: js, lowEnergy: js != null && _today.energy == Energy.low))),
           ),
         ],
       ]),
@@ -79,7 +151,13 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
           if (p != null && p.isPlan)
             Text('ev.plan.weekSessionShort'.tr(args: ['${widget.sessionIndex ~/ p.sessionsPerWeek + 1}', '${widget.sessionIndex + 1}']),
                 style: EvenlyText.overline),
-          if (plan != null && pos != null)
+          if (js != null)
+            Text(
+                '${'ev.journey.weekN'.tr(args: ['${js.week + 1}'])} · ${'ev.journey.phase.${plan!.phaseAt(js.week).phase.name}'.tr()}'
+                        '${js.deload ? ' · ${'ev.journey.recovery'.tr()}' : ''}'
+                    .toUpperCase(),
+                style: EvenlyText.overline)
+          else if (plan != null && pos != null)
             Text(
                 '${'ev.journey.weekN'.tr(args: ['${pos.week + 1}'])} · ${'ev.journey.phase.${plan.phaseAt(pos.week).phase.name}'.tr()}'
                         '${plan.isRecoveryWeek(pos.week) ? ' · ${'ev.journey.recovery'.tr()}' : ''}'
@@ -117,6 +195,31 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
           ),
           const SizedBox(height: 6),
           EnergyNote(kcal: EnergyEstimate.display(EnergyEstimate.forItems(s.items, basis: context.watch<BodyProfile>().energyBasis))),
+          if (js != null && js.blockedReason == 'screening') ...[
+            const SizedBox(height: 14),
+            EvCard(
+              color: EvenlyColors.surfaceMove,
+              padding: const EdgeInsets.all(14),
+              radius: EvenlySpace.radiusTile,
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Text('ev.screen.blocked'.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.textBody)),
+                const SizedBox(height: 10),
+                EvButton('ev.screen.cleared'.tr(),
+                    kind: EvButtonKind.secondary, onPressed: () => context.read<BodyProgress>().setScreening(ScreeningResult.cleared.name)),
+              ]),
+            ),
+          ] else if (js != null) ...[
+            const SizedBox(height: 14),
+            ReadinessRow(
+              today: _today,
+              gear: context.watch<BodyProfile>().equipment,
+              onChanged: (r) => setState(() => _today = r),
+            ),
+            if (js.notes.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              JourneyNotesCard(notes: js.notes),
+            ],
+          ],
           if (s.adaptedCount > 0 || s.removedCount > 0) ...[
             const SizedBox(height: 14),
             EvCard(
@@ -152,6 +255,16 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                   exercise: it.exercise,
                   note: it.adaptedFrom != null ? 'ev.plan.adaptedFrom'.tr(args: [it.adaptedFrom!.name.of(lang)]) : null,
                   trailingText: it.sets > 1 ? '${it.sets} × ${dosageLabel(it.dosage)}' : dosageLabel(it.dosage),
+                  trailing: js == null
+                      ? null
+                      : Row(mainAxisSize: MainAxisSize.min, children: [
+                          Text(it.sets > 1 ? '${it.sets} × ${dosageLabel(it.dosage)}' : dosageLabel(it.dosage), style: EvenlyText.caption),
+                          IconButton(
+                            tooltip: 'ev.swap.title'.tr(),
+                            icon: const Icon(Icons.swap_horiz_rounded, color: EvenlyColors.textMuted),
+                            onPressed: () => _swap(js, it),
+                          ),
+                        ]),
                 ),
             ],
           const SizedBox(height: 18),

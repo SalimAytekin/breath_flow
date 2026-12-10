@@ -15,6 +15,9 @@ import '../domain/coach_messages.dart';
 import '../domain/energy.dart';
 import '../domain/journey.dart';
 import '../domain/journey_session_builder.dart';
+import '../domain/journey_v2/engine.dart';
+import '../domain/journey_v2/readiness.dart';
+import '../domain/journey_v2/v2_engine.dart';
 import '../domain/session_builder.dart';
 import 'body_labels.dart';
 import 'exercise_detail_screen.dart';
@@ -38,8 +41,11 @@ BuiltSession buildFor(BuildContext context, Program p, int index, {SessionLength
 // ───────────── Hedef Yolculuğu ─────────────
 
 /// Kullanıcının profilinden yolculuk planı (her seferinde aynı girdiyle aynı plan).
+/// V2 yolculukta faz takvimi, gün adları ve toparlanma haftaları V2 motorundan gelir.
 JourneyPlan journeyPlan(BuildContext context) {
   final p = context.read<BodyProfile>();
+  final progress = context.read<BodyProgress>();
+  if (progress.journeyIsV2) return journeyEngineV2(context).planView(journeyUserOf(p), screening: progress.screening);
   return JourneyPlanner.create(
     goals: p.goals,
     experience: p.experience,
@@ -49,25 +55,73 @@ JourneyPlan journeyPlan(BuildContext context) {
   );
 }
 
+/// Motorun gördüğü kullanıcı (yaş yok: kapasite yaşla belirlenmez).
+JourneyUser journeyUserOf(BodyProfile p) => JourneyUser(
+      goals: p.goals,
+      experience: p.experience,
+      activeDays: p.activeDays,
+      minutes: p.minutes,
+      daysPerWeek: p.daysPerWeek,
+      equipment: p.equipment,
+      preferences: p.preferences,
+      weightKg: p.weightKg,
+      targetWeightKg: p.targetWeightKg,
+    );
+
+final _v2Engines = Expando<V2JourneyEngine>();
+
+/// İçerik başına tek V2 motoru (hareket grupları bir kez kurulur).
+V2JourneyEngine journeyEngineV2(BuildContext context) {
+  final ex = context.read<BodyContent>().exercises;
+  return _v2Engines[ex] ??= V2JourneyEngine(ex);
+}
+
+/// Seans uzunluğu seçeneğinin dakikası (V1 ile aynı ölçek).
+int lengthMinutes(int base, SessionLength length) => switch (length) {
+      SessionLength.short => (base * 0.6).round().clamp(5, 60),
+      SessionLength.standard => base,
+      SessionLength.long => (base * 1.5).round().clamp(5, 60),
+    };
+
 /// Sıradaki yolculuk seansının yeri.
 ({int index, int week, int day}) journeyPosition(BuildContext context, JourneyPlan plan) {
   final i = context.read<BodyProgress>().journeyIndex;
   return (index: i, week: i ~/ plan.week.length, day: i % plan.week.length);
 }
 
+/// V2 yolculuğunun sıradaki seansı (kayıt için mutlak sıra ile).
+JourneySession buildJourneyV2(BuildContext context, {Readiness today = Readiness.normal}) {
+  final progress = context.read<BodyProgress>();
+  final s = journeyEngineV2(context)
+      .session(journeyUserOf(context.read<BodyProfile>()), progress.journeyHistory(), progress.journeyIndex, today: today, now: DateTime.now());
+  return JourneySession(
+    built: BuiltSession(
+      programId: BodyProgress.journeyId,
+      sessionIndex: progress.journeyFrom + progress.journeyIndex,
+      title: s.built.title,
+      items: s.built.items,
+      removedCount: s.built.removedCount,
+    ),
+    week: s.week,
+    day: s.day,
+    title: s.title,
+    info: s.info,
+    notes: s.notes,
+    deload: s.deload,
+    countsForProgression: s.countsForProgression,
+    blockedReason: s.blockedReason,
+  );
+}
+
 /// Sıradaki yolculuk seansı. Uzunluk, profildeki dakikayı ölçekler.
 BuiltSession buildJourneySession(BuildContext context, {SessionLength length = SessionLength.standard}) {
-  final plan = journeyPlan(context);
-  final pos = journeyPosition(context, plan);
   final profile = context.read<BodyProfile>();
   final progress = context.read<BodyProgress>();
+  final minutes = lengthMinutes(profile.minutes, length);
+  if (progress.journeyIsV2) return buildJourneyV2(context, today: Readiness(minutes: minutes)).built;
+  final plan = journeyPlan(context);
+  final pos = journeyPosition(context, plan);
   final content = context.read<BodyContent>();
-  final base = profile.minutes;
-  final minutes = switch (length) {
-    SessionLength.short => (base * 0.6).round().clamp(5, 60),
-    SessionLength.standard => base,
-    SessionLength.long => (base * 1.5).round().clamp(5, 60),
-  };
   // Bir haftadan uzun aradan sonra ilk seans %20 hafif (koç mesajıyla aynı kural).
   final step = CoachMessages.comebackStep(progress.intensityFor(BodyProgress.journeyId), lastJourneySession(progress)?.at, DateTime.now());
   final ctx = profile.buildContext(intensityStep: step);

@@ -1575,7 +1575,8 @@
       "notRecorded": "Seans çok kısa olduğu için geçmişe kaydedilmedi.",
       "repSources": "Tekrar kaynakları",
       "kcal": "kcal (yaklaşık)",
-      "easierNote": "{} hareket senin için kolaylaştırıldı."
+      "easierNote": "{} hareket senin için kolaylaştırıldı.",
+      "perItem": "Hareket bazında değerlendir (isteğe bağlı)"
     },
     "effort": {
       "easy": "Kolaydı",
@@ -1664,7 +1665,10 @@
       "quickEvening": "Akşam gevşemek için",
       "quickNight": "Uyumadan önce",
       "quickAfter": "Bugünkü seansın ardından esne",
-      "quickRest": "Dinlenme günü: kısa bir mola yeter"
+      "quickRest": "Dinlenme günü: kısa bir mola yeter",
+      "title": "Bugün",
+      "lowEnergy": "Enerjim düşük",
+      "noGear": "{} yok"
     },
     "progress": {
       "title": "Gelişimin",
@@ -2338,6 +2342,74 @@
       "female": "Kadın",
       "male": "Erkek",
       "unspecified": "Belirtmek istemiyorum"
+    },
+    "v2": {
+      "note": {
+        "conservative": "Sağlık cevaplarına göre temkinli başlıyoruz: daha uzun temel dönem, daha yavaş artış.",
+        "deload": "Bu hafta toparlanma haftası: biraz daha hafif, aynı hareketler.",
+        "adaptiveDeload": "Son seanslar zor geçti; bu hafta yükü biraz azalttık.",
+        "comeback": "{} gün ara verdin; bu seans daha hafif, kademeli geri dönüyoruz.",
+        "lowEnergy": "Düşük enerji: daha az set ve kısa süre. Bu seans ilerlemeyi etkilemez.",
+        "slotSkipped": "{} hareket için güvenli bir seçenek bulunamadı; zorla eklemedik.",
+        "goalsTrimmed": "Süre bu seansta şu hedefe yetmedi: {}. Haftanın diğer günlerinde yer alıyor.",
+        "shortened": "Süreye sığması için {} hareket çıkarıldı.",
+        "limitedTime": "Seçtiğin süre birden çok hedef için kısa; ana hedefe öncelik verdik.",
+        "short": "Bugünkü seans yaklaşık {} dakika; dolgu hareketi eklemedik.",
+        "screeningBlocked": "Sağlık cevaplarına göre önce bir sağlık profesyoneline danışmanı öneriyoruz."
+      }
+    },
+    "swap": {
+      "title": "Hareketi değiştir",
+      "sub": "{} yerine",
+      "none": "Bu yuva için şu an güvenli bir alternatif yok. Bugün atlayabilirsin.",
+      "seeAll": "Tüm uygun hareketleri gör ({})",
+      "apply": "Değiştir",
+      "skipToday": "Bugün atla",
+      "reset": "Hareket tercihlerimi sıfırla",
+      "why": {
+        "muscles": "aynı kaslar",
+        "pattern": "aynı hareket tipi"
+      },
+      "scope": {
+        "today": "Yalnız bugün",
+        "prefer": "Bundan sonra bunu tercih et",
+        "moreOften": "Bunu daha sık göster",
+        "remove": "Eskisini programlardan çıkar"
+      }
+    },
+    "pain": {
+      "button": "Ağrı / rahatsızlık",
+      "title": "Hareketi durdurduk",
+      "redFlags": "Göğüs ağrısı, nefes darlığı, baş dönmesi, çarpıntı, keskin ya da yayılan ağrı varsa seansı bitir.",
+      "severe": "Bu belirtilerden biri var: seansı bitir",
+      "mild": "Olağan zorlanma ya da hafif rahatsızlık:",
+      "tryInstead": "Bunun yerine: {}",
+      "remove": "Bu hareketi bugün çıkar",
+      "safetyMessage": "Seansı güvenliğin için durdurduk. Belirtiler geçmezse ya da şiddetliyse bir sağlık profesyoneline başvur; acil durumda 112'yi ara."
+    },
+    "load": {
+      "same": "Geçen seferki ağırlıkla devam",
+      "heavier": "Bir sonraki sefer biraz daha ağır deneyebilirsin",
+      "lighter": "Bir sonraki sefer biraz hafiflet"
+    },
+    "screen": {
+      "title": "Kısa sağlık kontrolü",
+      "sub": "Evet ise işaretle. Cevapların cihazından çıkmaz; yalnızca sonuç saklanır.",
+      "yes": "Evet",
+      "q": {
+        "heartCondition": "Doktorun kalp rahatsızlığın olduğunu söyledi mi?",
+        "chestPain": "Hareket ederken göğüs ağrısı oluyor mu?",
+        "dizziness": "Baş dönmesiyle denge kaybı ya da bayılma yaşadın mı?",
+        "supervisedOnly": "Doktorun yalnızca gözetim altında egzersiz yapmanı söyledi mi?",
+        "bloodPressure": "Kontrolsüz yüksek tansiyonun var mı?",
+        "chronicCondition": "Diyabet gibi süregen bir rahatsızlığın var mı?",
+        "boneJoint": "Hareketle kötüleşen bir kemik ya da eklem sorunun var mı?",
+        "pregnancySurgery": "Hamile misin ya da son 6 ayda ameliyat oldun mu?"
+      },
+      "conservative": "Temkinli başlayacağız: daha uzun temel dönem, daha yavaş artış.",
+      "needsClearance": "Başlamadan önce bir sağlık profesyoneline danışmanı öneriyoruz. Onay aldıysan aşağıdan işaretle.",
+      "cleared": "Bir sağlık profesyoneli egzersiz yapmamı onayladı",
+      "blocked": "Sağlık cevaplarına göre seanslar, bir sağlık profesyonelinin onayından sonra açılır."
     }
   }
 }
