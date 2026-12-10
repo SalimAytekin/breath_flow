@@ -1,0 +1,966 @@
+# Evenly yolculuk denetimi — ham çıktı (2026-12-10)
+Kaynak: test/review/journey_audit_test.dart. Gerçek JourneyPlanner + JourneySessionBuilder çıktısı.
+Takvim: yolculuk Pazartesi başlar, kullanıcı planlı her günü yapar (aksi belirtilmedikçe).
+
+════════ P01 · 19 yaş · Üniversiteli, hiç spor yapmamış, kilo vermek istiyor
+  seçimler: hedefler=loseWeight deneyim=newcomer şu an aktif gün=0 dk=20 gün=3 ekipman=none tercih= kilo=68.0→60.0
+  plan: toplam 16 hf · fazlar foundation@0+4 development@4+6 strength@10+6 maintenance@16+0 · hafta: lowerCore | upper | fullConditioning · kilo 13-21 hf
+  ── Gün 1: antrenman · seans #1 · hafta 1 · lowerCore · faz foundation · KONTROL TESTİ
+    ısınma: ankle_circles(L1 1x30sn/taraf), march_in_place(L1 1x40sn)
+    ana (dinlenme 30s): squat(L1 2x12tk), standing_hip_extension(L1 2x10tk/taraf), split_squat(L1 2x8tk/taraf), wall_plank(L1 2x20sn), standing_bird_dog(L1 2x6tk/taraf), skater_step(L1 2x30sn)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 17.6 dk
+  ── Gün 3: antrenman · seans #2 · hafta 1 · upper · faz foundation
+    ısınma: chin_tuck(L1 1x10tk), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): wall_push_up(L1 2x10tk), towel_pull_apart(L1 2x8tk), standing_bird_dog(L1 2x6tk/taraf), wall_plank(L1 2x20sn), standing_knee_drive(L1 2x30sn/taraf), standing_side_crunch(L1 2x10tk/taraf)
+    soğuma: upper_trap_stretch(L1 1x30sn/taraf)
+    süre ≈ 17.9 dk
+  ── Gün 7: dinlenme günü (sıradaki seans gösteriliyor) · seans #4 · hafta 2 · lowerCore · faz foundation
+    ısınma: ankle_circles(L1 1x30sn/taraf), march_in_place(L1 1x40sn)
+    ana (dinlenme 30s): squat(L1 2x12tk), standing_hip_extension(L1 2x10tk/taraf), split_squat(L1 2x8tk/taraf), wall_plank(L1 2x20sn), standing_bird_dog(L1 2x6tk/taraf), skater_step(L1 2x30sn)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 17.6 dk
+  ── Gün 14: dinlenme günü (sıradaki seans gösteriliyor) · seans #7 · hafta 3 · lowerCore · faz foundation
+    ısınma: hip_circles(L1 1x8tk/taraf), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): sumo_squat(L1 2x12tk), pick_up_hinge(L1 2x8tk), split_squat(L1 2x8tk/taraf), wall_plank(L1 2x20sn), standing_bird_dog(L1 2x6tk/taraf), standing_knee_drive(L1 2x30sn/taraf)
+    soğuma: standing_quad_stretch(L1 1x30sn/taraf)
+    süre ≈ 17.2 dk
+  ── Gün 21: dinlenme günü (sıradaki seans gösteriliyor) · seans #10 · hafta 4 · lowerCore · faz foundation · TOPARLANMA
+    ısınma: hip_circles(L1 1x8tk/taraf), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): sumo_squat(L1 1x10tk), pick_up_hinge(L1 1x6tk), split_squat(L1 1x6tk/taraf), wall_plank(L1 1x16sn), standing_bird_dog(L1 1x5tk/taraf), standing_knee_drive(L1 1x24sn/taraf), standing_side_crunch(L1 1x8tk/taraf), step_jack(L1 1x32sn)
+    soğuma: standing_quad_stretch(L1 1x30sn/taraf)
+    süre ≈ 11.9 dk
+  ── Gün 30: dinlenme günü (sıradaki seans gösteriliyor) · seans #14 · hafta 5 · upper · faz development
+    ısınma: neck_side_bend(L1 1x6tk/taraf), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): wall_push_up(L1 3x11tk), towel_pull_apart(L1 3x9tk), push_up(L2 3x11tk), standing_bird_dog(L1 3x7tk/taraf), ytw_raise(L2 3x7tk)
+    soğuma: upper_trap_stretch(L1 1x30sn/taraf)
+    süre ≈ 20.4 dk
+  30 gün: 13 seans · 16 farklı ana hareket · en sık: wall_plank×13, split_squat×9, standing_bird_dog×9, wall_push_up×8
+  1. hafta kalıp başına set: cardio 10, coreAntiExt 6, squat 4, lunge 4, coreAntiRot 4, pushH 4, pullH 4, hinge 2, coreFlex 2
+
+════════ P02 · 22 yaş · Düzenli spor yapan, kas hedefli, dambıllı
+  seçimler: hedefler=buildMuscle deneyim=regular şu an aktif gün=3 dk=45 gün=4 ekipman=dumbbell,mat tercih=
+  plan: toplam 16 hf · fazlar foundation@0+2 development@2+7 strength@9+7 maintenance@16+0 · hafta: lower | upper | conditioningCore | fullA
+  ── Gün 1: antrenman · seans #1 · hafta 1 · lower · faz foundation · KONTROL TESTİ
+    ısınma: ankle_circles(L1 1x30sn/taraf)
+    ana (dinlenme 30s): dumbbell_sumo_squat(L2 2x10tk), glute_bridge(L1 2x12tk), dumbbell_split_squat(L2 2x8tk/taraf), dumbbell_glute_bridge(L1 2x12tk), dumbbell_lateral_raise(L1 2x12tk), dead_bug(L1 2x8tk/taraf), march_in_place(L1 2x40sn), standing_bird_dog(L1 2x6tk/taraf), standing_side_crunch(L1 2x10tk/taraf), step_jack(L1 2x40sn), neck_rotation(L1 2x6tk/taraf), heel_toe_walk(L1 2x10tk), dumbbell_biceps_curl(L1 2x12tk)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 33.7 dk
+  ── Gün 3: dinlenme günü (sıradaki seans gösteriliyor) · seans #3 · hafta 1 · conditioningCore · faz foundation
+    ısınma: cat_cow(L1 1x10tk), march_in_place(L1 1x40sn)
+    ana (dinlenme 20s): butt_kicks(L1 2x30sn), wall_plank(L1 2x20sn), standing_knee_drive(L1 2x30sn/taraf), bird_dog(L1 2x8tk/taraf), skater_step(L1 2x30sn), standing_side_crunch(L1 2x10tk/taraf), dead_bug(L1 2x8tk/taraf), step_jack(L1 2x40sn), side_plank(L1 2x20sn/taraf), bicycle_crunch(L2 2x10tk/taraf), jumping_jack(L1 2x30sn), ankle_circles(L1 2x30sn/taraf), single_leg_stand(L1 2x20sn/taraf), dumbbell_biceps_curl(L1 2x12tk)
+    soğuma: doorway_chest_stretch(L1 1x30sn/taraf)
+    süre ≈ 33.1 dk
+  ── Gün 7: dinlenme günü (sıradaki seans gösteriliyor) · seans #5 · hafta 2 · lower · faz foundation
+    ısınma: ankle_circles(L1 1x30sn/taraf)
+    ana (dinlenme 30s): dumbbell_sumo_squat(L2 2x10tk), glute_bridge(L1 2x12tk), dumbbell_split_squat(L2 2x8tk/taraf), dumbbell_glute_bridge(L1 2x12tk), dumbbell_lateral_raise(L1 2x12tk), dead_bug(L1 2x8tk/taraf), march_in_place(L1 2x40sn), standing_bird_dog(L1 2x6tk/taraf), standing_side_crunch(L1 2x10tk/taraf), step_jack(L1 2x40sn), neck_rotation(L1 2x6tk/taraf), heel_toe_walk(L1 2x10tk), dumbbell_biceps_curl(L1 2x12tk)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 33.7 dk
+  ── Gün 14: dinlenme günü (sıradaki seans gösteriliyor) · seans #9 · hafta 3 · lower · faz development
+    ısınma: hip_circles(L1 1x8tk/taraf)
+    ana (dinlenme 30s): goblet_squat(L2 4x11tk), dumbbell_rdl(L2 4x11tk), side_lunge(L2 4x9tk/taraf), dumbbell_glute_bridge(L1 4x13tk), dumbbell_lying_triceps_extension(L2 4x11tk), plank(L2 4x33sn), jump_squat(L2 4x11tk), shoulder_tap(L2 4x11tk/taraf)
+    soğuma: childs_pose(L1 1x45sn)
+    süre ≈ 40.0 dk
+  ── Gün 21: dinlenme günü (sıradaki seans gösteriliyor) · seans #13 · hafta 4 · lower · faz development · TOPARLANMA
+    ısınma: hip_circles(L1 1x8tk/taraf)
+    ana (dinlenme 30s): goblet_squat(L2 2x9tk), dumbbell_rdl(L2 2x9tk), side_lunge(L2 2x7tk/taraf), dumbbell_glute_bridge(L1 2x11tk), dumbbell_lying_triceps_extension(L2 2x9tk), plank(L2 2x26sn), jump_squat(L2 2x9tk), shoulder_tap(L2 2x9tk/taraf), bicycle_crunch(L2 2x9tk/taraf), step_back_burpee(L2 2x7tk), neck_side_bend(L1 2x5tk/taraf)
+    soğuma: childs_pose(L1 1x45sn)
+    süre ≈ 25.9 dk
+  ── Gün 30: antrenman · seans #18 · hafta 5 · upper · faz development
+    ısınma: neck_side_bend(L1 1x6tk/taraf), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): push_up(L2 4x11tk), dumbbell_row(L2 4x11tk/taraf), dumbbell_shoulder_press(L2 4x11tk), shoulder_tap(L2 4x11tk/taraf), dumbbell_reverse_fly(L2 4x13tk), plank(L2 4x33sn), high_knees(L2 4x33sn)
+    soğuma: upper_trap_stretch(L1 1x30sn/taraf)
+    süre ≈ 37.4 dk
+  30 gün: 18 seans · 53 farklı ana hareket · en sık: shoulder_tap×10, standing_side_crunch×9, step_jack×8, bicycle_crunch×7
+  1. hafta kalıp başına set: cardio 22, coreAntiExt 12, coreAntiRot 12, accessory 10, coreFlex 10, mobility 8, balance 8, hinge 6, pullH 6, squat 4, pushH 4, lunge 2, pushV 2
+
+════════ P03 · 23 yaş · Esneklik + duruş, matı var, ara vermiş
+  seçimler: hedefler=flexibility>posture deneyim=returning şu an aktif gün=1 dk=15 gün=3 ekipman=mat tercih=
+  plan: toplam 8 hf · fazlar foundation@0+4 development@4+4 maintenance@8+0 · hafta: mobilityFlow | fullA | mobilityFlow
+  ── Gün 1: antrenman · seans #1 · hafta 1 · mobilityFlow · faz foundation · KONTROL TESTİ
+    ısınma: ankle_circles(L1 1x30sn/taraf)
+    ana (dinlenme 30s): arm_circles(L1 1x30sn), chin_tuck(L1 1x10tk), hip_flexor_stretch(L1 1x30sn/taraf), neck_rotation(L1 1x6tk/taraf), upper_trap_stretch(L1 1x30sn/taraf), tandem_stance(L1 1x20sn/taraf), cat_cow(L1 1x10tk)
+    soğuma: calf_stretch(L1 1x30sn/taraf), box_breathing(L1 1x60sn)
+    süre ≈ 12.2 dk
+  ── Gün 3: antrenman · seans #2 · hafta 1 · fullA · faz foundation
+    ısınma: arm_circles(L1 1x30sn), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): sumo_squat(L1 2x12tk), knee_push_up(L1 2x10tk), standing_hip_extension(L1 2x10tk/taraf), prone_elbow_row(L1 2x10tk), wall_plank(L1 2x20sn)
+    soğuma: childs_pose(L1 1x45sn)
+    süre ≈ 13.5 dk
+  ── Gün 7: dinlenme günü (sıradaki seans gösteriliyor) · seans #4 · hafta 2 · mobilityFlow · faz foundation
+    ısınma: ankle_circles(L1 1x30sn/taraf)
+    ana (dinlenme 30s): arm_circles(L1 1x30sn), chin_tuck(L1 1x10tk), hip_flexor_stretch(L1 1x30sn/taraf), neck_rotation(L1 1x6tk/taraf), upper_trap_stretch(L1 1x30sn/taraf), tandem_stance(L1 1x20sn/taraf), cat_cow(L1 1x10tk)
+    soğuma: calf_stretch(L1 1x30sn/taraf), box_breathing(L1 1x60sn)
+    süre ≈ 12.2 dk
+  ── Gün 14: dinlenme günü (sıradaki seans gösteriliyor) · seans #7 · hafta 3 · mobilityFlow · faz foundation
+    ısınma: arm_circles(L1 1x30sn)
+    ana (dinlenme 30s): cat_cow(L1 1x10tk), hip_circles(L1 1x8tk/taraf), side_bend_stretch(L1 1x20sn/taraf), neck_side_bend(L1 1x6tk/taraf), calf_stretch(L1 1x30sn/taraf), heel_toe_walk(L1 1x10tk), chin_tuck(L1 1x10tk), standing_quad_stretch(L1 1x30sn/taraf)
+    soğuma: childs_pose(L1 1x45sn), diaphragmatic_breathing(L1 1x60sn)
+    süre ≈ 12.8 dk
+  ── Gün 21: dinlenme günü (sıradaki seans gösteriliyor) · seans #10 · hafta 4 · mobilityFlow · faz foundation · TOPARLANMA
+    ısınma: arm_circles(L1 1x30sn)
+    ana (dinlenme 30s): cat_cow(L1 1x10tk), hip_circles(L1 1x8tk/taraf), side_bend_stretch(L1 1x20sn/taraf), neck_side_bend(L1 1x6tk/taraf), calf_stretch(L1 1x30sn/taraf), heel_toe_walk(L1 1x10tk)
+    soğuma: childs_pose(L1 1x45sn), diaphragmatic_breathing(L1 1x60sn)
+    süre ≈ 10.2 dk
+  ── Gün 30: dinlenme günü (sıradaki seans gösteriliyor) · seans #14 · hafta 5 · fullA · faz development
+    ısınma: chin_tuck(L1 1x10tk), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): sumo_squat(L1 3x13tk), knee_push_up(L1 3x11tk), pick_up_hinge(L1 3x9tk), prone_elbow_row(L1 3x11tk)
+    soğuma: hip_flexor_stretch(L1 1x30sn/taraf)
+    süre ≈ 15.4 dk
+  30 gün: 13 seans · 33 farklı ana hareket · en sık: upper_trap_stretch×5, calf_stretch×5, chin_tuck×4, hip_flexor_stretch×4
+  1. hafta kalıp başına set: mobility 8, flexibility 5, balance 2, squat 2, pushH 2, hinge 2, pullH 2, coreAntiExt 2
+
+════════ P04 · 24 yaş · Kondisyon + kilo, deneyimli, ekipmansız, 5 gün
+  seçimler: hedefler=conditioning>loseWeight deneyim=regular şu an aktif gün=3 dk=30 gün=5 ekipman=none tercih= kilo=80.0→74.0
+  plan: toplam 12 hf · fazlar foundation@0+2 development@2+5 strength@7+5 maintenance@12+0 · hafta: lower | upper | conditioningCore | fullA | activeRecovery
+  ── Gün 1: antrenman · seans #1 · hafta 1 · lower · faz foundation · KONTROL TESTİ
+    ısınma: ankle_circles(L1 1x30sn/taraf)
+    ana (dinlenme 30s): squat(L1 2x12tk), standing_hip_extension(L1 2x10tk/taraf), split_squat(L1 2x8tk/taraf), pick_up_hinge(L1 2x8tk), calf_raise(L1 2x15tk), wall_plank(L1 2x20sn), march_in_place(L1 2x40sn), standing_bird_dog(L1 2x6tk/taraf), standing_side_crunch(L1 2x10tk/taraf)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 24.6 dk
+  ── Gün 3: antrenman · seans #3 · hafta 1 · conditioningCore · faz foundation
+    ısınma: chin_tuck(L1 1x10tk), march_in_place(L1 1x40sn)
+    ana (dinlenme 20s): butt_kicks(L1 2x30sn), wall_plank(L1 2x20sn), standing_knee_drive(L1 2x30sn/taraf), standing_bird_dog(L1 2x6tk/taraf), skater_step(L1 2x30sn), standing_side_crunch(L1 2x10tk/taraf), step_jack(L1 2x40sn), shoulder_tap(L2 2x10tk/taraf), jumping_jack(L1 2x30sn), hip_hinge_drill(L1 2x10tk), single_leg_stand(L1 2x20sn/taraf)
+    soğuma: side_bend_stretch(L1 1x20sn/taraf)
+    süre ≈ 25.4 dk
+  ── Gün 7: dinlenme günü (sıradaki seans gösteriliyor) · seans #6 · hafta 2 · lower · faz foundation
+    ısınma: ankle_circles(L1 1x30sn/taraf)
+    ana (dinlenme 30s): squat(L1 2x12tk), standing_hip_extension(L1 2x10tk/taraf), split_squat(L1 2x8tk/taraf), pick_up_hinge(L1 2x8tk), calf_raise(L1 2x15tk), wall_plank(L1 2x20sn), march_in_place(L1 2x40sn), standing_bird_dog(L1 2x6tk/taraf), standing_side_crunch(L1 2x10tk/taraf)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 24.6 dk
+  ── Gün 14: dinlenme günü (sıradaki seans gösteriliyor) · seans #11 · hafta 3 · lower · faz development
+    ısınma: hip_circles(L1 1x8tk/taraf)
+    ana (dinlenme 30s): wall_sit(L2 4x33sn), pick_up_hinge(L1 4x9tk), side_lunge(L2 4x9tk/taraf), standing_hip_extension(L1 4x11tk/taraf), calf_raise(L1 4x17tk)
+    soğuma: standing_quad_stretch(L1 1x30sn/taraf)
+    süre ≈ 27.8 dk
+  ── Gün 21: dinlenme günü (sıradaki seans gösteriliyor) · seans #16 · hafta 4 · lower · faz development · TOPARLANMA
+    ısınma: hip_circles(L1 1x8tk/taraf)
+    ana (dinlenme 30s): wall_sit(L2 2x26sn), pick_up_hinge(L1 2x7tk), side_lunge(L2 2x7tk/taraf), standing_hip_extension(L1 2x9tk/taraf), calf_raise(L1 2x13tk), wall_plank(L1 2x18sn), jump_squat(L2 2x9tk)
+    soğuma: standing_quad_stretch(L1 1x30sn/taraf)
+    süre ≈ 17.1 dk
+  ── Gün 30: antrenman · seans #22 · hafta 5 · upper · faz development
+    ısınma: neck_side_bend(L1 1x6tk/taraf), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): push_up(L2 4x11tk), ytw_raise(L2 4x7tk), wall_push_up(L1 4x11tk), shoulder_tap(L2 4x11tk/taraf), towel_pull_apart(L1 4x9tk)
+    soğuma: upper_trap_stretch(L1 1x30sn/taraf)
+    süre ≈ 26.8 dk
+  30 gün: 22 seans · 46 farklı ana hareket · en sık: wall_plank×14, standing_side_crunch×11, shoulder_tap×10, standing_bird_dog×9
+  1. hafta kalıp başına set: cardio 20, coreAntiRot 12, coreAntiExt 8, coreFlex 8, mobility 7, hinge 6, pushH 6, pullH 6, squat 4, balance 4, lunge 2, accessory 2, flexibility 2
+
+════════ P05 · 21 yaş · Yurtta kalan, sessiz olmalı, günde 10 dk
+  seçimler: hedefler=posture deneyim=newcomer şu an aktif gün=0 dk=10 gün=2 ekipman=none tercih=quiet
+  plan: toplam 8 hf · fazlar foundation@0+4 development@4+4 maintenance@8+0 · hafta: postureBack | coreHips
+  ── Gün 1: antrenman · seans #1 · hafta 1 · postureBack · faz foundation · KONTROL TESTİ
+    ısınma: arm_circles(L1 1x30sn)
+    ana (dinlenme 30s): towel_pull_apart(L1 2x8tk), standing_hip_extension(L1 2x10tk/taraf), standing_bird_dog(L1 2x6tk/taraf)
+    soğuma: doorway_chest_stretch(L1 1x30sn/taraf)
+    süre ≈ 10.1 dk
+  ── Gün 3: dinlenme günü (sıradaki seans gösteriliyor) · seans #2 · hafta 1 · coreHips · faz foundation
+    ısınma: hip_circles(L1 1x8tk/taraf)
+    ana (dinlenme 30s): standing_hip_extension(L1 2x10tk/taraf), wall_plank(L1 2x20sn), standing_bird_dog(L1 2x6tk/taraf)
+    soğuma: standing_quad_stretch(L1 1x30sn/taraf)
+    süre ≈ 9.5 dk
+  ── Gün 7: dinlenme günü (sıradaki seans gösteriliyor) · seans #3 · hafta 2 · postureBack · faz foundation
+    ısınma: arm_circles(L1 1x30sn)
+    ana (dinlenme 30s): towel_pull_apart(L1 2x8tk), standing_hip_extension(L1 2x10tk/taraf), standing_bird_dog(L1 2x6tk/taraf)
+    soğuma: doorway_chest_stretch(L1 1x30sn/taraf)
+    süre ≈ 10.1 dk
+  ── Gün 14: dinlenme günü (sıradaki seans gösteriliyor) · seans #5 · hafta 3 · postureBack · faz foundation
+    ısınma: chin_tuck(L1 1x10tk)
+    ana (dinlenme 30s): towel_pull_apart(L1 2x8tk), pick_up_hinge(L1 2x8tk), standing_bird_dog(L1 2x6tk/taraf), wall_angel(L1 2x10tk)
+    soğuma: upper_trap_stretch(L1 1x30sn/taraf)
+    süre ≈ 11.0 dk
+  ── Gün 21: dinlenme günü (sıradaki seans gösteriliyor) · seans #7 · hafta 4 · postureBack · faz foundation · TOPARLANMA
+    ısınma: chin_tuck(L1 1x10tk)
+    ana (dinlenme 30s): towel_pull_apart(L1 1x6tk), pick_up_hinge(L1 1x6tk), standing_bird_dog(L1 1x5tk/taraf), wall_angel(L1 1x8tk)
+    soğuma: upper_trap_stretch(L1 1x30sn/taraf)
+    süre ≈ 6.0 dk
+  ── Gün 30: dinlenme günü (sıradaki seans gösteriliyor) · seans #10 · hafta 5 · coreHips · faz development
+    ısınma: standing_pelvic_tilt(L1 1x12tk)
+    ana (dinlenme 30s): standing_hip_extension(L1 2x11tk/taraf), wall_plank(L1 2x22sn), standing_bird_dog(L1 2x7tk/taraf)
+    soğuma: standing_quad_stretch(L1 1x30sn/taraf)
+    süre ≈ 9.8 dk
+  30 gün: 9 seans · 9 farklı ana hareket · en sık: standing_bird_dog×9, towel_pull_apart×5, standing_hip_extension×5, wall_plank×4
+  1. hafta kalıp başına set: hinge 4, coreAntiRot 4, pullH 2, coreAntiExt 2
+
+════════ P06 · 27 yaş · Masa başı, duruş + esneklik, sandalye, 10 dk × 5 gün
+  seçimler: hedefler=posture>flexibility deneyim=newcomer şu an aktif gün=0 dk=10 gün=5 ekipman=chair tercih=
+  plan: toplam 8 hf · fazlar foundation@0+4 development@4+4 maintenance@8+0 · hafta: postureBack | coreHips | postureNeck | fullA | mobilityFlow
+  ── Gün 1: antrenman · seans #1 · hafta 1 · postureBack · faz foundation · KONTROL TESTİ
+    ısınma: arm_circles(L1 1x30sn)
+    ana (dinlenme 30s): towel_pull_apart(L1 2x8tk), standing_hip_extension(L1 2x10tk/taraf), standing_bird_dog(L1 2x6tk/taraf)
+    soğuma: doorway_chest_stretch(L1 1x30sn/taraf)
+    süre ≈ 10.1 dk
+  ── Gün 3: antrenman · seans #3 · hafta 1 · postureNeck · faz foundation
+    ısınma: neck_rotation(L1 1x6tk/taraf)
+    ana (dinlenme 30s): chin_tuck(L1 2x10tk), towel_pull_apart(L1 2x8tk), scapular_retraction(L1 2x12tk), wall_plank(L1 2x20sn)
+    soğuma: doorway_chest_stretch(L1 1x30sn/taraf)
+    süre ≈ 10.6 dk
+  ── Gün 7: dinlenme günü (sıradaki seans gösteriliyor) · seans #6 · hafta 2 · postureBack · faz foundation
+    ısınma: arm_circles(L1 1x30sn)
+    ana (dinlenme 30s): towel_pull_apart(L1 2x8tk), standing_hip_extension(L1 2x10tk/taraf), standing_bird_dog(L1 2x6tk/taraf)
+    soğuma: doorway_chest_stretch(L1 1x30sn/taraf)
+    süre ≈ 10.1 dk
+  ── Gün 14: dinlenme günü (sıradaki seans gösteriliyor) · seans #11 · hafta 3 · postureBack · faz foundation
+    ısınma: chin_tuck(L1 1x10tk)
+    ana (dinlenme 30s): towel_pull_apart(L1 2x8tk), pick_up_hinge(L1 2x8tk), standing_bird_dog(L1 2x6tk/taraf)
+    soğuma: upper_trap_stretch(L1 1x30sn/taraf)
+    süre ≈ 8.9 dk
+  ── Gün 21: dinlenme günü (sıradaki seans gösteriliyor) · seans #16 · hafta 4 · postureBack · faz foundation · TOPARLANMA
+    ısınma: chin_tuck(L1 1x10tk)
+    ana (dinlenme 30s): towel_pull_apart(L1 1x6tk), pick_up_hinge(L1 1x6tk), standing_bird_dog(L1 1x5tk/taraf), scapular_retraction(L1 1x10tk)
+    soğuma: upper_trap_stretch(L1 1x30sn/taraf)
+    süre ≈ 6.1 dk
+  ── Gün 30: antrenman · seans #22 · hafta 5 · coreHips · faz development
+    ısınma: standing_pelvic_tilt(L1 1x12tk)
+    ana (dinlenme 30s): standing_hip_extension(L1 2x11tk/taraf), incline_plank(L1 2x33sn), standing_bird_dog(L1 2x7tk/taraf)
+    soğuma: seated_forward_fold(L1 1x30sn)
+    süre ≈ 9.7 dk
+  30 gün: 22 seans · 28 farklı ana hareket · en sık: towel_pull_apart×13, standing_bird_dog×10, incline_plank×9, standing_hip_extension×8
+  1. hafta kalıp başına set: mobility 7, pullH 5, hinge 5, coreAntiExt 5, coreAntiRot 4, flexibility 2, squat 1, pushH 1, balance 1
+
+════════ P07 · 29 yaş · Deneyimli, kas + kilo, dambıl + halter
+  seçimler: hedefler=buildMuscle>loseWeight deneyim=regular şu an aktif gün=3 dk=30 gün=4 ekipman=dumbbell,barbell,mat tercih= kilo=72.0→66.0
+  plan: toplam 16 hf · fazlar foundation@0+2 development@2+7 strength@9+7 maintenance@16+0 · hafta: lower | upper | conditioningCore | fullA
+  ── Gün 1: antrenman · seans #1 · hafta 1 · lower · faz foundation · KONTROL TESTİ
+    ısınma: ankle_circles(L1 1x30sn/taraf)
+    ana (dinlenme 30s): dumbbell_sumo_squat(L2 2x10tk), glute_bridge(L1 2x12tk), dumbbell_split_squat(L2 2x8tk/taraf), dumbbell_glute_bridge(L1 2x12tk), dumbbell_calf_raise(L1 2x15tk), dead_bug(L1 2x8tk/taraf), march_in_place(L1 2x40sn), standing_bird_dog(L1 2x6tk/taraf), standing_side_crunch(L1 2x10tk/taraf)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 24.9 dk
+  ── Gün 3: dinlenme günü (sıradaki seans gösteriliyor) · seans #3 · hafta 1 · conditioningCore · faz foundation
+    ısınma: cat_cow(L1 1x10tk), march_in_place(L1 1x40sn)
+    ana (dinlenme 20s): butt_kicks(L1 2x30sn), wall_plank(L1 2x20sn), standing_knee_drive(L1 2x30sn/taraf), bird_dog(L1 2x8tk/taraf), skater_step(L1 2x30sn), standing_side_crunch(L1 2x10tk/taraf), dead_bug(L1 2x8tk/taraf), step_jack(L1 2x40sn), side_plank(L1 2x20sn/taraf), bicycle_crunch(L2 2x10tk/taraf)
+    soğuma: doorway_chest_stretch(L1 1x30sn/taraf)
+    süre ≈ 24.5 dk
+  ── Gün 7: dinlenme günü (sıradaki seans gösteriliyor) · seans #5 · hafta 2 · lower · faz foundation
+    ısınma: ankle_circles(L1 1x30sn/taraf)
+    ana (dinlenme 30s): dumbbell_sumo_squat(L2 2x10tk), glute_bridge(L1 2x12tk), dumbbell_split_squat(L2 2x8tk/taraf), dumbbell_glute_bridge(L1 2x12tk), dumbbell_calf_raise(L1 2x15tk), dead_bug(L1 2x8tk/taraf), march_in_place(L1 2x40sn), standing_bird_dog(L1 2x6tk/taraf), standing_side_crunch(L1 2x10tk/taraf)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 24.9 dk
+  ── Gün 14: dinlenme günü (sıradaki seans gösteriliyor) · seans #9 · hafta 3 · lower · faz development
+    ısınma: hip_circles(L1 1x8tk/taraf)
+    ana (dinlenme 30s): goblet_squat(L2 4x11tk), barbell_rdl(L2 4x9tk), side_lunge(L2 4x9tk/taraf), dumbbell_rdl(L2 4x11tk), dumbbell_lying_triceps_extension(L2 4x11tk)
+    soğuma: childs_pose(L1 1x45sn)
+    süre ≈ 24.1 dk
+  ── Gün 21: dinlenme günü (sıradaki seans gösteriliyor) · seans #13 · hafta 4 · lower · faz development · TOPARLANMA
+    ısınma: hip_circles(L1 1x8tk/taraf)
+    ana (dinlenme 30s): goblet_squat(L2 2x9tk), barbell_rdl(L2 2x7tk), side_lunge(L2 2x7tk/taraf), dumbbell_rdl(L2 2x9tk), dumbbell_lying_triceps_extension(L2 2x9tk), plank(L2 2x26sn), jump_squat(L2 2x9tk), shoulder_tap(L2 2x9tk/taraf)
+    soğuma: childs_pose(L1 1x45sn)
+    süre ≈ 18.8 dk
+  ── Gün 30: antrenman · seans #18 · hafta 5 · upper · faz development
+    ısınma: neck_side_bend(L1 1x6tk/taraf), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): push_up(L2 4x11tk), dumbbell_row(L2 4x11tk/taraf), dumbbell_shoulder_press(L2 4x11tk), shoulder_tap(L2 4x11tk/taraf), dumbbell_reverse_fly(L2 4x13tk)
+    soğuma: upper_trap_stretch(L1 1x30sn/taraf)
+    süre ≈ 28.8 dk
+  30 gün: 18 seans · 42 farklı ana hareket · en sık: standing_side_crunch×8, dumbbell_reverse_fly×7, dead_bug×6, standing_bird_dog×6
+  1. hafta kalıp başına set: cardio 16, coreAntiExt 12, coreAntiRot 12, coreFlex 10, hinge 6, pullH 6, squat 4, pushH 4, lunge 2, accessory 2, pushV 2
+
+════════ P08 · 31 yaş · Yeniden başlayan, fazla kilolu, diz hassas, zıplamasız
+  seçimler: hedefler=loseWeight deneyim=returning şu an aktif gün=1 dk=20 gün=3 ekipman=none tercih=noJumping,kneeFriendly kilo=98.0→85.0
+  plan: toplam 26 hf · fazlar foundation@0+4 development@4+11 strength@15+11 maintenance@26+0 · hafta: lowerCore | upper | fullConditioning · kilo 21-34 hf
+  ── Gün 1: antrenman · seans #1 · hafta 1 · lowerCore · faz foundation · KONTROL TESTİ
+    ısınma: ankle_circles(L1 1x30sn/taraf), march_in_place(L1 1x40sn)
+    ana (dinlenme 30s): squat(L1 2x12tk), standing_hip_extension(L1 2x10tk/taraf), pick_up_hinge(L1 2x8tk), wall_plank(L1 2x20sn), standing_bird_dog(L1 2x6tk/taraf), skater_step(L1 2x30sn)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 16.8 dk
+  ── Gün 3: antrenman · seans #2 · hafta 1 · upper · faz foundation
+    ısınma: chin_tuck(L1 1x10tk), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): wall_push_up(L1 2x10tk), towel_pull_apart(L1 2x8tk), standing_bird_dog(L1 2x6tk/taraf), wall_plank(L1 2x20sn), standing_knee_drive(L1 2x30sn/taraf), standing_side_crunch(L1 2x10tk/taraf)
+    soğuma: upper_trap_stretch(L1 1x30sn/taraf)
+    süre ≈ 17.9 dk
+  ── Gün 7: dinlenme günü (sıradaki seans gösteriliyor) · seans #4 · hafta 2 · lowerCore · faz foundation
+    ısınma: ankle_circles(L1 1x30sn/taraf), march_in_place(L1 1x40sn)
+    ana (dinlenme 30s): squat(L1 2x12tk), standing_hip_extension(L1 2x10tk/taraf), pick_up_hinge(L1 2x8tk), wall_plank(L1 2x20sn), standing_bird_dog(L1 2x6tk/taraf), skater_step(L1 2x30sn)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 16.8 dk
+  ── Gün 14: dinlenme günü (sıradaki seans gösteriliyor) · seans #7 · hafta 3 · lowerCore · faz foundation
+    ısınma: hip_circles(L1 1x8tk/taraf), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): sumo_squat(L1 2x12tk), pick_up_hinge(L1 2x8tk), standing_hip_extension(L1 2x10tk/taraf), wall_plank(L1 2x20sn), standing_bird_dog(L1 2x6tk/taraf), standing_knee_drive(L1 2x30sn/taraf)
+    soğuma: standing_quad_stretch(L1 1x30sn/taraf)
+    süre ≈ 17.6 dk
+  ── Gün 21: dinlenme günü (sıradaki seans gösteriliyor) · seans #10 · hafta 4 · lowerCore · faz foundation · TOPARLANMA
+    ısınma: hip_circles(L1 1x8tk/taraf), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): sumo_squat(L1 1x10tk), pick_up_hinge(L1 1x6tk), standing_hip_extension(L1 1x8tk/taraf), wall_plank(L1 1x16sn), standing_bird_dog(L1 1x5tk/taraf), standing_knee_drive(L1 1x24sn/taraf), standing_side_crunch(L1 1x8tk/taraf), step_jack(L1 1x32sn)
+    soğuma: standing_quad_stretch(L1 1x30sn/taraf)
+    süre ≈ 12.1 dk
+  ── Gün 30: dinlenme günü (sıradaki seans gösteriliyor) · seans #14 · hafta 5 · upper · faz development
+    ısınma: neck_side_bend(L1 1x6tk/taraf), standing_knee_drive(L1 1x30sn/taraf)
+    ana (dinlenme 30s): wall_push_up(L1 3x11tk), towel_pull_apart(L1 3x9tk), push_up(L2 3x11tk), standing_bird_dog(L1 3x7tk/taraf), ytw_raise(L2 3x7tk)
+    soğuma: upper_trap_stretch(L1 1x30sn/taraf)
+    süre ≈ 20.7 dk
+  30 gün: 13 seans · 15 farklı ana hareket · en sık: wall_plank×13, standing_bird_dog×10, wall_push_up×8, towel_pull_apart×8
+  1. hafta kalıp başına set: cardio 10, squat 6, coreAntiExt 6, hinge 4, coreAntiRot 4, pushH 4, pullH 4, coreFlex 2
+
+════════ P09 · 33 yaş · Yeni başlayan, denge hedefi, ekipmansız
+  seçimler: hedefler=balance deneyim=newcomer şu an aktif gün=0 dk=15 gün=3 ekipman=none tercih=
+  plan: toplam 8 hf · fazlar foundation@0+4 development@4+4 maintenance@8+0 · hafta: balanceLegs | fullA | balanceLegs
+  ── Gün 1: antrenman · seans #1 · hafta 1 · balanceLegs · faz foundation · KONTROL TESTİ
+    ısınma: ankle_circles(L1 1x30sn/taraf), march_in_place(L1 1x40sn)
+    ana (dinlenme 30s): heel_toe_walk(L1 2x10tk), sumo_squat(L1 2x12tk), single_leg_stand(L1 2x20sn/taraf), split_squat(L1 2x8tk/taraf), standing_bird_dog(L1 2x6tk/taraf)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 15.2 dk
+  ── Gün 3: antrenman · seans #2 · hafta 1 · fullA · faz foundation
+    ısınma: arm_circles(L1 1x30sn), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): sumo_squat(L1 2x12tk), wall_push_up(L1 2x10tk), standing_hip_extension(L1 2x10tk/taraf), towel_pull_apart(L1 2x8tk), wall_plank(L1 2x20sn)
+    soğuma: doorway_chest_stretch(L1 1x30sn/taraf)
+    süre ≈ 14.4 dk
+  ── Gün 7: dinlenme günü (sıradaki seans gösteriliyor) · seans #4 · hafta 2 · balanceLegs · faz foundation
+    ısınma: ankle_circles(L1 1x30sn/taraf), march_in_place(L1 1x40sn)
+    ana (dinlenme 30s): heel_toe_walk(L1 2x10tk), sumo_squat(L1 2x12tk), single_leg_stand(L1 2x20sn/taraf), split_squat(L1 2x8tk/taraf), standing_bird_dog(L1 2x6tk/taraf)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 15.2 dk
+  ── Gün 14: dinlenme günü (sıradaki seans gösteriliyor) · seans #7 · hafta 3 · balanceLegs · faz foundation
+    ısınma: hip_circles(L1 1x8tk/taraf), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): single_leg_stand(L1 2x20sn/taraf), squat(L1 2x12tk), tandem_stance(L1 2x20sn/taraf), split_squat(L1 2x8tk/taraf), standing_bird_dog(L1 2x6tk/taraf)
+    soğuma: standing_quad_stretch(L1 1x30sn/taraf)
+    süre ≈ 15.3 dk
+  ── Gün 21: dinlenme günü (sıradaki seans gösteriliyor) · seans #10 · hafta 4 · balanceLegs · faz foundation · TOPARLANMA
+    ısınma: hip_circles(L1 1x8tk/taraf), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): single_leg_stand(L1 1x16sn/taraf), squat(L1 1x10tk), tandem_stance(L1 1x16sn/taraf), split_squat(L1 1x6tk/taraf), standing_bird_dog(L1 1x5tk/taraf)
+    soğuma: standing_quad_stretch(L1 1x30sn/taraf)
+    süre ≈ 8.6 dk
+  ── Gün 30: dinlenme günü (sıradaki seans gösteriliyor) · seans #14 · hafta 5 · fullA · faz development
+    ısınma: hip_circles(L1 1x8tk/taraf), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): sumo_squat(L1 2x13tk), wall_push_up(L1 2x11tk), standing_hip_extension(L1 2x11tk/taraf), towel_pull_apart(L1 2x9tk)
+    soğuma: standing_quad_stretch(L1 1x30sn/taraf)
+    süre ≈ 13.5 dk
+  30 gün: 13 seans · 13 farklı ana hareket · en sık: split_squat×9, standing_bird_dog×9, single_leg_stand×8, sumo_squat×7
+  1. hafta kalıp başına set: balance 8, squat 6, lunge 4, coreAntiRot 4, pushH 2, hinge 2, pullH 2, coreAntiExt 2
+
+════════ P10 · 34 yaş · Koşucu, kondisyon, 45 dk × 6 gün, mat + bant
+  seçimler: hedefler=conditioning deneyim=regular şu an aktif gün=3 dk=45 gün=6 ekipman=mat,band tercih=
+  plan: toplam 12 hf · fazlar foundation@0+2 development@2+5 strength@7+5 maintenance@12+0 · hafta: lower | upper | conditioningCore | fullA | activeRecovery | activeRecovery
+  ── Gün 1: antrenman · seans #1 · hafta 1 · lower · faz foundation · KONTROL TESTİ
+    ısınma: ankle_circles(L1 1x30sn/taraf)
+    ana (dinlenme 30s): squat(L1 2x12tk), pick_up_hinge(L1 2x8tk), split_squat(L1 2x8tk/taraf), standing_hip_extension(L1 2x10tk/taraf), calf_raise(L1 2x15tk), dead_bug(L1 2x8tk/taraf), march_in_place(L1 2x40sn), pallof_press(L2 2x10tk/taraf), standing_side_crunch(L1 2x10tk/taraf), step_jack(L1 2x40sn), neck_rotation(L1 2x6tk/taraf), heel_toe_walk(L1 2x10tk)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 32.7 dk
+  ── Gün 3: antrenman · seans #3 · hafta 1 · conditioningCore · faz foundation
+    ısınma: cat_cow(L1 1x10tk), march_in_place(L1 1x40sn)
+    ana (dinlenme 20s): butt_kicks(L1 2x30sn), wall_plank(L1 2x20sn), standing_knee_drive(L1 2x30sn/taraf), bird_dog(L1 2x8tk/taraf), skater_step(L1 2x30sn), standing_side_crunch(L1 2x10tk/taraf), dead_bug(L1 2x8tk/taraf), step_jack(L1 2x40sn), pallof_press(L2 2x10tk/taraf), bicycle_crunch(L2 2x10tk/taraf), jumping_jack(L1 2x30sn), ankle_circles(L1 2x30sn/taraf), single_leg_stand(L1 2x20sn/taraf), calf_raise(L1 2x15tk)
+    soğuma: doorway_chest_stretch(L1 1x30sn/taraf)
+    süre ≈ 34.0 dk
+  ── Gün 7: dinlenme günü (sıradaki seans gösteriliyor) · seans #7 · hafta 2 · lower · faz foundation
+    ısınma: ankle_circles(L1 1x30sn/taraf)
+    ana (dinlenme 30s): squat(L1 2x12tk), pick_up_hinge(L1 2x8tk), split_squat(L1 2x8tk/taraf), standing_hip_extension(L1 2x10tk/taraf), calf_raise(L1 2x15tk), dead_bug(L1 2x8tk/taraf), march_in_place(L1 2x40sn), pallof_press(L2 2x10tk/taraf), standing_side_crunch(L1 2x10tk/taraf), step_jack(L1 2x40sn), neck_rotation(L1 2x6tk/taraf), heel_toe_walk(L1 2x10tk)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 32.7 dk
+  ── Gün 14: dinlenme günü (sıradaki seans gösteriliyor) · seans #13 · hafta 3 · lower · faz development
+    ısınma: hip_circles(L1 1x8tk/taraf)
+    ana (dinlenme 30s): wall_sit(L2 4x33sn), single_leg_glute_bridge(L2 4x9tk/taraf), side_lunge(L2 4x9tk/taraf), superman(L2 4x11tk), calf_raise(L1 4x17tk), plank(L2 4x33sn), jump_squat(L2 4x11tk), shoulder_tap(L2 4x11tk/taraf)
+    soğuma: childs_pose(L1 1x45sn)
+    süre ≈ 42.2 dk
+  ── Gün 21: dinlenme günü (sıradaki seans gösteriliyor) · seans #19 · hafta 4 · lower · faz development · TOPARLANMA
+    ısınma: hip_circles(L1 1x8tk/taraf)
+    ana (dinlenme 30s): wall_sit(L2 2x26sn), single_leg_glute_bridge(L2 2x7tk/taraf), side_lunge(L2 2x7tk/taraf), superman(L2 2x9tk), calf_raise(L1 2x13tk), plank(L2 2x26sn), jump_squat(L2 2x9tk), shoulder_tap(L2 2x9tk/taraf), bicycle_crunch(L2 2x9tk/taraf), step_back_burpee(L2 2x7tk), neck_side_bend(L1 2x5tk/taraf)
+    soğuma: childs_pose(L1 1x45sn)
+    süre ≈ 26.6 dk
+  ── Gün 30: antrenman · seans #26 · hafta 5 · upper · faz development
+    ısınma: neck_side_bend(L1 1x6tk/taraf), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): push_up(L2 4x11tk), band_row(L1 4x13tk), wall_push_up(L1 4x11tk), pallof_press(L2 4x11tk/taraf), ytw_raise(L2 4x7tk), plank(L2 4x33sn), high_knees(L2 4x33sn), shoulder_tap(L2 4x11tk/taraf)
+    soğuma: upper_trap_stretch(L1 1x30sn/taraf)
+    süre ≈ 40.9 dk
+  30 gün: 26 seans · 67 farklı ana hareket · en sık: pallof_press×13, calf_raise×11, standing_side_crunch×9, step_jack×8
+  1. hafta kalıp başına set: cardio 22, mobility 18, coreAntiExt 12, coreAntiRot 12, balance 12, coreFlex 10, accessory 8, hinge 6, pushH 6, pullH 6, squat 4, flexibility 4, lunge 2
+
+════════ P11 · 36 yaş · Ara vermiş, kas hedefi, dambıl, bel hassas
+  seçimler: hedefler=buildMuscle deneyim=returning şu an aktif gün=1 dk=20 gün=3 ekipman=dumbbell tercih=backFriendly
+  plan: toplam 16 hf · fazlar foundation@0+4 development@4+6 strength@10+6 maintenance@16+0 · hafta: lowerCore | upper | fullConditioning
+  ── Gün 1: antrenman · seans #1 · hafta 1 · lowerCore · faz foundation · KONTROL TESTİ
+    ısınma: ankle_circles(L1 1x30sn/taraf), march_in_place(L1 1x40sn)
+    ana (dinlenme 30s): squat(L1 2x12tk), standing_hip_extension(L1 2x10tk/taraf), split_squat(L1 2x8tk/taraf), wall_plank(L1 2x20sn), standing_bird_dog(L1 2x6tk/taraf), skater_step(L1 2x30sn)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 17.6 dk
+  ── Gün 3: antrenman · seans #2 · hafta 1 · upper · faz foundation
+    ısınma: chin_tuck(L1 1x10tk), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): wall_push_up(L1 2x10tk), towel_pull_apart(L1 2x8tk), standing_bird_dog(L1 2x6tk/taraf), wall_plank(L1 2x20sn), standing_knee_drive(L1 2x30sn/taraf), standing_side_crunch(L1 2x10tk/taraf)
+    soğuma: upper_trap_stretch(L1 1x30sn/taraf)
+    süre ≈ 17.9 dk
+  ── Gün 7: dinlenme günü (sıradaki seans gösteriliyor) · seans #4 · hafta 2 · lowerCore · faz foundation
+    ısınma: ankle_circles(L1 1x30sn/taraf), march_in_place(L1 1x40sn)
+    ana (dinlenme 30s): squat(L1 2x12tk), standing_hip_extension(L1 2x10tk/taraf), split_squat(L1 2x8tk/taraf), wall_plank(L1 2x20sn), standing_bird_dog(L1 2x6tk/taraf), skater_step(L1 2x30sn)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 17.6 dk
+  ── Gün 14: dinlenme günü (sıradaki seans gösteriliyor) · seans #7 · hafta 3 · lowerCore · faz foundation
+    ısınma: hip_circles(L1 1x8tk/taraf), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): sumo_squat(L1 2x12tk), pick_up_hinge(L1 2x8tk), split_squat(L1 2x8tk/taraf), wall_plank(L1 2x20sn), standing_bird_dog(L1 2x6tk/taraf), standing_knee_drive(L1 2x30sn/taraf)
+    soğuma: standing_quad_stretch(L1 1x30sn/taraf)
+    süre ≈ 17.2 dk
+  ── Gün 21: dinlenme günü (sıradaki seans gösteriliyor) · seans #10 · hafta 4 · lowerCore · faz foundation · TOPARLANMA
+    ısınma: hip_circles(L1 1x8tk/taraf), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): sumo_squat(L1 1x10tk), pick_up_hinge(L1 1x6tk), split_squat(L1 1x6tk/taraf), wall_plank(L1 1x16sn), standing_bird_dog(L1 1x5tk/taraf), standing_knee_drive(L1 1x24sn/taraf), standing_side_crunch(L1 1x8tk/taraf), step_jack(L1 1x32sn)
+    soğuma: standing_quad_stretch(L1 1x30sn/taraf)
+    süre ≈ 11.9 dk
+  ── Gün 30: dinlenme günü (sıradaki seans gösteriliyor) · seans #14 · hafta 5 · upper · faz development
+    ısınma: neck_side_bend(L1 1x6tk/taraf), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): wall_push_up(L1 3x11tk), dumbbell_row(L2 3x11tk/taraf), dumbbell_shoulder_press(L2 3x11tk), standing_bird_dog(L1 3x7tk/taraf)
+    soğuma: upper_trap_stretch(L1 1x30sn/taraf)
+    süre ≈ 18.3 dk
+  30 gün: 13 seans · 18 farklı ana hareket · en sık: wall_plank×13, standing_bird_dog×10, split_squat×8, wall_push_up×8
+  1. hafta kalıp başına set: cardio 10, coreAntiExt 6, squat 4, lunge 4, coreAntiRot 4, pushH 4, pullH 4, hinge 2, coreFlex 2
+
+════════ P12 · 38 yaş · Yeni başlayan, kilo + duruş, yere inmek istemiyor
+  seçimler: hedefler=loseWeight>posture deneyim=newcomer şu an aktif gün=0 dk=10 gün=3 ekipman=none tercih=noFloor kilo=82.0→70.0
+  plan: toplam 24 hf · fazlar foundation@0+4 development@4+10 strength@14+10 maintenance@24+0 · hafta: lowerCore | upper | fullConditioning · kilo 20-32 hf
+  ── Gün 1: antrenman · seans #1 · hafta 1 · lowerCore · faz foundation · KONTROL TESTİ
+    ısınma: ankle_circles(L1 1x30sn/taraf), march_in_place(L1 1x40sn)
+    ana (dinlenme 30s): squat(L1 1x12tk), standing_hip_extension(L1 1x10tk/taraf), split_squat(L1 1x8tk/taraf), wall_plank(L1 1x20sn)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 8.1 dk
+  ── Gün 3: antrenman · seans #2 · hafta 1 · upper · faz foundation
+    ısınma: chin_tuck(L1 1x10tk)
+    ana (dinlenme 30s): wall_push_up(L1 2x10tk), towel_pull_apart(L1 2x8tk), standing_bird_dog(L1 2x6tk/taraf)
+    soğuma: upper_trap_stretch(L1 1x30sn/taraf)
+    süre ≈ 9.1 dk
+  ── Gün 7: dinlenme günü (sıradaki seans gösteriliyor) · seans #4 · hafta 2 · lowerCore · faz foundation
+    ısınma: ankle_circles(L1 1x30sn/taraf), march_in_place(L1 1x40sn)
+    ana (dinlenme 30s): squat(L1 1x12tk), standing_hip_extension(L1 1x10tk/taraf), split_squat(L1 1x8tk/taraf), wall_plank(L1 1x20sn)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 8.1 dk
+  ── Gün 14: dinlenme günü (sıradaki seans gösteriliyor) · seans #7 · hafta 3 · lowerCore · faz foundation
+    ısınma: hip_circles(L1 1x8tk/taraf)
+    ana (dinlenme 30s): sumo_squat(L1 2x12tk), pick_up_hinge(L1 2x8tk), split_squat(L1 2x8tk/taraf), wall_plank(L1 2x20sn)
+    soğuma: standing_quad_stretch(L1 1x30sn/taraf)
+    süre ≈ 10.6 dk
+  ── Gün 21: dinlenme günü (sıradaki seans gösteriliyor) · seans #10 · hafta 4 · lowerCore · faz foundation · TOPARLANMA
+    ısınma: hip_circles(L1 1x8tk/taraf)
+    ana (dinlenme 30s): sumo_squat(L1 1x10tk), pick_up_hinge(L1 1x6tk), split_squat(L1 1x6tk/taraf), wall_plank(L1 1x16sn), standing_bird_dog(L1 1x5tk/taraf)
+    soğuma: standing_quad_stretch(L1 1x30sn/taraf)
+    süre ≈ 7.2 dk
+  ── Gün 30: dinlenme günü (sıradaki seans gösteriliyor) · seans #14 · hafta 5 · upper · faz development
+    ısınma: neck_side_bend(L1 1x6tk/taraf)
+    ana (dinlenme 30s): wall_push_up(L1 2x11tk), towel_pull_apart(L1 2x9tk), standing_bird_dog(L1 2x7tk/taraf)
+    soğuma: upper_trap_stretch(L1 1x30sn/taraf)
+    süre ≈ 9.8 dk
+  30 gün: 13 seans · 13 farklı ana hareket · en sık: wall_push_up×8, towel_pull_apart×8, wall_plank×7, split_squat×6
+  1. hafta kalıp başına set: pushH 3, pullH 3, squat 2, coreAntiExt 2, coreAntiRot 2, cardio 2, hinge 1, lunge 1
+
+════════ P13 · 40 yaş · Deneyimli, 3 hedef, dambıl + mat + bant
+  seçimler: hedefler=buildMuscle>conditioning>flexibility deneyim=regular şu an aktif gün=3 dk=30 gün=4 ekipman=dumbbell,mat,band tercih=
+  plan: toplam 16 hf · fazlar foundation@0+2 development@2+7 strength@9+7 maintenance@16+0 · hafta: lower | upper | conditioningCore | fullA
+  ── Gün 1: antrenman · seans #1 · hafta 1 · lower · faz foundation · KONTROL TESTİ
+    ısınma: ankle_circles(L1 1x30sn/taraf)
+    ana (dinlenme 30s): dumbbell_sumo_squat(L2 2x10tk), glute_bridge(L1 2x12tk), dumbbell_split_squat(L2 2x8tk/taraf), dumbbell_glute_bridge(L1 2x12tk), dumbbell_lateral_raise(L1 2x12tk), dead_bug(L1 2x8tk/taraf), march_in_place(L1 2x40sn), pallof_press(L2 2x10tk/taraf), standing_side_crunch(L1 2x10tk/taraf)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 25.1 dk
+  ── Gün 3: dinlenme günü (sıradaki seans gösteriliyor) · seans #3 · hafta 1 · conditioningCore · faz foundation
+    ısınma: cat_cow(L1 1x10tk), march_in_place(L1 1x40sn)
+    ana (dinlenme 20s): butt_kicks(L1 2x30sn), wall_plank(L1 2x20sn), standing_knee_drive(L1 2x30sn/taraf), bird_dog(L1 2x8tk/taraf), skater_step(L1 2x30sn), standing_side_crunch(L1 2x10tk/taraf), dead_bug(L1 2x8tk/taraf), step_jack(L1 2x40sn), pallof_press(L2 2x10tk/taraf), bicycle_crunch(L2 2x10tk/taraf)
+    soğuma: doorway_chest_stretch(L1 1x30sn/taraf)
+    süre ≈ 25.2 dk
+  ── Gün 7: dinlenme günü (sıradaki seans gösteriliyor) · seans #5 · hafta 2 · lower · faz foundation
+    ısınma: ankle_circles(L1 1x30sn/taraf)
+    ana (dinlenme 30s): dumbbell_sumo_squat(L2 2x10tk), glute_bridge(L1 2x12tk), dumbbell_split_squat(L2 2x8tk/taraf), dumbbell_glute_bridge(L1 2x12tk), dumbbell_lateral_raise(L1 2x12tk), dead_bug(L1 2x8tk/taraf), march_in_place(L1 2x40sn), pallof_press(L2 2x10tk/taraf), standing_side_crunch(L1 2x10tk/taraf)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 25.1 dk
+  ── Gün 14: dinlenme günü (sıradaki seans gösteriliyor) · seans #9 · hafta 3 · lower · faz development
+    ısınma: hip_circles(L1 1x8tk/taraf)
+    ana (dinlenme 30s): goblet_squat(L2 4x11tk), dumbbell_rdl(L2 4x11tk), side_lunge(L2 4x9tk/taraf), dumbbell_glute_bridge(L1 4x13tk), dumbbell_lying_triceps_extension(L2 4x11tk)
+    soğuma: childs_pose(L1 1x45sn)
+    süre ≈ 24.9 dk
+  ── Gün 21: dinlenme günü (sıradaki seans gösteriliyor) · seans #13 · hafta 4 · lower · faz development · TOPARLANMA
+    ısınma: hip_circles(L1 1x8tk/taraf)
+    ana (dinlenme 30s): goblet_squat(L2 2x9tk), dumbbell_rdl(L2 2x9tk), side_lunge(L2 2x7tk/taraf), dumbbell_glute_bridge(L1 2x11tk), dumbbell_lying_triceps_extension(L2 2x9tk), plank(L2 2x26sn), jump_squat(L2 2x9tk), shoulder_tap(L2 2x9tk/taraf)
+    soğuma: childs_pose(L1 1x45sn)
+    süre ≈ 19.1 dk
+  ── Gün 30: antrenman · seans #18 · hafta 5 · upper · faz development
+    ısınma: neck_side_bend(L1 1x6tk/taraf), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): push_up(L2 4x11tk), dumbbell_row(L2 4x11tk/taraf), dumbbell_shoulder_press(L2 4x11tk), pallof_press(L2 4x11tk/taraf), dumbbell_reverse_fly(L2 4x13tk)
+    soğuma: upper_trap_stretch(L1 1x30sn/taraf)
+    süre ≈ 28.8 dk
+  30 gün: 18 seans · 42 farklı ana hareket · en sık: pallof_press×9, standing_side_crunch×8, wall_plank×6, dumbbell_glute_bridge×6
+  1. hafta kalıp başına set: cardio 16, coreAntiExt 12, coreAntiRot 12, coreFlex 10, hinge 6, pullH 6, squat 4, pushH 4, lunge 2, accessory 2, pushV 2
+
+════════ P14 · 42 yaş · Ara vermiş, esneklik, diz hassas, mat
+  seçimler: hedefler=flexibility deneyim=returning şu an aktif gün=1 dk=15 gün=2 ekipman=mat tercih=kneeFriendly
+  plan: toplam 8 hf · fazlar foundation@0+4 development@4+4 maintenance@8+0 · hafta: mobilityFlow | fullA
+  ── Gün 1: antrenman · seans #1 · hafta 1 · mobilityFlow · faz foundation · KONTROL TESTİ
+    ısınma: ankle_circles(L1 1x30sn/taraf)
+    ana (dinlenme 30s): arm_circles(L1 1x30sn), chin_tuck(L1 1x10tk), hip_flexor_stretch(L1 1x30sn/taraf), neck_rotation(L1 1x6tk/taraf), upper_trap_stretch(L1 1x30sn/taraf), tandem_stance(L1 1x20sn/taraf), cat_cow(L1 1x10tk)
+    soğuma: calf_stretch(L1 1x30sn/taraf), box_breathing(L1 1x60sn)
+    süre ≈ 12.2 dk
+  ── Gün 3: dinlenme günü (sıradaki seans gösteriliyor) · seans #2 · hafta 1 · fullA · faz foundation
+    ısınma: arm_circles(L1 1x30sn), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): sumo_squat(L1 2x12tk), knee_push_up(L1 2x10tk), standing_hip_extension(L1 2x10tk/taraf), prone_elbow_row(L1 2x10tk), wall_plank(L1 2x20sn)
+    soğuma: childs_pose(L1 1x45sn)
+    süre ≈ 13.5 dk
+  ── Gün 7: dinlenme günü (sıradaki seans gösteriliyor) · seans #3 · hafta 2 · mobilityFlow · faz foundation
+    ısınma: ankle_circles(L1 1x30sn/taraf)
+    ana (dinlenme 30s): arm_circles(L1 1x30sn), chin_tuck(L1 1x10tk), hip_flexor_stretch(L1 1x30sn/taraf), neck_rotation(L1 1x6tk/taraf), upper_trap_stretch(L1 1x30sn/taraf), tandem_stance(L1 1x20sn/taraf), cat_cow(L1 1x10tk)
+    soğuma: calf_stretch(L1 1x30sn/taraf), box_breathing(L1 1x60sn)
+    süre ≈ 12.2 dk
+  ── Gün 14: dinlenme günü (sıradaki seans gösteriliyor) · seans #5 · hafta 3 · mobilityFlow · faz foundation
+    ısınma: arm_circles(L1 1x30sn)
+    ana (dinlenme 30s): cat_cow(L1 1x10tk), hip_circles(L1 1x8tk/taraf), side_bend_stretch(L1 1x20sn/taraf), neck_side_bend(L1 1x6tk/taraf), calf_stretch(L1 1x30sn/taraf), heel_toe_walk(L1 1x10tk), chin_tuck(L1 1x10tk), standing_quad_stretch(L1 1x30sn/taraf)
+    soğuma: childs_pose(L1 1x45sn), diaphragmatic_breathing(L1 1x60sn)
+    süre ≈ 12.8 dk
+  ── Gün 21: dinlenme günü (sıradaki seans gösteriliyor) · seans #7 · hafta 4 · mobilityFlow · faz foundation · TOPARLANMA
+    ısınma: arm_circles(L1 1x30sn)
+    ana (dinlenme 30s): cat_cow(L1 1x10tk), hip_circles(L1 1x8tk/taraf), side_bend_stretch(L1 1x20sn/taraf), neck_side_bend(L1 1x6tk/taraf), calf_stretch(L1 1x30sn/taraf), heel_toe_walk(L1 1x10tk)
+    soğuma: childs_pose(L1 1x45sn), diaphragmatic_breathing(L1 1x60sn)
+    süre ≈ 10.2 dk
+  ── Gün 30: dinlenme günü (sıradaki seans gösteriliyor) · seans #10 · hafta 5 · fullA · faz development
+    ısınma: chin_tuck(L1 1x10tk), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): sumo_squat(L1 3x13tk), knee_push_up(L1 3x11tk), pick_up_hinge(L1 3x9tk), prone_elbow_row(L1 3x11tk)
+    soğuma: hip_flexor_stretch(L1 1x30sn/taraf)
+    süre ≈ 15.4 dk
+  30 gün: 9 seans · 27 farklı ana hareket · en sık: chin_tuck×4, cat_cow×4, upper_trap_stretch×3, wall_plank×3
+  1. hafta kalıp başına set: mobility 4, flexibility 2, squat 2, pushH 2, hinge 2, pullH 2, coreAntiExt 2, balance 1
+
+════════ P15 · 44 yaş · Masa başı, duruş, bel hassas, sandalye + mat
+  seçimler: hedefler=posture deneyim=newcomer şu an aktif gün=0 dk=20 gün=4 ekipman=chair,mat tercih=backFriendly
+  plan: toplam 8 hf · fazlar foundation@0+4 development@4+4 maintenance@8+0 · hafta: postureBack | coreHips | postureNeck | fullA
+  ── Gün 1: antrenman · seans #1 · hafta 1 · postureBack · faz foundation · KONTROL TESTİ
+    ısınma: arm_circles(L1 1x30sn), incline_mountain_climber(L1 1x30sn)
+    ana (dinlenme 30s): prone_elbow_row(L1 2x10tk), pick_up_hinge(L1 2x8tk), towel_pull_apart(L1 2x8tk), bird_dog(L1 2x8tk/taraf), thoracic_extension_chair(L1 2x8tk), dead_bug(L1 2x8tk/taraf)
+    soğuma: doorway_chest_stretch(L1 1x30sn/taraf)
+    süre ≈ 16.2 dk
+  ── Gün 3: dinlenme günü (sıradaki seans gösteriliyor) · seans #3 · hafta 1 · postureNeck · faz foundation
+    ısınma: neck_rotation(L1 1x6tk/taraf), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): chin_tuck(L1 2x10tk), towel_pull_apart(L1 2x8tk), arm_circles(L1 2x30sn), dead_bug(L1 2x8tk/taraf), knee_push_up(L1 2x10tk), incline_plank(L1 2x30sn)
+    soğuma: doorway_chest_stretch(L1 1x30sn/taraf)
+    süre ≈ 16.3 dk
+  ── Gün 7: dinlenme günü (sıradaki seans gösteriliyor) · seans #5 · hafta 2 · postureBack · faz foundation
+    ısınma: arm_circles(L1 1x30sn), incline_mountain_climber(L1 1x30sn)
+    ana (dinlenme 30s): prone_elbow_row(L1 2x10tk), pick_up_hinge(L1 2x8tk), towel_pull_apart(L1 2x8tk), bird_dog(L1 2x8tk/taraf), thoracic_extension_chair(L1 2x8tk), dead_bug(L1 2x8tk/taraf)
+    soğuma: doorway_chest_stretch(L1 1x30sn/taraf)
+    süre ≈ 16.2 dk
+  ── Gün 14: dinlenme günü (sıradaki seans gösteriliyor) · seans #9 · hafta 3 · postureBack · faz foundation
+    ısınma: chin_tuck(L1 1x10tk), march_in_place(L1 1x40sn)
+    ana (dinlenme 30s): towel_pull_apart(L1 2x8tk), standing_hip_extension(L1 2x10tk/taraf), prone_elbow_row(L1 2x10tk), side_plank(L1 2x20sn/taraf), wall_angel(L1 2x10tk), incline_plank(L1 2x30sn)
+    soğuma: upper_trap_stretch(L1 1x30sn/taraf)
+    süre ≈ 16.9 dk
+  ── Gün 21: dinlenme günü (sıradaki seans gösteriliyor) · seans #13 · hafta 4 · postureBack · faz foundation · TOPARLANMA
+    ısınma: chin_tuck(L1 1x10tk), march_in_place(L1 1x40sn)
+    ana (dinlenme 30s): towel_pull_apart(L1 1x6tk), standing_hip_extension(L1 1x8tk/taraf), prone_elbow_row(L1 1x8tk), side_plank(L1 1x16sn/taraf), wall_angel(L1 1x8tk), incline_plank(L1 1x24sn), skater_step(L1 1x24sn), standing_bird_dog(L1 1x5tk/taraf)
+    soğuma: upper_trap_stretch(L1 1x30sn/taraf)
+    süre ≈ 11.4 dk
+  ── Gün 30: antrenman · seans #18 · hafta 5 · coreHips · faz development
+    ısınma: pelvic_tilt(L1 1x12tk), march_in_place(L1 1x40sn)
+    ana (dinlenme 30s): standing_hip_extension(L1 3x11tk/taraf), dead_bug(L1 3x9tk/taraf), side_plank(L1 3x22sn/taraf), split_squat(L1 3x9tk/taraf)
+    soğuma: hamstring_stretch(L1 1x30sn/taraf)
+    süre ≈ 19.8 dk
+  30 gün: 18 seans · 29 farklı ana hareket · en sık: incline_plank×10, wall_plank×10, prone_elbow_row×9, towel_pull_apart×9
+  1. hafta kalıp başına set: coreAntiExt 14, pullH 8, mobility 8, hinge 6, coreAntiRot 4, pushH 4, lunge 2, squat 2, cardio 2
+
+════════ P16 · 46 yaş · Yeni başlayan, denge + esneklik, yere inmez, zıplamaz
+  seçimler: hedefler=balance>flexibility deneyim=newcomer şu an aktif gün=0 dk=10 gün=3 ekipman=chair tercih=noFloor,noJumping
+  plan: toplam 8 hf · fazlar foundation@0+4 development@4+4 maintenance@8+0 · hafta: balanceLegs | fullA | balanceLegs
+  ── Gün 1: antrenman · seans #1 · hafta 1 · balanceLegs · faz foundation · KONTROL TESTİ
+    ısınma: ankle_circles(L1 1x30sn/taraf), incline_mountain_climber(L1 1x30sn)
+    ana (dinlenme 30s): heel_toe_walk(L1 1x10tk), sit_to_stand(L1 1x10tk), single_leg_stand(L1 1x20sn/taraf), split_squat(L1 1x8tk/taraf), incline_plank(L1 1x30sn)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 8.7 dk
+  ── Gün 3: antrenman · seans #2 · hafta 1 · fullA · faz foundation
+    ısınma: arm_circles(L1 1x30sn), march_in_place(L1 1x40sn)
+    ana (dinlenme 30s): sumo_squat(L1 1x12tk), incline_push_up(L1 1x10tk), standing_hip_extension(L1 1x10tk/taraf), towel_pull_apart(L1 1x8tk), incline_plank(L1 1x30sn)
+    soğuma: doorway_chest_stretch(L1 1x30sn/taraf)
+    süre ≈ 8.8 dk
+  ── Gün 7: dinlenme günü (sıradaki seans gösteriliyor) · seans #4 · hafta 2 · balanceLegs · faz foundation
+    ısınma: ankle_circles(L1 1x30sn/taraf), incline_mountain_climber(L1 1x30sn)
+    ana (dinlenme 30s): heel_toe_walk(L1 1x10tk), sit_to_stand(L1 1x10tk), single_leg_stand(L1 1x20sn/taraf), split_squat(L1 1x8tk/taraf), incline_plank(L1 1x30sn)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 8.7 dk
+  ── Gün 14: dinlenme günü (sıradaki seans gösteriliyor) · seans #7 · hafta 3 · balanceLegs · faz foundation
+    ısınma: hip_circles(L1 1x8tk/taraf), march_in_place(L1 1x40sn)
+    ana (dinlenme 30s): single_leg_stand(L1 1x20sn/taraf), squat(L1 1x12tk), tandem_stance(L1 1x20sn/taraf), split_squat(L1 1x8tk/taraf), wall_plank(L1 1x20sn)
+    soğuma: figure_four_stretch(L1 1x30sn/taraf)
+    süre ≈ 8.8 dk
+  ── Gün 21: dinlenme günü (sıradaki seans gösteriliyor) · seans #10 · hafta 4 · balanceLegs · faz foundation · TOPARLANMA
+    ısınma: hip_circles(L1 1x8tk/taraf)
+    ana (dinlenme 30s): single_leg_stand(L1 1x16sn/taraf), squat(L1 1x10tk), tandem_stance(L1 1x16sn/taraf), split_squat(L1 1x6tk/taraf), standing_bird_dog(L1 1x5tk/taraf)
+    soğuma: figure_four_stretch(L1 1x30sn/taraf)
+    süre ≈ 7.7 dk
+  ── Gün 30: dinlenme günü (sıradaki seans gösteriliyor) · seans #14 · hafta 5 · fullA · faz development
+    ısınma: hip_circles(L1 1x8tk/taraf), skater_step(L1 1x30sn)
+    ana (dinlenme 30s): sit_to_stand(L1 1x11tk), incline_push_up(L1 1x11tk), standing_hip_extension(L1 1x11tk/taraf), towel_pull_apart(L1 1x9tk)
+    soğuma: hamstring_stretch(L1 1x30sn/taraf)
+    süre ≈ 8.1 dk
+  30 gün: 13 seans · 16 farklı ana hareket · en sık: split_squat×9, single_leg_stand×8, incline_plank×8, heel_toe_walk×5
+  1. hafta kalıp başına set: balance 4, squat 3, coreAntiExt 3, lunge 2, pushH 1, hinge 1, pullH 1
+
+════════ P17 · 48 yaş · Yeniden başlayan, kilo + kas, diz ve bel hassas, dambıl
+  seçimler: hedefler=loseWeight>buildMuscle deneyim=returning şu an aktif gün=1 dk=30 gün=4 ekipman=dumbbell tercih=kneeFriendly,backFriendly kilo=105.0→90.0
+  plan: toplam 26 hf · fazlar foundation@0+4 development@4+11 strength@15+11 maintenance@26+0 · hafta: lower | upper | conditioningCore | fullA · kilo 24-39 hf
+  ── Gün 1: antrenman · seans #1 · hafta 1 · lower · faz foundation · KONTROL TESTİ
+    ısınma: ankle_circles(L1 1x30sn/taraf), march_in_place(L1 1x40sn)
+    ana (dinlenme 30s): squat(L1 2x12tk), standing_hip_extension(L1 2x10tk/taraf), pick_up_hinge(L1 2x8tk), sumo_squat(L1 2x12tk), dumbbell_lateral_raise(L1 2x12tk), wall_plank(L1 2x20sn), skater_step(L1 2x30sn), standing_bird_dog(L1 2x6tk/taraf), standing_side_crunch(L1 2x10tk/taraf)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 24.4 dk
+  ── Gün 3: dinlenme günü (sıradaki seans gösteriliyor) · seans #3 · hafta 1 · conditioningCore · faz foundation
+    ısınma: chin_tuck(L1 1x10tk), skater_step(L1 1x30sn)
+    ana (dinlenme 20s): standing_knee_drive(L1 2x30sn/taraf), wall_plank(L1 2x20sn), step_jack(L1 2x40sn), standing_bird_dog(L1 2x6tk/taraf), march_in_place(L1 2x40sn), standing_side_crunch(L1 2x10tk/taraf), shadow_boxing(L1 2x40sn), hip_hinge_drill(L1 2x10tk), single_leg_stand(L1 2x20sn/taraf), dumbbell_biceps_curl(L1 2x12tk)
+    soğuma: side_bend_stretch(L1 1x20sn/taraf)
+    süre ≈ 23.3 dk
+  ── Gün 7: dinlenme günü (sıradaki seans gösteriliyor) · seans #5 · hafta 2 · lower · faz foundation
+    ısınma: ankle_circles(L1 1x30sn/taraf), march_in_place(L1 1x40sn)
+    ana (dinlenme 30s): squat(L1 2x12tk), standing_hip_extension(L1 2x10tk/taraf), pick_up_hinge(L1 2x8tk), sumo_squat(L1 2x12tk), dumbbell_lateral_raise(L1 2x12tk), wall_plank(L1 2x20sn), skater_step(L1 2x30sn), standing_bird_dog(L1 2x6tk/taraf), standing_side_crunch(L1 2x10tk/taraf)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 24.4 dk
+  ── Gün 14: dinlenme günü (sıradaki seans gösteriliyor) · seans #9 · hafta 3 · lower · faz foundation
+    ısınma: hip_circles(L1 1x8tk/taraf), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): sumo_squat(L1 2x12tk), pick_up_hinge(L1 2x8tk), standing_hip_extension(L1 2x10tk/taraf), squat(L1 2x12tk), dumbbell_biceps_curl(L1 2x12tk), wall_plank(L1 2x20sn), standing_knee_drive(L1 2x30sn/taraf), standing_bird_dog(L1 2x6tk/taraf), standing_side_crunch(L1 2x10tk/taraf)
+    soğuma: standing_quad_stretch(L1 1x30sn/taraf)
+    süre ≈ 25.2 dk
+  ── Gün 21: dinlenme günü (sıradaki seans gösteriliyor) · seans #13 · hafta 4 · lower · faz foundation · TOPARLANMA
+    ısınma: hip_circles(L1 1x8tk/taraf), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): sumo_squat(L1 1x10tk), pick_up_hinge(L1 1x6tk), standing_hip_extension(L1 1x8tk/taraf), squat(L1 1x10tk), dumbbell_biceps_curl(L1 1x10tk), wall_plank(L1 1x16sn), standing_knee_drive(L1 1x24sn/taraf), standing_bird_dog(L1 1x5tk/taraf), standing_side_crunch(L1 1x8tk/taraf), step_jack(L1 1x32sn), scapular_retraction(L1 1x10tk), single_leg_stand(L1 1x16sn/taraf), dumbbell_calf_raise(L1 1x12tk)
+    soğuma: standing_quad_stretch(L1 1x30sn/taraf)
+    süre ≈ 17.7 dk
+  ── Gün 30: antrenman · seans #18 · hafta 5 · upper · faz development
+    ısınma: neck_side_bend(L1 1x6tk/taraf), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): wall_push_up(L1 4x11tk), dumbbell_row(L2 4x11tk/taraf), dumbbell_shoulder_press(L2 4x11tk), standing_bird_dog(L1 4x7tk/taraf), towel_pull_apart(L1 4x9tk)
+    soğuma: upper_trap_stretch(L1 1x30sn/taraf)
+    süre ≈ 29.1 dk
+  30 gün: 18 seans · 30 farklı ana hareket · en sık: standing_bird_dog×17, wall_plank×16, standing_side_crunch×16, wall_push_up×9
+  1. hafta kalıp başına set: cardio 18, coreAntiExt 8, coreAntiRot 8, coreFlex 8, squat 6, hinge 6, accessory 4, pushH 4, pullH 4, mobility 4, balance 4
+
+════════ P18 · 50 yaş · Yeni başlayan, duruş + denge, yer/diz/zıplama yok
+  seçimler: hedefler=posture>balance deneyim=newcomer şu an aktif gün=0 dk=15 gün=3 ekipman=none tercih=noFloor,kneeFriendly,noJumping
+  plan: toplam 8 hf · fazlar foundation@0+4 development@4+4 maintenance@8+0 · hafta: postureBack | coreHips | postureNeck
+  ── Gün 1: antrenman · seans #1 · hafta 1 · postureBack · faz foundation · KONTROL TESTİ
+    ısınma: arm_circles(L1 1x30sn), march_in_place(L1 1x40sn)
+    ana (dinlenme 30s): towel_pull_apart(L1 2x8tk), standing_hip_extension(L1 2x10tk/taraf), standing_bird_dog(L1 2x6tk/taraf), standing_trunk_rotation(L1 2x8tk/taraf)
+    soğuma: doorway_chest_stretch(L1 1x30sn/taraf)
+    süre ≈ 13.6 dk
+  ── Gün 3: antrenman · seans #2 · hafta 1 · coreHips · faz foundation
+    ısınma: hip_circles(L1 1x8tk/taraf), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): standing_hip_extension(L1 2x10tk/taraf), wall_plank(L1 2x20sn), standing_bird_dog(L1 2x6tk/taraf), pick_up_hinge(L1 2x8tk), standing_pelvic_tilt(L1 2x12tk)
+    soğuma: standing_quad_stretch(L1 1x30sn/taraf)
+    süre ≈ 14.5 dk
+  ── Gün 7: dinlenme günü (sıradaki seans gösteriliyor) · seans #4 · hafta 2 · postureBack · faz foundation
+    ısınma: arm_circles(L1 1x30sn), march_in_place(L1 1x40sn)
+    ana (dinlenme 30s): towel_pull_apart(L1 2x8tk), standing_hip_extension(L1 2x10tk/taraf), standing_bird_dog(L1 2x6tk/taraf), standing_trunk_rotation(L1 2x8tk/taraf)
+    soğuma: doorway_chest_stretch(L1 1x30sn/taraf)
+    süre ≈ 13.6 dk
+  ── Gün 14: dinlenme günü (sıradaki seans gösteriliyor) · seans #7 · hafta 3 · postureBack · faz foundation
+    ısınma: chin_tuck(L1 1x10tk), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): towel_pull_apart(L1 2x8tk), pick_up_hinge(L1 2x8tk), standing_bird_dog(L1 2x6tk/taraf), wall_angel(L1 2x10tk), wall_plank(L1 2x20sn)
+    soğuma: upper_trap_stretch(L1 1x30sn/taraf)
+    süre ≈ 13.6 dk
+  ── Gün 21: dinlenme günü (sıradaki seans gösteriliyor) · seans #10 · hafta 4 · postureBack · faz foundation · TOPARLANMA
+    ısınma: chin_tuck(L1 1x10tk), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): towel_pull_apart(L1 1x6tk), pick_up_hinge(L1 1x6tk), standing_bird_dog(L1 1x5tk/taraf), wall_angel(L1 1x8tk), wall_plank(L1 1x16sn), standing_knee_drive(L1 1x24sn/taraf)
+    soğuma: upper_trap_stretch(L1 1x30sn/taraf)
+    süre ≈ 9.0 dk
+  ── Gün 30: dinlenme günü (sıradaki seans gösteriliyor) · seans #14 · hafta 5 · coreHips · faz development
+    ısınma: standing_pelvic_tilt(L1 1x12tk), standing_knee_drive(L1 1x30sn/taraf)
+    ana (dinlenme 30s): standing_hip_extension(L1 3x11tk/taraf), wall_plank(L1 3x22sn), standing_bird_dog(L1 3x7tk/taraf)
+    soğuma: standing_quad_stretch(L1 1x30sn/taraf)
+    süre ≈ 14.9 dk
+  30 gün: 13 seans · 16 farklı ana hareket · en sık: wall_plank×10, towel_pull_apart×9, standing_bird_dog×9, standing_hip_extension×7
+  1. hafta kalıp başına set: mobility 8, hinge 6, pullH 4, coreAntiRot 4, coreAntiExt 4, pushH 2
+
+════════ P19 · 45 yaş · Deneyimli, kondisyon, 10 dk × 6 gün, sessiz
+  seçimler: hedefler=conditioning deneyim=regular şu an aktif gün=3 dk=10 gün=6 ekipman=none tercih=quiet
+  plan: toplam 12 hf · fazlar foundation@0+2 development@2+5 strength@7+5 maintenance@12+0 · hafta: lower | upper | conditioningCore | fullA | activeRecovery | activeRecovery
+  ── Gün 1: antrenman · seans #1 · hafta 1 · lower · faz foundation · KONTROL TESTİ
+    ısınma: ankle_circles(L1 1x30sn/taraf)
+    ana (dinlenme 30s): squat(L1 2x12tk), standing_hip_extension(L1 2x10tk/taraf), split_squat(L1 2x8tk/taraf)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 10.2 dk
+  ── Gün 3: antrenman · seans #3 · hafta 1 · conditioningCore · faz foundation
+    ısınma: chin_tuck(L1 1x10tk)
+    ana (dinlenme 20s): standing_knee_drive(L1 2x30sn/taraf), wall_plank(L1 2x20sn), step_jack(L1 2x40sn), standing_bird_dog(L1 2x6tk/taraf)
+    soğuma: side_bend_stretch(L1 1x20sn/taraf)
+    süre ≈ 9.9 dk
+  ── Gün 7: dinlenme günü (sıradaki seans gösteriliyor) · seans #7 · hafta 2 · lower · faz foundation
+    ısınma: ankle_circles(L1 1x30sn/taraf)
+    ana (dinlenme 30s): squat(L1 2x12tk), standing_hip_extension(L1 2x10tk/taraf), split_squat(L1 2x8tk/taraf)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 10.2 dk
+  ── Gün 14: dinlenme günü (sıradaki seans gösteriliyor) · seans #13 · hafta 3 · lower · faz development
+    ısınma: hip_circles(L1 1x8tk/taraf)
+    ana (dinlenme 30s): wall_sit(L2 2x33sn), pick_up_hinge(L1 2x9tk), side_lunge(L2 2x9tk/taraf)
+    soğuma: standing_quad_stretch(L1 1x30sn/taraf)
+    süre ≈ 9.0 dk
+  ── Gün 21: dinlenme günü (sıradaki seans gösteriliyor) · seans #19 · hafta 4 · lower · faz development · TOPARLANMA
+    ısınma: hip_circles(L1 1x8tk/taraf)
+    ana (dinlenme 30s): wall_sit(L2 2x26sn), pick_up_hinge(L1 2x7tk), side_lunge(L2 2x7tk/taraf)
+    soğuma: standing_quad_stretch(L1 1x30sn/taraf)
+    süre ≈ 8.2 dk
+  ── Gün 30: antrenman · seans #26 · hafta 5 · upper · faz development
+    ısınma: neck_side_bend(L1 1x6tk/taraf), standing_knee_drive(L1 1x30sn/taraf)
+    ana (dinlenme 30s): push_up(L2 1x11tk), ytw_raise(L2 1x7tk), wall_push_up(L1 1x11tk), shoulder_tap(L2 1x11tk/taraf), wall_plank(L1 1x22sn)
+    soğuma: upper_trap_stretch(L1 1x30sn/taraf)
+    süre ≈ 8.8 dk
+  30 gün: 26 seans · 35 farklı ana hareket · en sık: wall_plank×8, wall_push_up×7, push_up×7, shoulder_tap×5
+  1. hafta kalıp başına set: mobility 6, cardio 4, squat 3, hinge 3, pushH 3, coreAntiRot 3, coreAntiExt 3, lunge 2, pullH 2, balance 2, flexibility 2
+
+════════ P20 · 49 yaş · Ara vermiş, kas, halter + mat, haftada 2 × 45 dk
+  seçimler: hedefler=buildMuscle deneyim=returning şu an aktif gün=1 dk=45 gün=2 ekipman=barbell,mat tercih=
+  plan: toplam 16 hf · fazlar foundation@0+4 development@4+6 strength@10+6 maintenance@16+0 · hafta: fullA | fullConditioning
+  ── Gün 1: antrenman · seans #1 · hafta 1 · fullA · faz foundation · KONTROL TESTİ
+    ısınma: ankle_circles(L1 1x30sn/taraf), march_in_place(L1 1x40sn)
+    ana (dinlenme 30s): squat(L1 2x12tk), wall_push_up(L1 2x10tk), standing_hip_extension(L1 2x10tk/taraf), towel_pull_apart(L1 2x8tk), dead_bug(L1 2x8tk/taraf), wall_plank(L1 2x20sn), skater_step(L1 2x30sn), standing_bird_dog(L1 2x6tk/taraf), standing_side_crunch(L1 2x10tk/taraf), standing_knee_drive(L1 2x30sn/taraf), neck_rotation(L1 2x6tk/taraf), heel_toe_walk(L1 2x10tk), calf_raise(L1 2x15tk)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 35.5 dk
+  ── Gün 3: dinlenme günü (sıradaki seans gösteriliyor) · seans #2 · hafta 1 · fullConditioning · faz foundation
+    ısınma: arm_circles(L1 1x30sn), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 20s): sumo_squat(L1 2x12tk), march_in_place(L1 2x40sn), wall_push_up(L1 2x10tk), prone_elbow_row(L1 2x10tk), standing_knee_drive(L1 2x30sn/taraf), split_squat(L1 2x8tk/taraf), wall_plank(L1 2x20sn), skater_step(L1 2x30sn), side_plank(L1 2x20sn/taraf), standing_side_crunch(L1 2x10tk/taraf), step_jack(L1 2x40sn), shoulder_roll(L1 2x30sn), tandem_stance(L1 2x20sn/taraf), calf_raise(L1 2x15tk)
+    soğuma: childs_pose(L1 1x45sn)
+    süre ≈ 31.1 dk
+  ── Gün 7: dinlenme günü (sıradaki seans gösteriliyor) · seans #3 · hafta 2 · fullA · faz foundation
+    ısınma: ankle_circles(L1 1x30sn/taraf), march_in_place(L1 1x40sn)
+    ana (dinlenme 30s): squat(L1 2x12tk), wall_push_up(L1 2x10tk), standing_hip_extension(L1 2x10tk/taraf), towel_pull_apart(L1 2x8tk), dead_bug(L1 2x8tk/taraf), wall_plank(L1 2x20sn), skater_step(L1 2x30sn), standing_bird_dog(L1 2x6tk/taraf), standing_side_crunch(L1 2x10tk/taraf), standing_knee_drive(L1 2x30sn/taraf), neck_rotation(L1 2x6tk/taraf), heel_toe_walk(L1 2x10tk), calf_raise(L1 2x15tk)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 35.5 dk
+  ── Gün 14: dinlenme günü (sıradaki seans gösteriliyor) · seans #5 · hafta 3 · fullA · faz foundation
+    ısınma: arm_circles(L1 1x30sn), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): sumo_squat(L1 2x12tk), knee_push_up(L1 2x10tk), glute_bridge(L1 2x12tk), prone_elbow_row(L1 2x10tk), wall_plank(L1 2x20sn), dead_bug(L1 2x8tk/taraf), standing_knee_drive(L1 2x30sn/taraf), bird_dog(L1 2x8tk/taraf), standing_side_crunch(L1 2x10tk/taraf), step_jack(L1 2x40sn), neck_side_bend(L1 2x6tk/taraf), single_leg_stand(L1 2x20sn/taraf), calf_raise(L1 2x15tk)
+    soğuma: childs_pose(L1 1x45sn)
+    süre ≈ 34.0 dk
+  ── Gün 21: dinlenme günü (sıradaki seans gösteriliyor) · seans #7 · hafta 4 · fullA · faz foundation · TOPARLANMA
+    ısınma: arm_circles(L1 1x30sn), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): sumo_squat(L1 1x10tk), knee_push_up(L1 1x8tk), glute_bridge(L1 1x10tk), prone_elbow_row(L1 1x8tk), wall_plank(L1 1x16sn), dead_bug(L1 1x6tk/taraf), standing_knee_drive(L1 1x24sn/taraf), bird_dog(L1 1x6tk/taraf), standing_side_crunch(L1 1x8tk/taraf), step_jack(L1 1x32sn), neck_side_bend(L1 1x5tk/taraf), single_leg_stand(L1 1x16sn/taraf), calf_raise(L1 1x12tk)
+    soğuma: childs_pose(L1 1x45sn)
+    süre ≈ 16.9 dk
+  ── Gün 30: dinlenme günü (sıradaki seans gösteriliyor) · seans #10 · hafta 5 · fullConditioning · faz development
+    ısınma: chin_tuck(L1 1x10tk), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 20s): sumo_squat(L1 4x13tk), butt_kicks(L1 4x33sn), wall_push_up(L1 4x11tk), prone_elbow_row(L1 4x11tk), step_jack(L1 4x44sn), split_squat(L1 4x9tk/taraf), wall_plank(L1 4x22sn), jumping_jack(L1 4x33sn), bird_dog(L1 4x9tk/taraf)
+    soğuma: hip_flexor_stretch(L1 1x30sn/taraf)
+    süre ≈ 38.3 dk
+  30 gün: 9 seans · 29 farklı ana hareket · en sık: standing_side_crunch×8, standing_knee_drive×8, calf_raise×8, dead_bug×7
+  1. hafta kalıp başına set: cardio 12, coreAntiExt 6, squat 4, pushH 4, pullH 4, coreAntiRot 4, coreFlex 4, mobility 4, balance 4, accessory 4, hinge 2, lunge 2
+
+════════ P21 · 26 yaş · Yeni başlayan, 3 hedef, 10 dk × 6 gün, ekipmansız
+  seçimler: hedefler=loseWeight>conditioning>buildMuscle deneyim=newcomer şu an aktif gün=0 dk=10 gün=6 ekipman=none tercih= kilo=70.0→65.0
+  plan: toplam 12 hf · fazlar foundation@0+4 development@4+4 strength@8+4 maintenance@12+0 · hafta: lower | upper | conditioningCore | fullA | activeRecovery | activeRecovery · kilo 8-13 hf
+  ── Gün 1: antrenman · seans #1 · hafta 1 · lower · faz foundation · KONTROL TESTİ
+    ısınma: ankle_circles(L1 1x30sn/taraf)
+    ana (dinlenme 30s): squat(L1 2x12tk), standing_hip_extension(L1 2x10tk/taraf), split_squat(L1 2x8tk/taraf)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 10.2 dk
+  ── Gün 3: antrenman · seans #3 · hafta 1 · conditioningCore · faz foundation
+    ısınma: chin_tuck(L1 1x10tk)
+    ana (dinlenme 20s): standing_knee_drive(L1 2x30sn/taraf), wall_plank(L1 2x20sn), step_jack(L1 2x40sn), standing_bird_dog(L1 2x6tk/taraf)
+    soğuma: side_bend_stretch(L1 1x20sn/taraf)
+    süre ≈ 9.9 dk
+  ── Gün 7: dinlenme günü (sıradaki seans gösteriliyor) · seans #7 · hafta 2 · lower · faz foundation
+    ısınma: ankle_circles(L1 1x30sn/taraf)
+    ana (dinlenme 30s): squat(L1 2x12tk), standing_hip_extension(L1 2x10tk/taraf), split_squat(L1 2x8tk/taraf)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 10.2 dk
+  ── Gün 14: dinlenme günü (sıradaki seans gösteriliyor) · seans #13 · hafta 3 · lower · faz foundation
+    ısınma: hip_circles(L1 1x8tk/taraf)
+    ana (dinlenme 30s): sumo_squat(L1 2x12tk), pick_up_hinge(L1 2x8tk), split_squat(L1 2x8tk/taraf)
+    soğuma: standing_quad_stretch(L1 1x30sn/taraf)
+    süre ≈ 8.8 dk
+  ── Gün 21: dinlenme günü (sıradaki seans gösteriliyor) · seans #19 · hafta 4 · lower · faz foundation · TOPARLANMA
+    ısınma: hip_circles(L1 1x8tk/taraf)
+    ana (dinlenme 30s): sumo_squat(L1 1x10tk), pick_up_hinge(L1 1x6tk), split_squat(L1 1x6tk/taraf), standing_hip_extension(L1 1x8tk/taraf), calf_raise(L1 1x12tk)
+    soğuma: standing_quad_stretch(L1 1x30sn/taraf)
+    süre ≈ 7.7 dk
+  ── Gün 30: antrenman · seans #26 · hafta 5 · upper · faz development
+    ısınma: neck_side_bend(L1 1x6tk/taraf), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): wall_push_up(L1 1x11tk), towel_pull_apart(L1 1x9tk), push_up(L2 1x11tk), standing_bird_dog(L1 1x7tk/taraf), wall_plank(L1 1x22sn)
+    soğuma: upper_trap_stretch(L1 1x30sn/taraf)
+    süre ≈ 8.8 dk
+  30 gün: 26 seans · 30 farklı ana hareket · en sık: wall_push_up×9, towel_pull_apart×9, standing_bird_dog×9, standing_hip_extension×6
+  1. hafta kalıp başına set: mobility 6, coreAntiRot 4, cardio 4, squat 3, hinge 3, pushH 3, pullH 3, lunge 2, coreAntiExt 2, balance 2, flexibility 2
+
+════════ P22 · 30 yaş · ÇELİŞKİ: "düzenli" ama hiç hareket etmiyor; tüm tercihler; kas; 10 dk × 2
+  seçimler: hedefler=buildMuscle deneyim=regular şu an aktif gün=0 dk=10 gün=2 ekipman=none tercih=noJumping,noFloor,quiet,kneeFriendly,backFriendly
+  plan: toplam 16 hf · fazlar foundation@0+2 development@2+7 strength@9+7 maintenance@16+0 · hafta: fullA | fullConditioning
+  ── Gün 1: antrenman · seans #1 · hafta 1 · fullA · faz foundation · KONTROL TESTİ
+    ısınma: ankle_circles(L1 1x30sn/taraf), march_in_place(L1 1x40sn)
+    ana (dinlenme 30s): squat(L1 1x12tk), wall_push_up(L1 1x10tk), pick_up_hinge(L1 1x8tk), towel_pull_apart(L1 1x8tk), skater_step(L1 1x30sn)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 8.7 dk
+  ── Gün 3: dinlenme günü (sıradaki seans gösteriliyor) · seans #2 · hafta 1 · fullConditioning · faz foundation
+    ısınma: arm_circles(L1 1x30sn), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 20s): sumo_squat(L1 1x12tk), march_in_place(L1 1x40sn), wall_push_up(L1 1x10tk), towel_pull_apart(L1 1x8tk), standing_knee_drive(L1 1x30sn/taraf)
+    soğuma: doorway_chest_stretch(L1 1x30sn/taraf)
+    süre ≈ 8.2 dk
+  ── Gün 7: dinlenme günü (sıradaki seans gösteriliyor) · seans #3 · hafta 2 · fullA · faz foundation
+    ısınma: ankle_circles(L1 1x30sn/taraf), march_in_place(L1 1x40sn)
+    ana (dinlenme 30s): squat(L1 1x12tk), wall_push_up(L1 1x10tk), pick_up_hinge(L1 1x8tk), towel_pull_apart(L1 1x8tk), skater_step(L1 1x30sn)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 8.7 dk
+  ── Gün 14: dinlenme günü (sıradaki seans gösteriliyor) · seans #5 · hafta 3 · fullA · faz development
+    ısınma: arm_circles(L1 1x30sn), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 30s): tempo_squat(L2 1x9tk), wall_push_up(L1 1x11tk), standing_hip_extension(L1 1x11tk/taraf), ytw_raise(L2 1x7tk), step_back_burpee(L2 1x9tk)
+    soğuma: doorway_chest_stretch(L1 1x30sn/taraf)
+    süre ≈ 8.8 dk
+  ── Gün 21: dinlenme günü (sıradaki seans gösteriliyor) · seans #7 · hafta 4 · fullA · faz development · TOPARLANMA
+    ısınma: arm_circles(L1 1x30sn)
+    ana (dinlenme 30s): tempo_squat(L2 2x7tk), wall_push_up(L1 2x9tk), standing_hip_extension(L1 2x9tk/taraf), ytw_raise(L2 2x5tk)
+    soğuma: doorway_chest_stretch(L1 1x30sn/taraf)
+    süre ≈ 10.6 dk
+  ── Gün 30: dinlenme günü (sıradaki seans gösteriliyor) · seans #10 · hafta 5 · fullConditioning · faz development
+    ısınma: hip_circles(L1 1x8tk/taraf), standing_knee_drive(L1 1x30sn/taraf)
+    ana (dinlenme 20s): tempo_squat(L2 1x9tk), step_back_burpee(L2 1x9tk), wall_push_up(L1 1x11tk), ytw_raise(L2 1x7tk), shadow_boxing(L1 1x44sn)
+    soğuma: standing_quad_stretch(L1 1x30sn/taraf)
+    süre ≈ 8.2 dk
+  30 gün: 9 seans · 13 farklı ana hareket · en sık: wall_push_up×9, tempo_squat×5, ytw_raise×5, towel_pull_apart×4
+  1. hafta kalıp başına set: cardio 3, squat 2, pushH 2, pullH 2, hinge 1
+
+════════ P23 · 35 yaş · ÇELİŞKİ: "yeni" ama haftada 3+ aktif; tüm ekipman; 45 dk × 6
+  seçimler: hedefler=conditioning deneyim=newcomer şu an aktif gün=3 dk=45 gün=6 ekipman=mat,chair,dumbbell,band,barbell tercih=
+  plan: toplam 12 hf · fazlar foundation@0+4 development@4+4 strength@8+4 maintenance@12+0 · hafta: lower | upper | conditioningCore | fullA | activeRecovery | activeRecovery
+  ── Gün 1: antrenman · seans #1 · hafta 1 · lower · faz foundation · KONTROL TESTİ
+    ısınma: ankle_circles(L1 1x30sn/taraf), incline_mountain_climber(L1 1x30sn)
+    ana (dinlenme 30s): box_squat(L1 2x10tk), glute_bridge(L1 2x12tk), split_squat(L1 2x8tk/taraf), dumbbell_glute_bridge(L1 2x12tk), dumbbell_lateral_raise(L1 2x12tk), dead_bug(L1 2x8tk/taraf), shadow_boxing(L1 2x40sn), standing_bird_dog(L1 2x6tk/taraf), standing_side_crunch(L1 2x10tk/taraf), march_in_place(L1 2x40sn), neck_rotation(L1 2x6tk/taraf), heel_toe_walk(L1 2x10tk), dumbbell_biceps_curl(L1 2x12tk)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 34.4 dk
+  ── Gün 3: antrenman · seans #3 · hafta 1 · conditioningCore · faz foundation
+    ısınma: cat_cow(L1 1x10tk), shadow_boxing(L1 1x40sn)
+    ana (dinlenme 20s): march_in_place(L1 2x40sn), incline_plank(L1 2x30sn), incline_mountain_climber(L1 2x30sn), bird_dog(L1 2x8tk/taraf), standing_knee_drive(L1 2x30sn/taraf), standing_side_crunch(L1 2x10tk/taraf), dead_bug(L1 2x8tk/taraf), step_jack(L1 2x40sn), side_plank(L1 2x20sn/taraf), seated_march(L1 2x30sn), skater_step(L1 2x30sn), thoracic_extension_chair(L1 2x8tk), single_leg_stand(L1 2x20sn/taraf), dumbbell_biceps_curl(L1 2x12tk)
+    soğuma: doorway_chest_stretch(L1 1x30sn/taraf)
+    süre ≈ 31.5 dk
+  ── Gün 7: dinlenme günü (sıradaki seans gösteriliyor) · seans #7 · hafta 2 · lower · faz foundation
+    ısınma: ankle_circles(L1 1x30sn/taraf), incline_mountain_climber(L1 1x30sn)
+    ana (dinlenme 30s): box_squat(L1 2x10tk), glute_bridge(L1 2x12tk), split_squat(L1 2x8tk/taraf), dumbbell_glute_bridge(L1 2x12tk), dumbbell_lateral_raise(L1 2x12tk), dead_bug(L1 2x8tk/taraf), shadow_boxing(L1 2x40sn), standing_bird_dog(L1 2x6tk/taraf), standing_side_crunch(L1 2x10tk/taraf), march_in_place(L1 2x40sn), neck_rotation(L1 2x6tk/taraf), heel_toe_walk(L1 2x10tk), dumbbell_biceps_curl(L1 2x12tk)
+    soğuma: calf_stretch(L1 1x30sn/taraf)
+    süre ≈ 34.4 dk
+  ── Gün 14: dinlenme günü (sıradaki seans gösteriliyor) · seans #13 · hafta 3 · lower · faz foundation
+    ısınma: hip_circles(L1 1x8tk/taraf), march_in_place(L1 1x40sn)
+    ana (dinlenme 30s): sit_to_stand(L1 2x10tk), dumbbell_glute_bridge(L1 2x12tk), split_squat(L1 2x8tk/taraf), pick_up_hinge(L1 2x8tk), dumbbell_biceps_curl(L1 2x12tk), incline_plank(L1 2x30sn), skater_step(L1 2x30sn), bird_dog(L1 2x8tk/taraf), seated_march(L1 2x30sn), shadow_boxing(L1 2x40sn), neck_side_bend(L1 2x6tk/taraf), single_leg_stand(L1 2x20sn/taraf), dumbbell_calf_raise(L1 2x15tk)
+    soğuma: childs_pose(L1 1x45sn)
+    süre ≈ 32.4 dk
+  ── Gün 21: dinlenme günü (sıradaki seans gösteriliyor) · seans #19 · hafta 4 · lower · faz foundation · TOPARLANMA
+    ısınma: hip_circles(L1 1x8tk/taraf), march_in_place(L1 1x40sn)
+    ana (dinlenme 30s): sit_to_stand(L1 1x8tk), dumbbell_glute_bridge(L1 1x10tk), split_squat(L1 1x6tk/taraf), pick_up_hinge(L1 1x6tk), dumbbell_biceps_curl(L1 1x10tk), incline_plank(L1 1x24sn), skater_step(L1 1x24sn), bird_dog(L1 1x6tk/taraf), seated_march(L1 1x24sn), shadow_boxing(L1 1x32sn), neck_side_bend(L1 1x5tk/taraf), single_leg_stand(L1 1x16sn/taraf), dumbbell_calf_raise(L1 1x12tk)
+    soğuma: childs_pose(L1 1x45sn)
+    süre ≈ 16.4 dk
+  ── Gün 30: antrenman · seans #26 · hafta 5 · upper · faz development
+    ısınma: neck_side_bend(L1 1x6tk/taraf), march_in_place(L1 1x40sn)
+    ana (dinlenme 30s): wall_push_up(L1 4x11tk), dumbbell_row(L2 4x11tk/taraf), dumbbell_shoulder_press(L2 4x11tk), pallof_press(L2 4x11tk/taraf), band_row(L1 4x13tk), incline_plank(L1 4x33sn), incline_mountain_climber(L1 4x33sn)
+    soğuma: upper_trap_stretch(L1 1x30sn/taraf)
+    süre ≈ 37.4 dk
+  30 gün: 26 seans · 62 farklı ana hareket · en sık: heel_toe_walk×12, dumbbell_biceps_curl×12, shadow_boxing×11, single_leg_stand×10
+  1. hafta kalıp başına set: cardio 22, mobility 18, coreAntiExt 12, coreAntiRot 12, balance 12, accessory 10, coreFlex 10, hinge 6, pushH 6, pullH 6, squat 4, flexibility 4, lunge 2
+
+════════ ÖZET TABLO (seans 1)
+| profil | yaş | hedefler | deneyim | dk×gün | plan hf | 1. seans dk | ana hareket | 30 günde farklı ana hareket |
+|---|---|---|---|---|---|---|---|---|
+| P01 | 19 | loseWeight | newcomer | 20×3 | 16 | 17.6 | 6 | 16 |
+| P02 | 22 | buildMuscle | regular | 45×4 | 16 | 33.7 | 13 | 53 |
+| P03 | 23 | flexibility>posture | returning | 15×3 | 8 | 12.2 | 7 | 33 |
+| P04 | 24 | conditioning>loseWeight | regular | 30×5 | 12 | 24.6 | 9 | 46 |
+| P05 | 21 | posture | newcomer | 10×2 | 8 | 10.1 | 3 | 9 |
+| P06 | 27 | posture>flexibility | newcomer | 10×5 | 8 | 10.1 | 3 | 28 |
+| P07 | 29 | buildMuscle>loseWeight | regular | 30×4 | 16 | 24.9 | 9 | 42 |
+| P08 | 31 | loseWeight | returning | 20×3 | 26 | 16.8 | 6 | 15 |
+| P09 | 33 | balance | newcomer | 15×3 | 8 | 15.2 | 5 | 13 |
+| P10 | 34 | conditioning | regular | 45×6 | 12 | 32.7 | 12 | 67 |
+| P11 | 36 | buildMuscle | returning | 20×3 | 16 | 17.6 | 6 | 18 |
+| P12 | 38 | loseWeight>posture | newcomer | 10×3 | 24 | 8.1 | 4 | 13 |
+| P13 | 40 | buildMuscle>conditioning>flexibility | regular | 30×4 | 16 | 25.1 | 9 | 42 |
+| P14 | 42 | flexibility | returning | 15×2 | 8 | 12.2 | 7 | 27 |
+| P15 | 44 | posture | newcomer | 20×4 | 8 | 16.2 | 6 | 29 |
+| P16 | 46 | balance>flexibility | newcomer | 10×3 | 8 | 8.7 | 5 | 16 |
+| P17 | 48 | loseWeight>buildMuscle | returning | 30×4 | 26 | 24.4 | 9 | 30 |
+| P18 | 50 | posture>balance | newcomer | 15×3 | 8 | 13.6 | 4 | 16 |
+| P19 | 45 | conditioning | regular | 10×6 | 12 | 10.2 | 3 | 35 |
+| P20 | 49 | buildMuscle | returning | 45×2 | 16 | 35.5 | 13 | 29 |
+| P21 | 26 | loseWeight>conditioning>buildMuscle | newcomer | 10×6 | 12 | 10.2 | 3 | 30 |
+| P22 | 30 | buildMuscle | regular | 10×2 | 16 | 8.7 | 5 | 13 |
+| P23 | 35 | conditioning | newcomer | 45×6 | 12 | 34.4 | 13 | 62 |
+
+════════ TERCİH/EKİPMAN İHLALLERİ (0)
+
+════════ TEK DEĞİŞKEN KARŞILAŞTIRMALARI (ilk 2 haftanın ana hareketleri, Jaccard benzerliği; 1 = aynı)
+- deneyim newcomer → returning: Jaccard=1.00 · plan 16hf vs 16hf · seans1 BİREBİR AYNI · seans1 süre 17.6 vs 17.6 dk (n=6)
+- deneyim newcomer → regular: Jaccard=0.47 · plan 16hf vs 16hf · seans1 farklı · seans1 süre 17.6 vs 17.1 dk (n=6)
+    A: squat 2x12tk, standing_hip_extension 2x10tk/taraf, split_squat 2x8tk/taraf, wall_plank 2x20sn, standing_bird_dog 2x6tk/taraf, skater_step 2x30sn
+    B: squat 2x12tk, standing_hip_extension 2x10tk/taraf, split_squat 2x8tk/taraf, wall_plank 2x20sn, standing_bird_dog 2x6tk/taraf, march_in_place 2x40sn
+- şu an aktif gün 0 → 3: Jaccard=1.00 · plan 16hf vs 16hf · seans1 BİREBİR AYNI · seans1 süre 17.6 vs 17.6 dk (n=6)
+- hedef loseWeight → conditioning: Jaccard=1.00 · plan 16hf vs 12hf · seans1 BİREBİR AYNI · seans1 süre 17.6 vs 17.6 dk (n=6)
+- hedef loseWeight → buildMuscle: Jaccard=1.00 · plan 16hf vs 16hf · seans1 BİREBİR AYNI · seans1 süre 17.6 vs 17.6 dk (n=6)
+- ikinci hedef ekle: loseWeight → loseWeight+flexibility: Jaccard=1.00 · plan 16hf vs 16hf · seans1 BİREBİR AYNI · seans1 süre 17.6 vs 17.6 dk (n=6)
+- ikinci hedef ekle: loseWeight → loseWeight+posture: Jaccard=1.00 · plan 16hf vs 16hf · seans1 BİREBİR AYNI · seans1 süre 17.6 vs 17.6 dk (n=6)
+- hedef sırası: posture>flexibility → flexibility>posture: Jaccard=0.28 · plan 8hf vs 8hf · seans1 farklı · seans1 süre 17.5 vs 15.9 dk (n=6)
+    A: towel_pull_apart 2x8tk, standing_hip_extension 2x10tk/taraf, standing_bird_dog 2x6tk/taraf, standing_trunk_rotation 2x8tk/taraf, wall_plank 2x20sn, skater_step 2x30sn
+    B: arm_circles 1x30sn, hip_circles 1x8tk/taraf, standing_quad_stretch 1x30sn/taraf, neck_side_bend 1x6tk/taraf, side_bend_stretch 1x20sn/taraf, tandem_stance 1x20sn/taraf, chin_tuck 1x10tk, upper_trap_stretch 1x30sn/taraf, heel_toe_walk 1x10tk, shoulder_roll 1x30sn
+- ekipman none → mat: Jaccard=0.44 · plan 16hf vs 16hf · seans1 farklı · seans1 süre 17.6 vs 16.7 dk (n=6)
+    A: squat 2x12tk, standing_hip_extension 2x10tk/taraf, split_squat 2x8tk/taraf, wall_plank 2x20sn, standing_bird_dog 2x6tk/taraf, skater_step 2x30sn
+    B: squat 2x12tk, pick_up_hinge 2x8tk, split_squat 2x8tk/taraf, wall_plank 2x20sn, side_plank 2x20sn/taraf, dead_bug 2x8tk/taraf
+- ekipman none → dumbbell: Jaccard=1.00 · plan 16hf vs 16hf · seans1 BİREBİR AYNI · seans1 süre 17.6 vs 17.6 dk (n=6)
+- ekipman mat → mat+dumbbell: Jaccard=0.87 · plan 16hf vs 16hf · seans1 farklı · seans1 süre 16.7 vs 17.1 dk (n=6)
+    A: squat 2x12tk, pick_up_hinge 2x8tk, split_squat 2x8tk/taraf, wall_plank 2x20sn, side_plank 2x20sn/taraf, dead_bug 2x8tk/taraf
+    B: squat 2x12tk, glute_bridge 2x12tk, split_squat 2x8tk/taraf, wall_plank 2x20sn, side_plank 2x20sn/taraf, dead_bug 2x8tk/taraf
+- süre 20 → 10 dk: Jaccard=0.75 · plan 16hf vs 16hf · seans1 farklı · seans1 süre 17.6 vs 8.1 dk (n=6)
+    A: squat 2x12tk, standing_hip_extension 2x10tk/taraf, split_squat 2x8tk/taraf, wall_plank 2x20sn, standing_bird_dog 2x6tk/taraf, skater_step 2x30sn
+    B: squat 1x12tk, standing_hip_extension 1x10tk/taraf, split_squat 1x8tk/taraf, wall_plank 1x20sn
+- süre 20 → 45 dk: Jaccard=0.60 · plan 16hf vs 16hf · seans1 farklı · seans1 süre 17.6 vs 30.7 dk (n=6)
+    A: squat 2x12tk, standing_hip_extension 2x10tk/taraf, split_squat 2x8tk/taraf, wall_plank 2x20sn, standing_bird_dog 2x6tk/taraf, skater_step 2x30sn
+    B: squat 2x12tk, standing_hip_extension 2x10tk/taraf, split_squat 2x8tk/taraf, wall_plank 2x20sn, standing_bird_dog 2x6tk/taraf, skater_step 2x30sn, standing_side_crunch 2x10tk/taraf, standing_knee_drive 2x30sn/taraf, neck_side_bend 2x6tk/taraf, heel_toe_walk 2x10tk, calf_raise 2x15tk
+- gün 3 → 4: Jaccard=0.69 · plan 16hf vs 16hf · seans1 farklı · seans1 süre 17.6 vs 17.3 dk (n=8)
+    A: squat 2x12tk, standing_hip_extension 2x10tk/taraf, split_squat 2x8tk/taraf, wall_plank 2x20sn, standing_bird_dog 2x6tk/taraf, skater_step 2x30sn
+    B: squat 2x12tk, standing_hip_extension 2x10tk/taraf, split_squat 2x8tk/taraf, pick_up_hinge 2x8tk, calf_raise 2x15tk, wall_plank 2x20sn
+- tercih yok → kneeFriendly: Jaccard=0.79 · plan 16hf vs 16hf · seans1 farklı · seans1 süre 17.6 vs 16.8 dk (n=6)
+    A: squat 2x12tk, standing_hip_extension 2x10tk/taraf, split_squat 2x8tk/taraf, wall_plank 2x20sn, standing_bird_dog 2x6tk/taraf, skater_step 2x30sn
+    B: squat 2x12tk, standing_hip_extension 2x10tk/taraf, pick_up_hinge 2x8tk, wall_plank 2x20sn, standing_bird_dog 2x6tk/taraf, skater_step 2x30sn
+- tercih yok → noFloor: Jaccard=0.44 · plan 16hf vs 16hf · seans1 farklı · seans1 süre 16.7 vs 17.6 dk (n=6)
+    A: squat 2x12tk, pick_up_hinge 2x8tk, split_squat 2x8tk/taraf, wall_plank 2x20sn, side_plank 2x20sn/taraf, dead_bug 2x8tk/taraf
+    B: squat 2x12tk, standing_hip_extension 2x10tk/taraf, split_squat 2x8tk/taraf, wall_plank 2x20sn, standing_bird_dog 2x6tk/taraf, skater_step 2x30sn
+- posture: newcomer → regular: Jaccard=0.71 · plan 8hf vs 8hf · seans1 farklı · seans1 süre 17.5 vs 16.2 dk (n=6)
+    A: towel_pull_apart 2x8tk, standing_hip_extension 2x10tk/taraf, standing_bird_dog 2x6tk/taraf, standing_trunk_rotation 2x8tk/taraf, wall_plank 2x20sn, skater_step 2x30sn
+    B: towel_pull_apart 2x8tk, standing_hip_extension 2x10tk/taraf, ytw_raise 2x6tk, standing_bird_dog 2x6tk/taraf, standing_trunk_rotation 2x8tk/taraf, wall_plank 2x20sn
+- yaş: JourneyPlanner.create yaş/boy/cinsiyet parametresi almaz → 19 ve 50 yaş için aynı girdiyle plan birebir aynı (yaş yalnızca kalori tahmininde).
+
+════════ EKİPMAN "none" İLE ERİŞİLEMEYEN OTOMATİK HAREKETLER
+- 59/120 hareket "none" kullanıcısına kapalı; yalnızca MAT gerektirenler (18): glute_bridge, single_leg_glute_bridge, knee_push_up, superman, plank, side_plank, dead_bug, bird_dog, bicycle_crunch, leg_raise, open_book, cat_cow, pelvic_tilt, hip_flexor_stretch, childs_pose, floor_to_stand, prone_elbow_row, seated_towel_row
+- yalnızca SANDALYE gerektirenler (15): incline_mountain_climber, box_squat, bulgarian_split_squat, incline_push_up, decline_push_up, chair_dip, incline_plank, seated_thoracic_rotation, seated_cat_cow, thoracic_extension_chair, hamstring_stretch, figure_four_stretch, seated_forward_fold, sit_to_stand, seated_march
+
+════════ KALIP × SEVİYE HAVUZU (ekipman none / none+mat)
+- squat        none L1/L2/L3: 2/2/0 · none+mat: 2/2/0
+- lunge        none L1/L2/L3: 1/2/0 · none+mat: 1/2/0
+- hinge        none L1/L2/L3: 2/0/0 · none+mat: 3/2/0
+- pushH        none L1/L2/L3: 1/1/0 · none+mat: 2/1/0
+- pushV        none L1/L2/L3: 0/0/1 · none+mat: 0/0/1
+- pullH        none L1/L2/L3: 1/1/0 · none+mat: 2/2/0
+- coreAntiExt  none L1/L2/L3: 1/0/1 · none+mat: 2/2/1
+- coreAntiRot  none L1/L2/L3: 1/1/0 · none+mat: 3/1/0
+- coreFlex     none L1/L2/L3: 1/0/0 · none+mat: 1/1/0
+- carry        none L1/L2/L3: 0/0/0 · none+mat: 0/1/0
+- cardio       none L1/L2/L3: 7/7/1 · none+mat: 7/7/1
+- mobility     none L1/L2/L3: 13/0/0 · none+mat: 16/0/0
+- flexibility  none L1/L2/L3: 5/0/0 · none+mat: 7/0/0
+- balance      none L1/L2/L3: 3/2/0 · none+mat: 3/2/0
+- breathing    none L1/L2/L3: 3/0/0 · none+mat: 3/0/0
+- accessory    none L1/L2/L3: 1/0/0 · none+mat: 1/0/0
+
+════════ ADAPTASYON
+- P01 seans 4, yoğunluk adımı -2: squat 2x10tk, standing_hip_extension 2x8tk/taraf, split_squat 2x6tk/taraf, wall_plank 2x16sn, standing_bird_dog 2x5tk/taraf, skater_step 2x24sn, standing_side_crunch 2x8tk/taraf · 18.6 dk
+- P01 seans 4, yoğunluk adımı -1: squat 2x11tk, standing_hip_extension 2x9tk/taraf, split_squat 2x7tk/taraf, wall_plank 2x18sn, standing_bird_dog 2x5tk/taraf, skater_step 2x27sn · 16.6 dk
+- P01 seans 4, yoğunluk adımı 0: squat 2x12tk, standing_hip_extension 2x10tk/taraf, split_squat 2x8tk/taraf, wall_plank 2x20sn, standing_bird_dog 2x6tk/taraf, skater_step 2x30sn · 17.6 dk
+- P01 seans 4, yoğunluk adımı 1: squat 2x13tk, standing_hip_extension 2x11tk/taraf, split_squat 2x9tk/taraf, wall_plank 2x22sn, standing_bird_dog 2x7tk/taraf · 16.3 dk
+- P01 seans 4, yoğunluk adımı 2: squat 2x14tk, standing_hip_extension 2x12tk/taraf, split_squat 2x10tk/taraf, wall_plank 2x24sn, standing_bird_dog 2x7tk/taraf · 16.9 dk
+- 5 kez "kolay": intensity=2 (üst sınır +2 → tekrar/süre ×1,2), easyStreak=5 (kodda başka yerde okunmuyor)
+- ardından 5 kez "zor": intensity=-2 (alt sınır −2 → ×0,8); hareket/seviye değişmez, set sayısı değişmez
+- son seanstan 3 gün sonra comebackStep(0) = 0 · comebackStep(+2) = 2
+- son seanstan 6 gün sonra comebackStep(0) = 0 · comebackStep(+2) = 2
+- son seanstan 7 gün sonra comebackStep(0) = -2 · comebackStep(+2) = -2
+- son seanstan 14 gün sonra comebackStep(0) = -2 · comebackStep(+2) = -2
+- son seanstan 30 gün sonra comebackStep(0) = -2 · comebackStep(+2) = -2
+- kaçırılan günler: sıradaki seans = tamamlanan seans sayısı (journeyIndex); takvim ilerlemez, faz/hafta kaymaz.
+
+════════ ALTERNATİFLER
+- 23 profilin 30 gününde seçilen 102 farklı ana hareketin 57 tanesinde "daha kolay" yok: ankle_circles, arm_circles, band_row, bird_dog, box_squat, calf_raise, calf_stretch, cat_cow, childs_pose, chin_tuck, dead_bug, doorway_chest_stretch, dumbbell_biceps_curl, dumbbell_lateral_raise, dumbbell_lying_triceps_extension, figure_four_stretch, glute_bridge, hamstring_stretch, hip_circles, hip_flexor_stretch, hip_hinge_drill, incline_mountain_climber, incline_plank, march_in_place, neck_rotation, neck_side_bend, open_book, pelvic_tilt, scapular_retraction, seated_cat_cow, seated_forward_fold, seated_march, seated_thoracic_rotation, shadow_boxing, shoulder_roll, side_bend_stretch, single_leg_stand, sit_to_stand, skater_step, split_squat, standing_bird_dog, standing_hip_extension, standing_knee_drive, standing_pelvic_tilt, standing_quad_stretch, standing_side_crunch, standing_trunk_rotation, step_back_burpee, step_jack, superman, tandem_stance, thoracic_extension_chair, towel_pull_apart, upper_trap_stretch, wall_plank, wall_push_up, wrist_mobility
+- 67 tanesinde "daha zor" yok; "harder" alanı yalnızca detay ekranında gösteriliyor, seçimde kullanılmıyor.
+
+════════ SÜRE UYUMU (seans 1..12, hedef dk / gerçekleşen dk aralığı)
+- P01: hedef 20 dk → 11.3–18.7 dk
+- P02: hedef 45 dk → 32.3–41.4 dk
+- P03: hedef 15 dk → 8.7–14.3 dk
+- P04: hedef 30 dk → 14.8–27.8 dk
+- P05: hedef 10 dk → 6.0–11.0 dk
+- P06: hedef 10 dk → 8.7–10.7 dk
+- P07: hedef 30 dk → 24.1–28.8 dk
+- P08: hedef 20 dk → 11.2–18.3 dk
+- P09: hedef 15 dk → 8.6–15.4 dk
+- P10: hedef 45 dk → 13.9–34.9 dk
+- P11: hedef 20 dk → 11.3–18.7 dk
+- P12: hedef 10 dk → 5.8–10.6 dk
+- P13: hedef 30 dk → 24.9–28.8 dk
+- P14: hedef 15 dk → 8.7–15.4 dk
+- P15: hedef 20 dk → 16.2–17.9 dk
+- P16: hedef 10 dk → 6.7–10.9 dk
+- P17: hedef 30 dk → 23.3–26.0 dk
+- P18: hedef 15 dk → 9.0–14.5 dk
+- P19: hedef 10 dk → 8.3–10.2 dk
+- P20: hedef 45 dk → 16.2–40.0 dk
+- P21: hedef 10 dk → 8.3–10.2 dk
+- P22: hedef 10 dk → 8.2–10.6 dk
+- P23: hedef 45 dk → 14.4–34.4 dk
