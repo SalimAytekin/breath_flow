@@ -40,6 +40,11 @@ enum Sex { female, male, unspecified }
 /// ürün iddiası taşıyabilir; [beta] açıkça "doğrulanmadı" diye gösterilir.
 enum CameraStatus { none, inDevelopment, beta, validated }
 
+/// Hassasiyet seçen kullanıcı için hareketin uygunluğu (V2, muhafazakâr):
+/// [ok] uygun; [later] başlangıçta (Temel faz) verilmez, sonra yalnızca
+/// rahatsızlık bildirilmemişse; [avoid] hiç verilmez. Tedavi protokolü değildir.
+enum Suitability { ok, later, avoid }
+
 T _enumByName<T extends Enum>(List<T> values, String name, T fallback) {
   for (final v in values) {
     if (v.name == name) return v;
@@ -160,6 +165,25 @@ class Exercise {
   /// Yalnız kullanıcı kendisi ekler; yolculuk ve programlar otomatik seçmez.
   final bool manualOnly;
 
+  // ── Exercise Journey V2 alanları (docs/journey/EXERCISE_JOURNEY_V2_PLAN.md §5.1) ──
+
+  /// Hareket ailesi: aynı görevin varyantları (ör. elbow_flexion, horizontal_push).
+  final String? family;
+
+  /// Birincil ve ikincil kas grupları (haftalık hacim ve değiştirme için).
+  final List<String> primaryMuscles;
+  final List<String> secondaryMuscles;
+
+  /// Önerilen ama zorunlu olmayan ekipman (ör. mat).
+  final List<Equipment> recommended;
+
+  /// Diz ve bel hassasiyetinde uygunluk.
+  final Suitability knee;
+  final Suitability back;
+
+  /// Yalnızca V2 motoru otomatik seçer (V1 yolculuğu bu hareketleri görmez).
+  final bool v2Only;
+
   const Exercise({
     required this.id,
     required this.name,
@@ -185,6 +209,13 @@ class Exercise {
     this.camera = const CameraSupport(),
     this.reviewed = false,
     this.manualOnly = false,
+    this.family,
+    this.primaryMuscles = const [],
+    this.secondaryMuscles = const [],
+    this.recommended = const [],
+    this.knee = Suitability.ok,
+    this.back = Suitability.ok,
+    this.v2Only = false,
   });
 
   factory Exercise.fromJson(Map<String, dynamic> j) {
@@ -220,6 +251,13 @@ class Exercise {
       camera: CameraSupport.fromJson(j['camera']),
       reviewed: j['reviewed'] == true,
       manualOnly: j['manualOnly'] == true,
+      family: j['family'] as String?,
+      primaryMuscles: (j['muscles'] is Map ? (j['muscles']['p'] as List?) : null)?.map((e) => e.toString()).toList() ?? const [],
+      secondaryMuscles: (j['muscles'] is Map ? (j['muscles']['s'] as List?) : null)?.map((e) => e.toString()).toList() ?? const [],
+      recommended: _enumList(Equipment.values, j['recommended']),
+      knee: _enumByName(Suitability.values, (j['sensitive'] is Map ? j['sensitive']['knee'] : null)?.toString() ?? 'ok', Suitability.ok),
+      back: _enumByName(Suitability.values, (j['sensitive'] is Map ? j['sensitive']['back'] : null)?.toString() ?? 'ok', Suitability.ok),
+      v2Only: j['v2'] == true,
     );
   }
 

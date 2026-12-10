@@ -1,0 +1,50 @@
+P05 · Yurtta kalan, sessiz olmalı, günde 10 dk
+  plan: 8 hf · Sırt ve kürek kemiği | Core ve kalça
+  #1
+    Sırt ve kürek kemiği · hf 1 gün 1
+    ısınma: arm_circles(L1 1x30sn r5)
+    ana: towel_pull_apart(L1 2x8tk r30), standing_hip_extension(L1 2x10tk/t r30), standing_bird_dog(L1 2x6tk/t r30)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 10.1 dk
+  #2
+    Core ve kalça · hf 1 gün 2
+    ısınma: hip_circles(L1 1x8tk/t r5)
+    ana: standing_hip_extension(L1 2x10tk/t r30), wall_plank(L1 2x20sn r30), standing_bird_dog(L1 2x6tk/t r30)
+    soğuma: standing_quad_stretch(L1 1x30sn/t r5)
+    süre ≈ 9.5 dk
+  #3
+    Sırt ve kürek kemiği · hf 2 gün 1
+    ısınma: arm_circles(L1 1x30sn r5)
+    ana: towel_pull_apart(L1 2x8tk r30), standing_hip_extension(L1 2x10tk/t r30), standing_bird_dog(L1 2x6tk/t r30)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 10.1 dk
+  #4
+    Core ve kalça · hf 2 gün 2
+    ısınma: hip_circles(L1 1x8tk/t r5)
+    ana: standing_hip_extension(L1 2x10tk/t r30), wall_plank(L1 2x20sn r30), standing_bird_dog(L1 2x6tk/t r30)
+    soğuma: standing_quad_stretch(L1 1x30sn/t r5)
+    süre ≈ 9.5 dk
+  #5
+    Sırt ve kürek kemiği · hf 3 gün 1
+    ısınma: chin_tuck(L1 1x10tk r5)
+    ana: towel_pull_apart(L1 2x8tk r30), pick_up_hinge(L1 2x8tk r30), standing_bird_dog(L1 2x6tk/t r30), wall_angel(L1 2x10tk r30)
+    soğuma: upper_trap_stretch(L1 1x30sn/t r5)
+    süre ≈ 11.0 dk
+  #6
+    Core ve kalça · hf 3 gün 2
+    ısınma: hip_hinge_drill(L1 1x10tk r5)
+    ana: pick_up_hinge(L1 2x8tk r30), wall_plank(L1 2x20sn r30), standing_bird_dog(L1 2x6tk/t r30), split_squat(L1 2x8tk/t r30)
+    soğuma: calf_stretch(L1 1x30sn/t r5)
+    süre ≈ 10.7 dk
+  #7
+    Sırt ve kürek kemiği · hf 4 gün 1 · TOPARLANMA
+    ısınma: chin_tuck(L1 1x10tk r5)
+    ana: towel_pull_apart(L1 1x6tk r30), pick_up_hinge(L1 1x6tk r30), standing_bird_dog(L1 1x5tk/t r30), wall_angel(L1 1x8tk r30)
+    soğuma: upper_trap_stretch(L1 1x30sn/t r5)
+    süre ≈ 6.0 dk
+  #8
+    Core ve kalça · hf 4 gün 2 · TOPARLANMA
+    ısınma: hip_hinge_drill(L1 1x10tk r5)
+    ana: pick_up_hinge(L1 1x7tk r30), wall_plank(L1 1x18sn r30), standing_bird_dog(L1 1x5tk/t r30), split_squat(L1 1x7tk/t r30), hip_circles(L1 1x7tk/t r30)
+    soğuma: calf_stretch(L1 1x30sn/t r5)
+    süre ≈ 7.3 dk

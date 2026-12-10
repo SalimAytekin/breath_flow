@@ -7,7 +7,6 @@
 import 'dart:io';
 
 import 'package:breathe_flow/features/body/application/body_state.dart';
-import 'package:breathe_flow/features/body/data/body_content.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
 import 'package:breathe_flow/features/body/domain/coach_messages.dart';
 import 'package:breathe_flow/features/body/domain/journey.dart';
@@ -15,60 +14,7 @@ import 'package:breathe_flow/features/body/domain/journey_session_builder.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-class Profile {
-  final String id, who;
-  final int age;
-  final List<Goal> goals;
-  final Experience exp;
-  final int activeDays, minutes, days;
-  final Set<Equipment> eq;
-  final Set<MovementPreference> prefs;
-  final double? kg, target;
-  const Profile(this.id, this.who, this.age, this.goals, this.exp, this.activeDays, this.minutes, this.days, this.eq, this.prefs,
-      {this.kg, this.target});
-
-  Profile copy({List<Goal>? goals, Experience? exp, int? activeDays, int? minutes, int? days, Set<Equipment>? eq, Set<MovementPreference>? prefs, String? id}) =>
-      Profile(id ?? this.id, who, age, goals ?? this.goals, exp ?? this.exp, activeDays ?? this.activeDays, minutes ?? this.minutes, days ?? this.days,
-          eq ?? this.eq, prefs ?? this.prefs,
-          kg: kg, target: target);
-}
-
-const _none = {Equipment.none};
-const _mat = {Equipment.mat};
-const _nj = MovementPreference.noJumping, _nf = MovementPreference.noFloor, _q = MovementPreference.quiet;
-const _kf = MovementPreference.kneeFriendly, _bf = MovementPreference.backFriendly;
-
-final profiles = <Profile>[
-  // 18–24
-  const Profile('P01', 'Üniversiteli, hiç spor yapmamış, kilo vermek istiyor', 19, [Goal.loseWeight], Experience.newcomer, 0, 20, 3, _none, {}, kg: 68, target: 60),
-  const Profile('P02', 'Düzenli spor yapan, kas hedefli, dambıllı', 22, [Goal.buildMuscle], Experience.regular, 3, 45, 4, {Equipment.dumbbell, Equipment.mat}, {}),
-  const Profile('P03', 'Esneklik + duruş, matı var, ara vermiş', 23, [Goal.flexibility, Goal.posture], Experience.returning, 1, 15, 3, _mat, {}),
-  const Profile('P04', 'Kondisyon + kilo, deneyimli, ekipmansız, 5 gün', 24, [Goal.conditioning, Goal.loseWeight], Experience.regular, 3, 30, 5, _none, {}, kg: 80, target: 74),
-  const Profile('P05', 'Yurtta kalan, sessiz olmalı, günde 10 dk', 21, [Goal.posture], Experience.newcomer, 0, 10, 2, _none, {_q}),
-  // 25–34
-  const Profile('P06', 'Masa başı, duruş + esneklik, sandalye, 10 dk × 5 gün', 27, [Goal.posture, Goal.flexibility], Experience.newcomer, 0, 10, 5, {Equipment.chair}, {}),
-  const Profile('P07', 'Deneyimli, kas + kilo, dambıl + halter', 29, [Goal.buildMuscle, Goal.loseWeight], Experience.regular, 3, 30, 4, {Equipment.dumbbell, Equipment.barbell, Equipment.mat}, {}, kg: 72, target: 66),
-  const Profile('P08', 'Yeniden başlayan, fazla kilolu, diz hassas, zıplamasız', 31, [Goal.loseWeight], Experience.returning, 1, 20, 3, _none, {_nj, _kf}, kg: 98, target: 85),
-  const Profile('P09', 'Yeni başlayan, denge hedefi, ekipmansız', 33, [Goal.balance], Experience.newcomer, 0, 15, 3, _none, {}),
-  const Profile('P10', 'Koşucu, kondisyon, 45 dk × 6 gün, mat + bant', 34, [Goal.conditioning], Experience.regular, 3, 45, 6, {Equipment.mat, Equipment.band}, {}),
-  // 35–44
-  const Profile('P11', 'Ara vermiş, kas hedefi, dambıl, bel hassas', 36, [Goal.buildMuscle], Experience.returning, 1, 20, 3, {Equipment.dumbbell}, {_bf}),
-  const Profile('P12', 'Yeni başlayan, kilo + duruş, yere inmek istemiyor', 38, [Goal.loseWeight, Goal.posture], Experience.newcomer, 0, 10, 3, _none, {_nf}, kg: 82, target: 70),
-  const Profile('P13', 'Deneyimli, 3 hedef, dambıl + mat + bant', 40, [Goal.buildMuscle, Goal.conditioning, Goal.flexibility], Experience.regular, 3, 30, 4, {Equipment.dumbbell, Equipment.mat, Equipment.band}, {}),
-  const Profile('P14', 'Ara vermiş, esneklik, diz hassas, mat', 42, [Goal.flexibility], Experience.returning, 1, 15, 2, _mat, {_kf}),
-  const Profile('P15', 'Masa başı, duruş, bel hassas, sandalye + mat', 44, [Goal.posture], Experience.newcomer, 0, 20, 4, {Equipment.chair, Equipment.mat}, {_bf}),
-  // 45–50
-  const Profile('P16', 'Yeni başlayan, denge + esneklik, yere inmez, zıplamaz', 46, [Goal.balance, Goal.flexibility], Experience.newcomer, 0, 10, 3, {Equipment.chair}, {_nf, _nj}),
-  const Profile('P17', 'Yeniden başlayan, kilo + kas, diz ve bel hassas, dambıl', 48, [Goal.loseWeight, Goal.buildMuscle], Experience.returning, 1, 30, 4, {Equipment.dumbbell}, {_kf, _bf}, kg: 105, target: 90),
-  const Profile('P18', 'Yeni başlayan, duruş + denge, yer/diz/zıplama yok', 50, [Goal.posture, Goal.balance], Experience.newcomer, 0, 15, 3, _none, {_nf, _kf, _nj}),
-  const Profile('P19', 'Deneyimli, kondisyon, 10 dk × 6 gün, sessiz', 45, [Goal.conditioning], Experience.regular, 3, 10, 6, _none, {_q}),
-  const Profile('P20', 'Ara vermiş, kas, halter + mat, haftada 2 × 45 dk', 49, [Goal.buildMuscle], Experience.returning, 1, 45, 2, {Equipment.barbell, Equipment.mat}, {}),
-  // Sınır / çelişkili
-  const Profile('P21', 'Yeni başlayan, 3 hedef, 10 dk × 6 gün, ekipmansız', 26, [Goal.loseWeight, Goal.conditioning, Goal.buildMuscle], Experience.newcomer, 0, 10, 6, _none, {}, kg: 70, target: 65),
-  const Profile('P22', 'ÇELİŞKİ: "düzenli" ama hiç hareket etmiyor; tüm tercihler; kas; 10 dk × 2', 30, [Goal.buildMuscle], Experience.regular, 0, 10, 2, _none, {_nj, _nf, _q, _kf, _bf}),
-  const Profile('P23', 'ÇELİŞKİ: "yeni" ama haftada 3+ aktif; tüm ekipman; 45 dk × 6', 35, [Goal.conditioning], Experience.newcomer, 3, 45, 6,
-      {Equipment.mat, Equipment.chair, Equipment.dumbbell, Equipment.band, Equipment.barbell}, {}),
-];
+import 'fixtures/audit_profiles.dart';
 
 late Map<String, Exercise> ex;
 late JourneySessionBuilder gen;
@@ -104,8 +50,8 @@ List<String> violations(Profile p, BuiltSession s, JourneyPlan plan, int week) {
     final e = i.exercise;
     if (!SessionBuilder.hasEquipment(e, p.eq)) v.add('EKİPMAN YOK: ${e.id}');
     if (e.avoidFor.any(p.prefs.contains)) v.add('TERCİHE AYKIRI: ${e.id}');
-    if (e.highImpact && (p.prefs.contains(_nj) || p.prefs.contains(_q))) v.add('ZIPLAMA: ${e.id}');
-    if (e.position == Position.floor && p.prefs.contains(_nf)) v.add('YER: ${e.id}');
+    if (e.highImpact && (p.prefs.contains(nj) || p.prefs.contains(q))) v.add('ZIPLAMA: ${e.id}');
+    if (e.position == Position.floor && p.prefs.contains(nf)) v.add('YER: ${e.id}');
     if (e.highImpact && plan.phaseAt(week).phase == JourneyPhase.foundation && p.exp != Experience.regular) v.add('TEMEL FAZDA ZIPLAMA: ${e.id}');
   }
   return v;
@@ -129,11 +75,7 @@ double jaccard(Set<String> a, Set<String> b) => a.isEmpty && b.isEmpty ? 1 : a.i
 
 void main() {
   setUpAll(() {
-    final p = BodyContent.parseContent(
-      File('assets/content/body/exercises.json').readAsStringSync(),
-      File('assets/content/body/programs.json').readAsStringSync(),
-    );
-    ex = BodyContent.fromData(p.$1, p.$2).exercises;
+    ex = loadExercises();
     gen = JourneySessionBuilder(ex);
   });
 
@@ -203,7 +145,6 @@ void main() {
 
     // ── Tek değişken karşılaştırmaları ──
     w('════════ TEK DEĞİŞKEN KARŞILAŞTIRMALARI (ilk 2 haftanın ana hareketleri, Jaccard benzerliği; 1 = aynı)');
-    const base = Profile('B', 'taban', 30, [Goal.loseWeight], Experience.newcomer, 0, 20, 3, _none, {}, kg: 80, target: 72);
     void cmp(String label, Profile a, Profile b) {
       final pa = planOf(a), pb = planOf(b);
       final n = 2 * (pa.week.length > pb.week.length ? pa.week.length : pb.week.length);
@@ -218,30 +159,16 @@ void main() {
       }
     }
 
-    cmp('deneyim newcomer → returning', base, base.copy(exp: Experience.returning));
-    cmp('deneyim newcomer → regular', base, base.copy(exp: Experience.regular));
-    cmp('şu an aktif gün 0 → 3', base, base.copy(activeDays: 3));
-    cmp('hedef loseWeight → conditioning', base, base.copy(goals: [Goal.conditioning]));
-    cmp('hedef loseWeight → buildMuscle', base, base.copy(goals: [Goal.buildMuscle]));
-    cmp('ikinci hedef ekle: loseWeight → loseWeight+flexibility', base, base.copy(goals: [Goal.loseWeight, Goal.flexibility]));
-    cmp('ikinci hedef ekle: loseWeight → loseWeight+posture', base, base.copy(goals: [Goal.loseWeight, Goal.posture]));
-    cmp('hedef sırası: posture>flexibility → flexibility>posture', base.copy(goals: [Goal.posture, Goal.flexibility]), base.copy(goals: [Goal.flexibility, Goal.posture]));
-    cmp('ekipman none → mat', base, base.copy(eq: _mat));
-    cmp('ekipman none → dumbbell', base, base.copy(eq: {Equipment.dumbbell}));
-    cmp('ekipman mat → mat+dumbbell', base.copy(eq: _mat), base.copy(eq: {Equipment.mat, Equipment.dumbbell}));
-    cmp('süre 20 → 10 dk', base, base.copy(minutes: 10));
-    cmp('süre 20 → 45 dk', base, base.copy(minutes: 45));
-    cmp('gün 3 → 4', base, base.copy(days: 4));
-    cmp('tercih yok → kneeFriendly', base, base.copy(prefs: {_kf}));
-    cmp('tercih yok → noFloor', base.copy(eq: _mat), base.copy(eq: _mat, prefs: {_nf}));
-    cmp('posture: newcomer → regular', base.copy(goals: [Goal.posture]), base.copy(goals: [Goal.posture], exp: Experience.regular));
+    for (final (label, a, b) in comparisons) {
+      cmp(label, a, b);
+    }
     w('- yaş: JourneyPlanner.create yaş/boy/cinsiyet parametresi almaz → 19 ve 50 yaş için aynı girdiyle plan birebir aynı (yaş yalnızca kalori tahmininde).');
     w();
 
     // ── Ekipmansız kullanıcı: zemin hareketleri ──
     w('════════ EKİPMAN "none" İLE ERİŞİLEMEYEN OTOMATİK HAREKETLER');
     final auto = ex.values.where((e) => !e.manualOnly && e.pattern != null).toList();
-    final blocked = auto.where((e) => !SessionBuilder.hasEquipment(e, _none)).toList();
+    final blocked = auto.where((e) => !SessionBuilder.hasEquipment(e, none)).toList();
     final matOnly = blocked.where((e) => e.equipment.every((q) => q == Equipment.mat || q == Equipment.none || q == Equipment.wall)).map((e) => e.id).toList();
     w('- ${blocked.length}/${auto.length} hareket "none" kullanıcısına kapalı; yalnızca MAT gerektirenler (${matOnly.length}): ${matOnly.join(", ")}');
     final chairOnly = blocked.where((e) => e.equipment.contains(Equipment.chair) && e.equipment.length == 1).map((e) => e.id).toList();
@@ -252,7 +179,7 @@ void main() {
     w('════════ KALIP × SEVİYE HAVUZU (ekipman none / none+mat)');
     for (final pat in MovementPattern.values) {
       String pool(Set<Equipment> e) => [1, 2, 3].map((l) => auto.where((x) => x.pattern == pat && x.level == l && SessionBuilder.hasEquipment(x, e)).length).join('/');
-      w('- ${pat.name.padRight(12)} none L1/L2/L3: ${pool(_none)} · none+mat: ${pool({Equipment.none, Equipment.mat})}');
+      w('- ${pat.name.padRight(12)} none L1/L2/L3: ${pool(none)} · none+mat: ${pool({Equipment.none, Equipment.mat})}');
     }
     w();
 
@@ -304,7 +231,8 @@ void main() {
       w('- ${p.id}: hedef ${p.minutes} dk → ${lo.toStringAsFixed(1)}–${hi.toStringAsFixed(1)} dk');
     }
 
-    final f = File('docs/review/evenly_exercise_journey_audit_raw.txt')..createSync(recursive: true);
+    // Denetim raporu donmuş bir kayıttır; yeni çıktı build/ altına yazılır.
+    final f = File('build/review/evenly_exercise_journey_audit_raw.txt')..createSync(recursive: true);
     f.writeAsStringSync(out.toString());
     expect(out.isNotEmpty, true);
   });

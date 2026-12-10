@@ -1,0 +1,98 @@
+# Exercise Journey V2 — Karar kaydı
+
+> `EXERCISE_JOURNEY_V2_PLAN.md`'nin onaylı hâline yapılan değişiklikler ve plan §9'daki K-01…K-39 için **uygulanan** varsayılanlar.
+> Evenly bir wellness/fitness uygulamasıdır; rehabilitasyon ya da tedavi uygulaması değildir. Hassasiyet kuralları **muhafazakâr uygunluk tercihleridir**, tedavi protokolü değildir.
+> Kodda tek kaynak: `lib/features/body/domain/journey_v2/clinical_rules.dart`.
+
+## Kaynaklar
+
+| Kısa ad | Kaynak | Not |
+|---|---|---|
+| ACSM-2026 | Currier ve ark., *ACSM Position Stand: Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults: An Overview of Reviews*, MSSE 58(4):851–872, 2026 | ACSM sayfalarına erişilemedi (403). Sayılar ikincil bir özetten alındı ([Propst, 2026](https://propstmetabolichealth.substack.com/p/the-resistance-training-guidelines)); birincil metinden doğrulanmalı. |
+| ACSM-2009 | ACSM, *Progression Models in Resistance Training for Healthy Adults* | Yalnızca 2026'nın konuşmadığı progresyon ayrıntıları için. |
+| Garber-2011 | ACSM Position Stand, *Quantity and Quality of Exercise* | Esneklik ve nöromotor egzersiz dozu. |
+| Neal-2024 | Neal ve ark., patellofemoral ağrı için en iyi uygulama rehberi, BJSM 2024 | Diz odaklı (± kalça) egzersiz; düşük yükle başlama. |
+| PAR-Q+ | Warburton ve ark. | Uygunluk taraması. |
+
+**ACSM-2026'dan alınanlar** (ikincil özete göre)
+- Hipertrofi için kas grubu başına haftada ≥10 set; doz-yanıt var, ~18–20 setten sonra getiri azalıyor.
+- Kuvvet için haftada ≥2 seans.
+- Tükenmeye kadar gitmek ek kazanç sağlamıyor; 2–3 tekrar rezervi (RIR) yeterli.
+- Hacim eşitken yükün %30–100 1RM aralığında benzer hipertrofi verdiği bildiriliyor. Bu nedenle vücut ağırlığı ve hafif yük, yeterli eforla geçerli.
+- Dinlenme süresi kazanımları belirgin değiştirmiyor.
+- Öncelikli hareket seansın başına konmalı.
+- Periyodizasyon, eşit hacimde üstün değil.
+- En az doz: hareket başına 1 set, haftada 2 kez bile kazanım sağlıyor.
+
+Bu bulgular "katı tekrar → set → yük sırası" yerine **esnek progresyon** kararını ve kısa dinlenmeyi süper setlerle telafi etmeyi destekler.
+
+## Ürün kararları (kullanıcı onayı, 2026-12-10)
+
+1. **Hareket değiştirme kapsamlıdır.** Seans öncesinde ve sırasında yapılabilir. Alternatifler dinamik olarak puanlanır; şunlar birlikte değerlendirilir: birincil ve ikincil kas, kalıp, aile, programdaki rol, hedef, ekipman, seviye, hassasiyet, seanstaki diğer hareketler, haftalık hacim.
+   - İlk 3–5 alternatif gösterilir, ayrıca "Tüm uygun hareketler" seçeneği bulunur.
+   - Kullanıcının seçenekleri: sadece bugün değiştir · bundan sonra tercih et · daha sık göster · programdan kaldır · atla · tercihleri sıfırla.
+   - Doz yeniden hesaplanır, kopyalanmaz.
+   - Güvenli alternatif yoksa yuva zorla doldurulmaz.
+2. **Özel program oluşturma ekranı eklenmez.**
+3. **Ağrı bildirimi.** Kullanıcı seans sırasında "ağrı" diyebilir:
+   - Hareket durur.
+   - Ağrısız, güvenli bir alternatif varsa önerilir; yoksa hareket çıkarılır.
+   - "Göğüs ağrısı, bayılma hissi, ani nefes darlığı" gibi ciddi belirtiler sıradan zorluktan ayrılır: seans biter, güvenlik mesajı gösterilir.
+4. **Tarama.** Ciddi riskli cevaplarda yalnızca C0'a düşürüp devam edilmez. Yolculuk seansları "önce sağlık profesyoneli onayı" ekranıyla durur. Kullanıcı onay aldığını beyan ederse muhafazakâr modla devam eder.
+5. **Onay akışı.** Sağlık verisi saklama ve hukuki kapsam dışındaki konularda geliştirme durdurulmaz. Belirsiz olanlar güvenli varsayılan veya kapalı bayrakla yönetilir.
+6. **Süre.** Seçilen süre **kesin üst sınırdır**: plan ≤ seçilen dakika + 30 sn geçiş yuvarlaması. Plandaki %110 toleransı kaldırıldı. Alt sınır %80; altında kalan seansta dürüst bir açıklama notu gösterilir.
+7. **10 dakika ve çok hedef.** Bütün hedefler sığmıyorsa kullanıcıya açıkça söylenir; hedefler haftaya yayılır.
+8. **Testler.** Metrikleri tutturmak için güvenlik veya program kalitesinden ödün verilmez.
+
+## K maddeleri — uygulanan varsayılanlar
+
+| Kod | Uygulanan varsayılan | Dayanak |
+|---|---|---|
+| K-01 | Hedef başına haftalık yapı: plan §4.1 tablosu (aşağıdaki gün tipleri) | Hedef özgüllüğü |
+| K-02 | Haftalık set (kas grubu, büyük gruplar): C0 4–8 · C1 6–10 · C2 8–14 · C3 10–18. Kas hedefi yoksa tavanın yarısı. | ACSM-2026 (≥10, ~20'de plato); yeni başlayana düşük başlangıç |
+| K-03 | Tekrar aralığı: hipertrofi 8–15 (vücut ağırlığı 8–20); kuvvet-dayanıklılık 12–20; tutma 20–45 sn | ACSM-2026 (geniş yük aralığı eşit etkili) |
+| K-04 | Dinlenme: yüklü çok eklemli 75 sn · vücut ağırlığı çok eklemli 45 sn · yardımcı/izolasyon 30 sn · kondisyon iş:dinlenme oranından · mobilite 10 sn | ACSM-2026 (dinlenme belirleyici değil) → süreye uygun muhafazakâr orta değer |
+| K-05 | Hedef efor RIR 2–3; seans sonu ve hareket bazlı "kolay/uygun/zor" ile yaklaşık | ACSM-2026 |
+| K-06 | Kilo hedefinde kuvvet 2–3 set × 10–15, devre 30 sn iş | Garber-2011 |
+| K-07 | Kondisyon iş:dinlenme: Temel 20:40 → Gelişim 30:30 → Güçlenme 40:20 | Muhafazakâr interval ilerlemesi |
+| K-08 | Duruş hedefinde haftalık çekiş seti ≥ itiş seti | Yaygın pratik |
+| K-09 | Esneklik: kas başına seansta ~60 sn statik (30 sn × 2); haftada ≥2 maruziyet | Garber-2011 |
+| K-10 | Denge: görev başına 20–40 sn × 2–3; haftada ≥2 maruziyet (denge hedefinde her seans) | Garber-2011 (nöromotor ≥2–3 gün) |
+| K-11 | Hedef bütçesi birincil %65 · ikincil %25 · üçüncül %10; ikincil için haftada ≥2 blok (≥4 dk) ya da 1 gün. Seans ≤10 dk ve ≥3 hedefte üçüncül hedef haftaya yayılır ve not gösterilir. | Ürün |
+| K-12 | Ana hareket 4 hafta sabit (mezosiklus); yardımcı ve bitiriş 2 hafta | Motor öğrenme |
+| K-13 | Kas + kondisyon: kondisyon düşük darbeli, kuvvetten sonra | Eşzamanlı antrenman |
+| K-14 | Kapasite kademeleri plan §4.3 | — |
+| K-15 | Test → başlangıç basamağı: şınav ≥15 (duvar) → +1 basamak; 30 sn otur-kalk ≥17 → squat ailesi +1; plank ≥45 sn → anti-ekstansiyon +1. En fazla +1, faz tavanı içinde. | Muhafazakâr |
+| K-16 | Mat hiçbir harekette zorunlu değil; zemin hareketlerinde "önerilir". Havlu alternatifi notu. `noFloor` tercihi aynen geçerli. | Kullanıcı kararı (D2) |
+| K-17 | Eklenen L1 yüklü varyantlar: goblet box squat, destekli dambıl row, hammer curl, concentration curl, dambıl kickback (+ bant curl) | D3 |
+| K-18 | Aile/merdiven listesi: `exercises.json` `family` alanı + `families.json` | — |
+| K-19 | **Diz:** başlangıçta (Temel faz) derin/sumo squat, lunge ailesi, skater step, wall sit ve yüksek darbe yok. Yerine quad set (izometrik), short arc quad, straight leg raise, oturarak diz ekstansiyonu, glute bridge, ayakta kalça abdüksiyonu, destekli yarım squat, sandalyeden kalkma. Temel fazdan sonra "later" hareketler yalnızca son 2 haftada rahatsızlık bildirilmemişse ve bir basamak kolayından başlanarak. **Bel:** ağır menteşe, halter row/deadlift, superman, bicycle crunch ve leg raise hiç yok. Yüklü menteşe ve yüklü squat başlangıçta yok. Bel dostu varyantlar: köprü, bird dog, dead bug, pelvik tilt, Pallof. | Neal-2024 (düşük yükle başlama); muhafazakâr |
+| K-20 | Sıra: ısınma → beceri/denge → birincil çok eklemli (alt → üst) → ikincil/tek taraflı → yardımcı → core → kondisyon → soğuma | ACSM-2026 (öncelikli hareket önce) |
+| K-21 | Yeni başlayanda (C0–C1) Temel faz boyunca yüksek darbe yok | Mevcut kural |
+| K-22 | Isınma: genel (1 hareket) + kalıba özgü (1–2 hareket); seansın ~%15'i; ≥20 dk seansta ikinci kalıba özgü hareket | Muhafazakâr |
+| K-23 | Temel fazda ana hareket 2 set (10 dk seansta 1 sete inebilir) | Mevcut |
+| K-24 | Ana hareket tavanı: ≤10 dk 3 · 15 dk 4 · 20 dk 5 · 30 dk 6 · 45 dk 8 | D6 |
+| K-25 | İlerleme ölçütleri aileye göre ayrı (`ProgressRule`): son 3 maruziyetin 2'sinde hedefin tamamı, bu maruziyetlerde "zor" yok, rahatsızlık yok. En az maruziyet: izolasyon/mobilite 3 · vücut ağırlığı çok eklemli 4 · yüklü çok eklemli 4 · denge 3 · pliometrik/yüksek darbe 6. İki "kolay" tek başına asla yetmez. | — |
+| K-26 | Basamak/varyant geçişinde aralığın alt sınırından başlanır | D16 |
+| K-27 | Rahatsızlık işareti (cihazda, yedeğe girmez): o seansta alternatif veya çıkar; sonraki maruziyette aile bir basamak aşağı; aynı ailede 2 işarette o aile 2 hafta dinlenir ve "sağlık profesyoneline danış" notu gösterilir | Muhafazakâr |
+| K-28 | Kontrol testinde ≥%15 düşüş ve aile `hold` → faz 2 hafta uzar | Ölçüm hatası payı |
+| K-29 | Ara: 7–13 gün → ilk 2 seans hacim ×0,8 · 14–27 gün → 1 hafta geri + ilk 2 seans ×0,7, basamaklar 1 aşağı · ≥28 gün → 2 haftalık yeniden giriş (×0,6 → ×0,8), basamaklar 1 aşağı, kontrol testi önerisi | Detraining |
+| K-30 | Planlı toparlanma yalnızca C2–C3 + (Güçlenme fazı ya da haftada ≥4 gün): 5 haftada bir. Uyarlanabilir tetikleyiciler: son 6 seansta "zor" ≥%50 · ≥2 ailede gerileme · son 6 seansta tamamlama <%70. | Kullanıcı kuralı |
+| K-31 | C0–C1'de planlı toparlanma yok; yalnızca tetikleyici | Denetim ek 5 |
+| K-32 | İlk yüklü maruziyette "RIR 2–3 hissettiren ağırlığı seç" | Pratik |
+| K-33 | Yük artışı: dambıl envanterde bir sonraki ağırlık (tanımsızsa +1 kg, ≤%10); halter +2,5 kg (≤%10). Ağırlık yoksa tekrar → yavaş tempo → tek taraflı varyant. | ACSM-2009 (%2–10) |
+| K-34 | Düşük enerjili seans progresyona sayılmaz | Gürültü azaltma |
+| K-35 | Kamera ROM/form verisi ikincil sinyal bile değil, ta ki hareket `validated` olana kadar | Kullanıcı kararı |
+| K-36 | Kamera doğrulama çalışması ayrı tutulur (bu işin kapsamı dışında) | Kullanıcı kararı |
+| K-37 | Tarama (7 soru, PAR-Q+ birinci sayfası temel alınarak sadeleştirildi): ciddi riskli cevaplarda seanslar durur ve önce sağlık profesyoneli onayı istenir; diğer "evet"lerde muhafazakâr mod | Kullanıcı kararı |
+| K-38 | Gebelik/doğum sonrası, yakın cerrahi ve akut ağrı tarama sorusunda "evet" → muhafazakâr mod + profesyonele danışma önerisi; seanslar durmaz | Muhafazakâr |
+| K-39 | Diz hassasiyetinde squat/sumo/skater: K-19 | — |
+
+## Bayraklar (varsayılanlar)
+
+| Bayrak | Varsayılan | Neden |
+|---|---|---|
+| `journeyEngine` | Yeni yolculuk: `v2`; devam eden V1 yolculuğu: `v1` (kullanıcı "planı güncelle" diyene kadar) | Geçiş güvenliği |
+| `painFlagsInBackup` | **kapalı** | Sağlık verisi; hukuk görüşü gelene kadar yalnızca cihazda |
+| `screeningInBackup` | **kapalı** | Sağlık verisi; sonuç yalnızca cihazda, cevaplar hiç saklanmaz |
+| `cameraEvidence` | açık ama yalnızca `validated` (bugün 0 hareket) | K-35 |

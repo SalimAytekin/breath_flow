@@ -1,0 +1,50 @@
+P22 · ÇELİŞKİ: "düzenli" ama hiç hareket etmiyor; tüm tercihler; kas; 10 dk × 2
+  plan: 16 hf · Tüm vücut | Tüm vücut + kondisyon
+  #1
+    Tüm vücut · hf 1 gün 1
+    ısınma: ankle_circles(L1 1x30sn/t r5), march_in_place(L1 1x40sn r5)
+    ana: squat(L1 1x12tk r30), wall_push_up(L1 1x10tk r30), pick_up_hinge(L1 1x8tk r30), towel_pull_apart(L1 1x8tk r30), skater_step(L1 1x30sn r30)
+    soğuma: calf_stretch(L1 1x30sn/t r5)
+    süre ≈ 8.7 dk
+  #2
+    Tüm vücut + kondisyon · hf 1 gün 2
+    ısınma: arm_circles(L1 1x30sn r5), shadow_boxing(L1 1x40sn r5)
+    ana: sumo_squat(L1 1x13tk r20), march_in_place(L1 1x44sn r20), wall_push_up(L1 1x11tk r20), towel_pull_apart(L1 1x9tk r20), standing_knee_drive(L1 1x33sn/t r20)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 8.5 dk
+  #3
+    Tüm vücut · hf 2 gün 1
+    ısınma: ankle_circles(L1 1x30sn/t r5), march_in_place(L1 1x40sn r5)
+    ana: squat(L1 1x14tk r30), wall_push_up(L1 1x12tk r30), pick_up_hinge(L1 1x10tk r30), towel_pull_apart(L1 1x10tk r30)
+    soğuma: calf_stretch(L1 1x30sn/t r5)
+    süre ≈ 8.1 dk
+  #4
+    Tüm vücut + kondisyon · hf 2 gün 2
+    ısınma: arm_circles(L1 1x30sn r5)
+    ana: sumo_squat(L1 1x14tk r20), march_in_place(L1 1x48sn r20), wall_push_up(L1 1x12tk r20), towel_pull_apart(L1 1x10tk r20), standing_knee_drive(L1 1x36sn/t r20)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 8.1 dk
+  #5
+    Tüm vücut · hf 3 gün 1
+    ısınma: arm_circles(L1 1x30sn r5), shadow_boxing(L1 1x40sn r5)
+    ana: tempo_squat(L2 1x11tk r30), wall_push_up(L1 1x13tk r30), standing_hip_extension(L1 1x13tk/t r30), ytw_raise(L2 1x8tk r30)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 8.3 dk
+  #6
+    Tüm vücut + kondisyon · hf 3 gün 2
+    ısınma: chin_tuck(L1 1x10tk r5), skater_step(L1 1x30sn r5)
+    ana: tempo_squat(L2 1x10tk r20), step_back_burpee(L2 1x10tk r20), wall_push_up(L1 1x12tk r20), ytw_raise(L2 1x7tk r20), march_in_place(L1 1x48sn r20), wall_plank(L1 1x24sn r20)
+    soğuma: side_bend_stretch(L1 1x20sn/t r5)
+    süre ≈ 8.2 dk
+  #7
+    Tüm vücut · hf 4 gün 1 · TOPARLANMA
+    ısınma: arm_circles(L1 1x30sn r5)
+    ana: tempo_squat(L2 1x8tk r30), wall_push_up(L1 1x11tk r30), standing_hip_extension(L1 1x11tk/t r30), ytw_raise(L2 1x6tk r30)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 6.8 dk
+  #8
+    Tüm vücut + kondisyon · hf 4 gün 2 · TOPARLANMA
+    ısınma: chin_tuck(L1 1x10tk r5)
+    ana: tempo_squat(L2 2x8tk r20), step_back_burpee(L2 2x8tk r20), wall_push_up(L1 2x11tk r20), ytw_raise(L2 2x6tk r20), march_in_place(L1 2x42sn r20)
+    soğuma: side_bend_stretch(L1 1x20sn/t r5)
+    süre ≈ 10.6 dk

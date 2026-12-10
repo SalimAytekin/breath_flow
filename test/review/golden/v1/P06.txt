@@ -1,0 +1,122 @@
+P06 · Masa başı, duruş + esneklik, sandalye, 10 dk × 5 gün
+  plan: 8 hf · Sırt ve kürek kemiği | Core ve kalça | Boyun ve omuz | Tüm vücut | Hareketlilik akışı
+  #1
+    Sırt ve kürek kemiği · hf 1 gün 1
+    ısınma: arm_circles(L1 1x30sn r5)
+    ana: towel_pull_apart(L1 2x8tk r30), standing_hip_extension(L1 2x10tk/t r30), standing_bird_dog(L1 2x6tk/t r30)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 10.1 dk
+  #2
+    Core ve kalça · hf 1 gün 2
+    ısınma: hip_circles(L1 1x8tk/t r5)
+    ana: standing_hip_extension(L1 2x10tk/t r30), incline_plank(L1 2x30sn r30), standing_bird_dog(L1 2x6tk/t r30)
+    soğuma: figure_four_stretch(L1 1x30sn/t r5)
+    süre ≈ 9.8 dk
+  #3
+    Boyun ve omuz · hf 1 gün 3
+    ısınma: neck_rotation(L1 1x6tk/t r5)
+    ana: chin_tuck(L1 2x10tk r30), towel_pull_apart(L1 2x8tk r30), scapular_retraction(L1 2x12tk r30), wall_plank(L1 2x20sn r30)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 10.6 dk
+  #4
+    Tüm vücut · hf 1 gün 4
+    ısınma: hip_circles(L1 1x8tk/t r5), skater_step(L1 1x30sn r5)
+    ana: sit_to_stand(L1 1x10tk r30), incline_push_up(L1 1x10tk r30), standing_hip_extension(L1 1x10tk/t r30), towel_pull_apart(L1 1x8tk r30), incline_plank(L1 1x30sn r30)
+    soğuma: hamstring_stretch(L1 1x30sn/t r5)
+    süre ≈ 8.8 dk
+  #5
+    Hareketlilik akışı · hf 1 gün 5
+    ısınma: hip_hinge_drill(L1 1x10tk r5)
+    ana: thoracic_extension_chair(L1 1x8tk r30), wrist_mobility(L1 1x30sn r30), calf_stretch(L1 1x30sn/t r30), chin_tuck(L1 1x10tk r30), standing_quad_stretch(L1 1x30sn/t r30), tandem_stance(L1 1x20sn/t r30)
+    soğuma: seated_forward_fold(L1 1x30sn r5)
+    süre ≈ 8.7 dk
+  #6
+    Sırt ve kürek kemiği · hf 2 gün 1
+    ısınma: arm_circles(L1 1x30sn r5)
+    ana: towel_pull_apart(L1 2x8tk r30), standing_hip_extension(L1 2x10tk/t r30), standing_bird_dog(L1 2x6tk/t r30)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 10.1 dk
+  #7
+    Core ve kalça · hf 2 gün 2
+    ısınma: hip_circles(L1 1x8tk/t r5)
+    ana: standing_hip_extension(L1 2x10tk/t r30), incline_plank(L1 2x30sn r30), standing_bird_dog(L1 2x6tk/t r30)
+    soğuma: figure_four_stretch(L1 1x30sn/t r5)
+    süre ≈ 9.8 dk
+  #8
+    Boyun ve omuz · hf 2 gün 3
+    ısınma: neck_rotation(L1 1x6tk/t r5)
+    ana: chin_tuck(L1 2x10tk r30), towel_pull_apart(L1 2x8tk r30), scapular_retraction(L1 2x12tk r30), wall_plank(L1 2x20sn r30)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 10.6 dk
+  #9
+    Tüm vücut · hf 2 gün 4
+    ısınma: hip_circles(L1 1x8tk/t r5), skater_step(L1 1x30sn r5)
+    ana: sit_to_stand(L1 1x10tk r30), incline_push_up(L1 1x10tk r30), standing_hip_extension(L1 1x10tk/t r30), towel_pull_apart(L1 1x8tk r30), incline_plank(L1 1x30sn r30)
+    soğuma: hamstring_stretch(L1 1x30sn/t r5)
+    süre ≈ 8.8 dk
+  #10
+    Hareketlilik akışı · hf 2 gün 5
+    ısınma: hip_hinge_drill(L1 1x10tk r5)
+    ana: thoracic_extension_chair(L1 1x8tk r30), wrist_mobility(L1 1x30sn r30), calf_stretch(L1 1x30sn/t r30), chin_tuck(L1 1x10tk r30), standing_quad_stretch(L1 1x30sn/t r30), tandem_stance(L1 1x20sn/t r30)
+    soğuma: seated_forward_fold(L1 1x30sn r5)
+    süre ≈ 8.7 dk
+  #11
+    Sırt ve kürek kemiği · hf 3 gün 1
+    ısınma: chin_tuck(L1 1x10tk r5)
+    ana: towel_pull_apart(L1 2x8tk r30), pick_up_hinge(L1 2x8tk r30), standing_bird_dog(L1 2x6tk/t r30)
+    soğuma: upper_trap_stretch(L1 1x30sn/t r5)
+    süre ≈ 8.9 dk
+  #12
+    Core ve kalça · hf 3 gün 2
+    ısınma: hip_hinge_drill(L1 1x10tk r5)
+    ana: pick_up_hinge(L1 2x8tk r30), wall_plank(L1 2x20sn r30), standing_bird_dog(L1 2x6tk/t r30), split_squat(L1 2x8tk/t r30)
+    soğuma: hamstring_stretch(L1 1x30sn/t r5)
+    süre ≈ 10.7 dk
+  #13
+    Boyun ve omuz · hf 3 gün 3
+    ısınma: neck_side_bend(L1 1x6tk/t r5), skater_step(L1 1x30sn r5)
+    ana: neck_rotation(L1 1x6tk/t r30), towel_pull_apart(L1 1x8tk r30), seated_thoracic_rotation(L1 1x8tk/t r30), incline_plank(L1 1x30sn r30), wall_plank(L1 1x20sn r30)
+    soğuma: upper_trap_stretch(L1 1x30sn/t r5)
+    süre ≈ 8.4 dk
+  #14
+    Tüm vücut · hf 3 gün 4
+    ısınma: hip_hinge_drill(L1 1x10tk r5)
+    ana: squat(L1 2x12tk r30), wall_push_up(L1 2x10tk r30), pick_up_hinge(L1 2x8tk r30), towel_pull_apart(L1 2x8tk r30)
+    soğuma: seated_forward_fold(L1 1x30sn r5)
+    süre ≈ 10.1 dk
+  #15
+    Hareketlilik akışı · hf 3 gün 5
+    ısınma: neck_rotation(L1 1x6tk/t r5)
+    ana: wall_angel(L1 1x10tk r30), ankle_circles(L1 1x30sn/t r30), doorway_chest_stretch(L1 1x30sn/t r30), hip_hinge_drill(L1 1x10tk r30), upper_trap_stretch(L1 1x30sn/t r30), heel_toe_walk(L1 1x10tk r30)
+    soğuma: side_bend_stretch(L1 1x20sn/t r5)
+    süre ≈ 9.4 dk
+  #16
+    Sırt ve kürek kemiği · hf 4 gün 1 · TOPARLANMA
+    ısınma: chin_tuck(L1 1x10tk r5)
+    ana: towel_pull_apart(L1 1x6tk r30), pick_up_hinge(L1 1x6tk r30), standing_bird_dog(L1 1x5tk/t r30), scapular_retraction(L1 1x10tk r30)
+    soğuma: upper_trap_stretch(L1 1x30sn/t r5)
+    süre ≈ 6.1 dk
+  #17
+    Core ve kalça · hf 4 gün 2 · TOPARLANMA
+    ısınma: hip_hinge_drill(L1 1x10tk r5)
+    ana: pick_up_hinge(L1 1x7tk r30), wall_plank(L1 1x18sn r30), standing_bird_dog(L1 1x5tk/t r30), split_squat(L1 1x7tk/t r30), hip_circles(L1 1x7tk/t r30)
+    soğuma: hamstring_stretch(L1 1x30sn/t r5)
+    süre ≈ 7.3 dk
+  #18
+    Boyun ve omuz · hf 4 gün 3 · TOPARLANMA
+    ısınma: neck_side_bend(L1 1x6tk/t r5)
+    ana: neck_rotation(L1 1x5tk/t r30), towel_pull_apart(L1 1x7tk r30), seated_thoracic_rotation(L1 1x7tk/t r30), incline_plank(L1 1x26sn r30), wall_push_up(L1 1x9tk r30)
+    soğuma: upper_trap_stretch(L1 1x30sn/t r5)
+    süre ≈ 7.5 dk
+  #19
+    Tüm vücut · hf 4 gün 4 · TOPARLANMA
+    ısınma: hip_hinge_drill(L1 1x10tk r5)
+    ana: squat(L1 1x11tk r30), wall_push_up(L1 1x9tk r30), pick_up_hinge(L1 1x7tk r30), towel_pull_apart(L1 1x7tk r30), incline_plank(L1 1x26sn r30)
+    soğuma: seated_forward_fold(L1 1x30sn r5)
+    süre ≈ 6.6 dk
+  #20
+    Hareketlilik akışı · hf 4 gün 5 · TOPARLANMA
+    ısınma: neck_rotation(L1 1x6tk/t r5)
+    ana: wall_angel(L1 1x12tk r30), ankle_circles(L1 1x36sn/t r30), doorway_chest_stretch(L1 1x36sn/t r30), hip_hinge_drill(L1 1x12tk r30), upper_trap_stretch(L1 1x36sn/t r30), heel_toe_walk(L1 1x12tk r30)
+    soğuma: side_bend_stretch(L1 1x20sn/t r5)
+    süre ≈ 10.3 dk

@@ -1,0 +1,146 @@
+P10 · Koşucu, kondisyon, 45 dk × 6 gün, mat + bant
+  plan: 12 hf · Alt vücut | Üst vücut: itme ve çekme | Kondisyon + core | Tüm vücut | Aktif toparlanma | Aktif toparlanma
+  #1
+    Alt vücut · hf 1 gün 1
+    ısınma: ankle_circles(L1 1x30sn/t r5)
+    ana: squat(L1 2x12tk r30), pick_up_hinge(L1 2x8tk r30), split_squat(L1 2x8tk/t r30), standing_hip_extension(L1 2x10tk/t r30), calf_raise(L1 2x15tk r30), dead_bug(L1 2x8tk/t r30), march_in_place(L1 2x40sn r30), pallof_press(L2 2x10tk/t r30), standing_side_crunch(L1 2x10tk/t r30), step_jack(L1 2x40sn r30), neck_rotation(L1 2x6tk/t r30), heel_toe_walk(L1 2x10tk r30)
+    soğuma: calf_stretch(L1 1x30sn/t r5)
+    süre ≈ 32.7 dk
+  #2
+    Üst vücut: itme ve çekme · hf 1 gün 2
+    ısınma: chin_tuck(L1 1x10tk r5)
+    ana: wall_push_up(L1 2x11tk r30), band_pull_apart(L1 2x13tk r30), knee_push_up(L1 2x11tk r30), pallof_press(L2 2x11tk/t r30), prone_elbow_row(L1 2x11tk r30), wall_plank(L1 2x22sn r30), butt_kicks(L1 2x33sn r30), side_plank(L1 2x22sn/t r30), standing_side_crunch(L1 2x11tk/t r30), step_jack(L1 2x44sn r30), shoulder_roll(L1 2x33sn r30), tandem_stance(L1 2x22sn/t r30), calf_raise(L1 2x17tk r30)
+    soğuma: upper_trap_stretch(L1 1x30sn/t r5)
+    süre ≈ 33.8 dk
+  #3
+    Kondisyon + core · hf 1 gün 3
+    ısınma: cat_cow(L1 1x10tk r5), march_in_place(L1 1x40sn r5)
+    ana: butt_kicks(L1 2x36sn r20), wall_plank(L1 2x24sn r20), standing_knee_drive(L1 2x36sn/t r20), bird_dog(L1 2x10tk/t r20), skater_step(L1 2x36sn r20), standing_side_crunch(L1 2x12tk/t r20), dead_bug(L1 2x10tk/t r20), step_jack(L1 2x48sn r20), pallof_press(L2 2x12tk/t r20), bicycle_crunch(L2 2x12tk/t r20), jumping_jack(L1 2x36sn r20), ankle_circles(L1 2x36sn/t r20), single_leg_stand(L1 2x24sn/t r20), calf_raise(L1 2x18tk r20)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 38.4 dk
+  #4
+    Tüm vücut · hf 1 gün 4
+    ısınma: chin_tuck(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)
+    ana: sumo_squat(L1 2x14tk r30), knee_push_up(L1 2x12tk r30), standing_hip_extension(L1 2x12tk/t r30), band_pull_apart(L1 2x14tk r30), wall_plank(L1 2x24sn r30), dead_bug(L1 2x10tk/t r30), standing_knee_drive(L1 2x36sn/t r30), standing_bird_dog(L1 2x7tk/t r30), standing_side_crunch(L1 2x12tk/t r30), step_jack(L1 2x48sn r30), neck_rotation(L1 2x7tk/t r30), heel_toe_walk(L1 2x12tk r30), calf_raise(L1 2x18tk r30)
+    soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
+    süre ≈ 38.5 dk
+  #5
+    Aktif toparlanma · hf 1 gün 5
+    ısınma: hip_circles(L1 1x8tk/t r5)
+    ana: standing_trunk_rotation(L1 1x10tk/t r30), wrist_mobility(L1 1x36sn r30), tandem_stance(L1 1x24sn/t r30), hip_flexor_stretch(L1 1x36sn/t r30), chin_tuck(L1 1x12tk r30), scapular_retraction(L1 1x14tk r30), childs_pose(L1 1x54sn r30), heel_toe_walk(L1 1x12tk r30), arm_circles(L1 1x36sn r30)
+    soğuma: side_bend_stretch(L1 1x20sn/t r5), diaphragmatic_breathing(L1 1x60sn r5)
+    süre ≈ 15.1 dk
+  #6
+    Aktif toparlanma · hf 1 gün 6
+    ısınma: hip_hinge_drill(L1 1x10tk r5)
+    ana: ankle_circles(L1 1x36sn/t r30), chin_tuck(L1 1x12tk r30), tandem_stance(L1 1x24sn/t r30), calf_stretch(L1 1x36sn/t r30), pelvic_tilt(L1 1x14tk r30), cat_cow(L1 1x12tk r30), doorway_chest_stretch(L1 1x36sn/t r30), single_leg_stand(L1 1x24sn/t r30), shoulder_roll(L1 1x36sn r30)
+    soğuma: standing_quad_stretch(L1 1x30sn/t r5), extended_exhale(L1 1x60sn r5)
+    süre ≈ 15.8 dk
+  #7
+    Alt vücut · hf 2 gün 1
+    ısınma: ankle_circles(L1 1x30sn/t r5)
+    ana: squat(L1 2x14tk r30), pick_up_hinge(L1 2x10tk r30), split_squat(L1 2x10tk/t r30), standing_hip_extension(L1 2x12tk/t r30), calf_raise(L1 2x18tk r30), dead_bug(L1 2x10tk/t r30), march_in_place(L1 2x48sn r30), pallof_press(L2 2x12tk/t r30), standing_side_crunch(L1 2x12tk/t r30), step_jack(L1 2x48sn r30), neck_rotation(L1 2x7tk/t r30), heel_toe_walk(L1 2x12tk r30)
+    soğuma: calf_stretch(L1 1x30sn/t r5)
+    süre ≈ 36.4 dk
+  #8
+    Üst vücut: itme ve çekme · hf 2 gün 2
+    ısınma: chin_tuck(L1 1x10tk r5)
+    ana: wall_push_up(L1 2x12tk r30), band_pull_apart(L1 2x14tk r30), knee_push_up(L1 2x12tk r30), pallof_press(L2 2x12tk/t r30), prone_elbow_row(L1 2x12tk r30), wall_plank(L1 2x24sn r30), butt_kicks(L1 2x36sn r30), side_plank(L1 2x24sn/t r30), standing_side_crunch(L1 2x12tk/t r30), step_jack(L1 2x48sn r30), shoulder_roll(L1 2x36sn r30), tandem_stance(L1 2x24sn/t r30), calf_raise(L1 2x18tk r30)
+    soğuma: upper_trap_stretch(L1 1x30sn/t r5)
+    süre ≈ 35.4 dk
+  #9
+    Kondisyon + core · hf 2 gün 3
+    ısınma: cat_cow(L1 1x10tk r5), march_in_place(L1 1x40sn r5)
+    ana: butt_kicks(L1 2x36sn r20), wall_plank(L1 2x24sn r20), standing_knee_drive(L1 2x36sn/t r20), bird_dog(L1 2x10tk/t r20), skater_step(L1 2x36sn r20), standing_side_crunch(L1 2x12tk/t r20), dead_bug(L1 2x10tk/t r20), step_jack(L1 2x48sn r20), pallof_press(L2 2x12tk/t r20), bicycle_crunch(L2 2x12tk/t r20), jumping_jack(L1 2x36sn r20), ankle_circles(L1 2x36sn/t r20), single_leg_stand(L1 2x24sn/t r20), calf_raise(L1 2x18tk r20)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 38.4 dk
+  #10
+    Tüm vücut · hf 2 gün 4
+    ısınma: chin_tuck(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)
+    ana: sumo_squat(L1 2x14tk r30), knee_push_up(L1 2x12tk r30), standing_hip_extension(L1 2x12tk/t r30), band_pull_apart(L1 2x14tk r30), wall_plank(L1 2x24sn r30), dead_bug(L1 2x10tk/t r30), standing_knee_drive(L1 2x36sn/t r30), standing_bird_dog(L1 2x7tk/t r30), standing_side_crunch(L1 2x12tk/t r30), step_jack(L1 2x48sn r30), neck_rotation(L1 2x7tk/t r30), heel_toe_walk(L1 2x12tk r30), calf_raise(L1 2x18tk r30)
+    soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
+    süre ≈ 38.5 dk
+  #11
+    Aktif toparlanma · hf 2 gün 5
+    ısınma: hip_circles(L1 1x8tk/t r5)
+    ana: standing_trunk_rotation(L1 1x10tk/t r30), wrist_mobility(L1 1x36sn r30), tandem_stance(L1 1x24sn/t r30), hip_flexor_stretch(L1 1x36sn/t r30), chin_tuck(L1 1x12tk r30), scapular_retraction(L1 1x14tk r30), childs_pose(L1 1x54sn r30), heel_toe_walk(L1 1x12tk r30), arm_circles(L1 1x36sn r30)
+    soğuma: side_bend_stretch(L1 1x20sn/t r5), diaphragmatic_breathing(L1 1x60sn r5)
+    süre ≈ 15.1 dk
+  #12
+    Aktif toparlanma · hf 2 gün 6
+    ısınma: hip_hinge_drill(L1 1x10tk r5)
+    ana: ankle_circles(L1 1x36sn/t r30), chin_tuck(L1 1x12tk r30), tandem_stance(L1 1x24sn/t r30), calf_stretch(L1 1x36sn/t r30), pelvic_tilt(L1 1x14tk r30), cat_cow(L1 1x12tk r30), doorway_chest_stretch(L1 1x36sn/t r30), single_leg_stand(L1 1x24sn/t r30), shoulder_roll(L1 1x36sn r30)
+    soğuma: standing_quad_stretch(L1 1x30sn/t r5), extended_exhale(L1 1x60sn r5)
+    süre ≈ 15.8 dk
+  #13
+    Alt vücut · hf 3 gün 1
+    ısınma: hip_circles(L1 1x8tk/t r5)
+    ana: wall_sit(L2 4x40sn r30), single_leg_glute_bridge(L2 4x11tk/t r30), side_lunge(L2 4x11tk/t r30), superman(L2 4x13tk r30), calf_raise(L1 4x20tk r30), plank(L2 4x40sn r30), jump_squat(L2 4x13tk r30)
+    soğuma: childs_pose(L1 1x45sn r5)
+    süre ≈ 39.6 dk
+  #14
+    Üst vücut: itme ve çekme · hf 3 gün 2
+    ısınma: neck_rotation(L1 1x6tk/t r5), march_in_place(L1 1x40sn r5)
+    ana: push_up(L2 4x13tk r30), ytw_raise(L2 4x8tk r30), knee_push_up(L1 4x13tk r30), shoulder_tap(L2 4x13tk/t r30), band_pull_apart(L1 4x16tk r30), leg_raise(L2 4x13tk r30), fast_feet(L2 4x26sn r30)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 36.7 dk
+  #15
+    Kondisyon + core · hf 3 gün 3
+    ısınma: chin_tuck(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)
+    ana: fast_feet(L2 4x26sn r20), leg_raise(L2 4x13tk r20), plank_jack(L2 4x40sn r20), pallof_press(L2 4x13tk/t r20), jump_squat(L2 4x13tk r20), bicycle_crunch(L2 4x13tk/t r20), plank(L2 4x40sn r20), high_knees(L2 4x40sn r20)
+    soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
+    süre ≈ 39.2 dk
+  #16
+    Tüm vücut · hf 3 gün 4
+    ısınma: hip_circles(L1 1x8tk/t r5), skater_step(L1 1x30sn r5)
+    ana: tempo_squat(L2 4x11tk r30), push_up(L2 4x13tk r30), single_leg_glute_bridge(L2 4x11tk/t r30), ytw_raise(L2 4x8tk r30), leg_raise(L2 4x13tk r30), plank(L2 4x40sn r30), mountain_climber(L2 4x40sn r30)
+    soğuma: side_bend_stretch(L1 1x20sn/t r5)
+    süre ≈ 37.8 dk
+  #17
+    Aktif toparlanma · hf 3 gün 5
+    ısınma: hip_hinge_drill(L1 1x10tk r5)
+    ana: wall_angel(L1 1x12tk r30), ankle_circles(L1 1x36sn/t r30), single_leg_rdl(L2 1x7tk/t r30), side_bend_stretch(L1 1x24sn/t r30), neck_rotation(L1 1x7tk/t r30), standing_pelvic_tilt(L1 1x14tk r30), doorway_chest_stretch(L1 1x36sn/t r30), clock_reach(L2 1x5tk/t r30), chin_tuck(L1 1x12tk r30)
+    soğuma: standing_quad_stretch(L1 1x30sn/t r5), extended_exhale(L1 1x60sn r5)
+    süre ≈ 15.1 dk
+  #18
+    Aktif toparlanma · hf 3 gün 6
+    ısınma: neck_rotation(L1 1x6tk/t r5)
+    ana: arm_circles(L1 1x36sn r30), hip_circles(L1 1x10tk/t r30), clock_reach(L2 1x5tk/t r30), childs_pose(L1 1x54sn r30), scapular_retraction(L1 1x14tk r30), chin_tuck(L1 1x12tk r30), hip_flexor_stretch(L1 1x36sn/t r30), single_leg_rdl(L2 1x7tk/t r30), standing_pelvic_tilt(L1 1x14tk r30)
+    soğuma: upper_trap_stretch(L1 1x30sn/t r5), box_breathing(L1 1x60sn r5)
+    süre ≈ 15.1 dk
+  #19
+    Alt vücut · hf 4 gün 1 · TOPARLANMA
+    ısınma: hip_circles(L1 1x8tk/t r5)
+    ana: wall_sit(L2 2x32sn r30), single_leg_glute_bridge(L2 2x8tk/t r30), side_lunge(L2 2x8tk/t r30), superman(L2 2x11tk r30), calf_raise(L1 2x16tk r30), plank(L2 2x32sn r30), jump_squat(L2 2x11tk r30), shoulder_tap(L2 2x11tk/t r30), bicycle_crunch(L2 2x11tk/t r30), step_back_burpee(L2 2x8tk r30)
+    soğuma: childs_pose(L1 1x45sn r5)
+    süre ≈ 26.9 dk
+  #20
+    Üst vücut: itme ve çekme · hf 4 gün 2 · TOPARLANMA
+    ısınma: neck_rotation(L1 1x6tk/t r5), march_in_place(L1 1x40sn r5)
+    ana: push_up(L2 2x11tk r30), ytw_raise(L2 2x6tk r30), knee_push_up(L1 2x11tk r30), shoulder_tap(L2 2x11tk/t r30), band_pull_apart(L1 2x13tk r30), leg_raise(L2 2x11tk r30), fast_feet(L2 2x21sn r30), pallof_press(L2 2x11tk/t r30), bicycle_crunch(L2 2x11tk/t r30), skater_jump(L2 2x32sn r30)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
+    süre ≈ 27.0 dk
+  #21
+    Kondisyon + core · hf 4 gün 3 · TOPARLANMA
+    ısınma: chin_tuck(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)
+    ana: fast_feet(L2 2x21sn r20), leg_raise(L2 2x11tk r20), plank_jack(L2 2x32sn r20), pallof_press(L2 2x11tk/t r20), jump_squat(L2 2x11tk r20), bicycle_crunch(L2 2x11tk/t r20), plank(L2 2x32sn r20), high_knees(L2 2x32sn r20), shoulder_tap(L2 2x11tk/t r20), standing_side_crunch(L1 2x11tk/t r20), mountain_climber(L2 2x32sn r20)
+    soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
+    süre ≈ 26.7 dk
+  #22
+    Tüm vücut · hf 4 gün 4 · TOPARLANMA
+    ısınma: hip_circles(L1 1x8tk/t r5), skater_step(L1 1x30sn r5)
+    ana: tempo_squat(L2 2x8tk r30), push_up(L2 2x11tk r30), single_leg_glute_bridge(L2 2x8tk/t r30), ytw_raise(L2 2x6tk r30), leg_raise(L2 2x11tk r30), plank(L2 2x32sn r30), mountain_climber(L2 2x32sn r30), pallof_press(L2 2x11tk/t r30), bicycle_crunch(L2 2x11tk/t r30), jump_squat(L2 2x11tk r30)
+    soğuma: side_bend_stretch(L1 1x20sn/t r5)
+    süre ≈ 26.8 dk
+  #23
+    Aktif toparlanma · hf 4 gün 5 · TOPARLANMA
+    ısınma: hip_hinge_drill(L1 1x10tk r5)
+    ana: wall_angel(L1 1x12tk r30), ankle_circles(L1 1x36sn/t r30), single_leg_rdl(L2 1x7tk/t r30), side_bend_stretch(L1 1x24sn/t r30), neck_rotation(L1 1x7tk/t r30), standing_pelvic_tilt(L1 1x14tk r30), doorway_chest_stretch(L1 1x36sn/t r30), clock_reach(L2 1x5tk/t r30), chin_tuck(L1 1x12tk r30)
+    soğuma: standing_quad_stretch(L1 1x30sn/t r5), extended_exhale(L1 1x60sn r5)
+    süre ≈ 15.1 dk
+  #24
+    Aktif toparlanma · hf 4 gün 6 · TOPARLANMA
+    ısınma: neck_rotation(L1 1x6tk/t r5)
+    ana: arm_circles(L1 1x36sn r30), hip_circles(L1 1x10tk/t r30), clock_reach(L2 1x5tk/t r30), childs_pose(L1 1x54sn r30), scapular_retraction(L1 1x14tk r30), chin_tuck(L1 1x12tk r30), hip_flexor_stretch(L1 1x36sn/t r30), single_leg_rdl(L2 1x7tk/t r30), standing_pelvic_tilt(L1 1x14tk r30)
+    soğuma: upper_trap_stretch(L1 1x30sn/t r5), box_breathing(L1 1x60sn r5)
+    süre ≈ 15.1 dk
