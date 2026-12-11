@@ -1,3 +1,5 @@
+import '../../features/coach/application/coach_dev.dart';
+import '../../features/coach/ui/coach_dev_screen.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -69,6 +71,16 @@ class EvenlyProfileScreen extends StatelessWidget {
               icon: Icons.record_voice_over_outlined,
               title: 'ev.voice.setting'.tr(),
               onTap: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const CoachVoiceScreen())),
+            ),
+            ListenableBuilder(
+              listenable: CoachDevSettings.instance..load(),
+              builder: (context, _) => CoachDevSettings.instance.unlocked
+                  ? _Row(
+                      icon: Icons.bug_report_outlined,
+                      title: 'Kamera koçu · geliştirici',
+                      onTap: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const CoachDevScreen())),
+                    )
+                  : const SizedBox.shrink(),
             ),
           ]),
           _Section('ev.profile.support'.tr()),
@@ -205,7 +217,8 @@ class EvenlyProfileScreen extends StatelessWidget {
               Image.asset('assets/evenly/brand/mark.png', width: 56, height: 56, excludeFromSemantics: true),
               const SizedBox(height: 10),
               Text('Evenly', style: EvenlyText.title),
-              Text(AppStrings.version, style: EvenlyText.small),
+              // Geliştirici araçları: sürüme 7 kez dokunuş (kamera koçu testleri).
+              _DevUnlockTap(child: Text(AppStrings.version, style: EvenlyText.small)),
               const SizedBox(height: 12),
               Text('ev.profile.aboutBody'.tr(), style: EvenlyText.body, textAlign: TextAlign.center),
             ],
@@ -530,4 +543,29 @@ class _Row extends StatelessWidget {
       ),
     );
   }
+}
+
+class _DevUnlockTap extends StatefulWidget {
+  final Widget child;
+  const _DevUnlockTap({required this.child});
+  @override
+  State<_DevUnlockTap> createState() => _DevUnlockTapState();
+}
+
+class _DevUnlockTapState extends State<_DevUnlockTap> {
+  int _taps = 0;
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () async {
+          if (++_taps < 7) return;
+          _taps = 0;
+          final dev = CoachDevSettings.instance;
+          await dev.load();
+          await dev.update(unlocked: !dev.unlocked);
+          if (!context.mounted) return;
+          ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(dev.unlocked ? 'Geliştirici araçları açıldı' : 'Geliştirici araçları kapatıldı')));
+        },
+        child: Padding(padding: const EdgeInsets.all(6), child: widget.child),
+      );
 }

@@ -14,7 +14,18 @@ class PoseFrameEvent extends PoseStreamEvent {
   /// null → bu karede kimse bulunamadı.
   final PoseFrame? frame;
   final int timestampMs;
-  const PoseFrameEvent(this.frame, this.timestampMs);
+
+  /// Native'den gelen ham dizi (landmark kaydı için; z dahil).
+  final Float64List? raw;
+  const PoseFrameEvent(this.frame, this.timestampMs, [this.raw]);
+}
+
+/// Kamera oturumu durumu (iOS kesintileri, arka plan, çalışma hatası).
+/// `interrupted`, `resumed`, `error`, `restarted`.
+class CameraStateEvent extends PoseStreamEvent {
+  final String state;
+  final String? reason;
+  const CameraStateEvent(this.state, [this.reason]);
 }
 
 class PreviewInfoEvent extends PoseStreamEvent {
@@ -40,14 +51,36 @@ class StatsEvent extends PoseStreamEvent {
 class PoseStreamStart {
   final int textureId;
   final bool front;
-  const PoseStreamStart(this.textureId, this.front);
+
+  /// Native tarafın gerçekten açtığı model (eski native sürümde bilinmez).
+  final PoseModel? model;
+  const PoseStreamStart(this.textureId, this.front, [this.model]);
 }
 
-/// Native kamera + poz algılayıcıya Dart tarafı arayüz. Test edilebilmesi için
-/// soyut; gerçek uygulama [MethodChannelPoseSource].
+/// Poz algılama modeli. Sağlayıcı (provider) ile [MovementAnalyzer]
+/// birbirinden bağımsızdır: her sağlayıcı aynı 33 noktalık anatomik
+/// [PoseFrame] üretir, egzersiz algoritmaları değişmez.
+///
+/// Şimdilik yalnız ML Kit. MediaPipe Pose Landmarker (Lite/Full/Heavy) aynı
+/// BlazePose 33 nokta düzenini kullanır; ileride ayrı, deneysel bir
+/// sağlayıcı olarak eklenebilir (bkz. docs/coach/POSE_MODELS.md).
+enum PoseModel {
+  mlkitBase('mlkit', 'base'),
+  mlkitAccurate('mlkit', 'accurate');
+
+  final String provider;
+  final String model;
+  const PoseModel(this.provider, this.model);
+
+  String get id => '$provider-$model';
+  static PoseModel byId(String? id) => values.firstWhere((m) => m.id == id, orElse: () => mlkitBase);
+}
+
+/// Native kamera + poz algılayıcıya Dart tarafı arayüz (poz sağlayıcı).
+/// Test edilebilmesi için soyut; gerçek uygulama [MethodChannelPoseSource].
 abstract class PoseSource {
   Stream<PoseStreamEvent> get events;
-  Future<PoseStreamStart> start({bool front = true, bool accurate = false});
+  Future<PoseStreamStart> start({bool front = true, PoseModel model = PoseModel.mlkitBase});
   Future<void> stop();
 }
 
@@ -62,10 +95,23 @@ class MethodChannelPoseSource implements PoseSource {
   Stream<PoseStreamEvent> get events => _events ??= frames.receiveBroadcastStream().map(parseEvent).where((e) => e != null).cast<PoseStreamEvent>();
 
   @override
-  Future<PoseStreamStart> start({bool front = true, bool accurate = false}) async {
-    final r = await method.invokeMapMethod<String, dynamic>('start', {'lens': front ? 'front' : 'back', 'accurate': accurate});
+  Future<PoseStreamStart> start({bool front = true, PoseModel model = PoseModel.mlkitBase}) async {
+    final r = await method.invokeMapMethod<String, dynamic>('start', {'lens': front ? 'front' : 'back', 'accurate': model == PoseModel.mlkitAccurate});
     if (r == null || r['textureId'] == null) throw PlatformException(code: 'CAMERA_START', message: 'no texture');
-    return PoseStreamStart((r['textureId'] as num).toInt(), r['front'] as bool? ?? front);
+    final acc = r['accurate'];
+    return PoseStreamStart((r['textureId'] as num).toInt(), r['front'] as bool? ?? front, acc is bool ? (acc ? PoseModel.mlkitAccurate : PoseModel.mlkitBase) : null);
+  }
+
+  /// Bir dosyayı sistem paylaşım ekranıyla dışa aktarır (iOS: paylaşım
+  /// sayfası). Desteklenmiyorsa false.
+  static Future<bool> shareFile(String path) async {
+    try {
+      return await method.invokeMethod<bool>('shareFile', {'path': path}) ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
   }
 
   @override
@@ -85,7 +131,7 @@ class MethodChannelPoseSource implements PoseSource {
       try {
         final f = PoseFrame.decode(raw);
         final t = raw.length > 1 ? raw[1].toInt() : 0;
-        return PoseFrameEvent(f, t);
+        return PoseFrameEvent(f, t, raw);
       } on FormatException catch (e) {
         debugPrint('pose frame rejected: $e');
         return null;
@@ -100,6 +146,8 @@ class MethodChannelPoseSource implements PoseSource {
           return TransformEvent(n('rotation').toInt());
         case 'stats':
           return StatsEvent(n('fps').toDouble(), n('inferenceMs').toDouble());
+        case 'camera':
+          return CameraStateEvent('${raw['state']}', raw['reason'] as String?);
       }
     }
     return null;

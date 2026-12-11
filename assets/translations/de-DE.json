@@ -1707,7 +1707,15 @@
       "privacyShort": "Video is processed on-device and never recorded.",
       "betaTitle": "You're starting a beta experience",
       "betaBody": "Camera analysis for this move hasn't passed validation yet. Reps and cues may be wrong; keep listening to your body.",
-      "startBeta": "Start beta"
+      "startBeta": "Start beta",
+      "measuresTitle": "Was die Kamera hier misst",
+      "measures": {
+        "reps": "Wiederholungen",
+        "range": "Bewegungsumfang des Hauptgelenkwinkels (eine Kamera, 2D; ungefähr)",
+        "hold": "Haltezeit in Position",
+        "movement": "Nur, ob du dich bewegst (keine Wiederholungen oder Technik)",
+        "formBeta": "Einige Technikhinweise (Beta; nicht validiert, keine vollständige Technikanalyse)"
+      }
     },
     "cap": {
       "repsAndRange": "Reps and range of motion",
@@ -1803,7 +1811,10 @@
         "lowVisibility": "Lighting or framing isn't good enough",
         "notStill": "Hold still",
         "notInStartPosition": "Get into the starting position"
-      }
+      },
+      "repTooSlow": "Diese Wiederholung hat zu lange gedauert und wurde nicht gezählt",
+      "repBodyMoved": "Du hast dich vom Platz bewegt, diese Wiederholung zählt nicht",
+      "personChanged": "Die Verfolgung ist vielleicht zu einer anderen Person gewechselt. Geh in die Startposition, ich kalibriere neu"
     },
     "need": {
       "calm": "Calm down",
@@ -2077,7 +2088,13 @@
       "setup2": "Step back about 2 m so the needed body parts are in view",
       "setup3": "Choose good lighting, avoid strong light behind you",
       "setupStart": "Open camera",
-      "lowConfidence": "Detection is weak; results may be unreliable"
+      "lowConfidence": "Detection is weak; results may be unreliable",
+      "cameraInterrupted": "Die Kamera wurde unterbrochen. Sie startet neu, wenn du weitermachst",
+      "helpTitle": "Ich sehe dich nicht deutlich",
+      "helpBody": "Ich kann die Bewegung seit einer Weile nicht zuverlässig verfolgen.",
+      "helpReposition": "Ich richte die Kamera neu aus",
+      "helpRecalibrate": "Neu kalibrieren",
+      "helpNoCamera": "Ohne Kamera weitermachen"
     },
     "fault": {
       "bodyLine": "Body line breaking",

@@ -16,12 +16,14 @@ class FakeSource implements PoseSource {
   final ctrl = StreamController<PoseStreamEvent>.broadcast();
   int starts = 0, stops = 0;
   bool fail = false;
+  PoseModel? lastModel;
   @override
   Stream<PoseStreamEvent> get events => ctrl.stream;
   @override
-  Future<PoseStreamStart> start({bool front = true, bool accurate = false}) async {
+  Future<PoseStreamStart> start({bool front = true, PoseModel model = PoseModel.mlkitBase}) async {
     if (fail) throw PlatformException(code: 'CAMERA_START');
     starts++;
+    lastModel = model;
     return PoseStreamStart(7, front);
   }
 
@@ -89,6 +91,50 @@ void main() {
   });
 
   group('LiveCoachController', () {
+    test('kamera kesintisi değerlendirmeyi durdurur, bitince devam eder; kayıt alıcısı kare ve olay alır', () async {
+      final src = FakeSource();
+      final rec = _MemSink();
+      final c = LiveCoachController(spec: CoachSpecs.squat, source: src, recorder: rec);
+      await c.start();
+      var t = 0;
+      for (var i = 0; i < 45; i++) {
+        t += 66;
+        c.handle(PoseFrameEvent(sideBody(t), t));
+      }
+      expect(c.output!.state, CoachState.active);
+      expect(rec.frames, 45);
+      expect(rec.events, contains('calibrated'));
+      c.handle(const CameraStateEvent('interrupted', 'systemPressure'));
+      expect(c.cameraInterrupted, isTrue);
+      expect(c.analyzer.state, CoachState.paused);
+      expect(rec.cameraStates, ['interrupted']);
+      c.handle(const CameraStateEvent('resumed'));
+      expect(c.cameraInterrupted, isFalse);
+      expect(c.analyzer.state, CoachState.active);
+    });
+
+    test('algılama uzun süre yetersizse yardım seçenekleri istenir; yeniden kalibrasyon tekrarları korur', () async {
+      final src = FakeSource();
+      final c = LiveCoachController(spec: CoachSpecs.squat, source: src, troubleAfterMs: 5000);
+      await c.start();
+      for (var t = 0; t < 6000; t += 66) {
+        c.handle(PoseFrameEvent(null, t));
+      }
+      expect(c.needsHelp, isTrue);
+      c.dismissHelp();
+      expect(c.needsHelp, isFalse);
+      c.recalibrate();
+      expect(c.analyzer.state, CoachState.searching);
+    });
+
+    test('model native tarafa iletilir', () async {
+      final src = FakeSource();
+      final c = LiveCoachController(spec: CoachSpecs.squat, source: src, model: PoseModel.mlkitAccurate);
+      await c.start();
+      expect(src.lastModel, PoseModel.mlkitAccurate);
+      expect(c.activeModel, PoseModel.mlkitAccurate);
+    });
+
     test('start → texture alınır, kareler motora gider, finish kaynağı durdurur', () async {
       final src = FakeSource();
       final spoken = <Cue>[];
@@ -182,4 +228,18 @@ void main() {
       expect(h.records.first.exerciseId, 'e104');
     });
   });
+}
+
+class _MemSink implements CoachRecordingSink {
+  int frames = 0;
+  final events = <String>[];
+  final cameraStates = <String>[];
+  @override
+  void frame(int tMs, Float64List native) => frames++;
+  @override
+  void event(AnalysisEvent e) => events.add(e.type);
+  @override
+  void stats(int tMs, double fps, double inferenceMs) {}
+  @override
+  void camera(int tMs, String state) => cameraStates.add(state);
 }

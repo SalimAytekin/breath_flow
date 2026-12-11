@@ -5,10 +5,34 @@ import 'package:flutter/foundation.dart';
 import '../engine/cue_manager.dart';
 import '../engine/movement_analyzer.dart';
 import '../engine/movement_spec.dart';
+import '../engine/pose_recording.dart';
 import '../platform/pose_stream.dart';
 import 'coach_guide.dart';
 
 enum LiveCoachPhase { idle, starting, running, error, finished }
+
+/// Landmark kaydının alıcısı (geliştirici modu). Uygulama dosyaya yazar,
+/// testler belleğe.
+abstract class CoachRecordingSink {
+  void frame(int tMs, Float64List native);
+  void event(AnalysisEvent e);
+  void stats(int tMs, double fps, double inferenceMs);
+  void camera(int tMs, String state);
+}
+
+/// [PoseRecordingWriter]'ı [CoachRecordingSink]'e bağlar.
+class WriterRecordingSink implements CoachRecordingSink {
+  final PoseRecordingWriter w;
+  WriterRecordingSink(this.w);
+  @override
+  void frame(int tMs, Float64List native) => w.frame(tMs, native);
+  @override
+  void event(AnalysisEvent e) => w.event(e);
+  @override
+  void stats(int tMs, double fps, double inferenceMs) => w.stats(tMs, fps, inferenceMs);
+  @override
+  void camera(int tMs, String state) => w.camera(tMs, state);
+}
 
 /// Canlı kamera seansını yönetir: native kaynaktan gelen kareleri motora
 /// verir, çıktıyı UI'a yayınlar, ses ipuçlarını iletir.
@@ -22,8 +46,38 @@ class LiveCoachController extends ChangeNotifier {
   /// Bu süre boyunca hiç kare gelmezse kamera durmuş sayılır.
   final Duration stallAfter;
 
-  LiveCoachController({required this.spec, required this.source, this.onSpeak, this.stallAfter = const Duration(seconds: 2), int? targetHoldMs})
-      : analyzer = MovementAnalyzer(spec, targetHoldMs: targetHoldMs);
+  /// Algılama bu süre boyunca yetersiz kalırsa kullanıcıya seçenek sunulur
+  /// (kamerayı yeniden konumla, yeniden kalibre et, kamerasız devam et).
+  final int troubleAfterMs;
+
+  /// Poz modeli (geliştirici modunda seçilebilir; varsayılan ML Kit Base).
+  PoseModel model;
+
+  /// Native tarafın bildirdiği gerçek model (eski native sürümde null).
+  PoseModel? activeModel;
+
+  /// Hata ayıklama paneli açık mı? Açıkken motor ayrıntılı çıktı üretir.
+  bool debug;
+
+  /// Landmark kaydı (yalnız geliştirici modunda, açıkça başlatılınca).
+  CoachRecordingSink? recorder;
+
+  final int? prescribedRepMs;
+  int? _targetHoldMs;
+
+  LiveCoachController({
+    required this.spec,
+    required this.source,
+    this.onSpeak,
+    this.stallAfter = const Duration(seconds: 2),
+    int? targetHoldMs,
+    this.prescribedRepMs,
+    this.model = PoseModel.mlkitBase,
+    this.debug = false,
+    this.recorder,
+    this.troubleAfterMs = 15000,
+  })  : _targetHoldMs = targetHoldMs,
+        analyzer = MovementAnalyzer(spec, targetHoldMs: targetHoldMs, prescribedRepMs: prescribedRepMs, debug: debug);
 
   MovementAnalyzer analyzer;
 
@@ -31,13 +85,24 @@ class LiveCoachController extends ChangeNotifier {
   /// analizörü sıfırdan (kalibrasyonla) başlar.
   void switchSpec(MovementSpec next, {int? targetHoldMs}) {
     spec = next;
-    analyzer = MovementAnalyzer(next, targetHoldMs: targetHoldMs);
+    _targetHoldMs = targetHoldMs;
+    analyzer = MovementAnalyzer(next, targetHoldMs: targetHoldMs, prescribedRepMs: prescribedRepMs, debug: debug);
     if (paused) analyzer.pause();
     output = null;
     guide = null;
     _lastGuideKey = null;
     framesReceived = 0;
     framesWithPose = 0;
+    _troubleSince = null;
+    needsHelp = false;
+    notifyListeners();
+  }
+
+  int? get targetHoldMs => _targetHoldMs;
+
+  void setDebug(bool on) {
+    debug = on;
+    analyzer.debug = on;
     notifyListeners();
   }
 
@@ -57,6 +122,18 @@ class LiveCoachController extends ChangeNotifier {
   int framesWithPose = 0;
   MovementSummary? result;
 
+  /// Kamera sistem tarafından kesildi (iOS: arama, çoklu görev, arka plan).
+  bool cameraInterrupted = false;
+  String? interruptionReason;
+
+  /// Uygulama arka plandayken kamera kapatıldı; dönünce yeniden açılır.
+  bool suspended = false;
+
+  /// Algılama uzun süredir yetersiz: kullanıcıya seçenek gösterilmeli.
+  bool needsHelp = false;
+  int? _troubleSince;
+  int _lastT = 0;
+
   StreamSubscription<PoseStreamEvent>? _sub;
   Timer? _watchdog;
   DateTime _lastEvent = DateTime.now();
@@ -73,10 +150,18 @@ class LiveCoachController extends ChangeNotifier {
         error = '$e';
         notifyListeners();
       });
-      final s = await source.start(front: front);
+      final s = await source.start(front: front, model: model);
       textureId = s.textureId;
       frontCamera = s.front;
+      activeModel = s.model ?? model;
       phase = LiveCoachPhase.running;
+      // Yeni açılan oturum kesintili değildir (iOS'ta arka plandan dönüşte
+      // "kesinti bitti" bildirimi gelmeyebilir).
+      if (cameraInterrupted) {
+        cameraInterrupted = false;
+        interruptionReason = null;
+        if (!paused && !suspended) analyzer.resume();
+      }
       _lastEvent = DateTime.now();
       _watchdog?.cancel();
       _watchdog = Timer.periodic(const Duration(milliseconds: 500), (_) => _checkStall());
@@ -95,7 +180,6 @@ class LiveCoachController extends ChangeNotifier {
     }
   }
 
-  /// Tek bir native olayını işler (testlerde doğrudan çağrılır).
   /// Şu anki adım adım yönerge (yalnız aktif takipte).
   GuideStep? guide;
   String? _lastGuideKey;
@@ -113,21 +197,65 @@ class LiveCoachController extends ChangeNotifier {
     }
   }
 
+  void _trackTrouble(AnalyzerOutput out, int t) {
+    final ok = out.state == CoachState.active || out.state == CoachState.paused || paused;
+    if (ok) {
+      _troubleSince = null;
+      if (needsHelp) needsHelp = false;
+      return;
+    }
+    _troubleSince ??= t;
+    if (!needsHelp && t - _troubleSince! >= troubleAfterMs) {
+      needsHelp = true;
+      recorder?.event(AnalysisEvent(t, 'needsHelp', {'state': out.state.name, 'issue': out.issue?.name}));
+    }
+  }
+
+  /// Kullanıcı yardım seçeneklerini kapattı (kamerayı yeniden konumlayacak):
+  /// süre baştan sayılır.
+  void dismissHelp() {
+    needsHelp = false;
+    _troubleSince = _lastT;
+    notifyListeners();
+  }
+
+  /// Yeniden kalibrasyon: sayılmış tekrarlar korunur.
+  void recalibrate() {
+    analyzer.recalibrate(_lastT);
+    for (final e in analyzer.drainEvents()) {
+      recorder?.event(e);
+    }
+    needsHelp = false;
+    _troubleSince = _lastT;
+    notifyListeners();
+  }
+
+  /// Tek bir native olayını işler (testlerde doğrudan çağrılır).
   @visibleForTesting
   void handle(PoseStreamEvent e) {
     _lastEvent = DateTime.now();
     stalled = false;
     switch (e) {
-      case PoseFrameEvent(:final frame, :final timestampMs):
+      case PoseFrameEvent(:final frame, :final timestampMs, :final raw):
         if (phase == LiveCoachPhase.finished) return;
         framesReceived++;
-        if (paused) return;
+        _lastT = timestampMs;
+        final rec = recorder;
+        if (rec != null) {
+          final r = raw ?? frame?.encode();
+          if (r != null) rec.frame(timestampMs, r);
+        }
+        if (paused || cameraInterrupted) return;
         final out = frame == null ? analyzer.processMissing(timestampMs) : analyzer.process(frame);
         if (frame != null) framesWithPose++;
         output = out;
+        for (final ev in analyzer.drainEvents()) {
+          rec?.event(ev);
+        }
         final cue = out.speak;
         if (cue != null && cue.speak) onSpeak?.call(cue);
         _updateGuide(out);
+        _trackTrouble(out, timestampMs);
       case PreviewInfoEvent(:final width, :final height, :final rotation):
         previewWidth = width;
         previewHeight = height;
@@ -137,6 +265,26 @@ class LiveCoachController extends ChangeNotifier {
       case StatsEvent(:final fps, :final inferenceMs):
         this.fps = fps;
         this.inferenceMs = inferenceMs;
+        recorder?.stats(_lastT, fps, inferenceMs);
+      case CameraStateEvent(:final state, :final reason):
+        recorder?.camera(_lastT, state);
+        switch (state) {
+          case 'interrupted':
+          case 'error':
+            if (!cameraInterrupted) {
+              cameraInterrupted = true;
+              interruptionReason = reason;
+              // Kesinti sırasında yarım kalan tekrar sayılmaz.
+              if (!paused) analyzer.pause();
+            }
+          case 'resumed':
+          case 'restarted':
+            if (cameraInterrupted) {
+              cameraInterrupted = false;
+              interruptionReason = null;
+              if (!paused) analyzer.resume();
+            }
+        }
     }
     notifyListeners();
   }
@@ -144,6 +292,27 @@ class LiveCoachController extends ChangeNotifier {
   void togglePause() {
     paused = !paused;
     paused ? analyzer.pause() : analyzer.resume();
+    notifyListeners();
+  }
+
+  /// Uygulama arka plana geçti: kamera kapatılır, yarım tekrar bırakılır.
+  Future<void> suspend() async {
+    if (!running || suspended) return;
+    suspended = true;
+    if (!paused) analyzer.pause();
+    recorder?.camera(_lastT, 'background');
+    await source.stop();
+    notifyListeners();
+  }
+
+  /// Uygulama öne geldi: kamera aynı ayarlarla yeniden açılır.
+  Future<void> resumeFromBackground({required bool front}) async {
+    if (!suspended || phase == LiveCoachPhase.finished) return;
+    suspended = false;
+    phase = LiveCoachPhase.idle;
+    recorder?.camera(_lastT, 'foreground');
+    await start(front: front);
+    if (!paused) analyzer.resume();
     notifyListeners();
   }
 

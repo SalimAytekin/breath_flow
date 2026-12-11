@@ -49,6 +49,8 @@ dependencies:
   
   # Storage
   shared_preferences: ^2.2.3
+  # Kamera koçu geliştirici landmark kayıtları (zaten dolaylı bağımlılıktı)
+  path_provider: ^2.1.5
   
   # Notifications
   flutter_local_notifications: ^17.2.2

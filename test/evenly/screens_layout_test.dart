@@ -88,7 +88,7 @@ class _QuietSource implements PoseSource {
   @override
   Stream<PoseStreamEvent> get events => const Stream.empty();
   @override
-  Future<PoseStreamStart> start({bool front = true, bool accurate = false}) async => const PoseStreamStart(1, true);
+  Future<PoseStreamStart> start({bool front = true, PoseModel model = PoseModel.mlkitBase}) async => const PoseStreamStart(1, true);
   @override
   Future<void> stop() async {}
 }

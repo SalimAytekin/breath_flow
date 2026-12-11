@@ -29,7 +29,7 @@
 		<key>LSRequiresIPhoneOS</key>
 		<true/>
 		<key>NSCameraUsageDescription</key>
-		<string>Egzersiz formunuzu analiz etmek ve kalp atış hızı ölçümü için kameranıza erişim gereklidir.</string>
+		<string>Evenly kamera koçu, egzersiz sırasında hareketini cihazında analiz ederek tekrarlarını saymak ve form ipuçları vermek için kamerayı kullanır. Görüntü kaydedilmez ve cihazdan gönderilmez.</string>
 		<key>NSMicrophoneUsageDescription</key>
 		<string>Ses kaydı için mikrofon erişimi gerekiyor</string>
 		<key>NSPhotoLibraryAddUsageDescription</key>

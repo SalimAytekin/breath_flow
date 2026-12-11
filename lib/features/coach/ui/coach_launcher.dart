@@ -9,6 +9,8 @@ import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../evenly/access/evenly_access.dart';
 import '../engine/specs/specs.dart';
+import '../application/coach_catalog.dart';
+import '../application/coach_dev.dart';
 import 'live_coach_screen.dart';
 import '../../body/application/body_state.dart';
 import '../../body/domain/body_models.dart';
@@ -42,7 +44,11 @@ abstract final class CoachLauncher {
 
   static bool isAvailable(Exercise e) {
     final s = e.camera.status;
-    return (s == CameraStatus.beta || s == CameraStatus.validated) && CoachSpecs.byAnalyzerKey(e.camera.analyzerKey) != null && platformSupported(e);
+    // Guided moddaki hareketler kamera koçuyla açılmaz (bkz. coachGuidedOverrides).
+    return (s == CameraStatus.beta || s == CameraStatus.validated) &&
+        CoachSpecs.byAnalyzerKey(e.camera.analyzerKey) != null &&
+        coachModeOf(e) != CoachMode.guided &&
+        platformSupported(e);
   }
 
   /// Bu hareket deneme hakkı tüketir mi? Yalnızca doğrulanmış hareketler.
@@ -58,6 +64,8 @@ abstract final class CoachLauncher {
       showEvenlyPremium(context);
       return;
     }
+    await CoachDevSettings.instance.load();
+    if (!context.mounted) return;
     final ok = await showModalBottomSheet<bool>(
       context: context,
       backgroundColor: EvenlyColors.surface,

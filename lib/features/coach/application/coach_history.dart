@@ -42,8 +42,13 @@ class CoachSessionRecord {
     }
   }
 
-  factory CoachSessionRecord.fromSummary(String exerciseId, MovementSummary s, {required bool beta, DateTime? at}) =>
-      CoachSessionRecord(exerciseId: exerciseId, at: at ?? DateTime.now(), summary: s.toJson(), beta: beta);
+  /// [plannedReps]: reçetedeki tekrar; kameranın gerçekten saydığı `reps`'ten
+  /// AYRI saklanır. Planlanan tekrar asla yapılmış sayılmaz.
+  factory CoachSessionRecord.fromSummary(String exerciseId, MovementSummary s, {required bool beta, DateTime? at, int? plannedReps}) =>
+      CoachSessionRecord(exerciseId: exerciseId, at: at ?? DateTime.now(), summary: {...s.toJson(), if (plannedReps != null) 'planned': plannedReps}, beta: beta);
+
+  /// Reçetedeki planlanan tekrar (varsa). Gerçekleşen değildir.
+  int? get plannedReps => (summary['planned'] as num?)?.toInt();
 }
 
 class CoachHistory extends ChangeNotifier {

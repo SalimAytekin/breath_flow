@@ -17,7 +17,8 @@ import UIKit
 ///
 /// Görüntüler cihazdan çıkmaz ve kaydedilmez.
 ///
-/// DURUM: Mac olmadan yazıldı, henüz derlenip cihazda denenmedi.
+/// DURUM: Mac'te derlenip iPhone'a kuruldu (c1d1c5f). Kesinti/arka plan ve
+/// paylaşım eklemeleri (2026-12-12) Windows'ta yazıldı, henüz derlenmedi.
 /// Bkz. docs/coach/IOS_BRIDGE.md.
 final class EvenlyPoseCamera: NSObject, FlutterStreamHandler, AVCaptureVideoDataOutputSampleBufferDelegate {
     static let methodChannel = "com.breathflow.app/evenly_pose"
@@ -44,6 +45,11 @@ final class EvenlyPoseCamera: NSObject, FlutterStreamHandler, AVCaptureVideoData
     private var frontCamera = true
     private var running = false
     private var busy = false
+    /// Oturumun açık olması gerekiyor mu (Dart "start" dedi, "stop" demedi)?
+    /// Kesinti/çalışma hatası sonrası yeniden başlatma buna bakar.
+    private var wanted = false
+    private var accurateModel = false
+    private var restartAttempts = 0
 
     /// Ekrandaki önizleme (platform görünümü); iskelet de burada çizilir.
     weak var preview: EvenlyPosePreviewView?
@@ -61,6 +67,62 @@ final class EvenlyPoseCamera: NSObject, FlutterStreamHandler, AVCaptureVideoData
             self?.handle(call, result: result)
         }
         FlutterEventChannel(name: Self.eventChannel, binaryMessenger: messenger).setStreamHandler(self)
+        observeSession()
+    }
+
+    deinit {
+        NotificationCenter.default.removeObserver(self)
+    }
+
+    // MARK: - Kesintiler (arama, Siri, çoklu görev, arka plan) ve hatalar
+
+    private func observeSession() {
+        let nc = NotificationCenter.default
+        nc.addObserver(self, selector: #selector(sessionInterrupted(_:)), name: .AVCaptureSessionWasInterrupted, object: session)
+        nc.addObserver(self, selector: #selector(sessionInterruptionEnded(_:)), name: .AVCaptureSessionInterruptionEnded, object: session)
+        nc.addObserver(self, selector: #selector(sessionRuntimeError(_:)), name: .AVCaptureSessionRuntimeError, object: session)
+    }
+
+    private func sendCamera(_ state: String, reason: String? = nil) {
+        var m: [String: Any] = ["type": "camera", "state": state]
+        if let r = reason { m["reason"] = r }
+        DispatchQueue.main.async { [weak self] in self?.sink?(m) }
+    }
+
+    @objc private func sessionInterrupted(_ n: Notification) {
+        var reason = "unknown"
+        if let raw = n.userInfo?[AVCaptureSessionInterruptionReasonKey] as? Int,
+           let r = AVCaptureSession.InterruptionReason(rawValue: raw) {
+            switch r {
+            case .videoDeviceNotAvailableInBackground: reason = "background"
+            case .audioDeviceInUseByAnotherClient, .videoDeviceInUseByAnotherClient: reason = "inUseByAnotherClient"
+            case .videoDeviceNotAvailableWithMultipleForegroundApps: reason = "multipleForegroundApps"
+            case .videoDeviceNotAvailableDueToSystemPressure: reason = "systemPressure"
+            @unknown default: reason = "other"
+            }
+        }
+        videoQueue.async { [weak self] in self?.busy = false }
+        sendCamera("interrupted", reason: reason)
+    }
+
+    @objc private func sessionInterruptionEnded(_ n: Notification) {
+        // AVCaptureSession kesinti bitince kendiliğinden devam eder.
+        sendCamera("resumed")
+    }
+
+    @objc private func sessionRuntimeError(_ n: Notification) {
+        let err = n.userInfo?[AVCaptureSessionErrorKey] as? AVError
+        NSLog("[EvenlyPoseCamera] runtime error: \(String(describing: err))")
+        sendCamera("error", reason: err.map { "\($0.code.rawValue)" })
+        // Medya servisleri sıfırlandıysa (ya da başka bir hata) bir kez yeniden dene.
+        sessionQueue.async { [weak self] in
+            guard let self = self, self.wanted, self.restartAttempts < 2 else { return }
+            self.restartAttempts += 1
+            if !self.session.isRunning { self.session.startRunning() }
+            if self.session.isRunning {
+                self.sendCamera("restarted")
+            }
+        }
     }
 
     // MARK: - Kanallar
@@ -87,6 +149,13 @@ final class EvenlyPoseCamera: NSObject, FlutterStreamHandler, AVCaptureVideoData
             result(true)
         case "isSupported":
             result(true)
+        case "shareFile":
+            let args = call.arguments as? [String: Any]
+            guard let path = args?["path"] as? String, FileManager.default.fileExists(atPath: path) else {
+                result(false)
+                return
+            }
+            shareFile(URL(fileURLWithPath: path), result: result)
         default:
             result(FlutterMethodNotImplemented)
         }
@@ -94,7 +163,30 @@ final class EvenlyPoseCamera: NSObject, FlutterStreamHandler, AVCaptureVideoData
 
     // MARK: - Kamera
 
+    /// Geliştirici landmark kaydını iOS paylaşım sayfasıyla dışa aktarır.
+    private func shareFile(_ url: URL, result: @escaping FlutterResult) {
+        DispatchQueue.main.async {
+            guard let root = UIApplication.shared.connectedScenes
+                .compactMap({ ($0 as? UIWindowScene)?.keyWindow?.rootViewController }).first else {
+                result(false)
+                return
+            }
+            var top = root
+            while let p = top.presentedViewController { top = p }
+            let vc = UIActivityViewController(activityItems: [url], applicationActivities: nil)
+            if let pop = vc.popoverPresentationController {
+                pop.sourceView = top.view
+                pop.sourceRect = CGRect(x: top.view.bounds.midX, y: top.view.bounds.midY, width: 1, height: 1)
+            }
+            top.present(vc, animated: true)
+            result(true)
+        }
+    }
+
     private func start(front: Bool, accurate: Bool, result: @escaping FlutterResult) {
+        wanted = true
+        restartAttempts = 0
+        accurateModel = accurate
         let options: CommonPoseDetectorOptions
         if accurate {
             let o = AccuratePoseDetectorOptions()
@@ -124,7 +216,7 @@ final class EvenlyPoseCamera: NSObject, FlutterStreamHandler, AVCaptureVideoData
                     self.usingFront = usedFront
                     self.preview?.attach(session: self.session, front: usedFront)
                     // textureId sözleşmesi korunur (0 = native görünüm).
-                    result(["textureId": 0, "front": usedFront])
+                    result(["textureId": 0, "front": usedFront, "accurate": accurate])
                 }
             } catch {
                 NSLog("[EvenlyPoseCamera] start failed: \(error)")
@@ -179,6 +271,7 @@ final class EvenlyPoseCamera: NSObject, FlutterStreamHandler, AVCaptureVideoData
     }
 
     func stop() {
+        wanted = false
         videoQueue.async { [weak self] in
             self?.running = false
             self?.busy = false

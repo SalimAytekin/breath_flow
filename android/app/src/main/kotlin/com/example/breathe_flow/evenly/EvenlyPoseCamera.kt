@@ -201,7 +201,7 @@ class EvenlyPoseCamera(
                 lastStatsMs = SystemClock.elapsedRealtime()
                 inferenceSumMs = 0
                 // textureId sözleşmesi korunur (0 = native görünüm); Dart yalnız "başladı" olarak kullanır.
-                result.success(mapOf("textureId" to 0, "front" to usedFront))
+                result.success(mapOf("textureId" to 0, "front" to usedFront, "accurate" to accurate))
             } catch (e: Exception) {
                 Log.e(TAG, "start failed", e)
                 stop()

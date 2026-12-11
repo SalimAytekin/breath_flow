@@ -12,9 +12,17 @@ import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../body/application/evenly_voice.dart';
 import '../../body/domain/body_models.dart';
+import 'dart:async';
+import 'dart:io' show Platform;
+
+import '../application/coach_catalog.dart';
+import '../application/coach_dev.dart';
 import '../application/coach_guide.dart';
 import '../application/coach_history.dart';
+import '../application/coach_speech.dart';
 import '../application/live_coach_controller.dart';
+import '../engine/pose_recording.dart';
+import 'coach_debug_panel.dart';
 import '../engine/cue_manager.dart';
 import '../engine/movement_analyzer.dart';
 import '../engine/movement_spec.dart';
@@ -105,6 +113,15 @@ class CoachSetupScreen extends StatelessWidget {
           const SizedBox(height: 8),
           Text('ev.cue.${spec.startCue}'.tr(), style: EvenlyText.bodyStrong),
           const SizedBox(height: 18),
+          // Kameranın bu harekette gerçekte ölçtükleri (abartmadan).
+          Text('ev.coach.measuresTitle'.tr(), style: EvenlyText.heading),
+          const SizedBox(height: 8),
+          for (final m in coachMeasures(spec))
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: EvMeta(m == 'formBeta' ? Icons.info_outline_rounded : Icons.check_rounded, 'ev.coach.measures.$m'.tr(), color: EvenlyColors.textBody),
+            ),
+          const SizedBox(height: 18),
           EvMeta(Icons.lock_outline_rounded, 'ev.coach.privacyShort'.tr(), color: EvenlyColors.textBody),
         ],
       ),
@@ -128,17 +145,38 @@ class LiveCoachScreen extends StatefulWidget {
 class _LiveCoachScreenState extends State<LiveCoachScreen> with WidgetsBindingObserver {
   late final LiveCoachController c;
   final voice = EvenlyVoice();
+  late final CoachSpeech speech;
+  final dev = CoachDevSettings.instance;
+  final _clock = Stopwatch()..start();
+  Timer? _speechPump;
+  FileRecording? _recording;
   bool _front = true;
+  bool _showDebug = false;
 
   /// Gerçek cihazda native önizleme; testlerde enjekte edilen sahte kaynak.
   bool get _native => widget.source == null;
+
+  /// Reçetedeki planlanan tekrar (kamera sayımından AYRI tutulur).
+  int? get _plannedReps => widget.exercise.dosage.type == DosageType.reps ? widget.exercise.dosage.amount : null;
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    c = LiveCoachController(spec: widget.spec, source: widget.source ?? MethodChannelPoseSource(), onSpeak: (cue) => voice.say(cueText(cue)));
+    speech = CoachSpeech((text, {required interrupt}) => voice.say(text, interrupt: interrupt));
+    _showDebug = dev.effectiveDebug;
+    final d = widget.exercise.dosage;
+    c = LiveCoachController(
+      spec: widget.spec,
+      source: widget.source ?? MethodChannelPoseSource(),
+      onSpeak: (cue) => speech.speak(cue, cueText(cue), _clock.elapsedMilliseconds),
+      prescribedRepMs: d.type == DosageType.reps ? d.secondsPerRep * 1000 : null,
+      model: dev.effectiveModel,
+      debug: _showDebug,
+    );
+    _speechPump = Timer.periodic(const Duration(milliseconds: 200), (_) => speech.pump(_clock.elapsedMilliseconds));
     WakelockPlus.enable().catchError((_) {});
+    if (dev.effectiveRecord && _native) _openRecording();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       voice.init(evLang(context));
@@ -147,14 +185,40 @@ class _LiveCoachScreenState extends State<LiveCoachScreen> with WidgetsBindingOb
     });
   }
 
+  Future<void> _openRecording() async {
+    try {
+      final d = widget.exercise.dosage;
+      final r = await CoachRecordingStore.open(PoseRecordingHeader(
+        exerciseId: widget.exercise.id,
+        specId: widget.spec.id,
+        provider: c.model.provider,
+        model: c.model.model,
+        platform: Platform.operatingSystem,
+        frontCamera: _front,
+        startedAt: DateTime.now(),
+        prescribedRepMs: d.type == DosageType.reps ? d.secondsPerRep * 1000 : null,
+      ));
+      if (!mounted) {
+        await r.close(null);
+        return;
+      }
+      _recording = r;
+      c.recorder = r.sink;
+    } catch (e) {
+      if (kDebugMode) debugPrint('coach recording: $e');
+    }
+  }
+
   @override
   void didChangeAppLifecycleState(AppLifecycleState s) {
-    // Arka plana geçince kamera serbest bırakılır, dönünce yeniden açılır.
-    if (s == AppLifecycleState.paused && c.running) {
-      c.source.stop();
-    } else if (s == AppLifecycleState.resumed && c.phase == LiveCoachPhase.running) {
-      c.phase = LiveCoachPhase.idle;
-      c.start(front: _front);
+    // Arka plana geçince kamera serbest bırakılır ve yarım tekrar bırakılır;
+    // dönünce aynı ayarlarla yeniden açılır.
+    if (s == AppLifecycleState.paused || s == AppLifecycleState.hidden) {
+      c.suspend();
+      speech.reset();
+      voice.stop();
+    } else if (s == AppLifecycleState.resumed) {
+      c.resumeFromBackground(front: _front);
     }
   }
 
@@ -162,19 +226,44 @@ class _LiveCoachScreenState extends State<LiveCoachScreen> with WidgetsBindingOb
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     WakelockPlus.disable().catchError((_) {});
+    _speechPump?.cancel();
     voice.stop();
+    _recording?.close(c.result);
     c.dispose();
     super.dispose();
+  }
+
+  Future<void> _closeRecording(MovementSummary s) async {
+    final r = _recording;
+    if (r == null) return;
+    _recording = null;
+    c.recorder = null;
+    int? truth;
+    if (mounted) truth = await askTruthReps(context, s.reps);
+    await r.close(s, truthReps: truth);
   }
 
   Future<void> _finish() async {
     final s = await c.finish();
     await voice.stop();
+    await _closeRecording(s);
     if (!mounted) return;
     if (s.activeMs > 0) {
-      context.read<CoachHistory>().add(CoachSessionRecord.fromSummary(widget.exercise.id, s, beta: widget.beta));
+      context.read<CoachHistory>().add(CoachSessionRecord.fromSummary(widget.exercise.id, s, beta: widget.beta, plannedReps: _plannedReps));
     }
     await Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => CoachResultScreen(exercise: widget.exercise, spec: widget.spec, summary: s, beta: widget.beta)));
+  }
+
+  /// Kamerasız devam: kamera kapanır, yalnız gerçekten ölçülen kısım saklanır.
+  Future<void> _continueWithoutCamera() async {
+    final s = await c.finish();
+    await voice.stop();
+    await _closeRecording(s);
+    if (!mounted) return;
+    if (s.activeMs > 0 && s.reps > 0) {
+      context.read<CoachHistory>().add(CoachSessionRecord.fromSummary(widget.exercise.id, s, beta: widget.beta, plannedReps: _plannedReps));
+    }
+    Navigator.of(context).maybePop();
   }
 
   Future<void> _switchCamera() async {
@@ -203,8 +292,27 @@ class _LiveCoachScreenState extends State<LiveCoachScreen> with WidgetsBindingOb
                   ClipRect(child: CoachCameraLayer(c: c, native: _native, onCreated: () => c.start(front: _front))),
                   Align(
                     alignment: Alignment.topCenter,
-                    child: _TopBar(c: c, beta: widget.beta, onClose: () => Navigator.maybePop(context), onSwitch: _switchCamera),
+                    child: _TopBar(
+                      c: c,
+                      beta: widget.beta,
+                      onClose: () => Navigator.maybePop(context),
+                      onSwitch: _switchCamera,
+                      onDebug: dev.enabled
+                          ? () => setState(() {
+                                _showDebug = !_showDebug;
+                                c.setDebug(_showDebug);
+                              })
+                          : null,
+                      recording: _recording != null,
+                    ),
                   ),
+                  if (_showDebug) Positioned(left: 8, right: 8, top: 72, bottom: 8, child: IgnorePointer(child: CoachDebugPanel(c: c))),
+                  if (c.cameraInterrupted || c.suspended) const Center(child: _InterruptedNote()),
+                  if (c.needsHelp && !c.paused)
+                    Align(
+                      alignment: Alignment.center,
+                      child: CoachHelpCard(onReposition: c.dismissHelp, onRecalibrate: c.recalibrate, onNoCamera: _continueWithoutCamera),
+                    ),
                   // Form uyarıları görüntünün alt kenarına biner: sürekli görünmedikleri için
                   // panelde onlara ayrılmış boş bir şerit kamerayı küçültüyordu.
                   Align(alignment: Alignment.bottomCenter, child: CoachWarningBadge(warning: coachWarningOf(c))),
@@ -309,7 +417,9 @@ class _TopBar extends StatelessWidget {
   final bool beta;
   final VoidCallback onClose;
   final VoidCallback onSwitch;
-  const _TopBar({required this.c, required this.beta, required this.onClose, required this.onSwitch});
+  final VoidCallback? onDebug;
+  final bool recording;
+  const _TopBar({required this.c, required this.beta, required this.onClose, required this.onSwitch, this.onDebug, this.recording = false});
 
   @override
   Widget build(BuildContext context) {
@@ -329,8 +439,13 @@ class _TopBar extends StatelessWidget {
           child: Wrap(spacing: 6, runSpacing: 6, children: [
             CoachPill(text: 'ev.live.${state.name}'.tr(), color: stateColor),
             if (beta) CoachPill(text: 'ev.live.betaShort'.tr(), color: EvenlyColors.coach),
+            if (recording) const CoachPill(text: 'REC', color: EvenlyColors.danger),
           ]),
         ),
+        if (onDebug != null) ...[
+          CoachRound(icon: Icons.bug_report_outlined, onTap: onDebug!, label: 'Debug'),
+          const SizedBox(width: 8),
+        ],
         CoachRound(icon: Icons.cameraswitch_rounded, onTap: onSwitch, label: 'ev.live.switchCamera'.tr()),
       ]),
     );
@@ -581,3 +696,59 @@ class CoachRound extends StatelessWidget {
 /// Ölçek yardımcıları (test ve önizleme için dışa açık).
 double uprightAspect(int w, int h, int rotation) => ((rotation ~/ 90) % 2 == 1) ? h / w : w / h;
 double clamp01(double v) => math.min(1, math.max(0, v));
+
+class _InterruptedNote extends StatelessWidget {
+  const _InterruptedNote();
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.all(24),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.75), borderRadius: BorderRadius.circular(18)),
+        child: Text('ev.live.cameraInterrupted'.tr(), style: EvenlyText.subheading, textAlign: TextAlign.center),
+      );
+}
+
+/// Algılama uzun süre yetersiz kalınca gösterilen seçenekler.
+class CoachHelpCard extends StatelessWidget {
+  final VoidCallback onReposition;
+  final VoidCallback onRecalibrate;
+  final VoidCallback onNoCamera;
+  const CoachHelpCard({super.key, required this.onReposition, required this.onRecalibrate, required this.onNoCamera});
+
+  @override
+  Widget build(BuildContext context) => Container(
+        margin: const EdgeInsets.symmetric(horizontal: 20),
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
+        decoration: BoxDecoration(color: EvenlyColors.surface.withValues(alpha: 0.95), borderRadius: BorderRadius.circular(22)),
+        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Text('ev.live.helpTitle'.tr(), style: EvenlyText.heading, textAlign: TextAlign.center),
+          const SizedBox(height: 6),
+          Text('ev.live.helpBody'.tr(), style: EvenlyText.body, textAlign: TextAlign.center),
+          const SizedBox(height: 12),
+          EvButton('ev.live.helpReposition'.tr(), kind: EvButtonKind.coach, onPressed: onReposition),
+          const SizedBox(height: 6),
+          EvButton('ev.live.helpRecalibrate'.tr(), kind: EvButtonKind.ghost, onPressed: onRecalibrate),
+          EvButton('ev.live.helpNoCamera'.tr(), kind: EvButtonKind.ghost, onPressed: onNoCamera),
+        ]),
+      );
+}
+
+/// Geliştirici kaydı: test edenin saydığı gerçek tekrar (boş bırakılabilir).
+Future<int?> askTruthReps(BuildContext context, int counted) async {
+  final ctrl = TextEditingController(text: '$counted');
+  final v = await showDialog<String>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      title: const Text('Gerçek tekrar sayısı (test)'),
+      content: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('Kamera $counted saydı. Senin saydığın tekrar? Kayda doğruluk ölçümü için yazılır.'),
+        TextField(controller: ctrl, keyboardType: TextInputType.number, autofocus: true),
+      ]),
+      actions: [
+        TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Atla')),
+        TextButton(onPressed: () => Navigator.pop(ctx, ctrl.text), child: const Text('Kaydet')),
+      ],
+    ),
+  );
+  return v == null ? null : int.tryParse(v.trim());
+}

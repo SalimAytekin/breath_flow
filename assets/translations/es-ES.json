@@ -1707,7 +1707,15 @@
       "privacyShort": "Video is processed on-device and never recorded.",
       "betaTitle": "You're starting a beta experience",
       "betaBody": "Camera analysis for this move hasn't passed validation yet. Reps and cues may be wrong; keep listening to your body.",
-      "startBeta": "Start beta"
+      "startBeta": "Start beta",
+      "measuresTitle": "Qué mide la cámara aquí",
+      "measures": {
+        "reps": "Número de repeticiones",
+        "range": "Amplitud del ángulo articular principal (una cámara, 2D; aproximada)",
+        "hold": "Tiempo mantenido en la posición",
+        "movement": "Solo si te estás moviendo (sin repeticiones ni técnica)",
+        "formBeta": "Algunas indicaciones de técnica (beta; no validadas, no es un análisis completo)"
+      }
     },
     "cap": {
       "repsAndRange": "Reps and range of motion",
@@ -1803,7 +1811,10 @@
         "lowVisibility": "Lighting or framing isn't good enough",
         "notStill": "Hold still",
         "notInStartPosition": "Get into the starting position"
-      }
+      },
+      "repTooSlow": "Esta repetición tardó demasiado y no se contó",
+      "repBodyMoved": "Te moviste de tu sitio; esta repetición no se contó",
+      "personChanged": "Puede que el seguimiento haya pasado a otra persona. Vuelve a la posición inicial y recalibraré"
     },
     "need": {
       "calm": "Calm down",
@@ -2077,7 +2088,13 @@
       "setup2": "Step back about 2 m so the needed body parts are in view",
       "setup3": "Choose good lighting, avoid strong light behind you",
       "setupStart": "Open camera",
-      "lowConfidence": "Detection is weak; results may be unreliable"
+      "lowConfidence": "Detection is weak; results may be unreliable",
+      "cameraInterrupted": "La cámara se interrumpió. Se reiniciará cuando continúes",
+      "helpTitle": "No te veo con claridad",
+      "helpBody": "Hace un rato que no puedo seguir el movimiento de forma fiable.",
+      "helpReposition": "Recolocaré la cámara",
+      "helpRecalibrate": "Recalibrar",
+      "helpNoCamera": "Continuar sin cámara"
     },
     "fault": {
       "bodyLine": "Body line breaking",

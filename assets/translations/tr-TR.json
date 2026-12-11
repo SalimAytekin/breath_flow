@@ -1725,7 +1725,15 @@
       "privacyShort": "Görüntü cihazında işlenir, kaydedilmez.",
       "betaTitle": "Beta bir deneyim başlatıyorsun",
       "betaBody": "Bu hareketin kamera analizi henüz doğrulama testlerinden geçmedi. Tekrar sayısı ve ipuçları hatalı olabilir; vücudunu dinlemeye devam et.",
-      "startBeta": "Beta'yı başlat"
+      "startBeta": "Beta'yı başlat",
+      "measuresTitle": "Kamera bu harekette neyi ölçer",
+      "measures": {
+        "reps": "Tekrar sayısı",
+        "range": "Ana eklem açısının hareket açıklığı (tek kamera, 2B; yaklaşık)",
+        "hold": "Pozisyonda kalınan süre",
+        "movement": "Yalnız hareket edip etmediğin (tekrar ve form ölçülmez)",
+        "formBeta": "Bazı form uyarıları (beta; doğrulanmadı, tam form analizi değildir)"
+      }
     },
     "cap": {
       "repsAndRange": "Tekrar ve hareket açıklığı",
@@ -1821,7 +1829,10 @@
         "lowVisibility": "Işık veya kadraj yetersiz",
         "notStill": "Hareketsiz kal",
         "notInStartPosition": "Başlangıç pozisyonuna geç"
-      }
+      },
+      "repTooSlow": "Bu tekrar çok uzun sürdü, sayılmadı",
+      "repBodyMoved": "Yerinden ayrıldın, bu tekrar sayılmadı",
+      "personChanged": "Takip başka birine geçmiş olabilir. Başlangıç pozisyonuna geç, yeniden ölçeceğim"
     },
     "need": {
       "calm": "Sakinleşmek",
@@ -2095,7 +2106,13 @@
       "setup2": "Yaklaşık 2 metre geri çekil; tüm gerekli bölgeler kadrajda olsun",
       "setup3": "İyi ışıklı bir ortam seç, arkanda güçlü ışık olmasın",
       "setupStart": "Kamerayı aç",
-      "lowConfidence": "Algılama zayıf; sonuçlar güvenilir olmayabilir"
+      "lowConfidence": "Algılama zayıf; sonuçlar güvenilir olmayabilir",
+      "cameraInterrupted": "Kamera kesintiye uğradı. Devam edince yeniden başlayacak",
+      "helpTitle": "Seni net göremiyorum",
+      "helpBody": "Bir süredir hareketi güvenilir şekilde izleyemiyorum.",
+      "helpReposition": "Kamerayı yeniden konumlayacağım",
+      "helpRecalibrate": "Yeniden kalibre et",
+      "helpNoCamera": "Kamerasız devam et"
     },
     "fault": {
       "bodyLine": "Vücut hattının bozulması",

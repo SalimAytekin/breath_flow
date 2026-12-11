@@ -55,6 +55,7 @@ Set<String> _usedKeys() {
     'ev.expHint.': Experience.values.map((e) => e.name).toList(),
     'ev.pos.': Position.values.map((e) => e.name).toList(),
     'ev.camera.': CameraStatus.values.map((e) => e.name).toList(),
+    'ev.coach.measures.': const ['reps', 'range', 'hold', 'movement', 'formBeta'],
     'ev.block.': BlockKind.values.map((e) => e.name).toList(),
     'ev.length.': SessionLength.values.map((e) => e.name).toList(),
     'ev.effort.': Effort.values.map((e) => e.name).toList(),

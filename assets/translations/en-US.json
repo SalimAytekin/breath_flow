@@ -1720,7 +1720,15 @@
       "privacyShort": "Video is processed on-device and never recorded.",
       "betaTitle": "You're starting a beta experience",
       "betaBody": "Camera analysis for this move hasn't passed validation yet. Reps and cues may be wrong; keep listening to your body.",
-      "startBeta": "Start beta"
+      "startBeta": "Start beta",
+      "measuresTitle": "What the camera measures here",
+      "measures": {
+        "reps": "Rep count",
+        "range": "Range of the main joint angle (single camera, 2D; approximate)",
+        "hold": "Time held in position",
+        "movement": "Only whether you are moving (no reps or form)",
+        "formBeta": "Some form cues (beta; not validated, not a full form analysis)"
+      }
     },
     "cap": {
       "repsAndRange": "Reps and range of motion",
@@ -1816,7 +1824,10 @@
         "lowVisibility": "Lighting or framing isn't good enough",
         "notStill": "Hold still",
         "notInStartPosition": "Get into the starting position"
-      }
+      },
+      "repTooSlow": "That rep took too long and was not counted",
+      "repBodyMoved": "You moved away, so that rep was not counted",
+      "personChanged": "Tracking may have switched to someone else. Return to the start position and I will recalibrate"
     },
     "need": {
       "calm": "Calm down",
@@ -2090,7 +2101,13 @@
       "setup2": "Step back about 2 m so the needed body parts are in view",
       "setup3": "Choose good lighting, avoid strong light behind you",
       "setupStart": "Open camera",
-      "lowConfidence": "Detection is weak; results may be unreliable"
+      "lowConfidence": "Detection is weak; results may be unreliable",
+      "cameraInterrupted": "The camera was interrupted. It will restart when you continue",
+      "helpTitle": "I can't see you clearly",
+      "helpBody": "I haven't been able to track the movement reliably for a while.",
+      "helpReposition": "I'll reposition the camera",
+      "helpRecalibrate": "Recalibrate",
+      "helpNoCamera": "Continue without camera"
     },
     "fault": {
       "bodyLine": "Body line breaking",
