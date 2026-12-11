@@ -14,7 +14,7 @@ Tarih: 2026-12-12. Bu belge bir araştırma ve plan belgesidir. Varsayılan mode
 - **Sağlayıcı arayüzü.** `PoseSource` (`lib/features/coach/platform/pose_stream.dart`) ve `PoseModel` (`mlkit-base`, `mlkit-accurate`).
 - **Ortak çıktı.** Her sağlayıcı aynı native v1 dizisini üretir (`[sürüm, t, w, h, bayrak, bulundu, 33×(x,y,z,v)]`).
   - Egzersiz tanımları (`specs/`) ve motor model değişince yeniden yazılmaz.
-- **Model seçimi.** Geliştirici modunda Base ile Accurate arasında seçim yapılabilir (Profil → Hakkında → sürüme 7 dokunuş → Kamera koçu · geliştirici).
+- **Model seçimi.** Geliştirici modunda Base ile Accurate arasında seçim yapılabilir (yalnız `--dart-define=EVENLY_DEV_TOOLS=true` test derlemesi ya da debug derleme; Profil → Kamera koçu · geliştirici).
   - Native taraf gerçekten açtığı modeli `start` sonucunda bildirir (`accurate`).
   - Bu model, kayda ve debug paneline yazılır.
 - **MediaPipe'ı deneysel sağlayıcı olarak eklemek.**

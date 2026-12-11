@@ -18,11 +18,14 @@
   - Landmark kaydı yalnız geliştirici modunda, "kayıt" açıkken ve cihazda (`Documents/coach_recordings`) yapılır.
   - Dışarı yalnız kullanıcı "Paylaş" derse çıkar (iOS paylaşım sayfası).
   - Kayıtta kullanıcı kimliği yoktur (test ile denetleniyor).
-- **Açık konu.** Android `allowBackup` varsayılanı, SharedPreferences'ı (cihazdaki ayrıntılı koç geçmişi dahil) Google otomatik yedeğine katabilir. Değiştirilmedi; karar bekliyor.
+- **Cihaz yedekleri.** Ağrı/rahatsızlık bildirimleri, tarama sonucu, ayrıntılı koç geçmişi ve landmark kayıtları `evenly_device_only/` klasöründe tutulur (`DeviceOnlyStore`).
+  - Android: bu klasör otomatik yedekten ve cihaz aktarımından hariç (`backup_rules.xml`, `data_extraction_rules.xml`). Diğer veriler eskisi gibi yedeklenir.
+  - iOS: klasör `isExcludedFromBackup` ile iCloud ve bilgisayar yedeklerinden hariç.
+  - SharedPreferences'ta (her iki platformda yedeklenir) artık yalnız yedeklenebilir kısım var. Eski kurulumdaki hassas alanlar ilk açılışta kayıpsız taşınır.
 
 ## 2. Hata ayıklama ve kayıt
 
-- **Geliştirici modu.** Profil → Hakkında → sürüm yazısına 7 kez dokun. Debug derlemede zaten açıktır.
+- **Geliştirici modu.** Yalnız debug derlemede ya da `--dart-define=EVENLY_DEV_TOOLS=true` test derlemesinde vardır. Mağaza derlemesinde erişilemez.
   - Seçenekler: model (Base / Accurate), debug paneli, landmark kaydı, kayıt listesi (bilgi, paylaş, sil).
 - **Debug paneli:**
   - FPS ve çıkarım süresi, platform, model
@@ -115,28 +118,44 @@ Kurallar:
 
 ## 7. Mac'te derleme
 
+**Flutter sürümü (doğrulandı, 2026-12-12):**
+- `pubspec.yaml` alt sınırı Dart `^3.7.2`, yani Flutter 3.29 ve üstü. Windows'ta testler Flutter 3.29.2 ile koşuyor; bu sürüm kilit dosyasını yeniden çözer (intl 0.19).
+- Repodaki `pubspec.lock` Mac'te üretildi ve Dart `>=3.8.0`, yani **Flutter 3.32 ve üstü** istiyor (intl 0.20.2, SDK ile sabitlenir).
+- Mac'te bilinen başarılı iOS derlemesi Flutter **3.38** ile yapıldı (c1d1c5f). Mac'te 3.38'de kalın; sürüm yükseltmeyin.
+
+**Derleme bayrakları:**
+- `EVENLY_IOS_COACH`: iOS kamera koçu. Varsayılan artık `true`, kapatmak için `=false` verilir. Kesinlik için komutta açıkça yazılı.
+- `EVENLY_DEV_TOOLS=true`: geliştirici modu, deneysel model seçimi ve landmark kaydı.
+  - Bu bayrak olmadan release derlemesinde (mağaza) bu araçlar YOKTUR.
+  - Sürüme 7 kez dokunma kilidi de yoktur.
+  - Cihazda daha önce kaydedilmiş bir "açık" ayarı da işe yaramaz.
+
 ```bash
 cd ~/<repo>/breath_flow
-git fetch origin && git checkout feat/journey && git pull   # (push onaylandıktan sonra)
-flutter --version            # 3.38 beklenir
-flutter clean && flutter pub get
+git fetch origin
+git checkout feat/journey
+git pull --ff-only origin feat/journey
+flutter --version                      # 3.38.x beklenir
+flutter clean
+flutter pub get
 cd ios && pod install --repo-update && cd ..
-flutter analyze lib/features/coach
-flutter test test/coach test/sync
-open ios/Runner.xcworkspace  # Signing & Capabilities → Team seç
-flutter devices
-flutter run --release -d <iphone-id>
-# Swift hatası çıkarsa: Xcode'da Runner → Build, hatayı bana ilet.
+flutter test test/coach test/sync      # isteğe bağlı, ~1 dk
+open ios/Runner.xcworkspace            # yalnız ilk kez: Signing & Capabilities → Team
+flutter devices                        # iPhone kimliğini al
+flutter run --release -d <iphone-id> \
+  --dart-define=EVENLY_IOS_COACH=true \
+  --dart-define=EVENLY_DEV_TOOLS=true
 ```
 
 Notlar:
-- `pubspec.lock` repoda Mac sürümüdür. Mac'te `flutter pub get` sonrası değişirse, yalnız `path_provider` satırının "direct main" olması beklenir.
+- `--release` kamera FPS ölçümleri için gereklidir; debug derleme yavaştır.
+- Swift derleme hatası çıkarsa Xcode'da Runner → Product → Build ile hatanın tam metnini alın.
 - Uygulama mağazaya ya da TestFlight'a yüklenmez; yalnız yerel kurulum yapılır.
 
 ## 8. iPhone test adımları
 
 1. **Altyapı.**
-   - Profil → Hakkında → sürüme 7 dokun → Kamera koçu · geliştirici.
+   - Profil → Kamera koçu · geliştirici. Test derlemesinde doğrudan görünür.
    - Debug paneli ve kaydı aç.
    - Model: Base.
 2. **Kamera açılıyor mu.**
