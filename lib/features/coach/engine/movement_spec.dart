@@ -84,7 +84,7 @@ class CyclicPattern extends RepPattern {
     this.hysteresis = 4,
     this.countOnTarget = false,
     this.minRepMs = 700,
-    this.maxRepMs = 15000,
+    this.maxRepMs = 30000,
   });
 }
 

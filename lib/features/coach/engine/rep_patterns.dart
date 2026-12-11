@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'movement_spec.dart';
 
 /// Tek bir tekrar hakkında GERÇEKTEN ölçülen bilgiler.
@@ -29,13 +31,38 @@ class RepRecord {
   int get durationMs => endMs - startMs;
 }
 
-enum PatternEventType { repCompleted, partialAttempt, targetReached, holdStarted, holdLost, sideDone, wrongDirection, idle }
+enum PatternEventType { repCompleted, repRejected, partialAttempt, targetReached, holdStarted, holdLost, sideDone, wrongDirection, idle }
+
+/// Tamamlanmış görünen bir tekrarı sayılmadan önce denetler; sayılmayacaksa
+/// nedenini döndürür (ör. 'trackingLost', 'bodyMoved'). Motor tarafından atanır.
+typedef RepVeto = String? Function(RepRecord rep);
+
+/// Tekrar reddinin bilinen nedenleri (hata ayıklama paneli ve kayıt için).
+abstract final class RepReject {
+  static const tooFast = 'tooFast';
+  static const tooSlow = 'tooSlow';
+  static const trackingLost = 'trackingLost';
+  static const bodyMoved = 'bodyMoved';
+}
+
+mixin RepGate {
+  RepVeto? veto;
+
+  /// [veto] varsa uygular; tekrar sayılmayacaksa ret olayı döner.
+  PatternEvent? vetoed(RepRecord r) {
+    final why = veto?.call(r);
+    return why == null ? null : PatternEvent(PatternEventType.repRejected, rep: r, reason: why);
+  }
+}
 
 class PatternEvent {
   final PatternEventType type;
   final RepRecord? rep;
   final String? side;
-  const PatternEvent(this.type, {this.rep, this.side});
+
+  /// [PatternEventType.repRejected] için neden ([RepReject]).
+  final String? reason;
+  const PatternEvent(this.type, {this.rep, this.side, this.reason});
 }
 
 abstract class RepDetector {
@@ -48,20 +75,38 @@ abstract class RepDetector {
   List<PatternEvent> update(double value, int tMs);
   void reset();
 
-  static RepDetector forPattern(RepPattern p) => switch (p) {
-        CyclicPattern c => CyclicRepDetector(c),
-        AlternatingHoldPattern a => AlternatingHoldDetector(a),
-        HoldPattern h => HoldDetector(h),
-        AlternatingCyclicPattern a => AlternatingCyclicDetector(a),
-        ActivityPattern a => ActivityDetector(a),
-        _ => throw UnsupportedError('Bilinmeyen tekrar deseni: ${p.runtimeType}'),
-      };
+  /// Yarım kalan tekrarı bırakır, sayılmış tekrarları korur (uzun takip
+  /// kaybı, kişi değişimi şüphesi, taraf değişimi).
+  void resetPhase();
+
+  RepVeto? get veto;
+  set veto(RepVeto? v);
+
+  /// [maxRepMs]: reçete edilen tempoya göre en uzun tekrar (yalnız döngüsel desen).
+  static RepDetector forPattern(RepPattern p, {int? maxRepMs}) => switch (p) {
+    CyclicPattern c => CyclicRepDetector(c, maxRepMs: maxRepMs),
+    AlternatingHoldPattern a => AlternatingHoldDetector(a),
+    HoldPattern h => HoldDetector(h),
+    AlternatingCyclicPattern a => AlternatingCyclicDetector(a),
+    ActivityPattern a => ActivityDetector(a),
+    _ => throw UnsupportedError('Bilinmeyen tekrar deseni: ${p.runtimeType}'),
+  };
 }
 
 /// Histerezisli faz makinesi: rest → toTarget → atTarget → returning → rest.
-class CyclicRepDetector implements RepDetector {
+class CyclicRepDetector with RepGate implements RepDetector {
   final CyclicPattern p;
-  CyclicRepDetector(this.p);
+
+  /// Reçete edilen tempoya göre izin verilen en uzun tekrar (ms); [CyclicPattern.maxRepMs]'den kısa olamaz.
+  final int maxRepMs;
+  CyclicRepDetector(this.p, {int? maxRepMs}) : maxRepMs = math.max(p.maxRepMs, maxRepMs ?? 0);
+
+  @override
+  void resetPhase() {
+    phase = 'rest';
+    _extreme = double.nan;
+    _counted = false;
+  }
 
   @override
   String phase = 'rest';
@@ -99,14 +144,8 @@ class CyclicRepDetector implements RepDetector {
     _last = double.nan;
   }
 
-  RepRecord _record(int endMs) => RepRecord(
-        index: reps,
-        startMs: _startMs,
-        endMs: endMs,
-        extreme: _extreme,
-        toTargetMs: _extremeMs - _startMs,
-        returnMs: endMs - _extremeMs,
-      );
+  RepRecord _record(int endMs) =>
+      RepRecord(index: reps, startMs: _startMs, endMs: endMs, extreme: _extreme, toTargetMs: _extremeMs - _startMs, returnMs: endMs - _extremeMs);
 
   @override
   List<PatternEvent> update(double v, int t) {
@@ -131,9 +170,15 @@ class CyclicRepDetector implements RepDetector {
           phase = 'atTarget';
           ev.add(const PatternEvent(PatternEventType.targetReached));
           if (p.countOnTarget && t - _startMs >= p.minRepMs ~/ 2) {
-            reps++;
             _counted = true;
-            ev.add(PatternEvent(PatternEventType.repCompleted, rep: _record(t)));
+            final r = _record(t);
+            final no = vetoed(r);
+            if (no != null) {
+              ev.add(no);
+            } else {
+              reps++;
+              ev.add(PatternEvent(PatternEventType.repCompleted, rep: _record(t)));
+            }
           }
         } else if (_atRest(v)) {
           // hedefe ulaşmadan geri döndü
@@ -155,13 +200,22 @@ class CyclicRepDetector implements RepDetector {
         } else if (_atRest(v)) {
           phase = 'rest';
           final dur = t - _startMs;
-          if (!p.countOnTarget && !_counted && dur >= p.minRepMs && dur <= p.maxRepMs) {
-            reps++;
-            ev.add(PatternEvent(PatternEventType.repCompleted, rep: _record(t)));
-          } else if (!p.countOnTarget && (dur < p.minRepMs)) {
+          if (!p.countOnTarget && !_counted && dur >= p.minRepMs && dur <= maxRepMs) {
+            final no = vetoed(_record(t));
+            if (no != null) {
+              ev.add(no);
+            } else {
+              reps++;
+              ev.add(PatternEvent(PatternEventType.repCompleted, rep: _record(t)));
+            }
+          } else if (!p.countOnTarget && dur < p.minRepMs) {
             // çok hızlı: büyük olasılıkla titreşim/ölçüm hatası; sayma
             partials++;
             ev.add(const PatternEvent(PatternEventType.partialAttempt));
+            ev.add(PatternEvent(PatternEventType.repRejected, rep: _record(t), reason: RepReject.tooFast));
+          } else if (!p.countOnTarget && dur > maxRepMs) {
+            // hedefe gidip dönülmüş ama tempoya göre olağan dışı uzun: sessizce atılmaz
+            ev.add(PatternEvent(PatternEventType.repRejected, rep: _record(t), reason: RepReject.tooSlow));
           }
         }
     }
@@ -171,7 +225,7 @@ class CyclicRepDetector implements RepDetector {
 
 /// Nötr → bir tarafa eğil ve tut → nötr → diğer taraf ve tut → nötr = 1 tekrar.
 /// Taraf sırası serbesttir. Pozitif metrik = sol, negatif = sağ.
-class AlternatingHoldDetector implements RepDetector {
+class AlternatingHoldDetector with RepGate implements RepDetector {
   final AlternatingHoldPattern p;
   AlternatingHoldDetector(this.p);
 
@@ -191,6 +245,18 @@ class AlternatingHoldDetector implements RepDetector {
 
   @override
   double get progress => _last.isNaN ? 0 : (_last.abs() / p.enter).clamp(0.0, 1.0);
+
+  @override
+  void resetPhase() {
+    phase = 'neutral';
+    _holdStart = null;
+    _side = null;
+    _doneSides.clear();
+    _peakLeft = 0;
+    _peakRight = 0;
+    _repStart = 0;
+    holdProgress = 0;
+  }
 
   @override
   void reset() {
@@ -257,20 +323,23 @@ class AlternatingHoldDetector implements RepDetector {
         if (a <= p.neutralBand) {
           phase = 'neutral';
           if (_doneSides.length == 2) {
-            reps++;
-            ev.add(PatternEvent(
-              PatternEventType.repCompleted,
-              rep: RepRecord(
-                index: reps,
-                startMs: _repStart,
-                endMs: t,
-                extreme: _peakLeft > _peakRight ? _peakLeft : _peakRight,
-                toTargetMs: _sideReachedMs - _repStart,
-                returnMs: t - _sideReachedMs,
-                leftPeak: _peakLeft,
-                rightPeak: _peakRight,
-              ),
-            ));
+            final r = RepRecord(
+              index: reps + 1,
+              startMs: _repStart,
+              endMs: t,
+              extreme: _peakLeft > _peakRight ? _peakLeft : _peakRight,
+              toTargetMs: _sideReachedMs - _repStart,
+              returnMs: t - _sideReachedMs,
+              leftPeak: _peakLeft,
+              rightPeak: _peakRight,
+            );
+            final no = vetoed(r);
+            if (no != null) {
+              ev.add(no);
+            } else {
+              reps++;
+              ev.add(PatternEvent(PatternEventType.repCompleted, rep: r));
+            }
             _doneSides.clear();
             _peakLeft = 0;
             _peakRight = 0;
@@ -286,7 +355,7 @@ class AlternatingHoldDetector implements RepDetector {
 }
 
 /// Bantta kalınan süreyi sayar. Kısa çıkışlar ([HoldPattern.graceMs]) affedilir.
-class HoldDetector implements RepDetector {
+class HoldDetector with RepGate implements RepDetector {
   final HoldPattern p;
   HoldDetector(this.p);
 
@@ -303,6 +372,14 @@ class HoldDetector implements RepDetector {
   double _last = double.nan;
 
   bool _inBand(double v) => v >= p.min && v <= p.max;
+
+  @override
+  void resetPhase() {
+    phase = 'out';
+    _lastT = 0;
+    _outSince = null;
+    _wasHolding = false;
+  }
 
   @override
   double get progress => _last.isNaN ? 0 : (_inBand(_last) ? 1 : 0);
@@ -347,7 +424,7 @@ class HoldDetector implements RepDetector {
 }
 
 /// İki yana sırayla tekrar: her taraf hedefe gidip dinlenmeye dönünce sayılır.
-class AlternatingCyclicDetector implements RepDetector {
+class AlternatingCyclicDetector with RepGate implements RepDetector {
   final AlternatingCyclicPattern p;
   AlternatingCyclicDetector(this.p);
 
@@ -364,6 +441,13 @@ class AlternatingCyclicDetector implements RepDetector {
 
   @override
   double get progress => _last.isNaN ? 0 : ((_last.abs() - p.rest) / (p.target - p.rest)).clamp(0.0, 1.0);
+
+  @override
+  void resetPhase() {
+    phase = 'rest';
+    _side = null;
+    _peak = 0;
+  }
 
   @override
   void reset() {
@@ -394,27 +478,32 @@ class AlternatingCyclicDetector implements RepDetector {
         if (a > _peak && side == _side) _peak = a;
         if (a <= p.rest || side != _side) {
           phase = 'rest';
-          if (t - _start >= p.minRepMs) {
+          final r = RepRecord(index: reps + 1, startMs: _start, endMs: t, extreme: _peak, toTargetMs: 0, returnMs: t - _start);
+          final no = t - _start < p.minRepMs ? PatternEvent(PatternEventType.repRejected, rep: r, reason: RepReject.tooFast, side: _side) : vetoed(r);
+          if (no != null) ev.add(no);
+          if (no == null) {
             reps++;
             if (_side == 'left') {
               leftReps++;
             } else {
               rightReps++;
             }
-            ev.add(PatternEvent(
-              PatternEventType.repCompleted,
-              side: _side,
-              rep: RepRecord(
-                index: reps,
-                startMs: _start,
-                endMs: t,
-                extreme: _peak,
-                toTargetMs: 0,
-                returnMs: t - _start,
-                leftPeak: _side == 'left' ? _peak : null,
-                rightPeak: _side == 'right' ? _peak : null,
+            ev.add(
+              PatternEvent(
+                PatternEventType.repCompleted,
+                side: _side,
+                rep: RepRecord(
+                  index: reps,
+                  startMs: _start,
+                  endMs: t,
+                  extreme: _peak,
+                  toTargetMs: 0,
+                  returnMs: t - _start,
+                  leftPeak: _side == 'left' ? _peak : null,
+                  rightPeak: _side == 'right' ? _peak : null,
+                ),
               ),
-            ));
+            );
           }
         }
     }
@@ -423,7 +512,7 @@ class AlternatingCyclicDetector implements RepDetector {
 }
 
 /// Hareketin sürüp sürmediğini izler: metriğin değişim hızı.
-class ActivityDetector implements RepDetector {
+class ActivityDetector with RepGate implements RepDetector {
   final ActivityPattern p;
   ActivityDetector(this.p);
 
@@ -442,6 +531,15 @@ class ActivityDetector implements RepDetector {
 
   @override
   double get progress => (_speed / (p.minSpeed * 2)).clamp(0.0, 1.0);
+
+  @override
+  void resetPhase() {
+    _prev = double.nan;
+    _prevT = 0;
+    _speed = 0;
+    _stillSince = null;
+    phase = 'still';
+  }
 
   @override
   void reset() {

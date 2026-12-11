@@ -4,7 +4,62 @@ import 'cue_manager.dart';
 import 'movement_spec.dart';
 import 'pose_filter.dart';
 import 'pose_frame.dart';
+import 'pose_guard.dart';
 import 'rep_patterns.dart';
+
+/// Ortak Dart analiz motorunun sürümü. Landmark kayıtlarına yazılır; kayıt
+/// oynatma testlerinde eski/yeni algoritma karşılaştırması bununla ayrılır.
+const coachEngineVersion = '2.0.0';
+
+/// Motorun karar olayları: kayıt dosyasına ve hata ayıklama paneline gider.
+class AnalysisEvent {
+  final int t;
+  final String type;
+  final Map<String, Object?> data;
+  const AnalysisEvent(this.t, this.type, [this.data = const {}]);
+
+  Map<String, Object?> toJson() => {'t': t, 'type': type, if (data.isNotEmpty) 'data': data};
+}
+
+/// Bir form kuralının bu karedeki durumu (hata ayıklama).
+class FaultDebug {
+  final String id;
+  final String metric;
+  final double? value;
+  final double threshold;
+  final bool above;
+
+  /// 'ok' | 'pending' | 'active' | 'noData' | 'phaseOff'
+  final String status;
+  const FaultDebug(this.id, this.metric, this.value, this.threshold, this.above, this.status);
+}
+
+/// Geliştirici paneli için ayrıntılı durum. Yalnız [MovementAnalyzer.debug]
+/// açıkken üretilir.
+class AnalyzerDebug {
+  final PoseFrame? raw;
+  final PoseFrame? filtered;
+  final Map<String, double> metricVisibility;
+  final Map<String, double> baseline;
+  final bool sideLocked;
+  final List<FaultDebug> faults;
+  final String? lastRepDecision;
+  final String? lostReason;
+  final GuardResult? guard;
+  final List<AnalysisEvent> recentEvents;
+  const AnalyzerDebug({
+    this.raw,
+    this.filtered,
+    this.metricVisibility = const {},
+    this.baseline = const {},
+    this.sideLocked = false,
+    this.faults = const [],
+    this.lastRepDecision,
+    this.lostReason,
+    this.guard,
+    this.recentEvents = const [],
+  });
+}
 
 /// Kamera koçu seans durumu.
 enum CoachState {
@@ -51,6 +106,9 @@ class AnalyzerOutput {
   /// Dönüşümlü tutma deseninde bu tekrarda tamamlanan taraflar ('left'/'right').
   final Set<String> doneSides;
 
+  /// Yalnız hata ayıklama açıkken.
+  final AnalyzerDebug? debug;
+
   const AnalyzerOutput({
     required this.state,
     required this.reps,
@@ -67,6 +125,7 @@ class AnalyzerOutput {
     this.activeFaults = const [],
     this.frame,
     this.doneSides = const {},
+    this.debug,
   });
 }
 
@@ -90,6 +149,9 @@ class MovementSummary {
   /// Tutuşlu hareketlerde pozisyonda geçen süre (ms).
   final int heldMs;
 
+  /// Sayılmayan tekrarlar, nedene göre ([RepReject]).
+  final Map<String, int> rejectedReps;
+
   const MovementSummary({
     required this.specId,
     required this.reps,
@@ -103,6 +165,7 @@ class MovementSummary {
     required this.romMetric,
     required this.romValues,
     this.heldMs = 0,
+    this.rejectedReps = const {},
   });
 
   double? get romMean => romValues.isEmpty ? null : romValues.reduce((a, b) => a + b) / romValues.length;
@@ -135,6 +198,7 @@ class MovementSummary {
         'right': rightPeakMean,
         'meanRepMs': meanRepMs,
         if (heldMs > 0) 'heldMs': heldMs,
+        if (rejectedReps.isNotEmpty) 'rejected': rejectedReps,
       };
 }
 
@@ -145,8 +209,23 @@ class MovementSummary {
 class MovementAnalyzer {
   final MovementSpec spec;
   final PoseFilter filter;
+  final PoseGuard guard;
   final CueManager cues;
   final RepDetector detector;
+
+  /// Hata ayıklama paneli için ayrıntılı çıktı üretilsin mi?
+  bool debug;
+
+  /// Takip kaybı bu süreyi aşınca yarım kalan tekrar bırakılır (ms).
+  final int phaseResetAfterMs;
+
+  /// Yandan çekimde öbür tarafın bu süre boyunca belirgin daha görünür
+  /// olması taraf değişimi sayılır (ms).
+  final int sideFlipMs;
+
+  /// Bir tekrar sırasında vücudun yatayda kayabileceği en büyük mesafe
+  /// (gövde boyu). Aşılırsa (yürüyüp gitme, telefona uzanma) tekrar sayılmaz.
+  final double bodyMoveTorso;
 
   /// Aktif seansta bu süreden uzun algılama kaybı "lost" sayılır.
   final int lostAfterMs;
@@ -160,11 +239,27 @@ class MovementAnalyzer {
   /// Tutuşlu hareketlerde seansın süre hedefi (ms); tutma göstergesi buna göre dolar.
   final int? targetHoldMs;
 
+  /// [prescribedRepMs]: reçetedeki bir tekrarın süresi (tempo). Döngüsel
+  /// desende izin verilen en uzun tekrar bunun 3 katına kadar uzar.
   MovementAnalyzer(this.spec,
-      {PoseFilter? filter, CueManager? cues, this.lostAfterMs = 700, this.settleMs = 600, this.stillSpeed = 0.06, this.targetHoldMs})
+      {PoseFilter? filter,
+      PoseGuard? guard,
+      CueManager? cues,
+      this.lostAfterMs = 700,
+      this.settleMs = 600,
+      this.stillSpeed = 0.06,
+      this.targetHoldMs,
+      int? prescribedRepMs,
+      this.debug = false,
+      this.phaseResetAfterMs = 700,
+      this.sideFlipMs = 1000,
+      this.bodyMoveTorso = 1.2})
       : filter = filter ?? PoseFilter(),
+        guard = guard ?? PoseGuard(),
         cues = cues ?? CueManager(),
-        detector = RepDetector.forPattern(spec.pattern);
+        detector = RepDetector.forPattern(spec.pattern, maxRepMs: prescribedRepMs == null ? null : prescribedRepMs * 3) {
+    detector.veto = _vetoRep;
+  }
 
   CoachState state = CoachState.searching;
   BodySide side = BodySide.left;
@@ -187,6 +282,78 @@ class MovementAnalyzer {
   final Map<String, int> _faultSince = {};
   final Set<String> _faultCountedThisRep = {};
   bool _pausedFlag = false;
+  bool _everActive = false;
+  final Map<String, int> _rejected = {};
+  final List<AnalysisEvent> _events = [];
+  final List<AnalysisEvent> _recentEvents = [];
+  String? _lastRepDecision;
+  String? _lostReason;
+  GuardResult? _lastGuard;
+  PoseFrame? _lastRaw;
+  int? _flipSince;
+  bool _phaseResetDone = false;
+  // tekrar boyunca vücut kayması
+  double? _repStartX;
+  double _repMaxShift = 0;
+  final Map<BodySide, Map<String, Set<Lm>>> _metricNeeds = {};
+
+  /// Son çağrıdan beri oluşan karar olayları (kayıt için); çağrınca boşalır.
+  List<AnalysisEvent> drainEvents() {
+    final out = List<AnalysisEvent>.of(_events);
+    _events.clear();
+    return out;
+  }
+
+  void _event(int t, String type, [Map<String, Object?> data = const {}]) {
+    final e = AnalysisEvent(t, type, data);
+    _events.add(e);
+    if (_events.length > 500) _events.removeAt(0);
+    _recentEvents.add(e);
+    if (_recentEvents.length > 8) _recentEvents.removeAt(0);
+  }
+
+  void _setState(CoachState next, int t) {
+    if (next == state) return;
+    _event(t, 'state', {'from': state.name, 'to': next.name});
+    state = next;
+  }
+
+  /// Kalibrasyonu yeniden başlatır; sayılmış tekrarlar korunur.
+  void recalibrate(int tMs) {
+    detector.resetPhase();
+    baseline.clear();
+    _sideLocked = false;
+    _okSince = null;
+    _calibStart = null;
+    _calibSamples.clear();
+    guard.resetCalibration();
+    _event(tMs, 'recalibrate');
+    _setState(CoachState.searching, tMs);
+  }
+
+  String? _vetoRep(RepRecord r) {
+    if (_repStartX != null) {
+      final torso = guard.torsoLength;
+      if (torso != null && _repMaxShift > bodyMoveTorso * torso) return RepReject.bodyMoved;
+    }
+    return null;
+  }
+
+  double? _bodyX(PoseFrame f) {
+    var sum = 0.0;
+    var n = 0;
+    for (final l in const [Lm.leftShoulder, Lm.rightShoulder, Lm.leftHip, Lm.rightHip, Lm.leftAnkle, Lm.rightAnkle]) {
+      if (f.vis(l) < 0.5) continue;
+      sum += f.p(l).x;
+      n++;
+    }
+    return n < 2 ? null : sum / n;
+  }
+
+  Set<Lm> _needsOf(MetricDef m, PoseFrame f) {
+    final bySide = _metricNeeds[side] ??= {};
+    return bySide[m.id] ??= {...m.needs, ...f.readsOf((fr) => m.fn(fr, MetricContext(side: side, baseline: baseline)))};
+  }
 
   // ── genel kontrol ──
 
@@ -200,6 +367,8 @@ class MovementAnalyzer {
     state = baseline.isEmpty ? CoachState.searching : CoachState.active;
     _badSince = null;
     filter.reset();
+    guard.reset();
+    detector.resetPhase();
   }
 
   /// Kişi görünmüyorsa (poz yok) çağrılır.
@@ -212,8 +381,31 @@ class MovementAnalyzer {
     _lastMs = t;
     if (_pausedFlag) return _out(t, metrics: const {});
 
-    final f = filter.apply(raw);
-    if (!_sideLocked) side = _pickSide(f);
+    final g = guard.apply(raw, frontView: spec.view == CameraView.front);
+    _lastGuard = g;
+    _lastRaw = raw;
+    if (g.swapped) _event(t, 'lrSwapFixed');
+    if (g.heldPoints > 0) _event(t, 'jumpHeld', {'points': g.heldPoints});
+    if (g.inconsistent.isNotEmpty) _event(t, 'inconsistent', {'points': [for (final l in g.inconsistent) l.name]});
+    if (g.personSuspect && (state == CoachState.active || state == CoachState.lost || state == CoachState.calibrating)) {
+      // Takip başka birine geçmiş olabilir: değerlendirme durur, yeniden kalibrasyon.
+      _event(t, 'personSuspect');
+      filter.reset();
+      recalibrate(t);
+      _lostReason = 'personSuspect';
+      return _out(t, metrics: const {}, frame: g.frame, issue: PositionIssue.notInStartPosition, cue: const Cue('personChanged', CueKind.positioning, priority: 5));
+    }
+
+    final f = filter.apply(g.frame);
+    if (!_sideLocked) {
+      side = _pickSide(f);
+    } else if (spec.view == CameraView.side && _sideFlipped(f, t)) {
+      side = side == BodySide.left ? BodySide.right : BodySide.left;
+      _metricNeeds.clear();
+      detector.resetPhase();
+      _event(t, 'sideFlip', {'side': side.name});
+      _smooth.clear();
+    }
 
     final issue = _positionIssue(f);
     final speed = _speed(f);
@@ -228,6 +420,8 @@ class MovementAnalyzer {
       return _missing(t, issue, frame: f);
     }
     _badSince = null;
+    _phaseResetDone = false;
+    _lostReason = null;
 
     final metrics = _computeMetrics(f, t);
 
@@ -238,15 +432,16 @@ class MovementAnalyzer {
         final inStart = spec.startPosition?.call(metrics) ?? true;
         if (!inStart) {
           _okSince = t;
-          state = CoachState.positioning;
+          _setState(CoachState.positioning, t);
           return _out(t, metrics: metrics, issue: PositionIssue.notInStartPosition, frame: f, cue: Cue(spec.startCue, CueKind.positioning, priority: 5));
         }
         if (t - _okSince! >= settleMs) {
-          state = CoachState.calibrating;
+          _setState(CoachState.calibrating, t);
           _calibStart = t;
           _calibSamples.clear();
+          guard.resetCalibration();
         } else {
-          state = CoachState.positioning;
+          _setState(CoachState.positioning, t);
         }
         return _out(t, metrics: metrics, frame: f);
       case CoachState.calibrating:
@@ -264,6 +459,7 @@ class MovementAnalyzer {
           final v = metrics[k];
           if (v != null && !v.isNaN) (_calibSamples[k] ??= []).add(v);
         }
+        guard.observeCalibration(f, frontView: spec.view == CameraView.front);
         final prog = ((t - _calibStart!) / spec.calibrationMs).clamp(0.0, 1.0);
         if (prog >= 1) {
           for (final e in _calibSamples.entries) {
@@ -271,14 +467,18 @@ class MovementAnalyzer {
             baseline[e.key] = s[s.length ~/ 2]; // medyan: ani sıçramalara dayanıklı
           }
           _sideLocked = true;
-          state = CoachState.active;
-          detector.reset();
+          guard.lockCalibration();
+          _setState(CoachState.active, t);
+          _event(t, 'calibrated', {'baseline': Map<String, double>.of(baseline), 'side': side.name, 'bones': guard.boneRef.length});
+          // İlk kalibrasyonda sıfırdan; yeniden kalibrasyonda sayılmış tekrarlar korunur.
+          _everActive ? detector.resetPhase() : detector.reset();
+          _everActive = true;
           _smooth.clear();
           return _out(t, metrics: _computeMetrics(f, t), frame: f, cue: const Cue('begin', CueKind.info, priority: 3));
         }
         return _out(t, metrics: metrics, frame: f, calibration: prog);
       case CoachState.lost:
-        state = CoachState.active;
+        _setState(CoachState.active, t);
         return _active(f, t, metrics, dt, extraCue: const Cue('backInView', CueKind.info, priority: 2, speak: false));
       case CoachState.active:
         return _active(f, t, metrics, dt);
@@ -292,13 +492,31 @@ class MovementAnalyzer {
     final candidates = <Cue>[];
     if (extraCue != null) candidates.add(extraCue);
     final value = metrics[spec.pattern.metric] ?? double.nan;
-    for (final e in detector.update(value, t)) {
+    final restPhase = _isRestPhase(detector.phase);
+    final x = _bodyX(f);
+    if (_repStartX != null && x != null) _repMaxShift = math.max(_repMaxShift, (x - _repStartX!).abs());
+    final events = detector.update(value, t);
+    if (restPhase && !_isRestPhase(detector.phase)) {
+      _repStartX = x;
+      _repMaxShift = 0;
+    }
+    for (final e in events) {
       switch (e.type) {
         case PatternEventType.repCompleted:
           _reps.add(e.rep!);
           _faultCountedThisRep.clear();
+          _lastRepDecision = 'accepted #${detector.reps} · ${e.rep!.durationMs} ms';
+          _event(t, 'repAccepted', {'n': detector.reps, 'ms': e.rep!.durationMs, 'extreme': _r(e.rep!.extreme), if (e.side != null) 'side': e.side});
           candidates.add(Cue('rep', CueKind.rep, priority: 1, args: ['${detector.reps}']));
+        case PatternEventType.repRejected:
+          final why = e.reason ?? 'unknown';
+          _rejected[why] = (_rejected[why] ?? 0) + 1;
+          _lastRepDecision = 'rejected: $why · ${e.rep?.durationMs ?? 0} ms';
+          _event(t, 'repRejected', {'reason': why, 'ms': e.rep?.durationMs});
+          if (why == RepReject.tooSlow) candidates.add(const Cue('repTooSlow', CueKind.form, priority: 2));
+          if (why == RepReject.bodyMoved) candidates.add(const Cue('repBodyMoved', CueKind.form, priority: 2));
         case PatternEventType.partialAttempt:
+          _event(t, 'partial');
           candidates.add(const Cue('partial', CueKind.form, priority: 2));
         case PatternEventType.holdStarted:
           candidates.add(const Cue('hold', CueKind.progress, priority: 2));
@@ -317,43 +535,64 @@ class MovementAnalyzer {
       }
     }
     final active = <String>[];
+    final dbg = debug ? <FaultDebug>[] : null;
     for (var i = 0; i < spec.faults.length; i++) {
       final r = spec.faults[i];
       final key = '$i';
       if (r.phases.isNotEmpty && !r.phases.contains(detector.phase)) {
         _faultSince.remove(key);
+        dbg?.add(FaultDebug(r.id, r.metric, null, r.threshold, r.above, 'phaseOff'));
         continue;
       }
       var m = metrics[r.metric];
       if (m == null || m.isNaN) {
+        // Kuralın kendi noktaları görünmüyor: bu karede değerlendirilmez.
         _faultSince.remove(key);
+        dbg?.add(FaultDebug(r.id, r.metric, null, r.threshold, r.above, 'noData'));
         continue;
       }
       if (r.relative) m = m - (baseline[r.metric] ?? 0);
       final bad = r.above ? m > r.threshold : m < r.threshold;
       if (!bad) {
         _faultSince.remove(key);
+        dbg?.add(FaultDebug(r.id, r.metric, m, r.threshold, r.above, 'ok'));
         continue;
       }
       final since = _faultSince[key] ??= t;
       if (t - since >= r.minDurationMs) {
         if (!active.contains(r.id)) active.add(r.id);
-        if (_faultCountedThisRep.add(r.id)) _faultCounts[r.id] = (_faultCounts[r.id] ?? 0) + 1;
+        if (_faultCountedThisRep.add(r.id)) {
+          _faultCounts[r.id] = (_faultCounts[r.id] ?? 0) + 1;
+          _event(t, 'fault', {'id': r.id, 'value': _r(m)});
+        }
         candidates.add(Cue(r.id, CueKind.form, priority: r.severity + 1, speak: !r.lowConfidence));
+        dbg?.add(FaultDebug(r.id, r.metric, m, r.threshold, r.above, 'active'));
+      } else {
+        dbg?.add(FaultDebug(r.id, r.metric, m, r.threshold, r.above, 'pending'));
       }
     }
-    return _out(t, metrics: metrics, frame: f, cues: candidates, faults: active);
+    return _out(t, metrics: metrics, frame: f, cues: candidates, faults: active, faultDebug: dbg);
   }
 
   AnalyzerOutput _missing(int t, PositionIssue issue, {PoseFrame? frame}) {
     _okSince = null;
+    _lostReason = issue.name;
     if (state == CoachState.active || state == CoachState.lost) {
       _badSince ??= t;
-      if (t - _badSince! >= lostAfterMs) state = CoachState.lost;
+      if (t - _badSince! >= lostAfterMs) _setState(CoachState.lost, t);
+      // Uzun ya da güvenilmez kayıpta yarım tekrar bırakılır: kayıp sırasında
+      // geçen hareket yarım bilgiyle tekrar sayılmasın.
+      if (!_phaseResetDone && t - _badSince! >= phaseResetAfterMs) {
+        _phaseResetDone = true;
+        if (!_isRestPhase(detector.phase)) _event(t, 'repDiscarded', {'reason': RepReject.trackingLost, 'phase': detector.phase});
+        detector.resetPhase();
+        _repStartX = null;
+        filter.reset();
+      }
       return _out(t, metrics: const {}, issue: issue, frame: frame, cue: Cue('issue.${issue.name}', CueKind.positioning, priority: 5));
     }
     if (state == CoachState.calibrating) _calibSamples.clear();
-    state = frame == null ? CoachState.searching : CoachState.positioning;
+    _setState(frame == null ? CoachState.searching : CoachState.positioning, t);
     return _out(t, metrics: const {}, issue: issue, frame: frame, cue: Cue('issue.${issue.name}', CueKind.positioning, priority: 5));
   }
 
@@ -364,6 +603,7 @@ class MovementAnalyzer {
       Cue? cue,
       List<Cue>? cues,
       List<String> faults = const [],
+      List<FaultDebug>? faultDebug,
       double calibration = 0}) {
     final list = [if (cue != null) cue, ...?cues];
     final spoken = cues == null && cue == null ? null : this.cues.offer(list, t);
@@ -389,14 +629,58 @@ class MovementAnalyzer {
       activeFaults: faults,
       frame: frame,
       doneSides: detector is AlternatingHoldDetector ? (detector as AlternatingHoldDetector).doneSides : const {},
+      debug: debug ? _debug(frame, metrics, faultDebug) : null,
     );
+  }
+
+  AnalyzerDebug _debug(PoseFrame? f, Map<String, double> metrics, List<FaultDebug>? faults) {
+    final vis = <String, double>{};
+    if (f != null) {
+      for (final m in spec.metrics.values) {
+        final needs = _metricNeeds[side]?[m.id];
+        if (needs == null || needs.isEmpty) continue;
+        vis[m.id] = needs.map(f.vis).reduce(math.min);
+      }
+    }
+    return AnalyzerDebug(
+      raw: _lastRaw,
+      filtered: f,
+      metricVisibility: vis,
+      baseline: Map.of(baseline),
+      sideLocked: _sideLocked,
+      faults: faults ?? const [],
+      lastRepDecision: _lastRepDecision,
+      lostReason: _lostReason,
+      guard: _lastGuard,
+      recentEvents: List.of(_recentEvents),
+    );
+  }
+
+  static bool _isRestPhase(String p) => p == 'rest' || p == 'neutral' || p == 'out' || p == 'still';
+  static double? _r(double v) => v.isNaN ? null : (v * 100).roundToDouble() / 100;
+
+  /// Yandan çekimde öbür taraf kalıcı olarak belirgin daha görünürse true.
+  bool _sideFlipped(PoseFrame f, int t) {
+    double score(BodySide s) => [Lm.leftShoulder, Lm.leftHip, Lm.leftKnee, Lm.leftAnkle].map((l) => f.vis(sideLm(s, l))).reduce((a, b) => a + b);
+    final other = side == BodySide.left ? BodySide.right : BodySide.left;
+    if (score(other) > score(side) + 0.8) {
+      _flipSince ??= t;
+      if (t - _flipSince! >= sideFlipMs) {
+        _flipSince = null;
+        return true;
+      }
+    } else {
+      _flipSince = null;
+    }
+    return false;
   }
 
   Map<String, double> _computeMetrics(PoseFrame f, int t) {
     final ctx = MetricContext(side: side, baseline: baseline);
     final out = <String, double>{};
     for (final m in spec.metrics.values) {
-      final visOk = m.needs.every((l) => f.vis(l) >= m.minVisibility);
+      // Her metrik kendi okuduğu noktaların görünürlüğüyle ayrı denetlenir.
+      final visOk = _needsOf(m, f).every((l) => f.vis(l) >= m.minVisibility);
       if (!visOk) {
         out[m.id] = double.nan;
         continue;
@@ -487,6 +771,7 @@ class MovementAnalyzer {
         ActivityDetector a => a.movingMs,
         _ => 0,
       },
+      rejectedReps: Map.unmodifiable(_rejected),
     );
   }
 }

@@ -15,6 +15,12 @@ enum Lm {
 
 enum BodySide { left, right }
 
+/// Anatomik sol/sağ nokta çiftleri (sol, sağ).
+final List<(Lm, Lm)> lmPairs = [
+  for (final l in Lm.values)
+    if (l.name.startsWith('left')) (l, Lm.values.firstWhere((r) => r.name == 'right${l.name.substring(4)}')),
+];
+
 /// Tek kişi tarafı için eşleşen nokta.
 Lm sideLm(BodySide s, Lm leftVersion) {
   if (s == BodySide.left) return leftVersion;
@@ -116,13 +122,55 @@ class PoseFrame {
     return out;
   }
 
-  Vec2 p(Lm l) => Vec2(_xy[l.index * 2], _xy[l.index * 2 + 1]);
-  double vis(Lm l) => _v[l.index];
+  /// Metriklerin hangi noktaları okuduğunu çıkarmak için (bkz. [readsOf]).
+  Set<Lm>? _reads;
+
+  Vec2 p(Lm l) {
+    _reads?.add(l);
+    return Vec2(_xy[l.index * 2], _xy[l.index * 2 + 1]);
+  }
+
+  double vis(Lm l) {
+    _reads?.add(l);
+    return _v[l.index];
+  }
+
+  /// [fn]'in bu karede okuduğu noktalar. Metrik ve form kuralı başına gerekli
+  /// görünürlüğü ayrı denetlemek için kullanılır.
+  Set<Lm> readsOf(void Function(PoseFrame f) fn) {
+    final out = <Lm>{};
+    _reads = out;
+    try {
+      fn(this);
+    } catch (_) {
+      // metrik bu karede hesaplanamadı; okunanlar yine de döner
+    } finally {
+      _reads = null;
+    }
+    return out;
+  }
 
   /// Kadrajın içinde mi (kenarlardan [margin] kadar içeride)?
   bool inFrame(Lm l, {double margin = 0.02}) {
     final q = p(l);
     return q.x >= margin * aspect && q.x <= aspect * (1 - margin) && q.y >= margin && q.y <= 1 - margin;
+  }
+
+  /// Sol/sağ çiftleri yer değiştirmiş kopya (etiket karışması düzeltmesi).
+  PoseFrame swappedSides() {
+    final xy = Float64List.fromList(_xy);
+    final v = Float64List.fromList(_v);
+    for (final (a, b) in lmPairs) {
+      for (final k in [0, 1]) {
+        final t = xy[a.index * 2 + k];
+        xy[a.index * 2 + k] = xy[b.index * 2 + k];
+        xy[b.index * 2 + k] = t;
+      }
+      final t = v[a.index];
+      v[a.index] = v[b.index];
+      v[b.index] = t;
+    }
+    return copyWith(xy: xy, v: v);
   }
 
   PoseFrame copyWith({int? timestampMs, Float64List? xy, Float64List? v}) =>
