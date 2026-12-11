@@ -2,16 +2,21 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
-import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/storage/device_only_store.dart';
 import '../engine/movement_analyzer.dart';
 import '../engine/pose_recording.dart';
 import '../platform/pose_stream.dart';
 import 'live_coach_controller.dart';
 
-/// Kamera koçunun geliştirici ayarları. Kullanıcıya görünmez: Profil →
-/// Hakkında'da sürüm yazısına 7 kez dokunarak açılır.
+/// Kamera koçunun geliştirici ayarları (deneysel model seçimi, debug paneli,
+/// landmark kaydı).
+///
+/// Mağaza derlemesinde ERİŞİLEMEZ: yalnız debug derlemede ya da test
+/// derlemesinde `--dart-define=EVENLY_DEV_TOOLS=true` ile vardır. Test
+/// derlemesinde doğrudan açıktır (Profil → Kamera koçu · geliştirici);
+/// kapatılabilir. Debug derlemede Profil → Hakkında → sürüme 7 dokunuş.
 ///
 /// Analytics'e hiçbir şey gönderilmez; ayarlar ve kayıtlar yalnız cihazdadır.
 class CoachDevSettings extends ChangeNotifier {
@@ -20,7 +25,7 @@ class CoachDevSettings extends ChangeNotifier {
 
   static const _key = 'evenly_coach_dev_v1';
 
-  bool unlocked = false;
+  bool unlocked = testBuild;
   bool debugPanel = false;
 
   /// Her kamera seansında landmark kaydı başlatılsın mı? (Açıkça açılmalı.)
@@ -28,8 +33,15 @@ class CoachDevSettings extends ChangeNotifier {
   PoseModel model = PoseModel.mlkitBase;
   bool _loaded = false;
 
-  /// Geliştirici araçları kullanılabilir mi? (debug derlemede her zaman.)
-  bool get enabled => unlocked || kDebugMode;
+  /// Test derlemesi bayrağı: `--dart-define=EVENLY_DEV_TOOLS=true`.
+  static const testBuild = bool.fromEnvironment('EVENLY_DEV_TOOLS');
+
+  /// Bu derlemede geliştirici araçları var mı? Mağaza (release, bayraksız)
+  /// derlemesinde false: kayıtlı "unlocked" değeri de işe yaramaz.
+  static const buildAllowed = kDebugMode || testBuild;
+
+  /// Geliştirici araçları şu an açık mı?
+  bool get enabled => buildAllowed && (unlocked || kDebugMode);
 
   Future<void> load() async {
     if (_loaded) return;
@@ -38,7 +50,7 @@ class CoachDevSettings extends ChangeNotifier {
       final raw = (await SharedPreferences.getInstance()).getString(_key);
       if (raw == null) return;
       final j = jsonDecode(raw) as Map<String, dynamic>;
-      unlocked = j['unlocked'] == true;
+      unlocked = j['unlocked'] as bool? ?? testBuild;
       debugPanel = j['debug'] == true;
       record = j['record'] == true;
       model = PoseModel.byId(j['model'] as String?);
@@ -51,7 +63,7 @@ class CoachDevSettings extends ChangeNotifier {
     this.debugPanel = debugPanel ?? this.debugPanel;
     this.record = record ?? this.record;
     this.model = model ?? this.model;
-    if (!this.unlocked && !kDebugMode) {
+    if (!enabled) {
       // kilit kapanınca araçlar da kapanır; varsayılan model geri gelir
       this.debugPanel = false;
       this.record = false;
@@ -72,8 +84,11 @@ class CoachDevSettings extends ChangeNotifier {
 class CoachRecordingStore {
   static const folder = 'coach_recordings';
 
+  /// Cihaz-içi (yedeğe girmeyen) klasörde: bkz. DeviceOnlyStore.
   static Future<Directory> dir() async {
-    final d = Directory('${(await getApplicationDocumentsDirectory()).path}/$folder');
+    final base = await DeviceOnlyStore.dir();
+    if (base == null) throw const FileSystemException('cihaz-içi depo kullanılamıyor');
+    final d = Directory('${base.path}/$folder');
     if (!d.existsSync()) d.createSync(recursive: true);
     return d;
   }

@@ -74,7 +74,7 @@ class EvenlyProfileScreen extends StatelessWidget {
             ),
             ListenableBuilder(
               listenable: CoachDevSettings.instance..load(),
-              builder: (context, _) => CoachDevSettings.instance.unlocked
+              builder: (context, _) => CoachDevSettings.instance.enabled
                   ? _Row(
                       icon: Icons.bug_report_outlined,
                       title: 'Kamera koçu · geliştirici',
@@ -218,7 +218,10 @@ class EvenlyProfileScreen extends StatelessWidget {
               const SizedBox(height: 10),
               Text('Evenly', style: EvenlyText.title),
               // Geliştirici araçları: sürüme 7 kez dokunuş (kamera koçu testleri).
-              _DevUnlockTap(child: Text(AppStrings.version, style: EvenlyText.small)),
+              // Mağaza derlemesinde dokunma kilidi yok (geliştirici araçları derlemede yok).
+              CoachDevSettings.buildAllowed
+                  ? _DevUnlockTap(child: Text(AppStrings.version, style: EvenlyText.small))
+                  : Text(AppStrings.version, style: EvenlyText.small),
               const SizedBox(height: 12),
               Text('ev.profile.aboutBody'.tr(), style: EvenlyText.body, textAlign: TextAlign.center),
             ],
