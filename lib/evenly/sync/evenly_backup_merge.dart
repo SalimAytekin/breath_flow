@@ -99,8 +99,44 @@ Map<String, dynamic> mergeProgress(Map<String, dynamic> local, Map<String, dynam
   };
 }
 
+/// Koç kaydının hesaba giden özetinde yalnız bunlar bulunur. ROM, form hata
+/// sayıları, sağ/sol zirve açıları, kısmi tekrarlar ve izleme kapsamı gibi
+/// ayrıntılı kamera ölçümleri yalnız cihazda kalır.
+const coachBackupSummaryKeys = ['reps', 'planned', 'durationMs', 'heldMs'];
+
+/// Bir Koç kaydının hesaba yazılabilir (ayrıntısız) hâli.
+Map<String, dynamic> sanitizeCoachRecord(Map<String, dynamic> r) {
+  final s = r['s'] is Map ? r['s'] as Map : const {};
+  return {
+    for (final k in const ['ex', 'at', 'src', 'beta'])
+      if (r[k] != null) k: r[k],
+    's': {
+      for (final k in coachBackupSummaryKeys)
+        if (s[k] is num) k: s[k],
+    },
+  };
+}
+
+/// Koç kayıtlarının birleştirmesi; cihaz ve hesap için ayrı listeler döner.
+///
+/// - **device:** cihazdaki kayıtlar olduğu gibi (ayrıntılı ölçümler cihazda
+///   kalabilir); yalnız hesaptan gelenler ayrıntısız alınır, böylece eski
+///   yedeklerdeki ayrıntılı kamera verisi cihaza geri yüklenmez.
+/// - **account:** hesapta zaten olan kayıtlara dokunulmaz (izinsiz silme
+///   yok); hesaba yeni giden kayıtlar ayrıntısızdır.
+({List<Map<String, dynamic>> device, List<Map<String, dynamic>> account}) mergeCoachSplit(
+    List<Map<String, dynamic>> local, List<Map<String, dynamic>>? remote) {
+  final r = remote ?? const <Map<String, dynamic>>[];
+  final localKeys = {for (final e in local) _coachKey(e)};
+  final remoteKeys = {for (final e in r) _coachKey(e)};
+  final device = _union(local, [for (final e in r) if (!localKeys.contains(_coachKey(e))) sanitizeCoachRecord(e)], _coachKey, coachCap);
+  final account = _union([for (final e in local) if (!remoteKeys.contains(_coachKey(e))) sanitizeCoachRecord(e)], r, _coachKey, coachCap);
+  return (device: device, account: account);
+}
+
+/// Cihaz tarafı birleşimi (bkz. [mergeCoachSplit]).
 List<Map<String, dynamic>> mergeCoach(List<Map<String, dynamic>> local, List<Map<String, dynamic>>? remote) =>
-    remote == null ? local : _union(local, remote, _coachKey, coachCap);
+    mergeCoachSplit(local, remote).device;
 
 /// Profil: son değişen kazanır. Hiç düzenlenmemiş (zamansız, onboarding'i
 /// bitmemiş) cihaz profili hesaptakini ezmez.

@@ -182,4 +182,42 @@ void main() {
       d.backup.dispose();
     });
   });
+
+  group('Koç verisi gizliliği', () {
+    final detailed = {'reps': 8, 'durationMs': 60000, 'heldMs': 0, 'rom': [92.0, 95.0], 'romMetric': 'knee', 'faults': {'valgus': 2}, 'left': 91.0, 'right': 97.0, 'partials': 3, 'coverage': 0.9, 'lowConfidence': ['valgus'], 'meanRepMs': 3000};
+
+    test('hesaba yalnız ayrıntısız özet gider; ayrıntılar cihazda kalır', () async {
+      final cloud = FakeCloudStore();
+      final d = Device(cloud);
+      await d.coach.add(CoachSessionRecord(exerciseId: 'squat', at: t(4), summary: detailed));
+      expect(await d.backup.sync(), isTrue);
+      final sent = (cloudJson(cloud, 'coach')['list'] as List).single as Map;
+      expect(sent['ex'], 'squat');
+      expect(sent['s'], {'reps': 8, 'durationMs': 60000, 'heldMs': 0});
+      final raw = cloud.data['u1/evenly']!['coach']!['json'] as String;
+      for (final k in ['rom', 'faults', 'left', 'right', 'partials', 'coverage', 'lowConfidence', 'meanRepMs']) {
+        expect(raw.contains('"$k"'), isFalse, reason: '$k hesaba gitmemeli');
+      }
+      expect(d.coach.records.single.summary['rom'], [92.0, 95.0], reason: 'cihazda kalır');
+    });
+
+    test('eski yedekteki ayrıntılı kayıt cihaza ayrıntısıyla geri yüklenmez, hesapta da silinmez', () async {
+      final cloud = FakeCloudStore();
+      final old = {'ex': 'squat', 'at': t(2).toIso8601String(), 'src': 'camera', 'beta': true, 's': detailed};
+      cloud.data['u1/evenly'] = {
+        'coach': {'v': 1, 'json': jsonEncode([old])},
+      };
+      final d = Device(cloud);
+      expect(await d.backup.sync(), isTrue);
+      final local = d.coach.records.single.summary;
+      expect(local.keys.toSet(), {'reps', 'durationMs', 'heldMs'});
+      final remote = (cloudJson(cloud, 'coach')['list'] as List).single as Map;
+      expect(remote['s'], detailed, reason: 'sunucudaki mevcut kayıt izinsiz değiştirilmez');
+    });
+
+    test('sanitizeCoachRecord bilinmeyen alanları atar', () {
+      final r = sanitizeCoachRecord({'ex': 'x', 'at': 'a', 'landmarks': [1, 2], 's': {'reps': 1, 'video': 'v'}});
+      expect(r, {'ex': 'x', 'at': 'a', 's': {'reps': 1}});
+    });
+  });
 }
