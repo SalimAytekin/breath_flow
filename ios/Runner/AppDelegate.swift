@@ -31,6 +31,25 @@ import UIKit
             registrar.register(EvenlyPosePreviewFactory(camera: pose), withId: EvenlyPoseCamera.previewViewType)
         }
         
+        // Cihaz-içi hassas veri klasörünü iCloud/bilgisayar yedeğinden hariç tutar.
+        // Bkz. lib/core/storage/device_only_store.dart
+        let device = FlutterMethodChannel(name: "evenly/device", binaryMessenger: binaryMessenger)
+        device.setMethodCallHandler { call, result in
+            guard call.method == "excludeFromBackup", let path = call.arguments as? String else {
+                result(FlutterMethodNotImplemented)
+                return
+            }
+            var url = URL(fileURLWithPath: path, isDirectory: true)
+            var values = URLResourceValues()
+            values.isExcludedFromBackup = true
+            do {
+                try url.setResourceValues(values)
+                result(true)
+            } catch {
+                result(FlutterError(code: "EXCLUDE_FAILED", message: error.localizedDescription, details: nil))
+            }
+        }
+
         // ExerciseCoachProcessor oluştur
         exerciseCoachProcessor = ExerciseCoachProcessor()
         

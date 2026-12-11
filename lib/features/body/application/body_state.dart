@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/storage/device_only_store.dart';
+
 import '../domain/checkpoint.dart';
 import '../domain/custom_session.dart';
 import '../domain/energy.dart';
@@ -465,16 +467,39 @@ class BodyProgress extends ChangeNotifier {
     }
   }
 
+  /// Hassas alanların (rahatsızlık işaretleri, tarama sonucu) cihaz-içi
+  /// deposu. Yedeğe giren SharedPreferences'ta tutulmaz (bkz. DeviceOnlyStore).
+  static const sensitiveFile = 'body_sensitive_v1';
+
   Future<void> _load() async {
+    var legacySensitive = false;
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(_key);
-      if (raw != null) _apply(jsonDecode(raw) as Map<String, dynamic>);
+      var prefsHasScreening = false;
+      if (raw != null) {
+        final j = jsonDecode(raw) as Map<String, dynamic>;
+        _apply(j);
+        // Eski sürümde (ya da depo yazılamadığında) hassas alanlar prefs'teydi.
+        prefsHasScreening = j.containsKey('screening');
+        legacySensitive = prefsHasScreening || exerciseLog.any((l) => l.discomfort);
+      }
+      final dev = await DeviceOnlyStore.readJson(sensitiveFile);
+      if (dev is Map) {
+        // prefs'teki değer (varsa) daha yenidir: depo yazılamadığında oraya düşülür.
+        if (!prefsHasScreening) screening = dev['screening'] as String?;
+        final keys = {...(dev['discomfort'] as List? ?? const []).whereType<String>()};
+        for (var i = 0; i < exerciseLog.length; i++) {
+          if (keys.contains(exerciseLog[i].key)) exerciseLog[i] = exerciseLog[i].copyWith(discomfort: true);
+        }
+      }
     } catch (e) {
       if (kDebugMode) debugPrint('BodyProgress load: $e');
     }
     loaded = true;
     notifyListeners();
+    // Taşıma: hassas alanlar cihaz-içi depoya yazılır, sonra prefs'ten çıkar.
+    if (legacySensitive && persist) await _save();
   }
 
   void _apply(Map<String, dynamic> j) {
@@ -555,8 +580,14 @@ class BodyProgress extends ChangeNotifier {
   Future<void> _save() async {
     notifyListeners();
     if (!persist) return;
+    // Önce hassas kısım cihaz-içi depoya; başarılıysa prefs'e yalnız yedeklenebilir kısım.
+    // Depo yazılamazsa veri kaybolmasın diye eskisi gibi prefs'e tam yazılır.
+    final ok = await DeviceOnlyStore.writeJson(sensitiveFile, {
+      'screening': screening,
+      'discomfort': [for (final l in exerciseLog) if (l.discomfort) l.key],
+    });
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_key, jsonEncode(toLocal()));
+    await prefs.setString(_key, jsonEncode(ok ? toBackup() : toLocal()));
   }
 
   // ── Exercise Journey V2 ──

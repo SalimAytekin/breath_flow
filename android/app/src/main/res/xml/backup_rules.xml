@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 11 ve öncesi otomatik yedek (fullBackupContent).
+     Normal uygulama verisi (SharedPreferences dahil) eskisi gibi yedeklenir.
+     Hariç: yalnız cihazda kalması gereken hassas veriler
+     (ağrı/rahatsızlık bildirimleri, uygunluk taraması, ayrıntılı kamera koçu
+     geçmişi, geliştirici landmark kayıtları) → files/evenly_device_only/.
+     Bkz. lib/core/storage/device_only_store.dart -->
+<full-backup-content>
+    <exclude domain="file" path="evenly_device_only/" />
+</full-backup-content>

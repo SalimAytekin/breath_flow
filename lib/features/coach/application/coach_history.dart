@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/storage/device_only_store.dart';
+import '../../../evenly/sync/evenly_backup_merge.dart';
 import '../engine/movement_analyzer.dart';
 
 /// Tekrarın nereden geldiği. Kamerayla sayılan, tempoyla (sesli sayım)
@@ -63,19 +65,34 @@ class CoachHistory extends ChangeNotifier {
     ready = persist ? _load() : Future.value();
   }
 
+  /// Ayrıntılı kayıtların cihaz-içi deposu (yedeğe girmez). SharedPreferences'ta
+  /// yalnız hesaba da giden özet tutulur (bkz. sanitizeCoachRecord).
+  static const deviceFile = 'coach_history_v1';
+
+  static String _id(Map m) => '${m['ex']}|${m['at']}';
+
   Future<void> _load() async {
+    var legacyDetail = false;
     try {
       final p = await SharedPreferences.getInstance();
       final raw = p.getString(_key);
-      if (raw == null) return;
-      final list = (jsonDecode(raw) as List).cast<Map>().map((m) => CoachSessionRecord.fromJson(Map<String, dynamic>.from(m))).whereType<CoachSessionRecord>();
+      final fromPrefs = raw == null ? <Map<String, dynamic>>[] : (jsonDecode(raw) as List).whereType<Map>().map((m) => Map<String, dynamic>.from(m)).toList();
+      final dev = await DeviceOnlyStore.readJson(deviceFile);
+      final fromDevice = dev is List ? dev.whereType<Map>().map((m) => Map<String, dynamic>.from(m)).toList() : <Map<String, dynamic>>[];
+      // Cihaz deposundaki ayrıntılı kayıt kazanır; yalnız prefs'te olan (eski
+      // sürüm ya da depo yazılamadığı an) kayıtlar da korunur.
+      final byId = {for (final m in fromPrefs) _id(m): m, for (final m in fromDevice) _id(m): m};
+      legacyDetail = fromPrefs.any((m) => jsonEncode(m) != jsonEncode(sanitizeCoachRecord(m)));
+      final list = byId.values.map(CoachSessionRecord.fromJson).whereType<CoachSessionRecord>().toList()..sort((a, b) => b.at.compareTo(a.at));
       records
         ..clear()
-        ..addAll(list);
+        ..addAll(list.take(maxRecords));
       notifyListeners();
     } catch (e) {
       if (kDebugMode) debugPrint('CoachHistory load: $e');
     }
+    // Taşıma: ayrıntı cihaz-içi depoya, prefs'te yalnız özet kalır.
+    if (legacyDetail) await _save();
   }
 
   Future<void> add(CoachSessionRecord r) async {
@@ -102,8 +119,11 @@ class CoachHistory extends ChangeNotifier {
   Future<void> _save() async {
     notifyListeners();
     if (!persist) return;
+    final full = toBackup();
+    final ok = await DeviceOnlyStore.writeJson(deviceFile, full.isEmpty ? null : full);
     final p = await SharedPreferences.getInstance();
-    await p.setString(_key, jsonEncode(toBackup()));
+    // Depo yazılamazsa veri kaybolmasın diye eskisi gibi tam liste.
+    await p.setString(_key, jsonEncode(ok ? [for (final m in full) sanitizeCoachRecord(m)] : full));
   }
 
   List<CoachSessionRecord> forExercise(String id) => records.where((r) => r.exerciseId == id).toList();
