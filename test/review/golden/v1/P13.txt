@@ -1,5 +1,5 @@
 P13 · Deneyimli, 3 hedef, dambıl + mat + bant
-  plan: 16 hf · Alt vücut | Üst vücut: itme ve çekme | Kondisyon + core | Tüm vücut
+  plan: 16 hf · Alt vücut | Üst vücut: göğüs, sırt ve kollar | Kondisyon + core | Tüm vücut
   #1
     Alt vücut · hf 1 gün 1
     ısınma: ankle_circles(L1 1x30sn/t r5)
@@ -7,7 +7,7 @@ P13 · Deneyimli, 3 hedef, dambıl + mat + bant
     soğuma: calf_stretch(L1 1x30sn/t r5)
     süre ≈ 24.3 dk
   #2
-    Üst vücut: itme ve çekme · hf 1 gün 2
+    Üst vücut: göğüs, sırt ve kollar · hf 1 gün 2
     ısınma: chin_tuck(L1 1x10tk r5)
     ana: wall_push_up(L1 2x11tk r30), dumbbell_reverse_fly(L2 2x13tk r30), dumbbell_shoulder_press(L2 2x11tk r30), pallof_press(L2 2x11tk/t r30), band_row(L1 2x13tk r30), wall_plank(L1 2x22sn r30), butt_kicks(L1 2x33sn r30), side_plank(L1 2x22sn/t r30), standing_side_crunch(L1 2x11tk/t r30), shadow_boxing(L1 2x44sn r30)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
@@ -31,7 +31,7 @@ P13 · Deneyimli, 3 hedef, dambıl + mat + bant
     soğuma: calf_stretch(L1 1x30sn/t r5)
     süre ≈ 26.8 dk
   #6
-    Üst vücut: itme ve çekme · hf 2 gün 2
+    Üst vücut: göğüs, sırt ve kollar · hf 2 gün 2
     ısınma: chin_tuck(L1 1x10tk r5)
     ana: wall_push_up(L1 2x12tk r30), dumbbell_reverse_fly(L2 2x14tk r30), dumbbell_shoulder_press(L2 2x12tk r30), pallof_press(L2 2x12tk/t r30), band_row(L1 2x14tk r30), wall_plank(L1 2x24sn r30), butt_kicks(L1 2x36sn r30), side_plank(L1 2x24sn/t r30), standing_side_crunch(L1 2x12tk/t r30), shadow_boxing(L1 2x48sn r30)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
@@ -55,7 +55,7 @@ P13 · Deneyimli, 3 hedef, dambıl + mat + bant
     soğuma: childs_pose(L1 1x45sn r5)
     süre ≈ 27.5 dk
   #10
-    Üst vücut: itme ve çekme · hf 3 gün 2
+    Üst vücut: göğüs, sırt ve kollar · hf 3 gün 2
     ısınma: neck_rotation(L1 1x6tk/t r5), march_in_place(L1 1x40sn r5)
     ana: dumbbell_floor_press(L2 4x13tk r30), dumbbell_row(L2 4x13tk/t r30), dumbbell_shoulder_press(L2 4x13tk r30), shoulder_tap(L2 4x13tk/t r30), band_pull_apart(L1 4x16tk r30)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
@@ -79,7 +79,7 @@ P13 · Deneyimli, 3 hedef, dambıl + mat + bant
     soğuma: childs_pose(L1 1x45sn r5)
     süre ≈ 20.9 dk
   #14
-    Üst vücut: itme ve çekme · hf 4 gün 2 · TOPARLANMA
+    Üst vücut: göğüs, sırt ve kollar · hf 4 gün 2 · TOPARLANMA
     ısınma: neck_rotation(L1 1x6tk/t r5), march_in_place(L1 1x40sn r5)
     ana: dumbbell_floor_press(L2 2x11tk r30), dumbbell_row(L2 2x11tk/t r30), dumbbell_shoulder_press(L2 2x11tk r30), shoulder_tap(L2 2x11tk/t r30), band_pull_apart(L1 2x13tk r30), leg_raise(L2 2x11tk r30), fast_feet(L2 2x21sn r30)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)

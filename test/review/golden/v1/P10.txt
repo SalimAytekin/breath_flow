@@ -1,5 +1,5 @@
 P10 · Koşucu, kondisyon, 45 dk × 6 gün, mat + bant
-  plan: 12 hf · Alt vücut | Üst vücut: itme ve çekme | Kondisyon + core | Tüm vücut | Aktif toparlanma | Aktif toparlanma
+  plan: 12 hf · Alt vücut | Üst vücut: göğüs, sırt ve kollar | Kondisyon + core | Tüm vücut | Aktif toparlanma | Aktif toparlanma
   #1
     Alt vücut · hf 1 gün 1
     ısınma: ankle_circles(L1 1x30sn/t r5)
@@ -7,7 +7,7 @@ P10 · Koşucu, kondisyon, 45 dk × 6 gün, mat + bant
     soğuma: calf_stretch(L1 1x30sn/t r5)
     süre ≈ 32.0 dk
   #2
-    Üst vücut: itme ve çekme · hf 1 gün 2
+    Üst vücut: göğüs, sırt ve kollar · hf 1 gün 2
     ısınma: chin_tuck(L1 1x10tk r5)
     ana: wall_push_up(L1 2x11tk r30), band_pull_apart(L1 2x13tk r30), pallof_press(L2 2x11tk/t r30), band_row(L1 2x13tk r30), wall_plank(L1 2x22sn r30), butt_kicks(L1 2x33sn r30), side_plank(L1 2x22sn/t r30), standing_side_crunch(L1 2x11tk/t r30), shadow_boxing(L1 2x44sn r30), standing_pelvic_tilt(L1 2x13tk r30), tandem_stance(L1 2x22sn/t r30), calf_raise(L1 2x17tk r30)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
@@ -43,7 +43,7 @@ P10 · Koşucu, kondisyon, 45 dk × 6 gün, mat + bant
     soğuma: calf_stretch(L1 1x30sn/t r5)
     süre ≈ 35.4 dk
   #8
-    Üst vücut: itme ve çekme · hf 2 gün 2
+    Üst vücut: göğüs, sırt ve kollar · hf 2 gün 2
     ısınma: chin_tuck(L1 1x10tk r5)
     ana: wall_push_up(L1 2x12tk r30), band_pull_apart(L1 2x14tk r30), pallof_press(L2 2x12tk/t r30), band_row(L1 2x14tk r30), wall_plank(L1 2x24sn r30), butt_kicks(L1 2x36sn r30), side_plank(L1 2x24sn/t r30), standing_side_crunch(L1 2x12tk/t r30), shadow_boxing(L1 2x48sn r30), standing_pelvic_tilt(L1 2x14tk r30), tandem_stance(L1 2x24sn/t r30), calf_raise(L1 2x18tk r30)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
@@ -79,7 +79,7 @@ P10 · Koşucu, kondisyon, 45 dk × 6 gün, mat + bant
     soğuma: childs_pose(L1 1x45sn r5)
     süre ≈ 46.9 dk
   #14
-    Üst vücut: itme ve çekme · hf 3 gün 2
+    Üst vücut: göğüs, sırt ve kollar · hf 3 gün 2
     ısınma: neck_rotation(L1 1x6tk/t r5), march_in_place(L1 1x40sn r5)
     ana: push_up(L2 4x13tk r30), ytw_raise(L2 4x8tk r30), shoulder_tap(L2 4x13tk/t r30), band_row(L1 4x16tk r30), leg_raise(L2 4x13tk r30), fast_feet(L2 4x26sn r30), pallof_press(L2 4x13tk/t r30), bicycle_crunch(L2 4x13tk/t r30)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
@@ -115,7 +115,7 @@ P10 · Koşucu, kondisyon, 45 dk × 6 gün, mat + bant
     soğuma: childs_pose(L1 1x45sn r5)
     süre ≈ 29.2 dk
   #20
-    Üst vücut: itme ve çekme · hf 4 gün 2 · TOPARLANMA
+    Üst vücut: göğüs, sırt ve kollar · hf 4 gün 2 · TOPARLANMA
     ısınma: neck_rotation(L1 1x6tk/t r5), march_in_place(L1 1x40sn r5)
     ana: push_up(L2 2x11tk r30), ytw_raise(L2 2x6tk r30), shoulder_tap(L2 2x11tk/t r30), band_row(L1 2x13tk r30), leg_raise(L2 2x11tk r30), fast_feet(L2 2x21sn r30), pallof_press(L2 2x11tk/t r30), bicycle_crunch(L2 2x11tk/t r30), skater_jump(L2 2x32sn r30), standing_trunk_rotation(L1 2x8tk/t r30), clock_reach(L2 2x4tk/t r30)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)

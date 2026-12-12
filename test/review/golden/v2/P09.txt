@@ -1,5 +1,5 @@
 P09 · Yeni başlayan, denge hedefi, ekipmansız
-  plan: 8 hf · kademe c0 · Denge ve bacaklar | Tüm vücut kuvvet A | Dinamik denge ve kalça
+  plan: 8 hf · kademe c0 · Denge ve bacaklar | Tüm vücut: bacak, göğüs ve sırt | Dinamik denge ve kalça
   #1
     Denge ve bacaklar · hf 1 gün 1
     ısınma: ankle_circles(L1 1x30sn/t r5), shadow_boxing(L1 1x40sn r5)
@@ -7,7 +7,7 @@ P09 · Yeni başlayan, denge hedefi, ekipmansız
     soğuma: childs_pose(L1 1x45sn r5)
     süre ≈ 13.9 dk
   #2
-    Tüm vücut kuvvet A · hf 1 gün 2
+    Tüm vücut: bacak, göğüs ve sırt · hf 1 gün 2
     ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
     ana: supported_partial_squat(L1 2x10tk r45 primary), wall_push_up(L1 2x8tk r45 primary), glute_bridge(L1 2x10tk r45 primary), towel_pull_apart(L1 2x6tk r45 primary)
     soğuma: calf_stretch(L1 1x30sn/t r5)
@@ -25,7 +25,7 @@ P09 · Yeni başlayan, denge hedefi, ekipmansız
     soğuma: childs_pose(L1 1x45sn r5)
     süre ≈ 15.0 dk
   #5
-    Tüm vücut kuvvet A · hf 2 gün 2
+    Tüm vücut: bacak, göğüs ve sırt · hf 2 gün 2
     ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
     ana: supported_partial_squat(L1 2x10tk r45 primary), wall_push_up(L1 2x10tk r45 primary), glute_bridge(L1 2x14tk r45 primary), towel_pull_apart(L1 2x8tk r45 primary)
     soğuma: calf_stretch(L1 1x30sn/t r5)
@@ -43,7 +43,7 @@ P09 · Yeni başlayan, denge hedefi, ekipmansız
     soğuma: calf_stretch(L1 1x30sn/t r5)
     süre ≈ 11.0 dk · notlar: v2.note.adaptiveDeload
   #8
-    Tüm vücut kuvvet A · hf 3 gün 2 · TOPARLANMA
+    Tüm vücut: bacak, göğüs ve sırt · hf 3 gün 2 · TOPARLANMA
     ısınma: hip_circles(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)
     ana: supported_partial_squat(L1 2x8tk r45 primary), wall_push_up(L1 2x8tk r45 primary), glute_bridge(L1 2x10tk r45 primary), towel_pull_apart(L1 2x6tk r45 primary)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
@@ -61,7 +61,7 @@ P09 · Yeni başlayan, denge hedefi, ekipmansız
     soğuma: calf_stretch(L1 1x30sn/t r5)
     süre ≈ 13.9 dk
   #11
-    Tüm vücut kuvvet A · hf 4 gün 2
+    Tüm vücut: bacak, göğüs ve sırt · hf 4 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)
     ana: supported_partial_squat(L1 2x12tk r45 primary), wall_push_up(L1 2x10tk r45 primary), glute_bridge(L1 2x12tk r45 primary), towel_pull_apart(L1 2x8tk r45 primary)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)

@@ -1,5 +1,5 @@
 P17 · Yeniden başlayan, kilo + kas, diz ve bel hassas, dambıl
-  plan: 26 hf · Alt vücut | Üst vücut: itme ve çekme | Kondisyon + core | Tüm vücut
+  plan: 26 hf · Alt vücut | Üst vücut: göğüs, sırt ve kollar | Kondisyon + core | Tüm vücut
   #1
     Alt vücut · hf 1 gün 1
     ısınma: ankle_circles(L1 1x30sn/t r5), march_in_place(L1 1x40sn r5)
@@ -7,7 +7,7 @@ P17 · Yeniden başlayan, kilo + kas, diz ve bel hassas, dambıl
     soğuma: calf_stretch(L1 1x30sn/t r5)
     süre ≈ 25.4 dk
   #2
-    Üst vücut: itme ve çekme · hf 1 gün 2
+    Üst vücut: göğüs, sırt ve kollar · hf 1 gün 2
     ısınma: chin_tuck(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)
     ana: wall_push_up(L1 2x11tk r30), prone_elbow_row(L1 2x11tk r30), bird_dog(L1 2x9tk/t r30), wall_plank(L1 2x22sn r30), standing_knee_drive(L1 2x33sn/t r30), side_plank(L1 2x22sn/t r30), standing_side_crunch(L1 2x11tk/t r30), step_jack(L1 2x44sn r30), shoulder_roll(L1 2x33sn r30)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
@@ -31,7 +31,7 @@ P17 · Yeniden başlayan, kilo + kas, diz ve bel hassas, dambıl
     soğuma: calf_stretch(L1 1x30sn/t r5)
     süre ≈ 27.8 dk
   #6
-    Üst vücut: itme ve çekme · hf 2 gün 2
+    Üst vücut: göğüs, sırt ve kollar · hf 2 gün 2
     ısınma: chin_tuck(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)
     ana: wall_push_up(L1 2x12tk r30), prone_elbow_row(L1 2x12tk r30), bird_dog(L1 2x10tk/t r30), wall_plank(L1 2x24sn r30), standing_knee_drive(L1 2x36sn/t r30), side_plank(L1 2x24sn/t r30), standing_side_crunch(L1 2x12tk/t r30), step_jack(L1 2x48sn r30), shoulder_roll(L1 2x36sn r30)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
@@ -55,7 +55,7 @@ P17 · Yeniden başlayan, kilo + kas, diz ve bel hassas, dambıl
     soğuma: childs_pose(L1 1x45sn r5)
     süre ≈ 26.7 dk
   #10
-    Üst vücut: itme ve çekme · hf 3 gün 2
+    Üst vücut: göğüs, sırt ve kollar · hf 3 gün 2
     ısınma: neck_rotation(L1 1x6tk/t r5), skater_step(L1 1x30sn r5)
     ana: knee_push_up(L1 2x12tk r30), towel_pull_apart(L1 2x10tk r30), side_plank(L1 2x24sn/t r30), dead_bug(L1 2x10tk/t r30), step_jack(L1 2x48sn r30), bird_dog(L1 2x10tk/t r30), standing_side_crunch(L1 2x12tk/t r30), shadow_boxing(L1 2x48sn r30), standing_pelvic_tilt(L1 2x14tk r30)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
@@ -79,7 +79,7 @@ P17 · Yeniden başlayan, kilo + kas, diz ve bel hassas, dambıl
     soğuma: childs_pose(L1 1x45sn r5)
     süre ≈ 17.6 dk
   #14
-    Üst vücut: itme ve çekme · hf 4 gün 2 · TOPARLANMA
+    Üst vücut: göğüs, sırt ve kollar · hf 4 gün 2 · TOPARLANMA
     ısınma: neck_rotation(L1 1x6tk/t r5), skater_step(L1 1x30sn r5)
     ana: knee_push_up(L1 1x10tk r30), towel_pull_apart(L1 1x8tk r30), side_plank(L1 1x19sn/t r30), dead_bug(L1 1x8tk/t r30), step_jack(L1 1x38sn r30), bird_dog(L1 1x8tk/t r30), standing_side_crunch(L1 1x10tk/t r30), shadow_boxing(L1 1x38sn r30), standing_pelvic_tilt(L1 1x12tk r30), heel_toe_walk(L1 1x10tk r30), dumbbell_biceps_curl(L1 1x12tk r30)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)

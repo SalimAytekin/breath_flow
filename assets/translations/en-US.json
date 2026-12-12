@@ -1597,7 +1597,7 @@
       "goalsTitle": "What brings you here?",
       "goalsSub": "Pick up to 3 goals; the order sets priority.",
       "expTitle": "How's your exercise experience?",
-      "activeTitle": "How many days a week do you move now?",
+      "activeTitle": "How many days a week do you exercise regularly now?",
       "active0": "Rarely",
       "active1": "1–2 days",
       "active3": "3+ days",
@@ -2368,8 +2368,9 @@
         "limitedTime": "Your time is short for several goals; we prioritized your main goal.",
         "short": "Today's session is about {} minutes; we didn't add filler.",
         "screeningBlocked": "Based on your health answers, please check with a health professional first.",
-        "volumeLimited": "With your chosen time and days, these muscle groups stay below the recommended weekly volume: {}. Adding time or a day balances the program; steady training still brings gains.",
-        "screeningMissing": "Redo the quick health check before sessions."
+        "volumeLimited": "This week these muscle groups stay below the recommended weekly volume: {}. Increase session time or days per week in Profile → Edit my plan and the program will balance it. Steady training still brings gains.",
+        "screeningMissing": "Redo the quick health check before sessions.",
+        "volumeLimitedDays": "This week these muscle groups stay below the recommended weekly volume: {}. Your session time is already at the longest option; add a day per week in Profile → Edit my plan and the program will balance it. Steady training still brings gains."
       }
     },
     "swap": {

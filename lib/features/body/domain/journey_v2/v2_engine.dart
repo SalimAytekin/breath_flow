@@ -114,6 +114,9 @@ class V2JourneyEngine implements JourneyEngine {
 
   static int _perWeek(JourneyUser u) => u.daysPerWeek.clamp(2, 6);
 
+  /// Onboarding / plan düzenlemedeki en uzun seans süresi (dk).
+  static const maxProfileMinutes = 45;
+
   @override
   JourneyOverview overview(JourneyUser u) {
     final cap = Capacity.of(u.experience, u.activeDays);
@@ -890,7 +893,11 @@ class V2JourneyEngine implements JourneyEngine {
       // Diğer günler de payını ekleyecek: bugünün eklemesi o günler için de varsayılır.
       double projected(String g) => (others[g] ?? 0) + (tv[g] ?? 0) + math.max(0, (tv[g] ?? 0) - (today0[g] ?? 0)) * (serve[g] ?? 0);
       final low = [for (final g in volumeGroups) if (majorGroups.contains(g) && weekGroups.contains(g) && projected(g) < tg(g).min * 0.75) g];
-      if (low.isNotEmpty) notes.add(JourneyNote('v2.note.volumeLimited', low));
+      // Kullanıcının yapabileceği bir şey yoksa not gösterilmez: profildeki süre
+      // zaten en uzun seçenekteyse yalnız gün eklemesi önerilir; gün de en
+      // fazlaysa not hiç çıkmaz (eylemsiz uyarı kafa karıştırır).
+      final moreTime = u.minutes < maxProfileMinutes, moreDays = perWeek < 6;
+      if (low.isNotEmpty && (moreTime || moreDays)) notes.add(JourneyNote(moreTime ? 'v2.note.volumeLimited' : 'v2.note.volumeLimitedDays', low));
     }
     final built = BuiltSession(programId: 'journey', sessionIndex: index, title: dayTypeNames[type]!, items: items(picks));
     if (built.totalSeconds < lower && notes.isEmpty) notes.add(JourneyNote('v2.note.short', ['${(built.totalSeconds / 60).round()}']));

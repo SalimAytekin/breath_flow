@@ -1,31 +1,31 @@
 E08 · Kas, ekipmansız, 6 gün × 15 dk
-  plan: 16 hf · kademe c2 · Üst vücut: itme ve çekme | Alt vücut: squat odaklı | Tüm vücut kuvvet B | Üst vücut: omuz ve kollar | Alt vücut: kalça odaklı | Aktif toparlanma
+  plan: 16 hf · kademe c2 · Üst vücut: göğüs, sırt ve kollar | Alt vücut: ön bacak ve kalça | Tüm vücut: bacak, sırt ve omuz | Üst vücut: omuz, sırt ve kollar | Alt vücut: arka bacak ve kalça | Aktif toparlanma
   #1
-    Üst vücut: itme ve çekme · hf 1 gün 1
+    Üst vücut: göğüs, sırt ve kollar · hf 1 gün 1
     ısınma: chin_tuck(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)
     ana: knee_push_up(L1 3x12tk r45 primary), prone_elbow_row(L1 3x12tk r45 primary), side_plank(L1 2x20sn/t r30 core)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 13.2 dk · notlar: v2.note.slotSkipped(3); v2.note.volumeLimited(shoulders,hamstrings)
   #2
-    Alt vücut: squat odaklı · hf 1 gün 2
+    Alt vücut: ön bacak ve kalça · hf 1 gün 2
     ısınma: hip_hinge_drill(L1 1x10tk r5)
     ana: sumo_squat(L1 2x14tk r45 primary), standing_hip_extension(L1 2x12tk/t r45 primary), split_squat(L1 2x9tk/t r45 secondary), calf_raise(L1 2x16tk r30 accessory)
     soğuma: calf_stretch(L1 1x30sn/t r5)
     süre ≈ 14.7 dk
   #3
-    Tüm vücut kuvvet B · hf 1 gün 3
+    Tüm vücut: bacak, sırt ve omuz · hf 1 gün 3
     ısınma: hip_circles(L1 1x8tk/t r5)
     ana: split_squat(L1 2x11tk/t r45 primary), prone_elbow_row(L1 2x14tk r45 primary), knee_push_up(L1 2x14tk r45 primary), standing_hip_extension(L1 2x8tk/t r45 secondary)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 14.9 dk
   #4
-    Üst vücut: omuz ve kollar · hf 1 gün 4
+    Üst vücut: omuz, sırt ve kollar · hf 1 gün 4
     ısınma: arm_circles(L1 1x30sn r5), skater_step(L1 1x30sn r5)
     ana: knee_push_up(L1 3x15tk r45 primary), prone_elbow_row(L1 3x15tk r45 primary), wall_plank(L1 2x20sn r30 core)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
     süre ≈ 13.3 dk · notlar: v2.note.slotSkipped(3)
   #5
-    Alt vücut: kalça odaklı · hf 1 gün 5
+    Alt vücut: arka bacak ve kalça · hf 1 gün 5
     ısınma: ankle_circles(L1 1x30sn/t r5)
     ana: standing_hip_extension(L1 2x10tk/t r45 primary), split_squat(L1 2x12tk/t r45 primary), pick_up_hinge(L1 4x9tk r45 secondary)
     soğuma: childs_pose(L1 1x45sn r5)
@@ -37,31 +37,31 @@ E08 · Kas, ekipmansız, 6 gün × 15 dk
     soğuma: upper_trap_stretch(L1 1x30sn/t r5), side_bend_stretch(L1 1x20sn/t r5), extended_exhale(L1 1x60sn r5)
     süre ≈ 12.3 dk
   #7
-    Üst vücut: itme ve çekme · hf 2 gün 1
+    Üst vücut: göğüs, sırt ve kollar · hf 2 gün 1
     ısınma: chin_tuck(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)
     ana: knee_push_up(L1 3x15tk r45 primary), prone_elbow_row(L1 3x15tk r45 primary), side_plank(L1 2x25sn/t r30 core)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 14.4 dk · notlar: v2.note.slotSkipped(3); v2.note.volumeLimited(shoulders,hamstrings)
   #8
-    Alt vücut: squat odaklı · hf 2 gün 2
+    Alt vücut: ön bacak ve kalça · hf 2 gün 2
     ısınma: hip_hinge_drill(L1 1x10tk r5)
     ana: sumo_squat(L1 2x16tk r45 primary), standing_hip_extension(L1 2x12tk/t r45 primary), split_squat(L1 2x12tk/t r45 secondary), calf_raise(L1 2x12tk r30 accessory)
     soğuma: calf_stretch(L1 1x30sn/t r5)
     süre ≈ 15.1 dk
   #9
-    Tüm vücut kuvvet B · hf 2 gün 3
+    Tüm vücut: bacak, sırt ve omuz · hf 2 gün 3
     ısınma: hip_circles(L1 1x8tk/t r5)
     ana: split_squat(L1 2x12tk/t r45 primary), prone_elbow_row(L1 2x15tk r45 primary), knee_push_up(L1 2x15tk r45 primary), standing_hip_extension(L1 2x8tk/t r45 secondary)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 15.3 dk
   #10
-    Üst vücut: omuz ve kollar · hf 2 gün 4
+    Üst vücut: omuz, sırt ve kollar · hf 2 gün 4
     ısınma: arm_circles(L1 1x30sn r5), skater_step(L1 1x30sn r5)
     ana: knee_push_up(L1 3x15tk r45 primary), prone_elbow_row(L1 3x15tk r45 primary), wall_plank(L1 2x25sn r30 core)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
     süre ≈ 13.4 dk · notlar: v2.note.slotSkipped(3)
   #11
-    Alt vücut: kalça odaklı · hf 2 gün 5
+    Alt vücut: arka bacak ve kalça · hf 2 gün 5
     ısınma: ankle_circles(L1 1x30sn/t r5)
     ana: standing_hip_extension(L1 2x10tk/t r45 primary), split_squat(L1 2x12tk/t r45 primary), pick_up_hinge(L1 4x11tk r45 secondary)
     soğuma: childs_pose(L1 1x45sn r5)
@@ -73,31 +73,31 @@ E08 · Kas, ekipmansız, 6 gün × 15 dk
     soğuma: upper_trap_stretch(L1 1x30sn/t r5), side_bend_stretch(L1 1x20sn/t r5), box_breathing(L1 1x60sn r5)
     süre ≈ 12.3 dk
   #13
-    Üst vücut: itme ve çekme · hf 3 gün 1
+    Üst vücut: göğüs, sırt ve kollar · hf 3 gün 1
     ısınma: neck_rotation(L1 1x6tk/t r5), step_jack(L1 1x40sn r5)
     ana: push_up(L2 4x8tk r45 primary), ytw_raise(L2 3x5tk r45 primary), seated_towel_row(L2 2x7tk r45 secondary)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
     süre ≈ 13.3 dk · notlar: v2.note.slotSkipped(2); v2.note.volumeLimited(shoulders,hamstrings)
   #14
-    Alt vücut: squat odaklı · hf 3 gün 2
+    Alt vücut: ön bacak ve kalça · hf 3 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5)
     ana: sumo_squat(L1 2x18tk r45 primary), standing_hip_extension(L1 2x12tk/t r45 primary), reverse_lunge(L2 2x6tk/t r45 secondary), pick_up_hinge(L1 2x12tk r45 secondary)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
     süre ≈ 14.9 dk · notlar: v2.note.shortened(1)
   #15
-    Tüm vücut kuvvet B · hf 3 gün 3
+    Tüm vücut: bacak, sırt ve omuz · hf 3 gün 3
     ısınma: pelvic_tilt(L1 1x12tk r5)
     ana: reverse_lunge(L2 2x8tk/t r45 primary), seated_towel_row(L2 2x9tk r45 primary), push_up(L2 2x10tk r45 primary), standing_hip_extension(L1 2x14tk/t r45 secondary)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
     süre ≈ 15.3 dk
   #16
-    Üst vücut: omuz ve kollar · hf 3 gün 4
+    Üst vücut: omuz, sırt ve kollar · hf 3 gün 4
     ısınma: open_book(L1 1x8tk/t r5), skater_step(L1 1x30sn r5)
     ana: push_up(L2 4x12tk r45 primary), ytw_raise(L2 3x7tk r45 primary), wall_plank(L1 4x20sn r30 accessory)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 14.9 dk · notlar: v2.note.slotSkipped(3)
   #17
-    Alt vücut: kalça odaklı · hf 3 gün 5
+    Alt vücut: arka bacak ve kalça · hf 3 gün 5
     ısınma: hip_hinge_drill(L1 1x10tk r5)
     ana: standing_hip_extension(L1 2x15tk/t r45 primary), reverse_lunge(L2 2x10tk/t r45 primary), pick_up_hinge(L1 3x6tk r45 secondary), calf_raise(L1 2x12tk r30 accessory)
     soğuma: calf_stretch(L1 1x30sn/t r5)
@@ -109,31 +109,31 @@ E08 · Kas, ekipmansız, 6 gün × 15 dk
     soğuma: side_bend_stretch(L1 1x20sn/t r5), childs_pose(L1 1x45sn r5), diaphragmatic_breathing(L1 1x60sn r5)
     süre ≈ 12.9 dk
   #19
-    Üst vücut: itme ve çekme · hf 4 gün 1
+    Üst vücut: göğüs, sırt ve kollar · hf 4 gün 1
     ısınma: neck_rotation(L1 1x6tk/t r5), step_jack(L1 1x40sn r5)
     ana: push_up(L2 4x14tk r45 primary), seated_towel_row(L2 3x7tk r45 primary), ytw_raise(L2 2x9tk r45 secondary)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
     süre ≈ 15.4 dk · notlar: v2.note.slotSkipped(2); v2.note.volumeLimited(shoulders,hamstrings)
   #20
-    Alt vücut: squat odaklı · hf 4 gün 2
+    Alt vücut: ön bacak ve kalça · hf 4 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5)
     ana: sumo_squat(L1 2x18tk r45 primary), glute_bridge(L1 2x10tk r45 primary), reverse_lunge(L2 2x12tk/t r45 secondary), pick_up_hinge(L1 2x8tk r45 secondary)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
     süre ≈ 14.3 dk · notlar: v2.note.shortened(1)
   #21
-    Tüm vücut kuvvet B · hf 4 gün 3
+    Tüm vücut: bacak, sırt ve omuz · hf 4 gün 3
     ısınma: pelvic_tilt(L1 1x12tk r5)
     ana: reverse_lunge(L2 3x10tk/t r45 primary), ytw_raise(L2 2x7tk r45 primary), push_up(L2 2x12tk r45 primary), glute_bridge(L1 2x12tk r45 secondary)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
     süre ≈ 14.9 dk
   #22
-    Üst vücut: omuz ve kollar · hf 4 gün 4
+    Üst vücut: omuz, sırt ve kollar · hf 4 gün 4
     ısınma: open_book(L1 1x8tk/t r5), skater_step(L1 1x30sn r5)
     ana: push_up(L2 4x14tk r45 primary), ytw_raise(L2 3x5tk r45 primary), wall_plank(L1 4x20sn r30 accessory)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 15.0 dk · notlar: v2.note.slotSkipped(3)
   #23
-    Alt vücut: kalça odaklı · hf 4 gün 5
+    Alt vücut: arka bacak ve kalça · hf 4 gün 5
     ısınma: hip_hinge_drill(L1 1x10tk r5)
     ana: glute_bridge(L1 3x14tk r45 primary), reverse_lunge(L2 2x12tk/t r45 primary), pick_up_hinge(L1 2x10tk r45 secondary), calf_raise(L1 2x14tk r30 accessory)
     soğuma: calf_stretch(L1 1x30sn/t r5)

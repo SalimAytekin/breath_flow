@@ -1,5 +1,5 @@
 E06 · Deneyimli koşucu, kondisyon + kas, sessiz, 30 dk × 5
-  plan: 12 hf · kademe c3 · Kondisyon aralıkları | Tüm vücut kuvvet A | Kuvvet devresi | Tüm vücut kuvvet B | Aktif toparlanma
+  plan: 12 hf · kademe c3 · Kondisyon aralıkları | Tüm vücut: bacak, göğüs ve sırt | Tüm vücut kuvvet devresi | Tüm vücut: bacak, sırt ve omuz | Aktif toparlanma
   #1
     Kondisyon aralıkları · hf 1 gün 1
     ısınma: ankle_circles(L1 1x30sn/t r5), march_in_place(L1 1x40sn r5)
@@ -7,19 +7,19 @@ E06 · Deneyimli koşucu, kondisyon + kas, sessiz, 30 dk × 5
     soğuma: childs_pose(L1 1x45sn r5)
     süre ≈ 24.1 dk
   #2
-    Tüm vücut kuvvet A · hf 1 gün 2
+    Tüm vücut: bacak, göğüs ve sırt · hf 1 gün 2
     ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
     ana: goblet_squat(L2 2x14tk r75 primary), dumbbell_floor_press(L2 2x14tk r75 primary), dumbbell_rdl(L2 2x13tk r75 primary), dumbbell_row(L2 2x13tk/t r75 primary), dumbbell_calf_raise(L1 2x18tk r30 accessory), plank(L2 2x30sn r30 core)
     soğuma: calf_stretch(L1 1x30sn/t r5)
     süre ≈ 24.5 dk
   #3
-    Kuvvet devresi · hf 1 gün 3
+    Tüm vücut kuvvet devresi · hf 1 gün 3
     ısınma: hip_circles(L1 1x8tk/t r5), step_jack(L1 1x40sn r5)
     ana: goblet_squat(L2 3x15tk r15 primary), dumbbell_floor_press(L2 3x15tk r15 primary), mountain_climber(L2 3x30sn r30 conditioning), dumbbell_rdl(L2 3x14tk r15 primary), dumbbell_reverse_fly(L2 3x15tk r15 primary), dead_bug(L1 2x10tk/t r30 core), step_back_burpee(L2 3x10tk r45 conditioning)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 25.0 dk
   #4
-    Tüm vücut kuvvet B · hf 1 gün 4
+    Tüm vücut: bacak, sırt ve omuz · hf 1 gün 4
     ısınma: pelvic_tilt(L1 1x12tk r5), march_in_place(L1 1x40sn r5)
     ana: dumbbell_reverse_lunge(L2 2x10tk/t r75 primary), dumbbell_row(L2 2x14tk/t r75 primary), dumbbell_shoulder_press(L2 2x13tk r75 primary), dumbbell_rdl(L2 2x15tk r75 secondary), dumbbell_suitcase_carry(L2 2x30sn/t r75 secondary), shoulder_tap(L2 2x13tk/t r30 core)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
@@ -37,19 +37,19 @@ E06 · Deneyimli koşucu, kondisyon + kas, sessiz, 30 dk × 5
     soğuma: childs_pose(L1 1x45sn r5)
     süre ≈ 24.8 dk
   #7
-    Tüm vücut kuvvet A · hf 2 gün 2
+    Tüm vücut: bacak, göğüs ve sırt · hf 2 gün 2
     ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
     ana: goblet_squat(L2 2x10tk r75 primary), dumbbell_floor_press(L2 2x10tk r75 primary), dumbbell_rdl(L2 2x15tk r75 primary), dumbbell_row(L2 2x15tk/t r75 primary), calf_raise(L1 2x18tk r30 accessory), plank(L2 2x35sn r30 core)
     soğuma: calf_stretch(L1 1x30sn/t r5)
     süre ≈ 24.5 dk
   #8
-    Kuvvet devresi · hf 2 gün 3
+    Tüm vücut kuvvet devresi · hf 2 gün 3
     ısınma: hip_circles(L1 1x8tk/t r5), step_jack(L1 1x40sn r5)
     ana: goblet_squat(L2 3x11tk r15 primary), dumbbell_floor_press(L2 3x11tk r15 primary), mountain_climber(L2 3x30sn r30 conditioning), dumbbell_rdl(L2 3x10tk r15 primary), dumbbell_reverse_fly(L2 3x16tk r15 primary), dead_bug(L1 2x12tk/t r30 core), step_back_burpee(L2 3x11tk r45 conditioning)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 23.9 dk · notlar: v2.note.short(24)
   #9
-    Tüm vücut kuvvet B · hf 2 gün 4
+    Tüm vücut: bacak, sırt ve omuz · hf 2 gün 4
     ısınma: pelvic_tilt(L1 1x12tk r5), march_in_place(L1 1x40sn r5)
     ana: dumbbell_reverse_lunge(L2 2x11tk/t r75 primary), dumbbell_row(L2 2x15tk/t r75 primary), dumbbell_shoulder_press(L2 2x14tk r75 primary), dumbbell_rdl(L2 2x11tk r75 secondary), dumbbell_suitcase_carry(L2 2x31sn/t r75 secondary), shoulder_tap(L2 2x15tk/t r30 core)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
@@ -67,19 +67,19 @@ E06 · Deneyimli koşucu, kondisyon + kas, sessiz, 30 dk × 5
     soğuma: calf_stretch(L1 1x30sn/t r5)
     süre ≈ 24.6 dk
   #12
-    Tüm vücut kuvvet A · hf 3 gün 2
+    Tüm vücut: bacak, göğüs ve sırt · hf 3 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5)
     ana: goblet_squat(L2 3x13tk r75 primary), dumbbell_floor_press(L2 3x13tk r75 primary), dumbbell_rdl(L2 3x12tk r75 primary), dumbbell_row(L2 3x10tk/t r75 primary), dead_bug(L1 2x12tk/t r30 core)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 29.5 dk
   #13
-    Kuvvet devresi · hf 3 gün 3
+    Tüm vücut kuvvet devresi · hf 3 gün 3
     ısınma: pelvic_tilt(L1 1x12tk r5), march_in_place(L1 1x40sn r5)
     ana: goblet_squat(L2 4x14tk r15 primary), dumbbell_floor_press(L2 4x14tk r15 primary), skater_step(L1 3x40sn r20 conditioning), dumbbell_rdl(L2 3x13tk r15 primary), dumbbell_reverse_fly(L2 3x17tk r15 primary), leg_raise(L2 2x15tk r30 core), step_jack(L1 3x40sn r20 conditioning)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
     süre ≈ 25.3 dk
   #14
-    Tüm vücut kuvvet B · hf 3 gün 4
+    Tüm vücut: bacak, sırt ve omuz · hf 3 gün 4
     ısınma: wall_angel(L1 1x10tk r5), skater_step(L1 1x30sn r5)
     ana: dumbbell_reverse_lunge(L2 3x12tk/t r75 primary), dumbbell_row(L2 3x11tk/t r75 primary), dumbbell_shoulder_press(L2 3x15tk r75 primary), dumbbell_rdl(L2 2x14tk r75 secondary), side_plank(L1 2x20sn/t r30 core)
     soğuma: standing_quad_stretch(L1 1x30sn/t r5)
@@ -97,19 +97,19 @@ E06 · Deneyimli koşucu, kondisyon + kas, sessiz, 30 dk × 5
     soğuma: calf_stretch(L1 1x30sn/t r5)
     süre ≈ 25.4 dk
   #17
-    Tüm vücut kuvvet A · hf 4 gün 2
+    Tüm vücut: bacak, göğüs ve sırt · hf 4 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5)
     ana: goblet_squat(L2 3x10tk r75 primary), dumbbell_floor_press(L2 3x10tk r75 primary), dumbbell_rdl(L2 3x15tk r75 primary), dumbbell_row(L2 3x12tk/t r75 primary), dead_bug(L1 2x12tk/t r30 core)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 29.6 dk
   #18
-    Kuvvet devresi · hf 4 gün 3
+    Tüm vücut kuvvet devresi · hf 4 gün 3
     ısınma: pelvic_tilt(L1 1x12tk r5), march_in_place(L1 1x40sn r5)
     ana: goblet_squat(L2 4x11tk r15 primary), dumbbell_floor_press(L2 4x11tk r15 primary), skater_step(L1 3x40sn r20 conditioning), dumbbell_rdl(L2 3x10tk r15 primary), dumbbell_reverse_fly(L2 3x18tk r15 primary), leg_raise(L2 2x15tk r30 core), step_jack(L1 3x40sn r20 conditioning)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
     süre ≈ 23.8 dk · notlar: v2.note.short(24)
   #19
-    Tüm vücut kuvvet B · hf 4 gün 4
+    Tüm vücut: bacak, sırt ve omuz · hf 4 gün 4
     ısınma: wall_angel(L1 1x10tk r5), skater_step(L1 1x30sn r5)
     ana: dumbbell_reverse_lunge(L2 3x12tk/t r75 primary), dumbbell_row(L2 3x13tk/t r75 primary), dumbbell_shoulder_press(L2 3x15tk r75 primary), dumbbell_rdl(L2 2x11tk r75 secondary), side_plank(L1 2x25sn/t r30 core)
     soğuma: standing_quad_stretch(L1 1x30sn/t r5)

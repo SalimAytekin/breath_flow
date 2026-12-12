@@ -1,5 +1,5 @@
 P10 · Koşucu, kondisyon, 45 dk × 6 gün, mat + bant
-  plan: 12 hf · kademe c3 · Kondisyon aralıkları | Tüm vücut kuvvet A | Kuvvet devresi | Tüm vücut kuvvet B | Kondisyon aralıkları | Aktif toparlanma
+  plan: 12 hf · kademe c3 · Kondisyon aralıkları | Tüm vücut: bacak, göğüs ve sırt | Tüm vücut kuvvet devresi | Tüm vücut: bacak, sırt ve omuz | Kondisyon aralıkları | Aktif toparlanma
   #1
     Kondisyon aralıkları · hf 1 gün 1
     ısınma: ankle_circles(L1 1x30sn/t r5), hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
@@ -7,19 +7,19 @@ P10 · Koşucu, kondisyon, 45 dk × 6 gün, mat + bant
     soğuma: calf_stretch(L1 1x30sn/t r5), childs_pose(L1 1x45sn r5)
     süre ≈ 28.3 dk · notlar: v2.note.short(28)
   #2
-    Tüm vücut kuvvet A · hf 1 gün 2
+    Tüm vücut: bacak, göğüs ve sırt · hf 1 gün 2
     ısınma: hip_hinge_drill(L1 1x10tk r5), arm_circles(L1 1x30sn r5), step_jack(L1 1x40sn r5)
     ana: tempo_squat(L2 2x12tk r45 primary), push_up(L2 3x13tk r45 primary), single_leg_glute_bridge(L2 2x10tk/t r45 primary), seated_towel_row(L2 3x8tk r45 primary), ytw_raise(L2 3x8tk r45 secondary), calf_raise(L1 2x18tk r30 accessory), plank(L2 2x30sn r30 core)
     soğuma: childs_pose(L1 1x45sn r5), calf_stretch(L1 1x30sn/t r5)
     süre ≈ 29.2 dk · notlar: v2.note.short(29)
   #3
-    Kuvvet devresi · hf 1 gün 3
+    Tüm vücut kuvvet devresi · hf 1 gün 3
     ısınma: hip_circles(L1 1x8tk/t r5), ankle_circles(L1 1x30sn/t r5), step_jack(L1 1x40sn r5)
     ana: tempo_squat(L2 2x12tk r15 primary), push_up(L2 3x15tk r15 primary), high_knees(L2 3x30sn r30 conditioning), single_leg_glute_bridge(L2 2x12tk/t r15 primary), ytw_raise(L2 3x9tk r15 primary), standing_bird_dog(L1 2x8tk/t r30 core), fast_feet(L2 3x30sn r30 conditioning)
     soğuma: calf_stretch(L1 1x30sn/t r5), doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 25.8 dk · notlar: v2.note.short(26)
   #4
-    Tüm vücut kuvvet B · hf 1 gün 4
+    Tüm vücut: bacak, sırt ve omuz · hf 1 gün 4
     ısınma: pelvic_tilt(L1 1x12tk r5), hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
     ana: reverse_lunge(L2 2x10tk/t r45 primary), seated_towel_row(L2 3x9tk r45 primary), push_up(L2 3x15tk r45 primary), single_leg_glute_bridge(L2 2x12tk/t r45 secondary), side_plank(L1 2x20sn/t r30 core)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5), hip_flexor_stretch(L1 1x30sn/t r5)
@@ -43,19 +43,19 @@ P10 · Koşucu, kondisyon, 45 dk × 6 gün, mat + bant
     soğuma: calf_stretch(L1 1x30sn/t r5), childs_pose(L1 1x45sn r5)
     süre ≈ 29.5 dk · notlar: v2.note.short(30)
   #8
-    Tüm vücut kuvvet A · hf 2 gün 2
+    Tüm vücut: bacak, göğüs ve sırt · hf 2 gün 2
     ısınma: hip_hinge_drill(L1 1x10tk r5), arm_circles(L1 1x30sn r5), step_jack(L1 1x40sn r5)
     ana: tempo_squat(L2 2x12tk r45 primary), push_up(L2 3x15tk r45 primary), single_leg_glute_bridge(L2 2x12tk/t r45 primary), seated_towel_row(L2 3x9tk r45 primary), ytw_raise(L2 3x9tk r45 secondary), calf_raise(L1 2x20tk r30 accessory), plank(L2 2x35sn r30 core)
     soğuma: childs_pose(L1 1x45sn r5), calf_stretch(L1 1x30sn/t r5)
     süre ≈ 30.7 dk · notlar: v2.note.short(31)
   #9
-    Kuvvet devresi · hf 2 gün 3
+    Tüm vücut kuvvet devresi · hf 2 gün 3
     ısınma: hip_circles(L1 1x8tk/t r5), ankle_circles(L1 1x30sn/t r5), step_jack(L1 1x40sn r5)
     ana: tempo_squat(L2 2x12tk r15 primary), push_up(L2 3x15tk r15 primary), high_knees(L2 3x30sn r30 conditioning), single_leg_glute_bridge(L2 2x12tk/t r15 primary), ytw_raise(L2 3x9tk r15 primary), bird_dog(L1 2x10tk/t r30 core), fast_feet(L2 3x30sn r30 conditioning)
     soğuma: calf_stretch(L1 1x30sn/t r5), doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 25.6 dk · notlar: v2.note.short(26)
   #10
-    Tüm vücut kuvvet B · hf 2 gün 4
+    Tüm vücut: bacak, sırt ve omuz · hf 2 gün 4
     ısınma: pelvic_tilt(L1 1x12tk r5), hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
     ana: reverse_lunge(L2 2x12tk/t r45 primary), seated_towel_row(L2 3x9tk r45 primary), push_up(L2 3x15tk r45 primary), single_leg_glute_bridge(L2 2x12tk/t r45 secondary), side_plank(L1 2x30sn/t r30 core)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5), hip_flexor_stretch(L1 1x30sn/t r5)
@@ -79,19 +79,19 @@ P10 · Koşucu, kondisyon, 45 dk × 6 gün, mat + bant
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5), calf_stretch(L1 1x30sn/t r5)
     süre ≈ 33.4 dk · notlar: v2.note.short(33)
   #14
-    Tüm vücut kuvvet A · hf 3 gün 2
+    Tüm vücut: bacak, göğüs ve sırt · hf 3 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5), ankle_circles(L1 1x30sn/t r5), step_jack(L1 1x40sn r5)
     ana: tempo_squat(L2 4x12tk r45 primary), push_up(L2 4x15tk r45 primary), single_leg_glute_bridge(L2 4x12tk/t r45 primary), seated_towel_row(L2 4x9tk r45 primary), ytw_raise(L2 4x9tk r45 secondary), dead_bug(L1 2x10tk/t r30 core)
     soğuma: calf_stretch(L1 1x30sn/t r5), doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 41.6 dk
   #15
-    Kuvvet devresi · hf 3 gün 3
+    Tüm vücut kuvvet devresi · hf 3 gün 3
     ısınma: pelvic_tilt(L1 1x12tk r5), hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
     ana: tempo_squat(L2 4x12tk r15 primary), push_up(L2 4x15tk r15 primary), mountain_climber(L2 3x40sn r20 conditioning), single_leg_glute_bridge(L2 4x12tk/t r15 primary), ytw_raise(L2 4x9tk r15 primary), dead_bug(L1 2x12tk/t r30 core), high_knees(L2 3x40sn r20 conditioning)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5), hip_flexor_stretch(L1 1x30sn/t r5)
     süre ≈ 32.8 dk · notlar: v2.note.short(33)
   #16
-    Tüm vücut kuvvet B · hf 3 gün 4
+    Tüm vücut: bacak, sırt ve omuz · hf 3 gün 4
     ısınma: wall_angel(L1 1x10tk r5), hip_circles(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)
     ana: reverse_lunge(L2 3x12tk/t r45 primary), seated_towel_row(L2 4x9tk r45 primary), push_up(L2 4x15tk r45 primary), single_leg_glute_bridge(L2 3x12tk/t r45 secondary), calf_raise(L1 2x20tk r30 accessory), bird_dog(L1 2x12tk/t r30 core)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5), standing_quad_stretch(L1 1x30sn/t r5)
@@ -115,19 +115,19 @@ P10 · Koşucu, kondisyon, 45 dk × 6 gün, mat + bant
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5), calf_stretch(L1 1x30sn/t r5)
     süre ≈ 34.1 dk · notlar: v2.note.short(34)
   #20
-    Tüm vücut kuvvet A · hf 4 gün 2
+    Tüm vücut: bacak, göğüs ve sırt · hf 4 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5), ankle_circles(L1 1x30sn/t r5), step_jack(L1 1x40sn r5)
     ana: tempo_squat(L2 4x12tk r45 primary), push_up(L2 4x15tk r45 primary), single_leg_glute_bridge(L2 4x12tk/t r45 primary), seated_towel_row(L2 4x9tk r45 primary), ytw_raise(L2 4x9tk r45 secondary), dead_bug(L1 2x12tk/t r30 core)
     soğuma: calf_stretch(L1 1x30sn/t r5), doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 42.0 dk
   #21
-    Kuvvet devresi · hf 4 gün 3
+    Tüm vücut kuvvet devresi · hf 4 gün 3
     ısınma: pelvic_tilt(L1 1x12tk r5), hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
     ana: tempo_squat(L2 4x12tk r15 primary), push_up(L2 4x15tk r15 primary), mountain_climber(L2 3x40sn r20 conditioning), single_leg_glute_bridge(L2 4x12tk/t r15 primary), ytw_raise(L2 4x9tk r15 primary), dead_bug(L1 2x12tk/t r30 core), high_knees(L2 3x40sn r20 conditioning)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5), hip_flexor_stretch(L1 1x30sn/t r5)
     süre ≈ 32.8 dk · notlar: v2.note.short(33)
   #22
-    Tüm vücut kuvvet B · hf 4 gün 4
+    Tüm vücut: bacak, sırt ve omuz · hf 4 gün 4
     ısınma: wall_angel(L1 1x10tk r5), hip_circles(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)
     ana: reverse_lunge(L2 3x12tk/t r45 primary), seated_towel_row(L2 4x9tk r45 primary), push_up(L2 4x15tk r45 primary), single_leg_glute_bridge(L2 3x12tk/t r45 secondary), calf_raise(L1 2x20tk r30 accessory), bird_dog(L1 2x12tk/t r30 core)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5), standing_quad_stretch(L1 1x30sn/t r5)

@@ -1,19 +1,19 @@
 E05 · Diz + bel hassas, zıplamasız, yere inmez, kilo, 20 dk × 4
-  plan: 16 hf · kademe c0 · Tüm vücut kuvvet A | Kuvvet devresi | Tüm vücut kuvvet B | Kondisyon aralıkları
+  plan: 16 hf · kademe c0 · Tüm vücut: bacak, göğüs ve sırt | Tüm vücut kuvvet devresi | Tüm vücut: bacak, sırt ve omuz | Kondisyon aralıkları
   #1
-    Tüm vücut kuvvet A · hf 1 gün 1
+    Tüm vücut: bacak, göğüs ve sırt · hf 1 gün 1
     ısınma: ankle_circles(L1 1x30sn/t r5), shadow_boxing(L1 1x40sn r5)
     ana: box_squat(L1 2x10tk r45 primary), wall_push_up(L1 2x10tk r45 primary), standing_hip_extension(L1 2x10tk/t r45 primary), towel_pull_apart(L1 2x8tk r45 primary), incline_plank(L1 2x30sn r30 core)
     soğuma: calf_stretch(L1 1x30sn/t r5)
     süre ≈ 17.0 dk
   #2
-    Kuvvet devresi · hf 1 gün 2
+    Tüm vücut kuvvet devresi · hf 1 gün 2
     ısınma: hip_hinge_drill(L1 1x10tk r5), arm_circles(L1 1x30sn r5), step_jack(L1 1x40sn r5)
     ana: box_squat(L1 2x12tk r15 primary), wall_push_up(L1 2x12tk r15 primary), incline_mountain_climber(L1 2x20sn r40 conditioning), standing_hip_extension(L1 2x12tk/t r15 primary), towel_pull_apart(L1 2x10tk r15 primary), standing_bird_dog(L1 2x6tk/t r30 core)
     soğuma: calf_stretch(L1 1x30sn/t r5), doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 18.2 dk
   #3
-    Tüm vücut kuvvet B · hf 1 gün 3
+    Tüm vücut: bacak, sırt ve omuz · hf 1 gün 3
     ısınma: hip_circles(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)
     ana: box_squat(L1 2x10tk r45 primary), towel_pull_apart(L1 2x8tk r45 primary), wall_push_up(L1 2x10tk r45 primary), standing_hip_extension(L1 2x10tk/t r45 secondary), standing_bird_dog(L1 2x8tk/t r30 core)
     soğuma: figure_four_stretch(L1 1x30sn/t r5)
@@ -25,19 +25,19 @@ E05 · Diz + bel hassas, zıplamasız, yere inmez, kilo, 20 dk × 4
     soğuma: calf_stretch(L1 1x30sn/t r5), standing_quad_stretch(L1 1x30sn/t r5)
     süre ≈ 16.5 dk
   #5
-    Tüm vücut kuvvet A · hf 2 gün 1 · TOPARLANMA
+    Tüm vücut: bacak, göğüs ve sırt · hf 2 gün 1 · TOPARLANMA
     ısınma: ankle_circles(L1 1x30sn/t r5), shadow_boxing(L1 1x40sn r5)
     ana: box_squat(L1 2x10tk r45 primary), wall_push_up(L1 2x10tk r45 primary), standing_hip_extension(L1 2x10tk/t r45 primary), towel_pull_apart(L1 2x8tk r45 primary), incline_plank(L1 2x30sn r30 core)
     soğuma: calf_stretch(L1 1x30sn/t r5)
     süre ≈ 17.0 dk · notlar: v2.note.adaptiveDeload
   #6
-    Kuvvet devresi · hf 2 gün 2 · TOPARLANMA
+    Tüm vücut kuvvet devresi · hf 2 gün 2 · TOPARLANMA
     ısınma: hip_hinge_drill(L1 1x10tk r5), arm_circles(L1 1x30sn r5), step_jack(L1 1x40sn r5)
     ana: box_squat(L1 2x10tk r15 primary), wall_push_up(L1 2x10tk r15 primary), incline_mountain_climber(L1 2x20sn r40 conditioning), standing_hip_extension(L1 2x10tk/t r15 primary), towel_pull_apart(L1 2x8tk r15 primary), standing_bird_dog(L1 2x6tk/t r30 core)
     soğuma: calf_stretch(L1 1x30sn/t r5), doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 17.0 dk · notlar: v2.note.adaptiveDeload
   #7
-    Tüm vücut kuvvet B · hf 2 gün 3 · TOPARLANMA
+    Tüm vücut: bacak, sırt ve omuz · hf 2 gün 3 · TOPARLANMA
     ısınma: hip_circles(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)
     ana: box_squat(L1 2x10tk r45 primary), towel_pull_apart(L1 2x8tk r45 primary), wall_push_up(L1 2x10tk r45 primary), standing_hip_extension(L1 2x10tk/t r45 secondary), standing_bird_dog(L1 2x6tk/t r30 core)
     soğuma: figure_four_stretch(L1 1x30sn/t r5)
@@ -49,19 +49,19 @@ E05 · Diz + bel hassas, zıplamasız, yere inmez, kilo, 20 dk × 4
     soğuma: calf_stretch(L1 1x30sn/t r5), standing_quad_stretch(L1 1x30sn/t r5)
     süre ≈ 16.4 dk · notlar: v2.note.adaptiveDeload
   #9
-    Tüm vücut kuvvet A · hf 3 gün 1
+    Tüm vücut: bacak, göğüs ve sırt · hf 3 gün 1
     ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
     ana: box_squat(L1 2x12tk r45 primary), wall_push_up(L1 2x12tk r45 primary), standing_hip_extension(L1 2x12tk/t r45 primary), towel_pull_apart(L1 2x10tk r45 primary), incline_plank(L1 2x35sn r30 core)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 17.9 dk
   #10
-    Kuvvet devresi · hf 3 gün 2
+    Tüm vücut kuvvet devresi · hf 3 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5), ankle_circles(L1 1x30sn/t r5), incline_mountain_climber(L1 1x30sn r5)
     ana: box_squat(L1 2x14tk r15 primary), wall_push_up(L1 2x14tk r15 primary), shadow_boxing(L1 2x20sn r40 conditioning), standing_hip_extension(L1 2x14tk/t r15 primary), towel_pull_apart(L1 2x8tk r15 primary), incline_plank(L1 2x30sn r30 core)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5), figure_four_stretch(L1 1x30sn/t r5)
     süre ≈ 18.7 dk
   #11
-    Tüm vücut kuvvet B · hf 3 gün 3
+    Tüm vücut: bacak, sırt ve omuz · hf 3 gün 3
     ısınma: standing_pelvic_tilt(L1 1x12tk r5), incline_mountain_climber(L1 1x30sn r5)
     ana: box_squat(L1 2x12tk r45 primary), towel_pull_apart(L1 2x10tk r45 primary), wall_push_up(L1 2x12tk r45 primary), standing_hip_extension(L1 2x12tk/t r45 secondary), standing_bird_dog(L1 2x8tk/t r30 core)
     soğuma: hamstring_stretch(L1 1x30sn/t r5)
@@ -73,19 +73,19 @@ E05 · Diz + bel hassas, zıplamasız, yere inmez, kilo, 20 dk × 4
     soğuma: hamstring_stretch(L1 1x30sn/t r5), calf_stretch(L1 1x30sn/t r5)
     süre ≈ 16.1 dk
   #13
-    Tüm vücut kuvvet A · hf 4 gün 1
+    Tüm vücut: bacak, göğüs ve sırt · hf 4 gün 1
     ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
     ana: box_squat(L1 2x14tk r45 primary), wall_push_up(L1 2x14tk r45 primary), standing_hip_extension(L1 2x14tk/t r45 primary), towel_pull_apart(L1 2x12tk r45 primary), incline_plank(L1 2x35sn r30 core)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 19.1 dk
   #14
-    Kuvvet devresi · hf 4 gün 2
+    Tüm vücut kuvvet devresi · hf 4 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5), ankle_circles(L1 1x30sn/t r5), incline_mountain_climber(L1 1x30sn r5)
     ana: box_squat(L1 2x12tk r15 primary), wall_push_up(L1 2x12tk r15 primary), shadow_boxing(L1 2x20sn r40 conditioning), standing_hip_extension(L1 2x12tk/t r15 primary), towel_pull_apart(L1 2x10tk r15 primary), incline_plank(L1 2x40sn r30 core)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5), figure_four_stretch(L1 1x30sn/t r5)
     süre ≈ 18.6 dk
   #15
-    Tüm vücut kuvvet B · hf 4 gün 3
+    Tüm vücut: bacak, sırt ve omuz · hf 4 gün 3
     ısınma: standing_pelvic_tilt(L1 1x12tk r5), incline_mountain_climber(L1 1x30sn r5)
     ana: box_squat(L1 2x14tk r45 primary), towel_pull_apart(L1 2x12tk r45 primary), wall_push_up(L1 2x14tk r45 primary), standing_hip_extension(L1 2x14tk/t r45 secondary), standing_bird_dog(L1 2x8tk/t r30 core)
     soğuma: hamstring_stretch(L1 1x30sn/t r5)

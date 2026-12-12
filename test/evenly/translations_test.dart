@@ -87,7 +87,7 @@ Set<String> _usedKeys() {
     'ev.muscleGroup.': volumeGroups,
     // V2 motorunun not anahtarları (JourneyNote.key)
     'ev.': [
-      for (final k in ['conservative', 'deload', 'adaptiveDeload', 'comeback', 'lowEnergy', 'slotSkipped', 'goalsTrimmed', 'shortened', 'limitedTime', 'short', 'screeningBlocked', 'volumeLimited', 'screeningMissing'])
+      for (final k in ['conservative', 'deload', 'adaptiveDeload', 'comeback', 'lowEnergy', 'slotSkipped', 'goalsTrimmed', 'shortened', 'limitedTime', 'short', 'screeningBlocked', 'volumeLimited', 'volumeLimitedDays', 'screeningMissing'])
         'v2.note.$k'
     ],
     'ev.source.': RepSource.values.map((e) => e.name).toList(),

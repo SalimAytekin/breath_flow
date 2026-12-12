@@ -1602,7 +1602,7 @@
       "goalsTitle": "Seni buraya ne getirdi?",
       "goalsSub": "En fazla 3 hedef seç; sıralama önceliğini belirler.",
       "expTitle": "Egzersiz deneyimin nasıl?",
-      "activeTitle": "Şu an haftada kaç gün hareket ediyorsun?",
+      "activeTitle": "Şu an haftada kaç gün düzenli egzersiz yapıyorsun?",
       "active0": "Neredeyse hiç",
       "active1": "1–2 gün",
       "active3": "3 gün ve üstü",
@@ -2373,8 +2373,9 @@
         "limitedTime": "Seçtiğin süre birden çok hedef için kısa; ana hedefe öncelik verdik.",
         "short": "Bugünkü seans yaklaşık {} dakika; dolgu hareketi eklemedik.",
         "screeningBlocked": "Sağlık cevaplarına göre önce bir sağlık profesyoneline danışmanı öneriyoruz.",
-        "volumeLimited": "Seçtiğin süre ve gün sayısıyla bu hafta şu kas gruplarına önerilen hacmin altında kalıyorsun: {}. Süre ya da gün eklersen program dengelenir; eklemesen de düzenli devam etmek kazanım sağlar.",
-        "screeningMissing": "Seanslardan önce kısa sağlık kontrolünü yenile."
+        "volumeLimited": "Bu hafta şu kas gruplarında önerilen haftalık hacmin altında kalıyorsun: {}. Profil → Planımı düzenle bölümünden seans süresini ya da haftalık gün sayısını artırırsan program bunu dengeler. Artırmasan da düzenli devam etmek kazanım sağlar.",
+        "screeningMissing": "Seanslardan önce kısa sağlık kontrolünü yenile.",
+        "volumeLimitedDays": "Bu hafta şu kas gruplarında önerilen haftalık hacmin altında kalıyorsun: {}. Seans süren zaten en uzun seçenekte; Profil → Planımı düzenle bölümünden haftaya bir gün eklersen program bunu dengeler. Eklemesen de düzenli devam etmek kazanım sağlar."
       }
     },
     "swap": {

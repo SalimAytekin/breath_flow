@@ -1,5 +1,5 @@
 P15 · Masa başı, duruş, bel hassas, sandalye + mat
-  plan: 8 hf · kademe c0 · Sırt ve kürek kemiği | Boyun, göğüs kafesi ve core | Tüm vücut kuvvet A | Hareketlilik ve esneme
+  plan: 8 hf · kademe c0 · Sırt ve kürek kemiği | Boyun, göğüs kafesi ve core | Tüm vücut: bacak, göğüs ve sırt | Hareketlilik ve esneme
   #1
     Sırt ve kürek kemiği · hf 1 gün 1
     ısınma: chin_tuck(L1 1x10tk r5), neck_rotation(L1 1x6tk/t r5), shadow_boxing(L1 1x40sn r5)
@@ -13,7 +13,7 @@ P15 · Masa başı, duruş, bel hassas, sandalye + mat
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5), upper_trap_stretch(L1 1x30sn/t r5)
     süre ≈ 15.3 dk · notlar: v2.note.short(15)
   #3
-    Tüm vücut kuvvet A · hf 1 gün 3
+    Tüm vücut: bacak, göğüs ve sırt · hf 1 gün 3
     ısınma: hip_circles(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)
     ana: box_squat(L1 2x10tk r45 primary), wall_push_up(L1 2x10tk r45 primary), glute_bridge(L1 2x14tk r45 primary), towel_pull_apart(L1 2x8tk r45 primary), dead_bug(L1 2x10tk/t r30 core)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
@@ -37,7 +37,7 @@ P15 · Masa başı, duruş, bel hassas, sandalye + mat
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5), upper_trap_stretch(L1 1x30sn/t r5)
     süre ≈ 14.9 dk · notlar: v2.note.adaptiveDeload
   #7
-    Tüm vücut kuvvet A · hf 2 gün 3 · TOPARLANMA
+    Tüm vücut: bacak, göğüs ve sırt · hf 2 gün 3 · TOPARLANMA
     ısınma: hip_circles(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)
     ana: box_squat(L1 2x10tk r45 primary), wall_push_up(L1 2x10tk r45 primary), glute_bridge(L1 2x12tk r45 primary), towel_pull_apart(L1 2x8tk r45 primary), dead_bug(L1 2x8tk/t r30 core)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
@@ -61,7 +61,7 @@ P15 · Masa başı, duruş, bel hassas, sandalye + mat
     soğuma: upper_trap_stretch(L1 1x30sn/t r5), doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 14.1 dk · notlar: v2.note.short(14)
   #11
-    Tüm vücut kuvvet A · hf 3 gün 3
+    Tüm vücut: bacak, göğüs ve sırt · hf 3 gün 3
     ısınma: pelvic_tilt(L1 1x12tk r5), hip_hinge_drill(L1 1x10tk r5), incline_mountain_climber(L1 1x30sn r5)
     ana: box_squat(L1 2x12tk r45 primary), wall_push_up(L1 2x12tk r45 primary), glute_bridge(L1 2x12tk r45 primary), towel_pull_apart(L1 2x10tk r45 primary), incline_plank(L1 2x35sn r30 core)
     soğuma: figure_four_stretch(L1 1x30sn/t r5)
@@ -85,7 +85,7 @@ P15 · Masa başı, duruş, bel hassas, sandalye + mat
     soğuma: upper_trap_stretch(L1 1x30sn/t r5), doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 14.5 dk · notlar: v2.note.short(14)
   #15
-    Tüm vücut kuvvet A · hf 4 gün 3
+    Tüm vücut: bacak, göğüs ve sırt · hf 4 gün 3
     ısınma: pelvic_tilt(L1 1x12tk r5), hip_hinge_drill(L1 1x10tk r5), incline_mountain_climber(L1 1x30sn r5)
     ana: box_squat(L1 2x10tk r45 primary), wall_push_up(L1 2x10tk r45 primary), glute_bridge(L1 2x16tk r45 primary), towel_pull_apart(L1 2x12tk r45 primary), incline_plank(L1 2x35sn r30 core)
     soğuma: figure_four_stretch(L1 1x30sn/t r5)
