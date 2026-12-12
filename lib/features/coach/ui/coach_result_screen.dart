@@ -35,10 +35,6 @@ class CoachResultScreen extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 24),
         children: [
           Text(exercise.name.of(lang), style: EvenlyText.title),
-          if (beta) ...[
-            const SizedBox(height: 8),
-            Align(alignment: Alignment.centerLeft, child: EvTag('ev.live.betaBadge'.tr(), color: EvenlyColors.coach)),
-          ],
           const SizedBox(height: 18),
           if (!enough)
             EvCard(child: Text('ev.result.notEnough'.tr(), style: EvenlyText.body))

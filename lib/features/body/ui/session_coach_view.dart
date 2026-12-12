@@ -151,7 +151,6 @@ class SessionCoachView extends StatelessWidget {
             child: Wrap(spacing: 6, runSpacing: 6, children: [
               if (tracked && (_isWork || c.waitingForCoach)) CoachPill(text: 'ev.live.${state.name}'.tr(), color: stateColor),
               if (setParts.isNotEmpty) CoachPill(text: setParts.join(' · '), color: EvenlyColors.text),
-              CoachPill(text: 'ev.live.betaShort'.tr(), color: EvenlyColors.coach),
             ]),
           ),
           CoachRound(icon: Icons.videocam_off_rounded, onTap: onCoachOff, label: 'ev.player.noCamera'.tr()),

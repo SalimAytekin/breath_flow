@@ -5,7 +5,7 @@ P18 · Yeni başlayan, duruş + denge, yer/diz/zıplama yok
     ısınma: chin_tuck(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)
     ana: single_leg_stand(L1 2x20sn/t r20 skill), towel_pull_apart(L1 2x8tk r45 primary), standing_hip_extension(L1 2x10tk/t r45 primary), standing_bird_dog(L1 2x6tk/t r30 core)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 14.0 dk · notlar: v2.note.slotSkipped(1)
+    süre ≈ 14.0 dk
   #2
     Boyun, göğüs kafesi ve core · hf 1 gün 2
     ısınma: arm_circles(L1 1x30sn r5), neck_rotation(L1 1x6tk/t r5), step_jack(L1 1x40sn r5)
@@ -23,7 +23,7 @@ P18 · Yeni başlayan, duruş + denge, yer/diz/zıplama yok
     ısınma: chin_tuck(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)
     ana: single_leg_stand(L1 2x25sn/t r20 skill), towel_pull_apart(L1 2x10tk r45 primary), standing_hip_extension(L1 2x10tk/t r45 primary), standing_bird_dog(L1 2x8tk/t r30 core)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 15.3 dk · notlar: v2.note.slotSkipped(1)
+    süre ≈ 15.3 dk
   #5
     Boyun, göğüs kafesi ve core · hf 2 gün 2
     ısınma: arm_circles(L1 1x30sn r5), neck_rotation(L1 1x6tk/t r5), step_jack(L1 1x40sn r5)
@@ -41,7 +41,7 @@ P18 · Yeni başlayan, duruş + denge, yer/diz/zıplama yok
     ısınma: neck_rotation(L1 1x6tk/t r5), step_jack(L1 1x40sn r5)
     ana: heel_toe_walk(L1 2x10tk r20 skill), towel_pull_apart(L1 2x8tk r45 primary), standing_hip_extension(L1 2x10tk/t r45 primary), standing_bird_dog(L1 2x6tk/t r30 core)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
-    süre ≈ 13.8 dk · notlar: v2.note.adaptiveDeload; v2.note.slotSkipped(1)
+    süre ≈ 13.8 dk · notlar: v2.note.adaptiveDeload
   #8
     Boyun, göğüs kafesi ve core · hf 3 gün 2 · TOPARLANMA
     ısınma: standing_trunk_rotation(L1 1x8tk/t r5), arm_circles(L1 1x30sn r5), march_in_place(L1 1x40sn r5)
@@ -59,7 +59,7 @@ P18 · Yeni başlayan, duruş + denge, yer/diz/zıplama yok
     ısınma: neck_rotation(L1 1x6tk/t r5), step_jack(L1 1x40sn r5)
     ana: heel_toe_walk(L1 2x11tk r20 skill), towel_pull_apart(L1 2x10tk r45 primary), standing_hip_extension(L1 2x12tk/t r45 primary), standing_bird_dog(L1 2x8tk/t r30 core)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
-    süre ≈ 15.2 dk · notlar: v2.note.slotSkipped(1)
+    süre ≈ 15.2 dk
   #11
     Boyun, göğüs kafesi ve core · hf 4 gün 2
     ısınma: standing_trunk_rotation(L1 1x8tk/t r5), arm_circles(L1 1x30sn r5), march_in_place(L1 1x40sn r5)

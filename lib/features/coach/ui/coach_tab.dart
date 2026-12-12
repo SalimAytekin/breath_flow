@@ -61,7 +61,7 @@ class CoachTab extends StatelessWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
                     child: Column(
-                      children: [for (final e in ready) _CoachExerciseRow(exercise: e), for (final e in catalog.inDevelopment) _CoachExerciseRow(exercise: e)],
+                      children: [for (final e in ready) _CoachExerciseRow(exercise: e)],
                     ),
                   ),
                   Padding(
@@ -75,16 +75,6 @@ class CoachTab extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('ev.coach.criteriaTitle'.tr(), style: EvenlyText.subheading),
-                          const SizedBox(height: 6),
-                          Text('ev.coach.criteriaBody'.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.textBody)),
-                          const SizedBox(height: 12),
-                          for (final k in ['c1', 'c2', 'c3', 'c4', 'c5'])
-                            Padding(
-                              padding: const EdgeInsets.only(bottom: 6),
-                              child: EvMeta(Icons.check_rounded, 'ev.coach.$k'.tr(), color: EvenlyColors.textBody, maxLines: 3),
-                            ),
-                          const Divider(color: EvenlyColors.lineSoft, height: 24),
                           EvMeta(Icons.lock_outline_rounded, 'ev.coach.privacyTitle'.tr(), color: EvenlyColors.coach),
                           const SizedBox(height: 6),
                           Text('ev.coach.privacyBody'.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.textBody)),
@@ -119,7 +109,6 @@ class _Hero extends StatelessWidget {
       fallback: EvenlyColors.coach,
       fallbackIcon: Icons.center_focus_strong_rounded,
       padding: const EdgeInsets.fromLTRB(22, 4, 22, 22),
-      badge: EvTag('ev.camera.betaShort'.tr(), color: EvenlyColors.coach),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [

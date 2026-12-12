@@ -304,8 +304,6 @@ class _CoachTeaser extends StatelessWidget {
                 Row(
                   children: [
                     Flexible(child: Text('ev.coach.name'.tr(), style: EvenlyText.subheading, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                    const SizedBox(width: 8),
-                    EvTag('ev.camera.betaShort'.tr(), color: EvenlyColors.coach),
                   ],
                 ),
                 const SizedBox(height: 4),

@@ -5,7 +5,7 @@ P15 · Masa başı, duruş, bel hassas, sandalye + mat
     ısınma: chin_tuck(L1 1x10tk r5), neck_rotation(L1 1x6tk/t r5), shadow_boxing(L1 1x40sn r5)
     ana: towel_pull_apart(L1 2x8tk r45 primary), glute_bridge(L1 2x12tk r45 primary), side_plank(L1 2x20sn/t r30 core), thoracic_extension_chair(L1 1x8tk r10 mobility), scapular_retraction(L1 1x12tk r10 mobility)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5), doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 14.3 dk · notlar: v2.note.slotSkipped(1)
+    süre ≈ 14.3 dk · notlar: v2.note.short(14)
   #2
     Boyun, göğüs kafesi ve core · hf 1 gün 2
     ısınma: arm_circles(L1 1x30sn r5), neck_rotation(L1 1x6tk/t r5), step_jack(L1 1x40sn r5)
@@ -29,7 +29,7 @@ P15 · Masa başı, duruş, bel hassas, sandalye + mat
     ısınma: chin_tuck(L1 1x10tk r5), neck_rotation(L1 1x6tk/t r5), shadow_boxing(L1 1x40sn r5)
     ana: towel_pull_apart(L1 2x8tk r45 primary), glute_bridge(L1 2x12tk r45 primary), side_plank(L1 2x20sn/t r30 core), thoracic_extension_chair(L1 1x8tk r10 mobility), scapular_retraction(L1 1x12tk r10 mobility)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5), doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 14.3 dk · notlar: v2.note.adaptiveDeload; v2.note.slotSkipped(1)
+    süre ≈ 14.3 dk · notlar: v2.note.adaptiveDeload
   #6
     Boyun, göğüs kafesi ve core · hf 2 gün 2 · TOPARLANMA
     ısınma: arm_circles(L1 1x30sn r5), neck_rotation(L1 1x6tk/t r5), step_jack(L1 1x40sn r5)
@@ -53,7 +53,7 @@ P15 · Masa başı, duruş, bel hassas, sandalye + mat
     ısınma: neck_rotation(L1 1x6tk/t r5), arm_circles(L1 1x30sn r5), step_jack(L1 1x40sn r5)
     ana: towel_pull_apart(L1 2x10tk r45 primary), glute_bridge(L1 2x14tk r45 primary), bird_dog(L1 2x8tk/t r30 core), open_book(L1 1x8tk/t r10 mobility), scapular_retraction(L1 1x12tk r10 mobility)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5), upper_trap_stretch(L1 1x30sn/t r5)
-    süre ≈ 15.6 dk · notlar: v2.note.slotSkipped(1)
+    süre ≈ 15.6 dk · notlar: v2.note.short(16)
   #10
     Boyun, göğüs kafesi ve core · hf 3 gün 2
     ısınma: thoracic_extension_chair(L1 1x8tk r5), open_book(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)
@@ -77,7 +77,7 @@ P15 · Masa başı, duruş, bel hassas, sandalye + mat
     ısınma: neck_rotation(L1 1x6tk/t r5), arm_circles(L1 1x30sn r5), step_jack(L1 1x40sn r5)
     ana: towel_pull_apart(L1 2x12tk r45 primary), glute_bridge(L1 2x14tk r45 primary), bird_dog(L1 2x10tk/t r30 core), open_book(L1 1x8tk/t r10 mobility), scapular_retraction(L1 1x12tk r10 mobility)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5), upper_trap_stretch(L1 1x30sn/t r5)
-    süre ≈ 16.4 dk · notlar: v2.note.slotSkipped(1)
+    süre ≈ 16.4 dk
   #14
     Boyun, göğüs kafesi ve core · hf 4 gün 2
     ısınma: thoracic_extension_chair(L1 1x8tk r5), open_book(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)

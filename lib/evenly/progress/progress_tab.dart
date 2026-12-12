@@ -290,7 +290,6 @@ class _CoachHistorySection extends StatelessWidget {
                             ],
                           ),
                         ),
-                        if (r.beta) EvTag('ev.camera.beta'.tr(), color: EvenlyColors.coach),
                       ],
                     ),
                   ),

@@ -98,8 +98,6 @@ class _BetaSheet extends StatelessWidget {
               child: Container(width: 40, height: 4, decoration: BoxDecoration(color: EvenlyColors.line, borderRadius: BorderRadius.circular(2))),
             ),
             const SizedBox(height: 18),
-            EvTag('ev.camera.beta'.tr(), color: EvenlyColors.coach),
-            const SizedBox(height: 10),
             Text('ev.coach.betaTitle'.tr(), style: EvenlyText.heading),
             const SizedBox(height: 8),
             Text('ev.coach.betaBody'.tr(), style: EvenlyText.body),

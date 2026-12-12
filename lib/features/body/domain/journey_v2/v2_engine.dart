@@ -457,14 +457,10 @@ class V2JourneyEngine implements JourneyEngine {
 
     // ── 1. geçiş: yapı
     final picks = <_Pick>[];
-    var skipped = 0;
     for (var i = 0; i < t.main.length; i++) {
+      // Güvenli seçenek bulunamayan boşluk atlanır (zorla hareket eklenmez).
       final p = fill(t.main[i], 0, day + i, i < 3 ? 0 : 2);
-      if (p == null) {
-        skipped++;
-      } else {
-        picks.add(p);
-      }
+      if (p != null) picks.add(p);
     }
     final trimmedGoals = <Goal>{};
     void addBlock(Goal? g, List<int> days, int prio) {
@@ -878,7 +874,6 @@ class V2JourneyEngine implements JourneyEngine {
     if (rec.deload) notes.add(JourneyNote(rec.adaptiveDeload ? 'v2.note.adaptiveDeload' : 'v2.note.deload'));
     if (rec.gapDays > 0) notes.add(JourneyNote('v2.note.comeback', ['${rec.gapDays}']));
     if (lowEnergy) notes.add(const JourneyNote('v2.note.lowEnergy'));
-    if (skipped > 0) notes.add(JourneyNote('v2.note.slotSkipped', ['$skipped']));
     // Bugün planlanan hedef bloğundan hiçbir hareket sığmadıysa söylenir (kısmi kesme bütçedir).
     for (final (g, days) in [(g2, g2Days), (g3, g3Days)]) {
       if (g != null && days.contains(day) && !picks.any((p) => p.prio > 0 && p.prio < 3 && p.slot.goal == g)) trimmedGoals.add(g);

@@ -92,8 +92,6 @@ class CoachSetupScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 24),
         children: [
-          if (beta) Align(alignment: Alignment.centerLeft, child: EvTag('ev.live.betaBadge'.tr(), color: EvenlyColors.coach)),
-          const SizedBox(height: 10),
           Text(exercise.name.of(lang), style: EvenlyText.title),
           const SizedBox(height: 18),
           EvCard(
@@ -447,7 +445,6 @@ class _TopBar extends StatelessWidget {
         Expanded(
           child: Wrap(spacing: 6, runSpacing: 6, children: [
             CoachPill(text: 'ev.live.${state.name}'.tr(), color: stateColor),
-            if (beta) CoachPill(text: 'ev.live.betaShort'.tr(), color: EvenlyColors.coach),
             if (recording) const CoachPill(text: 'REC', color: EvenlyColors.danger),
           ]),
         ),
