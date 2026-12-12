@@ -1,5 +1,5 @@
 P19 · Deneyimli, kondisyon, 10 dk × 6 gün, sessiz
-  plan: 12 hf · kademe c3 · Kondisyon aralıkları | Tüm vücut: bacak, göğüs ve sırt | Tüm vücut kuvvet devresi | Tüm vücut: bacak, sırt ve omuz | Kondisyon aralıkları | Aktif toparlanma
+  plan: 12 hf · kademe c3 · Kondisyon aralıkları | Tüm vücut (bacak, göğüs ve sırt) | Tüm vücut kuvvet devresi | Tüm vücut (bacak, sırt ve omuz) | Kondisyon aralıkları | Aktif toparlanma
   #1
     Kondisyon aralıkları · hf 1 gün 1
     ısınma: ankle_circles(L1 1x30sn/t r5)
@@ -7,7 +7,7 @@ P19 · Deneyimli, kondisyon, 10 dk × 6 gün, sessiz
     soğuma: childs_pose(L1 1x45sn r5)
     süre ≈ 10.5 dk
   #2
-    Tüm vücut: bacak, göğüs ve sırt · hf 1 gün 2
+    Tüm vücut (bacak, göğüs ve sırt) · hf 1 gün 2
     ısınma: hip_hinge_drill(L1 1x10tk r5)
     ana: tempo_squat(L2 2x10tk r45 primary), push_up(L2 2x13tk r45 primary)
     soğuma: calf_stretch(L1 1x30sn/t r5)
@@ -19,7 +19,7 @@ P19 · Deneyimli, kondisyon, 10 dk × 6 gün, sessiz
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 9.1 dk · notlar: v2.note.shortened(1)
   #4
-    Tüm vücut: bacak, sırt ve omuz · hf 1 gün 4
+    Tüm vücut (bacak, sırt ve omuz) · hf 1 gün 4
     ısınma: pelvic_tilt(L1 1x12tk r5)
     ana: reverse_lunge(L2 2x10tk/t r45 primary), seated_towel_row(L2 2x8tk r45 primary)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
@@ -43,7 +43,7 @@ P19 · Deneyimli, kondisyon, 10 dk × 6 gün, sessiz
     soğuma: childs_pose(L1 1x45sn r5)
     süre ≈ 10.2 dk
   #8
-    Tüm vücut: bacak, göğüs ve sırt · hf 2 gün 2
+    Tüm vücut (bacak, göğüs ve sırt) · hf 2 gün 2
     ısınma: hip_hinge_drill(L1 1x10tk r5)
     ana: tempo_squat(L2 2x12tk r45 primary), push_up(L2 2x15tk r45 primary)
     soğuma: calf_stretch(L1 1x30sn/t r5)
@@ -55,7 +55,7 @@ P19 · Deneyimli, kondisyon, 10 dk × 6 gün, sessiz
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 9.1 dk · notlar: v2.note.shortened(1)
   #10
-    Tüm vücut: bacak, sırt ve omuz · hf 2 gün 4
+    Tüm vücut (bacak, sırt ve omuz) · hf 2 gün 4
     ısınma: pelvic_tilt(L1 1x12tk r5)
     ana: reverse_lunge(L2 2x12tk/t r45 primary), seated_towel_row(L2 2x9tk r45 primary)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
@@ -79,7 +79,7 @@ P19 · Deneyimli, kondisyon, 10 dk × 6 gün, sessiz
     soğuma: calf_stretch(L1 1x30sn/t r5)
     süre ≈ 9.8 dk
   #14
-    Tüm vücut: bacak, göğüs ve sırt · hf 3 gün 2
+    Tüm vücut (bacak, göğüs ve sırt) · hf 3 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5)
     ana: tempo_squat(L2 2x12tk r45 primary), push_up(L2 2x15tk r45 primary)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
@@ -91,7 +91,7 @@ P19 · Deneyimli, kondisyon, 10 dk × 6 gün, sessiz
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
     süre ≈ 9.9 dk · notlar: v2.note.shortened(1)
   #16
-    Tüm vücut: bacak, sırt ve omuz · hf 3 gün 4
+    Tüm vücut (bacak, sırt ve omuz) · hf 3 gün 4
     ısınma: wall_angel(L1 1x10tk r5)
     ana: reverse_lunge(L2 2x12tk/t r45 primary), seated_towel_row(L2 2x9tk r45 primary)
     soğuma: standing_quad_stretch(L1 1x30sn/t r5)
@@ -115,7 +115,7 @@ P19 · Deneyimli, kondisyon, 10 dk × 6 gün, sessiz
     soğuma: calf_stretch(L1 1x30sn/t r5)
     süre ≈ 10.1 dk
   #20
-    Tüm vücut: bacak, göğüs ve sırt · hf 4 gün 2
+    Tüm vücut (bacak, göğüs ve sırt) · hf 4 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5)
     ana: tempo_squat(L2 2x12tk r45 primary), push_up(L2 2x15tk r45 primary)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
@@ -127,7 +127,7 @@ P19 · Deneyimli, kondisyon, 10 dk × 6 gün, sessiz
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
     süre ≈ 9.9 dk · notlar: v2.note.shortened(1)
   #22
-    Tüm vücut: bacak, sırt ve omuz · hf 4 gün 4
+    Tüm vücut (bacak, sırt ve omuz) · hf 4 gün 4
     ısınma: wall_angel(L1 1x10tk r5)
     ana: reverse_lunge(L2 2x12tk/t r45 primary), seated_towel_row(L2 2x9tk r45 primary)
     soğuma: standing_quad_stretch(L1 1x30sn/t r5)

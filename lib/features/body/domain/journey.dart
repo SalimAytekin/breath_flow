@@ -218,7 +218,7 @@ class JourneyPlanner {
 const dayFocusNames = <DayFocus, LText>{
   DayFocus.lowerCore: LText({'tr': 'Alt vücut + core', 'en': 'Lower body + core'}),
   DayFocus.lower: LText({'tr': 'Alt vücut', 'en': 'Lower body'}),
-  DayFocus.upper: LText({'tr': 'Üst vücut: göğüs, sırt ve kollar', 'en': 'Upper body: chest, back and arms'}),
+  DayFocus.upper: LText({'tr': 'Üst vücut (göğüs, sırt ve kollar)', 'en': 'Upper body (chest, back and arms)'}),
   DayFocus.fullA: LText({'tr': 'Tüm vücut', 'en': 'Full body'}),
   DayFocus.fullB: LText({'tr': 'Tüm vücut (2. gün)', 'en': 'Full body (day 2)'}),
   DayFocus.fullConditioning: LText({'tr': 'Tüm vücut + kondisyon', 'en': 'Full body + conditioning'}),

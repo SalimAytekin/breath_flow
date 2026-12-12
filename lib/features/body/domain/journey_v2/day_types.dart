@@ -47,12 +47,12 @@ enum DayType {
 }
 
 const dayTypeNames = <DayType, LText>{
-  DayType.fullA: LText({'tr': 'Tüm vücut: bacak, göğüs ve sırt', 'en': 'Full body: legs, chest and back'}),
-  DayType.fullB: LText({'tr': 'Tüm vücut: bacak, sırt ve omuz', 'en': 'Full body: legs, back and shoulders'}),
-  DayType.upperA: LText({'tr': 'Üst vücut: göğüs, sırt ve kollar', 'en': 'Upper body: chest, back and arms'}),
-  DayType.upperB: LText({'tr': 'Üst vücut: omuz, sırt ve kollar', 'en': 'Upper body: shoulders, back and arms'}),
-  DayType.lowerA: LText({'tr': 'Alt vücut: ön bacak ve kalça', 'en': 'Lower body: quads and glutes'}),
-  DayType.lowerB: LText({'tr': 'Alt vücut: arka bacak ve kalça', 'en': 'Lower body: hamstrings and glutes'}),
+  DayType.fullA: LText({'tr': 'Tüm vücut (bacak, göğüs ve sırt)', 'en': 'Full body (legs, chest and back)'}),
+  DayType.fullB: LText({'tr': 'Tüm vücut (bacak, sırt ve omuz)', 'en': 'Full body (legs, back and shoulders)'}),
+  DayType.upperA: LText({'tr': 'Üst vücut (göğüs, sırt ve kollar)', 'en': 'Upper body (chest, back and arms)'}),
+  DayType.upperB: LText({'tr': 'Üst vücut (omuz, sırt ve kollar)', 'en': 'Upper body (shoulders, back and arms)'}),
+  DayType.lowerA: LText({'tr': 'Alt vücut (ön bacak ve kalça)', 'en': 'Lower body (quads and glutes)'}),
+  DayType.lowerB: LText({'tr': 'Alt vücut (arka bacak ve kalça)', 'en': 'Lower body (hamstrings and glutes)'}),
   DayType.metabolic: LText({'tr': 'Tüm vücut kuvvet devresi', 'en': 'Full-body strength circuit'}),
   DayType.intervals: LText({'tr': 'Kondisyon aralıkları', 'en': 'Conditioning intervals'}),
   DayType.postureA: LText({'tr': 'Sırt ve kürek kemiği', 'en': 'Back and shoulder blades'}),
