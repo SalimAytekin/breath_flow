@@ -69,8 +69,8 @@ abstract final class EvenlyAssets {
   /// Program görsellerinde kişinin yatay yeri (BoxFit.cover hizası, -1 sol … 1 sağ).
   /// Kare kartta kişi ortada kalsın diye görsellere bakılarak ayarlandı (görsel seti v2, 2026-12).
   static const _programFocal = <String, double>{
-    'active_start': 0.36, 'back_scapula': 0.54, 'balance_daily': 0.43, 'bodyweight_strength': 0.79,
-    'breath_break': 0.54, 'conditioning_base': 0.43, 'conditioning_two': 0.64, 'core_pelvis': 0.43,
+    'active_start': 0.36, 'back_scapula': 0.54, 'balance_daily': 0.43, 'barbell_basics': 0.39, 'bodyweight_strength': 0.79,
+    'breath_break': 0.54, 'conditioning_base': 0.43, 'conditioning_two': 0.64, 'core_pelvis': 0.5,
     'desk_break': 0.79, 'dumbbell_strength': 1, 'evening_unwind': 0.36, 'flexible_mobile': 0.89,
     'hip_opener': 0.36, 'low_back_hips_break': 0.89, 'lower_body': 0.54, 'morning_opener': 0.64,
     'neck_shoulder_break': 0.43, 'quiet_cardio': 0.36, 'steady_steps': 0.5, 'strength_start': 0.43,
