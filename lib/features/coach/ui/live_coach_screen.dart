@@ -30,7 +30,12 @@ import '../platform/pose_stream.dart';
 import 'coach_result_screen.dart';
 
 /// Motor ipucu anahtarını ekrandaki/sesli metne çevirir.
-String cueText(Cue c) => c.kind == CueKind.rep ? c.args.join() : 'ev.cue.${c.key}'.tr(args: c.args.isEmpty ? null : c.args);
+String cueText(Cue c) => switch (c) {
+      Cue(kind: CueKind.rep) => c.args.join(),
+      // "Harika! <sonraki adım>": arg, yönerge anahtarıdır (ör. guide.hipsDown).
+      Cue(key: 'reached') => 'ev.cue.reached'.tr(args: [c.args.isEmpty ? '' : 'ev.cue.${c.args.first}'.tr()]),
+      _ => 'ev.cue.${c.key}'.tr(args: c.args.isEmpty ? null : c.args),
+    };
 
 /// Kamera iznini ister; reddedilirse açıklama (gerekirse ayarlara git) gösterir.
 Future<bool> ensureCameraPermission(BuildContext context) async {
@@ -171,6 +176,9 @@ class _LiveCoachScreenState extends State<LiveCoachScreen> with WidgetsBindingOb
       source: widget.source ?? MethodChannelPoseSource(),
       onSpeak: (cue) => speech.speak(cue, cueText(cue), _clock.elapsedMilliseconds),
       prescribedRepMs: d.type == DosageType.reps ? d.secondsPerRep * 1000 : null,
+      // Süreli harekette tutma hedefi (seans oynatıcısındaki gibi); verilmezse
+      // tutma göstergesi ve sayaç ilerlemiyordu (cihaz testi 2026-12-12, plank).
+      targetHoldMs: d.type == DosageType.time ? d.amount * 1000 : null,
       model: dev.effectiveModel,
       debug: _showDebug,
     );
@@ -197,6 +205,7 @@ class _LiveCoachScreenState extends State<LiveCoachScreen> with WidgetsBindingOb
         frontCamera: _front,
         startedAt: DateTime.now(),
         prescribedRepMs: d.type == DosageType.reps ? d.secondsPerRep * 1000 : null,
+        targetHoldMs: d.type == DosageType.time ? d.amount * 1000 : null,
       ));
       if (!mounted) {
         await r.close(null);
@@ -469,6 +478,10 @@ class _BottomPanel extends StatelessWidget {
     final out = c.output;
     final state = _stateOf(c);
     final target = exercise.dosage.type == DosageType.reps ? exercise.dosage.amount : null;
+    // Tutuşlu harekette sayaç tekrar değil, tutulan saniyeyi gösterir.
+    final holdSpec = c.spec.pattern is HoldPattern;
+    final counter = holdSpec ? (out?.heldMs ?? 0) ~/ 1000 : (out?.reps ?? 0);
+    final targetSec = holdSpec && exercise.dosage.type == DosageType.time ? exercise.dosage.amount : null;
     final guide = state == CoachState.active ? c.guide : null;
     final show = out?.show;
     final lowConfidence = state == CoachState.active && c.framesReceived > 30 && c.framesWithPose / c.framesReceived < 0.6;
@@ -507,13 +520,14 @@ class _BottomPanel extends StatelessWidget {
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 350),
                 transitionBuilder: (child, a) => ScaleTransition(scale: Tween(begin: 1.6, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.easeOutBack)), child: child),
-                child: Text('${out?.reps ?? 0}', key: ValueKey(out?.reps ?? 0), style: EvenlyText.counter.copyWith(fontSize: 44, height: 1)),
+                child: Text('$counter', key: ValueKey(counter), style: EvenlyText.counter.copyWith(fontSize: 44, height: 1)),
               ),
               const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Text('ev.live.reps'.tr(), style: EvenlyText.overline.copyWith(color: EvenlyColors.text), maxLines: 1),
-                  if (target != null) Text('ev.live.target'.tr(args: ['$target']), style: EvenlyText.caption.copyWith(color: EvenlyColors.text), maxLines: 1),
+                  Text((holdSpec ? 'ev.live.held' : 'ev.live.reps').tr(), style: EvenlyText.overline.copyWith(color: EvenlyColors.text), maxLines: 1),
+                  if (target != null && !holdSpec) Text('ev.live.target'.tr(args: ['$target']), style: EvenlyText.caption.copyWith(color: EvenlyColors.text), maxLines: 1),
+                  if (targetSec != null) Text('ev.live.targetSec'.tr(args: ['$targetSec']), style: EvenlyText.caption.copyWith(color: EvenlyColors.text), maxLines: 1),
                 ]),
               ),
               CoachRound(icon: c.paused ? Icons.play_arrow_rounded : Icons.pause_rounded, onTap: c.togglePause, label: (c.paused ? 'ev.live.resume' : 'ev.live.pause').tr()),

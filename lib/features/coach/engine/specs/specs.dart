@@ -170,10 +170,10 @@ abstract final class CoachSpecs {
       'footLength': const MetricDef('footLength', footLength, unit: 'ratio', smoothMs: 0, needs: [], minVisibility: 0.0),
       'heelRise': const MetricDef('heelRise', heelRise, unit: 'ratio', smoothMs: 120),
     },
-    // Diz iç açısı: ayakta ~170-180°. 120° ≈ 60° fleksiyon (sandalyeye
-    // dokunma derinliğine yakın, başlangıç için sayılır). 100° ≈ 80°
-    // fleksiyon, "iyi derinlik" bilgisi.
-    pattern: const CyclicPattern(metric: 'knee', targetIsLower: true, rest: 160, target: 120, good: 100, hysteresis: 5, minRepMs: 900),
+    // Diz iç açısı: ayakta ~170-180°. 110° ≈ 70° fleksiyon: sayılan en sığ
+    // tekrar (cihaz testi 2026-12-12: 120° ile tam inmeden sayıyordu).
+    // 100° ≈ 80° fleksiyon, "iyi derinlik" bilgisi.
+    pattern: const CyclicPattern(metric: 'knee', targetIsLower: true, rest: 160, target: 110, good: 100, hysteresis: 5, minRepMs: 900),
     faults: const [
       FaultRule(id: 'chestUp', metric: 'trunkVsTibia', threshold: 20, phases: {'atTarget', 'returning'}, minDurationMs: 300, severity: 2),
       FaultRule(id: 'heelsDown', metric: 'heelRise', threshold: 0.18, phases: {'toTarget', 'atTarget'}, minDurationMs: 300, severity: 2, lowConfidence: true),

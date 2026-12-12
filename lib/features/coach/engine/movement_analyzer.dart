@@ -90,6 +90,9 @@ class AnalyzerOutput {
   final String phase;
   final double progress;
   final double holdProgress;
+
+  /// Tutuşlu harekette toplam tutulan süre (ms); diğerlerinde 0.
+  final int heldMs;
   final Map<String, double> metrics;
   final PositionIssue? issue;
   final double calibrationProgress;
@@ -116,6 +119,7 @@ class AnalyzerOutput {
     required this.phase,
     required this.progress,
     required this.holdProgress,
+    this.heldMs = 0,
     required this.metrics,
     required this.side,
     this.issue,
@@ -230,6 +234,12 @@ class MovementAnalyzer {
   /// Aktif seansta bu süreden uzun algılama kaybı "lost" sayılır.
   final int lostAfterMs;
 
+  /// Takip sırasında kayıp bu süreden kısaysa konum uyarısı sesli söylenmez.
+  final int speakIssueAfterMs;
+
+  /// Güvenle görülen noktanın görüntü kenarından taşabileceği pay (yükseklik oranı).
+  final double edgeToleranceRatio;
+
   /// Konum uygun olduktan sonra kalibrasyona geçmeden önceki bekleme.
   final int settleMs;
 
@@ -246,6 +256,8 @@ class MovementAnalyzer {
       PoseGuard? guard,
       CueManager? cues,
       this.lostAfterMs = 700,
+      this.speakIssueAfterMs = 2000,
+      this.edgeToleranceRatio = 0.04,
       this.settleMs = 600,
       this.stillSpeed = 0.06,
       this.targetHoldMs,
@@ -531,7 +543,11 @@ class MovementAnalyzer {
         case PatternEventType.idle:
           candidates.add(const Cue('keepMoving', CueKind.form, priority: 2));
         case PatternEventType.targetReached:
-          break;
+          // Tek yönlü tekrarda hedefe ulaşınca sesli övgü ve sonraki adım:
+          // "Harika! Yavaşça indir" (dönüşümlüde her adımı söylemek çok sık olur).
+          if (spec.pattern is CyclicPattern) {
+            candidates.add(Cue('reached', CueKind.progress, priority: 1, args: [spec.guideBack]));
+          }
       }
     }
     final active = <String>[];
@@ -589,7 +605,10 @@ class MovementAnalyzer {
         _repStartX = null;
         filter.reset();
       }
-      return _out(t, metrics: const {}, issue: issue, frame: frame, cue: Cue('issue.${issue.name}', CueKind.positioning, priority: 5));
+      // Kısa kayıplar (bir iki saniyelik kadraj kenarı, örtüşme) sesli
+      // söylenmez; yalnız ekranda görünür.
+      final speakIt = t - _badSince! >= speakIssueAfterMs;
+      return _out(t, metrics: const {}, issue: issue, frame: frame, cue: Cue('issue.${issue.name}', CueKind.positioning, priority: 5, speak: speakIt));
     }
     if (state == CoachState.calibrating) _calibSamples.clear();
     _setState(frame == null ? CoachState.searching : CoachState.positioning, t);
@@ -620,6 +639,7 @@ class MovementAnalyzer {
       phase: detector.phase,
       progress: state == CoachState.active ? detector.progress : 0,
       holdProgress: hp,
+      heldMs: d is HoldDetector ? d.heldMs : 0,
       metrics: metrics,
       side: side,
       issue: issue,
@@ -705,7 +725,11 @@ class MovementAnalyzer {
     for (final l in req) {
       final v = f.vis(l);
       if (v < minVis) minVis = v;
-      if (!f.inFrame(l)) outOfFrame = true;
+      // Görüntü kenarındaki nokta (ör. kadrajın dibindeki ayak bileği) ML Kit
+      // güvenle görüyorsa kabul edilir; kenardan belirgin taşan ya da düşük
+      // güvenli nokta kadraj dışı sayılır (cihaz testi 2026-12-12: kenardaki
+      // ayak bileği sık sık "seni göremiyorum" uyarısı veriyordu).
+      if (!f.inFrame(l, margin: v >= spec.minVisibility ? -edgeToleranceRatio : 0.02)) outOfFrame = true;
       final y = f.p(l).y;
       if (y < minY) minY = y;
       if (y > maxY) maxY = y;

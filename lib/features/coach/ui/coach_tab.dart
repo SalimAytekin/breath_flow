@@ -32,7 +32,10 @@ class CoachTab extends StatelessWidget {
               final catalog = CoachCatalog(content);
               final access = context.watch<CoachAccess>();
               final premium = context.watch<EvenlyAccess>().isPremium;
-              final ready = [...catalog.validated, ...catalog.beta];
+              // Ekrandaki ada göre sıralı (kimliğe göre sıralıyken "Yana uzanma" gibi
+              // hareketler listede bulunamıyordu).
+              final lang = evLang(context);
+              final ready = [...catalog.validated, ...catalog.beta]..sort((a, b) => a.name.of(lang).toLowerCase().compareTo(b.name.of(lang).toLowerCase()));
               return ListView(
                 padding: const EdgeInsets.only(bottom: 32),
                 children: evStaggered([

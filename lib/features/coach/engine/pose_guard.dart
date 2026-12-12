@@ -48,7 +48,7 @@ class PoseGuard {
     this.maxSpeedTorsoPerSec = 30,
     this.minJumpTorso = 0.35,
     this.maxHeldFrames = 2,
-    this.boneStretchLimit = 1.45,
+    this.boneStretchLimit = 1.6,
     this.scaleJumpLimit = 0.4,
     this.centroidJumpTorso = 0.8,
     this.gapResetMs = 400,
@@ -73,6 +73,13 @@ class PoseGuard {
   final List<int> _held = List.filled(PoseFrame.landmarkCount, 0);
   final Map<int, List<double>> _boneSamples = {};
   final Map<int, double> boneRef = {};
+
+  /// Kalibrasyondaki gövde boyu: uzuv referansları kişi kameraya
+  /// yaklaşıp uzaklaştıkça bununla ölçeklenir (cihaz testi 2026-12-12:
+  /// kalibrasyondan sonra yaklaşan kişide kaldırılan dizin baldırı
+  /// "fazla uzun" sayılıp ayak bileği atılıyordu).
+  double? _torsoRef;
+  final List<double> _torsoSamples = [];
   int? _frontSign;
   final List<int> _signSamples = [];
 
@@ -88,6 +95,8 @@ class PoseGuard {
   void resetCalibration() {
     _boneSamples.clear();
     boneRef.clear();
+    _torsoRef = null;
+    _torsoSamples.clear();
     _frontSign = null;
     _signSamples.clear();
   }
@@ -127,6 +136,8 @@ class PoseGuard {
       if (f.vis(a) < _vis || f.vis(b) < _vis) continue;
       (_boneSamples[i] ??= []).add((f.p(a) - f.p(b)).length);
     }
+    final torso = torsoOf(f);
+    if (torso != null) _torsoSamples.add(torso);
     if (frontView) {
       final t = torsoOf(f);
       if (t != null) {
@@ -143,6 +154,10 @@ class PoseGuard {
       if (e.value.length < 3) continue;
       final s = [...e.value]..sort();
       boneRef[e.key] = s[s.length ~/ 2];
+    }
+    if (_torsoSamples.length >= 3) {
+      final s = [..._torsoSamples]..sort();
+      _torsoRef = s[s.length ~/ 2];
     }
     if (_signSamples.length >= 3) {
       final sum = _signSamples.fold<int>(0, (a, b) => a + b);
@@ -221,8 +236,11 @@ class PoseGuard {
     // 4) anatomik tutarlılık: kalibrasyondakinden belirgin uzun segment
     final inconsistent = <Lm>{};
     if (boneRef.isNotEmpty && !personSuspect) {
+      final cur = torsoNow ?? _torso;
+      final scale = _torsoRef != null && cur != null ? (cur / _torsoRef!).clamp(0.5, 2.0) : 1.0;
       for (var i = 0; i < _segments.length; i++) {
-        final r = boneRef[i];
+        final ref = boneRef[i];
+        final r = ref == null ? null : ref * scale;
         if (r == null || r <= 0) continue;
         final (a, b) = _segments[i];
         if (v[a.index] < _vis || v[b.index] < _vis) continue;

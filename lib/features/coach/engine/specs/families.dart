@@ -93,6 +93,16 @@ abstract final class CoachFamilies {
   /// Önden: ayak bilekleri arası mesafe / kalça genişliği.
   static double ankleSpread(PoseFrame f, MetricContext c) => Geo.dist(f.p(Lm.leftAnkle), f.p(Lm.rightAnkle)) / hipWidth(f);
 
+  /// Jack açıklığı: kollar yukarıda VE bacaklar açık (ikisinin küçüğü).
+  /// 0 = kollar yanda, ayaklar bitişik; 1 = kollar [armUp]'a, ayak arası
+  /// [legSpread] kalça genişliğine ulaştı. Yalnız kol kaldırmak sayılmaz
+  /// (cihaz testi 2026-12-12). Kayıtta: kapalı ≈ 0,6-1,1, açık ≈ 1,65-2,2.
+  static MetricFn jackOpen({required double armUp, required double legSpread}) => (f, c) {
+        final arms = (wristsUp(f, c) + 1) / (armUp + 1);
+        final legs = (ankleSpread(f, c) - 1) / (legSpread - 1);
+        return math.min(arms, legs);
+      };
+
   /// Pozitif = sol diz daha yukarıda.
   static double kneeLiftDiff(PoseFrame f, MetricContext c) => _kneeLift(f, BodySide.left) - _kneeLift(f, BodySide.right);
 
@@ -335,7 +345,10 @@ abstract final class CoachFamilies {
         lying: lying,
         minBodyHeight: 0.3,
         metrics: {'line': _m('line', knees ? bodyLineKnee : bodyLine, smoothMs: 150)},
-        pattern: const HoldPattern(metric: 'line', min: 158, graceMs: 900),
+        // Tutuş 150°'de kesilir; 158° altı "vücudu düz tut" uyarısıdır. Eşik
+        // ikisinde aynıyken ML Kit'in ±5° oynaması sayacı sürekli durduruyordu
+        // (cihaz testi 2026-12-12).
+        pattern: const HoldPattern(metric: 'line', min: 150, graceMs: 900),
         faults: const [_bodyLineFault],
       );
 
@@ -548,7 +561,8 @@ abstract final class CoachFamilies {
       String unit = 'ratio',
       List<FaultRule> faults = const [],
       Map<String, MetricDef> extra = const {},
-      List<String> calib = const []}) =>
+      List<String> calib = const [],
+      int minRepMs = 250}) =>
       MovementSpec(
         id: id,
         view: view,
@@ -559,7 +573,7 @@ abstract final class CoachFamilies {
         viewCheck: view == CameraView.front && !lying ? _front : null,
         calibrationMetrics: calib,
         metrics: {'alt': _m('alt', fn, unit: unit, smoothMs: 60), ...extra},
-        pattern: AlternatingCyclicPattern(metric: 'alt', rest: rest, target: target),
+        pattern: AlternatingCyclicPattern(metric: 'alt', rest: rest, target: target, minRepMs: minRepMs),
         faults: faults,
         guideGo: 'guide.alternate',
         guideBack: 'guide.alternate',
@@ -708,7 +722,8 @@ abstract final class CoachFamilies {
       plank('side_plank', view: CameraView.front),
       alternate('dead_bug', hipExtendDiff, target: 35, rest: 12, view: CameraView.side, lying: true, unit: 'deg', req: _full),
       cyclic('leg_raise', hipNear, rest: 165, target: 115, lower: true, view: CameraView.side, lying: true, unit: 'deg', hysteresis: 5, go: 'guide.legsUp', back: 'guide.lowerSlow'),
-      alternate('bird_dog', hipExtendDiff, target: 45, rest: 15, view: CameraView.side, lying: true, unit: 'deg', req: _full),
+      // 55°: bacak kalça hizasına yakın uzanmalı; yarım uzanma sayılmaz (cihaz testi 2026-12-12: 45° ile fazla sayıyordu).
+      alternate('bird_dog', hipExtendDiff, target: 55, rest: 20, view: CameraView.side, lying: true, unit: 'deg', req: _full, minRepMs: 600),
       alternate('standing_bird_dog', thighDiff, target: 22, rest: 8, view: CameraView.side, unit: 'deg', req: _full),
       alternate('shoulder_tap', wristLiftDiff, target: 0.15, rest: 0.06, view: CameraView.side, lying: true, req: _full,
           extra: _lineMetric, faults: const [_bodyLineFault]),
@@ -721,8 +736,8 @@ abstract final class CoachFamilies {
       alternate('high_knees', kneeLiftDiff, target: 0.6, rest: 0.2),
       alternate('standing_knee_drive', kneeLiftDiff, target: 0.5, rest: 0.18),
       alternate('butt_kicks', kneeFlexDiff, target: 60, rest: 25, view: CameraView.side, unit: 'deg'),
-      cyclic('step_jack', wristsUp, rest: 0.3, target: 0.75, lower: false, req: _full, go: 'guide.armsUp', back: 'guide.armsDown'),
-      cyclic('jumping_jack', wristsUp, rest: 0.3, target: 0.8, lower: false, req: _full, go: 'guide.armsUp', back: 'guide.armsDown'),
+      cyclic('step_jack', jackOpen(armUp: 0.7, legSpread: 1.5), rest: 0.4, target: 1.0, lower: false, req: _full, hysteresis: 0.05, go: 'guide.jackOpen', back: 'guide.jackClose'),
+      cyclic('jumping_jack', jackOpen(armUp: 0.75, legSpread: 1.6), rest: 0.4, target: 1.0, lower: false, req: _full, hysteresis: 0.05, go: 'guide.jackOpen', back: 'guide.jackClose'),
       alternate('incline_mountain_climber', hipFlexDiff, target: 40, rest: 15, view: CameraView.side, lying: true, unit: 'deg', req: _full),
       alternate('mountain_climber', hipFlexDiff, target: 45, rest: 15, view: CameraView.side, lying: true, unit: 'deg', req: _full),
       alternate('skater_step', hipShift, target: 0.5, rest: 0.2, calib: const ['hipX'], extra: {'hipX': _m('hipX', hipX, unit: 'ratio', smoothMs: 0)}),

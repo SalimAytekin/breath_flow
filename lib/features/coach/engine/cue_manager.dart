@@ -33,7 +33,21 @@ class CueManager {
   Cue? _visible;
   int _visibleUntil = 0;
 
-  CueManager({this.minGapMs = 1800, this.sameKeyCooldownMs = 6000});
+  /// Konum uyarıları (kadraja gir, geri git...) tek grup sayılır ve daha
+  /// seyrek söylenir: cihaz testinde "seni göremiyorum" çok sık tekrarlanıyordu.
+  final int positioningCooldownMs;
+
+  CueManager({this.minGapMs = 1800, this.sameKeyCooldownMs = 6000, this.positioningCooldownMs = 10000});
+
+  static String _group(Cue c) => c.key.startsWith('issue.') ? 'issue' : c.key;
+
+  int _cooldown(Cue c) => switch (c.kind) {
+        CueKind.rep => 0,
+        CueKind.positioning => positioningCooldownMs,
+        // hedefe ulaşma övgüsü her tekrarda söylenebilir (genel aralık yine geçerli)
+        _ when c.key == 'reached' => 0,
+        _ => sameKeyCooldownMs,
+      };
 
   /// Ekranda gösterilecek mesaj (sesli söylenmese bile).
   Cue? visibleAt(int t) => t <= _visibleUntil ? _visible : null;
@@ -43,8 +57,8 @@ class CueManager {
     if (candidates.isEmpty) return null;
     final sorted = [...candidates]..sort((a, b) => b.priority.compareTo(a.priority));
     for (final c in sorted) {
-      final last = _lastByKey[c.key];
-      final cooledDown = c.kind == CueKind.rep || last == null || t - last >= sameKeyCooldownMs;
+      final last = _lastByKey[_group(c)];
+      final cooledDown = last == null || t - last >= _cooldown(c);
       // görsel olarak en önemliyi hemen göster
       if (_visible == null || t > _visibleUntil || c.priority >= _visible!.priority) {
         _visible = c;
@@ -57,8 +71,8 @@ class CueManager {
         if (c.priority >= 4) continue; // güvenlik/konumlandırma: sonraki karede tekrar denenir
         continue;
       }
-      _lastByKey[c.key] = t;
       if (!c.speak) return null;
+      _lastByKey[_group(c)] = t;
       _lastSpokenMs = t;
       return c;
     }
