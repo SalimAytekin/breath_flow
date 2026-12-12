@@ -337,14 +337,31 @@ abstract final class CoachFamilies {
         romLabelKey: 'elbowFlexion',
       );
 
+  /// Gövdenin (omuz → ayak bileği, dizde diz) dikeyden açısı: ayakta ≈ 0°, yerde ≈ 90°.
+  static double _bodyTilt(PoseFrame f, MetricContext c, {bool knees = false}) {
+    final a = f.p(_s(c, Lm.leftShoulder)), b = f.p(_s(c, knees ? Lm.leftKnee : Lm.leftAnkle));
+    return math.atan2((a.x - b.x).abs(), (a.y - b.y).abs()) * 180 / math.pi;
+  }
+
+  /// Yerde yapılan plank'te vücut hattı yalnız gövde yatayken ölçülür; ayakta
+  /// dik duran kişinin düz hattı plank sayılmaz (cihaz testi 2026-12-12).
+  static MetricFn _plankLine({required bool knees, required bool lying}) => (f, c) {
+        if (lying && _bodyTilt(f, c, knees: knees) < 35) return 0; // sandalyede plank ≈ 45-60°
+        return knees ? bodyLineKnee(f, c) : bodyLine(f, c);
+      };
+
   /// Plank ailesi (yandan, tutuş): vücut hattı düz.
+  /// Kalibrasyon ancak plank pozisyonunda başlar: koç önce "plank pozisyonuna geç"
+  /// der, pozisyon alınınca "birkaç saniye hareketsiz kal".
   static MovementSpec plank(String id, {bool knees = false, bool lying = true, CameraView view = CameraView.side}) => MovementSpec(
         id: id,
         view: view,
         required: knees ? const [Lm.leftShoulder, Lm.leftHip, Lm.leftKnee] : _legs,
         lying: lying,
         minBodyHeight: 0.3,
-        metrics: {'line': _m('line', knees ? bodyLineKnee : bodyLine, smoothMs: 150)},
+        startPosition: (m) => (m['line'] ?? 0) >= 150,
+        startCue: 'plankStart',
+        metrics: {'line': _m('line', _plankLine(knees: knees, lying: lying), smoothMs: 150)},
         // Tutuş 150°'de kesilir; 158° altı "vücudu düz tut" uyarısıdır. Eşik
         // ikisinde aynıyken ML Kit'in ±5° oynaması sayacı sürekli durduruyordu
         // (cihaz testi 2026-12-12).

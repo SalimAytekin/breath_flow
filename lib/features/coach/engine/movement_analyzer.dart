@@ -452,6 +452,8 @@ class MovementAnalyzer {
           _calibStart = t;
           _calibSamples.clear();
           guard.resetCalibration();
+          // Kalibrasyon başlarken ne yapacağını sesli söyle: "Birkaç saniye hareketsiz kal".
+          return _out(t, metrics: metrics, frame: f, cue: const Cue('holdStill', CueKind.positioning, priority: 5));
         } else {
           _setState(CoachState.positioning, t);
         }

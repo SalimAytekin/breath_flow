@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:io';
 
 import 'package:breathe_flow/features/coach/engine/movement_spec.dart';
@@ -160,4 +161,38 @@ void main() {
       expect(events.where((e) => e == PatternEventType.idle).length, 1);
     });
   });
+
+  group('Plank başlangıç pozisyonu (cihaz testi 2026-12-12)', () {
+    final spec = CoachSpecs.all['plank']!;
+    const ctx = MetricContext(side: BodySide.left);
+    test('ayakta dik duran kişi plank sayılmaz, başlangıç pozisyonu değildir', () {
+      final line = spec.metrics['line']!.fn(straightBody(0, tiltDeg: 5), ctx);
+      expect(line, lessThan(150));
+      expect(spec.startPosition!({'line': line}), isFalse);
+      expect(spec.startCue, 'plankStart');
+    });
+    test('yerde düz vücut plank tutuşu ve başlangıç pozisyonudur', () {
+      final line = spec.metrics['line']!.fn(straightBody(0, tiltDeg: 80), ctx);
+      expect(line, greaterThan(170));
+      expect(spec.startPosition!({'line': line}), isTrue);
+    });
+  });
 }
+
+/// Yandan, omuz–kalça–ayak bileği düz bir hat; [tiltDeg] gövdenin dikeyden açısı
+/// (0 = ayakta, 90 = yerde yatay).
+PoseFrame straightBody(int t, {required double tiltDeg}) {
+  final r = tiltDeg * 3.141592653589793 / 180;
+  Vec2 at(double d) => Vec2(0.2 + d * _sin(r), 0.9 - d * _cos(r));
+  return PoseFrame.fromPoints(t, {
+    for (final s in ['left', 'right']) ...{
+      Lm.values.byName('${s}Ankle'): at(0),
+      Lm.values.byName('${s}Knee'): at(0.25),
+      Lm.values.byName('${s}Hip'): at(0.5),
+      Lm.values.byName('${s}Shoulder'): at(0.8),
+    },
+  });
+}
+
+double _sin(double x) => math.sin(x);
+double _cos(double x) => math.cos(x);
