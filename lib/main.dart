@@ -192,7 +192,10 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => BodyContent()),
         ChangeNotifierProvider(create: (_) => BodyProfile()),
         ChangeNotifierProvider(create: (_) => BodyProgress()),
-        ChangeNotifierProvider(create: (_) => CoachAccess()),
+        ChangeNotifierProxyProvider<BodyProgress, CoachAccess>(
+          create: (_) => CoachAccess(),
+          update: (_, progress, access) => (access ?? CoachAccess())..bind(progress),
+        ),
         ChangeNotifierProvider(create: (_) => CoachHistory()),
         ChangeNotifierProxyProvider<PremiumProvider, EvenlyAccess>(
           create: (_) => EvenlyAccess(),

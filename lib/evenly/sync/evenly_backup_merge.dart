@@ -82,6 +82,7 @@ Map<String, dynamic> mergeProgress(Map<String, dynamic> local, Map<String, dynam
   final xlog = _union(_maps(local['xlog']), _maps(remote['xlog']), _coachKey, exerciseLogCap);
   final lp = local['xprefs'], rp = remote['xprefs'];
   final xprefs = lp is Map && (rp is! Map || _newerOrSame(lp['at'], rp['at'])) ? lp : rp;
+  final trials = [local['coachTrials'], remote['coachTrials']].whereType<num>().fold<int>(0, (m, v) => v.toInt() > m ? v.toInt() : m);
   return {
     'history': _union(_maps(local['history']), _maps(remote['history']), _sessionKey, progressHistoryCap),
     'completed': {for (final k in keys) k: completed[k]!},
@@ -96,6 +97,7 @@ Map<String, dynamic> mergeProgress(Map<String, dynamic> local, Map<String, dynam
     if (custom['customAt'] != null) 'customAt': custom['customAt'],
     if (xlog.isNotEmpty) 'xlog': xlog,
     if (xprefs is Map) 'xprefs': xprefs,
+    if (trials > 0) 'coachTrials': trials,
   };
 }
 

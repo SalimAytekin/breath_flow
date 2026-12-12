@@ -1,3 +1,5 @@
+import 'dart:async';
+import 'dart:math' as math;
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
@@ -424,6 +426,17 @@ class BodyProgress extends ChangeNotifier {
   final List<CustomSession> customSessions = [];
   DateTime? customAt;
 
+  /// Ücretsiz kullanıcının harcadığı kamera koçu hakkı. Hesap yedeğine girer;
+  /// uygulama silinip yüklenince ya da başka cihazda haklar sıfırlanmaz
+  /// (birleştirmede büyük olan kalır).
+  int coachTrialsUsed = 0;
+
+  Future<void> noteCoachTrials(int used) async {
+    if (used <= coachTrialsUsed) return;
+    coachTrialsUsed = used;
+    await _save();
+  }
+
   CustomSession? customSession(String id) {
     for (final c in customSessions) {
       if (c.id == id) return c;
@@ -538,6 +551,7 @@ class BodyProgress extends ChangeNotifier {
       ..clear()
       ..addAll([for (final c in (j['custom'] as List? ?? const [])) CustomSession.fromJson(c)].whereType<CustomSession>().take(CustomSession.maxSessions));
     customAt = j['customAt'] is String ? DateTime.tryParse(j['customAt'] as String) : null;
+    coachTrialsUsed = (j['coachTrials'] as num?)?.toInt() ?? 0;
   }
 
   /// Hesap yedeği ve cihazdaki kayıt için biçim.
@@ -555,6 +569,7 @@ class BodyProgress extends ChangeNotifier {
         if (favoritesAt != null) 'favoritesAt': favoritesAt!.toIso8601String(),
         if (customSessions.isNotEmpty) 'custom': [for (final c in customSessions) c.toJson()],
         if (customAt != null) 'customAt': customAt!.toIso8601String(),
+        if (coachTrialsUsed > 0) 'coachTrials': coachTrialsUsed,
       };
 
   /// Hesapla birleşmiş ilerlemeyi uygular.
@@ -804,14 +819,25 @@ class BodyProgress extends ChangeNotifier {
 class CoachAccess extends ChangeNotifier {
   static const _key = 'evenly_coach_trials_used';
   static const freeTrials = 5;
-  int used = 0;
+  int _used = 0;
+  BodyProgress? _progress;
 
   CoachAccess() {
     SharedPreferences.getInstance().then((p) {
-      used = p.getInt(_key) ?? 0;
+      _used = p.getInt(_key) ?? 0;
       notifyListeners();
     });
   }
+
+  /// Hesap yedeğindeki sayaçla bağlanır: cihazdaki ve hesaptaki sayının
+  /// büyüğü geçerlidir (yeniden kurulumda haklar geri gelmez).
+  void bind(BodyProgress progress) {
+    final before = used;
+    _progress = progress;
+    if (used != before) scheduleMicrotask(notifyListeners);
+  }
+
+  int get used => math.max(_used, _progress?.coachTrialsUsed ?? 0);
 
   int get remaining => (freeTrials - used).clamp(0, freeTrials);
 
@@ -819,9 +845,10 @@ class CoachAccess extends ChangeNotifier {
 
   Future<void> consume(bool isPremium) async {
     if (isPremium) return;
-    used++;
+    _used = used + 1;
     notifyListeners();
     final p = await SharedPreferences.getInstance();
-    await p.setInt(_key, used);
+    await p.setInt(_key, _used);
+    await _progress?.noteCoachTrials(_used);
   }
 }
