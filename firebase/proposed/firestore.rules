@@ -89,6 +89,24 @@ service cloud.firestore {
     match /purchase_tokens/{tokenHash} {
       allow read, write: if false;
     }
+
+    // Abonelik olayları (yenileme, iptal, iade…): sunucu yazar, kullanıcı yalnız
+    // kendi olaylarını okur (Analytics'e bir kez yollamak için).
+    match /users/{userId}/billing_events/{eventId} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if false;
+    }
+
+    // Ücretsiz hak defterleri (kamera koçu): sunucu saatiyle yalnız sunucu yazar.
+    match /users/{userId}/entitlements/{doc} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if false;
+    }
+
+    // RTDN tekrar teslim koruması. Yalnız sunucu.
+    match /rtdn_events/{messageId} {
+      allow read, write: if false;
+    }
     
     // Kullanıcı gizli verileri (günlük girişleri)
     match /users/{userId}/journal_entries/{entryId} {

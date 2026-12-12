@@ -9,7 +9,13 @@ export interface PlaySubscriptionV2 {
   subscriptionState?: string;
   acknowledgementState?: string;
   testPurchase?: unknown;
-  lineItems?: Array<{ productId?: string; expiryTime?: string }>;
+  lineItems?: Array<{
+    productId?: string;
+    expiryTime?: string;
+    offerDetails?: { basePlanId?: string; offerId?: string };
+    /** Şu anki fiyat aşaması: freeTrial / introductoryPrice / basePrice / prorationPeriod. */
+    offerPhase?: { freeTrial?: object; introductoryPrice?: object; basePrice?: object; prorationPeriod?: object };
+  }>;
   externalAccountIdentifiers?: { obfuscatedExternalAccountId?: string };
   linkedPurchaseToken?: string;
 }
@@ -23,6 +29,8 @@ export interface Entitlement {
   source: 'google_play';
   testPurchase: boolean;
   needsAck: boolean;
+  /** Ücretsiz deneme aşamasında mı (satış sayılmaz). */
+  inTrial: boolean;
 }
 
 export class VerificationError extends Error {
@@ -92,6 +100,7 @@ export function decideEntitlement(
     source: 'google_play',
     testPurchase: isTest,
     needsAck: isPremium && sub.acknowledgementState === 'ACKNOWLEDGEMENT_STATE_PENDING',
+    inTrial: item.offerPhase?.freeTrial != null,
   };
 }
 
@@ -105,4 +114,135 @@ export function parseRtdn(base64Data: string): { packageName: string; purchaseTo
   } catch {
     return null;
   }
+}
+
+// ─────────────────────────── RTDN olayları ───────────────────────────
+
+/** RTDN mesajı: abonelik bildirimi, iade (voided) ya da Play Console testi. */
+export type RtdnMessage =
+  | { kind: 'subscription'; packageName: string; purchaseToken: string; subscriptionId: string; notificationType: number }
+  | { kind: 'voided'; packageName: string; purchaseToken: string; orderId: string; refundType: number }
+  | { kind: 'test'; packageName: string };
+
+export function parseRtdnMessage(base64Data: string): RtdnMessage | null {
+  try {
+    const json = JSON.parse(Buffer.from(base64Data, 'base64').toString('utf8'));
+    if (typeof json?.packageName !== 'string') return null;
+    const n = json.subscriptionNotification;
+    if (n && typeof n.purchaseToken === 'string') {
+      return { kind: 'subscription', packageName: json.packageName, purchaseToken: n.purchaseToken, subscriptionId: String(n.subscriptionId ?? ''), notificationType: Number(n.notificationType) };
+    }
+    const v = json.voidedPurchaseNotification;
+    if (v && typeof v.purchaseToken === 'string') {
+      return { kind: 'voided', packageName: json.packageName, purchaseToken: v.purchaseToken, orderId: String(v.orderId ?? ''), refundType: Number(v.refundType ?? 0) };
+    }
+    if (json.testNotification) return { kind: 'test', packageName: json.packageName };
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+/** Google Play SubscriptionNotification.notificationType değerleri. */
+export const RTDN = {
+  RECOVERED: 1,
+  RENEWED: 2,
+  CANCELED: 3,
+  PURCHASED: 4,
+  ON_HOLD: 5,
+  IN_GRACE_PERIOD: 6,
+  RESTARTED: 7,
+  DEFERRED: 9,
+  PAUSED: 10,
+  PAUSE_SCHEDULE_CHANGED: 11,
+  REVOKED: 12,
+  EXPIRED: 13,
+  PENDING_PURCHASE_CANCELED: 20,
+} as const;
+
+export type BillingEventType =
+  | 'trial_started'
+  | 'trial_converted'
+  | 'trial_expired'
+  | 'subscription_started'
+  | 'subscription_renewed'
+  | 'subscription_cancelled'
+  | 'subscription_expired'
+  | 'subscription_refunded'
+  | 'subscription_recovered'
+  | 'subscription_on_hold'
+  | 'subscription_in_grace'
+  | 'subscription_restarted';
+
+/**
+ * Bildirimi Analytics olayına çevirir. [prevInTrial]: sunucudaki son kayıtta
+ * abonelik deneme aşamasındaydı (yenileme = denemeden ücretliye geçiş).
+ * Deneme hiçbir zaman ücretli başlangıç sayılmaz.
+ */
+export function classifyNotification(type: number, prevInTrial: boolean, now: Pick<Entitlement, 'inTrial'>): BillingEventType | null {
+  switch (type) {
+    case RTDN.PURCHASED:
+      return now.inTrial ? 'trial_started' : 'subscription_started';
+    case RTDN.RENEWED:
+      return prevInTrial ? 'trial_converted' : 'subscription_renewed';
+    case RTDN.CANCELED:
+      return 'subscription_cancelled';
+    case RTDN.EXPIRED:
+      return prevInTrial ? 'trial_expired' : 'subscription_expired';
+    case RTDN.REVOKED:
+      return 'subscription_refunded';
+    case RTDN.RECOVERED:
+      return 'subscription_recovered';
+    case RTDN.ON_HOLD:
+      return 'subscription_on_hold';
+    case RTDN.IN_GRACE_PERIOD:
+      return 'subscription_in_grace';
+    case RTDN.RESTARTED:
+      return 'subscription_restarted';
+    default:
+      return null;
+  }
+}
+
+// ─────────────────────────── kamera koçu hakkı ───────────────────────────
+// Uygulamadaki FreeTier ile aynı kural (lib/evenly/access/free_tier.dart).
+
+export const COACH_INITIAL = 2;
+export const COACH_REFILL_MS = 7 * 24 * 60 * 60 * 1000;
+export const COACH_LEDGER_CAP = 60;
+
+export interface CoachCreditRecord {
+  sid: string;
+  at: string; // ISO, sunucu saati
+  clock: 'server';
+}
+
+export function coachAllowance(ledger: CoachCreditRecord[], now: Date): { available: boolean; initialLeft: number; nextAt: Date | null } {
+  const ids = new Set(ledger.map((c) => c.sid));
+  const initialLeft = Math.max(0, COACH_INITIAL - ids.size);
+  if (initialLeft > 0) return { available: true, initialLeft, nextAt: null };
+  const last = Math.max(...ledger.map((c) => Date.parse(c.at)));
+  const next = last + COACH_REFILL_MS;
+  return now.getTime() >= next ? { available: true, initialLeft: 0, nextAt: null } : { available: false, initialLeft: 0, nextAt: new Date(next) };
+}
+
+export function validateSessionId(input: unknown): string {
+  const sid = (input as { sessionId?: unknown } | null)?.sessionId;
+  if (typeof sid !== 'string' || !/^[a-f0-9]{16,64}$/.test(sid)) throw new VerificationError('invalid-argument', 'sessionId');
+  return sid;
+}
+
+/**
+ * Kamera oturumunu deftere yazar (sunucu saatiyle). Aynı kimlik ikinci kez
+ * yazılmaz; premium kullanım ücretsiz hak harcamaz. Seans zaten başladığı için
+ * hak kalmasa da reddedilmez (kamera seans ortasında kapanmaz); kayıt yine
+ * tutulur ki sonraki hak doğru hesaplansın.
+ */
+export function claimCoach(ledger: CoachCreditRecord[], sid: string, now: Date, isPremium: boolean): { ledger: CoachCreditRecord[]; consumed: boolean; allowedBefore: boolean } {
+  const allowedBefore = isPremium || coachAllowance(ledger, now).available;
+  if (isPremium || ledger.some((c) => c.sid === sid)) return { ledger, consumed: false, allowedBefore };
+  const next = [{ sid, at: now.toISOString(), clock: 'server' as const }, ...ledger]
+    .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
+    .slice(0, COACH_LEDGER_CAP);
+  return { ledger: next, consumed: true, allowedBefore };
 }

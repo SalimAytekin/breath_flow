@@ -97,3 +97,22 @@ test('uyku ve rüya günlüğü (silme işaretiyle) yalnız sahibine açık', as
 test('bilinmeyen alt koleksiyon kapalı', async () => {
   await assertFails(setDoc(doc(env.authenticatedContext('alice').firestore(), 'users/alice/secret/x'), { a: 1 }));
 });
+
+test('abonelik olayları ve hak defteri: sahibi okur, kimse yazamaz', async () => {
+  const alice = env.authenticatedContext('alice').firestore();
+  const bob = env.authenticatedContext('bob').firestore();
+  await assertSucceeds(getDoc(doc(alice, 'users/alice/billing_events/m1')));
+  await assertFails(getDoc(doc(bob, 'users/alice/billing_events/m1')));
+  await assertFails(setDoc(doc(alice, 'users/alice/billing_events/m1'), { type: 'subscription_renewed' }));
+  await assertSucceeds(getDoc(doc(alice, 'users/alice/entitlements/coach')));
+  await assertFails(setDoc(doc(alice, 'users/alice/entitlements/coach'), { credits: [] }));
+  await assertFails(getDoc(doc(bob, 'users/alice/entitlements/coach')));
+});
+
+test('token eşlemesi ve RTDN kayıtları istemciye kapalı', async () => {
+  const alice = env.authenticatedContext('alice').firestore();
+  await assertFails(getDoc(doc(alice, 'purchase_tokens/abc')));
+  await assertFails(setDoc(doc(alice, 'purchase_tokens/abc'), { uid: 'alice' }));
+  await assertFails(getDoc(doc(alice, 'rtdn_events/m1')));
+  await assertFails(setDoc(doc(alice, 'rtdn_events/m1'), { at: 1 }));
+});
