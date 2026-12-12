@@ -7,6 +7,8 @@ import 'package:in_app_purchase/in_app_purchase.dart';
 import 'dart:convert';
 import '../services/user_data_sync_service.dart';
 import '../services/payment_service.dart';
+import '../services/entitlement_cache.dart';
+import '../services/billing_analytics.dart';
 import '../core/analytics/analytics_service.dart';
 import '../models/premium_trigger.dart';
 
@@ -190,13 +192,8 @@ class PremiumProvider extends ChangeNotifier {
       // Firestore'a sync et - SADECE bu kullanıcı için
       await _syncPremiumToFirestore();
       
-      // Analytics - sadece yeni satın alma için
-      if (!isRestore) {
-        AnalyticsService.instance.logEvent('premium_purchase_success', {
-          'product_id': purchaseDetails.productID,
-          'source': _paymentService.paywallSource ?? 'other',
-        }).catchError((e) => debugPrint('Analytics hatası: $e'));
-      }
+      // Analytics: trial_started / subscription_started PaymentService'te
+      // (satın alma kimliğiyle bir kez; deneme satış sayılmaz).
       
       // 🚨 UI'I ANİNDA GÜNCELLE
       notifyListeners();
@@ -250,9 +247,23 @@ class PremiumProvider extends ChangeNotifier {
         if (kDebugMode) print('🚨 TEST: Premium durumu sıfırlandı (Test modu aktif)');
       } else {
         // Production modunda gerçek premium durumunu yükle
-        _isPremiumUser = prefs.getBool('is_premium_user') ?? false;
+        final legacy = prefs.getBool('is_premium_user') ?? false;
         _purchaseToken = prefs.getString('purchase_token');
         _productId = prefs.getString('product_id');
+        // Açılışta yalnız boolean'a güvenilmez: son doğrulama (en çok 7 gün),
+        // bilinen bitiş ve hesap eşleşmesi gerekir. Eski sürümden gelen
+        // premium kullanıcı bir kez taşınır (doğrulama anı = şimdi), sonra
+        // internet gelince Play'den yeniden doğrulanır.
+        var snap = await EntitlementSnapshot.load();
+        if (legacy && snap.verifiedAt == null) {
+          snap = EntitlementSnapshot(active: true, ownerUid: prefs.getString('purchase_owner_user_id'), verifiedAt: DateTime.now(), productId: _productId);
+          await snap.save();
+        }
+        String? uid;
+        try {
+          uid = FirebaseAuth.instance.currentUser?.uid;
+        } catch (_) {}
+        _isPremiumUser = legacy && snap.usableOffline(uid, DateTime.now());
         
         final expiryString = prefs.getString('premium_expiry_date');
         if (expiryString != null && expiryString.isNotEmpty) {
@@ -775,7 +786,7 @@ class PremiumProvider extends ChangeNotifier {
       if (!hasInternet) {
         debugPrint('📴 Offline - yerel Google Play kaydı kullanılıyor');
         await _paymentService.loadPremiumStatus();
-        if (_paymentService.isPremiumForCurrentUser()) {
+        if (_paymentService.isPremiumForCurrentUser() && await _paymentService.offlinePremiumFor(_paymentService.currentUserId)) {
           _isPremiumUser = true;
           _premiumExpiryDate = _paymentService.premiumExpiryDate;
           _productId = _paymentService.activeSubscriptionId;
@@ -887,6 +898,11 @@ class PremiumProvider extends ChangeNotifier {
       }
       
       notifyListeners();
+
+      // Sunucu doğrulaması açıksa: yenileme, iptal, iade gibi sunucunun gördüğü
+      // abonelik olayları Analytics'e bir kez yazılır.
+      final uid = _paymentService.currentUserId;
+      if (uid != null) BillingAnalytics.syncServerEvents(uid);
       
       return _isPremiumUser;
     } catch (e) {

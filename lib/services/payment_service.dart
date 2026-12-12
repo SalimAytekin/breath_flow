@@ -2,9 +2,13 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_android/billing_client_wrappers.dart' show SubscriptionOfferDetailsWrapper;
 import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/premium_trigger.dart';
+import 'billing_analytics.dart';
+import 'entitlement_cache.dart';
+import 'purchase_verifier.dart';
 
 /// Gerçek ödeme sistemi servisi
 /// Google Play Billing ve App Store Connect entegrasyonu
@@ -29,6 +33,10 @@ class PaymentService {
   };
   
   List<ProductDetails> _products = [];
+  bool _listening = false;
+
+  /// Başlatılan satın almanın bilgisi (Analytics: deneme mi, hangi kaynak).
+  ({String productId, bool trial, String source})? _pendingPurchase;
   bool _isAvailable = false;
   bool _purchasePending = false;
   String? _queryProductError;
@@ -86,15 +94,39 @@ class PaymentService {
   ProductDetails? basePlanOf(String productId) {
     final list = _products.where((p) => p.id == productId).toList();
     if (list.isEmpty) return null;
+    // Asıl taban plan: teklif kimliği (offerId) olmayan kayıt. Bulunamazsa
+    // (ör. iOS) en yüksek fiyatlı kayıt.
+    for (final p in list) {
+      final o = _offerOf(p);
+      if (o != null && o.offerId == null) return p;
+    }
     list.sort((a, b) => b.rawPrice.compareTo(a.rawPrice));
     return list.first;
   }
 
-  /// Kullanıcının hak kazandığı ücretsiz deneme teklifi. Play yalnız kullanıcının
-  /// uygun olduğu teklifleri döner (daha önce deneme kullananlar görmez).
+  /// Play teklif ayrıntısı (offerId, offerToken, fiyat aşamaları).
+  static SubscriptionOfferDetailsWrapper? _offerOf(ProductDetails p) {
+    if (p is! GooglePlayProductDetails || p.subscriptionIndex == null) return null;
+    final offers = p.productDetails.subscriptionOfferDetails;
+    if (offers == null || p.subscriptionIndex! >= offers.length) return null;
+    return offers[p.subscriptionIndex!];
+  }
+
+  /// Kullanıcının hak kazandığı ücretsiz deneme teklifi: ilk fiyat aşaması 0
+  /// olan bir teklif (offerId'li). Play yalnız kullanıcının uygun olduğu
+  /// teklifleri döner; daha önce deneme kullanan kullanıcı görmez ve ona
+  /// deneme gösterilmez. Deneme yalnız yıllık planda sunulur.
   ProductDetails? freeTrialOf(String productId) {
+    if (productId != _premiumYearlyId) return null;
     for (final p in _products) {
-      if (p.id == productId && p.rawPrice == 0) return p;
+      if (p.id != productId) continue;
+      final o = _offerOf(p);
+      if (o != null) {
+        final first = o.pricingPhases.isEmpty ? null : o.pricingPhases.first;
+        if (o.offerId != null && first != null && first.priceAmountMicros == 0) return p;
+      } else if (p.rawPrice == 0) {
+        return p;
+      }
     }
     return null;
   }
@@ -112,10 +144,46 @@ class PaymentService {
     return switch (m.group(2)) { 'D' => n, 'W' => n * 7, _ => n * 30 };
   }
 
+  @visibleForTesting
+  void debugReset() {
+    _isPremiumActive = false;
+    _purchasePending = false;
+    _pendingPurchase = null;
+    _premiumExpiryDate = null;
+    _wasTrial = false;
+  }
+
+  @visibleForTesting
+  void debugSetProducts(List<ProductDetails> products, {bool available = true}) {
+    _products = products;
+    _isAvailable = available;
+  }
+
+  @visibleForTesting
+  Future<void> debugHandlePurchase(PurchaseDetails d) => _handlePurchase(d);
+
+  @visibleForTesting
+  void debugSetPendingPurchase(String productId, {required bool trial, String source = 'other'}) =>
+      _pendingPurchase = (productId: productId, trial: trial, source: source);
+
   /// Ürünler henüz gelmediyse (ilk açılış, bağlantı) yeniden sorgular.
   Future<void> ensureProducts() async {
     if (!_isAvailable || _products.isNotEmpty) return;
     await _queryProducts();
+  }
+
+  /// Fiyatlar yüklenemediyse "yeniden dene": mağaza bağlantısını ve ürünleri
+  /// baştan sorar.
+  Future<bool> reloadProducts() async {
+    try {
+      if (!_isAvailable) {
+        await initialize();
+      } else {
+        _queryProductError = null;
+        await _queryProducts();
+      }
+    } catch (_) {}
+    return _products.isNotEmpty;
   }
   String? get queryProductError => _queryProductError;
 
@@ -130,7 +198,12 @@ class PaymentService {
         return;
       }
 
-      // Satın alma durumu dinleyicisi
+      // Satın alma durumu dinleyicisi (yeniden denemede ikinci kez kurulmaz)
+      if (_listening) {
+        await _queryProducts();
+        return;
+      }
+      _listening = true;
       _subscription = _inAppPurchase.purchaseStream.listen(
         _onPurchaseUpdated,
         onDone: () => _subscription.cancel(),
@@ -267,29 +340,39 @@ class PaymentService {
       else if (restoreResult == false) {
         // ❌ KESİN BİLGİ: Abonelik yok
         if (kDebugMode) print('⚠️ Aktif abonelik bulunamadı - Premium iptal ediliyor');
+        final snap = await EntitlementSnapshot.load();
         
         // Premium'u kapat
         _isPremiumActive = false;
         _activeSubscriptionId = null;
         _premiumExpiryDate = null;
         await _savePremiumStatus();
+        await EntitlementSnapshot(active: false, ownerUid: _currentUserId, verifiedAt: DateTime.now()).save();
         
         // Expired flag'i set et - Sadece önceden premium ise
         if (wasPremiumBefore && previousOwnerId == _currentUserId) {
           _premiumExpired = true;
           if (kDebugMode) print('🔔 Premium süresi doldu - kullanıcıya bildirilecek');
+          // Denemeden ücretliye geçmeden biten: trial_expired; diğerleri subscription_expired.
+          if (snap.active && snap.ownerUid == _currentUserId) {
+            final at = snap.verifiedAt?.toIso8601String() ?? '';
+            await BillingAnalytics.logOnce(_wasTrial ? BillingAnalytics.trialExpired : BillingAnalytics.subscriptionExpired, 'device|$at',
+                {'product_id': snap.productId ?? 'unknown'});
+          }
           onPremiumExpired?.call();
         }
       }
       else {
-        // ⚠️ HATA / TIMEOUT DURUMU (restoreResult == null)
-        // Kullanıcı isteği üzerine: İnternet hatası varsa premium devam etsin
-        if (wasPremiumBefore && previousOwnerId == _currentUserId) {
-           if (kDebugMode) print('🚨 Bağlantı/Timeout hatası - Premium durumu GEÇİCİ OLARAK KORUNUYOR');
-           // Premium'u iptal etmiyoruz!
-           // _isPremiumActive hala true (loadPremiumStatus'dan geldi)
-           return true; 
+        // ⚠️ HATA / TIMEOUT (çevrimdışı): yalnız son başarılı doğrulama en çok
+        // 7 gün önceyse, bilinen bitiş aşılmadıysa ve aynı hesapsa korunur.
+        final snap = await EntitlementSnapshot.load();
+        if (snap.usableOffline(_currentUserId, DateTime.now())) {
+          if (kDebugMode) print('🚨 Bağlantı yok - son doğrulama geçerli, premium korunuyor');
+          _isPremiumActive = true;
+          return true;
         }
+        _isPremiumActive = false;
+        return false;
       }
       
       // Durumu tekrar yükle (değişiklikleri al)
@@ -306,6 +389,12 @@ class PaymentService {
     }
   }
   
+  /// Çevrimdışıyken bu hesap için premium kullanılabilir mi (bkz. EntitlementSnapshot).
+  Future<bool> offlinePremiumFor(String? uid) async => (await EntitlementSnapshot.load()).usableOffline(uid, DateTime.now());
+
+  /// Son bilinen satın alma ücretsiz denemeyle mi başladı (cihazda).
+  bool _wasTrial = false;
+
   /// Premium expired flag'ini sıfırla
   void clearPremiumExpiredFlag() {
     _premiumExpired = false;
@@ -330,16 +419,29 @@ class PaymentService {
   /// Satın alma işlemini yönet
   Future<void> _handlePurchase(PurchaseDetails purchaseDetails) async {
     try {
+      final pending = _pendingPurchase;
+      final source = pending?.source ?? paywallSource ?? 'other';
+      final plan = purchaseDetails.productID == _premiumYearlyId ? 'yearly' : 'monthly';
       if (purchaseDetails.status == PurchaseStatus.pending) {
+        // Bekleyen ödeme (ör. nakit/onay bekleyen): premium VERİLMEZ, Play
+        // tamamlanınca akış "purchased" ile yeniden gelir.
         _purchasePending = true;
         if (kDebugMode) print('⏳ Satın alma bekleniyor: ${purchaseDetails.productID}');
+        BillingAnalytics.log(BillingAnalytics.purchasePending, {'source': source, 'plan': plan});
         return;
       }
 
       if (purchaseDetails.status == PurchaseStatus.error ||
           purchaseDetails.status == PurchaseStatus.canceled) {
         _purchasePending = false;
+        _pendingPurchase = null;
         if (kDebugMode) print('❌ Satın alma hatası: ${purchaseDetails.error}');
+        if (purchaseDetails.status == PurchaseStatus.canceled) {
+          BillingAnalytics.log(BillingAnalytics.purchaseCancelled, {'source': source, 'plan': plan});
+        } else {
+          BillingAnalytics.log(BillingAnalytics.purchaseFailed, {'source': source, 'plan': plan, 'code': purchaseDetails.error?.code ?? 'unknown'});
+        }
+        if (purchaseDetails.pendingCompletePurchase) await _inAppPurchase.completePurchase(purchaseDetails);
         return;
       }
 
@@ -381,6 +483,17 @@ class PaymentService {
         } else {
           // YENİ SATIN ALMA: Normal işle
           await _processSuccessfulPurchase(purchaseDetails);
+          // Deneme satış sayılmaz. Aynı satın alma bir kez kaydedilir.
+          final trial = pending?.productId == purchaseDetails.productID && pending!.trial;
+          _wasTrial = trial;
+          final first = await BillingAnalytics.rememberFirstSource(source);
+          await BillingAnalytics.logOnce(
+            trial ? BillingAnalytics.trialStarted : BillingAnalytics.subscriptionStarted,
+            'start|${purchaseDetails.purchaseID ?? '${purchaseDetails.productID}|${purchaseDetails.transactionDate}'}',
+            {'source': source, 'first_source': first, 'plan': plan},
+            true,
+          );
+          _pendingPurchase = null;
         }
         
         // Satın alma işlemini tamamla
@@ -418,21 +531,31 @@ class PaymentService {
     _isPremiumActive = true;
     _activeSubscriptionId = productId;
     
-    // Süre hesapla
-    switch (productId) {
-      case _premiumMonthlyId:
-        _premiumExpiryDate = DateTime.now().add(const Duration(days: 30));
-        break;
-      case _premiumYearlyId:
-        _premiumExpiryDate = DateTime.now().add(const Duration(days: 365));
-        break;
-      case _premiumTrialId:
-        _premiumExpiryDate = DateTime.now().add(const Duration(days: 7));
-        break;
+    // Bitiş zamanı cihazda UYDURULMAZ (eskiden 30/365 gün varsayılıyordu):
+    // yalnız sunucu doğrulaması biliyorsa yazılır. Çevrimdışı tolerans son
+    // doğrulama zamanından sayılır (EntitlementSnapshot).
+    _premiumExpiryDate = null;
+    final verifier = PurchaseVerifier.instance;
+    final token = purchaseDetails.verificationData.serverVerificationData;
+    if (verifier != null && token.isNotEmpty) {
+      final v = await verifier.verify(productId: productId, purchaseToken: token);
+      if (v != null) {
+        _isPremiumActive = v.isPremium;
+        _premiumExpiryDate = v.expiresAt;
+        if (v.inTrial) _wasTrial = true;
+      }
     }
     
     // Durumu kaydet
     await _savePremiumStatus();
+    await EntitlementSnapshot(
+      active: _isPremiumActive,
+      ownerUid: _currentUserId,
+      verifiedAt: DateTime.now(),
+      expiresAt: _premiumExpiryDate,
+      productId: productId,
+      source: verifier == null ? 'play' : 'server',
+    ).save();
     
     if (kDebugMode) print('🎉 Premium aktifleştirildi: $productId (Kullanıcı: $_purchaseOwnerUserId)');
   }
@@ -561,6 +684,7 @@ class PaymentService {
     // Ürünü bul: uygunsa ücretsiz deneme teklifi, değilse taban plan.
     // Bulunamazsa başka bir ürün satın alınmaz (yanlış plan ücretlendirilmesin).
     final ProductDetails? product = freeTrialOf(productId) ?? basePlanOf(productId);
+    final trial = product != null && identical(product, freeTrialOf(productId));
     if (product == null) {
       if (kDebugMode) print('❌ Ürün bulunamadı: $productId');
       return false;
@@ -570,10 +694,15 @@ class PaymentService {
     try {
       _purchasePending = true;
       
+      // Satın alma bu Evenly hesabına bağlanır (obfuscatedAccountId = uid özeti;
+      // ham uid Play'e gitmez). Sunucu doğrulaması bu eşleşmeyi kontrol eder.
       final PurchaseParam purchaseParam = PurchaseParam(
         productDetails: product,
-        applicationUserName: null, // Kullanıcı adı (opsiyonel)
+        applicationUserName: _currentUserId == null ? null : PurchaseVerifier.accountIdFor(_currentUserId!),
       );
+      final source = paywallSource ?? 'other';
+      _pendingPurchase = (productId: productId, trial: trial, source: source);
+      BillingAnalytics.log(BillingAnalytics.purchaseStarted, {'source': source, 'plan': productId == _premiumYearlyId ? 'yearly' : 'monthly', 'trial': trial ? 1 : 0});
 
       final bool success = await _inAppPurchase.buyNonConsumable(purchaseParam: purchaseParam);
       

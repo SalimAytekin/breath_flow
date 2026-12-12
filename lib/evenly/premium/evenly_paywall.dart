@@ -2,10 +2,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/analytics/analytics_service.dart';
 import '../../models/premium_trigger.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/premium_provider.dart';
+import '../../services/billing_analytics.dart';
 import '../../services/payment_service.dart';
 import '../../widgets/legal_dialogs.dart';
 import '../assets/evenly_assets.dart';
@@ -19,6 +19,16 @@ class EvenlyPaywall extends StatefulWidget {
   /// özellik adıdır; Analytics'te hangi kilidin satın almaya götürdüğünü ölçer.
   final String source;
   const EvenlyPaywall({super.key, this.source = 'other'});
+
+  /// Kilitli bir özelliğe dokunarak gelindiyse o özellik öne çıkar.
+  static int? featureFor(String source) => switch (source) {
+        'coach' => 0,
+        'journey' => 1,
+        'kcal' || 'progress' => 2,
+        'program' || 'custom_session' => 3,
+        'breath' || 'sounds' || 'mind' || 'sleep_insights' || 'journal' => 4,
+        _ => null,
+      };
 
   static Future<void> open(BuildContext context, {String source = 'other'}) =>
       Navigator.of(context).push(EvPageRoute(builder: (_) => EvenlyPaywall(source: source)));
@@ -42,18 +52,44 @@ class _EvenlyPaywallState extends State<EvenlyPaywall> {
     _Plan('premium_yearly', PremiumOfferType.bundleOffer, 'ev.pay.yearly', 'ev.pay.perYear', best: true),
     _Plan('premium_monthly', PremiumOfferType.specificFeature, 'ev.pay.monthly', 'ev.pay.perMonth'),
   ];
-  int _sel = 0;
+  int _sel = 0; // yıllık varsayılan
   bool _busy = false;
+  bool _bought = false;
+  bool _reloading = false;
 
   @override
   void initState() {
     super.initState();
     PaymentService.instance.paywallSource = widget.source;
-    AnalyticsService.instance.logEvent('paywall_view', {'source': widget.source});
+    BillingAnalytics.log(BillingAnalytics.paywallViewed, {'source': widget.source});
     // Fiyatlar Play'den gelir; ilk açılışta henüz gelmediyse yeniden sor.
     PaymentService.instance.ensureProducts().then((_) {
       if (mounted) setState(() {});
     });
+  }
+
+  @override
+  void dispose() {
+    if (!_bought) BillingAnalytics.log(BillingAnalytics.paywallDismissed, {'source': widget.source});
+    super.dispose();
+  }
+
+  Future<void> _reload() async {
+    setState(() => _reloading = true);
+    await PaymentService.instance.reloadProducts();
+    if (mounted) setState(() => _reloading = false);
+  }
+
+  /// Fiyatlar Play'den geldi mi (gelmediyse satın alma kapalı, yeniden dene).
+  bool get _pricesReady => _plans.every((p) => PaymentService.instance.basePlanOf(p.productId) != null);
+
+  /// Yıllık: toplam ödeme ve aylık karşılığı (yalnız Play fiyatından).
+  String? _yearlyTotal(_Plan p) {
+    if (p.productId != 'premium_yearly') return null;
+    final y = PaymentService.instance.basePlanOf('premium_yearly');
+    if (y == null || y.rawPrice <= 0) return null;
+    final f = NumberFormat.currency(locale: context.locale.toString(), symbol: y.currencySymbol);
+    return 'ev.pay.yearTotal'.tr(args: [y.price, f.format(y.rawPrice / 12)]);
   }
 
   /// Yıllık planın karşılaştırması: aylık fiyatın 12 katı (üstü çizili) ve
@@ -73,12 +109,24 @@ class _EvenlyPaywallState extends State<EvenlyPaywall> {
   /// Ücretsiz deneme gün sayısı (kullanıcı uygunsa ve plan deneme sunuyorsa).
   int? _trialDays(_Plan p) => PaymentService.instance.freeTrialOf(p.productId) == null ? null : (PaymentService.instance.trialDaysOf(p.productId) ?? 7);
 
+  /// Premium özellikleri (2026-12-13 sırası). Yalnız uygulamada olanlar.
   static const _features = [
-    (Icons.route_rounded, 'ev.pay.f1', 'ev.pay.f1Sub'),
-    (Icons.center_focus_strong_rounded, 'ev.pay.f2', 'ev.pay.f2Sub'),
-    (Icons.air_rounded, 'ev.pay.f3', 'ev.pay.f3Sub'),
-    (Icons.nightlight_round, 'ev.pay.f4', 'ev.pay.f4Sub'),
+    (Icons.center_focus_strong_rounded, 'ev.pay.p1', 'ev.pay.p1Sub'),
+    (Icons.route_rounded, 'ev.pay.p2', 'ev.pay.p2Sub'),
+    (Icons.insights_rounded, 'ev.pay.p3', 'ev.pay.p3Sub'),
+    (Icons.dashboard_customize_rounded, 'ev.pay.p4', 'ev.pay.p4Sub'),
+    (Icons.air_rounded, 'ev.pay.p5', 'ev.pay.p5Sub'),
   ];
+
+
+  int? get _highlight => EvenlyPaywall.featureFor(widget.source);
+
+  /// Öne çıkan özellik başta, diğerleri karar verilen sırada.
+  List<(IconData, String, String)> _ordered() {
+    final h = _highlight;
+    if (h == null) return _features;
+    return [_features[h], for (var i = 0; i < _features.length; i++) if (i != h) _features[i]];
+  }
 
   String _price(_Plan p) {
     // Uydurma fiyat gösterilmez: Play'den gelmediyse boş çizgi.
@@ -106,6 +154,7 @@ class _EvenlyPaywallState extends State<EvenlyPaywall> {
       final ok = await premium.purchasePremium(plan.offer);
       if (!mounted) return;
       if (ok) {
+        _bought = true;
         Navigator.of(context).pop();
         _snack(premium.isTestMode ? 'ev.pay.testDone' : 'ev.pay.started');
       } else {
@@ -143,17 +192,28 @@ class _EvenlyPaywallState extends State<EvenlyPaywall> {
       bottom: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          EvButton(
-            already
-                ? 'ev.pay.already'.tr()
-                : (_trialDays(_plans[_sel]) != null ? 'ev.pay.ctaTrial'.tr(args: ['${_trialDays(_plans[_sel])}']) : 'ev.pay.cta'.tr()),
-            kind: EvButtonKind.breath,
-            onPressed: already || !signedIn || _busy ? null : _buy,
-          ),
+          if (!already && !_pricesReady) ...[
+            Text('ev.pay.pricesFailed'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
+            const SizedBox(height: 6),
+            EvButton('ev.pay.retry'.tr(), kind: EvButtonKind.secondary, icon: Icons.refresh_rounded, onPressed: _reloading ? null : _reload),
+          ] else
+            EvButton(
+              already
+                  ? 'ev.pay.already'.tr()
+                  : (_trialDays(_plans[_sel]) != null ? 'ev.pay.ctaTrial'.tr(args: ['${_trialDays(_plans[_sel])}']) : 'ev.pay.cta'.tr()),
+              kind: EvButtonKind.breath,
+              onPressed: already || !signedIn || _busy ? null : _buy,
+            ),
           if (!signedIn) ...[
             const SizedBox(height: 6),
             Text('ev.pay.signIn'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
           ],
+          // Kapatıp ücretsiz devam etmek her zaman açıkça görünür.
+          if (!already)
+            TextButton(
+              onPressed: () => Navigator.of(context).maybePop(),
+              child: Text('ev.pay.continueFree'.tr(), style: EvenlyText.bodyStrong.copyWith(color: EvenlyColors.textBody)),
+            ),
         ],
       ),
       child: ListView(
@@ -177,9 +237,17 @@ class _EvenlyPaywallState extends State<EvenlyPaywall> {
           const SizedBox(height: 8),
           Text('ev.pay.sub'.tr(), style: EvenlyText.body, textAlign: TextAlign.center),
           const SizedBox(height: 24),
-          for (final (icon, title, sub) in _features)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 14),
+          for (final (i, (icon, title, sub)) in _ordered().indexed)
+            Container(
+              margin: const EdgeInsets.only(bottom: 14),
+              padding: i == 0 && _highlight != null ? const EdgeInsets.all(12) : EdgeInsets.zero,
+              decoration: i == 0 && _highlight != null
+                  ? BoxDecoration(
+                      color: EvenlyColors.surfaceBreath,
+                      borderRadius: BorderRadius.circular(EvenlySpace.radiusTile),
+                      border: Border.all(color: EvenlyColors.breath.withValues(alpha: 0.6)),
+                    )
+                  : null,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -209,9 +277,12 @@ class _EvenlyPaywallState extends State<EvenlyPaywall> {
               price: _price(_plans[i]),
               was: _yearlyCompare(_plans[i])?.was,
               saveText: _yearlyCompare(_plans[i]) == null ? null : 'ev.pay.save'.tr(args: ['${_yearlyCompare(_plans[i])!.percent}']),
-              period: _trialDays(_plans[i]) != null
-                  ? 'ev.pay.trialLine'.tr(args: ['${_trialDays(_plans[i])}', _price(_plans[i])])
-                  : _plans[i].periodKey.tr(),
+              period: [
+                _trialDays(_plans[i]) != null
+                    ? 'ev.pay.trialLine'.tr(args: ['${_trialDays(_plans[i])}', _price(_plans[i])])
+                    : _plans[i].periodKey.tr(),
+                if (_yearlyTotal(_plans[i]) != null) _yearlyTotal(_plans[i])!,
+              ].join('\n'),
               best: _plans[i].best,
               selected: _sel == i,
               onTap: () => setState(() => _sel = i),

@@ -39,6 +39,7 @@ import 'package:breathe_flow/providers/theme_provider.dart';
 import 'package:breathe_flow/core/analytics/analytics_service.dart';
 import 'package:breathe_flow/core/crashlytics/crashlytics_service.dart';
 import 'package:breathe_flow/services/payment_service.dart';
+import 'package:breathe_flow/services/purchase_verifier.dart';
 import 'package:breathe_flow/services/ab_test_service.dart';
 import 'package:breathe_flow/services/notification_service.dart';
 import 'package:timezone/data/latest.dart' as tz;
@@ -193,7 +194,8 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => BodyProfile()),
         ChangeNotifierProvider(create: (_) => BodyProgress()),
         ChangeNotifierProxyProvider<BodyProgress, CoachAccess>(
-          create: (_) => CoachAccess(),
+          // Sunucu doğrulaması açıksa kamera hakkı sunucu saatiyle de kaydedilir.
+          create: (_) => CoachAccess(remote: PurchaseVerifier.instance?.claimCoachSession),
           update: (_, progress, access) => (access ?? CoachAccess())..bind(progress),
         ),
         ChangeNotifierProvider(create: (_) => CoachHistory()),
