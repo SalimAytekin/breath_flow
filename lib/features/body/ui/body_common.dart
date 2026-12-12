@@ -166,12 +166,26 @@ SessionRecord? lastJourneySession(BodyProgress progress) {
   return null;
 }
 
-void openJourneySession(BuildContext context) =>
-    Navigator.of(context).push(EvPageRoute(builder: (_) => const SessionPreviewScreen.journey()));
+/// Yolculukta ücretsiz kullanıcıya yalnız ilk seans açıktır (yeniden
+/// başlatılan yolculuk yeni bir ücretsiz seans vermez).
+bool journeySessionOpen(BuildContext context) =>
+    isPremium(context) || !context.read<BodyProgress>().history.any((r) => r.programId == BodyProgress.journeyId);
+
+/// Premium programda ücretsiz kullanıcıya yalnız ilk seans açıktır.
+bool programSessionOpen(BuildContext context, Program p) =>
+    isPremium(context) || p.isSessionFree(doneSessions: context.read<BodyProgress>().completedFor(p.id));
+
+void openJourneySession(BuildContext context) {
+  if (!journeySessionOpen(context)) {
+    showEvenlyPremium(context);
+    return;
+  }
+  Navigator.of(context).push(EvPageRoute(builder: (_) => const SessionPreviewScreen.journey()));
+}
 
 /// Seansı başlatır: ücretsiz değilse premium penceresini açar.
 void openSession(BuildContext context, Program p, int index) {
-  if (!p.isSessionFree(index) && !isPremium(context)) {
+  if (!programSessionOpen(context, p)) {
     showEvenlyPremium(context);
     return;
   }
@@ -209,8 +223,9 @@ class ProgramCard extends StatelessWidget {
       if (program.isPlan) 'ev.unit.weeks'.tr(args: ['${program.weeks}']),
       levelLabel(program.level),
     ].join(' · ');
+    final tried = context.watch<BodyProgress>().completedFor(program.id) > 0;
     final Widget? tag = program.premium && !premium
-        ? (program.freeWeeks > 0
+        ? (!tried
             ? EvPill('ev.tag.freeStart'.tr(), color: EvenlyColors.move, onColor: EvenlyColors.onMove)
             : EvPill('ev.tag.premium'.tr(), color: EvenlyColors.breath, onColor: EvenlyColors.background, icon: Icons.lock_rounded))
         : (!program.premium ? EvPill('ev.tag.free'.tr(), color: EvenlyColors.background.withValues(alpha: 0.72), onColor: EvenlyColors.move) : null);

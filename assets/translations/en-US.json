@@ -1338,7 +1338,8 @@
       "weeklyPlan": "Weekly plan",
       "week": "Week {}",
       "leave": "Leave program",
-      "switchTo": "Switch to this program"
+      "switchTo": "Switch to this program",
+      "firstFree": "First session free"
     },
     "pref": {
       "noJumping": "No jumping",
@@ -1427,7 +1428,7 @@
     },
     "tag": {
       "free": "Free",
-      "freeStart": "Start free",
+      "freeStart": "First session free",
       "premium": "Premium"
     },
     "custom": {
@@ -1728,7 +1729,8 @@
         "hold": "Time held in position",
         "movement": "Only whether you are moving (no reps or form)",
         "formBeta": "Some form tips (not a full form analysis)"
-      }
+      },
+      "trialsOver": "Your free camera sessions are used up. Go Premium for unlimited use."
     },
     "cap": {
       "repsAndRange": "Reps and range of motion",

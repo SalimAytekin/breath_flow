@@ -1343,7 +1343,8 @@
       "weeklyPlan": "Haftalık plan",
       "week": "{}. hafta",
       "leave": "Programı bırak",
-      "switchTo": "Bu programa geç"
+      "switchTo": "Bu programa geç",
+      "firstFree": "İlk seans ücretsiz"
     },
     "pref": {
       "noJumping": "Zıplama olmasın",
@@ -1432,7 +1433,7 @@
     },
     "tag": {
       "free": "Ücretsiz",
-      "freeStart": "Ücretsiz başla",
+      "freeStart": "İlk seans ücretsiz",
       "premium": "Premium"
     },
     "custom": {
@@ -1733,7 +1734,8 @@
         "hold": "Pozisyonda kalınan süre",
         "movement": "Yalnız hareket edip etmediğin (tekrar ve form ölçülmez)",
         "formBeta": "Bazı form uyarıları (tam form analizi değildir)"
-      }
+      },
+      "trialsOver": "Ücretsiz kamera hakların bitti. Premium ile sınırsız kullan."
     },
     "cap": {
       "repsAndRange": "Tekrar ve hareket açıklığı",

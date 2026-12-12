@@ -133,6 +133,13 @@ void main() {
     expect(pr.where((p) => p.isPlan && (!p.premium || p.freeWeeks > 0)), isNotEmpty);
   });
 
+  test('premium programda ücretsiz kullanıcıya yalnız ilk seans açık', () {
+    for (final p in pr) {
+      expect(p.isSessionFree(doneSessions: 0), isTrue, reason: p.id);
+      expect(p.isSessionFree(doneSessions: 1), !p.premium, reason: p.id);
+    }
+  });
+
   test('recommend hedefe uygun program döndürür', () {
     final content = BodyContent.fromData(ex, pr);
     for (final g in Goal.values) {

@@ -13,6 +13,7 @@ import '../../features/body/ui/coach_message_widgets.dart';
 import '../../features/body/ui/gains_widgets.dart';
 import '../../features/body/ui/journey_widgets.dart';
 import '../../features/coach/application/coach_catalog.dart';
+import '../access/evenly_access.dart';
 import '../assets/evenly_assets.dart';
 import '../mind/mind_catalog.dart';
 import '../mind/mind_need_card.dart';
@@ -308,7 +309,11 @@ class _CoachTeaser extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  beta > 0 ? 'ev.today.coachSub'.tr(args: ['${access.remaining}']) : 'ev.today.coachSubNone'.tr(),
+                  beta == 0
+                      ? 'ev.today.coachSubNone'.tr()
+                      : context.watch<EvenlyAccess>().isPremium
+                          ? 'ev.coach.premiumUnlimited'.tr()
+                          : 'ev.today.coachSub'.tr(args: ['${access.remaining}']),
                   style: EvenlyText.small,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,

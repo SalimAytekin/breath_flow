@@ -803,7 +803,7 @@ class BodyProgress extends ChangeNotifier {
 /// AI koçu premium almadan denemek için ücretsiz seans hakkı.
 class CoachAccess extends ChangeNotifier {
   static const _key = 'evenly_coach_trials_used';
-  static const freeTrials = 3;
+  static const freeTrials = 5;
   int used = 0;
 
   CoachAccess() {

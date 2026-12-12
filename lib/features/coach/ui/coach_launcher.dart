@@ -22,9 +22,9 @@ import '../../body/ui/body_common.dart';
 /// native katman yalnızca landmark üretir. Doğruluk ölçütleri karşılanana kadar
 /// tüm hareketler "Beta · doğrulanmadı"dır.
 ///
-/// Erişim kuralı: beta hareketler ücretsiz deneme hakkını HARCAMAZ ve premium
-/// gerektirmez (henüz doğrulanmamış bir özellik için hak tüketmek adil değil).
-/// Hak/premium kontrolü yalnızca doğrulanmış hareketlerde uygulanır.
+/// Erişim kuralı (2026-12 kararı): ücretsiz kullanıcının 5 kamera hakkı var;
+/// her kamera seansı (seans içinde her yeni hareket) bir hak harcar. Premium
+/// sınırsız.
 ///
 /// Eski native akış (ExerciseCoachingActivity + NeckSideBendAnalyzer) referans
 /// olarak kodda duruyor ama buradan açılmıyor; bkz. docs/coach/ARCHITECTURE.md.
@@ -52,7 +52,8 @@ abstract final class CoachLauncher {
   }
 
   /// Bu hareket deneme hakkı tüketir mi? Yalnızca doğrulanmış hareketler.
-  static bool consumesTrial(Exercise e) => e.camera.status == CameraStatus.validated;
+  /// Ücretsiz kullanıcıda her kamera seansı bir hak harcar (5 hak, tüm hareketler).
+  static bool consumesTrial(Exercise e) => true;
 
   static Future<void> start(BuildContext context, Exercise e) async {
     final spec = CoachSpecs.byAnalyzerKey(e.camera.analyzerKey);
@@ -71,7 +72,7 @@ abstract final class CoachLauncher {
       backgroundColor: EvenlyColors.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-      builder: (ctx) => _BetaSheet(remaining: premium || !consumesTrial(e) ? null : access.remaining, free: beta),
+      builder: (ctx) => _BetaSheet(remaining: premium ? null : access.remaining, free: false),
     );
     if (ok != true || !context.mounted) return;
     if (consumesTrial(e)) await access.consume(premium);

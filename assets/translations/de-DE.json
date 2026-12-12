@@ -1325,7 +1325,8 @@
       "weeklyPlan": "Weekly plan",
       "week": "Week {}",
       "leave": "Leave program",
-      "switchTo": "Switch to this program"
+      "switchTo": "Switch to this program",
+      "firstFree": "Erste Einheit kostenlos"
     },
     "pref": {
       "noJumping": "No jumping",
@@ -1414,7 +1415,7 @@
     },
     "tag": {
       "free": "Free",
-      "freeStart": "Start free",
+      "freeStart": "Erste Einheit gratis",
       "premium": "Premium"
     },
     "custom": {
@@ -1715,7 +1716,8 @@
         "hold": "Haltezeit in Position",
         "movement": "Nur, ob du dich bewegst (keine Wiederholungen oder Technik)",
         "formBeta": "Einige Technik-Hinweise (keine vollständige Technikanalyse)"
-      }
+      },
+      "trialsOver": "Deine kostenlosen Kamera-Einheiten sind aufgebraucht. Mit Premium unbegrenzt nutzen."
     },
     "cap": {
       "repsAndRange": "Reps and range of motion",

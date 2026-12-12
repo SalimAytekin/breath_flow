@@ -376,10 +376,8 @@ class Program {
   /// Plan içinde n'inci seansın (0'dan) şablonu.
   SessionTemplate templateFor(int sessionIndex) => sessions[sessionIndex % sessions.length];
 
-  /// Ücretsiz kullanıcı bu seansı açabilir mi?
-  bool isSessionFree(int sessionIndex) {
-    if (!premium) return true;
-    if (freeWeeks <= 0) return false;
-    return sessionIndex < freeWeeks * sessionsPerWeek;
-  }
+  /// Ücretsiz kullanıcı bu seansı açabilir mi? Premium programda yalnız ilk
+  /// seans ([doneSessions] 0 iken) ücretsizdir (2026-12 kararı: uzun ücretsiz
+  /// dönem yerine tek seansla tanıtım). [freeWeeks] artık kullanılmıyor.
+  bool isSessionFree({required int doneSessions}) => !premium || doneSessions == 0;
 }

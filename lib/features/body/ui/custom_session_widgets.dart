@@ -7,15 +7,26 @@ import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
 import '../data/body_content.dart';
 import '../domain/custom_session.dart';
+import 'body_common.dart' show isPremium, showEvenlyPremium;
 import 'body_labels.dart';
 import 'custom_session_screen.dart';
 import 'exercise_media.dart';
 import 'session_player_screen.dart';
 
-void openCustomSessionEditor(BuildContext context, {CustomSession? session, String? firstExerciseId}) =>
-    Navigator.of(context).push(EvPageRoute(builder: (_) => CustomSessionScreen(initial: session, firstExerciseId: firstExerciseId)));
+/// Kendi seansını oluşturma ve oynatma premium (ücretsizde premium penceresi).
+void openCustomSessionEditor(BuildContext context, {CustomSession? session, String? firstExerciseId}) {
+  if (!isPremium(context)) {
+    showEvenlyPremium(context);
+    return;
+  }
+  Navigator.of(context).push(EvPageRoute(builder: (_) => CustomSessionScreen(initial: session, firstExerciseId: firstExerciseId)));
+}
 
 Future<void> playCustomSession(BuildContext context, CustomSession s) async {
+  if (!isPremium(context)) {
+    showEvenlyPremium(context);
+    return;
+  }
   final built = s.build(context.read<BodyContent>().exercise);
   if (built.items.isEmpty) return;
   final nav = Navigator.of(context);

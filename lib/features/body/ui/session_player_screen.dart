@@ -12,7 +12,7 @@ import '../domain/journey_v2/engine.dart';
 import '../domain/journey_v2/readiness.dart';
 import '../domain/journey_v2/swap.dart';
 import '../application/journey_logs.dart';
-import 'body_common.dart' show journeyEngineV2, journeyUserOf;
+import 'body_common.dart' show isPremium, journeyEngineV2, journeyUserOf, showEvenlyPremium;
 import 'journey_v2_widgets.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
@@ -77,6 +77,9 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
   DateTime? _lastRepAt;
   int _lastReps = 0;
 
+  /// Bu seansta kamerayla izlenip ücretsiz haktan düşülen hareketler.
+  final Set<String> _coachCharged = {};
+
   MovementSpec? _specFor(Exercise e) => CoachLauncher.isAvailable(e) ? CoachSpecs.byAnalyzerKey(e.camera.analyzerKey) : null;
 
   /// Şu anki hareket kamerayla izleniyor mu?
@@ -115,6 +118,16 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
     _syncCoach(announce: false);
   }
 
+  /// Ücretsiz kamera hakları bitti: kamerayı kapat, seans kamerasız sürer.
+  void _coachLimitReached() {
+    if (!mounted || _coach == null) return;
+    _toggleCoach();
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
+      content: Text('ev.coach.trialsOver'.tr()),
+      action: SnackBarAction(label: 'ev.pay.cta'.tr(), onPressed: () => showEvenlyPremium(context)),
+    ));
+  }
+
   void _toggleVoice() {
     setState(() => _voice.enabled = !_voice.enabled);
     context.read<BodyProfile>().setVoice(_voice.enabled);
@@ -131,6 +144,10 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
         ..canCountWork = null;
       old.removeListener(_onCoachChange);
       old.dispose();
+      return;
+    }
+    if (!isPremium(context) && context.read<CoachAccess>().remaining <= 0) {
+      showEvenlyPremium(context);
       return;
     }
     _c.setPaused(true);
@@ -153,6 +170,17 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
       return;
     }
     if (_coachExId != ex.id) {
+      // Ücretsiz kullanıcı: kamerayla yapılan her yeni hareket bir hak harcar
+      // (5 hak). Hak bitince kamera kapanır ve premium önerilir.
+      if (!isPremium(context) && !_coachCharged.contains(ex.id)) {
+        final access = context.read<CoachAccess>();
+        if (access.remaining <= 0) {
+          WidgetsBinding.instance.addPostFrameCallback((_) => _coachLimitReached());
+          return;
+        }
+        _coachCharged.add(ex.id);
+        access.consume(false);
+      }
       coach.switchSpec(spec, targetHoldMs: _c.isReps ? null : _c.dosage.amount * 1000);
       _coachExId = ex.id;
       _repBase = 0;

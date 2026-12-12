@@ -7,6 +7,7 @@ import '../evenly/theme/evenly_theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/app_spacing.dart';
 import '../providers/audio_provider.dart';
 import '../providers/premium_provider.dart';
@@ -57,6 +58,9 @@ with TickerProviderStateMixin {
     
     // 🔔 Premium süresi doldu kontrolü (uygulama açılışında)
     _checkPremiumExpired();
+
+    // Kayıttan sonra ilk açılışta premium penceresi bir kez gösterilir.
+    _maybeShowIntroPaywall();
     
     // 🔔 Premium süresi doldu callback'ini dinle (runtime'da)
     PaymentService.instance.onPremiumExpired = () {
@@ -81,6 +85,20 @@ with TickerProviderStateMixin {
     };
   }
   
+  static const _introPaywallKey = 'evenly_intro_paywall_shown_v1';
+
+  /// Onboarding ve hesap açıldıktan sonra ana ekrana ilk gelişte premium
+  /// penceresi bir kez açılır (kapatılabilir). Premium kullanıcıya gösterilmez.
+  Future<void> _maybeShowIntroPaywall() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (prefs.getBool(_introPaywallKey) ?? false) return;
+    await prefs.setBool(_introPaywallKey, true);
+    // Açılıştaki otomatik geri yükleme sonuçlansın diye kısa bekleme.
+    await Future<void>.delayed(const Duration(milliseconds: 900));
+    if (!mounted || context.read<PremiumProvider>().isPremiumUser) return;
+    EvenlyPaywall.open(context);
+  }
+
   /// Premium süresi dolmuş mu kontrol et ve dialog göster
   void _checkPremiumExpired() {
     WidgetsBinding.instance.addPostFrameCallback((_) {

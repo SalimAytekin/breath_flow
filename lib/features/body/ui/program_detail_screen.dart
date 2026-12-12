@@ -26,7 +26,7 @@ class ProgramDetailScreen extends StatelessWidget {
     final isActive = progress.activeProgramId == p.id;
     final next = p.isPlan ? done.clamp(0, p.totalSessions - 1) : 0;
     final first = buildFor(context, p, next);
-    final locked = !p.isSessionFree(next) && !premium;
+    final locked = !premium && !p.isSessionFree(doneSessions: done);
     final gear = context.read<BodyContent>().gearFor(p).toList()..sort((a, b) => a.index.compareTo(b.index));
     final owned = context.watch<BodyProfile>().equipment;
     final missing = gear.where((g) => !owned.contains(g)).toList();
@@ -91,9 +91,9 @@ class ProgramDetailScreen extends StatelessWidget {
               maxLines: 3,
             ),
           ],
-          if (p.premium && p.freeWeeks > 0 && !premium) ...[
+          if (p.premium && done == 0 && !premium) ...[
             const SizedBox(height: 10),
-            EvMeta(Icons.lock_open_rounded, 'ev.plan.freeWeeks'.tr(args: ['${p.freeWeeks}']), color: EvenlyColors.move),
+            EvMeta(Icons.lock_open_rounded, 'ev.plan.firstFree'.tr(), color: EvenlyColors.move),
           ],
           if (p.goals.contains(Goal.loseWeight)) ...[
             const SizedBox(height: 10),
