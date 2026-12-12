@@ -1987,7 +1987,10 @@
       "cannotStart": "Couldn't start the purchase. Please try again.",
       "expiredTitle": "Your Premium has ended",
       "expiredBody": "Locked programs and sounds are locked again. Your journey and progress are still here.",
-      "renew": "Renew"
+      "renew": "Renew",
+      "ctaTrial": "{} Tage kostenlos testen",
+      "trialLine": "{} Tage kostenlos, danach {} / Jahr",
+      "legalTrial": "Die kostenlose Testphase dauert {} Tage. Wenn du nicht mindestens 24 Stunden vor ihrem Ende in Google Play kündigst, wird der Jahrespreis berechnet und das Abo verlängert sich jährlich bis zur Kündigung."
     },
     "sleep": {
       "title": "Sleep",

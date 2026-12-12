@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:in_app_purchase/in_app_purchase.dart';
+import 'package:in_app_purchase_android/in_app_purchase_android.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/premium_trigger.dart';
 
@@ -73,6 +74,45 @@ class PaymentService {
   bool get isAvailable => _isAvailable;
   bool get purchasePending => _purchasePending;
   List<ProductDetails> get products => _products;
+
+  /// Play Billing (5+) bir aboneliğin her teklifini (ör. yıllıkta ücretsiz
+  /// deneme, taban plan) aynı kimlikle ayrı bir [ProductDetails] olarak döner;
+  /// listenin ilki deneme teklifi olabilir ("₺0"). Gösterilecek fiyat taban
+  /// planınkidir: aynı kimlikteki en yüksek fiyatlı kayıt.
+  ProductDetails? basePlanOf(String productId) {
+    final list = _products.where((p) => p.id == productId).toList();
+    if (list.isEmpty) return null;
+    list.sort((a, b) => b.rawPrice.compareTo(a.rawPrice));
+    return list.first;
+  }
+
+  /// Kullanıcının hak kazandığı ücretsiz deneme teklifi. Play yalnız kullanıcının
+  /// uygun olduğu teklifleri döner (daha önce deneme kullananlar görmez).
+  ProductDetails? freeTrialOf(String productId) {
+    for (final p in _products) {
+      if (p.id == productId && p.rawPrice == 0) return p;
+    }
+    return null;
+  }
+
+  /// Ücretsiz denemenin gün sayısı (Play teklifindeki süre, ör. P7D / P1W).
+  int? trialDaysOf(String productId) {
+    final p = freeTrialOf(productId);
+    if (p is! GooglePlayProductDetails || p.subscriptionIndex == null) return null;
+    final offers = p.productDetails.subscriptionOfferDetails;
+    if (offers == null || p.subscriptionIndex! >= offers.length) return null;
+    final period = offers[p.subscriptionIndex!].pricingPhases.first.billingPeriod;
+    final m = RegExp(r'^P(\d+)([DWM])$').firstMatch(period);
+    if (m == null) return null;
+    final n = int.parse(m.group(1)!);
+    return switch (m.group(2)) { 'D' => n, 'W' => n * 7, _ => n * 30 };
+  }
+
+  /// Ürünler henüz gelmediyse (ilk açılış, bağlantı) yeniden sorgular.
+  Future<void> ensureProducts() async {
+    if (!_isAvailable || _products.isNotEmpty) return;
+    await _queryProducts();
+  }
   String? get queryProductError => _queryProductError;
 
   /// Ödeme sistemini başlat
@@ -513,21 +553,14 @@ class PaymentService {
       print('📦 Mevcut ürünler: ${_products.map((p) => '${p.id}: ${p.price}').toList()}');
     }
 
-    // Ürünü bul
-    ProductDetails? product;
-    try {
-      product = _products.firstWhere((p) => p.id == productId);
-      if (kDebugMode) print('✅ Ürün bulundu: ${product.id} - ${product.price}');
-    } catch (e) {
-      if (kDebugMode) print('⚠️ Ürün bulunamadı: $productId, fallback kullanılacak');
-      if (_products.isNotEmpty) {
-        product = _products.first; // Fallback
-        if (kDebugMode) print('⚠️ Fallback ürün: ${product.id} - ${product.price}');
-      } else {
-        if (kDebugMode) print('❌ Hiç ürün yok!');
-        return false;
-      }
+    // Ürünü bul: uygunsa ücretsiz deneme teklifi, değilse taban plan.
+    // Bulunamazsa başka bir ürün satın alınmaz (yanlış plan ücretlendirilmesin).
+    final ProductDetails? product = freeTrialOf(productId) ?? basePlanOf(productId);
+    if (product == null) {
+      if (kDebugMode) print('❌ Ürün bulunamadı: $productId');
+      return false;
     }
+    if (kDebugMode) print('✅ Ürün: ${product.id} - ${product.price}');
 
     try {
       _purchasePending = true;

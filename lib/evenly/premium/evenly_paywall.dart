@@ -25,22 +25,33 @@ class EvenlyPaywall extends StatefulWidget {
 
 class _Plan {
   final String productId;
-  final String fallbackPrice;
   final PremiumOfferType offer;
   final String nameKey;
   final String periodKey;
   final bool best;
-  const _Plan(this.productId, this.fallbackPrice, this.offer, this.nameKey, this.periodKey, {this.best = false});
+  const _Plan(this.productId, this.offer, this.nameKey, this.periodKey, {this.best = false});
 }
 
 class _EvenlyPaywallState extends State<EvenlyPaywall> {
   // Eşleme eski diyalogla aynı: aylık = specificFeature, yıllık = bundleOffer.
   static const _plans = [
-    _Plan('premium_yearly', '₺419,99', PremiumOfferType.bundleOffer, 'ev.pay.yearly', 'ev.pay.perYear', best: true),
-    _Plan('premium_monthly', '₺69,99', PremiumOfferType.specificFeature, 'ev.pay.monthly', 'ev.pay.perMonth'),
+    _Plan('premium_yearly', PremiumOfferType.bundleOffer, 'ev.pay.yearly', 'ev.pay.perYear', best: true),
+    _Plan('premium_monthly', PremiumOfferType.specificFeature, 'ev.pay.monthly', 'ev.pay.perMonth'),
   ];
   int _sel = 0;
   bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Fiyatlar Play'den gelir; ilk açılışta henüz gelmediyse yeniden sor.
+    PaymentService.instance.ensureProducts().then((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  /// Ücretsiz deneme gün sayısı (kullanıcı uygunsa ve plan deneme sunuyorsa).
+  int? _trialDays(_Plan p) => PaymentService.instance.freeTrialOf(p.productId) == null ? null : (PaymentService.instance.trialDaysOf(p.productId) ?? 7);
 
   static const _features = [
     (Icons.route_rounded, 'ev.pay.f1', 'ev.pay.f1Sub'),
@@ -50,11 +61,8 @@ class _EvenlyPaywallState extends State<EvenlyPaywall> {
   ];
 
   String _price(_Plan p) {
-    try {
-      return PaymentService.instance.products.firstWhere((x) => x.id == p.productId).price;
-    } catch (_) {
-      return p.fallbackPrice;
-    }
+    // Uydurma fiyat gösterilmez: Play'den gelmediyse boş çizgi.
+    return PaymentService.instance.basePlanOf(p.productId)?.price ?? '—';
   }
 
   void _snack(String key, {bool error = false}) {
@@ -116,7 +124,9 @@ class _EvenlyPaywallState extends State<EvenlyPaywall> {
         mainAxisSize: MainAxisSize.min,
         children: [
           EvButton(
-            already ? 'ev.pay.already'.tr() : 'ev.pay.cta'.tr(),
+            already
+                ? 'ev.pay.already'.tr()
+                : (_trialDays(_plans[_sel]) != null ? 'ev.pay.ctaTrial'.tr(args: ['${_trialDays(_plans[_sel])}']) : 'ev.pay.cta'.tr()),
             kind: EvButtonKind.breath,
             onPressed: already || !signedIn || _busy ? null : _buy,
           ),
@@ -177,7 +187,9 @@ class _EvenlyPaywallState extends State<EvenlyPaywall> {
             _PlanCard(
               name: _plans[i].nameKey.tr(),
               price: _price(_plans[i]),
-              period: _plans[i].periodKey.tr(),
+              period: _trialDays(_plans[i]) != null
+                  ? 'ev.pay.trialLine'.tr(args: ['${_trialDays(_plans[i])}', _price(_plans[i])])
+                  : _plans[i].periodKey.tr(),
               best: _plans[i].best,
               selected: _sel == i,
               onTap: () => setState(() => _sel = i),
@@ -185,7 +197,11 @@ class _EvenlyPaywallState extends State<EvenlyPaywall> {
             const SizedBox(height: 10),
           ],
           const SizedBox(height: 6),
-          Text('ev.pay.legal'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
+          Text(
+            _trialDays(_plans[_sel]) != null ? 'ev.pay.legalTrial'.tr(args: ['${_trialDays(_plans[_sel])}']) : 'ev.pay.legal'.tr(),
+            style: EvenlyText.small,
+            textAlign: TextAlign.center,
+          ),
           const SizedBox(height: 8),
           Wrap(
             alignment: WrapAlignment.center,

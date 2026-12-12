@@ -2005,7 +2005,10 @@
       "cannotStart": "Satın alma başlatılamadı. Lütfen tekrar dene.",
       "expiredTitle": "Premium süren doldu",
       "expiredBody": "Kilitli programlar ve sesler yeniden kilitlendi. Yolculuğun ve ilerlemen yerinde duruyor.",
-      "renew": "Yenile"
+      "renew": "Yenile",
+      "ctaTrial": "{} gün ücretsiz dene",
+      "trialLine": "{} gün ücretsiz, sonra {} / yıl",
+      "legalTrial": "Ücretsiz deneme {} gün sürer. Deneme bitmeden en az 24 saat önce Google Play'den iptal etmezsen yıllık ücret alınır; abonelik iptal edilene kadar her yıl otomatik yenilenir."
     },
     "sleep": {
       "title": "Uyku",
