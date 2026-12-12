@@ -8,6 +8,7 @@ import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../evenly/access/evenly_access.dart';
+import '../../../evenly/access/free_tier.dart';
 import '../application/body_state.dart';
 import '../data/body_content.dart';
 import '../domain/body_models.dart';
@@ -28,6 +29,20 @@ import 'session_preview_screen.dart';
 bool isPremium(BuildContext context) => context.read<EvenlyAccess>().isPremium;
 
 void showEvenlyPremium(BuildContext context, {String source = 'other'}) => EvenlyPaywall.open(context, source: source);
+
+/// Kamera koçu hakkının kısa açıklaması (premium / kalan / sıradaki tarih).
+String coachAllowanceText(BuildContext context, CoachAccess access, bool premium) {
+  if (premium) return 'ev.coach.premiumUnlimited'.tr();
+  final a = access.allowance;
+  if (a.initialLeft > 0) return 'ev.coach.sessionsLeft'.tr(args: ['${a.initialLeft}']);
+  if (a.available) return 'ev.coach.weeklyReady'.tr();
+  return 'ev.coach.nextFreeShort'.tr(args: [DateFormat('d MMMM', context.locale.toString()).format(a.nextAt!)]);
+}
+
+/// Ücretsiz kamera hakkı yokken: sıradaki ücretsiz kamera seansının zamanı.
+String coachNextFreeText(BuildContext context, DateTime? next) => next == null
+    ? 'ev.coach.noFreeNow'.tr()
+    : 'ev.coach.nextFree'.tr(args: [DateFormat('d MMMM', context.locale.toString()).format(next)]);
 
 /// Bir programın kullanıcıya göre kurulmuş n'inci seansı.
 BuiltSession buildFor(BuildContext context, Program p, int index, {SessionLength length = SessionLength.standard}) {
@@ -166,31 +181,24 @@ SessionRecord? lastJourneySession(BodyProgress progress) {
   return null;
 }
 
-/// Yolculukta ücretsiz kullanıcıya yalnız ilk seans açıktır (yeniden
-/// başlatılan yolculuk yeni bir ücretsiz seans vermez).
+/// Kişisel yolculuk: ücretsiz kullanıcının ilk [FreeTier.journeySessions]
+/// TAMAMLANMIŞ seansı açık. Yarım bırakılan seans sayılmaz; yolculuğu baştan
+/// başlatmak ya da değiştirmek hakkı yenilemez (tüm yolculuklar birlikte sayılır).
 bool journeySessionOpen(BuildContext context) =>
-    isPremium(context) || !context.read<BodyProgress>().history.any((r) => r.programId == BodyProgress.journeyId);
+    isPremium(context) || context.read<BodyProgress>().journeyFullSessions < FreeTier.journeySessions;
 
 /// Premium programda ücretsiz kullanıcıya yalnız ilk seans açıktır.
 bool programSessionOpen(BuildContext context, Program p) =>
     isPremium(context) || p.isSessionFree(doneSessions: context.read<BodyProgress>().completedFor(p.id));
 
-void openJourneySession(BuildContext context) {
-  if (!journeySessionOpen(context)) {
-    showEvenlyPremium(context, source: 'journey');
-    return;
-  }
-  Navigator.of(context).push(EvPageRoute(builder: (_) => const SessionPreviewScreen.journey()));
-}
+/// Yolculuğun sıradaki seansının ön izlemesi her zaman ücretsiz; kilit
+/// "Başla"dadır (bkz. SessionPreviewScreen).
+void openJourneySession(BuildContext context) =>
+    Navigator.of(context).push(EvPageRoute(builder: (_) => const SessionPreviewScreen.journey()));
 
-/// Seansı başlatır: ücretsiz değilse premium penceresini açar.
-void openSession(BuildContext context, Program p, int index) {
-  if (!programSessionOpen(context, p)) {
-    showEvenlyPremium(context, source: 'program');
-    return;
-  }
-  Navigator.of(context).push(EvPageRoute(builder: (_) => SessionPreviewScreen(program: p, sessionIndex: index)));
-}
+/// Seans ön izlemesini açar (ücretsiz); kilitliyse "Başla" premium ekranını açar.
+void openSession(BuildContext context, Program p, int index) =>
+    Navigator.of(context).push(EvPageRoute(builder: (_) => SessionPreviewScreen(program: p, sessionIndex: index)));
 
 void openProgram(BuildContext context, Program p) =>
     Navigator.of(context).push(EvPageRoute(builder: (_) => ProgramDetailScreen(program: p)));
@@ -317,6 +325,38 @@ Future<void> showWeightSheet(BuildContext context) {
       },
     ),
   );
+}
+
+/// Kalori tahmini premium'da (ilk seanslardan sonra): değer üretilmez,
+/// dokununca kalori analizini öne çıkaran premium ekranı açılır.
+class KcalLockedNote extends StatelessWidget {
+  final bool compact;
+  const KcalLockedNote({super.key, this.compact = false});
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: () => showEvenlyPremium(context, source: 'kcal'),
+      borderRadius: BorderRadius.circular(EvenlySpace.radiusTile),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 6),
+        child: Row(children: [
+          const Icon(Icons.local_fire_department_rounded, color: EvenlyColors.textFaint, size: 18),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text.rich(
+              TextSpan(children: [
+                TextSpan(text: compact ? 'ev.energy.lockedShort'.tr() : 'ev.energy.locked'.tr()),
+                TextSpan(text: '  ${'ev.pay.see'.tr()}', style: EvenlyText.small.copyWith(color: EvenlyColors.move, fontWeight: FontWeight.w800)),
+              ]),
+              style: EvenlyText.small,
+            ),
+          ),
+          const Icon(Icons.lock_outline_rounded, color: EvenlyColors.textFaint, size: 16),
+        ]),
+      ),
+    );
+  }
 }
 
 /// "~65 kcal" ve neye göre hesaplandığı; dokununca kilo penceresi açılır.

@@ -6,11 +6,12 @@ import '../../features/body/ui/gains_widgets.dart';
 import '../../features/body/application/body_state.dart';
 import '../../features/coach/application/coach_history.dart';
 import '../../features/body/data/body_content.dart';
-import '../../features/body/ui/body_common.dart' show EnergyNote, journeyPlan, journeyPosition;
+import '../../features/body/ui/body_common.dart' show EnergyNote, KcalLockedNote, journeyPlan, journeyPosition;
 import '../../features/body/ui/body_labels.dart';
 import '../../features/body/ui/body_tab.dart' show ActivePlanCard;
 import '../../features/body/ui/journey_widgets.dart';
 import '../../features/body/ui/progress_charts.dart';
+import '../access/evenly_access.dart';
 import '../assets/evenly_assets.dart';
 import '../shell/evenly_shell.dart';
 import '../today/today_tab.dart' show WeekStrip;
@@ -30,6 +31,7 @@ class ProgressTab extends StatelessWidget {
     final active = progress.activeProgramId == null ? null : content.program(progress.activeProgramId!);
     final now = DateTime.now();
     final locale = context.locale.toString();
+    final premium = context.watch<EvenlyAccess>().isPremium;
     return EvTabEntrance(
       tab: EvenlyTabs.progress,
       child: EvBackground(
@@ -64,8 +66,14 @@ class ProgressTab extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('ev.energy.week'.tr(args: ['${progress.kcalInWeek(now)}']), style: EvenlyText.subheading),
-                      EnergyNote(kcal: 0, showValue: false),
+                      // Haftalık kalori analizi premium; değer ücretsiz kullanıcıya üretilmez.
+                      if (premium) ...[
+                        Text('ev.energy.week'.tr(args: ['${progress.kcalInWeek(now)}']), style: EvenlyText.subheading),
+                        EnergyNote(kcal: 0, showValue: false),
+                      ] else ...[
+                        Text('ev.energy.weekTitle'.tr(), style: EvenlyText.subheading),
+                        const KcalLockedNote(),
+                      ],
                     ],
                   ),
                 ),
@@ -133,7 +141,7 @@ class ProgressTab extends StatelessWidget {
                                     children: [
                                       Text(r.title, style: EvenlyText.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis),
                                       Text(
-                                        '${DateFormat('d MMM, HH:mm', locale).format(r.at)} · ${minutesLabel((r.seconds / 60).round().clamp(1, 999))}${r.kcal != null && r.kcal! > 0 ? ' · ${'ev.energy.kcal'.tr(args: ['${r.kcal}'])}' : ''}',
+                                        '${DateFormat('d MMM, HH:mm', locale).format(r.at)} · ${minutesLabel((r.seconds / 60).round().clamp(1, 999))}${r.kcal != null && r.kcal! > 0 && (premium || progress.kcalFreeFor(r)) ? ' · ${'ev.energy.kcal'.tr(args: ['${r.kcal}'])}' : ''}',
                                         style: EvenlyText.small,
                                       ),
                                     ],

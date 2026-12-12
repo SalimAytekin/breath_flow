@@ -1339,7 +1339,8 @@
       "week": "Week {}",
       "leave": "Leave program",
       "switchTo": "Switch to this program",
-      "firstFree": "First session free"
+      "firstFree": "First session free",
+      "lockedPreview": "The first session of this program was free. You can look through the sessions; continuing needs Premium."
     },
     "pref": {
       "noJumping": "No jumping",
@@ -1470,7 +1471,10 @@
       "deleteBody": "\"{}\" will be deleted. Your session history stays.",
       "addToSession": "Add to a session",
       "addToNew": "Create a new session",
-      "added": "Added to \"{}\""
+      "added": "Added to \"{}\"",
+      "lockedInfo": "The free version uses one custom session. This one wasn't deleted; Premium unlocks it again.",
+      "makeActive": "Make this my free session",
+      "makeActiveSub": "You can change it once a week"
     },
     "lib": {
       "title": "Movement library",
@@ -1650,7 +1654,7 @@
       "suggested": "Suggested for you",
       "quick": "Quick breaks",
       "coachTitle": "Camera coaching",
-      "coachSub": "Check your form with your camera · {} free trials",
+      "coachSub": "Check your form with your camera · {}",
       "coachSubNone": "The camera coach isn't available on this device.",
       "mindTitle": "Breath and relaxation",
       "mindSub": "Breathing, sounds and sleep",
@@ -1730,7 +1734,12 @@
         "movement": "Only whether you are moving (no reps or form)",
         "formBeta": "Some form tips (not a full form analysis)"
       },
-      "trialsOver": "Your free camera sessions are used up. Go Premium for unlimited use."
+      "trialsOver": "Your free camera sessions are used up. Go Premium for unlimited use.",
+      "noFreeNow": "You have no free camera session right now. You can keep going without the camera.",
+      "nextFree": "Your next free camera session opens on {}. You can keep going without the camera.",
+      "sessionsLeft": "{} free camera sessions left",
+      "weeklyReady": "This week's free camera session is ready",
+      "nextFreeShort": "Next free camera session: {}"
     },
     "cap": {
       "repsAndRange": "Reps and range of motion",
@@ -2006,7 +2015,23 @@
       "ctaTrial": "Try {} days free",
       "trialLine": "{} days free, then {} / year",
       "legalTrial": "The free trial lasts {} days. Unless you cancel in Google Play at least 24 hours before it ends, the yearly price is charged and the subscription renews every year until cancelled.",
-      "save": "Save {}%"
+      "save": "Save {}%",
+      "unlockStart": "Continue with Premium",
+      "see": "See Premium",
+      "yearTotal": "Billed {} once a year (about {} a month)",
+      "pricesFailed": "Prices couldn't load. Check your connection and try again.",
+      "retry": "Try again",
+      "continueFree": "Continue for free",
+      "p1": "Unlimited AI Camera Coach",
+      "p1Sub": "Counts your reps and gives form cues in every session",
+      "p2": "Your Adaptive Exercise Journey",
+      "p2Sub": "A personal plan that adjusts session to session based on your feedback",
+      "p3": "Detailed Progress and Calorie Insights",
+      "p3Sub": "Estimated calories for every session and a weekly calorie summary",
+      "p4": "All Programs and Unlimited Custom Sessions",
+      "p4Sub": "Every ready-made program and as many of your own sessions as you like",
+      "p5": "Breathing, Relaxation and Sleep",
+      "p5Sub": "All breathing techniques and sounds, sleep insights, unlimited journal"
     },
     "sleep": {
       "title": "Sleep",
@@ -2185,7 +2210,10 @@
       "sheetTitle": "Your weight",
       "sheetBody": "Used only to estimate calories and kept on this device only.",
       "remove": "Remove weight",
-      "basisFull": "Estimated from your height, weight, age and sex; it varies from person to person."
+      "basisFull": "Estimated from your height, weight, age and sex; it varies from person to person.",
+      "locked": "Estimated calories are free for your first 3 sessions; after that they're in Premium.",
+      "lockedShort": "Estimated calories are in Premium",
+      "weekTitle": "Weekly calorie summary"
     },
     "account": {
       "metricsConsent": "Optional: I explicitly consent to storing my weight, height, age and sex in my account so they aren't lost if I change phones. I can withdraw this anytime.",
@@ -2253,7 +2281,8 @@
       "weekProgress": "Week {} of {}",
       "thisWeek": "{}/{} sessions done this week",
       "estEnd": "Estimated arrival: {}",
-      "you": "you are here"
+      "you": "you are here",
+      "freeUsed": "You've completed the first {} sessions of your journey. Your plan is ready: you can always preview it; continuing needs Premium."
     },
     "check": {
       "baselineTitle": "Starting test",
@@ -2383,7 +2412,10 @@
         "volumeLimited": "This week these muscle groups stay below the recommended weekly volume: {}. Increase session time or days per week in Profile → Edit my plan and the program will balance it. Steady training still brings gains.",
         "screeningMissing": "Redo the quick health check before sessions.",
         "volumeLimitedDays": "This week these muscle groups stay below the recommended weekly volume: {}. Your session time is already at the longest option; add a day per week in Profile → Edit my plan and the program will balance it. Steady training still brings gains."
-      }
+      },
+      "adaptedSummary": "We adjusted the difficulty of {} moves based on your previous sessions.",
+      "levelUp": "One step harder, based on your previous sessions",
+      "levelDown": "One step easier, based on your previous sessions"
     },
     "swap": {
       "title": "Swap exercise",

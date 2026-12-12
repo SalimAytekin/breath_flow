@@ -1,13 +1,13 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import '../evenly/premium/evenly_paywall.dart';
+import '../evenly/premium/intro_paywall.dart';
 import '../evenly/profile/evenly_profile_screen.dart';
 import '../evenly/widgets/evenly_widgets.dart';
 import '../evenly/theme/evenly_theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../constants/app_spacing.dart';
 import '../providers/audio_provider.dart';
 import '../providers/premium_provider.dart';
@@ -85,18 +85,13 @@ with TickerProviderStateMixin {
     };
   }
   
-  static const _introPaywallKey = 'evenly_intro_paywall_shown_v1';
-
-  /// Onboarding ve hesap açıldıktan sonra ana ekrana ilk gelişte premium
-  /// penceresi bir kez açılır (kapatılabilir). Premium kullanıcıya gösterilmez.
+  /// Kişisel programını gördükten sonra (ve seansı bölmeden) tanıtım premium
+  /// ekranı bir kez: bkz. [IntroPaywall].
   Future<void> _maybeShowIntroPaywall() async {
-    final prefs = await SharedPreferences.getInstance();
-    if (prefs.getBool(_introPaywallKey) ?? false) return;
-    await prefs.setBool(_introPaywallKey, true);
     // Açılıştaki otomatik geri yükleme sonuçlansın diye kısa bekleme.
     await Future<void>.delayed(const Duration(milliseconds: 900));
     if (!mounted || context.read<PremiumProvider>().isPremiumUser) return;
-    EvenlyPaywall.open(context, source: 'intro');
+    await IntroPaywall.maybeShow(context);
   }
 
   /// Premium süresi dolmuş mu kontrol et ve dialog göster

@@ -1344,7 +1344,8 @@
       "week": "{}. hafta",
       "leave": "Programı bırak",
       "switchTo": "Bu programa geç",
-      "firstFree": "İlk seans ücretsiz"
+      "firstFree": "İlk seans ücretsiz",
+      "lockedPreview": "Bu programın ilk seansı ücretsizdi. Seansları inceleyebilirsin; devam etmek için Premium gerekiyor."
     },
     "pref": {
       "noJumping": "Zıplama olmasın",
@@ -1475,7 +1476,10 @@
       "deleteBody": "\"{}\" seansı silinecek. Yaptığın seansların geçmişi kalır.",
       "addToSession": "Seansa ekle",
       "addToNew": "Yeni seans oluştur",
-      "added": "\"{}\" seansına eklendi"
+      "added": "\"{}\" seansına eklendi",
+      "lockedInfo": "Ücretsiz sürümde bir özel seans kullanılır. Bu seans silinmedi; Premium ile yeniden açılır.",
+      "makeActive": "Ücretsiz seansım yap",
+      "makeActiveSub": "Haftada bir değiştirebilirsin"
     },
     "lib": {
       "title": "Hareket kütüphanesi",
@@ -1655,7 +1659,7 @@
       "suggested": "Senin için önerilen",
       "quick": "Kısa molalar",
       "coachTitle": "Kameralı koçluk",
-      "coachSub": "Formunu kameranla kontrol et · {} ücretsiz deneme",
+      "coachSub": "Formunu kameranla kontrol et · {}",
       "coachSubNone": "Kamera koçu bu cihazda kullanılamıyor.",
       "mindTitle": "Nefes ve rahatlama",
       "mindSub": "Nefes egzersizleri, sesler ve uyku",
@@ -1735,7 +1739,12 @@
         "movement": "Yalnız hareket edip etmediğin (tekrar ve form ölçülmez)",
         "formBeta": "Bazı form uyarıları (tam form analizi değildir)"
       },
-      "trialsOver": "Ücretsiz kamera hakların bitti. Premium ile sınırsız kullan."
+      "trialsOver": "Ücretsiz kamera hakların bitti. Premium ile sınırsız kullan.",
+      "noFreeNow": "Şu an ücretsiz kamera seansın yok. Egzersize kamerasız devam edebilirsin.",
+      "nextFree": "Sıradaki ücretsiz kamera seansın {} tarihinde açılır. Egzersize kamerasız devam edebilirsin.",
+      "sessionsLeft": "{} ücretsiz kamera seansın var",
+      "weeklyReady": "Bu haftanın ücretsiz kamera seansı hazır",
+      "nextFreeShort": "Sıradaki ücretsiz kamera seansı: {}"
     },
     "cap": {
       "repsAndRange": "Tekrar ve hareket açıklığı",
@@ -2011,7 +2020,23 @@
       "ctaTrial": "{} gün ücretsiz dene",
       "trialLine": "{} gün ücretsiz, sonra {} / yıl",
       "legalTrial": "Ücretsiz deneme {} gün sürer. Deneme bitmeden en az 24 saat önce Google Play'den iptal etmezsen yıllık ücret alınır; abonelik iptal edilene kadar her yıl otomatik yenilenir.",
-      "save": "%{} tasarruf"
+      "save": "%{} tasarruf",
+      "unlockStart": "Premium ile devam et",
+      "see": "Premium'a bak",
+      "yearTotal": "Yılda bir kez {} ödenir (aylık yaklaşık {})",
+      "pricesFailed": "Fiyatlar şu an yüklenemedi. Bağlantını kontrol edip yeniden dene.",
+      "retry": "Yeniden dene",
+      "continueFree": "Ücretsiz devam et",
+      "p1": "Sınırsız AI Kamera Koçu",
+      "p1Sub": "Her seansta kamera tekrarlarını sayar ve formun için ipucu verir",
+      "p2": "Sana Özel Adaptif Egzersiz Yolculuğu",
+      "p2Sub": "Geri bildirimine göre seanstan seansa ayarlanan kişisel planın",
+      "p3": "Detaylı Gelişim ve Kalori Analizi",
+      "p3Sub": "Tüm seanslarının tahmini kalorisi ve haftalık kalori özeti",
+      "p4": "Tüm Programlar ve Sınırsız Özel Seans",
+      "p4Sub": "Bütün hazır programlar ve dilediğin kadar kendi seansın",
+      "p5": "Nefes, Rahatlama ve Uyku",
+      "p5Sub": "Tüm nefes teknikleri ve sesler, uyku analizi, sınırsız günlük"
     },
     "sleep": {
       "title": "Uyku",
@@ -2190,7 +2215,10 @@
       "sheetTitle": "Kilon",
       "sheetBody": "Yalnızca kalori tahmini için kullanılır ve sadece bu cihazda saklanır.",
       "remove": "Kiloyu sil",
-      "basisFull": "Boy, kilo, yaş ve cinsiyetine göre tahmin; kişiden kişiye değişir."
+      "basisFull": "Boy, kilo, yaş ve cinsiyetine göre tahmin; kişiden kişiye değişir.",
+      "locked": "Tahmini kalori ilk 3 seansta ücretsiz; sonrası Premium'da.",
+      "lockedShort": "Tahmini kalori Premium'da",
+      "weekTitle": "Haftalık kalori özeti"
     },
     "account": {
       "metricsConsent": "İsteğe bağlı: kilo, boy, yaş ve cinsiyet bilgilerimin telefon değişince kaybolmaması için hesabımda saklanmasına açık rıza veriyorum. İstediğim zaman geri alabilirim.",
@@ -2258,7 +2286,8 @@
       "weekProgress": "{}. hafta / {}",
       "thisWeek": "Bu hafta {}/{} seans tamam",
       "estEnd": "Tahmini varış: {}",
-      "you": "buradasın"
+      "you": "buradasın",
+      "freeUsed": "Yolculuğunun ilk {} seansını tamamladın. Planın hazır: ön izlemeye her zaman bakabilirsin, devam etmek için Premium gerekiyor."
     },
     "check": {
       "baselineTitle": "Başlangıç testi",
@@ -2388,7 +2417,10 @@
         "volumeLimited": "Bu hafta şu kas gruplarında önerilen haftalık hacmin altında kalıyorsun: {}. Profil → Planımı düzenle bölümünden seans süresini ya da haftalık gün sayısını artırırsan program bunu dengeler. Artırmasan da düzenli devam etmek kazanım sağlar.",
         "screeningMissing": "Seanslardan önce kısa sağlık kontrolünü yenile.",
         "volumeLimitedDays": "Bu hafta şu kas gruplarında önerilen haftalık hacmin altında kalıyorsun: {}. Seans süren zaten en uzun seçenekte; Profil → Planımı düzenle bölümünden haftaya bir gün eklersen program bunu dengeler. Eklemesen de düzenli devam etmek kazanım sağlar."
-      }
+      },
+      "adaptedSummary": "Önceki seanslarına göre {} hareketin zorluğunu ayarladık.",
+      "levelUp": "Önceki seanslarına göre bir basamak zorlaştı",
+      "levelDown": "Önceki seanslarına göre bir basamak kolaylaştı"
     },
     "swap": {
       "title": "Hareketi değiştir",

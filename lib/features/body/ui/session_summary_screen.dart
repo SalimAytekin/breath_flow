@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../evenly/access/evenly_access.dart';
 import '../../../evenly/widgets/ev_coach.dart';
 import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/theme/evenly_theme.dart';
@@ -94,12 +95,21 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
 
   bool get _counts => widget.workSeconds >= SessionSummaryScreen.minRecordSeconds;
 
+  /// Seans sonuna kadar yapıldı mı (ücretsiz hak ve kalori sayımı için).
+  /// Erken bitirilen ya da güvenlik nedeniyle durdurulan seans tamamlanmış sayılmaz.
+  bool get _full => !widget.stoppedForSafety && widget.completedItems >= widget.session.items.length;
+
+  /// Bu seansın kalorisi ücretsiz gösterilir mi (kayıttan önce karar verilir,
+  /// sonradan kilitlenmez).
+  late final bool _kcalShown = context.read<EvenlyAccess>().isPremium || context.read<BodyProgress>().kcalFreeForNext;
+
   int _kcal(EnergyBasis basis) => EnergyEstimate.display(EnergyEstimate.forPerformed(widget.session.items,
       seconds: widget.seconds, workSeconds: widget.workSeconds, basis: basis));
 
   @override
   void initState() {
     super.initState();
+    _kcalShown; // kayıttan ÖNCE hesaplanır
     if (_counts) _coach = CoachAfterSessionLine.forSession(context, widget.session.programId, widget.session.sessionIndex);
     // Rahatsızlık kaydı seans kısa olsa da tutulur (bir sonraki seansın güvenliği için; yalnızca cihazda).
     if (!_counts && _logs.any((l) => l.discomfort)) {
@@ -116,6 +126,8 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
               seconds: widget.seconds,
               exercises: widget.completedItems,
               kcal: _kcal(context.read<BodyProfile>().energyBasis),
+              full: _full,
+              kcalOpen: _kcalShown,
             ));
         _recorded = true;
         if (!mounted) return;
@@ -242,12 +254,12 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
               children: [
                 _Stat(minutes, 'ev.plan.minutes'.tr()),
                 _Stat(widget.completedItems, 'ev.summary.moves'.tr()),
-                _Stat(kcal, 'ev.summary.kcal'.tr()),
+                if (_kcalShown) _Stat(kcal, 'ev.summary.kcal'.tr()),
               ],
             ),
           ),
           const SizedBox(height: 4),
-          EnergyNote(kcal: kcal, showValue: false),
+          if (_kcalShown) EnergyNote(kcal: kcal, showValue: false) else const KcalLockedNote(),
           if (_coach != null) ...[
             const SizedBox(height: 12),
             CoachAfterSessionLine(message: _coach!),

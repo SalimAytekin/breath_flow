@@ -6,6 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/storage/device_only_store.dart';
+import '../../../evenly/access/free_tier.dart';
 
 import '../domain/checkpoint.dart';
 import '../domain/custom_session.dart';
@@ -316,6 +317,13 @@ class SessionRecord {
   /// Seans bittiğinde hesaplanan yaklaşık enerji (kcal); eski kayıtlarda yok.
   final int? kcal;
 
+  /// Seans sonuna kadar yapıldı mı (tüm hareketler; güvenlik nedeniyle ya da
+  /// erken bitirilen seans değil). Eski kayıtlarda alan yok: tamamlanmış sayılır.
+  final bool full;
+
+  /// Kalori tahmini kayıt anında ücretsiz gösterildi: sonradan kilitlenmez.
+  final bool kcalOpen;
+
   /// 'body' (hareket seansı) ya da 'mind' (nefes). Mind seansları geçmişte ve
   /// toplamlarda görünür ama Body'nin haftalık hedefine sayılmaz.
   final String kind;
@@ -333,6 +341,8 @@ class SessionRecord {
     this.effort,
     this.camera = false,
     this.kcal,
+    this.full = true,
+    this.kcalOpen = false,
     this.kind = kindBody,
   });
 
@@ -346,6 +356,8 @@ class SessionRecord {
         'effort': effort?.name,
         'camera': camera,
         if (kcal != null) 'kcal': kcal,
+        if (!full) 'partial': true,
+        if (kcalOpen) 'kcalOpen': true,
         if (kind != kindBody) 'kind': kind,
       };
 
@@ -359,6 +371,8 @@ class SessionRecord {
         effort: j['effort'] == null ? null : _byName(Effort.values, j['effort'] as String, Effort.right),
         camera: j['camera'] == true,
         kcal: (j['kcal'] as num?)?.toInt(),
+        full: j['partial'] != true,
+        kcalOpen: j['kcalOpen'] == true,
         kind: j['kind'] as String? ?? kindBody,
       );
 }
@@ -426,16 +440,70 @@ class BodyProgress extends ChangeNotifier {
   final List<CustomSession> customSessions = [];
   DateTime? customAt;
 
-  /// Ücretsiz kullanıcının harcadığı kamera koçu hakkı. Hesap yedeğine girer;
-  /// uygulama silinip yüklenince ya da başka cihazda haklar sıfırlanmaz
-  /// (birleştirmede büyük olan kalır).
-  int coachTrialsUsed = 0;
+  // ── Ücretsiz katman (bkz. FreeTier) ──
 
-  Future<void> noteCoachTrials(int used) async {
-    if (used <= coachTrialsUsed) return;
-    coachTrialsUsed = used;
+  /// Kamera koçunda harcanan ücretsiz seans hakları (oturum kimliğiyle).
+  /// Hesap yedeğine girer; cihazlar arası kimliğe göre birleşir.
+  final List<CoachCredit> coachCredits = [];
+
+  /// Bu oturum kimliği daha önce hak harcadıysa true döner; değilse kaydeder.
+  Future<void> addCoachCredit(CoachCredit c) async {
+    if (coachCredits.any((x) => x.sessionId == c.sessionId)) return;
+    final merged = mergeCoachCredits(coachCredits, [c]);
+    coachCredits
+      ..clear()
+      ..addAll(merged);
     await _save();
   }
+
+  /// Sunucunun döndürdüğü defteri uygular (sunucu saatli kayıtlar kazanır).
+  Future<void> applyServerCoachCredits(Iterable<CoachCredit> server) async {
+    final merged = mergeCoachCredits(coachCredits, server);
+    coachCredits
+      ..clear()
+      ..addAll(merged);
+    await _save();
+  }
+
+  /// Ücretsiz kullanıcının oynatıp düzenleyebildiği özel seans (seçilmemişse
+  /// en son düzenlenen). Değiştirme [FreeTier.customSwitchCooldown]'da bir.
+  String? freeCustomId;
+  DateTime? freeCustomAt;
+
+  /// Ücretsiz katman kurallarının bu hesapta ilk geçerli olduğu an. Bu andan
+  /// önceki seansların daha önce gösterilen kalori bilgisi kilitlenmez.
+  DateTime? tierSince;
+
+  /// Tamamlanmış (yarım bırakılmamış) kişisel yolculuk seansı sayısı; tüm
+  /// yolculuklar birlikte sayılır (baştan başlatmak hakkı yenilemez).
+  int get journeyFullSessions => history.where((r) => r.programId == journeyId && r.full && !r.isMind).length;
+
+  /// Ücretsiz kullanıcının etkin özel seansı.
+  CustomSession? get activeFreeCustom {
+    if (customSessions.isEmpty) return null;
+    return customSession(freeCustomId ?? '') ?? customSessions.first;
+  }
+
+  /// Aktif özel seans şimdi değiştirilebilir mi (yalnız ücretsiz kullanıcı için anlamlı).
+  bool canSwitchFreeCustom(DateTime now) =>
+      freeCustomAt == null || customSession(freeCustomId ?? '') == null || !now.isBefore(freeCustomAt!.add(FreeTier.customSwitchCooldown));
+
+  Future<void> chooseFreeCustom(String id, {DateTime? now}) async {
+    if (customSession(id) == null || id == activeFreeCustom?.id) return;
+    freeCustomId = id;
+    freeCustomAt = now ?? DateTime.now();
+    await _save();
+  }
+
+  /// Tahmini kalori bu kayıtta ücretsiz gösterilir mi: kayıt anında açık
+  /// gösterilmiş seanslar, kural öncesi kayıtlar ve nefes seansları.
+  bool kcalFreeFor(SessionRecord r) =>
+      FreeTier.kcalBasicFree || r.kcalOpen || r.isMind || (tierSince != null && r.at.isBefore(tierSince!));
+
+  /// Sıradaki seansın kalori tahmini ücretsiz mi: ilk [FreeTier.kcalFreeSessions]
+  /// tamamlanmış hareket seansı.
+  bool get kcalFreeForNext =>
+      FreeTier.kcalBasicFree || history.where((x) => x.full && x.kcalOpen && !x.isMind).length < FreeTier.kcalFreeSessions;
 
   CustomSession? customSession(String id) {
     for (final c in customSessions) {
@@ -510,9 +578,12 @@ class BodyProgress extends ChangeNotifier {
       if (kDebugMode) debugPrint('BodyProgress load: $e');
     }
     loaded = true;
+    // Ücretsiz katman bu cihazda ilk kez: önceki kayıtların kalorisi açık kalır.
+    final firstTier = tierSince == null && persist;
+    if (firstTier) tierSince = DateTime.now();
     notifyListeners();
     // Taşıma: hassas alanlar cihaz-içi depoya yazılır, sonra prefs'ten çıkar.
-    if (legacySensitive && persist) await _save();
+    if ((legacySensitive || firstTier) && persist) await _save();
   }
 
   void _apply(Map<String, dynamic> j) {
@@ -551,7 +622,13 @@ class BodyProgress extends ChangeNotifier {
       ..clear()
       ..addAll([for (final c in (j['custom'] as List? ?? const [])) CustomSession.fromJson(c)].whereType<CustomSession>().take(CustomSession.maxSessions));
     customAt = j['customAt'] is String ? DateTime.tryParse(j['customAt'] as String) : null;
-    coachTrialsUsed = (j['coachTrials'] as num?)?.toInt() ?? 0;
+    coachCredits
+      ..clear()
+      ..addAll(mergeCoachCredits([for (final c in (j['coachCredits'] as List? ?? const [])) CoachCredit.fromJson(c)].whereType<CoachCredit>(), const []));
+    final fc = j['freeCustom'];
+    freeCustomId = fc is Map ? fc['id'] as String? : null;
+    freeCustomAt = fc is Map && fc['at'] is String ? DateTime.tryParse(fc['at'] as String) : null;
+    tierSince = j['tierSince'] is String ? DateTime.tryParse(j['tierSince'] as String) : null;
   }
 
   /// Hesap yedeği ve cihazdaki kayıt için biçim.
@@ -569,7 +646,9 @@ class BodyProgress extends ChangeNotifier {
         if (favoritesAt != null) 'favoritesAt': favoritesAt!.toIso8601String(),
         if (customSessions.isNotEmpty) 'custom': [for (final c in customSessions) c.toJson()],
         if (customAt != null) 'customAt': customAt!.toIso8601String(),
-        if (coachTrialsUsed > 0) 'coachTrials': coachTrialsUsed,
+        if (coachCredits.isNotEmpty) 'coachCredits': [for (final c in coachCredits) c.toJson()],
+        if (freeCustomId != null) 'freeCustom': {'id': freeCustomId, if (freeCustomAt != null) 'at': freeCustomAt!.toIso8601String()},
+        if (tierSince != null) 'tierSince': tierSince!.toIso8601String(),
       };
 
   /// Hesapla birleşmiş ilerlemeyi uygular.
@@ -742,6 +821,8 @@ class BodyProgress extends ChangeNotifier {
       effort: effort,
       camera: r.camera,
       kcal: r.kcal,
+      full: r.full,
+      kcalOpen: r.kcalOpen,
       kind: r.kind,
     );
     if (r.programId != null) applyEffort(r.programId!, effort);
@@ -811,44 +892,93 @@ class BodyProgress extends ChangeNotifier {
     exercisePrefs = const ExercisePrefs();
     screening = null;
     settingsAt = null;
+    // Hesap değişiminde önceki hesabın ücretsiz hakları, özel seansları ve
+    // favorileri yeni hesaba geçmez (yeni hesabınkiler hesaptan gelir).
+    coachCredits.clear();
+    freeCustomId = null;
+    freeCustomAt = null;
+    customSessions.clear();
+    customAt = null;
+    favorites.clear();
+    favoritesAt = null;
+    tierSince = DateTime.now();
     await _save();
   }
 }
 
-/// AI koçu premium almadan denemek için ücretsiz seans hakkı.
+/// Sunucudaki hak defteri (Cloud Functions `claimCoachSession`): oturumu
+/// sunucu saatiyle kaydeder ve hesabın güncel defterini döner. Sunucu yoksa
+/// ya da ulaşılamazsa null; hak cihaz defteriyle yürür, sonra birleşir.
+typedef CoachCreditRemote = Future<List<CoachCredit>?> Function(String sessionId);
+
+/// Kamera koçu erişimi (2026-12-13 kararı, bkz. [FreeTier]):
+/// - Ücretsiz: ilk 2 kamera destekli seans, sonra son ücretsiz seanstan 7 gün
+///   sonra 1 seans. Premium sınırsız ve ücretsiz hak harcamaz.
+/// - Hak SEANS başına harcanır (hareket başına değil) ve yalnız kamera kişiyi
+///   gerçekten takip etmeye başladığında ([claim]). İzin reddi, kalibrasyon ya
+///   da algılama hatası, kamerayı açıp kapatmak, duraklatmak hak harcamaz;
+///   aynı oturum kimliği ikinci kez harcamaz.
+/// - Hak seans başlarken kontrol edilir; seans ortasında kamera hak yüzünden
+///   kapanmaz.
+/// - Eski "5 hareket" sayacı (`evenly_coach_trials_used`) okunmaz: herkes yeni
+///   sistemin 2 ücretsiz seansıyla başlar (kimse hak kaybetmez).
 class CoachAccess extends ChangeNotifier {
-  static const _key = 'evenly_coach_trials_used';
-  static const freeTrials = 5;
-  int _used = 0;
+  CoachAccess({this.remote, DateTime Function()? clock}) : _clock = clock ?? DateTime.now;
+
+  CoachCreditRemote? remote;
+  final DateTime Function() _clock;
   BodyProgress? _progress;
 
-  CoachAccess() {
-    SharedPreferences.getInstance().then((p) {
-      _used = p.getInt(_key) ?? 0;
-      notifyListeners();
-    });
-  }
-
-  /// Hesap yedeğindeki sayaçla bağlanır: cihazdaki ve hesaptaki sayının
-  /// büyüğü geçerlidir (yeniden kurulumda haklar geri gelmez).
+  /// Hak defterinin tutulduğu (hesaba yedeklenen) ilerleme modeline bağlanır.
   void bind(BodyProgress progress) {
-    final before = used;
+    if (identical(progress, _progress)) return;
+    _progress?.removeListener(notifyListeners);
     _progress = progress;
-    if (used != before) scheduleMicrotask(notifyListeners);
+    progress.addListener(notifyListeners);
+    scheduleMicrotask(notifyListeners);
   }
 
-  int get used => math.max(_used, _progress?.coachTrialsUsed ?? 0);
+  List<CoachCredit> get _ledger => _progress?.coachCredits ?? const [];
 
-  int get remaining => (freeTrials - used).clamp(0, freeTrials);
+  CoachAllowance get allowance => CoachAllowance.of(_ledger, _clock());
 
-  bool canStart(bool isPremium) => isPremium || remaining > 0;
+  /// Ekranda gösterilen kalan ücretsiz seans.
+  int get remaining => allowance.remaining;
 
-  Future<void> consume(bool isPremium) async {
-    if (isPremium) return;
-    _used = used + 1;
-    notifyListeners();
-    final p = await SharedPreferences.getInstance();
-    await p.setInt(_key, _used);
-    await _progress?.noteCoachTrials(_used);
+  /// Hak yoksa sıradaki ücretsiz seansın zamanı.
+  DateTime? get nextFreeAt => allowance.nextAt;
+
+  bool claimed(String sessionId) => _ledger.any((c) => c.sessionId == sessionId);
+
+  /// Bu oturumda kamera açılabilir mi.
+  bool canStart(bool isPremium, {String? sessionId}) =>
+      isPremium || (sessionId != null && claimed(sessionId)) || allowance.available;
+
+  /// Kamera bu oturumda kişiyi takip etmeye başladı: hak (bir kez) harcanır.
+  Future<void> claim(String sessionId, {required bool isPremium}) async {
+    if (isPremium || claimed(sessionId)) return;
+    final p = _progress;
+    if (p == null) return;
+    await p.addCoachCredit(CoachCredit(sessionId, _clock()));
+    final r = remote;
+    if (r == null) return;
+    try {
+      final server = await r(sessionId);
+      if (server != null) await p.applyServerCoachCredits(server);
+    } catch (_) {
+      // Çevrimdışı ya da sunucu yok: cihaz defteri geçerli, sonra birleşir.
+    }
   }
+
+  @override
+  void dispose() {
+    _progress?.removeListener(notifyListeners);
+    super.dispose();
+  }
+}
+
+/// Yeni bir kamera oturum kimliği (seans başına bir tane).
+String newCoachSessionId() {
+  final r = math.Random.secure();
+  return List.generate(16, (_) => r.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
 }

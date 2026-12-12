@@ -220,23 +220,4 @@ void main() {
       expect(r, {'ex': 'x', 'at': 'a', 's': {'reps': 1}});
     });
   });
-  group('kamera koçu hakları', () {
-    test('birleştirmede büyük sayaç kalır', () {
-      expect(mergeProgress({'coachTrials': 2}, {'coachTrials': 4})['coachTrials'], 4);
-      expect(mergeProgress({'coachTrials': 5}, {})['coachTrials'], 5);
-      expect(mergeProgress({}, {}).containsKey('coachTrials'), isFalse);
-    });
-
-    test('yeniden kurulumda hesaptaki sayaç geçerli', () async {
-      SharedPreferences.setMockInitialValues({});
-      final progress = BodyProgress(persist: false);
-      await progress.applyBackup({'coachTrials': 4});
-      final access = CoachAccess()..bind(progress);
-      await Future<void>.delayed(Duration.zero);
-      expect(access.remaining, 1);
-      await access.consume(false);
-      expect(access.remaining, 0);
-      expect(progress.toBackup()['coachTrials'], 5);
-    });
-  });
 }

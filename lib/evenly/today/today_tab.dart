@@ -311,9 +311,7 @@ class _CoachTeaser extends StatelessWidget {
                 Text(
                   beta == 0
                       ? 'ev.today.coachSubNone'.tr()
-                      : context.watch<EvenlyAccess>().isPremium
-                          ? 'ev.coach.premiumUnlimited'.tr()
-                          : 'ev.today.coachSub'.tr(args: ['${access.remaining}']),
+                      : 'ev.today.coachSub'.tr(args: [coachAllowanceText(context, access, context.watch<EvenlyAccess>().isPremium)]),
                   style: EvenlyText.small,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,

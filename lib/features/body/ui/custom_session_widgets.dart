@@ -7,15 +7,28 @@ import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
 import '../data/body_content.dart';
 import '../domain/custom_session.dart';
+import '../../../evenly/access/free_tier.dart';
 import 'body_common.dart' show isPremium, showEvenlyPremium;
 import 'body_labels.dart';
 import 'custom_session_screen.dart';
 import 'exercise_media.dart';
 import 'session_player_screen.dart';
 
-/// Kendi seansını oluşturma ve oynatma premium (ücretsizde premium penceresi).
+/// Kendi seansın (2026-12-13 kararı, bkz. FreeTier):
+/// - Ücretsiz kullanıcı 1 seans kaydeder; onu sınırsız oynatır ve düzenler.
+/// - Silerse yenisini oluşturabilir. İkinci kayıtlı seans premium.
+/// - Premium bitince hiçbir seans silinmez: biri "ücretsiz aktif seans"
+///   olur (seçilebilir), diğerleri görüntülenir ve silinebilir.
+bool canCreateCustomSession(BuildContext context) =>
+    isPremium(context) || context.read<BodyProgress>().customSessions.length < FreeTier.customSessions;
+
+/// Bu seans ücretsiz kullanıcıya açık mı (etkin ücretsiz seans).
+bool customSessionOpen(BuildContext context, CustomSession s) =>
+    isPremium(context) || context.read<BodyProgress>().activeFreeCustom?.id == s.id;
+
 void openCustomSessionEditor(BuildContext context, {CustomSession? session, String? firstExerciseId}) {
-  if (!isPremium(context)) {
+  final allowed = session == null ? canCreateCustomSession(context) : customSessionOpen(context, session);
+  if (!allowed) {
     showEvenlyPremium(context, source: 'custom_session');
     return;
   }
@@ -23,7 +36,7 @@ void openCustomSessionEditor(BuildContext context, {CustomSession? session, Stri
 }
 
 Future<void> playCustomSession(BuildContext context, CustomSession s) async {
-  if (!isPremium(context)) {
+  if (!customSessionOpen(context, s)) {
     showEvenlyPremium(context, source: 'custom_session');
     return;
   }
@@ -107,6 +120,8 @@ class _SessionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final content = context.watch<BodyContent>();
+    context.watch<BodyProgress>();
+    final open = customSessionOpen(context, session);
     final built = session.build(content.exercise);
     final first = built.items.isEmpty ? null : built.items.first.exercise;
     return SizedBox(
@@ -135,7 +150,7 @@ class _SessionCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                   const SizedBox(height: 2),
-                  const Icon(Icons.play_circle_fill_rounded, color: EvenlyColors.move, size: 24),
+                  Icon(open ? Icons.play_circle_fill_rounded : Icons.lock_outline_rounded, color: open ? EvenlyColors.move : EvenlyColors.textFaint, size: 24),
                 ],
               ),
             ),
@@ -146,6 +161,9 @@ class _SessionCard extends StatelessWidget {
   }
 
   Future<void> _actions(BuildContext context) async {
+    final progress = context.read<BodyProgress>();
+    final open = customSessionOpen(context, session);
+    final canSwitch = !open && progress.canSwitchFreeCustom(DateTime.now());
     final choice = await showModalBottomSheet<String>(
       context: context,
       backgroundColor: EvenlyColors.surfaceHigh,
@@ -159,16 +177,35 @@ class _SessionCard extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
               child: Text(session.name, style: EvenlyText.subheading),
             ),
-            ListTile(
-              leading: const Icon(Icons.play_arrow_rounded, color: EvenlyColors.move),
-              title: Text('ev.custom.start'.tr(), style: EvenlyText.bodyStrong),
-              onTap: () => Navigator.pop(c, 'play'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.edit_outlined, color: EvenlyColors.text),
-              title: Text('ev.custom.edit'.tr(), style: EvenlyText.bodyStrong),
-              onTap: () => Navigator.pop(c, 'edit'),
-            ),
+            if (open) ...[
+              ListTile(
+                leading: const Icon(Icons.play_arrow_rounded, color: EvenlyColors.move),
+                title: Text('ev.custom.start'.tr(), style: EvenlyText.bodyStrong),
+                onTap: () => Navigator.pop(c, 'play'),
+              ),
+              ListTile(
+                leading: const Icon(Icons.edit_outlined, color: EvenlyColors.text),
+                title: Text('ev.custom.edit'.tr(), style: EvenlyText.bodyStrong),
+                onTap: () => Navigator.pop(c, 'edit'),
+              ),
+            ] else ...[
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                child: Text('ev.custom.lockedInfo'.tr(), style: EvenlyText.small),
+              ),
+              if (canSwitch)
+                ListTile(
+                  leading: const Icon(Icons.swap_horiz_rounded, color: EvenlyColors.move),
+                  title: Text('ev.custom.makeActive'.tr(), style: EvenlyText.bodyStrong),
+                  subtitle: Text('ev.custom.makeActiveSub'.tr(), style: EvenlyText.small),
+                  onTap: () => Navigator.pop(c, 'activate'),
+                ),
+              ListTile(
+                leading: const Icon(Icons.lock_open_rounded, color: EvenlyColors.move),
+                title: Text('ev.pay.cta'.tr(), style: EvenlyText.bodyStrong),
+                onTap: () => Navigator.pop(c, 'premium'),
+              ),
+            ],
             ListTile(
               leading: const Icon(Icons.delete_outline_rounded, color: EvenlyColors.danger),
               title: Text('ev.custom.delete'.tr(), style: EvenlyText.bodyStrong.copyWith(color: EvenlyColors.danger)),
@@ -183,6 +220,10 @@ class _SessionCard extends StatelessWidget {
     switch (choice) {
       case 'play':
         playCustomSession(context, session);
+      case 'activate':
+        await progress.chooseFreeCustom(session.id);
+      case 'premium':
+        showEvenlyPremium(context, source: 'custom_session');
       case 'edit':
         openCustomSessionEditor(context, session: session);
       case 'delete':
@@ -244,6 +285,10 @@ Future<void> addExerciseToSession(BuildContext context, String exerciseId) async
   final s = progress.customSession(pick);
   final e = content.exercise(exerciseId);
   if (s == null || e == null) return;
+  if (!customSessionOpen(context, s)) {
+    showEvenlyPremium(context, source: 'custom_session');
+    return;
+  }
   await progress.saveCustomSession(CustomSession(
     id: s.id,
     name: s.name,

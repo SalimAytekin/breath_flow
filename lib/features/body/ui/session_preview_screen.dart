@@ -2,6 +2,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../evenly/access/evenly_access.dart';
+import '../../../evenly/access/free_tier.dart';
+import '../../../evenly/premium/intro_paywall.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
@@ -44,6 +47,23 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
 
   /// (yuva ya da hareket id, yeni hareket id; null = bugün atla)
   final List<(String, String?)> _ops = [];
+
+  /// "Başla"ya basıldı: geri dönüş değil, tanıtım premium ekranı gösterilmez.
+  bool _starting = false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.isJourney) IntroPaywall.markPlanSeen();
+  }
+
+  /// Kişisel programını görüp seansa başlamadan dönen kullanıcıya tanıtım
+  /// premium ekranı bir kez (seansın ortasında ya da sonunda değil).
+  void _onPop(bool didPop) {
+    if (!didPop || _starting || !widget.isJourney) return;
+    final nav = Navigator.of(context);
+    Future.microtask(() => IntroPaywall.maybeShow(nav.context));
+  }
 
   Readiness _todayFor(SessionLength l) => _today.copyWith(minutes: lengthMinutes(context.read<BodyProfile>().minutes, l));
 
@@ -117,9 +137,20 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
     final step = progress.intensityFor(p?.id ?? BodyProgress.journeyId);
     final plan = p == null ? journeyPlan(context) : null;
     final pos = plan == null ? null : journeyPosition(context, plan);
-    return EvPage(
+    final premium = context.watch<EvenlyAccess>().isPremium;
+    // Ön izleme ücretsiz; kilit yalnız "Başla"da.
+    final locked = p == null ? !journeySessionOpen(context) : !programSessionOpen(context, p);
+    final source = p == null ? 'journey' : 'program';
+    final coachText = !premium && SessionPlayerScreen.coachAvailable(s) ? coachAllowanceText(context, context.watch<CoachAccess>(), false) : null;
+    final levelChanges = js == null ? const <ItemInfo>[] : js.info.where((i) => i.levelChange != 0).toList();
+    return PopScope(
+      onPopInvokedWithResult: (didPop, _) => _onPop(didPop),
+      child: EvPage(
       title: p?.name.of(lang) ?? 'ev.journey.title'.tr(),
       bottom: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (locked)
+          EvButton('ev.pay.unlockStart'.tr(), icon: Icons.lock_open_rounded, onPressed: s.items.isEmpty ? null : () => showEvenlyPremium(context, source: source))
+        else
         EvButton(
           'ev.player.start'.tr(),
           icon: SessionPlayerScreen.coachAvailable(s) ? Icons.videocam_rounded : Icons.play_arrow_rounded,
@@ -128,21 +159,25 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
               ? null
               : () async {
                   final nav = Navigator.of(context);
+                  _starting = true;
                   final coach = await SessionPlayerScreen.wantsCoach(context, s);
                   nav.pushReplacement(EvPageRoute(
                       builder: (_) => SessionPlayerScreen(session: s, coach: coach, journey: js, lowEnergy: js != null && _today.energy == Energy.low)));
                 },
         ),
-        if (s.items.isNotEmpty && SessionPlayerScreen.coachAvailable(s)) ...[
+        if (!locked && s.items.isNotEmpty && SessionPlayerScreen.coachAvailable(s)) ...[
           const SizedBox(height: 6),
-          Text('ev.player.coachBeta'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
+          Text(coachText ?? 'ev.player.coachBeta'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
           const SizedBox(height: 4),
           EvButton(
             'ev.player.noCamera'.tr(),
             kind: EvButtonKind.ghost,
             icon: Icons.play_arrow_rounded,
-            onPressed: () => Navigator.of(context).pushReplacement(EvPageRoute(
-                builder: (_) => SessionPlayerScreen(session: s, journey: js, lowEnergy: js != null && _today.energy == Energy.low))),
+            onPressed: () {
+              _starting = true;
+              Navigator.of(context).pushReplacement(EvPageRoute(
+                  builder: (_) => SessionPlayerScreen(session: s, journey: js, lowEnergy: js != null && _today.energy == Energy.low)));
+            },
           ),
         ],
       ]),
@@ -166,6 +201,22 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                 style: EvenlyText.overline),
           const SizedBox(height: 6),
           Text(s.title.of(lang), style: EvenlyText.title),
+          if (locked) ...[
+            const SizedBox(height: 14),
+            EvCard(
+              color: EvenlyColors.surfaceMove,
+              padding: const EdgeInsets.all(14),
+              radius: EvenlySpace.radiusTile,
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Icon(Icons.lock_outline_rounded, color: EvenlyColors.move, size: 20),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(p == null ? 'ev.journey.freeUsed'.tr(args: ['${FreeTier.journeySessions}']) : 'ev.plan.lockedPreview'.tr(),
+                      style: EvenlyText.small.copyWith(color: EvenlyColors.textBody)),
+                ),
+              ]),
+            ),
+          ],
           if (!blocked) ...[
           const SizedBox(height: 18),
           Row(
@@ -196,7 +247,10 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
             ],
           ),
           const SizedBox(height: 6),
-          EnergyNote(kcal: EnergyEstimate.display(EnergyEstimate.forItems(s.items, basis: context.watch<BodyProfile>().energyBasis))),
+          if (premium || progress.kcalFreeForNext)
+            EnergyNote(kcal: EnergyEstimate.display(EnergyEstimate.forItems(s.items, basis: context.watch<BodyProfile>().energyBasis)))
+          else
+            const KcalLockedNote(),
           ],
           if (js?.blockedReason == 'screeningMissing') ...[
             const SizedBox(height: 14),
@@ -238,6 +292,23 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
               const SizedBox(height: 14),
               JourneyNotesCard(notes: js.notes),
             ],
+            // Motor önceki seanslara göre gerçekten basamak değiştirdiyse (yalnız o zaman).
+            if (levelChanges.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              EvCard(
+                color: EvenlyColors.surfaceMove,
+                padding: const EdgeInsets.all(14),
+                radius: EvenlySpace.radiusTile,
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  const Icon(Icons.auto_graph_rounded, color: EvenlyColors.move, size: 20),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text('ev.v2.adaptedSummary'.tr(args: ['${levelChanges.length}']),
+                        style: EvenlyText.small.copyWith(color: EvenlyColors.textBody)),
+                  ),
+                ]),
+              ),
+            ],
           ],
           if (s.adaptedCount > 0 || s.removedCount > 0) ...[
             const SizedBox(height: 14),
@@ -272,7 +343,13 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
               for (final it in s.block(k))
                 ExerciseTile(
                   exercise: it.exercise,
-                  note: it.adaptedFrom != null ? 'ev.plan.adaptedFrom'.tr(args: [it.adaptedFrom!.name.of(lang)]) : null,
+                  note: it.adaptedFrom != null
+                      ? 'ev.plan.adaptedFrom'.tr(args: [it.adaptedFrom!.name.of(lang)])
+                      : switch (js?.infoFor(it.exercise.id)?.levelChange ?? 0) {
+                          > 0 => 'ev.v2.levelUp'.tr(),
+                          < 0 => 'ev.v2.levelDown'.tr(),
+                          _ => null,
+                        },
                   trailingText: it.sets > 1 ? '${it.sets} × ${dosageLabel(it.dosage)}' : dosageLabel(it.dosage),
                   trailing: js == null || k != BlockKind.main
                       ? null
@@ -290,6 +367,7 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
           Text('ev.ex.safety'.tr(), style: EvenlyText.small),
         ],
       ),
+    ),
     );
   }
 }

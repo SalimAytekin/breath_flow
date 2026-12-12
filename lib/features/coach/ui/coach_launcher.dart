@@ -22,9 +22,10 @@ import '../../body/ui/body_common.dart';
 /// native katman yalnızca landmark üretir. Doğruluk ölçütleri karşılanana kadar
 /// tüm hareketler "Beta · doğrulanmadı"dır.
 ///
-/// Erişim kuralı (2026-12 kararı): ücretsiz kullanıcının 5 kamera hakkı var;
-/// her kamera seansı (seans içinde her yeni hareket) bir hak harcar. Premium
-/// sınırsız.
+/// Erişim kuralı (2026-12-13 kararı): ücretsiz kullanıcının ilk 2 kamera
+/// seansı, sonra 7 günde 1 seansı ücretsiz; premium sınırsız. Hak, kamera
+/// kişiyi takip etmeye başlayınca oturum başına bir kez harcanır
+/// ([CoachAccess.claim]).
 ///
 /// Eski native akış (ExerciseCoachingActivity + NeckSideBendAnalyzer) referans
 /// olarak kodda duruyor ama buradan açılmıyor; bkz. docs/coach/ARCHITECTURE.md.
@@ -51,17 +52,14 @@ abstract final class CoachLauncher {
         platformSupported(e);
   }
 
-  /// Bu hareket deneme hakkı tüketir mi? Yalnızca doğrulanmış hareketler.
-  /// Ücretsiz kullanıcıda her kamera seansı bir hak harcar (5 hak, tüm hareketler).
-  static bool consumesTrial(Exercise e) => true;
-
   static Future<void> start(BuildContext context, Exercise e) async {
     final spec = CoachSpecs.byAnalyzerKey(e.camera.analyzerKey);
     if (!isAvailable(e) || spec == null) return;
     final beta = e.camera.status != CameraStatus.validated;
     final access = context.read<CoachAccess>();
     final premium = context.read<EvenlyAccess>().isPremium;
-    if (consumesTrial(e) && !access.canStart(premium)) {
+    if (!access.canStart(premium)) {
+      // Seans dışında (kütüphaneden) açılır: kamera koçunu öne çıkaran premium ekranı.
       showEvenlyPremium(context, source: 'coach');
       return;
     }
@@ -72,19 +70,18 @@ abstract final class CoachLauncher {
       backgroundColor: EvenlyColors.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-      builder: (ctx) => _BetaSheet(remaining: premium ? null : access.remaining, free: false),
+      builder: (ctx) => _BetaSheet(allowance: premium ? null : coachAllowanceText(context, access, false), free: false),
     );
     if (ok != true || !context.mounted) return;
-    if (consumesTrial(e)) await access.consume(premium);
-    if (!context.mounted) return;
-    await Navigator.of(context).push(MaterialPageRoute(builder: (_) => CoachSetupScreen(exercise: e, spec: spec, beta: beta)));
+    await Navigator.of(context)
+        .push(MaterialPageRoute(builder: (_) => CoachSetupScreen(exercise: e, spec: spec, beta: beta, creditSessionId: newCoachSessionId())));
   }
 }
 
 class _BetaSheet extends StatelessWidget {
-  final int? remaining;
+  final String? allowance;
   final bool free;
-  const _BetaSheet({this.remaining, this.free = true});
+  const _BetaSheet({this.allowance, this.free = true});
 
   @override
   Widget build(BuildContext context) {
@@ -108,9 +105,9 @@ class _BetaSheet extends StatelessWidget {
               const SizedBox(height: 8),
               EvMeta(Icons.card_giftcard_rounded, 'ev.coach.betaFree'.tr(), color: EvenlyColors.coach),
             ],
-            if (remaining != null) ...[
+            if (allowance != null) ...[
               const SizedBox(height: 8),
-              EvMeta(Icons.confirmation_number_outlined, 'ev.coach.trialsLeft'.tr(args: ['$remaining']), color: EvenlyColors.coach),
+              EvMeta(Icons.confirmation_number_outlined, allowance!, color: EvenlyColors.coach),
             ],
             const SizedBox(height: 20),
             EvButton('ev.coach.startBeta'.tr(), kind: EvButtonKind.coach, onPressed: () => Navigator.pop(context, true)),

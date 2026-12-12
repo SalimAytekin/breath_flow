@@ -12,6 +12,8 @@ import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../body/application/evenly_voice.dart';
 import '../../body/domain/body_models.dart';
+import '../../body/application/body_state.dart' show CoachAccess;
+import '../../../evenly/access/evenly_access.dart';
 import 'dart:async';
 import 'dart:io' show Platform;
 
@@ -74,11 +76,15 @@ class CoachSetupScreen extends StatelessWidget {
   final Exercise exercise;
   final MovementSpec spec;
   final bool beta;
-  const CoachSetupScreen({super.key, required this.exercise, required this.spec, this.beta = true});
+
+  /// Kamera koçu hak oturumu (bkz. CoachAccess); null ise hak harcanmaz.
+  final String? creditSessionId;
+  const CoachSetupScreen({super.key, required this.exercise, required this.spec, this.beta = true, this.creditSessionId});
 
   Future<void> _open(BuildContext context) async {
     if (!await ensureCameraPermission(context) || !context.mounted) return;
-    await Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => LiveCoachScreen(exercise: exercise, spec: spec, beta: beta)));
+    await Navigator.of(context).pushReplacement(
+        MaterialPageRoute(builder: (_) => LiveCoachScreen(exercise: exercise, spec: spec, beta: beta, creditSessionId: creditSessionId)));
   }
 
   @override
@@ -139,7 +145,10 @@ class LiveCoachScreen extends StatefulWidget {
   final MovementSpec spec;
   final bool beta;
   final PoseSource? source;
-  const LiveCoachScreen({super.key, required this.exercise, required this.spec, this.beta = true, this.source});
+
+  /// Kamera koçu hak oturumu: kamera kişiyi ilk kez takip edince bir kez harcanır.
+  final String? creditSessionId;
+  const LiveCoachScreen({super.key, required this.exercise, required this.spec, this.beta = true, this.source, this.creditSessionId});
 
   @override
   State<LiveCoachScreen> createState() => _LiveCoachScreenState();
@@ -180,6 +189,7 @@ class _LiveCoachScreenState extends State<LiveCoachScreen> with WidgetsBindingOb
       model: dev.effectiveModel,
       debug: _showDebug,
     );
+    c.addListener(_claimOnTracking);
     _speechPump = Timer.periodic(const Duration(milliseconds: 200), (_) => speech.pump(_clock.elapsedMilliseconds));
     WakelockPlus.enable().catchError((_) {});
     if (dev.effectiveRecord && _native) _openRecording();
@@ -189,6 +199,16 @@ class _LiveCoachScreenState extends State<LiveCoachScreen> with WidgetsBindingOb
       // Native önizlemede kamera, görünüm oluşturulunca başlatılır (CoachCameraLayer.onCreated).
       if (!_native) c.start(front: _front);
     });
+  }
+
+  /// Kişi takip edilmeye başlayınca (kalibrasyon tamam) ücretsiz hak harcanır;
+  /// izin, kalibrasyon ya da algılama hatası hak harcamaz.
+  void _claimOnTracking() {
+    final sid = widget.creditSessionId;
+    if (sid == null || c.output?.state != CoachState.active) return;
+    c.removeListener(_claimOnTracking);
+    if (!mounted) return;
+    context.read<CoachAccess>().claim(sid, isPremium: context.read<EvenlyAccess>().isPremium);
   }
 
   Future<void> _openRecording() async {

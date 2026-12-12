@@ -42,7 +42,7 @@ class CoachTab extends StatelessWidget {
                   EvTopBar(overline: 'ev.nav.coach'.tr(), title: 'ev.coach.name'.tr()),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 0),
-                    child: _Hero(premium: premium, remaining: access.remaining, tryable: catalog.tryable),
+                    child: _Hero(premium: premium, allowance: coachAllowanceText(context, access, premium), tryable: catalog.tryable),
                   ),
                   EvSectionHeader('ev.coach.howTitle'.tr()),
                   Padding(
@@ -94,9 +94,9 @@ class CoachTab extends StatelessWidget {
 
 class _Hero extends StatelessWidget {
   final bool premium;
-  final int remaining;
+  final String allowance;
   final List<Exercise> tryable;
-  const _Hero({required this.premium, required this.remaining, required this.tryable});
+  const _Hero({required this.premium, required this.allowance, required this.tryable});
 
   @override
   Widget build(BuildContext context) {
@@ -125,7 +125,7 @@ class _Hero extends StatelessWidget {
             ),
             const SizedBox(height: 10),
             Text(
-              premium ? 'ev.coach.premiumUnlimited'.tr() : 'ev.coach.trialsLeft'.tr(args: ['$remaining']),
+              allowance,
               style: EvenlyText.small.copyWith(color: EvenlyColors.coach),
             ),
           ] else

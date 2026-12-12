@@ -10,6 +10,8 @@
 ///   zamanı olmayan (eski sürüm) en eski sayılır, eşitlikte cihaz kalır.
 library;
 
+import '../access/free_tier.dart';
+
 const progressHistoryCap = 500;
 const coachCap = 100;
 const checkpointCap = 60;
@@ -82,7 +84,14 @@ Map<String, dynamic> mergeProgress(Map<String, dynamic> local, Map<String, dynam
   final xlog = _union(_maps(local['xlog']), _maps(remote['xlog']), _coachKey, exerciseLogCap);
   final lp = local['xprefs'], rp = remote['xprefs'];
   final xprefs = lp is Map && (rp is! Map || _newerOrSame(lp['at'], rp['at'])) ? lp : rp;
-  final trials = [local['coachTrials'], remote['coachTrials']].whereType<num>().fold<int>(0, (m, v) => v.toInt() > m ? v.toInt() : m);
+  // Kamera koçu hakları: oturum kimliğine göre birleşim (iki cihazda aynı anda
+  // harcanan haklar da sayılır; en büyük sayaç yetmez).
+  List<CoachCredit> credits(Map<String, dynamic> m) =>
+      [for (final c in (m['coachCredits'] as List? ?? const [])) CoachCredit.fromJson(c)].whereType<CoachCredit>().toList();
+  final coachCredits = mergeCoachCredits(credits(local), credits(remote));
+  final lf = local['freeCustom'], rf = remote['freeCustom'];
+  final freeCustom = lf is Map && (rf is! Map || _newerOrSame(lf['at'], rf['at'])) ? lf : rf;
+  final tiers = [local['tierSince'], remote['tierSince']].whereType<String>().toList()..sort((a, b) => _ms(a).compareTo(_ms(b)));
   return {
     'history': _union(_maps(local['history']), _maps(remote['history']), _sessionKey, progressHistoryCap),
     'completed': {for (final k in keys) k: completed[k]!},
@@ -97,7 +106,9 @@ Map<String, dynamic> mergeProgress(Map<String, dynamic> local, Map<String, dynam
     if (custom['customAt'] != null) 'customAt': custom['customAt'],
     if (xlog.isNotEmpty) 'xlog': xlog,
     if (xprefs is Map) 'xprefs': xprefs,
-    if (trials > 0) 'coachTrials': trials,
+    if (coachCredits.isNotEmpty) 'coachCredits': [for (final c in coachCredits) c.toJson()],
+    if (freeCustom is Map) 'freeCustom': freeCustom,
+    if (tiers.isNotEmpty) 'tierSince': tiers.first,
   };
 }
 
