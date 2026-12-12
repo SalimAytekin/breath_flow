@@ -16,7 +16,7 @@ import 'session_player_screen.dart';
 /// Kendi seansını oluşturma ve oynatma premium (ücretsizde premium penceresi).
 void openCustomSessionEditor(BuildContext context, {CustomSession? session, String? firstExerciseId}) {
   if (!isPremium(context)) {
-    showEvenlyPremium(context);
+    showEvenlyPremium(context, source: 'custom_session');
     return;
   }
   Navigator.of(context).push(EvPageRoute(builder: (_) => CustomSessionScreen(initial: session, firstExerciseId: firstExerciseId)));
@@ -24,7 +24,7 @@ void openCustomSessionEditor(BuildContext context, {CustomSession? session, Stri
 
 Future<void> playCustomSession(BuildContext context, CustomSession s) async {
   if (!isPremium(context)) {
-    showEvenlyPremium(context);
+    showEvenlyPremium(context, source: 'custom_session');
     return;
   }
   final built = s.build(context.read<BodyContent>().exercise);

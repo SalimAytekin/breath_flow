@@ -400,7 +400,7 @@ class _PremiumCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return EvCard(
-      onTap: () => EvenlyPaywall.open(context),
+      onTap: () => EvenlyPaywall.open(context, source: 'profile'),
       color: EvenlyColors.surfaceBreath,
       borderColor: EvenlyColors.breath.withValues(alpha: 0.35),
       padding: const EdgeInsets.all(16),

@@ -27,7 +27,7 @@ import 'session_preview_screen.dart';
 
 bool isPremium(BuildContext context) => context.read<EvenlyAccess>().isPremium;
 
-void showEvenlyPremium(BuildContext context) => EvenlyPaywall.open(context);
+void showEvenlyPremium(BuildContext context, {String source = 'other'}) => EvenlyPaywall.open(context, source: source);
 
 /// Bir programın kullanıcıya göre kurulmuş n'inci seansı.
 BuiltSession buildFor(BuildContext context, Program p, int index, {SessionLength length = SessionLength.standard}) {
@@ -177,7 +177,7 @@ bool programSessionOpen(BuildContext context, Program p) =>
 
 void openJourneySession(BuildContext context) {
   if (!journeySessionOpen(context)) {
-    showEvenlyPremium(context);
+    showEvenlyPremium(context, source: 'journey');
     return;
   }
   Navigator.of(context).push(EvPageRoute(builder: (_) => const SessionPreviewScreen.journey()));
@@ -186,7 +186,7 @@ void openJourneySession(BuildContext context) {
 /// Seansı başlatır: ücretsiz değilse premium penceresini açar.
 void openSession(BuildContext context, Program p, int index) {
   if (!programSessionOpen(context, p)) {
-    showEvenlyPremium(context);
+    showEvenlyPremium(context, source: 'program');
     return;
   }
   Navigator.of(context).push(EvPageRoute(builder: (_) => SessionPreviewScreen(program: p, sessionIndex: index)));

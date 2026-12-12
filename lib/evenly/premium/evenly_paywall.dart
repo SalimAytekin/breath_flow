@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/analytics/analytics_service.dart';
 import '../../models/premium_trigger.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/premium_provider.dart';
@@ -14,10 +15,13 @@ import '../widgets/evenly_widgets.dart';
 /// Evenly Premium ekranı. Satın alma eski akışla aynı yoldan gider
 /// ([PremiumProvider.purchasePremium]); yalnızca görünüm ve metin yeni.
 class EvenlyPaywall extends StatefulWidget {
-  const EvenlyPaywall({super.key});
+  /// Pencerenin nereden açıldığı (ör. `journey`, `coach`, `intro`). Yalnız
+  /// özellik adıdır; Analytics'te hangi kilidin satın almaya götürdüğünü ölçer.
+  final String source;
+  const EvenlyPaywall({super.key, this.source = 'other'});
 
-  static Future<void> open(BuildContext context) =>
-      Navigator.of(context).push(EvPageRoute(builder: (_) => const EvenlyPaywall()));
+  static Future<void> open(BuildContext context, {String source = 'other'}) =>
+      Navigator.of(context).push(EvPageRoute(builder: (_) => EvenlyPaywall(source: source)));
 
   @override
   State<EvenlyPaywall> createState() => _EvenlyPaywallState();
@@ -44,6 +48,8 @@ class _EvenlyPaywallState extends State<EvenlyPaywall> {
   @override
   void initState() {
     super.initState();
+    PaymentService.instance.paywallSource = widget.source;
+    AnalyticsService.instance.logEvent('paywall_view', {'source': widget.source});
     // Fiyatlar Play'den gelir; ilk açılışta henüz gelmediyse yeniden sor.
     PaymentService.instance.ensureProducts().then((_) {
       if (mounted) setState(() {});
@@ -95,7 +101,7 @@ class _EvenlyPaywallState extends State<EvenlyPaywall> {
       premium.trackUserAction('premium_purchase_attempted', {
         'offerType': plan.offer.name,
         'planType': plan.best ? 'yearly' : 'monthly',
-        'source': 'evenly_paywall',
+        'source': widget.source,
       });
       final ok = await premium.purchasePremium(plan.offer);
       if (!mounted) return;

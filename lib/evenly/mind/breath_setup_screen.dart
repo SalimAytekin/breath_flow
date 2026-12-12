@@ -38,7 +38,7 @@ class _BreathSetupScreenState extends State<BreathSetupScreen> {
   bool get _premium => context.watch<EvenlyAccess>().isPremium;
 
   void _pickExercise(BreathingExercise e) {
-    if (e.isPremium && !context.read<EvenlyAccess>().isPremium) return showEvenlyPremium(context);
+    if (e.isPremium && !context.read<EvenlyAccess>().isPremium) return showEvenlyPremium(context, source: 'breath');
     setState(() => _exercise = e);
   }
 
@@ -123,7 +123,7 @@ class _BreathSetupScreenState extends State<BreathSetupScreen> {
                   ),
                   if (soundLocked)
                     IconButton(
-                      onPressed: () => showEvenlyPremium(context),
+                      onPressed: () => showEvenlyPremium(context, source: 'breath'),
                       icon: const Icon(Icons.lock_outline_rounded, color: EvenlyColors.textMuted),
                     )
                   else

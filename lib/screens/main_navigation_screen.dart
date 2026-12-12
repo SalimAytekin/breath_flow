@@ -96,7 +96,7 @@ with TickerProviderStateMixin {
     // Açılıştaki otomatik geri yükleme sonuçlansın diye kısa bekleme.
     await Future<void>.delayed(const Duration(milliseconds: 900));
     if (!mounted || context.read<PremiumProvider>().isPremiumUser) return;
-    EvenlyPaywall.open(context);
+    EvenlyPaywall.open(context, source: 'intro');
   }
 
   /// Premium süresi dolmuş mu kontrol et ve dialog göster
@@ -141,7 +141,7 @@ with TickerProviderStateMixin {
           TextButton(
             onPressed: () {
               Navigator.pop(c);
-              EvenlyPaywall.open(context);
+              EvenlyPaywall.open(context, source: 'expired');
             },
             child: Text('ev.pay.renew'.tr(), style: const TextStyle(color: EvenlyColors.breath, fontWeight: FontWeight.w700)),
           ),

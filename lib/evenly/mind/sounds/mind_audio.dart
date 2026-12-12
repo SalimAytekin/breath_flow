@@ -75,7 +75,7 @@ void setSleepTimer(AudioProvider a, int minutes) {
 /// true: ses kullanılabilir.
 bool canUseSound(BuildContext context, SoundItem s) {
   if (s.isPremium && !isPremium(context)) {
-    showEvenlyPremium(context);
+    showEvenlyPremium(context, source: 'sounds');
     return false;
   }
   return true;

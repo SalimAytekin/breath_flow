@@ -194,6 +194,7 @@ class PremiumProvider extends ChangeNotifier {
       if (!isRestore) {
         AnalyticsService.instance.logEvent('premium_purchase_success', {
           'product_id': purchaseDetails.productID,
+          'source': _paymentService.paywallSource ?? 'other',
         }).catchError((e) => debugPrint('Analytics hatası: $e'));
       }
       

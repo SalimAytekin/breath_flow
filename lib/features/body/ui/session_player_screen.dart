@@ -124,7 +124,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
     _toggleCoach();
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(
       content: Text('ev.coach.trialsOver'.tr()),
-      action: SnackBarAction(label: 'ev.pay.cta'.tr(), onPressed: () => showEvenlyPremium(context)),
+      action: SnackBarAction(label: 'ev.pay.cta'.tr(), onPressed: () => showEvenlyPremium(context, source: 'coach')),
     ));
   }
 
@@ -147,7 +147,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
       return;
     }
     if (!isPremium(context) && context.read<CoachAccess>().remaining <= 0) {
-      showEvenlyPremium(context);
+      showEvenlyPremium(context, source: 'coach');
       return;
     }
     _c.setPaused(true);

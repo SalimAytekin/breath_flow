@@ -52,6 +52,10 @@ class PaymentService {
   // 🔔 Premium süresi doldu callback'i
   Function()? onPremiumExpired;
   
+  /// Son açılan premium penceresinin kaynağı (Analytics: hangi özellik
+  /// satın almaya götürdü). Kişisel veri değil, özellik adı.
+  String? paywallSource;
+
   // 🔐 Mevcut kullanıcı ID'si (AuthProvider'dan set edilecek)
   String? _currentUserId;
   
@@ -332,7 +336,8 @@ class PaymentService {
         return;
       }
 
-      if (purchaseDetails.status == PurchaseStatus.error) {
+      if (purchaseDetails.status == PurchaseStatus.error ||
+          purchaseDetails.status == PurchaseStatus.canceled) {
         _purchasePending = false;
         if (kDebugMode) print('❌ Satın alma hatası: ${purchaseDetails.error}');
         return;

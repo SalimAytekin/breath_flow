@@ -180,7 +180,7 @@ class _LockedCard extends StatelessWidget {
         const SizedBox(height: 10),
         Text('ev.sleep.locked'.tr(), style: EvenlyText.body),
         const SizedBox(height: 14),
-        EvButton('ev.sleep.unlock'.tr(), kind: EvButtonKind.breath, onPressed: () => showEvenlyPremium(context)),
+        EvButton('ev.sleep.unlock'.tr(), kind: EvButtonKind.breath, onPressed: () => showEvenlyPremium(context, source: 'sleep_insights')),
       ],
     ),
   );

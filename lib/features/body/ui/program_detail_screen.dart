@@ -45,7 +45,7 @@ class ProgramDetailScreen extends StatelessWidget {
             icon: locked ? Icons.lock_outline_rounded : Icons.play_arrow_rounded,
             onPressed: () async {
               if (locked) {
-                showEvenlyPremium(context);
+                showEvenlyPremium(context, source: 'program');
                 return;
               }
               if (p.isPlan && !isActive) await context.read<BodyProgress>().startProgram(p.id);

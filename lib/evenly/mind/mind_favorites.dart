@@ -100,7 +100,7 @@ class MindFavoritesScreen extends StatelessWidget {
                       locked: e.isPremium && !premium,
                       trailing: FavoriteButton.exercise(e),
                       onTap: () {
-                        if (e.isPremium && !isPremium(context)) return showEvenlyPremium(context);
+                        if (e.isPremium && !isPremium(context)) return showEvenlyPremium(context, source: 'mind');
                         Navigator.of(context).push(EvPageRoute(
                           builder: (_) => BreathSetupScreen(exercise: e, initialMinutes: e.defaultDuration.clamp(1, MindCatalog.maxMinutes)),
                         ));

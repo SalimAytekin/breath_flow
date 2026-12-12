@@ -116,7 +116,7 @@ class _DreamJournalScreenState extends State<DreamJournalScreen> {
     final premium = context.read<EvenlyAccess>().isPremium;
     final entries = watchJournalEntries(context, listen: false);
     if (JournalLimit.blocks(premium: premium, isNew: isNew, entries: entries, now: DateTime.now())) {
-      return showEvenlyPremium(context);
+      return showEvenlyPremium(context, source: 'journal');
     }
     if (isNew && entries.any((e) => SleepStats.sameDay(e.date, _date))) {
       final ok = await _confirm('ev.sleep.overwriteTitle'.tr(), 'ev.sleep.overwriteBody'.tr(), 'ev.sleep.replace'.tr());

@@ -62,7 +62,7 @@ abstract final class CoachLauncher {
     final access = context.read<CoachAccess>();
     final premium = context.read<EvenlyAccess>().isPremium;
     if (consumesTrial(e) && !access.canStart(premium)) {
-      showEvenlyPremium(context);
+      showEvenlyPremium(context, source: 'coach');
       return;
     }
     await CoachDevSettings.instance.load();
