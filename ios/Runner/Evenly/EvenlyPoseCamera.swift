@@ -61,6 +61,12 @@ final class EvenlyPoseCamera: NSObject, FlutterStreamHandler, AVCaptureVideoData
     private var inferenceSumMs = 0.0
     private var lastStats = CACurrentMediaTime()
 
+    // ekrandaki iskelet (videoQueue'da, sırayla)
+    private static let holdAfterLoss = 0.4
+    private let smoother = LandmarkSmoother(count: 33)
+    private let visibility = SkeletonVisibility(count: 33)
+    private var lastPoseAt = -1.0
+
     init(messenger: FlutterBinaryMessenger) {
         super.init()
         FlutterMethodChannel(name: Self.methodChannel, binaryMessenger: messenger).setMethodCallHandler { [weak self] call, result in
@@ -211,6 +217,9 @@ final class EvenlyPoseCamera: NSObject, FlutterStreamHandler, AVCaptureVideoData
                     self.framesProcessed = 0
                     self.inferenceSumMs = 0
                     self.lastStats = CACurrentMediaTime()
+                    self.lastPoseAt = -1
+                    self.smoother.reset()
+                    self.visibility.reset()
                 }
                 DispatchQueue.main.async {
                     self.usingFront = usedFront
@@ -308,7 +317,7 @@ final class EvenlyPoseCamera: NSObject, FlutterStreamHandler, AVCaptureVideoData
         framesProcessed += 1
         let pose = poses.first
         emit(pack(pose, tMs: tMs, w: w, h: h))
-        draw(pose, w: w, h: h)
+        draw(pose, w: w, h: h, tSec: tMs / 1000)
         maybeSendStats()
     }
 
@@ -326,17 +335,36 @@ final class EvenlyPoseCamera: NSObject, FlutterStreamHandler, AVCaptureVideoData
         return out
     }
 
-    private func draw(_ pose: Pose?, w: Int, h: Int) {
-        var pts = [CGPoint?](repeating: nil, count: Self.landmarkOrder.count)
-        if let pose = pose {
-            for (i, type) in Self.landmarkOrder.enumerated() {
-                let lm = pose.landmark(ofType: type)
-                if lm.inFrameLikelihood >= 0.5 { pts[i] = CGPoint(x: lm.position.x, y: lm.position.y) }
+    /// Yalnızca ekrandaki iskelet içindir; Dart'a giden veri (pack) ham kalır.
+    /// - Konumlar One Euro ile yumuşatılır (Android'deki LandmarkSmoother ile aynı ayar).
+    /// - Görünürlük eşiği histerezisli: 0,5 çevresinde yanıp sönmez.
+    /// - Kadraj dışına taşan uzuv (ML Kit'in tahmini konumu) kesik çizgiyle çizilir.
+    /// - Tek tük boş karede iskelet hemen silinmez.
+    private func draw(_ pose: Pose?, w: Int, h: Int, tSec: Double) {
+        let now = CACurrentMediaTime()
+        guard let pose = pose else {
+            if lastPoseAt >= 0, now - lastPoseAt < Self.holdAfterLoss { return }
+            if lastPoseAt >= 0 {
+                lastPoseAt = -1
+                smoother.reset()
+                visibility.reset()
+                DispatchQueue.main.async { [weak self] in self?.preview?.clearSkeleton() }
             }
+            return
         }
+        lastPoseAt = now
+        let n = Self.landmarkOrder.count
+        var pts = [CGPoint](repeating: .zero, count: n)
+        var likelihood = [Float](repeating: 0, count: n)
+        for (i, type) in Self.landmarkOrder.enumerated() {
+            let lm = pose.landmark(ofType: type)
+            pts[i] = CGPoint(x: smoother.x(i, Double(lm.position.x), tSec), y: smoother.y(i, Double(lm.position.y), tSec))
+            likelihood[i] = Float(lm.inFrameLikelihood)
+        }
+        let states = visibility.update(likelihood)
         let front = frontCamera
         DispatchQueue.main.async { [weak self] in
-            self?.preview?.drawSkeleton(pts, imageSize: CGSize(width: w, height: h), mirrored: front)
+            self?.preview?.drawSkeleton(pts, states: states, imageSize: CGSize(width: w, height: h), mirrored: front)
         }
     }
 
@@ -361,18 +389,85 @@ final class EvenlyPoseCamera: NSObject, FlutterStreamHandler, AVCaptureVideoData
     }
 }
 
-// MARK: - Önizleme (platform görünümü)
+// MARK: - Ekrandaki iskelet: yumuşatma ve görünürlük
 
-/// Kamera önizlemesi + iskelet. Android'deki EvenlyPosePreview karşılığı:
-/// görüntü sığdırılır (kırpılmaz), ön kamerada ayna gibi gösterilir.
-final class EvenlyPosePreviewView: UIView {
-    private let previewLayer = AVCaptureVideoPreviewLayer()
-    private let bones = CAShapeLayer()
-    private let joints = CAShapeLayer()
-    private var smoothed = [CGPoint?](repeating: nil, count: 33)
+/// One Euro filtresi (Casiez, Roussel, Vogel; CHI 2012). Android'deki
+/// OneEuroFilter.kt ile aynı ayarlar: durgunken güçlü yumuşatır, hızlanınca
+/// gecikmeyi azaltır. Yalnızca ekrandaki çizim için kullanılır.
+final class OneEuroFilter {
+    private let minCutoff: Double
+    private let beta: Double
+    private let dCutoff: Double
+    private var xPrev = 0.0
+    private var dxPrev = 0.0
+    private var tPrev = -1.0
+
+    init(minCutoff: Double = 0.5, beta: Double = 0.03, dCutoff: Double = 1.0) {
+        self.minCutoff = minCutoff
+        self.beta = beta
+        self.dCutoff = dCutoff
+    }
+
+    private func alpha(_ cutoff: Double, _ dt: Double) -> Double {
+        let tau = 1.0 / (2 * Double.pi * cutoff)
+        return 1.0 / (1.0 + tau / dt)
+    }
+
+    func filter(_ x: Double, _ t: Double) -> Double {
+        if tPrev < 0 {
+            xPrev = x; dxPrev = 0; tPrev = t
+            return x
+        }
+        let dt = min(max(t - tPrev, 1e-3), 0.5)
+        tPrev = t
+        let dx = (x - xPrev) / dt
+        let dxHat = alpha(dCutoff, dt) * dx + (1 - alpha(dCutoff, dt)) * dxPrev
+        let a = alpha(minCutoff + beta * abs(dxHat), dt)
+        let xHat = a * x + (1 - a) * xPrev
+        xPrev = xHat
+        dxPrev = dxHat
+        return xHat
+    }
+}
+
+/// 33 landmark × (x, y) için filtre takımı.
+final class LandmarkSmoother {
+    private let count: Int
+    private var fx: [OneEuroFilter]
+    private var fy: [OneEuroFilter]
+
+    init(count: Int) {
+        self.count = count
+        fx = (0..<count).map { _ in OneEuroFilter() }
+        fy = (0..<count).map { _ in OneEuroFilter() }
+    }
+
+    func reset() {
+        fx = (0..<count).map { _ in OneEuroFilter() }
+        fy = (0..<count).map { _ in OneEuroFilter() }
+    }
+
+    func x(_ i: Int, _ v: Double, _ t: Double) -> Double { fx[i].filter(v, t) }
+    func y(_ i: Int, _ v: Double, _ t: Double) -> Double { fy[i].filter(v, t) }
+}
+
+/// Eklem çizim durumu: görünür (düz), tahmini (kesik) ya da çizilmez.
+enum JointState: UInt8 { case hidden = 0, estimated = 1, solid = 2 }
+
+/// İskeletin kemikleri ve görünürlük kararı.
+/// - inFrameLikelihood ("noktanın görüntü içinde olma olasılığı") önce yumuşatılır,
+///   sonra histerezisle karar verilir: 0,5'te görünür olur, 0,3'ün altında kaybolur.
+/// - Görünür bir eklemden en çok iki kemik uzaktaki görünmez eklemler "tahmini"
+///   çizilir: ML Kit kadraj dışındaki noktanın konumunu da tahmin eder (yarısı
+///   görünen kolun devamı). Görünür eklemle bağı olmayan uzak tahminler çizilmez.
+final class SkeletonVisibility {
+    static let showAt: Float = 0.5
+    static let hideBelow: Float = 0.3
+    static let smoothing: Float = 0.4
+    static let maxEstimatedSteps = 2
 
     /// Kemik bağlantıları (ML Kit landmark indeksleri).
-    private static let pairs: [(Int, Int)] = [
+    static let bones: [(Int, Int)] = [
         (11, 12), (11, 23), (12, 24), (23, 24),
         (11, 13), (13, 15), (12, 14), (14, 16),
         (23, 25), (25, 27), (24, 26), (26, 28),
@@ -380,29 +475,107 @@ final class EvenlyPosePreviewView: UIView {
         (7, 2), (2, 0), (0, 5), (5, 8),
     ]
 
+    private let count: Int
+    private let neighbors: [[Int]]
+    private var level: [Float]
+    private var solid: [Bool]
+    private var fresh = true
+
+    init(count: Int) {
+        self.count = count
+        var nb = [[Int]](repeating: [], count: count)
+        for (a, b) in Self.bones {
+            nb[a].append(b)
+            nb[b].append(a)
+        }
+        neighbors = nb
+        level = [Float](repeating: 0, count: count)
+        solid = [Bool](repeating: false, count: count)
+    }
+
+    func reset() {
+        fresh = true
+        level = [Float](repeating: 0, count: count)
+        solid = [Bool](repeating: false, count: count)
+    }
+
+    func update(_ likelihood: [Float]) -> [JointState] {
+        for i in 0..<count {
+            let v = i < likelihood.count ? likelihood[i] : 0
+            level[i] = fresh ? v : level[i] + (v - level[i]) * Self.smoothing
+            if solid[i] {
+                if level[i] < Self.hideBelow { solid[i] = false }
+            } else if level[i] >= Self.showAt {
+                solid[i] = true
+            }
+        }
+        fresh = false
+        var states = solid.map { $0 ? JointState.solid : JointState.hidden }
+        // görünür eklemlerden kemik boyunca en çok iki adım "tahmini"
+        var frontier = (0..<count).filter { solid[$0] }
+        for _ in 0..<Self.maxEstimatedSteps {
+            var next: [Int] = []
+            for i in frontier {
+                for j in neighbors[i] where states[j] == .hidden {
+                    states[j] = .estimated
+                    next.append(j)
+                }
+            }
+            frontier = next
+        }
+        return states
+    }
+}
+
+// MARK: - Önizleme (platform görünümü)
+
+/// Kamera önizlemesi + iskelet. Android'deki EvenlyPosePreview karşılığı:
+/// görüntü sığdırılır (kırpılmaz), ön kamerada ayna gibi gösterilir.
+final class EvenlyPosePreviewView: UIView {
+    private let previewLayer = AVCaptureVideoPreviewLayer()
+    private let bones = CAShapeLayer()
+    private let estimatedBones = CAShapeLayer()
+    private let joints = CAShapeLayer()
+    private let estimatedJoints = CAShapeLayer()
+
     override init(frame: CGRect) {
         super.init(frame: frame)
         backgroundColor = .black
+        clipsToBounds = true
         previewLayer.videoGravity = .resizeAspect
         layer.addSublayer(previewLayer)
-        for l in [bones, joints] {
-            l.strokeColor = UIColor(red: 0.74, green: 0.82, blue: 0.95, alpha: 1).cgColor
+        let color = UIColor(red: 0.74, green: 0.82, blue: 0.95, alpha: 1).cgColor
+        for l in [estimatedBones, bones, estimatedJoints, joints] {
+            l.strokeColor = color
             l.lineCap = .round
+            l.lineJoin = .round
             layer.addSublayer(l)
         }
         bones.lineWidth = 3
         bones.fillColor = UIColor.clear.cgColor
+        estimatedBones.lineWidth = 2.5
+        estimatedBones.fillColor = UIColor.clear.cgColor
+        estimatedBones.lineDashPattern = [6, 5]
+        estimatedBones.opacity = 0.6
         joints.lineWidth = 0
         joints.fillColor = UIColor.white.cgColor
+        estimatedJoints.lineWidth = 1.5
+        estimatedJoints.strokeColor = UIColor.white.cgColor
+        estimatedJoints.fillColor = UIColor.clear.cgColor
+        estimatedJoints.opacity = 0.6
     }
 
     required init?(coder: NSCoder) { fatalError("init(coder:) kullanılmaz") }
 
+    private var shapeLayers: [CAShapeLayer] { [estimatedBones, bones, estimatedJoints, joints] }
+
     override func layoutSubviews() {
         super.layoutSubviews()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
         previewLayer.frame = bounds
-        bones.frame = bounds
-        joints.frame = bounds
+        for l in shapeLayers { l.frame = bounds }
+        CATransaction.commit()
     }
 
     func attach(session: AVCaptureSession, front: Bool) {
@@ -414,49 +587,59 @@ final class EvenlyPosePreviewView: UIView {
                 conn.isVideoMirrored = front
             }
         }
-        smoothed = [CGPoint?](repeating: nil, count: 33)
+        clearSkeleton()
     }
 
     func clearSkeleton() {
-        bones.path = nil
-        joints.path = nil
-        smoothed = [CGPoint?](repeating: nil, count: 33)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        for l in shapeLayers { l.path = nil }
+        CATransaction.commit()
     }
 
-    func drawSkeleton(_ pts: [CGPoint?], imageSize: CGSize, mirrored: Bool) {
-        guard imageSize.width > 0, imageSize.height > 0 else { return }
+    /// pts: yumuşatılmış görüntü pikselleri (dik, aynasız); states: eklem başına çizim durumu.
+    func drawSkeleton(_ pts: [CGPoint], states: [JointState], imageSize: CGSize, mirrored: Bool) {
+        guard imageSize.width > 0, imageSize.height > 0, pts.count == states.count else { return }
         // .resizeAspect ile aynı sığdırma dikdörtgeni
         let scale = min(bounds.width / imageSize.width, bounds.height / imageSize.height)
         let fit = CGSize(width: imageSize.width * scale, height: imageSize.height * scale)
         let origin = CGPoint(x: (bounds.width - fit.width) / 2, y: (bounds.height - fit.height) / 2)
-        var screen = [CGPoint?](repeating: nil, count: pts.count)
-        for (i, p) in pts.enumerated() {
-            guard let p = p else {
-                smoothed[i] = nil
-                continue
+        let screen = pts.map { p in
+            CGPoint(x: mirrored ? origin.x + fit.width - p.x * scale : origin.x + p.x * scale,
+                    y: origin.y + p.y * scale)
+        }
+        let solidPath = UIBezierPath()
+        let estimatedPath = UIBezierPath()
+        for (a, c) in SkeletonVisibility.bones where a < screen.count && c < screen.count {
+            let sa = states[a], sc = states[c]
+            if sa == .hidden || sc == .hidden { continue }
+            let path = (sa == .solid && sc == .solid) ? solidPath : estimatedPath
+            path.move(to: screen[a])
+            path.addLine(to: screen[c])
+        }
+        let solidJoints = UIBezierPath()
+        let estJoints = UIBezierPath()
+        for (i, p) in screen.enumerated() {
+            switch states[i] {
+            case .solid:
+                solidJoints.move(to: CGPoint(x: p.x + 4, y: p.y))
+                solidJoints.addArc(withCenter: p, radius: 4, startAngle: 0, endAngle: .pi * 2, clockwise: true)
+            case .estimated:
+                estJoints.move(to: CGPoint(x: p.x + 3.5, y: p.y))
+                estJoints.addArc(withCenter: p, radius: 3.5, startAngle: 0, endAngle: .pi * 2, clockwise: true)
+            case .hidden:
+                break
             }
-            let x = mirrored ? origin.x + fit.width - p.x * scale : origin.x + p.x * scale
-            let target = CGPoint(x: x, y: origin.y + p.y * scale)
-            // ekrandaki titreşimi azaltan basit yumuşatma (analiz verisini etkilemez)
-            if let s = smoothed[i] {
-                smoothed[i] = CGPoint(x: s.x + (target.x - s.x) * 0.5, y: s.y + (target.y - s.y) * 0.5)
-            } else {
-                smoothed[i] = target
-            }
-            screen[i] = smoothed[i]
         }
-        let b = UIBezierPath()
-        for (a, c) in Self.pairs {
-            guard a < screen.count, c < screen.count, let p = screen[a], let q = screen[c] else { continue }
-            b.move(to: p)
-            b.addLine(to: q)
-        }
-        let j = UIBezierPath()
-        for p in screen.compactMap({ $0 }) {
-            j.append(UIBezierPath(arcCenter: p, radius: 4, startAngle: 0, endAngle: .pi * 2, clockwise: true))
-        }
-        bones.path = b.cgPath
-        joints.path = j.cgPath
+        // Örtük Core Animation geçişleri (0,25 sn) iskeleti vücudun arkasından
+        // kaydırıyordu; her kare doğrudan çizilir.
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        bones.path = solidPath.cgPath
+        estimatedBones.path = estimatedPath.cgPath
+        joints.path = solidJoints.cgPath
+        estimatedJoints.path = estJoints.cgPath
+        CATransaction.commit()
     }
 }
 
