@@ -1990,7 +1990,8 @@
       "renew": "Renew",
       "ctaTrial": "Prueba {} días gratis",
       "trialLine": "{} días gratis, luego {} / año",
-      "legalTrial": "La prueba gratuita dura {} días. Si no cancelas en Google Play al menos 24 horas antes de que termine, se cobra el precio anual y la suscripción se renueva cada año hasta que la canceles."
+      "legalTrial": "La prueba gratuita dura {} días. Si no cancelas en Google Play al menos 24 horas antes de que termine, se cobra el precio anual y la suscripción se renueva cada año hasta que la canceles.",
+      "save": "Ahorra un {} %"
     },
     "sleep": {
       "title": "Sleep",

@@ -50,6 +50,20 @@ class _EvenlyPaywallState extends State<EvenlyPaywall> {
     });
   }
 
+  /// Yıllık planın karşılaştırması: aylık fiyatın 12 katı (üstü çizili) ve
+  /// tasarruf yüzdesi. Uydurma "eski fiyat" değil, gerçek aylık planla
+  /// karşılaştırma; iki fiyat da Play'den gelmezse gösterilmez.
+  ({String was, int percent})? _yearlyCompare(_Plan p) {
+    if (p.productId != 'premium_yearly') return null;
+    final y = PaymentService.instance.basePlanOf('premium_yearly');
+    final m = PaymentService.instance.basePlanOf('premium_monthly');
+    if (y == null || m == null || y.currencyCode != m.currencyCode || m.rawPrice <= 0) return null;
+    final full = m.rawPrice * 12;
+    if (y.rawPrice >= full) return null;
+    final f = NumberFormat.currency(locale: context.locale.toString(), symbol: y.currencySymbol);
+    return (was: f.format(full), percent: ((1 - y.rawPrice / full) * 100).floor());
+  }
+
   /// Ücretsiz deneme gün sayısı (kullanıcı uygunsa ve plan deneme sunuyorsa).
   int? _trialDays(_Plan p) => PaymentService.instance.freeTrialOf(p.productId) == null ? null : (PaymentService.instance.trialDaysOf(p.productId) ?? 7);
 
@@ -187,6 +201,8 @@ class _EvenlyPaywallState extends State<EvenlyPaywall> {
             _PlanCard(
               name: _plans[i].nameKey.tr(),
               price: _price(_plans[i]),
+              was: _yearlyCompare(_plans[i])?.was,
+              saveText: _yearlyCompare(_plans[i]) == null ? null : 'ev.pay.save'.tr(args: ['${_yearlyCompare(_plans[i])!.percent}']),
               period: _trialDays(_plans[i]) != null
                   ? 'ev.pay.trialLine'.tr(args: ['${_trialDays(_plans[i])}', _price(_plans[i])])
                   : _plans[i].periodKey.tr(),
@@ -220,11 +236,13 @@ class _EvenlyPaywallState extends State<EvenlyPaywall> {
 class _PlanCard extends StatelessWidget {
   final String name;
   final String price;
+  final String? was;
+  final String? saveText;
   final String period;
   final bool best;
   final bool selected;
   final VoidCallback onTap;
-  const _PlanCard({required this.name, required this.price, required this.period, required this.best, required this.selected, required this.onTap});
+  const _PlanCard({required this.name, required this.price, this.was, this.saveText, required this.period, required this.best, required this.selected, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -249,7 +267,7 @@ class _PlanCard extends StatelessWidget {
                   Row(
                     children: [
                       Flexible(child: Text(name, style: EvenlyText.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                      if (best) ...[const SizedBox(width: 8), EvTag('ev.pay.best'.tr(), color: EvenlyColors.breath)],
+                      if (best) ...[const SizedBox(width: 8), Flexible(child: EvTag(saveText ?? 'ev.pay.best'.tr(), color: EvenlyColors.breath))],
                     ],
                   ),
                   Text(period, style: EvenlyText.small),
@@ -257,7 +275,15 @@ class _PlanCard extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Text(price, style: EvenlyText.subheading),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.end,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (was != null)
+                  Text(was!, style: EvenlyText.small.copyWith(decoration: TextDecoration.lineThrough, color: EvenlyColors.textFaint)),
+                Text(price, style: EvenlyText.subheading),
+              ],
+            ),
           ],
         ),
       ),

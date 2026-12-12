@@ -1990,7 +1990,8 @@
       "renew": "Renew",
       "ctaTrial": "{} Tage kostenlos testen",
       "trialLine": "{} Tage kostenlos, danach {} / Jahr",
-      "legalTrial": "Die kostenlose Testphase dauert {} Tage. Wenn du nicht mindestens 24 Stunden vor ihrem Ende in Google Play kündigst, wird der Jahrespreis berechnet und das Abo verlängert sich jährlich bis zur Kündigung."
+      "legalTrial": "Die kostenlose Testphase dauert {} Tage. Wenn du nicht mindestens 24 Stunden vor ihrem Ende in Google Play kündigst, wird der Jahrespreis berechnet und das Abo verlängert sich jährlich bis zur Kündigung.",
+      "save": "{} % sparen"
     },
     "sleep": {
       "title": "Sleep",

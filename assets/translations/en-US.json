@@ -2003,7 +2003,8 @@
       "renew": "Renew",
       "ctaTrial": "Try {} days free",
       "trialLine": "{} days free, then {} / year",
-      "legalTrial": "The free trial lasts {} days. Unless you cancel in Google Play at least 24 hours before it ends, the yearly price is charged and the subscription renews every year until cancelled."
+      "legalTrial": "The free trial lasts {} days. Unless you cancel in Google Play at least 24 hours before it ends, the yearly price is charged and the subscription renews every year until cancelled.",
+      "save": "Save {}%"
     },
     "sleep": {
       "title": "Sleep",
