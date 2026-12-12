@@ -99,7 +99,7 @@ class MindTab extends StatelessWidget {
 
   static void _openExercise(BuildContext context, BreathingExercise e) {
     if (e.isPremium && !isPremium(context)) return showEvenlyPremium(context);
-    Navigator.of(context).push(EvPageRoute(builder: (_) => BreathSetupScreen(exercise: e, initialMinutes: e.defaultDuration.clamp(1, 10))));
+    Navigator.of(context).push(EvPageRoute(builder: (_) => BreathSetupScreen(exercise: e, initialMinutes: e.defaultDuration.clamp(1, MindCatalog.maxMinutes))));
   }
 
   static void _openSound(BuildContext context, SoundItem s) {

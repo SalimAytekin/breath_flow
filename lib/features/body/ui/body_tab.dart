@@ -136,7 +136,8 @@ class _BodyTabState extends State<BodyTab> {
                     child: EvSectionHeader(
                       'ev.body.categories'.tr(),
                       subtitle: 'ev.body.librarySub'.tr(),
-                      action: 'ev.body.allExercises'.tr(args: ['${content.exercises.length}']),
+                      // Nefes egzersizleri Mind'da: kütüphane listesiyle aynı sayı.
+                      action: 'ev.body.allExercises'.tr(args: ['${content.exerciseList.where((e) => !e.isBreathing).length}']),
                       onAction: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const LibraryScreen())),
                     ),
                   ),

@@ -12,8 +12,11 @@ import '../../models/sound_item.dart';
 class MindCatalog {
   MindCatalog._();
 
-  /// Seçilebilecek seans süreleri (dakika).
-  static const durations = [1, 3, 5, 10];
+  /// Seçilebilecek seans süreleri (dakika). Rehberli yavaş nefes için
+  /// 5 dakika yeterli üst sınır; daha uzun süre baş dönmesi ve sıkılma riskini
+  /// artırır, ek fayda göstermez (ürün kararı 2026-12-12).
+  static const durations = [1, 2, 3, 5];
+  static const maxMinutes = 5;
 
   /// Ruh hali akışında varsayılan süre: kısa ve hemen başlanabilir.
   static const moodMinutes = 3;

@@ -209,7 +209,10 @@ Widget build(BuildContext context) {
               backgroundColor: EvenlyColors.background,
               body: FadeTransition(
                 opacity: _fadeAnimation,
-                child: IndexedStack(index: _selectedIndex, children: _tabs),
+                // Sekmeler const ve IndexedStack'te canlı: yalnız `.tr()` kullanan
+                // sekmeler (Mind, AI Koç) dil değişince yeniden çizilmiyor, eski
+                // dilde kalıyordu. Dil değişince sekmeler yeniden kurulur.
+                child: IndexedStack(key: ValueKey(context.locale.toString()), index: _selectedIndex, children: _tabs),
               ),
               bottomNavigationBar: EvenlyNavBar(currentIndex: _selectedIndex, onTap: _onItemTapped),
             ),
