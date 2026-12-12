@@ -3,6 +3,7 @@ package com.breathflow.app.evenly
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.DashPathEffect
 import android.graphics.Paint
 import android.view.View
 import android.view.ViewGroup
@@ -98,13 +99,17 @@ class AspectBox(context: Context) : FrameLayout(context) {
 }
 
 /**
- * Sade iskelet: gövde, kollar, bacaklar ve baş (kulak–göz–burun). Düşük güvenli
- * noktalar çizilmez — kullanıcı "görülmeyen" bölgeyi böylece anlar.
+ * Sade iskelet: gövde, kollar, bacaklar ve baş (kulak–göz–burun).
+ * Görünen eklemler düz çizgi ve dolu noktayla; kadraj dışına taşan uzuv (ML Kit'in tahmini
+ * konumu) kesik çizgi ve boş halkayla çizilir. Görünür eklemle bağı olmayan noktalar
+ * çizilmez (bkz. [SkeletonVisibility]; iOS'taki çizimle aynı kurallar).
  */
 class EvenlySkeletonGraphic(
     overlay: GraphicOverlay,
     /** 33 × (x, y, inFrameLikelihood), One Euro ile yumuşatılmış görüntü pikselleri. */
     private val pts: FloatArray,
+    /** Eklem başına çizim durumu ([SkeletonVisibility.update]). */
+    private val states: ByteArray,
 ) : GraphicOverlay.Graphic(overlay) {
     private val line = Paint().apply {
         color = Color.argb(230, 160, 190, 235)
@@ -113,28 +118,47 @@ class EvenlySkeletonGraphic(
         strokeCap = Paint.Cap.ROUND
         isAntiAlias = true
     }
+    private val estimatedLine = Paint().apply {
+        color = Color.argb(150, 160, 190, 235)
+        strokeWidth = 6f
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        pathEffect = DashPathEffect(floatArrayOf(16f, 14f), 0f)
+        isAntiAlias = true
+    }
     private val dot = Paint().apply {
         color = Color.WHITE
         style = Paint.Style.FILL
         isAntiAlias = true
     }
+    private val estimatedDot = Paint().apply {
+        color = Color.argb(160, 255, 255, 255)
+        style = Paint.Style.STROKE
+        strokeWidth = 4f
+        isAntiAlias = true
+    }
 
     override fun draw(canvas: Canvas) {
-        fun ok(i: Int) = pts[i * 3 + 2] >= MIN_LIKELIHOOD
+        fun st(i: Int) = if (i < states.size) states[i] else SkeletonVisibility.HIDDEN
         fun x(i: Int) = translateX(pts[i * 3])
         fun y(i: Int) = translateY(pts[i * 3 + 1])
         for ((a, b) in BONES) {
-            if (!ok(a) || !ok(b)) continue
-            canvas.drawLine(x(a), y(a), x(b), y(b), line)
+            val sa = st(a)
+            val sb = st(b)
+            if (sa == SkeletonVisibility.HIDDEN || sb == SkeletonVisibility.HIDDEN) continue
+            val solid = sa == SkeletonVisibility.SOLID && sb == SkeletonVisibility.SOLID
+            canvas.drawLine(x(a), y(a), x(b), y(b), if (solid) line else estimatedLine)
         }
         for (i in JOINTS) {
-            if (ok(i)) canvas.drawCircle(x(i), y(i), 10f, dot)
+            when (st(i)) {
+                SkeletonVisibility.SOLID -> canvas.drawCircle(x(i), y(i), 10f, dot)
+                SkeletonVisibility.ESTIMATED -> canvas.drawCircle(x(i), y(i), 8f, estimatedDot)
+            }
         }
     }
 
     companion object {
-        const val MIN_LIKELIHOOD = 0.5f
-        private val BONES = listOf(
+        val BONES = listOf(
             PoseLandmark.LEFT_EAR to PoseLandmark.LEFT_EYE,
             PoseLandmark.LEFT_EYE to PoseLandmark.NOSE,
             PoseLandmark.NOSE to PoseLandmark.RIGHT_EYE,

@@ -65,6 +65,7 @@ class EvenlyPoseCamera(
         const val PROTOCOL_VERSION = 1.0
         const val LANDMARKS = 33
         const val HEADER = 6
+        private const val HOLD_AFTER_LOSS_MS = 400L
     }
 
     private val main = Handler(Looper.getMainLooper())
@@ -78,6 +79,9 @@ class EvenlyPoseCamera(
     private val busy = AtomicBoolean(false)
     private var frontCamera = true
     private val smoother = LandmarkSmoother(LANDMARKS)
+    private val visibility = SkeletonVisibility(LANDMARKS, EvenlySkeletonGraphic.BONES)
+    /** Son pozun bulunduğu an (ms, kamera saati); -1 = yok. Kısa kayıplarda iskelet silinmez. */
+    private var lastPoseMs = -1L
 
     // basit ölçümler (Dart'a durum olarak gönderilir; doğrulanmış değer değildir)
     private var framesProcessed = 0L
@@ -170,6 +174,8 @@ class EvenlyPoseCamera(
                 previewUseCase = preview
                 host.overlay.clear()
                 smoother.reset()
+                visibility.reset()
+                lastPoseMs = -1L
 
                 val analysis = ImageAnalysis.Builder()
                     .setResolutionSelector(selector)
@@ -267,16 +273,32 @@ class EvenlyPoseCamera(
     /** Örnek uygulamadaki gibi: dik görüntü boyutu + ön kamerada ayna → GraphicOverlay. */
     private fun draw(pose: Pose, tMs: Long, w: Int, h: Int) {
         val front = frontCamera
+        val all = pose.allPoseLandmarks
+        if (all.isEmpty()) {
+            // Tek tük boş karede iskelet hemen silinmez (iOS ile aynı: 400 ms).
+            if (lastPoseMs >= 0 && tMs - lastPoseMs < HOLD_AFTER_LOSS_MS) return
+            if (lastPoseMs >= 0) {
+                lastPoseMs = -1L
+                smoother.reset()
+                visibility.reset()
+                main.post { previewHost?.overlay?.let { it.clear(); it.postInvalidate() } }
+            }
+            return
+        }
+        lastPoseMs = tMs
         // Ekrandaki iskelet için One Euro yumuşatma (analiz iş parçacığında, sırayla).
         val pts = FloatArray(LANDMARKS * 3)
+        val likelihood = FloatArray(LANDMARKS)
         val tSec = tMs / 1000.0
-        for (lm in pose.allPoseLandmarks) {
+        for (lm in all) {
             val i = lm.landmarkType
             if (i < 0 || i >= LANDMARKS) continue
             pts[i * 3] = smoother.x(i, lm.position.x, tSec)
             pts[i * 3 + 1] = smoother.y(i, lm.position.y, tSec)
             pts[i * 3 + 2] = lm.inFrameLikelihood
+            likelihood[i] = lm.inFrameLikelihood
         }
+        val states = visibility.update(likelihood)
         main.post {
             val host = previewHost ?: return@post
             val overlay = host.overlay
@@ -284,7 +306,7 @@ class EvenlyPoseCamera(
             host.setImageAspect(w, h)
             overlay.setImageSourceInfo(w, h, front)
             overlay.clear()
-            overlay.add(EvenlySkeletonGraphic(overlay, pts))
+            overlay.add(EvenlySkeletonGraphic(overlay, pts, states))
             overlay.postInvalidate()
         }
     }
