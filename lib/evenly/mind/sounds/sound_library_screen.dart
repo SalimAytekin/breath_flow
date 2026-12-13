@@ -6,6 +6,7 @@ import '../../../data/sounds_loader.dart';
 import '../../../models/sound_category.dart';
 import '../../../models/sound_item.dart';
 import '../../access/evenly_access.dart';
+import '../../assets/evenly_assets.dart' show SizedAssetImage;
 import '../../theme/evenly_theme.dart';
 import '../../widgets/evenly_widgets.dart';
 import 'mind_audio.dart';
@@ -114,7 +115,7 @@ class SoundTile extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               if (sound.imagePath.isNotEmpty)
-                Image.asset(sound.imagePath, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+                SizedAssetImage(sound.imagePath, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
               const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(

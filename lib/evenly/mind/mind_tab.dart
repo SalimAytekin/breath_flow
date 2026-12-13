@@ -167,7 +167,7 @@ class _SoundCard extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              if (sound.imagePath.isNotEmpty) Image.asset(sound.imagePath, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+              if (sound.imagePath.isNotEmpty) SizedAssetImage(sound.imagePath, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
               const DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00171513), Color(0xE6171513)]),

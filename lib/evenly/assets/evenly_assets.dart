@@ -121,6 +121,43 @@ abstract final class EvenlyAssets {
   static bool has(AssetSlot s) => _available?.contains(s.path) ?? false;
 }
 
+/// Görselin ekranda gerekenden büyük açılmaması için çözme genişliği.
+///
+/// Görseller çoğunlukla 1440×1080; tam boyda açılınca küçük kartlar da her biri
+/// ~6 MB bellek tutar, kaydırırken yeni kartlar açıldıkça akış takılır ve önbellek
+/// dolup görseller yeniden açılır. "cover" ile kırpılan bir görsel en çok 2.3:1
+/// genişlikte olduğundan (en geniş görsel 1250×550) kutunun genişliği ve
+/// yüksekliğin 2.3 katının büyüğü kadar piksel yeterlidir; görsel hiç büyütülmez.
+int? decodeWidthFor(double width, double height, double dpr) {
+  if (!width.isFinite || !height.isFinite || width <= 0 || height <= 0) return null;
+  final px = (width > height * 2.3 ? width : height * 2.3) * dpr;
+  return px.ceil();
+}
+
+/// [Image.asset] ile aynı (cover), ama kutunun boyutunda çözülür.
+class SizedAssetImage extends StatelessWidget {
+  final String path;
+  final Alignment alignment;
+  final bool gaplessPlayback;
+  final ImageErrorWidgetBuilder? errorBuilder;
+  const SizedAssetImage(this.path, {super.key, this.alignment = Alignment.center, this.gaplessPlayback = false, this.errorBuilder});
+
+  @override
+  Widget build(BuildContext context) {
+    final dpr = MediaQuery.devicePixelRatioOf(context);
+    return LayoutBuilder(builder: (context, c) {
+      return Image.asset(
+        path,
+        fit: BoxFit.cover,
+        alignment: alignment,
+        gaplessPlayback: gaplessPlayback,
+        cacheWidth: decodeWidthFor(c.maxWidth, c.maxHeight, dpr),
+        errorBuilder: errorBuilder,
+      );
+    });
+  }
+}
+
 /// Bir yuvayı çizer: dosya varsa görsel, yoksa [fallback] rengine göre
 /// sakin bir degrade. Metin okunurluğu için isteğe bağlı karartma.
 class EvArt extends StatelessWidget {
@@ -135,7 +172,7 @@ class EvArt extends StatelessWidget {
   Widget build(BuildContext context) {
     final img = EvenlyAssets.has(slot);
     Widget child = img
-        ? Image.asset(slot.path, fit: BoxFit.cover, alignment: slot.focal, errorBuilder: (_, __, ___) => _placeholder())
+        ? SizedAssetImage(slot.path, alignment: slot.focal, errorBuilder: (_, __, ___) => _placeholder())
         : _placeholder();
     if (scrim) {
       child = Stack(fit: StackFit.expand, children: [

@@ -90,7 +90,7 @@ class _ExerciseMediaState extends State<ExerciseMedia> with SingleTickerProvider
     final media = exercise.media ?? (EvenlyAssets.has(slot) ? slot.path : null);
     final frames = _frames;
     final controller = _c;
-    Widget img(String path) => Image.asset(path, fit: BoxFit.cover, gaplessPlayback: true, errorBuilder: (_, __, ___) => _placeholder(c));
+    Widget img(String path) => SizedAssetImage(path, gaplessPlayback: true, errorBuilder: (_, __, ___) => _placeholder(c));
     return ClipRRect(
       borderRadius: BorderRadius.circular(widget.radius),
       child: SizedBox(
