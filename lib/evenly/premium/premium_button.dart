@@ -36,7 +36,6 @@ class EvPremiumButton extends StatelessWidget {
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(22),
                 gradient: const LinearGradient(colors: [EvenlyColors.breathSoft, EvenlyColors.breath]),
-                boxShadow: [BoxShadow(color: EvenlyColors.breath.withValues(alpha: 0.35), blurRadius: 12, offset: const Offset(0, 3))],
               ),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 const Icon(Icons.workspace_premium_rounded, size: 18, color: EvenlyColors.background),
