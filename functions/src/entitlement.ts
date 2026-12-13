@@ -120,21 +120,23 @@ export function parseRtdn(base64Data: string): { packageName: string; purchaseTo
 
 /** RTDN mesajı: abonelik bildirimi, iade (voided) ya da Play Console testi. */
 export type RtdnMessage =
-  | { kind: 'subscription'; packageName: string; purchaseToken: string; subscriptionId: string; notificationType: number }
-  | { kind: 'voided'; packageName: string; purchaseToken: string; orderId: string; refundType: number }
+  | { kind: 'subscription'; packageName: string; purchaseToken: string; subscriptionId: string; notificationType: number; eventTimeMillis: number | null }
+  | { kind: 'voided'; packageName: string; purchaseToken: string; orderId: string; refundType: number; eventTimeMillis: number | null }
   | { kind: 'test'; packageName: string };
 
 export function parseRtdnMessage(base64Data: string): RtdnMessage | null {
   try {
     const json = JSON.parse(Buffer.from(base64Data, 'base64').toString('utf8'));
     if (typeof json?.packageName !== 'string') return null;
+    const t = Number(json.eventTimeMillis);
+    const eventTimeMillis = Number.isFinite(t) && t > 0 ? t : null;
     const n = json.subscriptionNotification;
     if (n && typeof n.purchaseToken === 'string') {
-      return { kind: 'subscription', packageName: json.packageName, purchaseToken: n.purchaseToken, subscriptionId: String(n.subscriptionId ?? ''), notificationType: Number(n.notificationType) };
+      return { kind: 'subscription', packageName: json.packageName, purchaseToken: n.purchaseToken, subscriptionId: String(n.subscriptionId ?? ''), notificationType: Number(n.notificationType), eventTimeMillis };
     }
     const v = json.voidedPurchaseNotification;
     if (v && typeof v.purchaseToken === 'string') {
-      return { kind: 'voided', packageName: json.packageName, purchaseToken: v.purchaseToken, orderId: String(v.orderId ?? ''), refundType: Number(v.refundType ?? 0) };
+      return { kind: 'voided', packageName: json.packageName, purchaseToken: v.purchaseToken, orderId: String(v.orderId ?? ''), refundType: Number(v.refundType ?? 0), eventTimeMillis };
     }
     if (json.testNotification) return { kind: 'test', packageName: json.packageName };
     return null;
@@ -245,4 +247,36 @@ export function claimCoach(ledger: CoachCreditRecord[], sid: string, now: Date, 
     .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
     .slice(0, COACH_LEDGER_CAP);
   return { ledger: next, consumed: true, allowedBefore };
+}
+
+// ─────────────────────────── sıra ve tekrar güvenliği ───────────────────────────
+
+/**
+ * Olay kimliği: Play aynı bildirimi farklı Pub/Sub mesajlarıyla da
+ * gönderebilir. Kimlik token özeti + tür + olay zamanından türetilir, böylece
+ * aynı olay iki kez sayılmaz. Olay zamanı yoksa Pub/Sub mesaj kimliği kullanılır.
+ */
+export function billingEventId(tokenHash: string, msg: Exclude<RtdnMessage, { kind: 'test' }>, messageId: string): string {
+  const kind = msg.kind === 'voided' ? 'voided' : String(msg.notificationType);
+  return msg.eventTimeMillis == null ? `m_${messageId}` : `${tokenHash.slice(0, 24)}_${kind}_${msg.eventTimeMillis}`;
+}
+
+export interface StoredStatus {
+  tokenHash?: string;
+  isPremium?: boolean;
+  expiresAtMs?: number | null;
+}
+
+/**
+ * Bu token'ın sonucu hesabın premium durumunu yazabilir mi?
+ * Yükseltme/yeniden abonelikte eski token'ın gecikmiş "bitti" bildirimi, yeni
+ * token'la açılmış ve süresi dolmamış premium durumunu EZMEMELİ (sırası
+ * değişmiş/gecikmiş bildirimler). Aynı token her zaman yazılır; yerini başka
+ * token'a bırakmış (superseded) token hiçbir zaman başka token'ın durumunu ezmez.
+ */
+export function mayWriteStatus(existing: StoredStatus | null, incoming: { tokenHash: string; isPremium: boolean }, superseded: boolean, nowMs: number): boolean {
+  if (!existing || existing.tokenHash == null || existing.tokenHash === incoming.tokenHash) return true;
+  if (superseded) return false;
+  const existingActive = existing.isPremium === true && existing.expiresAtMs != null && existing.expiresAtMs > nowMs;
+  return incoming.isPremium || !existingActive;
 }

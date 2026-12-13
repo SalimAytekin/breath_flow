@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   decideEntitlement, validateRequest, parseRtdn, VerificationError,
   parseRtdnMessage, classifyNotification, RTDN, coachAllowance, claimCoach, validateSessionId, COACH_REFILL_MS,
+  billingEventId, mayWriteStatus,
 } from '../src/entitlement.ts';
 
 const now = new Date('2026-12-06T12:00:00Z');
@@ -106,11 +107,11 @@ test('ödemesiz dönem premium sürer, askı (hold) ve bitiş premium kapatır',
 });
 
 test('RTDN mesaj türleri: abonelik, iade (voided), test', () => {
-  assert.deepEqual(parseRtdnMessage(b64({ packageName: 'p', subscriptionNotification: { purchaseToken: 't', subscriptionId: 'premium_yearly', notificationType: 2 } })), {
-    kind: 'subscription', packageName: 'p', purchaseToken: 't', subscriptionId: 'premium_yearly', notificationType: 2,
+  assert.deepEqual(parseRtdnMessage(b64({ packageName: 'p', eventTimeMillis: '1765000000000', subscriptionNotification: { purchaseToken: 't', subscriptionId: 'premium_yearly', notificationType: 2 } })), {
+    kind: 'subscription', packageName: 'p', purchaseToken: 't', subscriptionId: 'premium_yearly', notificationType: 2, eventTimeMillis: 1765000000000,
   });
   assert.deepEqual(parseRtdnMessage(b64({ packageName: 'p', voidedPurchaseNotification: { purchaseToken: 't', orderId: 'GPA.1', productType: 1, refundType: 1 } })), {
-    kind: 'voided', packageName: 'p', purchaseToken: 't', orderId: 'GPA.1', refundType: 1,
+    kind: 'voided', packageName: 'p', purchaseToken: 't', orderId: 'GPA.1', refundType: 1, eventTimeMillis: null,
   });
   assert.deepEqual(parseRtdnMessage(b64({ packageName: 'p', testNotification: { version: '1.0' } })), { kind: 'test', packageName: 'p' });
   assert.equal(parseRtdnMessage(b64({ hello: 1 })), null);
@@ -165,4 +166,27 @@ test('oturum kimliği doğrulama', () => {
   assert.throws(() => validateSessionId({ sessionId: 'kısa' }));
   assert.throws(() => validateSessionId({ sessionId: '../../x'.repeat(4) }));
   assert.throws(() => validateSessionId(null));
+});
+
+test('olay kimliği: aynı olay farklı Pub/Sub mesajıyla gelse de tek kimlik', () => {
+  const m = { kind: 'subscription' as const, packageName: 'p', purchaseToken: 't', subscriptionId: 'x', notificationType: 2, eventTimeMillis: 1765000000000 };
+  const h = 'a'.repeat(64);
+  assert.equal(billingEventId(h, m, 'msg-1'), billingEventId(h, m, 'msg-2'));
+  assert.notEqual(billingEventId(h, m, 'msg-1'), billingEventId(h, { ...m, notificationType: 3 }, 'msg-1'));
+  assert.notEqual(billingEventId(h, m, 'msg-1'), billingEventId(h, { ...m, eventTimeMillis: 1765000000001 }, 'msg-1'));
+  assert.equal(billingEventId(h, { ...m, eventTimeMillis: null }, 'msg-9'), 'm_msg-9');
+});
+
+test('gecikmiş bildirim: eski token yeni aboneliği ezmez', () => {
+  const now = Date.parse('2026-12-13T12:00:00Z');
+  const active = { tokenHash: 'new', isPremium: true, expiresAtMs: now + 30 * day };
+  // yükseltmeden sonra eski token'ın "bitti" bildirimi
+  assert.equal(mayWriteStatus(active, { tokenHash: 'old', isPremium: false }, true, now), false);
+  assert.equal(mayWriteStatus(active, { tokenHash: 'old', isPremium: false }, false, now), false);
+  // aynı token: her zaman güncel durum yazılır (iptal, iade, bitiş)
+  assert.equal(mayWriteStatus(active, { tokenHash: 'new', isPremium: false }, false, now), true);
+  // mevcut premium bitmişse başka token yazabilir; iyileştiren sonuç her zaman
+  assert.equal(mayWriteStatus({ ...active, expiresAtMs: now - 1 }, { tokenHash: 'old', isPremium: false }, false, now), true);
+  assert.equal(mayWriteStatus({ ...active, isPremium: false }, { tokenHash: 'other', isPremium: true }, false, now), true);
+  assert.equal(mayWriteStatus(null, { tokenHash: 'x', isPremium: false }, false, now), true);
 });

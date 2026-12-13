@@ -18,6 +18,8 @@ import { onMessagePublished } from 'firebase-functions/v2/pubsub';
 import { defineString, defineBoolean } from 'firebase-functions/params';
 import { google } from 'googleapis';
 import {
+  billingEventId,
+  mayWriteStatus,
   classifyNotification,
   claimCoach,
   decideEntitlement,
@@ -38,6 +40,9 @@ const REGION = 'europe-west1';
 const PACKAGE_NAME = defineString('PLAY_PACKAGE_NAME', { default: 'com.breatheflow.app' });
 const ALLOW_TEST_PURCHASES = defineBoolean('ALLOW_TEST_PURCHASES', { default: false });
 const RTDN_TOPIC = 'play-rtdn';
+// App Check her ortamda zorunlu; YALNIZ yerel Firebase emülatöründe (Firebase CLI
+// FUNCTIONS_EMULATOR=true ayarlar) kapalı, çünkü emülatörde gerçek App Check jetonu yok.
+const ENFORCE_APP_CHECK = process.env.FUNCTIONS_EMULATOR !== 'true';
 
 const tokenHash = (t: string) => createHash('sha256').update(t).digest('hex');
 /** İstemcinin BillingFlowParams.obfuscatedAccountId olarak göndermesi gereken değer. */
@@ -70,15 +75,28 @@ async function writeEntitlement(uid: string, e: Entitlement, purchaseToken: stri
   await db.runTransaction(async (tx: Transaction) => {
     const tokRef = db.doc(`purchase_tokens/${hash}`);
     const linkedRef = linkedPurchaseToken ? db.doc(`purchase_tokens/${tokenHash(linkedPurchaseToken)}`) : null;
-    const [tok, linked] = await Promise.all([tx.get(tokRef), linkedRef ? tx.get(linkedRef) : Promise.resolve(null)]);
+    const statusRef = db.doc(`users/${uid}/premium/status`);
+    const [tok, linked, status] = await Promise.all([tx.get(tokRef), linkedRef ? tx.get(linkedRef) : Promise.resolve(null), tx.get(statusRef)]);
     const owner = tok.exists ? (tok.get('uid') as string) : null;
     if (owner && owner !== uid) throw new VerificationError('permission-denied', 'token already linked to another user');
     const linkedOwner = linked?.exists ? (linked.get('uid') as string) : null;
     if (linkedOwner && linkedOwner !== uid) throw new VerificationError('permission-denied', 'linked token belongs to another user');
     tx.set(tokRef, { uid, productId: e.productId, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
     if (linkedRef && linked?.exists) tx.set(linkedRef, { supersededBy: hash, updatedAt: FieldValue.serverTimestamp() }, { merge: true });
+    // Gecikmiş/sırası değişmiş bildirim: eski token'ın sonucu yeni token'la açılmış
+    // geçerli premium'u ezmez.
+    const existing = status.exists
+      ? { tokenHash: status.get('tokenHash') as string | undefined, isPremium: status.get('isPremium') === true, expiresAtMs: (status.get('expiresAt') as Timestamp | null)?.toMillis() ?? null }
+      : null;
+    const superseded = tok.exists && tok.get('supersededBy') != null;
+    if (!mayWriteStatus(existing, { tokenHash: hash, isPremium: e.isPremium }, superseded, Date.now())) {
+      if (event?.type === 'subscription_refunded') {
+        tx.set(db.doc(`users/${uid}/billing_events/${event.id}`), { type: event.type, productId: e.productId, at: FieldValue.serverTimestamp() });
+      }
+      return;
+    }
     tx.set(
-      db.doc(`users/${uid}/premium/status`),
+      statusRef,
       {
         isPremium: e.isPremium,
         verified: true,
@@ -106,7 +124,7 @@ function toHttps(err: unknown): never {
 }
 
 /** İstemci satın alma sonrası çağırır: { productId, purchaseToken } → { isPremium, expiresAt, inTrial } */
-export const verifyPlayPurchase = onCall({ enforceAppCheck: true, region: REGION }, async (req) => {
+export const verifyPlayPurchase = onCall({ enforceAppCheck: ENFORCE_APP_CHECK, region: REGION }, async (req) => {
   const uid = req.auth?.uid;
   if (!uid) throw new HttpsError('unauthenticated', 'sign in required');
   try {
@@ -114,7 +132,10 @@ export const verifyPlayPurchase = onCall({ enforceAppCheck: true, region: REGION
     const sub = await fetchSubscription(purchaseToken);
     const e = decideEntitlement(sub, productId, new Date(), { expectedAccount: accountIdFor(uid), allowTestPurchases: ALLOW_TEST_PURCHASES.value() });
     await writeEntitlement(uid, e, purchaseToken, sub.linkedPurchaseToken);
-    if (e.needsAck) await acknowledge(productId, purchaseToken);
+    // Onay yalnız doğrulanmış ve hakkı olan (needsAck = isPremium && bekliyor)
+    // satın almaya yapılır. Onay hatası doğrulamayı düşürmez: istemci de
+    // completePurchase ile onaylar; Play 3 gün içinde onaylanmayanı iade eder.
+    if (e.needsAck) await acknowledge(productId, purchaseToken).catch((err) => console.warn('acknowledge failed', String(err)));
     return { isPremium: e.isPremium, expiresAt: e.expiresAt?.toISOString() ?? null, productId: e.productId, inTrial: e.inTrial };
   } catch (err) {
     toHttps(err);
@@ -122,7 +143,7 @@ export const verifyPlayPurchase = onCall({ enforceAppCheck: true, region: REGION
 });
 
 /** Uygulama açılışında/geri yüklemede: sunucudaki güncel hak (yalnız kendi hesabı). */
-export const premiumStatus = onCall({ enforceAppCheck: true, region: REGION }, async (req) => {
+export const premiumStatus = onCall({ enforceAppCheck: ENFORCE_APP_CHECK, region: REGION }, async (req) => {
   const uid = req.auth?.uid;
   if (!uid) throw new HttpsError('unauthenticated', 'sign in required');
   const snap = await db.doc(`users/${uid}/premium/status`).get();
@@ -137,7 +158,7 @@ export const premiumStatus = onCall({ enforceAppCheck: true, region: REGION }, a
  * Sunucu saatiyle yazılır; aynı oturum iki kez harcanmaz; premium hak harcamaz.
  * Seansı engellemez (kamera seans ortasında kapanmaz) — yalnız defteri tutar.
  */
-export const claimCoachSession = onCall({ enforceAppCheck: true, region: REGION }, async (req) => {
+export const claimCoachSession = onCall({ enforceAppCheck: ENFORCE_APP_CHECK, region: REGION }, async (req) => {
   const uid = req.auth?.uid;
   if (!uid) throw new HttpsError('unauthenticated', 'sign in required');
   try {
@@ -164,7 +185,7 @@ export const claimCoachSession = onCall({ enforceAppCheck: true, region: REGION 
  * hak güncellenir. Pub/Sub aynı mesajı birden çok kez teslim edebilir:
  * rtdn_events/{messageId} ile her mesaj bir kez işlenir.
  */
-export const playRtdn = onMessagePublished({ topic: RTDN_TOPIC, region: REGION }, async (event) => {
+export const playRtdn = onMessagePublished({ topic: RTDN_TOPIC, region: REGION, retry: true }, async (event) => {
   const messageId = event.data.message.messageId;
   const msg = parseRtdnMessage(event.data.message.data);
   if (!msg || msg.packageName !== PACKAGE_NAME.value() || msg.kind === 'test') return;
@@ -187,7 +208,8 @@ export const playRtdn = onMessagePublished({ topic: RTDN_TOPIC, region: REGION }
     const productId = sub.lineItems?.[0]?.productId ?? (msg.kind === 'subscription' ? msg.subscriptionId : '');
     const e = decideEntitlement(sub, productId, new Date(), { allowTestPurchases: ALLOW_TEST_PURCHASES.value() });
     const type = msg.kind === 'voided' ? 'subscription_refunded' : classifyNotification(msg.notificationType, prevInTrial, e);
-    await writeEntitlement(uid, e, msg.purchaseToken, sub.linkedPurchaseToken, type ? { id: messageId, type } : undefined);
+    const eventId = billingEventId(tokenHash(msg.purchaseToken), msg, messageId);
+    await writeEntitlement(uid, e, msg.purchaseToken, sub.linkedPurchaseToken, type ? { id: eventId, type } : undefined);
   } catch (err) {
     // Kalıcı ret (ör. üretimde test satın alması, başka hesaba bağlı token):
     // yeniden denemek sonucu değiştirmez.
