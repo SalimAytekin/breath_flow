@@ -47,6 +47,7 @@ Set<String> _usedKeys() {
   final dyn = <String, List<String>>{
     'ev.goal.': Goal.values.map((e) => e.name).toList(),
     'ev.goalHint.': Goal.values.map((e) => e.name).toList(),
+    'ev.pay.hero.': Goal.values.map((e) => e.name).toList(),
     'ev.cat.': ExerciseCategory.values.map((e) => e.name).toList(),
     'ev.eq.': Equipment.values.map((e) => e.name).toList(),
     'ev.pref.': MovementPreference.values.map((e) => e.name).toList(),

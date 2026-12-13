@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../premium/premium_button.dart';
 import '../theme/evenly_theme.dart';
 
 /// Evenly'nin ortak yapı taşları. Tüm yeni ekranlar bunları kullanır; renk ve
@@ -30,7 +31,10 @@ class EvTopBar extends StatelessWidget {
   final String? overline;
   final VoidCallback? onProfile;
   final Widget? trailing;
-  const EvTopBar({super.key, required this.title, this.overline, this.onProfile, this.trailing});
+
+  /// Premium olmayan kullanıcıya sağ üstte Premium düğmesi.
+  final bool premiumButton;
+  const EvTopBar({super.key, required this.title, this.overline, this.onProfile, this.trailing, this.premiumButton = true});
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +54,8 @@ class EvTopBar extends StatelessWidget {
             ),
           ),
           if (trailing != null) trailing!,
-          if (onProfile != null) EvProfileButton(onTap: onProfile!),
+          if (premiumButton) const EvPremiumButton(),
+          if (onProfile != null) ...[const SizedBox(width: 8), EvProfileButton(onTap: onProfile!)],
         ],
       ),
     );
