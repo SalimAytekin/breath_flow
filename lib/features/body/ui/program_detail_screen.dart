@@ -91,10 +91,6 @@ class ProgramDetailScreen extends StatelessWidget {
               maxLines: 3,
             ),
           ],
-          if (p.premium && done == 0 && !premium) ...[
-            const SizedBox(height: 10),
-            EvMeta(Icons.lock_open_rounded, (p.isPlan ? 'ev.plan.firstFree' : 'ev.plan.firstUseFree').tr(), color: EvenlyColors.move),
-          ],
           if (p.goals.contains(Goal.loseWeight)) ...[
             const SizedBox(height: 10),
             Text('ev.body.weightNote'.tr(), style: EvenlyText.small),

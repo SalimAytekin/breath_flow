@@ -239,10 +239,10 @@ class ProgramCard extends StatelessWidget {
       levelLabel(program.level),
     ].join(' · ');
     final tried = context.watch<BodyProgress>().completedFor(program.id) > 0;
+    // Premium program: ilk seans ücretsiz olduğu için denenmeden etiket yok
+    // (yeni kullanıcıyı ürkütmesin); ilk seans yapıldıktan sonra kilit görünür.
     final Widget? tag = program.premium && !premium
-        ? (!tried
-            ? EvPill((program.isPlan ? 'ev.tag.freeStart' : 'ev.tag.firstUseFree').tr(), color: EvenlyColors.move, onColor: EvenlyColors.onMove)
-            : EvPill('ev.tag.premium'.tr(), color: EvenlyColors.breath, onColor: EvenlyColors.background, icon: Icons.lock_rounded))
+        ? (tried ? EvPill('ev.tag.premium'.tr(), color: EvenlyColors.breath, onColor: EvenlyColors.background, icon: Icons.lock_rounded) : null)
         : (!program.premium ? EvPill('ev.tag.free'.tr(), color: EvenlyColors.background.withValues(alpha: 0.72), onColor: EvenlyColors.move) : null);
     return SizedBox(
       width: width,
