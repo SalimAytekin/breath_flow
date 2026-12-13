@@ -456,6 +456,18 @@ class BodyProgress extends ChangeNotifier {
     await _save();
   }
 
+  /// Koç sekmesindeki tek hareket denemeleri (oturum kimliğiyle, hesaba yedeklenir).
+  final List<CoachCredit> coachTries = [];
+
+  Future<void> addCoachTry(CoachCredit c) async {
+    if (coachTries.any((x) => x.sessionId == c.sessionId)) return;
+    final merged = mergeCoachCredits(coachTries, [c]);
+    coachTries
+      ..clear()
+      ..addAll(merged);
+    await _save();
+  }
+
   /// Sunucunun döndürdüğü defteri uygular (sunucu saatli kayıtlar kazanır).
   Future<void> applyServerCoachCredits(Iterable<CoachCredit> server) async {
     final merged = mergeCoachCredits(coachCredits, server);
@@ -487,6 +499,15 @@ class BodyProgress extends ChangeNotifier {
   /// Aktif özel seans şimdi değiştirilebilir mi (yalnız ücretsiz kullanıcı için anlamlı).
   bool canSwitchFreeCustom(DateTime now) =>
       freeCustomAt == null || customSession(freeCustomId ?? '') == null || !now.isBefore(freeCustomAt!.add(FreeTier.customSwitchCooldown));
+
+  /// Premium sürerken çağrılır: premium bittiğinde kullanıcı ilk etkin seans
+  /// seçimini beklemeden yapabilsin (sonraki değişiklikler yine haftada bir).
+  void notePremiumActive() {
+    if (freeCustomAt == null) return;
+    freeCustomAt = null;
+    // Sağlayıcı güncellemesi sırasında çağrılabilir: bildirim bir sonraki turda.
+    scheduleMicrotask(_save);
+  }
 
   Future<void> chooseFreeCustom(String id, {DateTime? now}) async {
     if (customSession(id) == null || id == activeFreeCustom?.id) return;
@@ -625,6 +646,9 @@ class BodyProgress extends ChangeNotifier {
     coachCredits
       ..clear()
       ..addAll(mergeCoachCredits([for (final c in (j['coachCredits'] as List? ?? const [])) CoachCredit.fromJson(c)].whereType<CoachCredit>(), const []));
+    coachTries
+      ..clear()
+      ..addAll(mergeCoachCredits([for (final c in (j['coachTries'] as List? ?? const [])) CoachCredit.fromJson(c)].whereType<CoachCredit>(), const []));
     final fc = j['freeCustom'];
     freeCustomId = fc is Map ? fc['id'] as String? : null;
     freeCustomAt = fc is Map && fc['at'] is String ? DateTime.tryParse(fc['at'] as String) : null;
@@ -647,6 +671,7 @@ class BodyProgress extends ChangeNotifier {
         if (customSessions.isNotEmpty) 'custom': [for (final c in customSessions) c.toJson()],
         if (customAt != null) 'customAt': customAt!.toIso8601String(),
         if (coachCredits.isNotEmpty) 'coachCredits': [for (final c in coachCredits) c.toJson()],
+        if (coachTries.isNotEmpty) 'coachTries': [for (final c in coachTries) c.toJson()],
         if (freeCustomId != null) 'freeCustom': {'id': freeCustomId, if (freeCustomAt != null) 'at': freeCustomAt!.toIso8601String()},
         if (tierSince != null) 'tierSince': tierSince!.toIso8601String(),
       };
@@ -785,7 +810,13 @@ class BodyProgress extends ChangeNotifier {
     history.insert(0, r);
     if (history.length > 500) history.removeRange(500, history.length);
     final pid = r.programId;
-    if (pid != null && r.sessionIndex != null && r.sessionIndex! >= completedFor(pid)) {
+    // Hazır programlarda yalnız TAMAMLANMIŞ seans ilerletir: yarım bırakılan,
+    // teknik hatayla kesilen ya da güvenlik nedeniyle durdurulan seans ne
+    // programı ilerletir ne de premium programın ücretsiz ilk seansını tüketir
+    // (aynı seans yeniden açılır). Yolculuk akışı değişmedi: ücretsiz sayımı
+    // journeyFullSessions ile ayrıca yapılır.
+    final advances = r.full || pid == journeyId;
+    if (pid != null && advances && r.sessionIndex != null && r.sessionIndex! >= completedFor(pid)) {
       completed[pid] = r.sessionIndex! + 1;
     }
     if (pid != null && r.effort != null) applyEffort(pid, r.effort!);
@@ -895,6 +926,7 @@ class BodyProgress extends ChangeNotifier {
     // Hesap değişiminde önceki hesabın ücretsiz hakları, özel seansları ve
     // favorileri yeni hesaba geçmez (yeni hesabınkiler hesaptan gelir).
     coachCredits.clear();
+    coachTries.clear();
     freeCustomId = null;
     freeCustomAt = null;
     customSessions.clear();
@@ -954,7 +986,27 @@ class CoachAccess extends ChangeNotifier {
   bool canStart(bool isPremium, {String? sessionId}) =>
       isPremium || (sessionId != null && claimed(sessionId)) || allowance.available;
 
-  /// Kamera bu oturumda kişiyi takip etmeye başladı: hak (bir kez) harcanır.
+  // ── Koç sekmesi: tek hareket denemeleri (tam seans hakkından bağımsız) ──
+
+  List<CoachCredit> get _tries => _progress?.coachTries ?? const [];
+
+  /// Kalan tek hareket denemesi.
+  int get movesLeft {
+    final used = _tries.map((c) => c.sessionId).toSet().length;
+    return (FreeTier.coachMoveTries - used).clamp(0, FreeTier.coachMoveTries);
+  }
+
+  bool canTryMove(bool isPremium, {String? sessionId}) =>
+      isPremium || (sessionId != null && _tries.any((c) => c.sessionId == sessionId)) || movesLeft > 0;
+
+  /// Tek hareket denemesi gerçekten yapıldı (bkz. FreeTier.coachUseQualifies): bir kez düşer.
+  Future<void> claimMove(String sessionId, {required bool isPremium}) async {
+    if (isPremium) return;
+    await _progress?.addCoachTry(CoachCredit(sessionId, _clock()));
+  }
+
+  /// Kamera bu oturumda gerçekten kullanıldı (ilk geçerli tekrar ya da yeterli
+  /// tutuş, bkz. FreeTier.coachUseQualifies): hak (bir kez) harcanır.
   Future<void> claim(String sessionId, {required bool isPremium}) async {
     if (isPremium || claimed(sessionId)) return;
     final p = _progress;

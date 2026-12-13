@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:breathe_flow/evenly/access/free_tier.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -201,14 +202,17 @@ class _LiveCoachScreenState extends State<LiveCoachScreen> with WidgetsBindingOb
     });
   }
 
-  /// Kişi takip edilmeye başlayınca (kalibrasyon tamam) ücretsiz hak harcanır;
-  /// izin, kalibrasyon ya da algılama hatası hak harcamaz.
+  /// Koç sekmesi denemesi: tek hareket denemesi hakkı (tam seans hakkından
+  /// ayrı) ilk sayılan tekrarda ya da yeterli tutuşta bir kez düşer. İzin,
+  /// kalibrasyon, algılama hatası ya da yalnız görünmek hak harcamaz.
   void _claimOnTracking() {
     final sid = widget.creditSessionId;
-    if (sid == null || c.output?.state != CoachState.active) return;
+    final out = c.output;
+    if (sid == null || out == null || out.state != CoachState.active) return;
+    if (!FreeTier.coachUseQualifies(reps: out.reps, heldMs: out.heldMs, doneSides: out.doneSides.length)) return;
     c.removeListener(_claimOnTracking);
     if (!mounted) return;
-    context.read<CoachAccess>().claim(sid, isPremium: context.read<EvenlyAccess>().isPremium);
+    context.read<CoachAccess>().claimMove(sid, isPremium: context.read<EvenlyAccess>().isPremium);
   }
 
   Future<void> _openRecording() async {

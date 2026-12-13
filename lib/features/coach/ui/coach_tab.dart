@@ -42,7 +42,7 @@ class CoachTab extends StatelessWidget {
                   EvTopBar(overline: 'ev.nav.coach'.tr(), title: 'ev.coach.name'.tr()),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 0),
-                    child: _Hero(premium: premium, allowance: coachAllowanceText(context, access, premium), tryable: catalog.tryable),
+                    child: _Hero(premium: premium, allowance: coachMovesText(access, premium), tryable: catalog.tryable),
                   ),
                   EvSectionHeader('ev.coach.howTitle'.tr()),
                   Padding(

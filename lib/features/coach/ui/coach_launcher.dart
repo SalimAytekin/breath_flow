@@ -58,8 +58,9 @@ abstract final class CoachLauncher {
     final beta = e.camera.status != CameraStatus.validated;
     final access = context.read<CoachAccess>();
     final premium = context.read<EvenlyAccess>().isPremium;
-    if (!access.canStart(premium)) {
-      // Seans dışında (kütüphaneden) açılır: kamera koçunu öne çıkaran premium ekranı.
+    if (!access.canTryMove(premium)) {
+      // Tek hareket denemeleri bitti (tam seans kamera hakkından ayrıdır):
+      // kamera koçunu öne çıkaran premium ekranı.
       showEvenlyPremium(context, source: 'coach');
       return;
     }
@@ -70,7 +71,7 @@ abstract final class CoachLauncher {
       backgroundColor: EvenlyColors.surface,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-      builder: (ctx) => _BetaSheet(allowance: premium ? null : coachAllowanceText(context, access, false), free: false),
+      builder: (ctx) => _BetaSheet(allowance: premium ? null : coachMovesText(access, false), free: false),
     );
     if (ok != true || !context.mounted) return;
     await Navigator.of(context)

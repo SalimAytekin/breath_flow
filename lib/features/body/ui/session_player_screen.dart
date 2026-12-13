@@ -1,3 +1,4 @@
+import 'package:breathe_flow/evenly/access/free_tier.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -214,8 +215,9 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
   void _onCoachChange() {
     final out = _coach?.output;
     if (out == null || !_tracked) return;
-    // Kamera kişiyi gerçekten takip ediyor: bu seansın hakkı (bir kez) harcanır.
-    if (out.state == CoachState.active) {
+    // Kamera gerçekten kullanıldı (ilk sayılan tekrar ya da yeterli tutuş):
+    // bu seansın hakkı bir kez harcanır. Kalibrasyon ya da yalnız görünmek saymaz.
+    if (out.state == CoachState.active && FreeTier.coachUseQualifies(reps: out.reps, heldMs: out.heldMs, doneSides: out.doneSides.length)) {
       final access = context.read<CoachAccess>();
       if (!access.claimed(_coachSessionId)) access.claim(_coachSessionId, isPremium: isPremium(context));
     }

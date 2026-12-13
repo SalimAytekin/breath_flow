@@ -1340,6 +1340,7 @@
       "leave": "Leave program",
       "switchTo": "Switch to this program",
       "firstFree": "First session free",
+      "firstUseFree": "First use free",
       "lockedPreview": "The first session of this program was free. You can look through the sessions; continuing needs Premium."
     },
     "pref": {
@@ -1430,6 +1431,7 @@
     "tag": {
       "free": "Free",
       "freeStart": "First session free",
+      "firstUseFree": "First use free",
       "premium": "Premium"
     },
     "custom": {
@@ -1700,6 +1702,8 @@
       "tryShort": "Try with camera",
       "trialsLeft": "You have {} free trials left",
       "premiumUnlimited": "Premium: unlimited camera sessions",
+      "movesLeft": "{} free single-move tries left",
+      "movesUsed": "Single-move tries used · camera sessions are counted separately",
       "betaFree": "This move doesn't use up a free try",
       "notOnDevice": "No camera-coached move is available on this device yet.",
       "howTitle": "How it works",

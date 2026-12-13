@@ -298,6 +298,100 @@ void main() {
       expect(jsonEncode(d.progress.toBackup()), isNot(contains('u1-s')));
     });
   });
+
+  group('kamera hakkının düşme koşulu', () {
+    test('kalibrasyon, yalnız algılanma ya da kısa görünme hak düşürmez', () {
+      expect(FreeTier.coachUseQualifies(reps: 0, heldMs: 0), isFalse);
+      expect(FreeTier.coachUseQualifies(reps: 0, heldMs: 4900), isFalse);
+    });
+
+    test('ilk sayılan tekrar, 5 sn güvenilir tutuş ya da bir tarafın tamamlanması düşürür', () {
+      expect(FreeTier.coachUseQualifies(reps: 1, heldMs: 0), isTrue);
+      expect(FreeTier.coachUseQualifies(reps: 0, heldMs: 5000), isTrue);
+      expect(FreeTier.coachUseQualifies(reps: 0, heldMs: 0, doneSides: 1), isTrue);
+    });
+  });
+
+  group('koç sekmesi tek hareket denemeleri', () {
+    late BodyProgress progress;
+    late CoachAccess access;
+    setUp(() {
+      progress = BodyProgress(persist: false);
+      access = CoachAccess(clock: () => day(0))..bind(progress);
+    });
+
+    test('3 deneme, tam seans hakkından bağımsız; aynı deneme bir kez', () async {
+      expect(access.movesLeft, 3);
+      await access.claimMove('m1', isPremium: false);
+      await access.claimMove('m1', isPremium: false);
+      expect(access.movesLeft, 2);
+      expect(access.remaining, 2, reason: 'tam seans kamera hakkı etkilenmez');
+      await access.claimMove('m2', isPremium: false);
+      await access.claimMove('m3', isPremium: false);
+      expect(access.movesLeft, 0);
+      expect(access.canTryMove(false), isFalse);
+      expect(access.canTryMove(false, sessionId: 'm3'), isTrue, reason: 'başlamış deneme sürer');
+      expect(access.allowance.available, isTrue, reason: 'seanslarda kamera yine açılır');
+    });
+
+    test('premium sınırsız ve deneme harcamaz', () async {
+      await access.claimMove('m1', isPremium: true);
+      expect(access.movesLeft, 3);
+      expect(access.canTryMove(true), isTrue);
+    });
+
+    test('denemeler hesaba yedeklenir, cihazlar arası birleşir, hesap değişince geçmez', () async {
+      final cloud = FakeCloudStore();
+      final phone = Device(cloud), tablet = Device(cloud);
+      await phone.backup.onLogin();
+      await tablet.backup.onLogin();
+      await phone.progress.addCoachTry(CoachCredit('p1', day(0)));
+      await tablet.progress.addCoachTry(CoachCredit('t1', day(0, 10)));
+      await phone.backup.sync();
+      await tablet.backup.sync();
+      await phone.backup.sync();
+      expect(phone.progress.coachTries.map((c) => c.sessionId).toSet(), {'p1', 't1'});
+      cloud.uid = 'u2';
+      await phone.backup.onLogin();
+      expect(phone.progress.coachTries, isEmpty);
+    });
+  });
+
+  group('hazır programlar', () {
+    SessionRecord prog(String id, int index, {bool full = true}) =>
+        SessionRecord(at: day(index), title: id, programId: id, sessionIndex: index, seconds: 600, exercises: 5, full: full, kcal: 50);
+
+    test('yarım kalan seans programı ilerletmez ve ücretsiz ilk seansı tüketmez', () async {
+      final p = BodyProgress(persist: false);
+      await p.recordSession(prog('active_start', 0, full: false));
+      expect(p.completedFor('active_start'), 0);
+      expect(p.history.length, 1, reason: 'kayıt geçmişte durur');
+      await p.recordSession(prog('active_start', 0));
+      expect(p.completedFor('active_start'), 1);
+    });
+
+    test('yolculuk akışı değişmedi: yarım seans ilerler ama ücretsiz sayıma girmez', () async {
+      final p = BodyProgress(persist: false);
+      await p.recordSession(journey(day(0), full: false));
+      expect(p.completedFor(BodyProgress.journeyId), 1);
+      expect(p.journeyFullSessions, 0);
+    });
+  });
+
+  group('özel seans: premium bitişi', () {
+    test('premium sürerken seçim beklemesi sıfırlanır; bitince ilk seçim beklemesiz', () async {
+      final p = BodyProgress(persist: false);
+      await p.saveCustomSession(custom('a', day(0)));
+      await p.saveCustomSession(custom('b', day(0, 10)));
+      await p.chooseFreeCustom('a', now: day(1));
+      expect(p.canSwitchFreeCustom(day(2)), isFalse);
+      p.notePremiumActive(); // abonelik başladı
+      await Future<void>.delayed(Duration.zero);
+      expect(p.canSwitchFreeCustom(day(2)), isTrue, reason: 'premium bitti: ilk seçim hemen');
+      await p.chooseFreeCustom('b', now: day(2));
+      expect(p.canSwitchFreeCustom(day(3)), isFalse, reason: 'sonraki değişiklik yine haftada bir');
+    });
+  });
 }
 
 extension<T> on T {

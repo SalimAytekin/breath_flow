@@ -39,6 +39,13 @@ String coachAllowanceText(BuildContext context, CoachAccess access, bool premium
   return 'ev.coach.nextFreeShort'.tr(args: [DateFormat('d MMMM', context.locale.toString()).format(a.nextAt!)]);
 }
 
+/// Koç sekmesi: kalan tek hareket denemesi (tam seans hakkından ayrı).
+String coachMovesText(CoachAccess access, bool premium) {
+  if (premium) return 'ev.coach.premiumUnlimited'.tr();
+  final n = access.movesLeft;
+  return n > 0 ? 'ev.coach.movesLeft'.tr(args: ['$n']) : 'ev.coach.movesUsed'.tr();
+}
+
 /// Ücretsiz kamera hakkı yokken: sıradaki ücretsiz kamera seansının zamanı.
 String coachNextFreeText(BuildContext context, DateTime? next) => next == null
     ? 'ev.coach.noFreeNow'.tr()
@@ -234,7 +241,7 @@ class ProgramCard extends StatelessWidget {
     final tried = context.watch<BodyProgress>().completedFor(program.id) > 0;
     final Widget? tag = program.premium && !premium
         ? (!tried
-            ? EvPill('ev.tag.freeStart'.tr(), color: EvenlyColors.move, onColor: EvenlyColors.onMove)
+            ? EvPill((program.isPlan ? 'ev.tag.freeStart' : 'ev.tag.firstUseFree').tr(), color: EvenlyColors.move, onColor: EvenlyColors.onMove)
             : EvPill('ev.tag.premium'.tr(), color: EvenlyColors.breath, onColor: EvenlyColors.background, icon: Icons.lock_rounded))
         : (!program.premium ? EvPill('ev.tag.free'.tr(), color: EvenlyColors.background.withValues(alpha: 0.72), onColor: EvenlyColors.move) : null);
     return SizedBox(

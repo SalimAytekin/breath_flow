@@ -86,9 +86,10 @@ Map<String, dynamic> mergeProgress(Map<String, dynamic> local, Map<String, dynam
   final xprefs = lp is Map && (rp is! Map || _newerOrSame(lp['at'], rp['at'])) ? lp : rp;
   // Kamera koçu hakları: oturum kimliğine göre birleşim (iki cihazda aynı anda
   // harcanan haklar da sayılır; en büyük sayaç yetmez).
-  List<CoachCredit> credits(Map<String, dynamic> m) =>
-      [for (final c in (m['coachCredits'] as List? ?? const [])) CoachCredit.fromJson(c)].whereType<CoachCredit>().toList();
+  List<CoachCredit> credits(Map<String, dynamic> m, [String key = 'coachCredits']) =>
+      [for (final c in (m[key] as List? ?? const [])) CoachCredit.fromJson(c)].whereType<CoachCredit>().toList();
   final coachCredits = mergeCoachCredits(credits(local), credits(remote));
+  final coachTries = mergeCoachCredits(credits(local, 'coachTries'), credits(remote, 'coachTries'));
   final lf = local['freeCustom'], rf = remote['freeCustom'];
   final freeCustom = lf is Map && (rf is! Map || _newerOrSame(lf['at'], rf['at'])) ? lf : rf;
   final tiers = [local['tierSince'], remote['tierSince']].whereType<String>().toList()..sort((a, b) => _ms(a).compareTo(_ms(b)));
@@ -108,6 +109,7 @@ Map<String, dynamic> mergeProgress(Map<String, dynamic> local, Map<String, dynam
     if (xprefs is Map) 'xprefs': xprefs,
     if (coachCredits.isNotEmpty) 'coachCredits': [for (final c in coachCredits) c.toJson()],
     if (freeCustom is Map) 'freeCustom': freeCustom,
+    if (coachTries.isNotEmpty) 'coachTries': [for (final c in coachTries) c.toJson()],
     if (tiers.isNotEmpty) 'tierSince': tiers.first,
   };
 }

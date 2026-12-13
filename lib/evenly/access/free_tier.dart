@@ -15,6 +15,21 @@ abstract final class FreeTier {
   /// bu kadar gün sonra yeni bir ücretsiz seans açılır (birikmez).
   static const coachRefill = Duration(days: 7);
 
+  /// Koç sekmesindeki tek hareketlik kamera denemeleri: tam seans hakkından
+  /// ayrı, hesap başına toplam 3 (yenilenmez). Premium sınırsız.
+  static const coachMoveTries = 3;
+
+  /// Tutuşlu/süreli harekette hakkın düşmesi için güvenilir takiple tutulan süre.
+  static const coachQualifyHold = Duration(seconds: 5);
+
+  /// Kamera kullanımı hak düşürecek kadar gerçek mi?
+  /// - Tekrarlı hareket: ilk SAYILAN tekrar (yarım tekrarlar sayılmaz).
+  /// - Tutuşlu/süreli hareket: pozisyonda güvenilir takiple [coachQualifyHold].
+  /// - Dönüşümlü tutuş: bir tarafın tutuşu tamamlandığında.
+  /// Kalibrasyon, yalnız algılanma ya da kısa süre görünme hak düşürmez.
+  static bool coachUseQualifies({required int reps, required int heldMs, int doneSides = 0}) =>
+      reps >= 1 || doneSides > 0 || heldMs >= coachQualifyHold.inMilliseconds;
+
   /// Ücretsiz kullanıcının kayıtlı tutabileceği özel seans sayısı.
   static const customSessions = 1;
 

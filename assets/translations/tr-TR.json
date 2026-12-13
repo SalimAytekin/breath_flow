@@ -1345,6 +1345,7 @@
       "leave": "Programı bırak",
       "switchTo": "Bu programa geç",
       "firstFree": "İlk seans ücretsiz",
+      "firstUseFree": "İlk kullanım ücretsiz",
       "lockedPreview": "Bu programın ilk seansı ücretsizdi. Seansları inceleyebilirsin; devam etmek için Premium gerekiyor."
     },
     "pref": {
@@ -1435,6 +1436,7 @@
     "tag": {
       "free": "Ücretsiz",
       "freeStart": "İlk seans ücretsiz",
+      "firstUseFree": "İlk kullanım ücretsiz",
       "premium": "Premium"
     },
     "custom": {
@@ -1705,6 +1707,8 @@
       "tryShort": "Kamerayla dene",
       "trialsLeft": "{} ücretsiz deneme hakkın var",
       "premiumUnlimited": "Premium: sınırsız kamera seansı",
+      "movesLeft": "{} ücretsiz tek hareket denemen var",
+      "movesUsed": "Tek hareket denemelerin bitti · seanslarda kamera hakkın ayrı",
       "betaFree": "Bu hareket deneme hakkını harcamaz",
       "notOnDevice": "Bu cihazda henüz kamera koçu açılabilen bir hareket yok.",
       "howTitle": "Nasıl çalışır",
