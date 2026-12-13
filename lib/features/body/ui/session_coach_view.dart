@@ -225,11 +225,13 @@ class SessionCoachView extends StatelessWidget {
             ? (c.workTimePaused && tracked ? 'ev.player.timePaused'.tr() : dosageLabel(c.dosage))
             : null;
     return Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-      // tekrar sayılınca sayı büyüyüp yerine oturur
+      // tekrar sayılınca sayı büyüyüp yerine oturur; süre her saniye yerinde
+      // değişir. Yalnız yeni sayı çizilir: eskisi üstte kalıp karışmasın.
       AnimatedSwitcher(
         duration: const Duration(milliseconds: 350),
+        layoutBuilder: _onlyCurrent,
         transitionBuilder: (child, a) => ScaleTransition(scale: Tween(begin: 1.6, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.easeOutBack)), child: child),
-        child: Text(value, key: ValueKey('${c.phase}$value'), style: EvenlyText.counter.copyWith(fontSize: 44, height: 1, color: color)),
+        child: Text(value, key: ValueKey(reps ? '${c.phase}$value' : '${c.phase}'), style: EvenlyText.counter.copyWith(fontSize: 44, height: 1, color: color)),
       ),
       const SizedBox(width: 10),
       Expanded(
@@ -250,6 +252,8 @@ class SessionCoachView extends StatelessWidget {
       ),
     ]);
   }
+
+  static Widget _onlyCurrent(Widget? current, List<Widget> previous) => current ?? const SizedBox.shrink();
 
   static String _fmt(int s) {
     if (s < 60) return '$s';

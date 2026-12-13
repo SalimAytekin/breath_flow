@@ -540,6 +540,7 @@ class _BottomPanel extends StatelessWidget {
               // tekrar sayılınca sayı büyüyüp yerine oturur
               AnimatedSwitcher(
                 duration: const Duration(milliseconds: 350),
+                layoutBuilder: (current, _) => current ?? const SizedBox.shrink(), // eski sayı üstte kalmasın
                 transitionBuilder: (child, a) => ScaleTransition(scale: Tween(begin: 1.6, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.easeOutBack)), child: child),
                 child: Text('$counter', key: ValueKey(counter), style: EvenlyText.counter.copyWith(fontSize: 44, height: 1)),
               ),
@@ -666,6 +667,7 @@ class _TargetMeter extends StatelessWidget {
           const SizedBox(width: 10),
           AnimatedSwitcher(
             duration: const Duration(milliseconds: 250),
+            layoutBuilder: (current, _) => current ?? const SizedBox.shrink(), // eski sayı üstte kalmasın
             transitionBuilder: (child, a) => ScaleTransition(scale: a, child: child),
             child: Text('${step.countdown}', key: ValueKey(step.countdown), style: EvenlyText.counter.copyWith(color: EvenlyColors.move, fontSize: 30, height: 1)),
           ),
