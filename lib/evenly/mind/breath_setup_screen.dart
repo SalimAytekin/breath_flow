@@ -12,6 +12,10 @@ import 'breath_player_screen.dart';
 import 'mind_catalog.dart';
 import 'mind_favorites.dart';
 
+/// Adım talimatı, sondaki "(4 sn)" gibi süre eki olmadan (süre ayrıca gösterilir).
+String stepHint(String instruction) =>
+    instruction.replaceFirst(RegExp(r'\s*\(\s*\d+\s*[^()\d]*\)\s*$'), '').trim();
+
 /// Nefes seansı hazırlığı: ritim, süre ve (ruh hali akışında) arka plan sesi.
 /// Tek "Başla" ile oynatıcı açılır.
 class BreathSetupScreen extends StatefulWidget {
@@ -72,7 +76,11 @@ class _BreathSetupScreenState extends State<BreathSetupScreen> {
           Text(e.name, style: EvenlyText.title),
           const SizedBox(height: 8),
           Text(e.description, style: EvenlyText.body),
-          const SizedBox(height: 20),
+          const SizedBox(height: 24),
+          Text('ev.mind.howTo'.tr(), style: EvenlyText.heading),
+          const SizedBox(height: 6),
+          Text('ev.mind.howToTip'.tr(), style: EvenlyText.small),
+          const SizedBox(height: 12),
           EvCard(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Column(
@@ -80,10 +88,19 @@ class _BreathSetupScreenState extends State<BreathSetupScreen> {
                 for (final st in e.steps)
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Row(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Expanded(child: Text(MindCatalog.phaseLabel(st.type), style: EvenlyText.bodyStrong)),
-                        Text('ev.mind.seconds'.tr(args: ['${st.duration}']), style: EvenlyText.caption),
+                        Row(
+                          children: [
+                            Expanded(child: Text(MindCatalog.phaseLabel(st.type), style: EvenlyText.bodyStrong)),
+                            Text('ev.mind.seconds'.tr(args: ['${st.duration}']), style: EvenlyText.caption),
+                          ],
+                        ),
+                        if (stepHint(st.instruction) case final hint when hint.isNotEmpty) ...[
+                          const SizedBox(height: 2),
+                          Text(hint, style: EvenlyText.small),
+                        ],
                       ],
                     ),
                   ),
