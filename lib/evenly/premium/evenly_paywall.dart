@@ -107,7 +107,7 @@ class _EvenlyPaywallState extends State<EvenlyPaywall> {
   }
 
   /// Ücretsiz deneme gün sayısı (kullanıcı uygunsa ve plan deneme sunuyorsa).
-  int? _trialDays(_Plan p) => PaymentService.instance.freeTrialOf(p.productId) == null ? null : (PaymentService.instance.trialDaysOf(p.productId) ?? 7);
+  int? _trialDays(_Plan p) => PaymentService.instance.trialDaysOf(p.productId); // gerçek süre; uydurulmaz
 
   /// Premium özellikleri (2026-12-13 sırası). Yalnız uygulamada olanlar.
   static const _features = [

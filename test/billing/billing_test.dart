@@ -216,6 +216,105 @@ void main() {
     });
   });
 
+  group('deneme teklifi doğrulaması', () {
+    final monthly = sub('premium_monthly', [basePlan('monthly', 149990000, 'P1M', '₺149,99')]);
+    SubscriptionOfferDetailsWrapper offer(List<PricingPhaseWrapper> phases, {String basePlanId = 'yearly', String? offerId = 'trial7', String token = 'tok-trial'}) =>
+        SubscriptionOfferDetailsWrapper(basePlanId: basePlanId, offerId: offerId, offerTags: const [], offerIdToken: token, pricingPhases: phases);
+    void setYearly(SubscriptionOfferDetailsWrapper trial) =>
+        svc.debugSetProducts([...sub('premium_yearly', [trial, basePlan('yearly', 999990000, 'P1Y', '₺999,99')]), ...monthly]);
+
+    test('arada indirimli dönem olan teklif deneme sayılmaz', () {
+      setYearly(offer([phase(0, 'P7D'), phase(499990000, 'P1Y', price: '₺499,99'), phase(999990000, 'P1Y', price: '₺999,99')]));
+      expect(svc.freeTrialOf('premium_yearly'), isNull);
+    });
+
+    test('deneme sonrası fiyat ya da dönem taban planla aynı değilse deneme yok', () {
+      setYearly(offer([phase(0, 'P7D'), phase(899990000, 'P1Y', price: '₺899,99')]));
+      expect(svc.freeTrialOf('premium_yearly'), isNull);
+      setYearly(offer([phase(0, 'P7D'), phase(999990000, 'P1M', price: '₺999,99')]));
+      expect(svc.freeTrialOf('premium_yearly'), isNull);
+    });
+
+    test('başka taban planın teklifi, offerId ya da token yoksa deneme yok', () {
+      setYearly(offer([phase(0, 'P7D'), phase(999990000, 'P1Y')], basePlanId: 'yearly-legacy'));
+      expect(svc.freeTrialOf('premium_yearly'), isNull);
+      setYearly(offer([phase(0, 'P7D'), phase(999990000, 'P1Y')], token: ''));
+      expect(svc.freeTrialOf('premium_yearly'), isNull);
+    });
+
+    test('gerçek süre gösterilir; ay gibi belirsiz süre güne çevrilmez', () {
+      setYearly(offer([phase(0, 'P2W'), phase(999990000, 'P1Y', price: '₺999,99')]));
+      expect(svc.trialDaysOf('premium_yearly'), 14);
+      setYearly(offer([phase(0, 'P1M'), phase(999990000, 'P1Y', price: '₺999,99')]));
+      expect(svc.freeTrialOf('premium_yearly'), isNull);
+      expect(PaymentService.periodDays('P7D'), 7);
+      expect(PaymentService.periodDays('P1W3D'), 10);
+      expect(PaymentService.periodDays('P1Y'), isNull);
+      expect(PaymentService.periodDays('P'), isNull);
+    });
+
+    test('gösterilen deneme ile satın alınan offerToken aynı teklif', () {
+      setYearly(offer([phase(0, 'P7D'), phase(999990000, 'P1Y', price: '₺999,99')], token: 'tok-T'));
+      final shown = svc.freeTrialOf('premium_yearly') as GooglePlayProductDetails;
+      expect(shown.offerToken, 'tok-T');
+      expect(svc.trialDaysOf('premium_yearly'), 7);
+      expect(svc.basePlanOf('premium_yearly')!.price, '₺999,99');
+    });
+  });
+
+  group('hesap ve sunucu güvenliği', () {
+    test('satın alma yalnız kendi hesabına premium verir', () {
+      final mine = PurchaseVerifier.accountIdFor('u1');
+      expect(PaymentService.purchaseBelongsTo(accountId: mine, owner: null, uid: 'u1'), isTrue);
+      expect(PaymentService.purchaseBelongsTo(accountId: mine, owner: 'u1', uid: 'u2'), isFalse);
+      expect(PaymentService.purchaseBelongsTo(accountId: PurchaseVerifier.accountIdFor('u2'), owner: 'u1', uid: 'u1'), isFalse,
+          reason: 'Play hesabı kimliği önceliklidir');
+      // Eski satın almalar (hesap kimliği yok): cihazdaki sahip
+      expect(PaymentService.purchaseBelongsTo(accountId: null, owner: 'u1', uid: 'u2'), isFalse);
+      expect(PaymentService.purchaseBelongsTo(accountId: '', owner: null, uid: 'u2'), isTrue, reason: 'yeniden kurulum');
+      expect(PaymentService.purchaseBelongsTo(accountId: mine, owner: null, uid: null), isFalse);
+    });
+
+    test('geri yüklenen satın alma başka hesaba aitse premium açılmaz (eski hata)', () async {
+      SharedPreferences.setMockInitialValues({'purchase_owner_user_id': 'u0'});
+      await svc.loadPremiumStatus();
+      svc.setCurrentUserId('u1');
+      await svc.debugHandlePurchase(purchase('premium_yearly', PurchaseStatus.restored, id: 'GPA.R1'));
+      expect(svc.isPremiumActive, isFalse);
+    });
+
+    test('sunucu reddi cihaz listesiyle geçersiz kılınamaz (geri yükleme)', () async {
+      PurchaseVerifier.instance = _FakeVerifier(const VerifiedEntitlement(isPremium: false, rejected: true));
+      await svc.debugHandlePurchase(purchase('premium_yearly', PurchaseStatus.restored, id: 'GPA.R2', token: 'token-r2'));
+      expect(svc.isPremiumActive, isFalse);
+      expect((await EntitlementSnapshot.load()).active, isFalse);
+    });
+
+    test('sunucuya ulaşılamazsa geri yüklemede önceki doğrulanmış durum geçerli', () async {
+      final verified = DateTime.now().subtract(const Duration(days: 2));
+      await EntitlementSnapshot(active: true, ownerUid: 'u1', verifiedAt: verified, expiresAt: DateTime.now().add(const Duration(days: 20)), source: 'server').save();
+      PurchaseVerifier.instance = _FakeVerifier(null);
+      await svc.debugHandlePurchase(purchase('premium_yearly', PurchaseStatus.restored, id: 'GPA.R3', token: 'token-r3'));
+      expect(svc.isPremiumActive, isTrue);
+      expect((await EntitlementSnapshot.load()).verifiedAt!.difference(verified).inSeconds.abs(), lessThan(1),
+          reason: 'ulaşılamayan sunucu yeni "doğrulandı" kaydı yazmaz');
+
+      await EntitlementSnapshot(active: true, ownerUid: 'u1', verifiedAt: DateTime.now().subtract(const Duration(days: 8)), source: 'server').save();
+      await svc.debugHandlePurchase(purchase('premium_yearly', PurchaseStatus.restored, id: 'GPA.R4', token: 'token-r4'));
+      expect(svc.isPremiumActive, isFalse, reason: '7 günden eski doğrulama yetmez');
+    });
+
+    test('yalnız sunucunun bilerek verdiği ret kalıcıdır; deploy edilmemiş fonksiyon ret sayılmaz', () {
+      expect(VerifiedEntitlement.rejectCodes, {'permission-denied', 'failed-precondition', 'invalid-argument'});
+      expect(VerifiedEntitlement.rejectCodes.contains('not-found'), isFalse);
+      expect(VerifiedEntitlement.rejectCodes.contains('unavailable'), isFalse);
+    });
+
+    test('sunucu açıkken bitiş olayı cihazdan da sayılmaz (çift sayım yok)', () {
+      expect(BillingAnalytics.serverEvents, containsAll([BillingAnalytics.subscriptionExpired, BillingAnalytics.trialExpired]));
+    });
+  });
+
   group('BillingAnalytics', () {
     test('logOnce aynı anahtarı ikinci kez yazmaz', () async {
       expect(await BillingAnalytics.logOnce('subscription_renewed', 'server|e1'), isTrue);
@@ -226,7 +325,7 @@ void main() {
 }
 
 class _FakeVerifier implements PurchaseVerifier {
-  final VerifiedEntitlement result;
+  final VerifiedEntitlement? result;
   _FakeVerifier(this.result);
   @override
   Future<VerifiedEntitlement?> verify({required String productId, required String purchaseToken}) async => result;

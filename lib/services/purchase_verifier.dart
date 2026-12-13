@@ -13,7 +13,17 @@ class VerifiedEntitlement {
 
   /// Şu an ücretsiz deneme döneminde mi (Play `offerPhase`).
   final bool inTrial;
-  const VerifiedEntitlement({required this.isPremium, this.expiresAt, this.productId, this.inTrial = false});
+
+  /// Sunucu satın almayı açıkça REDDETTİ (başka hesaba bağlı, ürün uyuşmuyor,
+  /// test satın alması...). Cihazdaki satın alma listesi bunu geçersiz kılamaz.
+  final bool rejected;
+  const VerifiedEntitlement({required this.isPremium, this.expiresAt, this.productId, this.inTrial = false, this.rejected = false});
+
+  /// Sunucunun BİLEREK döndürdüğü kalıcı ret kodları (functions/src/entitlement.ts
+  /// VerificationError). Diğerleri (ağ, zaman aşımı, internal, fonksiyon henüz
+  /// deploy edilmemişken not-found, oturum jetonu yenilenirken unauthenticated)
+  /// "ulaşılamadı" sayılır ve null döner.
+  static const rejectCodes = {'permission-denied', 'failed-precondition', 'invalid-argument'};
 
   static VerifiedEntitlement? fromMap(Object? m) {
     if (m is! Map) return null;
@@ -65,6 +75,8 @@ class CloudPurchaseVerifier implements PurchaseVerifier {
   Future<VerifiedEntitlement?> verify({required String productId, required String purchaseToken}) async {
     try {
       return VerifiedEntitlement.fromMap(await _call('verifyPlayPurchase', {'productId': productId, 'purchaseToken': purchaseToken}));
+    } on FirebaseFunctionsException catch (e) {
+      return VerifiedEntitlement.rejectCodes.contains(e.code) ? const VerifiedEntitlement(isPremium: false, rejected: true) : null;
     } catch (_) {
       return null;
     }

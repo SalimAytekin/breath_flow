@@ -112,40 +112,57 @@ class PaymentService {
     return offers[p.subscriptionIndex!];
   }
 
-  /// Kullanıcının hak kazandığı ücretsiz deneme teklifi: ilk fiyat aşaması 0
-  /// olan bir teklif (offerId'li). Play yalnız kullanıcının uygun olduğu
-  /// teklifleri döner; daha önce deneme kullanan kullanıcı görmez ve ona
-  /// deneme gösterilmez. Deneme yalnız yıllık planda sunulur.
-  ProductDetails? freeTrialOf(String productId) {
+  /// Kullanıcının hak kazandığı ücretsiz deneme teklifi. Play yalnız
+  /// kullanıcının uygun olduğu teklifleri döner; daha önce deneme kullanan
+  /// kullanıcı görmez ve ona deneme gösterilmez. Deneme yalnız yıllık planda.
+  ///
+  /// Yalnız ilk aşamanın 0 olması yetmez; teklif şu koşullarla kabul edilir
+  /// (paywall'da gösterilen süre/fiyat ile satın alınan offerToken birebir aynı olsun):
+  /// - aynı ürün ve taban planın (basePlanId) teklifi, offerId'li, offerToken'lı;
+  /// - tam iki aşama: ücretsiz deneme (0, tek dönem, süresi gün/hafta olarak
+  ///   okunabilir) ve ardından taban planla AYNI fiyat, para birimi ve dönem.
+  /// Arada indirimli dönem olan ya da süresi okunamayan teklif deneme sayılmaz.
+  ProductDetails? freeTrialOf(String productId) => _trialOffer(productId)?.$1;
+
+  /// Ücretsiz denemenin gerçek gün sayısı (Play teklifindeki süre, ör. P7D / P1W).
+  int? trialDaysOf(String productId) => _trialOffer(productId)?.$2;
+
+  (ProductDetails, int)? _trialOffer(String productId) {
     if (productId != _premiumYearlyId) return null;
+    final base = basePlanOf(productId);
+    final baseOffer = base == null ? null : _offerOf(base);
+    if (base == null || baseOffer == null || baseOffer.offerId != null || baseOffer.pricingPhases.isEmpty) return null;
+    final basePhase = baseOffer.pricingPhases.last;
     for (final p in _products) {
       if (p.id != productId) continue;
       final o = _offerOf(p);
-      if (o != null) {
-        final first = o.pricingPhases.isEmpty ? null : o.pricingPhases.first;
-        if (o.offerId != null && first != null && first.priceAmountMicros == 0) return p;
-      } else if (p.rawPrice == 0) {
-        return p;
+      if (o == null || o.offerId == null || o.offerIdToken.isEmpty || o.basePlanId != baseOffer.basePlanId) continue;
+      if (o.pricingPhases.length != 2) continue;
+      final free = o.pricingPhases.first, then = o.pricingPhases.last;
+      if (free.priceAmountMicros != 0 || free.billingCycleCount != 1) continue;
+      final days = periodDays(free.billingPeriod);
+      if (days == null || days <= 0) continue;
+      if (then.priceAmountMicros != basePhase.priceAmountMicros ||
+          then.priceCurrencyCode != basePhase.priceCurrencyCode ||
+          then.billingPeriod != basePhase.billingPeriod) {
+        continue;
       }
+      return (p, days);
     }
     return null;
   }
 
-  /// Ücretsiz denemenin gün sayısı (Play teklifindeki süre, ör. P7D / P1W).
-  int? trialDaysOf(String productId) {
-    final p = freeTrialOf(productId);
-    if (p is! GooglePlayProductDetails || p.subscriptionIndex == null) return null;
-    final offers = p.productDetails.subscriptionOfferDetails;
-    if (offers == null || p.subscriptionIndex! >= offers.length) return null;
-    final period = offers[p.subscriptionIndex!].pricingPhases.first.billingPeriod;
-    final m = RegExp(r'^P(\d+)([DWM])$').firstMatch(period);
-    if (m == null) return null;
-    final n = int.parse(m.group(1)!);
-    return switch (m.group(2)) { 'D' => n, 'W' => n * 7, _ => n * 30 };
+  /// ISO 8601 süreyi güne çevirir (yalnız gün/hafta: P7D, P1W, P2W3D).
+  /// Ay/yıl gibi uzunluğu değişen süreler null (gün olarak uydurulmaz).
+  static int? periodDays(String period) {
+    final m = RegExp(r'^P(?:(\d+)W)?(?:(\d+)D)?$').firstMatch(period);
+    if (m == null || (m.group(1) == null && m.group(2) == null)) return null;
+    return int.parse(m.group(1) ?? '0') * 7 + int.parse(m.group(2) ?? '0');
   }
 
   @visibleForTesting
   void debugReset() {
+    _purchaseOwnerUserId = null;
     _isPremiumActive = false;
     _purchasePending = false;
     _pendingPurchase = null;
@@ -354,7 +371,8 @@ class PaymentService {
           _premiumExpired = true;
           if (kDebugMode) print('🔔 Premium süresi doldu - kullanıcıya bildirilecek');
           // Denemeden ücretliye geçmeden biten: trial_expired; diğerleri subscription_expired.
-          if (snap.active && snap.ownerUid == _currentUserId) {
+          // Sunucu doğrulaması açıkken bitiş olayları sunucudan (RTDN) gelir: çift sayılmaz.
+          if (PurchaseVerifier.instance == null && snap.active && snap.ownerUid == _currentUserId) {
             final at = snap.verifiedAt?.toIso8601String() ?? '';
             await BillingAnalytics.logOnce(_wasTrial ? BillingAnalytics.trialExpired : BillingAnalytics.subscriptionExpired, 'device|$at',
                 {'product_id': snap.productId ?? 'unknown'});
@@ -469,17 +487,16 @@ class PaymentService {
             return;
           }
           
-          // Eğer zaten bir sahip varsa ve mevcut kullanıcı değilse, sahipliği DEĞİŞTİRME
-          if (_purchaseOwnerUserId != null && _purchaseOwnerUserId != _currentUserId) {
-            if (kDebugMode) print('⚠️ Restore: Farklı kullanıcı - sahiplik değiştirilmedi');
-            // Premium durumunu güncelle ama sahipliği değiştirme
-            _isPremiumActive = true;
-            _activeSubscriptionId = purchaseDetails.productID;
-            await _savePremiumStatus();
-          } else {
-            // Sahip yok veya mevcut kullanıcı sahip - normal işle
-            await _processSuccessfulPurchase(purchaseDetails);
+          // Başka bir Evenly hesabının satın alması bu hesaba premium VERMEZ
+          // (eskiden "sahipliği değiştirme ama premium aç" deniyordu: hesaplar karışıyordu).
+          final accountId = purchaseDetails is GooglePlayPurchaseDetails ? purchaseDetails.billingClientPurchase.obfuscatedAccountId : null;
+          if (!purchaseBelongsTo(accountId: accountId, owner: _purchaseOwnerUserId, uid: _currentUserId)) {
+            if (kDebugMode) print('⚠️ Restore: başka hesabın satın alması - premium verilmedi');
+            if (purchaseDetails.pendingCompletePurchase) await _inAppPurchase.completePurchase(purchaseDetails);
+            if (_restoreCompleter != null && !_restoreCompleter!.isCompleted) _restoreCompleter!.complete(false);
+            return;
           }
+          await _processSuccessfulPurchase(purchaseDetails, restored: true);
         } else {
           // YENİ SATIN ALMA: Normal işle
           await _processSuccessfulPurchase(purchaseDetails);
@@ -520,8 +537,19 @@ class PaymentService {
     }
   }
 
+  /// Satın alma bu Evenly hesabına mı ait?
+  /// - Play'deki obfuscatedAccountId varsa (bu sürümden sonraki satın almalar):
+  ///   yalnız bu hesabın özetiyle eşleşirse.
+  /// - Yoksa (eski satın almalar): cihazdaki kayıtlı sahip bu hesapsa ya da
+  ///   henüz sahip yoksa (ör. yeniden kurulum).
+  static bool purchaseBelongsTo({String? accountId, String? owner, String? uid}) {
+    if (uid == null) return false;
+    if (accountId != null && accountId.isNotEmpty) return accountId == PurchaseVerifier.accountIdFor(uid);
+    return owner == null || owner == uid;
+  }
+
   /// Başarılı satın almayı işle
-  Future<void> _processSuccessfulPurchase(PurchaseDetails purchaseDetails) async {
+  Future<void> _processSuccessfulPurchase(PurchaseDetails purchaseDetails, {bool restored = false}) async {
     final productId = purchaseDetails.productID;
     
     // 🔐 Satın almayı yapan kullanıcıyı kaydet
@@ -537,13 +565,26 @@ class PaymentService {
     _premiumExpiryDate = null;
     final verifier = PurchaseVerifier.instance;
     final token = purchaseDetails.verificationData.serverVerificationData;
+    var byServer = false;
     if (verifier != null && token.isNotEmpty) {
       final v = await verifier.verify(productId: productId, purchaseToken: token);
       if (v != null) {
+        byServer = true;
+        // Sunucunun kararı geçerli; ret cihaz listesiyle geçersiz kılınamaz.
         _isPremiumActive = v.isPremium;
         _premiumExpiryDate = v.expiresAt;
         if (v.inTrial) _wasTrial = true;
+      } else if (restored) {
+        // Sunucuya ulaşılamadı: geri yüklemede yeni bir "doğrulandı" kaydı
+        // YAZILMAZ; son sunucu doğrulaması (en çok 7 gün, bilinen bitişe kadar) geçerli.
+        final prev = await EntitlementSnapshot.load();
+        _isPremiumActive = prev.usableOffline(_currentUserId, DateTime.now());
+        _premiumExpiryDate = prev.expiresAt;
+        await _savePremiumStatus();
+        return;
       }
+      // Yeni satın alma ve sunucuya ulaşılamadı: Play ödemeyi aldı, premium
+      // açılır (kaynak 'play'); bir sonraki açılışta sunucuyla yeniden doğrulanır.
     }
     
     // Durumu kaydet
@@ -554,7 +595,7 @@ class PaymentService {
       verifiedAt: DateTime.now(),
       expiresAt: _premiumExpiryDate,
       productId: productId,
-      source: verifier == null ? 'play' : 'server',
+      source: byServer ? 'server' : 'play',
     ).save();
     
     if (kDebugMode) print('🎉 Premium aktifleştirildi: $productId (Kullanıcı: $_purchaseOwnerUserId)');

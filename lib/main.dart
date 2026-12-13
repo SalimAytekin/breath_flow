@@ -40,6 +40,7 @@ import 'package:breathe_flow/core/analytics/analytics_service.dart';
 import 'package:breathe_flow/core/crashlytics/crashlytics_service.dart';
 import 'package:breathe_flow/services/payment_service.dart';
 import 'package:breathe_flow/services/purchase_verifier.dart';
+import 'package:breathe_flow/services/app_check_setup.dart';
 import 'package:breathe_flow/services/ab_test_service.dart';
 import 'package:breathe_flow/services/notification_service.dart';
 import 'package:timezone/data/latest.dart' as tz;
@@ -104,6 +105,8 @@ void main() async {
     
     // ⚡ Sadece Firebase'i bekle - UI'yı bloklamadan
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
+    // App Check (varsayılan kapalı; sunucu doğrulaması açıkken etkin).
+    await AppCheckSetup.activate();
     
     // System UI overlay style
     SystemChrome.setSystemUIOverlayStyle(
@@ -199,9 +202,13 @@ class MyApp extends StatelessWidget {
           update: (_, progress, access) => (access ?? CoachAccess())..bind(progress),
         ),
         ChangeNotifierProvider(create: (_) => CoachHistory()),
-        ChangeNotifierProxyProvider<PremiumProvider, EvenlyAccess>(
+        ChangeNotifierProxyProvider2<PremiumProvider, BodyProgress, EvenlyAccess>(
           create: (_) => EvenlyAccess(),
-          update: (_, premium, access) => (access ?? EvenlyAccess())..update(premium.isPremiumUser),
+          update: (_, premium, progress, access) {
+            // Premium sürerken özel seans seçim beklemesi sıfırlanır (bkz. notePremiumActive).
+            if (premium.isPremiumUser) progress.notePremiumActive();
+            return (access ?? EvenlyAccess())..update(premium.isPremiumUser);
+          },
         ),
 
       ],
