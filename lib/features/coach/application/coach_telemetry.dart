@@ -7,9 +7,9 @@ import '../engine/movement_analyzer.dart';
 /// boş kalır (ya da belleğe yazan bir sahte bağlanır).
 ///
 /// Gönderilenler: hareket kimliği, form düzeltmesinin sabit kimliği,
-/// sayılmayan tekrar nedeni, tekrar sayısı, süre, izleme oranı, kamera
-/// durumu ve hata kodu. Açı, ROM, landmark, ham metrik ve görüntü
-/// GÖNDERİLMEZ (bkz. `analytics_privacy.dart`).
+/// sayılmayan tekrar nedeni, tekrar sayısı, süre, izleme oranı, hareket
+/// açıklığı (ROM ortalama/en iyi, sağ/sol tepe), tempo, kamera durumu ve
+/// hata kodu. Landmark ve görüntü GÖNDERİLMEZ (bkz. `analytics_privacy.dart`).
 abstract final class CoachTelemetry {
   static void Function(String event, Map<String, Object?> params)? eventSink;
   static void Function(Object error, StackTrace? stack, String reason)? errorSink;
@@ -28,6 +28,9 @@ abstract final class CoachTelemetry {
       errorSink?.call(e, st, reason);
     } catch (_) {}
   }
+
+  /// Açılar tam sayıya, oranlar (|x| < 10) iki haneye yuvarlanır.
+  static num _num(double v) => v.abs() < 10 ? (v * 100).round() / 100 : v.round();
 
   /// Hata için kısa, kişisel veri taşımayan kod.
   static String codeOf(Object e) {
@@ -63,6 +66,14 @@ abstract final class CoachTelemetry {
       'recalibrations': recalibrations,
       'interruptions': interruptions,
       if (fps != null) 'fps': fps.round(),
+      // Hareket açıklığı (eşikleri gerçek kullanıcılara göre ayarlamak için).
+      if (s.romMetric != null) 'rom_metric': s.romMetric,
+      if (s.romMean != null) 'rom_mean': _num(s.romMean!),
+      if (s.romBest != null) 'rom_best': _num(s.romBest!),
+      if (s.leftPeakMean != null) 'left_peak': _num(s.leftPeakMean!),
+      if (s.rightPeakMean != null) 'right_peak': _num(s.rightPeakMean!),
+      if (s.meanRepMs != null) 'rep_ms': s.meanRepMs!.round(),
+      if (s.heldMs > 0) 'held_s': (s.heldMs / 1000).round(),
     });
     final issues = s.faultCounts.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
     for (final f in issues.take(maxIssues)) {

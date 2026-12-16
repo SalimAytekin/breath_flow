@@ -7,9 +7,10 @@
 /// Kamera koçu istisnası (ürün sahibinin kararı, 16 Aralık 2026): koçun
 /// gösterdiği form düzeltmesinin sabit kimliği (`issue`: ör. `noLean`),
 /// sayılmayan tekrar nedeni, tekrar sayısı, süre ve izleme oranı gibi kaba
-/// seans özeti gönderilebilir (bkz. `coach_telemetry.dart`). Açı, ROM,
-/// landmark, ham metrik değeri ve görüntü hiçbir koşulda gönderilmez.
-/// Ağrı/rahatsızlık seçimleri de gönderilmez.
+/// seans özeti ve hareket açıklığı (ROM ortalaması/en iyisi, sağ/sol tepe;
+/// aşağıdaki izinli anahtarlar) gönderilebilir (bkz. `coach_telemetry.dart`).
+/// Landmark ve görüntü hiçbir koşulda gönderilmez. Ağrı/rahatsızlık
+/// seçimleri de gönderilmez.
 abstract final class AnalyticsPrivacy {
   /// Anahtar `_`/camelCase ile parçalanır; parçalardan biri bu kümedeyse
   /// parametre atılır (ör. `sleep_duration_hours`, `userEmail`).
@@ -25,7 +26,11 @@ abstract final class AnalyticsPrivacy {
   };
 
   /// Açıkça zararsız olduğu bilinen anahtarlar.
-  static const _allowedKeys = {'screen_name'};
+  static const _allowedKeys = {
+    'screen_name',
+    // Kamera koçu seans özeti (ürün sahibinin kararı, 16 Aralık 2026).
+    'rom_metric', 'rom_mean', 'rom_best',
+  };
 
   static List<String> _tokens(String key) => key
       .replaceAllMapped(RegExp(r'([a-z0-9])([A-Z])'), (m) => '${m[1]}_${m[2]}')

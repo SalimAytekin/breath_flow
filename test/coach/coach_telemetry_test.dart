@@ -42,6 +42,7 @@ void main() {
     expect(end['outcome'], 'finish');
     expect(end['exercise'], CoachSpecs.squat.id);
     expect(end.containsKey('tracking_pct'), isTrue);
+    expect(end['rom_metric'], isNotNull);
   });
 
   test('seansta hareket değişince önceki hareketin özeti, kapanınca sonuncusu gider', () async {
