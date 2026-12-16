@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../../../core/analytics/analytics_service.dart';
 import '../../../evenly/mind/breath_visual.dart';
 import '../../../evenly/mind/mind_catalog.dart';
 import '../domain/body_models.dart' show Exercise;
@@ -109,6 +110,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
     WakelockPlus.enable().catchError((_) {});
     WidgetsBinding.instance.addObserver(this);
     if (widget.coach && SessionPlayerScreen.coachAvailable(widget.session)) _enableCoach();
+    AnalyticsService.instance.logScreenView('workout');
+    _log('workout_start', {'items': widget.session.items.length});
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       _lang = evLang(context);
       await _voice.init(_lang);
@@ -146,10 +149,12 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
         ..canCountWork = null;
       old.removeListener(_onCoachChange);
       old.dispose();
+      _log('coach_toggle', {'on': 0});
       return;
     }
     final access = context.read<CoachAccess>();
     if (!access.canStart(isPremium(context), sessionId: _coachSessionId)) {
+      _log('coach_limit_reached');
       // Egzersizin ortasında ödeme ekranı açılmaz; yalnız bilgi verilir.
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(coachNextFreeText(context, access.nextFreeAt))));
       return;
@@ -159,6 +164,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
     _c.setPaused(false);
     if (!ok || !mounted) return;
     setState(_enableCoach);
+    _log('coach_toggle', {'on': 1});
   }
 
   /// Kameradaki hareketi oynatıcının şu anki hareketiyle eşler. Hareket
@@ -274,6 +280,14 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
   void _onChange() {
     if (_c.phase == PlayerPhase.done && !_navigated) {
       _navigated = true;
+      _log('workout_complete', {
+        'duration_s': _c.totalSeconds,
+        'work_s': _c.workSeconds,
+        'completed': _c.completedItems,
+        'skipped': _c.skippedItems,
+        'items': _c.items.length,
+        'easier': _c.easierSwaps,
+      });
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!mounted) return;
         Navigator.of(context).pushReplacement(EvPageRoute(
@@ -298,8 +312,28 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
     }
   }
 
+  /// Antrenman olayı: seans türü ve koç durumu her olaya eklenir. Ağrı ve
+  /// güvenlik durdurmaları Analytics'e gönderilmez.
+  void _log(String name, [Map<String, Object?> params = const {}]) {
+    final pid = widget.session.programId;
+    AnalyticsService.instance.logEvent(name, {
+      'kind': pid == BodyProgress.journeyId ? 'journey' : (pid ?? 'quick'),
+      'coach_on': _coach != null ? 1 : 0,
+      ...params,
+    });
+  }
+
   @override
   void dispose() {
+    if (!_navigated) {
+      // Seans bitmeden çıkıldı (geri tuşu ya da "bitir" değil).
+      _log('workout_exit', {
+        'at_item': _c.itemIndex,
+        'items': _c.items.length,
+        'duration_s': _c.totalSeconds,
+        'completed': _c.completedItems,
+      });
+    }
     WidgetsBinding.instance.removeObserver(this);
     _coach?.removeListener(_onCoachChange);
     _coach?.dispose();
@@ -355,6 +389,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
       ),
     );
     if (!mounted) return;
+    if (action != null && action != 'resume' && action != 'pain') _log('workout_action', {'action': action});
     switch (action) {
       case 'easier':
         _c.makeEasier();

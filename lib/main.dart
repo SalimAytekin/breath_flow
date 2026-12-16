@@ -5,6 +5,7 @@ import 'evenly/access/evenly_access.dart';
 import 'evenly/account/account_gate_screen.dart';
 import 'evenly/assets/evenly_assets.dart';
 import 'features/coach/application/coach_history.dart';
+import 'features/coach/application/coach_telemetry.dart';
 import 'evenly/sync/evenly_cloud_backup.dart';
 import 'services/user_data_sync_service.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -275,6 +276,11 @@ class _AppInitializerState extends State<AppInitializer> {
       
       // ⚡ Paralel yükleme - UI bloklanmıyor
       tz.initializeTimeZones(); // Timezone yüklemesini bekle
+      // Kamera koçu ölçümü: olaylar Analytics'e (gizlilik filtresinden
+      // geçerek), koç hataları Crashlytics'e "çökmeyen hata" olarak.
+      CoachTelemetry.eventSink = (name, params) => AnalyticsService.instance.logEvent(name, params);
+      CoachTelemetry.errorSink = (e, st, reason) =>
+          CrashlyticsService.instance.recordError(e, st, reason: reason, fatal: false);
       Future.wait([
         CrashlyticsService.instance.initialize(),
         AnalyticsService.instance.initialize(),

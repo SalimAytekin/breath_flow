@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../features/body/application/body_state.dart';
 
+import '../../core/analytics/analytics_service.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/legal_dialogs.dart';
 import '../assets/evenly_assets.dart';
@@ -39,6 +40,12 @@ class _AccountGateScreenState extends State<AccountGateScreen> {
   String? _info;
 
   @override
+  void initState() {
+    super.initState();
+    AnalyticsService.instance.logScreenView('account_gate');
+  }
+
+  @override
   void dispose() {
     _email.dispose();
     _password.dispose();
@@ -65,10 +72,17 @@ class _AccountGateScreenState extends State<AccountGateScreen> {
     FocusScope.of(context).unfocus();
     await context.read<BodyProfile>().setMetricsConsent(_metricsConsent);
     if (!mounted) return;
-    if (_signup) {
-      await auth.signUpWithEmail(email, pass);
+    final ok = _signup ? await auth.signUpWithEmail(email, pass) : await auth.signInWithEmail(email, pass);
+    _logAuth('email', ok, auth.lastErrorCode);
+  }
+
+  /// Kayıt hunisi: başarılı kayıt/giriş ya da hata kodu (kişisel veri yok).
+  void _logAuth(String method, bool ok, String? code) {
+    final a = AnalyticsService.instance;
+    if (ok) {
+      _signup ? a.logSignUp(method) : a.logLogin(method);
     } else {
-      await auth.signInWithEmail(email, pass);
+      a.logEvent('auth_failed', {'method': method, 'mode': _signup ? 'signup' : 'login', 'code': code ?? 'unknown'});
     }
   }
 
@@ -83,7 +97,10 @@ class _AccountGateScreenState extends State<AccountGateScreen> {
     });
     await context.read<BodyProfile>().setMetricsConsent(_metricsConsent);
     if (!mounted) return;
-    await context.read<AuthProvider>().signInWithGoogle();
+    final auth = context.read<AuthProvider>();
+    final ok = await auth.signInWithGoogle();
+    // Google'da kayıt/giriş ayrımı yok: ekranın o anki sekmesine göre sayılır.
+    _logAuth('google', ok, auth.lastErrorCode);
   }
 
   Future<void> _forgot() async {

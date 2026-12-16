@@ -18,6 +18,7 @@ import '../domain/journey_v2/screening.dart';
 import 'body_common.dart';
 import 'gains_widgets.dart';
 import 'journey_v2_widgets.dart' show ScreeningQuestions;
+import '../../../core/analytics/analytics_service.dart';
 import 'journey_widgets.dart';
 import 'body_labels.dart';
 import 'coach_message_widgets.dart' show applyJourneyReminder;
@@ -73,6 +74,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.root) AnalyticsService.instance.logEvent('onboarding_step', {'step': 1, 'of': _steps});
     final p = context.read<BodyProfile>();
     if (p.onboardingDone) {
       _goals.addAll(p.goals);
@@ -110,10 +112,13 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     // Kas hedefinde varsayılan 4 gün (kullanıcı seçmediyse).
     if (!_daysTouched && _goals.contains(Goal.buildMuscle) && _days == 3) _weekdays = List.of(JourneyPlanner.defaultWeekdays(4));
     setState(() => _i = i);
+    // Tanıtım hunisi: yalnız adım numarası (cevaplar gönderilmez).
+    if (widget.root) AnalyticsService.instance.logEvent('onboarding_step', {'step': i + 1, 'of': _steps});
     _page.animateToPage(i, duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
   }
 
   Future<void> _finish({required bool startNow}) async {
+    if (widget.root) AnalyticsService.instance.logEvent('onboarding_complete', {'start_now': startNow ? 1 : 0});
     // İzin penceresi onboarding açıkken çıksın: profil kaydedilince bu ekran
     // kapanır (ilk açılışta uygulama girişi hesap ekranına geçer).
     await applyJourneyReminder(

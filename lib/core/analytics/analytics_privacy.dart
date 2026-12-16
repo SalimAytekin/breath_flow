@@ -3,6 +3,13 @@
 /// Kural: sağlık/ruh hali/uyku/nefes ölçümleri, kamera ve hareket verisi,
 /// serbest metin ve kişisel tanımlayıcılar Analytics'e GÖNDERİLMEZ.
 /// Olay adı (ör. `journal_entry_added`) kalabilir; içeriği taşınmaz.
+///
+/// Kamera koçu istisnası (ürün sahibinin kararı, 16 Aralık 2026): koçun
+/// gösterdiği form düzeltmesinin sabit kimliği (`issue`: ör. `noLean`),
+/// sayılmayan tekrar nedeni, tekrar sayısı, süre ve izleme oranı gibi kaba
+/// seans özeti gönderilebilir (bkz. `coach_telemetry.dart`). Açı, ROM,
+/// landmark, ham metrik değeri ve görüntü hiçbir koşulda gönderilmez.
+/// Ağrı/rahatsızlık seçimleri de gönderilmez.
 abstract final class AnalyticsPrivacy {
   /// Anahtar `_`/camelCase ile parçalanır; parçalardan biri bu kümedeyse
   /// parametre atılır (ör. `sleep_duration_hours`, `userEmail`).

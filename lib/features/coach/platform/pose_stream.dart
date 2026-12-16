@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../application/coach_telemetry.dart';
 import '../engine/pose_frame.dart';
 
 /// Native kamera durumu mesajları (önizleme boyutu, döndürme, performans).
@@ -123,6 +124,8 @@ class MethodChannelPoseSource implements PoseSource {
     }
   }
 
+  static bool _decodeErrorReported = false;
+
   /// Kanal mesajını çözümler. Bozuk kareler sessizce atlanır (motor bunu
   /// kare kaybı olarak ele alır); sürüm uyuşmazlığı debug'da yüksek sesle bildirilir.
   @visibleForTesting
@@ -132,8 +135,13 @@ class MethodChannelPoseSource implements PoseSource {
         final f = PoseFrame.decode(raw);
         final t = raw.length > 1 ? raw[1].toInt() : 0;
         return PoseFrameEvent(f, t, raw);
-      } on FormatException catch (e) {
+      } on FormatException catch (e, st) {
         debugPrint('pose frame rejected: $e');
+        if (!_decodeErrorReported) {
+          // Çözülemeyen kare: native/Dart sürüm uyumsuzluğu işareti. Bir kez.
+          _decodeErrorReported = true;
+          CoachTelemetry.error(e, st, 'pose_decode');
+        }
         return null;
       }
     }

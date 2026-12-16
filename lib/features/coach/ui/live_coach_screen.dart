@@ -24,6 +24,7 @@ import '../application/coach_guide.dart';
 import '../application/coach_history.dart';
 import '../application/coach_speech.dart';
 import '../application/live_coach_controller.dart';
+import '../application/coach_telemetry.dart';
 import '../engine/pose_recording.dart';
 import 'coach_debug_panel.dart';
 import '../engine/cue_manager.dart';
@@ -43,7 +44,12 @@ String cueText(Cue c) => switch (c) {
 /// Kamera iznini ister; reddedilirse açıklama (gerekirse ayarlara git) gösterir.
 Future<bool> ensureCameraPermission(BuildContext context) async {
   var status = await Permission.camera.status;
-  if (!status.isGranted) status = await Permission.camera.request();
+  if (!status.isGranted) {
+    status = await Permission.camera.request();
+    CoachTelemetry.event('coach_permission', {
+      'result': status.isGranted ? 'granted' : (status.isPermanentlyDenied ? 'blocked' : 'denied'),
+    });
+  }
   if (!context.mounted) return false;
   if (!status.isGranted) {
     await showDialog<void>(
@@ -193,6 +199,7 @@ class _LiveCoachScreenState extends State<LiveCoachScreen> with WidgetsBindingOb
     c.addListener(_claimOnTracking);
     _speechPump = Timer.periodic(const Duration(milliseconds: 200), (_) => speech.pump(_clock.elapsedMilliseconds));
     WakelockPlus.enable().catchError((_) {});
+    CoachTelemetry.event('coach_screen_open', {'exercise': widget.spec.id});
     if (dev.effectiveRecord && _native) _openRecording();
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;

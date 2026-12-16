@@ -3,6 +3,7 @@ import 'package:breathe_flow/models/user.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart' show PlatformException;
 import 'package:breathe_flow/services/auth_service.dart';
 import 'package:breathe_flow/services/user_service.dart';
 import 'dart:async';
@@ -32,6 +33,21 @@ class AuthProvider with ChangeNotifier {
   bool get isSignedIn => _firebaseSignedIn;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
+
+  /// Son giriş/kayıt hatasının kısa kodu (ör. `email-already-in-use`,
+  /// `network`, `cancelled`). Ölçüm içindir; kişisel veri taşımaz.
+  String? lastErrorCode;
+
+  static String _codeOf(Object e) {
+    if (e is FirebaseException) return e.code;
+    if (e is PlatformException) return e.code;
+    final s = e.toString().toLowerCase();
+    for (final k in const ['email-already-in-use', 'weak-password', 'invalid-email', 'invalid-credential', 'wrong-password',
+      'user-not-found', 'too-many-requests', 'user-disabled', 'network', 'cancel']) {
+      if (s.contains(k)) return k == 'cancel' ? 'cancelled' : k;
+    }
+    return 'unknown';
+  }
   bool get isPremium => _currentUser?.isActivePremium ?? false;
 
   // Sync callback'leri
@@ -112,15 +128,19 @@ class AuthProvider with ChangeNotifier {
       _setLoading(true);
       _clearError();
       
+      lastErrorCode = null;
       UserCredential? result = await _authService.signUpWithEmail(email, password);
       return result != null;
     } on FirebaseAuthException catch (e) {
+      lastErrorCode = _codeOf(e);
       _setError(_getAuthErrorMessage(e));
       return false;
     } on FirebaseException catch (e) {
+      lastErrorCode = _codeOf(e);
       _setError(_getFirebaseErrorMessage(e));
       return false;
     } catch (e) {
+      lastErrorCode = _codeOf(e);
       // Firebase bazen farklı exception türleri fırlatıyor
       final errorString = e.toString().toLowerCase();
       if (errorString.contains('email-already-in-use') || errorString.contains('already in use')) {
@@ -146,9 +166,11 @@ class AuthProvider with ChangeNotifier {
       _setLoading(true);
       _clearError();
       
+      lastErrorCode = null;
       UserCredential? result = await _authService.signInWithEmail(email, password);
       return result != null;
     } catch (e) {
+      lastErrorCode = _codeOf(e);
       // Tüm hataları yakala ve uygun mesajı göster
       final errorString = e.toString().toLowerCase();
       
@@ -180,12 +202,16 @@ class AuthProvider with ChangeNotifier {
     try {
       _setLoading(true);
       _clearError();
+      lastErrorCode = null;
       final result = await _authService.signInWithGoogle();
+      if (result == null) lastErrorCode = 'cancelled';
       return result != null;
     } on FirebaseAuthException catch (e) {
+      lastErrorCode = _codeOf(e);
       _setError(_getAuthErrorMessage(e));
       return false;
     } catch (e) {
+      lastErrorCode = _codeOf(e);
       final s = e.toString().toLowerCase();
       if (s.contains('network')) {
         _setError(AppStrings.authNetworkError);

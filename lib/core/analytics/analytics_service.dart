@@ -176,11 +176,39 @@ class AnalyticsService {
   // 📱 EKRAN EVENT'LERİ
   // ========================================
 
-  /// Ekran görüntüleme event'i
+  /// Ekran görüntüleme. `screen_view` Firebase'e ayrılmış bir addır;
+  /// `logEvent` ile gönderilemez, kendi metoduyla gönderilir.
   Future<void> logScreenView(String screenName) async {
-    await logEvent('screen_view', {
-      'screen_name': screenName,
-    });
+    if (!_isInitialized || _analytics == null) return;
+    try {
+      await _analytics!.logScreenView(screenName: screenName, screenClass: screenName);
+    } catch (e) {
+      debugPrint('🚨 Analytics screen view failed: $screenName - $e');
+    }
+  }
+
+  // ========================================
+  // 👤 HESAP EVENT'LERİ
+  // ========================================
+
+  /// Kayıt (Firebase'in önerilen `sign_up` olayı). [method]: email | google.
+  Future<void> logSignUp(String method) async {
+    if (!_isInitialized || _analytics == null) return;
+    try {
+      await _analytics!.logSignUp(signUpMethod: method);
+    } catch (e) {
+      debugPrint('🚨 Analytics sign_up failed: $e');
+    }
+  }
+
+  /// Giriş (Firebase'in önerilen `login` olayı).
+  Future<void> logLogin(String method) async {
+    if (!_isInitialized || _analytics == null) return;
+    try {
+      await _analytics!.logLogin(loginMethod: method);
+    } catch (e) {
+      debugPrint('🚨 Analytics login failed: $e');
+    }
   }
 
   // ========================================

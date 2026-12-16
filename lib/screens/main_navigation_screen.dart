@@ -9,6 +9,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import '../constants/app_spacing.dart';
+import '../core/analytics/analytics_service.dart';
 import '../providers/audio_provider.dart';
 import '../providers/premium_provider.dart';
 import '../services/payment_service.dart';
@@ -55,6 +56,7 @@ with TickerProviderStateMixin {
       curve: AppSpacing.easeOutQuart,
     ));
     _animationController.forward();
+    AnalyticsService.instance.logScreenView(_tabNames[_selectedIndex]);
     
     // 🔔 Premium süresi doldu kontrolü (uygulama açılışında)
     _checkPremiumExpired();
@@ -90,7 +92,11 @@ with TickerProviderStateMixin {
   Future<void> _maybeShowIntroPaywall() async {
     // Açılıştaki otomatik geri yükleme sonuçlansın diye kısa bekleme.
     await Future<void>.delayed(const Duration(milliseconds: 900));
-    if (!mounted || context.read<PremiumProvider>().isPremiumUser) return;
+    if (!mounted) return;
+    final premium = context.read<PremiumProvider>().isPremiumUser;
+    // Raporları premium / ücretsiz diye ayırabilmek için.
+    AnalyticsService.instance.setUserProperty('is_premium', premium ? 'yes' : 'no');
+    if (premium) return;
     await IntroPaywall.maybeShow(context);
   }
 
@@ -167,11 +173,15 @@ with TickerProviderStateMixin {
       setState(() {
         _selectedIndex = index;
       });
+      AnalyticsService.instance.logScreenView(_tabNames[index]);
     }
   }
 
+  static const _tabNames = ['today', 'body', 'coach', 'mind', 'progress'];
+
   void _openProfile() {
     _stopMixerSoundsOnNavigation();
+    AnalyticsService.instance.logScreenView('profile');
     Navigator.of(context).push(EvPageRoute(builder: (_) => const EvenlyProfileScreen()));
   }
 

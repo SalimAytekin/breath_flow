@@ -8,6 +8,7 @@ import '../engine/movement_spec.dart';
 import '../engine/pose_recording.dart';
 import '../platform/pose_stream.dart';
 import 'coach_guide.dart';
+import 'coach_telemetry.dart';
 
 enum LiveCoachPhase { idle, starting, running, error, finished }
 
@@ -84,6 +85,7 @@ class LiveCoachController extends ChangeNotifier {
   /// Seans içinde hareket değişince: kamera açık kalır, yeni hareketin
   /// analizörü sıfırdan (kalibrasyonla) başlar.
   void switchSpec(MovementSpec next, {int? targetHoldMs}) {
+    _reportSegment('next');
     spec = next;
     _targetHoldMs = targetHoldMs;
     analyzer = MovementAnalyzer(next, targetHoldMs: targetHoldMs, prescribedRepMs: prescribedRepMs, debug: debug);
@@ -95,7 +97,41 @@ class LiveCoachController extends ChangeNotifier {
     framesWithPose = 0;
     _troubleSince = null;
     needsHelp = false;
+    _resetSegment();
     notifyListeners();
+  }
+
+  // --- Ölçüm (bkz. CoachTelemetry) ---
+  bool _startLogged = false;
+  bool _stallLogged = false;
+  bool _segHelp = false;
+  int _segRecal = 0;
+  int _segInterrupts = 0;
+
+  void _resetSegment() {
+    _segHelp = false;
+    _segRecal = 0;
+    _segInterrupts = 0;
+  }
+
+  /// Şu anki hareketin özetini bir kez gönderir (kamera hiç açılmadıysa
+  /// gönderilecek bir şey yoktur).
+  void _reportSegment(String outcome) {
+    if (!_startLogged) return;
+    try {
+      CoachTelemetry.segment(
+        analyzer.summary(),
+        outcome: outcome,
+        model: (activeModel ?? model).name,
+        helpShown: _segHelp,
+        recalibrations: _segRecal,
+        interruptions: _segInterrupts,
+        fps: fps,
+      );
+    } catch (e, st) {
+      CoachTelemetry.error(e, st, 'coach_summary');
+    }
+    _resetSegment();
   }
 
   int? get targetHoldMs => _targetHoldMs;
@@ -146,8 +182,10 @@ class LiveCoachController extends ChangeNotifier {
     error = null;
     notifyListeners();
     try {
-      _sub ??= source.events.listen(handle, onError: (Object e) {
+      _sub ??= source.events.listen(handle, onError: (Object e, StackTrace st) {
         error = '$e';
+        CoachTelemetry.event('coach_stream_error', {'exercise': spec.id, 'code': CoachTelemetry.codeOf(e)});
+        CoachTelemetry.error(e, st, 'coach_stream');
         notifyListeners();
       });
       final s = await source.start(front: front, model: model);
@@ -155,6 +193,14 @@ class LiveCoachController extends ChangeNotifier {
       frontCamera = s.front;
       activeModel = s.model ?? model;
       phase = LiveCoachPhase.running;
+      if (!_startLogged) {
+        _startLogged = true;
+        CoachTelemetry.event('coach_start', {
+          'exercise': spec.id,
+          'model': activeModel!.name,
+          'lens': frontCamera ? 'front' : 'back',
+        });
+      }
       // Yeni açılan oturum kesintili değildir (iOS'ta arka plandan dönüşte
       // "kesinti bitti" bildirimi gelmeyebilir).
       if (cameraInterrupted) {
@@ -165,9 +211,11 @@ class LiveCoachController extends ChangeNotifier {
       _lastEvent = DateTime.now();
       _watchdog?.cancel();
       _watchdog = Timer.periodic(const Duration(milliseconds: 500), (_) => _checkStall());
-    } catch (e) {
+    } catch (e, st) {
       phase = LiveCoachPhase.error;
       error = '$e';
+      CoachTelemetry.event('coach_start_failed', {'exercise': spec.id, 'code': CoachTelemetry.codeOf(e)});
+      CoachTelemetry.error(e, st, 'coach_start');
     }
     notifyListeners();
   }
@@ -176,6 +224,11 @@ class LiveCoachController extends ChangeNotifier {
     final s = DateTime.now().difference(_lastEvent) > stallAfter;
     if (s != stalled) {
       stalled = s;
+      if (s && !_stallLogged && !suspended) {
+        // Kamera kare göndermeyi bıraktı: seans başına bir kez.
+        _stallLogged = true;
+        CoachTelemetry.event('coach_camera_stalled', {'exercise': spec.id, 'received': framesReceived});
+      }
       notifyListeners();
     }
   }
@@ -207,6 +260,8 @@ class LiveCoachController extends ChangeNotifier {
     _troubleSince ??= t;
     if (!needsHelp && t - _troubleSince! >= troubleAfterMs) {
       needsHelp = true;
+      _segHelp = true;
+      CoachTelemetry.event('coach_needs_help', {'exercise': spec.id, 'state': out.state.name, 'issue': out.issue?.name});
       recorder?.event(AnalysisEvent(t, 'needsHelp', {'state': out.state.name, 'issue': out.issue?.name}));
     }
   }
@@ -221,6 +276,7 @@ class LiveCoachController extends ChangeNotifier {
 
   /// Yeniden kalibrasyon: sayılmış tekrarlar korunur.
   void recalibrate() {
+    _segRecal++;
     analyzer.recalibrate(_lastT);
     for (final e in analyzer.drainEvents()) {
       recorder?.event(e);
@@ -272,6 +328,8 @@ class LiveCoachController extends ChangeNotifier {
           case 'interrupted':
           case 'error':
             if (!cameraInterrupted) {
+              _segInterrupts++;
+              CoachTelemetry.event('coach_camera_interrupted', {'exercise': spec.id, 'state': state, 'reason': reason});
               cameraInterrupted = true;
               interruptionReason = reason;
               // Kesinti sırasında yarım kalan tekrar sayılmaz.
@@ -319,6 +377,7 @@ class LiveCoachController extends ChangeNotifier {
   Future<MovementSummary> finish() async {
     if (result != null) return result!;
     result = analyzer.summary();
+    _reportSegment('finish');
     phase = LiveCoachPhase.finished;
     await _teardown();
     notifyListeners();
@@ -337,7 +396,10 @@ class LiveCoachController extends ChangeNotifier {
   void dispose() {
     _watchdog?.cancel();
     _sub?.cancel();
-    if (phase != LiveCoachPhase.finished) source.stop();
+    if (phase != LiveCoachPhase.finished) {
+      _reportSegment('close');
+      source.stop();
+    }
     super.dispose();
   }
 }
