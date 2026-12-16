@@ -1,52 +1,35 @@
+# Evenly R8 kuralları.
+#
+# Kütüphaneler (AndroidX, Firebase, Play services, ML Kit, CameraX, Kotlin)
+# kendi "consumer" ProGuard kurallarını AAR içinde getirir; burada geniş
+# "-keep class paket.** { *; }" kuralları kod karartmayı kapatıyordu (Play:
+# "Kod karartma %16"). Yalnızca gerçekten gerekenler tutulur.
+
+# Flutter gömülü motoru ve eklenti kayıt sınıfları (Flutter Gradle eklentisi
+# de kendi kurallarını ekler; bunlar ek güvence).
 -keep class io.flutter.embedding.** { *; }
 -keep class io.flutter.plugin.** { *; }
--keep class androidx.** { *; }
--dontwarn androidx.**
+-keep class io.flutter.plugins.** { *; }
 
--keep class com.google.firebase.** { *; }
--dontwarn com.google.firebase.**
--keep class com.google.android.gms.** { *; }
--dontwarn com.google.android.gms.**
+# Kendi native kodumuz: Flutter kanalları üzerinden çağrılır.
+-keep class com.breathflow.app.** { *; }
 
--keep class kotlin.** { *; }
--dontwarn kotlin.**
+# Gson + flutter_local_notifications: zamanlanmış bildirimler Gson ile
+# saklanır; TypeToken jenerik imzaları korunmazsa hatırlatıcılar kurulamaz
+# ("TypeToken must be created with a type argument").
+-keepattributes Signature
+-keepattributes *Annotation*
+-keep class com.google.gson.reflect.TypeToken { *; }
+-keep class * extends com.google.gson.reflect.TypeToken
+-keep class com.dexterous.** { *; }
+
+# Play Core (Flutter deferred components referansları; kullanılmıyor).
+-dontwarn com.google.android.play.core.**
+
+# App Check: SafetyNet sağlayıcısı uygulamadan çıkarıldı (kullanılmıyor,
+# Play Integrity kullanılıyor); eklentinin ona olan referansı için.
+-dontwarn com.google.firebase.appcheck.safetynet.**
+-dontwarn com.google.android.gms.safetynet.**
 
 -dontwarn okio.**
 -dontwarn okhttp3.**
-
-# Google Mobile Ads
--keep class com.google.android.gms.ads.** { *; }
--dontwarn com.google.android.gms.ads.**
-
-# AdMob Mediation
--keep class com.google.ads.mediation.** { *; }
--dontwarn com.google.ads.mediation.**
-
-# Firebase Analytics
--keep class com.google.firebase.analytics.** { *; }
--dontwarn com.google.firebase.analytics.**
-
-# Firebase Crashlytics
--keep class com.google.firebase.crashlytics.** { *; }
--dontwarn com.google.firebase.crashlytics.**
-
-# Firebase Remote Config
--keep class com.google.firebase.remoteconfig.** { *; }
--dontwarn com.google.firebase.remoteconfig.**
-
-# AdMob SDK
--keep class com.google.android.gms.ads.identifier.** { *; }
--keep class com.google.android.gms.ads.AdRequest { *; }
--keep class com.google.android.gms.ads.AdSize { *; }
--keep class com.google.android.gms.ads.AdView { *; }
--keep class com.google.android.gms.ads.InterstitialAd { *; }
--keep class com.google.android.gms.ads.RewardedAd { *; }
--keep class com.google.android.gms.ads.MobileAds { *; }
-
-# Keep our ad classes
--keep class breathe_flow.core.ads.** { *; }
--keep class breathe_flow.ui.components.AdContainer { *; }
-
-# Google Play Core (deferred components)
--keep class com.google.android.play.core.** { *; }
--dontwarn com.google.android.play.core.**

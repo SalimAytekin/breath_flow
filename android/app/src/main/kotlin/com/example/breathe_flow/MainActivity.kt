@@ -1,7 +1,9 @@
 package com.breathflow.app
 
 import android.content.Intent
+import android.os.Bundle
 import android.util.Log
+import androidx.core.view.WindowCompat
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.EventChannel
@@ -19,6 +21,13 @@ class MainActivity : FlutterActivity() {
 
     private var exerciseCoachProcessor: ExerciseCoachProcessor? = null
     private var evenlyPoseCamera: EvenlyPoseCamera? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        // Uçtan uca ekran Android 15 öncesinde de (Play önerisi). Sistem
+        // çubuklarının boşluklarını Flutter (SafeArea/MediaQuery) yönetir.
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        super.onCreate(savedInstanceState)
+    }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)

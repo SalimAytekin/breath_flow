@@ -36,18 +36,32 @@ class AnalyticsService {
       }
       
       _isInitialized = true;
+      final pending = List.of(_pending);
+      _pending.clear();
+      for (final send in pending) {
+        await send();
+      }
     } catch (e) {
       debugPrint('🚨 Analytics initialization failed: $e');
       _isInitialized = false;
+      _pending.clear();
     }
+  }
+
+  /// Başlatma bitmeden gelen olaylar (açılıştaki ilk ekran, tanıtımın ilk
+  /// adımı) kaybolmasın diye kısa bir sırada bekler.
+  final List<Future<void> Function()> _pending = [];
+  static const _maxPending = 30;
+
+  bool _deferIfNotReady(Future<void> Function() send) {
+    if (_isInitialized && _analytics != null) return false;
+    if (_pending.length < _maxPending) _pending.add(send);
+    return true;
   }
 
   /// Event gönderme - Ana metod
   Future<void> logEvent(String eventName, Map<String, dynamic> parameters) async {
-    if (!_isInitialized || _analytics == null) {
-      debugPrint('🚨 Analytics not initialized, skipping event: $eventName');
-      return;
-    }
+    if (_deferIfNotReady(() => logEvent(eventName, parameters))) return;
 
     try {
       // Parametreleri string'e çevir (Firebase Analytics requirement)
@@ -179,7 +193,7 @@ class AnalyticsService {
   /// Ekran görüntüleme. `screen_view` Firebase'e ayrılmış bir addır;
   /// `logEvent` ile gönderilemez, kendi metoduyla gönderilir.
   Future<void> logScreenView(String screenName) async {
-    if (!_isInitialized || _analytics == null) return;
+    if (_deferIfNotReady(() => logScreenView(screenName))) return;
     try {
       await _analytics!.logScreenView(screenName: screenName, screenClass: screenName);
     } catch (e) {
@@ -193,7 +207,7 @@ class AnalyticsService {
 
   /// Kayıt (Firebase'in önerilen `sign_up` olayı). [method]: email | google.
   Future<void> logSignUp(String method) async {
-    if (!_isInitialized || _analytics == null) return;
+    if (_deferIfNotReady(() => logSignUp(method))) return;
     try {
       await _analytics!.logSignUp(signUpMethod: method);
     } catch (e) {
@@ -203,7 +217,7 @@ class AnalyticsService {
 
   /// Giriş (Firebase'in önerilen `login` olayı).
   Future<void> logLogin(String method) async {
-    if (!_isInitialized || _analytics == null) return;
+    if (_deferIfNotReady(() => logLogin(method))) return;
     try {
       await _analytics!.logLogin(loginMethod: method);
     } catch (e) {

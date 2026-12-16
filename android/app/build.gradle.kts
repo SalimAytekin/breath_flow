@@ -117,5 +117,10 @@ dependencies {
 
     configurations.all {
         exclude(group = "com.google.guava", module = "listenablefuture")
+        // SafetyNet kullanımdan kalktı (Play uyarısı). firebase_app_check
+        // eklentisi onu getiriyor ama uygulama yalnız Play Integrity kullanır
+        // (bkz. lib/services/app_check_setup.dart).
+        exclude(group = "com.google.firebase", module = "firebase-appcheck-safetynet")
+        exclude(group = "com.google.android.gms", module = "play-services-safetynet")
     }
 }
