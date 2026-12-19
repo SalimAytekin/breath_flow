@@ -2508,6 +2508,73 @@
       "glutes": "glutes",
       "calves": "calves",
       "core": "core"
+    },
+    "intro": {
+      "skip": "Überspringen",
+      "next": "Weiter",
+      "start": "Los geht’s",
+      "later": "Jetzt nicht",
+      "today": {
+        "o1": "Heute",
+        "t1": "Ein fertiger Plan für jeden Tag",
+        "b1": "Du musst nicht überlegen, was du tust. Deine Einheit für heute wartet hier – passend zu deinem Ziel und deiner Zeit.",
+        "p1a": "Die heutige Einheit mit einem Tipp starten",
+        "p1b": "Dein Wochenziel hier im Blick",
+        "o2": "Kurze Pausen",
+        "t2": "Ein paar Minuten reichen",
+        "b2": "Am Schreibtisch, am Abend oder vor dem Schlafen: Wähle eine kurze Pause, die gerade passt.",
+        "p2a": "Pausen von 2–5 Minuten",
+        "p2b": "Erinnerung einstellen – Evenly denkt für dich daran"
+      },
+      "body": {
+        "o1": "Body",
+        "t1": "Programme für dein Ziel",
+        "b1": "Rücken, Nacken, Hüfte, Kraft oder Gleichgewicht: Programme, die sich Woche für Woche steigern.",
+        "p1a": "Ziel wählen, das Programm wächst mit dir",
+        "p1b": "Kurze Einheiten nach Körperbereich",
+        "o2": "Übungsbibliothek",
+        "t2": "Jede Übung zuerst ansehen",
+        "b2": "Sieh dir die Ausführung an, probiere sie einzeln aus und speichere deine Favoriten.",
+        "p2a": "Schritt-für-Schritt-Anleitung mit Bildern",
+        "p2b": "Eigene Einheit aus Favoriten bauen",
+        "o3": "Sicher",
+        "t3": "Sag uns, wenn es schmerzt",
+        "b3": "Pausiere während der Einheit und melde Schmerzen oder Beschwerden. Wir erleichtern die Übung, tauschen sie oder beenden sicher.",
+        "p3a": "Von einer Physiotherapeutin bzw. einem Physiotherapeuten entwickelt",
+        "p3b": "Zu schwer? Mit einem Tipp leichter machen"
+      },
+      "coach": {
+        "o1": "AI-Coach",
+        "t1": "Dein Handy wird zum Trainer",
+        "b1": "Die Kamera verfolgt deine Bewegung, zählt Wiederholungen und gibt Live-Tipps zur Technik. Die Einrichtung dauert Sekunden:",
+        "p1a": "Handy etwa 2 Meter entfernt stabil aufstellen",
+        "p1b": "Dein ganzer Körper sollte im Bild sein",
+        "p1c": "Wähle einen hellen Ort",
+        "o2": "Live-Feedback",
+        "t2": "Du bewegst dich, der Coach schaut zu",
+        "b2": "Wiederholungen und Bewegungsumfang kommen per Stimme und auf dem Bildschirm; braucht deine Technik eine Korrektur, sagt es der Coach.",
+        "p2a": "Wiederholungen werden automatisch gezählt",
+        "p2b": "Das Bild wird auf dem Gerät verarbeitet, nie gespeichert"
+      },
+      "mind": {
+        "o1": "Mind",
+        "t1": "Eine Pause für den Kopf",
+        "b1": "Ein paar Minuten Atmen, beruhigende Klänge und kleine Gewohnheiten für besseren Schlaf.",
+        "p1a": "Geführte Atemübungen",
+        "p1b": "Regen, Wald, Wellen und mehr",
+        "p1c": "Schlafprotokoll und Wochenübersicht",
+        "o2": "Jetzt ausprobieren",
+        "t2": "Atme mit der Kugel",
+        "b2": "Atme durch die Nase ein, während sie wächst, und langsam aus, während sie schrumpft. Schon drei Atemzüge machen einen Unterschied.",
+        "cta": "1-Minuten-Atmung starten"
+      },
+      "progress": {
+        "o1": "Fortschritt",
+        "t1": "Jede Einheit zählt hier",
+        "b1": "Deine Bewegungs- und Atemeinheiten, deine Serie und dein Fortschritt an einem Ort.",
+        "p1a": "Wochenkalender und Serie",
+        "p1b": "Sieh, wie du dich mit der Zeit verbesserst"
+      }
     }
   }
 }

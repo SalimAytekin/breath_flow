@@ -2521,6 +2521,73 @@
       "glutes": "glutes",
       "calves": "calves",
       "core": "core"
+    },
+    "intro": {
+      "skip": "Skip",
+      "next": "Next",
+      "start": "Let’s go",
+      "later": "Not now",
+      "today": {
+        "o1": "Today",
+        "t1": "A ready plan for every day",
+        "b1": "No need to decide what to do. Your session for the day is waiting here, matched to your goal and your time.",
+        "p1a": "Start today’s session with one tap",
+        "p1b": "Track your weekly goal here",
+        "o2": "Quick breaks",
+        "t2": "A few minutes is enough",
+        "b2": "At your desk, in the evening or before bed: pick a short break that fits the moment.",
+        "p2a": "2–5 minute breaks",
+        "p2b": "Set a reminder and let Evenly remember for you"
+      },
+      "body": {
+        "o1": "Body",
+        "t1": "Programs for your goal",
+        "b1": "Back, neck, hips, strength or balance: programs that progress step by step over the weeks.",
+        "p1a": "Pick a goal, the program grows with you",
+        "p1b": "Short sessions by body area",
+        "o2": "Exercise library",
+        "t2": "Explore every move first",
+        "b2": "See how it’s done, try it on its own, and save the ones you like.",
+        "p2a": "Step-by-step guidance and images",
+        "p2b": "Build your own session from favorites",
+        "o3": "Safely",
+        "t3": "Tell us if it hurts",
+        "b3": "Pause during a session and tap “Pain / discomfort”. We’ll make the move easier, swap it, or stop safely.",
+        "p3a": "Designed by a physiotherapist",
+        "p3b": "Too hard? Make it easier with one tap"
+      },
+      "coach": {
+        "o1": "AI Coach",
+        "t1": "Your phone becomes your trainer",
+        "b1": "The camera follows your movement, counts your reps and gives live form tips. Setup takes seconds:",
+        "p1a": "Place your phone about 2 meters away, steady",
+        "p1b": "Keep your whole body in frame",
+        "p1c": "Choose a well-lit spot",
+        "o2": "Live feedback",
+        "t2": "You move, the coach watches",
+        "b2": "Reps and range of motion come by voice and on screen; if your form needs a fix, the coach tells you.",
+        "p2a": "Reps are counted automatically",
+        "p2b": "Video is processed on your device, never recorded"
+      },
+      "mind": {
+        "o1": "Mind",
+        "t1": "A break for your mind",
+        "b1": "A few minutes of breathing, calming sounds and small habits for better sleep.",
+        "p1a": "Guided breathing exercises",
+        "p1b": "Rain, forest, waves and more",
+        "p1c": "Sleep log and weekly summary",
+        "o2": "Try it now",
+        "t2": "Breathe with the orb",
+        "b2": "Breathe in through your nose as it grows, out slowly as it shrinks. Even three breaths make a difference.",
+        "cta": "Start a 1-minute breath"
+      },
+      "progress": {
+        "o1": "Progress",
+        "t1": "Every session adds up here",
+        "b1": "Your movement and breathing sessions, your streak and your progress, all in one place.",
+        "p1a": "Weekly calendar and streak",
+        "p1b": "See how you improve over time"
+      }
     }
   }
 }

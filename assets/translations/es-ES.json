@@ -2508,6 +2508,73 @@
       "glutes": "glutes",
       "calves": "calves",
       "core": "core"
+    },
+    "intro": {
+      "skip": "Saltar",
+      "next": "Siguiente",
+      "start": "Empecemos",
+      "later": "Ahora no",
+      "today": {
+        "o1": "Hoy",
+        "t1": "Un plan listo para cada día",
+        "b1": "No tienes que pensar qué hacer. Tu sesión del día te espera aquí, adaptada a tu objetivo y a tu tiempo.",
+        "p1a": "Empieza la sesión de hoy con un toque",
+        "p1b": "Sigue aquí tu objetivo semanal",
+        "o2": "Pausas cortas",
+        "t2": "Bastan unos minutos",
+        "b2": "En el escritorio, por la tarde o antes de dormir: elige una pausa corta que encaje con el momento.",
+        "p2a": "Pausas de 2–5 minutos",
+        "p2b": "Pon un recordatorio y Evenly se acordará por ti"
+      },
+      "body": {
+        "o1": "Body",
+        "t1": "Programas según tu objetivo",
+        "b1": "Espalda, cuello, cadera, fuerza o equilibrio: programas que avanzan paso a paso semana tras semana.",
+        "p1a": "Elige un objetivo y el programa crece contigo",
+        "p1b": "Sesiones cortas por zona del cuerpo",
+        "o2": "Biblioteca de ejercicios",
+        "t2": "Explora cada ejercicio primero",
+        "b2": "Mira cómo se hace, pruébalo por separado y guarda tus favoritos.",
+        "p2a": "Guía paso a paso con imágenes",
+        "p2b": "Crea tu propia sesión con tus favoritos",
+        "o3": "Con seguridad",
+        "t3": "Dinos si te duele",
+        "b3": "Pausa la sesión y avisa si sientes dolor o molestias. Facilitamos el ejercicio, lo cambiamos o paramos con seguridad.",
+        "p3a": "Diseñado por un fisioterapeuta",
+        "p3b": "¿Muy difícil? Hazlo más fácil con un toque"
+      },
+      "coach": {
+        "o1": "Coach IA",
+        "t1": "Tu móvil se convierte en tu entrenador",
+        "b1": "La cámara sigue tu movimiento, cuenta tus repeticiones y te da consejos de técnica en directo. Prepararlo lleva segundos:",
+        "p1a": "Coloca el móvil a unos 2 metros, estable",
+        "p1b": "Que se vea todo tu cuerpo",
+        "p1c": "Elige un lugar bien iluminado",
+        "o2": "Feedback en directo",
+        "t2": "Tú te mueves, el coach observa",
+        "b2": "Las repeticiones y el rango de movimiento llegan por voz y en pantalla; si tu técnica necesita un ajuste, te lo dice.",
+        "p2a": "Las repeticiones se cuentan solas",
+        "p2b": "La imagen se procesa en tu dispositivo, nunca se graba"
+      },
+      "mind": {
+        "o1": "Mind",
+        "t1": "Una pausa para tu mente",
+        "b1": "Unos minutos de respiración, sonidos que calman y pequeños hábitos para dormir mejor.",
+        "p1a": "Ejercicios de respiración guiados",
+        "p1b": "Lluvia, bosque, olas y más",
+        "p1c": "Registro de sueño y resumen semanal",
+        "o2": "Pruébalo ahora",
+        "t2": "Respira con la esfera",
+        "b2": "Inspira por la nariz mientras crece y espira despacio mientras se encoge. Incluso tres respiraciones se notan.",
+        "cta": "Empezar 1 minuto de respiración"
+      },
+      "progress": {
+        "o1": "Progreso",
+        "t1": "Cada sesión suma aquí",
+        "b1": "Tus sesiones de movimiento y respiración, tu racha y tu progreso en un solo lugar.",
+        "p1a": "Calendario semanal y racha",
+        "p1b": "Mira cómo mejoras con el tiempo"
+      }
     }
   }
 }

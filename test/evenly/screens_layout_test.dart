@@ -21,6 +21,8 @@ import 'package:breathe_flow/evenly/mind/sounds/sound_library_screen.dart';
 import 'package:breathe_flow/evenly/mind/sounds/sound_player_screen.dart';
 import 'package:breathe_flow/models/sleep_entry.dart';
 import 'package:breathe_flow/evenly/shell/evenly_shell.dart';
+import 'package:breathe_flow/evenly/intro/ev_intro.dart';
+import 'package:breathe_flow/evenly/intro/ev_intros.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/data/body_content.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
@@ -309,6 +311,8 @@ void main() {
         completedItems: 6,
       ));
     },
+    for (final tab in [EvenlyTabs.today, EvenlyTabs.body, EvenlyTabs.coach, EvenlyTabs.mind, EvenlyTabs.progress])
+      'intro$tab': () => Builder(builder: (_) => EvIntroScreen(spec: EvTabIntros.forTab(tab)!)),
     'summary': () => SessionSummaryScreen(
           session: content.builder.build(content.program('upright_easy')!, 0, const BuildContextData()),
           seconds: 600,

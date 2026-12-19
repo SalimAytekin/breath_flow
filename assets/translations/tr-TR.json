@@ -2526,6 +2526,73 @@
       "glutes": "kalça",
       "calves": "baldır",
       "core": "gövde"
+    },
+    "intro": {
+      "skip": "Atla",
+      "next": "Devam",
+      "start": "Başlayalım",
+      "later": "Şimdi değil",
+      "today": {
+        "o1": "Bugün",
+        "t1": "Her gün için hazır bir plan",
+        "b1": "Ne yapacağını düşünmene gerek yok. Hedefine ve zamanına göre günün seansı seni burada bekler.",
+        "p1a": "Günün seansı tek dokunuşla başlar",
+        "p1b": "Haftalık hedefini burada takip edersin",
+        "o2": "Kısa molalar",
+        "t2": "Gün içinde birkaç dakika yeter",
+        "b2": "Masa başında, akşam ya da uyumadan önce: o ana uygun kısa bir mola seç.",
+        "p2a": "2–5 dakikalık molalar",
+        "p2b": "İstersen hatırlatma kur, gerisini Evenly hatırlasın"
+      },
+      "body": {
+        "o1": "Body",
+        "t1": "Hedefine göre programlar",
+        "b1": "Sırt, boyun, kalça, güç ya da denge: haftalar boyunca adım adım ilerleyen programlar.",
+        "p1a": "Hedefini seç, program seninle ilerlesin",
+        "p1b": "Bölgeye göre kısa seanslar",
+        "o2": "Hareket kütüphanesi",
+        "t2": "Her hareketi önce incele",
+        "b2": "Nasıl yapılacağını gör, tek başına dene, beğendiklerini favorilerine ekle.",
+        "p2a": "Adım adım anlatım ve görseller",
+        "p2b": "Favorilerinle kendi seansını kur",
+        "o3": "Güvenle",
+        "t3": "Ağrı olursa söyle",
+        "b3": "Seans sırasında duraklat ve “Ağrı / rahatsızlık” düğmesine dokun. Hareketi kolaylaştırır, değiştirir ya da güvenle durdururuz.",
+        "p3a": "Bir fizyoterapist tarafından tasarlandı",
+        "p3b": "Zor gelirse tek dokunuşla kolaylaştır"
+      },
+      "coach": {
+        "o1": "AI Koç",
+        "t1": "Telefonun antrenörün olur",
+        "b1": "Kamera hareketini izler, tekrarlarını sayar ve formun için anlık ipuçları verir. Kurulum birkaç saniye:",
+        "p1a": "Telefonu yaklaşık 2 metre uzağa, sabit koy",
+        "p1b": "Tüm vücudun kadrajda olsun",
+        "p1c": "Aydınlık bir ortam seç",
+        "o2": "Anlık geri bildirim",
+        "t2": "Sen hareket et, koç izlesin",
+        "b2": "Tekrarlar ve hareket açıklığı sesli ve ekranda gelir; formunda düzeltilecek bir şey olursa söyler.",
+        "p2a": "Tekrarlar otomatik sayılır",
+        "p2b": "Görüntün cihazında işlenir, kaydedilmez"
+      },
+      "mind": {
+        "o1": "Mind",
+        "t1": "Zihnin için bir mola",
+        "b1": "Birkaç dakikalık nefes, sakinleştiren sesler ve daha iyi bir uyku için küçük alışkanlıklar.",
+        "p1a": "Rehberli nefes egzersizleri",
+        "p1b": "Yağmur, orman, dalga ve daha fazlası",
+        "p1c": "Uyku kaydı ve haftalık özet",
+        "o2": "Şimdi dene",
+        "t2": "Küreyle birlikte nefes al",
+        "b2": "Küre büyürken burnundan al, küçülürken yavaşça ver. Üç nefes bile fark ettirir.",
+        "cta": "1 dakikalık nefese başla"
+      },
+      "progress": {
+        "o1": "İlerleme",
+        "t1": "Her seans burada birikir",
+        "b1": "Hareket ve nefes seansların, art arda günlerin ve gelişimin tek yerde.",
+        "p1a": "Haftalık takvim ve art arda günlerin",
+        "p1b": "Zamanla nasıl ilerlediğini gör"
+      }
     }
   }
 }

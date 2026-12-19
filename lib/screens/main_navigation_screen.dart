@@ -15,6 +15,7 @@ import '../providers/premium_provider.dart';
 import '../services/payment_service.dart';
 import '../widgets/smart_premium_dialog.dart';
 import '../evenly/shell/evenly_shell.dart';
+import '../evenly/intro/ev_intros.dart';
 
 class MainNavigationScreen extends StatefulWidget {
   const MainNavigationScreen({super.key});
@@ -62,7 +63,7 @@ with TickerProviderStateMixin {
     _checkPremiumExpired();
 
     // Kayıttan sonra ilk açılışta premium penceresi bir kez gösterilir.
-    _maybeShowIntroPaywall();
+    _maybeShowIntroPaywall().whenComplete(() => _maybeShowTabIntro(_selectedIndex));
     
     // 🔔 Premium süresi doldu callback'ini dinle (runtime'da)
     PaymentService.instance.onPremiumExpired = () {
@@ -174,7 +175,17 @@ with TickerProviderStateMixin {
         _selectedIndex = index;
       });
       AnalyticsService.instance.logScreenView(_tabNames[index]);
+      _maybeShowTabIntro(index);
     }
+  }
+
+  /// Sekmeye ilk girişte kısa, atlanabilir tanıtım (bir kez).
+  Future<void> _maybeShowTabIntro(int tab) async {
+    await Future<void>.delayed(const Duration(milliseconds: 350));
+    if (!mounted || _selectedIndex != tab) return;
+    // Üstte başka bir ekran (ödeme, seans) varsa araya girme.
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    await EvTabIntros.maybeShow(context, tab);
   }
 
   static const _tabNames = ['today', 'body', 'coach', 'mind', 'progress'];
