@@ -15,7 +15,7 @@ abstract final class FreeTier {
   /// bu kadar gün sonra yeni bir ücretsiz seans açılır (birikmez).
   static const coachRefill = Duration(days: 7);
 
-  /// Koç sekmesindeki tek hareketlik kamera denemeleri: tam seans hakkından
+  /// Hareket detayındaki tek hareketlik kamera denemeleri: tam seans hakkından
   /// ayrı, hesap başına toplam 3 (yenilenmez). Premium sınırsız.
   static const coachMoveTries = 3;
 

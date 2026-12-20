@@ -39,7 +39,7 @@ String coachAllowanceText(BuildContext context, CoachAccess access, bool premium
   return 'ev.coach.nextFreeShort'.tr(args: [DateFormat('d MMMM', context.locale.toString()).format(a.nextAt!)]);
 }
 
-/// Koç sekmesi: kalan tek hareket denemesi (tam seans hakkından ayrı).
+/// Hareket detayındaki kamera denemesi: kalan tek hareket denemesi (seans hakkından ayrı).
 String coachMovesText(CoachAccess access, bool premium) {
   if (premium) return 'ev.coach.premiumUnlimited'.tr();
   final n = access.movesLeft;
