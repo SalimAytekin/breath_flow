@@ -15,6 +15,9 @@ import 'breath_setup_screen.dart';
 import 'mind_catalog.dart';
 import 'mind_need_card.dart';
 import 'sleep/sleep_center_screen.dart';
+import '../../features/body/application/body_state.dart';
+import 'mind_favorites.dart';
+import 'sounds/mixer_sheet.dart' show SavedMixesList;
 import 'sounds/now_playing_bar.dart';
 import 'sounds/sound_library_screen.dart';
 import 'sounds/sound_player_screen.dart';
@@ -41,18 +44,15 @@ class MindTab extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 32),
                   children: evStaggered([
                     EvTopBar(overline: 'ev.nav.mind'.tr(), title: 'ev.mind.title'.tr()),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 4, EvenlySpace.page, 0),
-                      child: SizedBox(
-                        height: 150,
-                        child: EvArt(
-                          EvenlyAssets.mindCard,
-                          fallback: EvenlyColors.breath,
-                          fallbackIcon: Icons.spa_rounded,
-                          radius: BorderRadius.circular(EvenlySpace.radiusCard),
-                        ),
-                      ),
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(EvenlySpace.page, 4, EvenlySpace.page, 0),
+                      child: MindSuggestionCard(),
                     ),
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(EvenlySpace.page, 12, EvenlySpace.page, 0),
+                      child: _QuickLinks(),
+                    ),
+                    const _RecentBreaths(),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 20, EvenlySpace.page, 12),
                       child: Text('ev.mind.howNow'.tr(), style: EvenlyText.heading),
@@ -84,6 +84,10 @@ class MindTab extends StatelessWidget {
                         itemBuilder: (_, i) => _SoundCard(sound: sounds[i], onTap: () => _openSound(context, sounds[i])),
                       ),
                     ),
+                    const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+                      child: SavedMixesList(),
+                    ),
                     EvSectionHeader('ev.mind.sleep'.tr()),
                     const Padding(padding: EdgeInsets.symmetric(horizontal: EvenlySpace.page), child: _SleepCard()),
                   ]),
@@ -105,6 +109,135 @@ class MindTab extends StatelessWidget {
   static void _openSound(BuildContext context, SoundItem s) {
     if (s.isPremium && !isPremium(context)) return showEvenlyPremium(context, source: 'sounds');
     Navigator.of(context).push(EvPageRoute(builder: (_) => SoundPlayerScreen(sound: s)));
+  }
+}
+
+/// Mind'ın üstündeki öneri: saate uygun, erişilebilir bir nefes, süresi ve
+/// tek dokunuşla başlatma. Otomatik ses çalmaz.
+class MindSuggestionCard extends StatelessWidget {
+  final int? hour;
+  const MindSuggestionCard({super.key, this.hour});
+
+  @override
+  Widget build(BuildContext context) {
+    final premium = context.watch<EvenlyAccess>().isPremium;
+    final need = MindCatalog.suggestionFor(hour ?? DateTime.now().hour, premium: premium);
+    final e = need.exercise;
+    return EvCard(
+      color: need.tint.withValues(alpha: 0.12),
+      borderColor: need.tint.withValues(alpha: 0.35),
+      onTap: e == null ? null : () => openMindNeed(context, need),
+      child: Row(
+        children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(color: need.tint.withValues(alpha: 0.2), shape: BoxShape.circle),
+            child: Icon(need.icon, color: need.tint, size: 26),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('ev.mind.suggestNow'.tr().toUpperCase(), style: EvenlyText.overline.copyWith(color: need.tint)),
+                const SizedBox(height: 2),
+                Text(need.labelKey.tr(), style: EvenlyText.subheading, maxLines: 2, overflow: TextOverflow.ellipsis),
+                const SizedBox(height: 2),
+                Text(
+                  '${e == null ? '' : MindCatalog.shortName(e)} · ${'ev.mind.minutes'.tr(args: ['${MindCatalog.moodMinutes}'])}',
+                  style: EvenlyText.small,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Semantics(
+            button: true,
+            label: 'ev.mind.start'.tr(),
+            child: Icon(Icons.play_circle_fill_rounded, color: need.tint, size: 40),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Favoriler ve ses karıştırıcı doğrudan Mind'dan.
+class _QuickLinks extends StatelessWidget {
+  const _QuickLinks();
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: EvButton(
+            'ev.mind.favorites'.tr(),
+            icon: Icons.favorite_border_rounded,
+            kind: EvButtonKind.ghost,
+            onPressed: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const MindFavoritesScreen())),
+          ),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: EvButton(
+            'ev.sound.mixSounds2'.tr(),
+            icon: Icons.tune_rounded,
+            kind: EvButtonKind.ghost,
+            onPressed: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const SoundLibraryScreen())),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Son yapılan nefesler (geçmişten, farklı olanlar, en çok 3). Yoksa çizilmez.
+class _RecentBreaths extends StatelessWidget {
+  const _RecentBreaths();
+
+  static List<BreathingExercise> recent(Iterable<SessionRecord> history, List<BreathingExercise> all) {
+    final out = <BreathingExercise>[];
+    for (final r in history) {
+      if (!r.isMind) continue;
+      final e = all.where((x) => x.name == r.title).firstOrNull;
+      if (e != null && !out.contains(e)) out.add(e);
+      if (out.length == 3) break;
+    }
+    return out;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    List<SessionRecord> history;
+    try {
+      history = context.watch<BodyProgress>().history;
+    } on ProviderNotFoundException {
+      history = const [];
+    }
+    final items = recent(history, MindCatalog.exercises());
+    if (items.isEmpty) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 16, EvenlySpace.page, 0),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('ev.mind.recent'.tr(), style: EvenlyText.bodyStrong),
+          const SizedBox(height: 8),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final e in items)
+                EvChip(MindCatalog.shortName(e), icon: Icons.history_rounded, accent: EvenlyColors.breath, onTap: () => MindTab._openExercise(context, e)),
+            ],
+          ),
+        ],
+      ),
+    );
   }
 }
 

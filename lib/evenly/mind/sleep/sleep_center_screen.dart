@@ -6,16 +6,17 @@ import '../../theme/evenly_theme.dart';
 import '../../widgets/evenly_widgets.dart';
 import 'dream_journal_screen.dart';
 import 'sleep_common.dart';
-import 'sleep_insights_screen.dart';
+import 'sleep_insights_screen.dart' show SleepDetailCharts;
 import 'sleep_log_screen.dart';
 import 'sleep_logic.dart';
 
-/// Uyku merkezi: son gece, bu haftanın özeti, analiz ve rüya günlüğü, son kayıtlar.
-/// Eski `lib/screens/sleep_hub_screen.dart` yerine. Veri SleepProvider'dan.
+/// Uyku: tek sayfada son gece, haftalık özet, (Premium) grafikler ve son
+/// kayıtlar. Kayıt yokken yalnız tek bir "kaydet" çağrısı. Rüya günlüğü alttaki
+/// ikincil alanda (kayıtları ve hakları değişmedi). Veri SleepProvider'dan.
 class SleepCenterScreen extends StatelessWidget {
   const SleepCenterScreen({super.key});
 
-  static const recentCount = 5;
+  static const recentCount = 7;
 
   @override
   Widget build(BuildContext context) {
@@ -29,29 +30,31 @@ class SleepCenterScreen extends StatelessWidget {
       child: ListView(
         padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 32),
         children: [
-          if (latest == null) const _EmptyCard() else _LatestCard(entry: latest),
-          const SizedBox(height: 16),
-          SleepWeekCard(stats: stats),
-          const SizedBox(height: 16),
-          _LinkCard(
-            icon: Icons.insights_rounded,
-            title: 'ev.sleep.insights'.tr(),
-            subtitle: 'ev.sleep.insightsSub'.tr(),
-            onTap: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const SleepInsightsScreen())),
-          ),
-          const SizedBox(height: 12),
-          _LinkCard(
-            icon: Icons.auto_stories_outlined,
-            title: 'ev.sleep.journal'.tr(),
-            subtitle: 'ev.sleep.journalSub'.tr(),
-            onTap: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const DreamJournalScreen())),
-          ),
-          if (recent.isNotEmpty) ...[
+          if (latest == null)
+            const _EmptyCard()
+          else ...[
+            _LatestCard(entry: latest),
+            const SizedBox(height: 16),
+            SleepWeekCard(stats: stats),
+            const SizedBox(height: 16),
+            SleepDetailCharts(stats: stats),
             const SizedBox(height: 24),
             Text('ev.sleep.recent'.tr(), style: EvenlyText.heading),
             const SizedBox(height: 10),
             for (final e in recent) SleepEntryTile(entry: e, onTap: () => _log(context, existing: e)),
           ],
+          const SizedBox(height: 16),
+          Text('ev.sleep.dayRule'.tr(), style: EvenlyText.small),
+          const SizedBox(height: 16),
+          // İkincil alan: rüya günlüğü.
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.auto_stories_outlined, color: EvenlyColors.breath),
+            title: Text('ev.sleep.journal'.tr(), style: EvenlyText.bodyStrong),
+            subtitle: Text('ev.sleep.journalSub'.tr(), style: EvenlyText.small),
+            trailing: const Icon(Icons.chevron_right_rounded, color: EvenlyColors.textMuted),
+            onTap: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const DreamJournalScreen())),
+          ),
         ],
       ),
     );
@@ -102,6 +105,7 @@ class _LatestCard extends StatelessWidget {
           ),
           const SizedBox(height: 8),
           FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(formatHm(d), style: EvenlyText.display)),
+          Text('ev.sleep.duration'.tr(), style: EvenlyText.small),
           const SizedBox(height: 4),
           EvMeta(Icons.schedule_rounded, '${clockText(entry.bedTime)} – ${clockText(entry.wakeTime)} · ${balanceText(entry.sleepDebt)}'),
           const SizedBox(height: 10),
@@ -110,35 +114,4 @@ class _LatestCard extends StatelessWidget {
       ),
     );
   }
-}
-
-class _LinkCard extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-  const _LinkCard({required this.icon, required this.title, required this.subtitle, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) => EvCard(
-    onTap: onTap,
-    child: Row(
-      children: [
-        Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(color: EvenlyColors.breath.withValues(alpha: 0.14), shape: BoxShape.circle),
-          child: Icon(icon, color: EvenlyColors.breath, size: 22),
-        ),
-        const SizedBox(width: 14),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [Text(title, style: EvenlyText.subheading), const SizedBox(height: 2), Text(subtitle, style: EvenlyText.small)],
-          ),
-        ),
-        const Icon(Icons.arrow_forward_rounded, color: EvenlyColors.breath),
-      ],
-    ),
-  );
 }

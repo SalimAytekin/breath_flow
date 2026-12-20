@@ -117,6 +117,31 @@ class MindCatalog {
   }
 
   static SoundItem? soundById(String id) => SoundsLoader.findById(id);
+
+  /// Teknikten açılan nefes için önerilen ses: o tekniği içeren ilk ihtiyacın
+  /// sesi; yoksa ilk ücretsiz ses. (Varsayılan kapalıdır; yalnız öneri.)
+  static SoundItem? recommendedSoundFor(BreathingExercise e, {SoundItem? Function(String id)? find}) {
+    final f = find ?? soundById;
+    for (final m in moods) {
+      if (m.preset.allExercises.contains(e.type)) {
+        final s = f(m.preset.getSoundForExercise(e.type));
+        if (s != null) return s;
+      }
+    }
+    return null;
+  }
+
+  /// Mind sekmesinin üstündeki öneri: saate uygun ilk ihtiyaç; kullanıcı
+  /// Premium değilse ve önerinin nefesi kilitliyse ücretsiz bir ihtiyaç.
+  static MindMood suggestionFor(int hour, {required bool premium}) {
+    for (final m in [...forHour(hour), ...moods]) {
+      final e = m.exercise;
+      if (e == null) continue;
+      if (e.isPremium && !premium) continue;
+      return m;
+    }
+    return forHour(hour).first;
+  }
 }
 
 /// Mind'daki bir ihtiyaç: nefes egzersizi, eşlik eden ses ve kart rengi.

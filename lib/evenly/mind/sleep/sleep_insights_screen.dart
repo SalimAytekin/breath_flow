@@ -8,47 +8,33 @@ import '../../access/evenly_access.dart';
 import '../../theme/evenly_theme.dart';
 import '../../widgets/evenly_widgets.dart';
 import 'sleep_common.dart';
-import 'sleep_log_screen.dart';
+import 'sleep_center_screen.dart';
 import 'sleep_logic.dart';
 
-/// Uyku analizi. Eski `sleep_analytics_screen.dart` ile aynı ayrım
-/// (`PremiumProvider.featureSleepAnalytics`): haftalık özet ve son kayıtlar herkese açık;
-/// haftalık grafik ve aylık özet premium. Yetki [EvenlyAccess]'ten okunur
-/// (PremiumProvider'dan beslenir).
-class SleepInsightsScreen extends StatelessWidget {
-  const SleepInsightsScreen({super.key});
-
-  static const recentCount = 7;
+/// Uyku detay grafikleri: Premium'da haftalık grafik ve aylık özet, değilse
+/// kilit kartı (mevcut Premium sınırı korunur). Uyku merkezinde gösterilir.
+class SleepDetailCharts extends StatelessWidget {
+  final SleepStats stats;
+  const SleepDetailCharts({super.key, required this.stats});
 
   @override
   Widget build(BuildContext context) {
-    final stats = SleepStats(watchSleepEntries(context));
     final premium = context.watch<EvenlyAccess>().isPremium;
-    final recent = stats.sorted.take(recentCount).toList();
-    return EvPage(
-      title: 'ev.sleep.insights'.tr(),
-      glow: EvenlyColors.breath,
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 32),
-        children: [
-          SleepWeekCard(stats: stats),
-          const SizedBox(height: 16),
-          if (premium) ...[_WeekChart(stats: stats), const SizedBox(height: 16), _MonthCard(stats: stats)] else const _LockedCard(),
-          const SizedBox(height: 24),
-          Text('ev.sleep.recent'.tr(), style: EvenlyText.heading),
-          const SizedBox(height: 10),
-          if (recent.isEmpty)
-            Text('ev.sleep.noData'.tr(), style: EvenlyText.body)
-          else
-            for (final e in recent)
-              SleepEntryTile(
-                entry: e,
-                onTap: () => Navigator.of(context).push(EvPageRoute(builder: (_) => SleepLogScreen(existing: e))),
-              ),
-        ],
-      ),
+    if (!premium) return const _LockedCard();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [_WeekChart(stats: stats), const SizedBox(height: 16), _MonthCard(stats: stats)],
     );
   }
+}
+
+/// Eski "Uyku analizi" sayfası. Özet ve analiz tek sayfada birleşti (UX V2 §6);
+/// eski bağlantılar için aynı içeriği gösteren uyku merkezine yönlendirir.
+class SleepInsightsScreen extends StatelessWidget {
+  const SleepInsightsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => const SleepCenterScreen();
 }
 
 /// Pazartesi–Pazar sütunları; çizgi 8 sa hedefi.

@@ -136,3 +136,13 @@ String dosageLabel(Dosage d) {
 }
 
 String minutesLabel(int m) => 'ev.unit.min'.tr(args: ['$m']);
+
+/// Geçen gerçek süre: "45 sn", "1 dk 30 sn", "2 dk". Bir dakikaya yuvarlamaz
+/// (UX V2 · D5); 0 ve altı "0 sn".
+String elapsedLabel(int seconds) {
+  final s = seconds < 0 ? 0 : seconds;
+  final m = s ~/ 60, r = s % 60;
+  if (m == 0) return 'ev.unit.sec'.tr(args: ['$r']);
+  if (r == 0) return minutesLabel(m);
+  return '${minutesLabel(m)} ${'ev.unit.sec'.tr(args: ['$r'])}';
+}

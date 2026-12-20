@@ -1,11 +1,73 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../features/body/ui/body_common.dart' show isPremium;
 import '../../../models/sound_item.dart';
 import '../../../providers/audio_provider.dart';
 import '../../theme/evenly_theme.dart';
 import '../../widgets/evenly_widgets.dart';
+import '../../../data/sounds_loader.dart' show SoundsLoader;
 import 'mind_audio.dart';
+import 'saved_mixes.dart';
+
+/// Kayıtlı karışımı açar: önce çalanlar durur, sonra erişilebilen sesler
+/// kayıtlı seviyeleriyle karışıma eklenir. Atlanan ses sayısı döner.
+Future<MixResolution> openSavedMix(AudioProvider audio, SavedMix mix, {required bool premium}) async {
+  final r = resolveMix(mix, SoundsLoader.findById, premium: premium);
+  if (r.isEmpty) return r;
+  await audio.stopAllSounds();
+  for (final (sound, volume) in r.playable) {
+    await audio.setVolume(sound.id, volume);
+    await audio.toggleMixerSound(sound);
+  }
+  return r;
+}
+
+/// Kayıtlı karışımı açar ve sonucu kullanıcıya söyler.
+Future<void> openSavedMixWithFeedback(BuildContext context, SavedMix mix) async {
+  final audio = maybeAudio(context);
+  if (audio == null) return;
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final r = await openSavedMix(audio, mix, premium: isPremium(context));
+  final text = r.isEmpty
+      ? 'ev.sound.mixNothingPlayable'.tr()
+      : r.skipped > 0
+          ? 'ev.sound.mixSkipped'.tr(args: ['${r.skipped}'])
+          : 'ev.sound.mixOpened'.tr(args: [mix.name]);
+  messenger?.showSnackBar(SnackBar(content: Text(text)));
+}
+
+/// Karışıma ad sorar ve kaydeder. Boş karışım kaydedilmez.
+Future<void> saveCurrentMix(BuildContext context, AudioProvider audio) async {
+  final sounds = audio.mixerSounds;
+  if (sounds.isEmpty) return;
+  final ctrl = TextEditingController();
+  final name = await showDialog<String>(
+    context: context,
+    builder: (ctx) => AlertDialog(
+      backgroundColor: EvenlyColors.surface,
+      title: Text('ev.sound.saveMixTitle'.tr(), style: EvenlyText.heading),
+      content: TextField(
+        controller: ctrl,
+        autofocus: true,
+        maxLength: SavedMixStore.maxNameLength,
+        style: EvenlyText.body.copyWith(color: EvenlyColors.text),
+        decoration: InputDecoration(hintText: 'ev.sound.saveMixHint'.tr()),
+        onSubmitted: (v) => Navigator.of(ctx).pop(v),
+      ),
+      actions: [
+        TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text('ev.common.cancel'.tr())),
+        TextButton(onPressed: () => Navigator.of(ctx).pop(ctrl.text), child: Text('ev.sound.saveMix'.tr())),
+      ],
+    ),
+  );
+  ctrl.dispose();
+  if (name == null || name.trim().isEmpty) return;
+  final saved = await SavedMixStore.instance.save(name, {for (final s in sounds) s.id: audio.getVolume(s.id)});
+  if (saved != null && context.mounted) {
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('ev.sound.mixSaved'.tr(args: [saved.name]))));
+  }
+}
 
 /// Karıştırıcıyı alttan açılan sayfa olarak gösterir.
 Future<void> showMixerSheet(BuildContext context) => showModalBottomSheet<void>(
@@ -49,8 +111,16 @@ class MixerSheet extends StatelessWidget {
               const SizedBox(height: 8),
               if (sounds.isEmpty)
                 Padding(padding: const EdgeInsets.symmetric(vertical: 12), child: Text('ev.sound.mixEmpty'.tr(), style: EvenlyText.body)),
+              if (sounds.isEmpty) const SavedMixesList(),
               for (final s in sounds) _MixRow(sound: s, audio: audio!),
               if (audio != null && sounds.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                EvButton(
+                  'ev.sound.saveMix'.tr(),
+                  icon: Icons.bookmark_add_outlined,
+                  kind: EvButtonKind.ghost,
+                  onPressed: () => saveCurrentMix(context, audio),
+                ),
                 const SizedBox(height: 16),
                 SleepTimerPicker(audio: audio),
                 const SizedBox(height: 20),
@@ -169,6 +239,59 @@ class SleepTimerPicker extends StatelessWidget {
           ],
         ),
       ],
+    );
+  }
+}
+
+/// Kayıtlı karışımlar: dokun → aç, çöp kutusu → sil. Kayıt yoksa hiçbir şey çizilmez.
+class SavedMixesList extends StatefulWidget {
+  final bool showTitle;
+  const SavedMixesList({super.key, this.showTitle = true});
+
+  @override
+  State<SavedMixesList> createState() => _SavedMixesListState();
+}
+
+class _SavedMixesListState extends State<SavedMixesList> {
+  final _store = SavedMixStore.instance;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!_store.loaded) _store.load();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: _store,
+      builder: (context, _) {
+        final mixes = _store.mixes;
+        if (mixes.isEmpty) return const SizedBox.shrink();
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (widget.showTitle) ...[
+              const SizedBox(height: 8),
+              Text('ev.sound.savedMixes'.tr(), style: EvenlyText.bodyStrong),
+              const SizedBox(height: 4),
+            ],
+            for (final m in mixes)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.queue_music_rounded, color: EvenlyColors.breath),
+                title: Text(m.name, style: EvenlyText.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis),
+                subtitle: Text('ev.sound.mixSounds'.tr(args: ['${m.volumes.length}']), style: EvenlyText.small),
+                onTap: () => openSavedMixWithFeedback(context, m),
+                trailing: IconButton(
+                  tooltip: 'ev.sound.deleteMix'.tr(),
+                  onPressed: () => _store.remove(m.id),
+                  icon: const Icon(Icons.delete_outline_rounded, color: EvenlyColors.textMuted),
+                ),
+              ),
+          ],
+        );
+      },
     );
   }
 }

@@ -78,6 +78,36 @@ class _BreathPlayerScreenState extends State<BreathPlayerScreen> {
     ));
   }
 
+  /// X ve sistem geri tuşu: ilerlemiş seansta "devam et / bitir" sorulur;
+  /// kısa yanlış başlangıçta sormadan çıkılır (UX V2 §6).
+  Future<void> _requestQuit() async {
+    if (_finished) return;
+    if (!MindSummaryScreen.counts(_p.actualSessionDurationSeconds)) {
+      _quit();
+      return;
+    }
+    final wasPaused = _p.isPaused;
+    if (!wasPaused) _p.pause();
+    final finish = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: EvenlyColors.surface,
+        title: Text('ev.mind.quitTitle'.tr(), style: EvenlyText.heading),
+        content: Text('ev.mind.quitBody'.tr(), style: EvenlyText.body),
+        actions: [
+          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text('ev.mind.keepGoing'.tr())),
+          TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text('ev.mind.finish'.tr())),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    if (finish == true) {
+      _quit();
+    } else if (!wasPaused && _p.isPaused) {
+      _p.resume();
+    }
+  }
+
   void _quit() {
     if (_finished) return;
     _finished = true;
@@ -102,7 +132,12 @@ class _BreathPlayerScreenState extends State<BreathPlayerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _requestQuit();
+      },
+      child: Theme(
       data: EvenlyTheme.dark,
       child: Scaffold(
         backgroundColor: EvenlyColors.background,
@@ -116,6 +151,7 @@ class _BreathPlayerScreenState extends State<BreathPlayerScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 
@@ -133,7 +169,7 @@ class _BreathPlayerScreenState extends State<BreathPlayerScreen> {
             children: [
               IconButton(
                 tooltip: 'ev.mind.finish'.tr(),
-                onPressed: _quit,
+                onPressed: _requestQuit,
                 icon: const Icon(Icons.close_rounded, color: EvenlyColors.text),
               ),
               Expanded(

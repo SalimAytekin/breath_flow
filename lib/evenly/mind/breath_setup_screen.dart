@@ -31,24 +31,53 @@ class BreathSetupScreen extends StatefulWidget {
 class _BreathSetupScreenState extends State<BreathSetupScreen> {
   late BreathingExercise _exercise = widget.exercise;
   late int _minutes = MindCatalog.durations.contains(widget.initialMinutes) ? widget.initialMinutes : 3;
-  late bool _withSound = widget.mood != null;
+  /// Seçili arka plan sesi; null = sessiz. İhtiyaçtan açılınca önerilen ses
+  /// seçili gelir, teknikten açılınca sessiz başlar (otomatik ses yok).
+  late String? _soundId = widget.mood == null ? null : _recommended?.id;
+  bool _soundTouched = false;
 
-  SoundItem? get _sound {
+  /// Bu nefes için önerilen ses (iki yolda da aynı seçenekler sunulur).
+  SoundItem? get _recommended {
     final m = widget.mood;
-    if (m == null) return null;
-    return MindCatalog.soundById(m.preset.getSoundForExercise(_exercise.type));
+    if (m != null) return MindCatalog.soundById(m.preset.getSoundForExercise(_exercise.type));
+    return MindCatalog.recommendedSoundFor(_exercise);
+  }
+
+  SoundItem? get _sound => _soundId == null ? null : MindCatalog.soundById(_soundId!);
+
+  /// Seçilebilir sesler: önerilen önce, sonra ücretsizler, sonra Premium.
+  List<SoundItem> get _soundChoices {
+    final rec = _recommended;
+    final all = MindCatalog.sounds();
+    return [if (rec != null) rec, ...all.where((s) => s.id != rec?.id)].take(8).toList();
+  }
+
+  void _pickSound(SoundItem? s) {
+    // Aynı Premium kontrolü iki yolda da: kilitli ses seçilemez.
+    if (s != null && s.isPremium && !context.read<EvenlyAccess>().isPremium) {
+      showEvenlyPremium(context, source: 'breath');
+      return;
+    }
+    setState(() {
+      _soundTouched = true;
+      _soundId = s?.id;
+    });
   }
 
   bool get _premium => context.watch<EvenlyAccess>().isPremium;
 
   void _pickExercise(BreathingExercise e) {
     if (e.isPremium && !context.read<EvenlyAccess>().isPremium) return showEvenlyPremium(context, source: 'breath');
-    setState(() => _exercise = e);
+    setState(() {
+      _exercise = e;
+      // Kullanıcı sesi kendisi seçmediyse yeni tekniğin önerisine geç.
+      if (!_soundTouched && widget.mood != null) _soundId = _recommended?.id;
+    });
   }
 
   void _start() {
     final sound = _sound;
-    final useSound = _withSound && sound != null && (!sound.isPremium || context.read<EvenlyAccess>().isPremium);
+    final useSound = sound != null && (!sound.isPremium || context.read<EvenlyAccess>().isPremium);
     Navigator.of(context).pushReplacement(EvPageRoute(
       builder: (_) => BreathPlayerScreen(exercise: _exercise, minutes: _minutes, sound: useSound ? sound : null),
     ));
@@ -58,8 +87,7 @@ class _BreathSetupScreenState extends State<BreathSetupScreen> {
   Widget build(BuildContext context) {
     final e = _exercise;
     final mood = widget.mood;
-    final sound = _sound;
-    final soundLocked = sound != null && sound.isPremium && !_premium;
+    final premium = _premium;
     final cycles = MindCatalog.cyclesFor(e, _minutes);
     return EvPage(
       title: mood == null ? '' : mood.labelKey.tr(),
@@ -121,38 +149,25 @@ class _BreathSetupScreenState extends State<BreathSetupScreen> {
           ),
           const SizedBox(height: 8),
           Text('ev.mind.cycles'.tr(args: ['$cycles']), style: EvenlyText.small),
-          if (sound != null) ...[
-            const SizedBox(height: 20),
-            EvCard(
-              padding: const EdgeInsets.fromLTRB(16, 6, 8, 6),
-              child: Row(
-                children: [
-                  const Icon(Icons.music_note_rounded, color: EvenlyColors.breath),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('ev.mind.withSound'.tr(), style: EvenlyText.bodyStrong),
-                        Text(sound.name, style: EvenlyText.small),
-                      ],
-                    ),
-                  ),
-                  if (soundLocked)
-                    IconButton(
-                      onPressed: () => showEvenlyPremium(context, source: 'breath'),
-                      icon: const Icon(Icons.lock_outline_rounded, color: EvenlyColors.textMuted),
-                    )
-                  else
-                    Switch(
-                      value: _withSound,
-                      activeColor: EvenlyColors.breath,
-                      onChanged: (v) => setState(() => _withSound = v),
-                    ),
-                ],
-              ),
-            ),
-          ],
+          const SizedBox(height: 24),
+          Text('ev.mind.bgSound'.tr(), style: EvenlyText.heading),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              EvChip('ev.mind.noSound'.tr(),
+                  icon: Icons.volume_off_rounded, selected: _soundId == null, accent: EvenlyColors.breath, onTap: () => _pickSound(null)),
+              for (final snd in _soundChoices)
+                EvChip(
+                  snd.id == _recommended?.id ? '${snd.name} · ${'ev.mind.recommended'.tr()}' : snd.name,
+                  selected: _soundId == snd.id,
+                  accent: EvenlyColors.breath,
+                  icon: snd.isPremium && !premium ? Icons.lock_outline_rounded : null,
+                  onTap: () => _pickSound(snd),
+                ),
+            ],
+          ),
           if (mood != null && mood.preset.alternativeExercises.isNotEmpty) ...[
             const SizedBox(height: 24),
             Text('ev.mind.alternatives'.tr(), style: EvenlyText.heading),

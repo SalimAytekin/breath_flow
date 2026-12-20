@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../features/body/application/body_state.dart';
+import '../../features/body/ui/body_labels.dart' show elapsedLabel;
 import '../../models/breathing_exercise.dart';
 import '../theme/evenly_theme.dart';
 import '../widgets/evenly_widgets.dart';
@@ -18,12 +19,15 @@ class MindSummaryScreen extends StatefulWidget {
   /// Yanlışlıkla başlatıp kapatmalar kaydedilmez; nefeste 1 dk seçenek olduğu için Body'den kısa.
   static const minRecordSeconds = 30;
 
+  /// 29 sn kaydedilmez, 30 sn kaydedilir.
+  static bool counts(int seconds) => seconds >= minRecordSeconds;
+
   @override
   State<MindSummaryScreen> createState() => _MindSummaryScreenState();
 }
 
 class _MindSummaryScreenState extends State<MindSummaryScreen> {
-  bool get _counts => widget.seconds >= MindSummaryScreen.minRecordSeconds;
+  bool get _counts => MindSummaryScreen.counts(widget.seconds);
 
   @override
   void initState() {
@@ -43,7 +47,6 @@ class _MindSummaryScreenState extends State<MindSummaryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final minutes = (widget.seconds / 60).round().clamp(1, 999);
     return EvPage(
       title: '',
       glow: EvenlyColors.breath,
@@ -68,7 +71,7 @@ class _MindSummaryScreenState extends State<MindSummaryScreen> {
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
             child: Row(
               children: [
-                _Stat('$minutes', 'ev.plan.minutes'.tr()),
+                _Stat(elapsedLabel(widget.seconds), 'ev.mind.durationLabel'.tr()),
                 _Stat('${widget.cycles}', 'ev.mind.cyclesLabel'.tr()),
               ],
             ),
@@ -90,7 +93,7 @@ class _Stat extends StatelessWidget {
   Widget build(BuildContext context) => Expanded(
         child: Column(
           children: [
-            Text(value, style: EvenlyText.number),
+            FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: EvenlyText.number, maxLines: 1)),
             const SizedBox(height: 2),
             Text(label, style: EvenlyText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
           ],

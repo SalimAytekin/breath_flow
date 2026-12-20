@@ -28,12 +28,13 @@ class SoundLibraryScreen extends StatelessWidget {
       title: 'ev.sound.title'.tr(),
       glow: EvenlyColors.breath,
       actions: [
-        if (mixCount > 0)
+        // Karıştırıcı her zaman görünür (UX V2 §6); boşken nasıl ekleneceğini anlatır.
           IconButton(
             tooltip: 'ev.sound.mix'.tr(),
             onPressed: () => showMixerSheet(context),
             icon: Badge.count(
               count: mixCount,
+              isLabelVisible: mixCount > 0,
               backgroundColor: EvenlyColors.breath,
               textColor: EvenlyColors.background,
               child: const Icon(Icons.tune_rounded, color: EvenlyColors.text),

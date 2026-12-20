@@ -95,6 +95,16 @@ class SleepStats {
   }
 }
 
+/// Kalkış saati yatıştan önceyse uyku gece yarısını geçer (ertesi güne biter).
+bool crossesMidnight(TimeOfDay bed, TimeOfDay wake) => wake.hour * 60 + wake.minute <= bed.hour * 60 + bed.minute;
+
+/// Yeni kaydın varsayılan gecesi: kayıt, yatılan günün gecesine aittir. Sabah
+/// ve öğleden sonra girilen kayıt çoğunlukla dün geceye aittir.
+DateTime defaultSleepNight(DateTime now) {
+  final d = DateTime(now.year, now.month, now.day);
+  return now.hour < 15 ? d.subtract(const Duration(days: 1)) : d;
+}
+
 /// Uyku kaydı girişi: eski `sleep_input_screen.dart` ile aynı kurallar.
 class SleepInput {
   SleepInput._();

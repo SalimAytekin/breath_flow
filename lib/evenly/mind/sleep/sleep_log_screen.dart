@@ -21,7 +21,7 @@ class SleepLogScreen extends StatefulWidget {
 }
 
 class _SleepLogScreenState extends State<SleepLogScreen> {
-  late DateTime _date = widget.existing?.date ?? DateTime.now();
+  late DateTime _date = widget.existing?.date ?? defaultSleepNight(DateTime.now());
   late TimeOfDay _bed = widget.existing == null ? const TimeOfDay(hour: 23, minute: 0) : TimeOfDay.fromDateTime(widget.existing!.bedTime);
   late TimeOfDay _wake = widget.existing == null ? const TimeOfDay(hour: 7, minute: 0) : TimeOfDay.fromDateTime(widget.existing!.wakeTime);
   bool _saving = false;
@@ -145,6 +145,13 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
           _PickRow(icon: Icons.bedtime_outlined, label: 'ev.sleep.bed'.tr(), value: _bed.format24(), onTap: () => _pickTime(true)),
           const SizedBox(height: 12),
           _PickRow(icon: Icons.wb_sunny_outlined, label: 'ev.sleep.wake'.tr(), value: _wake.format24(), onTap: () => _pickTime(false)),
+          if (crossesMidnight(_bed, _wake)) ...[
+            const SizedBox(height: 8),
+            Text(
+              'ev.sleep.midnightNote'.tr(args: [dayLabel(context, _date), dayLabel(context, _date.add(const Duration(days: 1)))]),
+              style: EvenlyText.small,
+            ),
+          ],
           const SizedBox(height: 20),
           EvCard(
             color: EvenlyColors.surfaceBreath,
