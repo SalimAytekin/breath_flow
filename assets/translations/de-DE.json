@@ -1277,8 +1277,8 @@
       "quick": "Short sessions",
       "categories": "Movement library",
       "librarySub": "Explore a move, try it alone, save it",
-      "morePrograms": "Extra programs",
-      "moreSub": "Alongside your journey or on a break",
+      "morePrograms": "Trainingsprogramme",
+      "moreSub": "Zusätzlich zu deiner Reise oder in einer Pause",
       "favorites": "Your favourite moves",
       "allExercises": "All ({})",
       "noPrograms": "No programs for this goal.",
@@ -1490,11 +1490,13 @@
       "added": "Added to \"{}\"",
       "lockedInfo": "Die kostenlose Version nutzt eine eigene Einheit. Diese wurde nicht gelöscht; mit Premium ist sie wieder frei.",
       "makeActive": "Als meine kostenlose Einheit wählen",
-      "makeActiveSub": "Du kannst sie einmal pro Woche ändern"
+      "makeActiveSub": "Du kannst sie einmal pro Woche ändern",
+      "freeNote1": "Die kostenlose Version enthält 1 eigene Einheit; mehr mit Premium.",
+      "freeNote": "Die kostenlose Version enthält {} eigene Einheiten; mehr mit Premium."
     },
     "lib": {
       "title": "Movement library",
-      "search": "Search moves",
+      "search": "Übungen suchen",
       "noEquipment": "No equipment",
       "cameraOnly": "Camera coach",
       "count": "{} moves",

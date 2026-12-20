@@ -111,7 +111,7 @@ void main() {
     await tester.tap(find.text('Bir program seç'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('Ek programlar'), findsWidgets);
+    expect(find.text('Antrenman programları'), findsWidgets);
   });
 
   testWidgets('yalnız Mind geçmişi: nefes verisi görünür, antrenman panosu yok', (tester) async {

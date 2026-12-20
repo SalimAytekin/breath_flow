@@ -66,7 +66,7 @@ class ExerciseDetailScreen extends StatelessWidget {
               'ev.ex.try'.tr(),
               icon: Icons.play_arrow_rounded,
               kind: canCoach ? EvButtonKind.secondary : EvButtonKind.primary,
-              onPressed: () {
+              onPressed: () async {
                 // Nefes hareketi Mind'ın nefes ekranında açılır.
                 final mind = MindCatalog.forBodyExercise(e.id);
                 if (mind != null) {
@@ -75,7 +75,9 @@ class ExerciseDetailScreen extends StatelessWidget {
                 }
                 final ctx = context.read<BodyProfile>().buildContext();
                 final s = content.builder.single(e, ctx);
-                Navigator.of(context).push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: s)));
+                final nav = Navigator.of(context);
+                await SessionPlayerScreen.beforeStart(context);
+                nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: s)));
               },
             ),
           ),

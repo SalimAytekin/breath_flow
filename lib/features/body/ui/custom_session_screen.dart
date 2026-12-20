@@ -82,6 +82,8 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
     if (!mounted) return;
     final nav = Navigator.of(context);
     final built = s.build(content.exercise);
+    if (play) await SessionPlayerScreen.beforeStart(context);
+    if (!mounted) return;
     final coach = play && await SessionPlayerScreen.wantsCoach(context, built);
     nav.pop();
     if (play) nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: built, coach: coach)));

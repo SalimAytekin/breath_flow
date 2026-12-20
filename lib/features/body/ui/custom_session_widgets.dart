@@ -7,6 +7,7 @@ import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
 import '../data/body_content.dart';
 import '../domain/custom_session.dart';
+import '../../../evenly/access/evenly_access.dart';
 import '../../../evenly/access/free_tier.dart';
 import 'body_common.dart' show isPremium, showEvenlyPremium;
 import 'body_labels.dart';
@@ -43,6 +44,8 @@ Future<void> playCustomSession(BuildContext context, CustomSession s) async {
   final built = s.build(context.read<BodyContent>().exercise);
   if (built.items.isEmpty) return;
   final nav = Navigator.of(context);
+  await SessionPlayerScreen.beforeStart(context);
+  if (!context.mounted) return;
   final coach = await SessionPlayerScreen.wantsCoach(context, built);
   nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: built, coach: coach)));
 }
@@ -54,17 +57,32 @@ class CustomSessionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final sessions = context.watch<BodyProgress>().customSessions;
+    final premium = context.watch<EvenlyAccess>().isPremium;
     final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
     final h = 116 * scale;
-    return SizedBox(
-      height: h,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
-        itemCount: sessions.length + 1,
-        separatorBuilder: (_, __) => const SizedBox(width: 10),
-        itemBuilder: (_, i) => i == 0 ? _CreateCard(wide: sessions.isEmpty) : _SessionCard(session: sessions[i - 1]),
-      ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        SizedBox(
+          height: h,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+            itemCount: sessions.length + 1,
+            separatorBuilder: (_, __) => const SizedBox(width: 10),
+            itemBuilder: (_, i) => i == 0 ? _CreateCard(wide: sessions.isEmpty) : _SessionCard(session: sessions[i - 1]),
+          ),
+        ),
+        // Değer ve ücret koşulu önceden söylenir (sayı ücretsiz katman kuralından gelir).
+        if (!premium)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 0),
+            child: Text(
+              FreeTier.customSessions == 1 ? 'ev.custom.freeNote1'.tr() : 'ev.custom.freeNote'.tr(args: ['${FreeTier.customSessions}']),
+              style: EvenlyText.small,
+            ),
+          ),
+      ],
     );
   }
 }

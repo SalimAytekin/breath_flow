@@ -21,7 +21,10 @@ class LibraryScreen extends StatefulWidget {
   /// (seçim sırasıyla) döndürür. Zaten seansta olanlar [picked] ile gelir.
   final Set<String>? picked;
   final int maxPick;
-  const LibraryScreen({super.key, this.category, this.picked, this.maxPick = 15});
+
+  /// Body'deki arama girişinden açılınca klavye hazır gelir.
+  final bool autofocusSearch;
+  const LibraryScreen({super.key, this.category, this.picked, this.maxPick = 15, this.autofocusSearch = false});
 
   /// Seçme kipinde açar; vazgeçilirse null.
   static Future<List<String>?> pick(BuildContext context, {Set<String> already = const {}, int max = 15}) =>
@@ -83,6 +86,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 12),
                 child: TextField(
+                  autofocus: widget.autofocusSearch,
                   onChanged: (v) => setState(() => _q = v),
                   style: EvenlyText.body.copyWith(color: EvenlyColors.text),
                   cursorColor: EvenlyColors.move,

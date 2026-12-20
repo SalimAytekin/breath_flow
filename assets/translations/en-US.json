@@ -1290,7 +1290,7 @@
       "quick": "Short sessions",
       "categories": "Movement library",
       "librarySub": "Explore a move, try it alone, save it",
-      "morePrograms": "Extra programs",
+      "morePrograms": "Workout programs",
       "moreSub": "Alongside your journey or on a break",
       "favorites": "Your favourite moves",
       "allExercises": "All ({})",
@@ -1503,7 +1503,9 @@
       "added": "Added to \"{}\"",
       "lockedInfo": "The free version uses one custom session. This one wasn't deleted; Premium unlocks it again.",
       "makeActive": "Make this my free session",
-      "makeActiveSub": "You can change it once a week"
+      "makeActiveSub": "You can change it once a week",
+      "freeNote1": "The free version includes 1 custom session; more with Premium.",
+      "freeNote": "The free version includes {} custom sessions; more with Premium."
     },
     "lib": {
       "title": "Movement library",

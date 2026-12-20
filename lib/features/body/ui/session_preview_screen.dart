@@ -152,6 +152,8 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
               ? null
               : () async {
                   final nav = Navigator.of(context);
+                  await SessionPlayerScreen.beforeStart(context);
+                  if (!context.mounted) return;
                   final coach = await SessionPlayerScreen.wantsCoach(context, s);
                   nav.pushReplacement(EvPageRoute(
                       builder: (_) => SessionPlayerScreen(session: s, coach: coach, journey: js, lowEnergy: js != null && _today.energy == Energy.low)));
@@ -174,8 +176,10 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                 'ev.player.noCamera'.tr(),
                 kind: EvButtonKind.ghost,
                 icon: Icons.play_arrow_rounded,
-                onPressed: () {
-                  Navigator.of(context).pushReplacement(EvPageRoute(
+                onPressed: () async {
+                  final nav = Navigator.of(context);
+                  await SessionPlayerScreen.beforeStart(context);
+                  nav.pushReplacement(EvPageRoute(
                       builder: (_) => SessionPlayerScreen(session: s, journey: js, lowEnergy: js != null && _today.energy == Energy.low)));
                 },
               ),

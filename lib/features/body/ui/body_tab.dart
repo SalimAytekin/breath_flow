@@ -12,7 +12,6 @@ import 'body_labels.dart';
 import 'body_onboarding_screen.dart';
 import 'custom_session_widgets.dart';
 import 'exercise_media.dart';
-import 'journey_widgets.dart';
 import 'library_screen.dart';
 
 /// Body sekmesi: yolculuk, yolculuğa ek programlar, favori hareketler ve
@@ -60,29 +59,31 @@ class _BodyTabState extends State<BodyTab> {
                   SliverToBoxAdapter(
                     child: EvFadeIn(child: EvTopBar(overline: 'ev.nav.body'.tr(), title: 'ev.body.title'.tr())),
                   ),
-                  if (!profile.onboardingDone && profile.loaded) SliverToBoxAdapter(child: _MeetCoachCard(onTap: () => openBodyOnboarding(context))),
-                  if (progress.onJourney)
-                    const SliverToBoxAdapter(
-                      child: Padding(
-                        padding: EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 0),
-                        child: EvFadeIn(delay: 60, child: JourneyNextCard(compact: true)),
-                      ),
+                  // 1) Arama
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 4, EvenlySpace.page, 0),
+                      child: _SearchEntry(onTap: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const LibraryScreen(autofocusSearch: true)))),
                     ),
+                  ),
+                  if (!profile.onboardingDone && profile.loaded) SliverToBoxAdapter(child: _MeetCoachCard(onTap: () => openBodyOnboarding(context))),
+                  // 2) Seans oluştur  3) Kayıtlı seanslar
+                  SliverToBoxAdapter(child: EvSectionHeader('ev.custom.section'.tr(), subtitle: 'ev.custom.sectionSub'.tr())),
+                  const SliverToBoxAdapter(child: CustomSessionRow()),
+                  // 4) Hazır programlar (aktif program burada yönetilir; günün ana kartı kopyalanmaz)
+                  SliverToBoxAdapter(
+                    child: EvFadeIn(
+                      delay: 120,
+                      child: EvSectionHeader('ev.body.morePrograms'.tr(), subtitle: progress.onJourney ? 'ev.body.moreSub'.tr() : null),
+                    ),
+                  ),
                   if (active != null)
                     SliverToBoxAdapter(
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 0),
-                        child: EvFadeIn(delay: 120, child: ActivePlanCard(program: active)),
+                        padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 0, EvenlySpace.page, 14),
+                        child: ActivePlanCard(program: active),
                       ),
                     ),
-                  SliverToBoxAdapter(
-                    child: EvFadeIn(
-                      delay: 180,
-                      child: progress.onJourney
-                          ? EvSectionHeader('ev.body.morePrograms'.tr(), subtitle: 'ev.body.moreSub'.tr())
-                          : EvSectionHeader('ev.body.byGoal'.tr()),
-                    ),
-                  ),
                   SliverToBoxAdapter(
                     child: SizedBox(
                       height: 42,
@@ -115,8 +116,7 @@ class _BodyTabState extends State<BodyTab> {
                               ),
                     ),
                   ),
-                  SliverToBoxAdapter(child: EvSectionHeader('ev.custom.section'.tr(), subtitle: 'ev.custom.sectionSub'.tr())),
-                  const SliverToBoxAdapter(child: CustomSessionRow()),
+                  // 5) Favoriler
                   if (favs.isNotEmpty) ...[
                     SliverToBoxAdapter(child: EvSectionHeader('ev.body.favorites'.tr())),
                     SliverToBoxAdapter(
@@ -132,6 +132,7 @@ class _BodyTabState extends State<BodyTab> {
                       ),
                     ),
                   ],
+                  // 6) Kütüphane
                   SliverToBoxAdapter(
                     child: EvSectionHeader(
                       'ev.body.categories'.tr(),
@@ -151,10 +152,12 @@ class _BodyTabState extends State<BodyTab> {
                         crossAxisSpacing: 12,
                         mainAxisSpacing: 12,
                       ),
+                      // Nefes kategorisi kartı kaldırıldı (Mind'a yönlendiriyordu); nefes
+                      // içerikleri programların içinde kalır.
                       delegate: SliverChildBuilderDelegate((context, i) {
-                        final c = ExerciseCategory.values[i];
+                        final c = bodyCategories[i];
                         return _CategoryTile(category: c, count: content.byCategory(c).length);
-                      }, childCount: ExerciseCategory.values.length),
+                      }, childCount: bodyCategories.length),
                     ),
                   ),
                   const SliverToBoxAdapter(child: SizedBox(height: 32)),
@@ -166,6 +169,40 @@ class _BodyTabState extends State<BodyTab> {
       ),
     );
   }
+}
+
+/// Body kütüphanesinde gösterilen kategoriler (nefes Mind'da).
+final bodyCategories = ExerciseCategory.values.where((c) => c != ExerciseCategory.breathing).toList(growable: false);
+
+/// Body'nin üstündeki arama girişi: kütüphaneyi arama odaklı açar.
+class _SearchEntry extends StatelessWidget {
+  final VoidCallback onTap;
+  const _SearchEntry({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: 'ev.lib.search'.tr(),
+        excludeSemantics: true,
+        child: InkWell(
+          onTap: onTap,
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 50),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(
+              color: EvenlyColors.surface,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: EvenlyColors.line),
+            ),
+            child: Row(children: [
+              const Icon(Icons.search_rounded, color: EvenlyColors.textMuted),
+              const SizedBox(width: 10),
+              Expanded(child: Text('ev.lib.search'.tr(), style: EvenlyText.body.copyWith(color: EvenlyColors.textFaint))),
+            ]),
+          ),
+        ),
+      );
 }
 
 void openBodyOnboarding(BuildContext context) => Navigator.of(context).push(EvPageRoute(builder: (_) => const BodyOnboardingScreen()));

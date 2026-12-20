@@ -108,6 +108,13 @@ void main() {
     expect(EvTabIntros.camera().id, 'camera');
   });
 
+  test('Body tanıtımı kısa; ağrı bilgisi ilk antrenman anında ayrı ve kaybolmaz', () {
+    expect(EvTabIntros.forTab(EvenlyTabs.body)!.pages.length, 2);
+    final safety = EvTabIntros.safety();
+    expect(safety.id, 'safety');
+    expect(safety.pages.single.points.length, 2);
+  });
+
   test('sekme adları: eski "coach" hedefi Body\'ye gider, Mind Progress\'e kaymaz', () {
     expect(EvenlyTabs.names, ['today', 'body', 'mind', 'progress']);
     expect(EvenlyTabs.byName('coach'), EvenlyTabs.body);

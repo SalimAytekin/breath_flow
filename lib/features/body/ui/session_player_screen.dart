@@ -57,6 +57,9 @@ class SessionPlayerScreen extends StatefulWidget {
   /// Kamera koçu varsayılandır: uygunsa izni ister; izin yoksa seans kamerasız açılır.
   /// Ücretsiz kamera hakkı yoksa seans yine başlar, kamerasız (kamerasız
   /// egzersiz hak gerektirmez); sıradaki ücretsiz hak bildirilir.
+  /// Her antrenman başlamadan önce: ilk kullanımda ağrı / rahatsızlık bilgisi (bir kez).
+  static Future<void> beforeStart(BuildContext context) => EvTabIntros.maybeShowSafety(context);
+
   static Future<bool> wantsCoach(BuildContext context, BuiltSession s) async {
     if (!coachAvailable(s)) return false;
     final access = context.read<CoachAccess>();

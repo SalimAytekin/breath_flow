@@ -117,6 +117,15 @@ abstract final class EvTabIntros {
               (Icons.favorite_border_rounded, _t('body.p2b')),
             ],
           ),
+        ],
+      );
+
+  /// Ağrı / rahatsızlık bilgisi: Body tanıtımından çıkarıldı, ilk antrenman
+  /// başlarken (ilk kullanım anında) bir kez gösterilir. Uyarı kaybolmaz.
+  static EvIntroSpec safety() => EvIntroSpec(
+        id: 'safety',
+        accent: EvenlyColors.move,
+        pages: [
           EvIntroPage(
             art: EvenlyAssets.program('neck_shoulder_break'),
             overline: _t('body.o3'),
@@ -129,6 +138,9 @@ abstract final class EvTabIntros {
           ),
         ],
       );
+
+  /// İlk antrenman başlamadan önce güvenlik bilgisi (bir kez).
+  static Future<void> maybeShowSafety(BuildContext context) => EvIntro.maybeShow(context, safety());
 
   static EvIntroSpec _mind() {
     final exercise = _starterBreath();
