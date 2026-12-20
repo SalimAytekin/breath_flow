@@ -8,6 +8,7 @@ import '../../../evenly/mind/breath_setup_screen.dart';
 import '../../../evenly/mind/mind_catalog.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
+import '../../coach/application/coach_support.dart';
 import '../../coach/ui/coach_launcher.dart';
 import '../application/body_state.dart';
 import '../data/body_content.dart';
@@ -98,7 +99,7 @@ class ExerciseDetailScreen extends StatelessWidget {
               if (e.highImpact) EvTag('ev.ex.highImpact'.tr(), color: EvenlyColors.breath),
             ],
           ),
-          if (e.camera.status != CameraStatus.none) ...[
+          if (coachSupportOf(e) != CoachSupport.none) ...[
             const SizedBox(height: 16),
             _CameraStatusCard(exercise: e),
           ],
@@ -192,31 +193,43 @@ class _CameraStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = exercise.camera.status;
-    final text = switch (s) {
-      CameraStatus.validated => 'ev.camera.validatedDesc'.tr(),
-      CameraStatus.beta => CoachLauncher.platformSupported(exercise) ? 'ev.camera.betaDesc'.tr() : 'ev.camera.betaPlatform'.tr(),
-      _ => 'ev.camera.devDesc'.tr(),
-    };
+    final support = coachSupportOf(exercise);
+    final tag = coachTagOf(exercise);
+    final color = tag?.$2 ?? EvenlyColors.textMuted;
+    final measures = coachMeasureLabels(exercise);
+    final validated = exercise.camera.status == CameraStatus.validated;
     return EvCard(
       color: EvenlyColors.coach.withValues(alpha: 0.07),
-      borderColor: s.color.withValues(alpha: 0.35),
+      borderColor: color.withValues(alpha: 0.35),
       padding: const EdgeInsets.all(14),
       radius: EvenlySpace.radiusTile,
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(Icons.center_focus_weak_rounded, color: s.color, size: 22),
+          Icon(Icons.center_focus_weak_rounded, color: color, size: 22),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('ev.coach.name'.tr(), style: EvenlyText.caption.copyWith(color: EvenlyColors.coach, fontWeight: FontWeight.w800)),
-                const SizedBox(height: 4),
-                EvTag(s.label, color: s.color),
+                if (tag != null) ...[
+                  const SizedBox(height: 4),
+                  EvTag(tag.$1, color: color),
+                ],
                 const SizedBox(height: 6),
-                Text(text, style: EvenlyText.small.copyWith(color: EvenlyColors.textBody)),
+                Text(
+                  support == CoachSupport.otherPlatform
+                      ? 'ev.camera.betaPlatform'.tr()
+                      : (validated ? 'ev.camera.validatedDesc'.tr() : 'ev.coach.measuresTitle'.tr()),
+                  style: EvenlyText.small.copyWith(color: EvenlyColors.textBody),
+                ),
+                if (support == CoachSupport.available)
+                  for (final m in measures)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 4),
+                      child: Text('• $m', style: EvenlyText.small.copyWith(color: EvenlyColors.textBody)),
+                    ),
               ],
             ),
           ),

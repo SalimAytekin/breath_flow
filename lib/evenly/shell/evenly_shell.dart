@@ -9,7 +9,6 @@ export '../today/today_tab.dart';
 export '../progress/progress_tab.dart';
 export '../mind/mind_tab.dart';
 export '../../features/body/ui/body_tab.dart';
-export '../../features/coach/ui/coach_tab.dart';
 
 /// Sekmeler arası geçiş ve profil açma, her sekmeden erişilebilir.
 class EvenlyShellScope extends InheritedWidget {
@@ -31,14 +30,28 @@ class EvenlyShellScope extends InheritedWidget {
   bool updateShouldNotify(EvenlyShellScope old) => old.currentTab != currentTab;
 }
 
-/// Sekme sırası. Navigasyon kararı henüz kesin değil (plan §4): sıra burada
-/// değiştirilebilir.
+/// Sekme sırası (UX V2): Today, Body, Mind, Progress. AI Koç ayrı bir sekme
+/// değil; kamera desteği uygun seans kartında ve önizlemede sunulur.
+///
+/// Sekme indeksi hiçbir yerde kalıcı saklanmaz; eski adlarla gelen hedefler
+/// (analitik, bağlantı) [byName] ile çözülür. Eski "coach" hedefi Body'ye gider.
 abstract final class EvenlyTabs {
   static const today = 0;
   static const body = 1;
-  static const coach = 2;
-  static const mind = 3;
-  static const progress = 4;
+  static const mind = 2;
+  static const progress = 3;
+
+  /// Analitikte ve bağlantılarda kullanılan sekme adları (indeks sırasıyla).
+  static const names = ['today', 'body', 'mind', 'progress'];
+
+  /// Ada göre sekme; eski "coach" Body'ye (kamera desteği hareketlerde) taşındı.
+  static int? byName(String name) => switch (name) {
+        'today' => today,
+        'body' || 'coach' => body,
+        'mind' => mind,
+        'progress' => progress,
+        _ => null,
+      };
 }
 
 class EvenlyNavBar extends StatelessWidget {
@@ -49,7 +62,6 @@ class EvenlyNavBar extends StatelessWidget {
   static const _items = [
     (Icons.wb_sunny_outlined, Icons.wb_sunny_rounded, 'ev.nav.today', EvenlyColors.move),
     (Icons.directions_run_outlined, Icons.directions_run_rounded, 'ev.nav.body', EvenlyColors.move),
-    (Icons.center_focus_weak_rounded, Icons.center_focus_strong_rounded, 'ev.nav.coach', EvenlyColors.coach),
     (Icons.spa_outlined, Icons.spa_rounded, 'ev.nav.mind', EvenlyColors.breath),
     (Icons.insights_outlined, Icons.insights_rounded, 'ev.nav.progress', EvenlyColors.move),
   ];
@@ -86,7 +98,6 @@ class _NavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final (icon, activeIcon, key, accent) = item;
     final color = selected ? accent : EvenlyColors.textFaint;
-    final isCoach = key == 'ev.nav.coach';
     return Semantics(
       selected: selected,
       button: true,
@@ -102,10 +113,10 @@ class _NavItem extends StatelessWidget {
               duration: const Duration(milliseconds: 200),
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
               decoration: BoxDecoration(
-                color: selected ? accent.withValues(alpha: 0.16) : (isCoach ? EvenlyColors.coach.withValues(alpha: 0.06) : Colors.transparent),
+                color: selected ? accent.withValues(alpha: 0.16) : Colors.transparent,
                 borderRadius: BorderRadius.circular(14),
               ),
-              child: Icon(selected ? activeIcon : icon, color: isCoach && !selected ? EvenlyColors.coach.withValues(alpha: 0.75) : color, size: 23),
+              child: Icon(selected ? activeIcon : icon, color: color, size: 23),
             ),
             const SizedBox(height: 4),
             Padding(

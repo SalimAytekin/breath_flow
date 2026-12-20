@@ -426,7 +426,7 @@ class ExerciseTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lang = evLang(context);
-    final cam = exercise.camera.status;
+    final cam = coachTagOf(exercise);
     return InkWell(
       onTap: onTap ?? () => openExercise(context, exercise),
       borderRadius: BorderRadius.circular(EvenlySpace.radiusTile),
@@ -448,9 +448,9 @@ class ExerciseTile extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
-                  if (cam != CameraStatus.none) ...[
+                  if (cam != null) ...[
                     const SizedBox(height: 5),
-                    EvTag(cam.label, color: cam.color, icon: Icons.center_focus_weak_rounded),
+                    EvTag(cam.$1, color: cam.$2, icon: Icons.center_focus_weak_rounded),
                   ],
                 ],
               ),

@@ -19,7 +19,6 @@ abstract final class EvTabIntros {
   static EvIntroSpec? forTab(int tab) => switch (tab) {
         EvenlyTabs.today => _today(),
         EvenlyTabs.body => _body(),
-        EvenlyTabs.coach => _coach(),
         EvenlyTabs.mind => _mind(),
         EvenlyTabs.progress => _progress(),
         _ => null,
@@ -30,7 +29,42 @@ abstract final class EvTabIntros {
     if (spec != null) await EvIntro.maybeShow(context, spec);
   }
 
+  /// İlk kamera kullanımında: kısa kurulum ve gizlilik (bir kez). Seans ve tek
+  /// hareket akışları kamera iznini istemeden önce çağırır.
+  static Future<void> maybeShowCamera(BuildContext context) => EvIntro.maybeShow(context, camera());
+
+  /// Kamera yardımı: her zaman yeniden açılabilir.
+  static Future<void> showCameraHelp(BuildContext context) => EvIntro.show(context, camera());
+
   static String _t(String k) => 'ev.intro.$k'.tr();
+
+  static EvIntroSpec camera() => EvIntroSpec(
+        id: 'camera',
+        accent: EvenlyColors.coach,
+        pages: [
+          EvIntroPage(
+            art: EvenlyAssets.coachHero,
+            overline: _t('camera.o1'),
+            title: _t('camera.t1'),
+            body: _t('camera.b1'),
+            points: [
+              (Icons.straighten_rounded, _t('camera.p1a')),
+              (Icons.accessibility_rounded, _t('camera.p1b')),
+              (Icons.wb_incandescent_outlined, _t('camera.p1c')),
+            ],
+          ),
+          EvIntroPage(
+            art: EvenlyAssets.coachTeaser,
+            overline: _t('camera.o2'),
+            title: _t('camera.t2'),
+            body: _t('camera.b2'),
+            points: [
+              (Icons.lock_outline_rounded, _t('camera.p2a')),
+              (Icons.videocam_off_outlined, _t('camera.p2b')),
+            ],
+          ),
+        ],
+      );
 
   static EvIntroSpec _today() => EvIntroSpec(
         id: 'today',
@@ -91,34 +125,6 @@ abstract final class EvTabIntros {
             points: [
               (Icons.healing_outlined, _t('body.p3a')),
               (Icons.south_rounded, _t('body.p3b')),
-            ],
-          ),
-        ],
-      );
-
-  static EvIntroSpec _coach() => EvIntroSpec(
-        id: 'coach',
-        accent: EvenlyColors.coach,
-        pages: [
-          EvIntroPage(
-            art: EvenlyAssets.coachHero,
-            overline: _t('coach.o1'),
-            title: _t('coach.t1'),
-            body: _t('coach.b1'),
-            points: [
-              (Icons.straighten_rounded, _t('coach.p1a')),
-              (Icons.accessibility_rounded, _t('coach.p1b')),
-              (Icons.wb_incandescent_outlined, _t('coach.p1c')),
-            ],
-          ),
-          EvIntroPage(
-            art: EvenlyAssets.coachTeaser,
-            overline: _t('coach.o2'),
-            title: _t('coach.t2'),
-            body: _t('coach.b2'),
-            points: [
-              (Icons.repeat_rounded, _t('coach.p2a')),
-              (Icons.lock_outline_rounded, _t('coach.p2b')),
             ],
           ),
         ],

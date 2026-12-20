@@ -8,9 +8,10 @@ import 'package:provider/provider.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../evenly/access/evenly_access.dart';
+import '../../../evenly/intro/ev_intros.dart';
 import '../engine/specs/specs.dart';
-import '../application/coach_catalog.dart';
 import '../application/coach_dev.dart';
+import '../application/coach_support.dart';
 import 'live_coach_screen.dart';
 import '../../body/application/body_state.dart';
 import '../../body/domain/body_models.dart';
@@ -36,21 +37,22 @@ abstract final class CoachLauncher {
   /// `--dart-define=EVENLY_IOS_COACH=false`. Bkz. docs/review/AI_COACH_SYSTEM_AUDIT.md.
   static const iosBridgeEnabled = bool.fromEnvironment('EVENLY_IOS_COACH', defaultValue: true);
 
+  /// Testlerde platformu sabitlemek için ('android' / 'ios' / null = gerçek).
+  @visibleForTesting
+  static String? debugPlatform;
+
   static bool platformSupported(Exercise e) {
-    if (kIsWeb) return false;
     final p = e.camera.platforms;
     if (p.isEmpty) return false;
+    final forced = debugPlatform;
+    if (forced != null) return p.contains(forced) && (forced != 'ios' || iosBridgeEnabled);
+    if (kIsWeb) return false;
     return (Platform.isAndroid && p.contains('android')) || (Platform.isIOS && iosBridgeEnabled && p.contains('ios'));
   }
 
-  static bool isAvailable(Exercise e) {
-    final s = e.camera.status;
-    // Guided moddaki hareketler kamera koçuyla açılmaz (bkz. coachGuidedOverrides).
-    return (s == CameraStatus.beta || s == CameraStatus.validated) &&
-        CoachSpecs.byAnalyzerKey(e.camera.analyzerKey) != null &&
-        coachModeOf(e) != CoachMode.guided &&
-        platformSupported(e);
-  }
+  /// Bu cihazda kamera koçuyla açılabilir mi. Tek kaynak: [coachSupportOf]
+  /// (durum, analiz tanımı, Guided istisnaları ve platform). Üyelik ayrı.
+  static bool isAvailable(Exercise e) => coachSupportOf(e) == CoachSupport.available;
 
   static Future<void> start(BuildContext context, Exercise e) async {
     final spec = CoachSpecs.byAnalyzerKey(e.camera.analyzerKey);
@@ -65,6 +67,9 @@ abstract final class CoachLauncher {
       return;
     }
     await CoachDevSettings.instance.load();
+    if (!context.mounted) return;
+    // İlk kamera kullanımında kısa kurulum ve gizlilik (bir kez).
+    await EvTabIntros.maybeShowCamera(context);
     if (!context.mounted) return;
     final ok = await showModalBottomSheet<bool>(
       context: context,

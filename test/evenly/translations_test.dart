@@ -91,6 +91,11 @@ Set<String> _usedKeys() {
       for (final k in ['conservative', 'deload', 'adaptiveDeload', 'comeback', 'lowEnergy', 'slotSkipped', 'goalsTrimmed', 'shortened', 'limitedTime', 'short', 'screeningBlocked', 'volumeLimited', 'volumeLimitedDays', 'screeningMissing'])
         'v2.note.$k'
     ],
+    // sekme ve kamera tanıtımları: ev_intros.dart içindeki _t('…') çağrıları
+    'ev.intro.': RegExp(r"_t\('([A-Za-z0-9_.]+)'\)")
+        .allMatches(File('lib/evenly/intro/ev_intros.dart').readAsStringSync())
+        .map((m) => m.group(1)!)
+        .toList(),
     'ev.source.': RepSource.values.map((e) => e.name).toList(),
     'ev.live.': [...CoachState.values.map((e) => e.name), 'setup1', 'setup2', 'setup3'],
     'ev.rom.': CoachSpecs.all.values.map((s) => s.romLabelKey).whereType<String>().toList(),

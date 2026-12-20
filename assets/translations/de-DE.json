@@ -1374,10 +1374,12 @@
       "validated": "Camera coach",
       "betaShort": "Kamera",
       "androidOnly": "Kamera · Android",
-      "betaDesc": "Du kannst diese Übung mit dem Kamera-Coach machen: Er zählt deine Wiederholungen und gibt Live-Tipps.",
-      "betaPlatform": "Der Kamera-Coach für diese Übung ist derzeit nur auf Android verfügbar.",
-      "devDesc": "Folge bei dieser Übung den Bildern und Schritten; der Kamera-Coach wird hier nicht verwendet.",
-      "validatedDesc": "The camera coach met our accuracy criteria for this move."
+      "betaPlatform": "Der Kamera-Coach für diese Übung ist auf diesem Gerät noch nicht verfügbar; du kannst sie ohne Kamera machen.",
+      "validatedDesc": "The camera coach met our accuracy criteria for this move.",
+      "tagReps": "Kamera · Wiederholungen",
+      "tagHold": "Kamera · Haltezeit",
+      "tagMovement": "Kamera · Bewegungszeit",
+      "iosOnly": "Kamera · iPhone"
     },
     "area": {
       "ankles": "Ankles",
@@ -1473,7 +1475,10 @@
       "noEquipment": "No equipment",
       "cameraOnly": "Camera coach",
       "count": "{} moves",
-      "empty": "No moves match these filters."
+      "empty": "No moves match these filters.",
+      "allLevels": "Alle Stufen",
+      "hiddenByFilters": "Filter blenden {} Ergebnisse aus",
+      "clearFilters": "Filter löschen"
     },
     "ex": {
       "try": "Try this move",
@@ -1499,12 +1504,16 @@
     "length": {
       "short": "Short",
       "standard": "Standard",
-      "long": "Long"
+      "long": "Long",
+      "diffSets": "Gleiche Zeit, mehr Sätze",
+      "diffMoves": "Gleiche Zeit, andere Übungen",
+      "diffDosage": "Gleiche Zeit, andere Wdh./Dauer",
+      "single": "Heute eine Option: {} · innerhalb sicherer Grenzen"
     },
     "player": {
       "start": "Start session",
       "coachStart": "Do it with the camera coach",
-      "noCamera": "Start without camera",
+      "noCamera": "Ohne Kamera starten",
       "waitingYou": "I'll start when I can see you. Get into position for the camera.",
       "timePaused": "Timer paused: it runs when the coach sees you move",
       "seconds": "Seconds",
@@ -1532,7 +1541,11 @@
       "skip": "Skip",
       "startNow": "Start now",
       "voice": "Voice guide",
-      "tempoNote": "Tempo counter · {} s/rep · not camera-counted"
+      "tempoNote": "Tempo counter · {} s/rep · not camera-counted",
+      "startWithCoach": "Mit KI-Coach starten",
+      "coachMoves": "Die Kamera erfasst {} Übungen",
+      "coachMoves1": "Die Kamera erfasst 1 Übung",
+      "cameraHelp": "Wie funktioniert die Kamera?"
     },
     "voice": {
       "getReady": "Get ready. {}",
@@ -1588,7 +1601,7 @@
       "helloSub": "I'm a movement coach designed by a physiotherapist. Let's get to know you and build the right start.",
       "point1": "A plan built around your goal and time",
       "point2": "Moves adapted to your preferences",
-      "point3": "Form coaching with your camera",
+      "point3": "Kamera-Tracking bei unterstützten Übungen",
       "time": "No medical questions. Takes about 2 minutes.",
       "goalsTitle": "What brings you here?",
       "goalsSub": "Pick up to 3 goals; the order sets priority.",
@@ -1644,9 +1657,6 @@
       "meetBody": "Tell us your goal, time and preferences, and we'll prepare your first session.",
       "suggested": "Suggested for you",
       "quick": "Quick breaks",
-      "coachTitle": "Camera coaching",
-      "coachSub": "Prüfe deine Ausführung mit der Kamera · {}",
-      "coachSubNone": "Der Kamera-Coach ist auf diesem Gerät nicht verfügbar.",
       "mindTitle": "Breath and relaxation",
       "mindSub": "Breathing, sounds and sleep",
       "focusTitle": "Today's focus",
@@ -1685,47 +1695,23 @@
     },
     "coach": {
       "name": "AI Movement Coach",
-      "heroTitle": "Check your form in real time",
-      "heroBody": "Die Kamera deines Handys verfolgt deine Bewegung auf dem Gerät; sie misst den Bewegungsumfang, zählt Wiederholungen und gibt Live-Tipps.",
-      "tryWith": "Try: {}",
       "tryShort": "Try with camera",
       "trialsLeft": "Noch {} kostenlose Versuche",
       "premiumUnlimited": "Premium: unbegrenzte Kamera-Einheiten",
       "movesLeft": "Noch {} kostenlose Einzelübungs-Tests",
       "movesUsed": "Einzelübungs-Tests aufgebraucht · Kamera-Einheiten zählen separat",
       "betaFree": "Diese Übung verbraucht keinen Gratis-Versuch",
-      "notOnDevice": "No camera-coached move is available on this device yet.",
-      "howTitle": "How it works",
-      "how1": "Place your phone",
-      "how1Sub": "About 2 m away, at the angle the move needs.",
-      "how2": "Calibration",
-      "how2Sub": "Hold still for a few seconds so the coach can learn your frame.",
-      "how3": "Move and get feedback",
-      "how3Sub": "Reps, range and the form cues we can measure arrive live.",
-      "capTitle": "What the coach can do",
-      "exercisesTitle": "Camera-coached moves",
-      "moreSoon": "Weitere Übungen kommen nach und nach dazu.",
-      "trustTitle": "Trust and privacy",
-      "criteriaTitle": "When do we call a move 'validated'?",
-      "criteriaBody": "A move keeps its beta label until tests with at least 15 people meet these criteria:",
-      "c1": "Rep counting at least 95% accurate",
-      "c2": "At least 80% of form errors detected",
-      "c3": "False alerts at most 10%",
-      "c4": "'Can't see you' at most 15% of the time",
-      "c5": "Results are compared with physiotherapist observation",
-      "privacyTitle": "Your video stays on your device",
-      "privacyBody": "Camera frames are processed only on your phone; they're never recorded or sent to a server. Only session summaries like reps and range are stored.",
       "privacyShort": "Video is processed on-device and never recorded.",
       "betaTitle": "Mit dem Kamera-Coach starten",
       "betaBody": "Stell dein Handy stabil ab und bleib ganz im Bild. Zählung und Tipps dienen als Orientierung; hör bei Schmerzen auf.",
       "startBeta": "Starten",
-      "measuresTitle": "Was die Kamera hier misst",
+      "measuresTitle": "Bei dieser Übung erfasst die Kamera",
       "measures": {
-        "reps": "Wiederholungen",
+        "reps": "Anzahl der Wiederholungen",
         "range": "Bewegungsumfang des Hauptgelenkwinkels (eine Kamera, 2D; ungefähr)",
-        "hold": "Haltezeit in Position",
-        "movement": "Nur, ob du dich bewegst (keine Wiederholungen oder Technik)",
-        "formBeta": "Einige Technik-Hinweise (keine vollständige Technikanalyse)"
+        "hold": "Zeit in der Position",
+        "movement": "Zeit, in der du dich bewegst (keine Wiederholungen oder Technik)",
+        "formBeta": "Einige Technik-Hinweise (Beta; keine vollständige Technikanalyse)"
       },
       "trialsOver": "Deine kostenlosen Kamera-Einheiten sind aufgebraucht. Mit Premium unbegrenzt nutzen.",
       "noFreeNow": "Gerade hast du keine kostenlose Kamera-Einheit. Du kannst ohne Kamera weitermachen.",
@@ -1733,20 +1719,6 @@
       "sessionsLeft": "Noch {} kostenlose Kamera-Einheiten",
       "weeklyReady": "Die kostenlose Kamera-Einheit dieser Woche ist bereit",
       "nextFreeShort": "Nächste kostenlose Kamera-Einheit: {}"
-    },
-    "cap": {
-      "repsAndRange": "Reps and range of motion",
-      "formCues": "Form cues",
-      "symmetry": "Left-right comparison",
-      "tempo": "Tempo analysis",
-      "report": "Post-session movement report"
-    },
-    "capSub": {
-      "repsAndRange": "Phase-based counting, range from joint angles",
-      "formCues": "For errors a camera can measure reliably",
-      "symmetry": "Compares range on both sides",
-      "tempo": "Lowering and rising times",
-      "report": "Measured values and detection confidence"
     },
     "cue": {
       "rep": "{}",
@@ -1939,7 +1911,7 @@
       "guest": "Evenly user",
       "free": "Free",
       "premium": "Premium",
-      "premiumSub": "All programs, unlimited camera coach, every breath and sound",
+      "premiumSub": "Alle Programme, unbegrenzter Kamera-Coach, alle Atemübungen und Klänge",
       "plan": "Your plan",
       "editPlan": "Edit my plan",
       "prefs": "Preferences",
@@ -1981,7 +1953,7 @@
       "f1": "Deine komplette persönliche Reise",
       "f1Sub": "Ein Plan, der jede Woche mit dir wächst, alle fertigen Programme und eigene Einheiten",
       "f2": "Unbegrenzter Kamera-Coach",
-      "f2Sub": "Prüfe deine Ausführung bei gemessenen Übungen so oft du willst",
+      "f2Sub": "Nutze die Kamera bei unterstützten Übungen so oft du willst",
       "f3": "Alle Atemübungen und Klänge",
       "f3Sub": "Gesperrte Atemübungen und lange Klangspuren",
       "f4": "Schlafanalyse und Tagebuch",
@@ -2015,8 +1987,8 @@
       "pricesFailed": "Preise konnten nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.",
       "retry": "Erneut versuchen",
       "continueFree": "Kostenlos weiter",
-      "p1": "Jede Wiederholung in guter Form",
-      "p1Sub": "Der unbegrenzte KI-Kamera-Coach zählt deine Wiederholungen und gibt sofort Tipps zur Form.",
+      "p1": "Kamera-Tracking bei unterstützten Übungen",
+      "p1Sub": "Der unbegrenzte KI-Kamera-Coach erfasst bei unterstützten Übungen Wiederholungen, Halte- oder Bewegungszeit.",
       "p2": "Ein Plan für dich, der sich mit dir verändert",
       "p2Sub": "Unbegrenzte persönliche Reise: passt sich deinem Ziel (Abnehmen, Haltung, Kraft, Beweglichkeit) und deinem Feedback nach jeder Einheit an.",
       "p3": "Fortschritt sehen, motiviert bleiben",
@@ -2038,7 +2010,7 @@
         "conditioning": "Ein Plan für dich, der deine Ausdauer Schritt für Schritt steigert",
         "balance": "Ein Plan für dich, der dein Gleichgewicht und deine Sicherheit in Bewegung stärkt"
       },
-      "heroSub": "Unbegrenzter persönlicher Plan, Kamera-Coach in jeder Einheit und alle Programme an einem Ort.",
+      "heroSub": "Unbegrenzter persönlicher Plan, Kamera-Coach bei unterstützten Übungen und alle Programme an einem Ort.",
       "cmpFree": "Kostenlos",
       "cmpUnlimited": "Unbegrenzt",
       "cmpAll": "Alle",
@@ -2543,19 +2515,6 @@
         "p3a": "Von einer Physiotherapeutin bzw. einem Physiotherapeuten entwickelt",
         "p3b": "Zu schwer? Mit einem Tipp leichter machen"
       },
-      "coach": {
-        "o1": "AI-Coach",
-        "t1": "Dein Handy wird zum Trainer",
-        "b1": "Die Kamera verfolgt deine Bewegung, zählt Wiederholungen und gibt Live-Tipps zur Technik. Die Einrichtung dauert Sekunden:",
-        "p1a": "Handy etwa 2 Meter entfernt stabil aufstellen",
-        "p1b": "Dein ganzer Körper sollte im Bild sein",
-        "p1c": "Wähle einen hellen Ort",
-        "o2": "Live-Feedback",
-        "t2": "Du bewegst dich, der Coach schaut zu",
-        "b2": "Wiederholungen und Bewegungsumfang kommen per Stimme und auf dem Bildschirm; braucht deine Technik eine Korrektur, sagt es der Coach.",
-        "p2a": "Wiederholungen werden automatisch gezählt",
-        "p2b": "Das Bild wird auf dem Gerät verarbeitet, nie gespeichert"
-      },
       "mind": {
         "o1": "Mind",
         "t1": "Eine Pause für den Kopf",
@@ -2574,7 +2533,25 @@
         "b1": "Deine Bewegungs- und Atemeinheiten, deine Serie und dein Fortschritt an einem Ort.",
         "p1a": "Wochenkalender und Serie",
         "p1b": "Sieh, wie du dich mit der Zeit verbesserst"
+      },
+      "camera": {
+        "o1": "KI-Coach",
+        "t1": "Kamera in Sekunden einrichten",
+        "b1": "Bei unterstützten Übungen erfasst die Kamera Wiederholungen, Haltezeit oder Bewegungszeit. Jede Übung zeigt nur, was sie messen kann.",
+        "p1a": "Handy etwa 2 Meter entfernt stabil aufstellen",
+        "p1b": "Dein ganzer Körper sollte im Bild sein",
+        "p1c": "Wähle einen hellen Ort",
+        "o2": "Datenschutz",
+        "t2": "Dein Bild bleibt auf deinem Gerät",
+        "b2": "Das Kamerabild wird nur auf deinem Handy verarbeitet; es wird weder gespeichert noch gesendet. Gespeichert werden nur Zusammenfassungen wie Wiederholungen und Zeit.",
+        "p2a": "Der Kamerazugriff wird nur während der Einheit genutzt",
+        "p2b": "Wenn du es nicht erlaubst, läuft das Training ohne Kamera weiter"
       }
+    },
+    "count": {
+      "main": "{} Hauptübungen",
+      "main1": "1 Hauptübung",
+      "total": "{} Schritte inkl. Aufwärmen"
     }
   }
 }

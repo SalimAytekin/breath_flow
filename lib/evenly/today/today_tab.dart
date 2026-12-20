@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../features/body/application/body_state.dart';
-import '../../features/body/data/body_content.dart';
 import '../../features/body/domain/body_models.dart';
 import '../../features/body/ui/body_common.dart';
 import '../../features/body/ui/body_labels.dart';
@@ -12,8 +11,6 @@ import '../../features/body/ui/checkpoint_screen.dart';
 import '../../features/body/ui/coach_message_widgets.dart';
 import '../../features/body/ui/gains_widgets.dart';
 import '../../features/body/ui/journey_widgets.dart';
-import '../../features/coach/application/coach_catalog.dart';
-import '../access/evenly_access.dart';
 import '../assets/evenly_assets.dart';
 import '../mind/mind_catalog.dart';
 import '../mind/mind_need_card.dart';
@@ -36,7 +33,6 @@ class TodayTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scope = EvenlyShellScope.maybeOf(context);
     final locale = context.locale.toString();
     final date = DateFormat('EEEE, d MMMM', locale).format(DateTime.now());
     return EvTabEntrance(
@@ -101,11 +97,6 @@ class TodayTab extends StatelessWidget {
                       separatorBuilder: (_, __) => const SizedBox(width: 10),
                       itemBuilder: (_, i) => _QuickTile(program: quick[i]),
                     ),
-                  ),
-                  EvSectionHeader('ev.today.coachTitle'.tr()),
-                  Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
-                    child: _CoachTeaser(content: content, onTap: () => scope?.goTab(EvenlyTabs.coach)),
                   ),
                   EvSectionHeader('ev.today.mindFor'.tr()),
                   MindNeedRow(needs: MindCatalog.forHour(now.hour)),
@@ -272,55 +263,6 @@ class _QuickTile extends StatelessWidget {
             Text(minutesLabel(minutes), style: EvenlyText.small.copyWith(color: EvenlyColors.textBody)),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _CoachTeaser extends StatelessWidget {
-  final BodyContent content;
-  final VoidCallback onTap;
-  const _CoachTeaser({required this.content, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final access = context.watch<CoachAccess>();
-    final catalog = CoachCatalog(content);
-    final beta = catalog.tryable.length;
-    return EvOverlayCard(
-      slot: EvenlyAssets.coachTeaser,
-      topSpace: 130,
-      onTap: onTap,
-      scrimColor: const Color(0xFF151A21),
-      borderColor: EvenlyColors.coach.withValues(alpha: 0.3),
-      fallback: EvenlyColors.coach,
-      fallbackIcon: Icons.center_focus_strong_rounded,
-      padding: const EdgeInsets.fromLTRB(18, 0, 12, 16),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Flexible(child: Text('ev.coach.name'.tr(), style: EvenlyText.subheading, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                  ],
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  beta == 0
-                      ? 'ev.today.coachSubNone'.tr()
-                      : 'ev.today.coachSub'.tr(args: [coachAllowanceText(context, access, context.watch<EvenlyAccess>().isPremium)]),
-                  style: EvenlyText.small,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
-            ),
-          ),
-          const Icon(Icons.chevron_right_rounded, color: EvenlyColors.coach),
-        ],
       ),
     );
   }

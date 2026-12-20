@@ -226,7 +226,6 @@ void main() {
         ));
       return _journey(const BodyTab(), progress: p);
     },
-    'coach': () => const CoachTab(),
     'progress': () => const ProgressTab(),
     'progressCoach': () => ChangeNotifierProvider(
           create: (_) => CoachHistory(persist: false)
@@ -311,8 +310,9 @@ void main() {
         completedItems: 6,
       ));
     },
-    for (final tab in [EvenlyTabs.today, EvenlyTabs.body, EvenlyTabs.coach, EvenlyTabs.mind, EvenlyTabs.progress])
+    for (final tab in [EvenlyTabs.today, EvenlyTabs.body, EvenlyTabs.mind, EvenlyTabs.progress])
       'intro$tab': () => Builder(builder: (_) => EvIntroScreen(spec: EvTabIntros.forTab(tab)!)),
+    'introCamera': () => Builder(builder: (_) => EvIntroScreen(spec: EvTabIntros.camera())),
     'summary': () => SessionSummaryScreen(
           session: content.builder.build(content.program('upright_easy')!, 0, const BuildContextData()),
           seconds: 600,

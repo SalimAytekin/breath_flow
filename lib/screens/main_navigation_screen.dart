@@ -37,7 +37,6 @@ with TickerProviderStateMixin {
   static const List<Widget> _tabs = <Widget>[
     RepaintBoundary(child: TodayTab()),
     RepaintBoundary(child: BodyTab()),
-    RepaintBoundary(child: CoachTab()),
     RepaintBoundary(child: MindTab()),
     RepaintBoundary(child: ProgressTab()),
   ];
@@ -188,7 +187,7 @@ with TickerProviderStateMixin {
     await EvTabIntros.maybeShow(context, tab);
   }
 
-  static const _tabNames = ['today', 'body', 'coach', 'mind', 'progress'];
+  static const _tabNames = EvenlyTabs.names;
 
   void _openProfile() {
     _stopMixerSoundsOnNavigation();
@@ -227,6 +226,11 @@ Widget build(BuildContext context) {
         canPop: false, // Geri tuşu davranışını kontrol et
         onPopInvoked: (didPop) {
           if (!didPop) {
+            // Başka bir sekmedeyken geri tuşu önce Bugün'e döner.
+            if (_selectedIndex != EvenlyTabs.today) {
+              _onItemTapped(EvenlyTabs.today);
+              return;
+            }
             // 🎵 Geri tuşu basıldığında mixer seslerini durdur
             _stopMixerSoundsOnNavigation();
             // Uygulamadan çık
@@ -244,7 +248,7 @@ Widget build(BuildContext context) {
               body: FadeTransition(
                 opacity: _fadeAnimation,
                 // Sekmeler const ve IndexedStack'te canlı: yalnız `.tr()` kullanan
-                // sekmeler (Mind, AI Koç) dil değişince yeniden çizilmiyor, eski
+                // sekmeler (ör. Mind) dil değişince yeniden çizilmiyor, eski
                 // dilde kalıyordu. Dil değişince sekmeler yeniden kurulur.
                 child: IndexedStack(key: ValueKey(context.locale.toString()), index: _selectedIndex, children: _tabs),
               ),

@@ -1387,10 +1387,12 @@
       "validated": "Camera coach",
       "betaShort": "Camera",
       "androidOnly": "Camera · Android",
-      "betaDesc": "You can do this move with the camera coach: it counts your reps and gives live tips.",
-      "betaPlatform": "The camera coach for this move is currently available on Android only.",
-      "devDesc": "Follow the images and steps for this move; the camera coach isn't used here.",
-      "validatedDesc": "The camera coach met our accuracy criteria for this move."
+      "betaPlatform": "The camera coach for this move isn't available on this device yet; you can do it without the camera.",
+      "validatedDesc": "The camera coach met our accuracy criteria for this move.",
+      "tagReps": "Camera · rep count",
+      "tagHold": "Camera · hold time",
+      "tagMovement": "Camera · movement time",
+      "iosOnly": "Camera · iPhone"
     },
     "area": {
       "ankles": "Ankles",
@@ -1486,7 +1488,10 @@
       "noEquipment": "No equipment",
       "cameraOnly": "Camera coach",
       "count": "{} moves",
-      "empty": "No moves match these filters."
+      "empty": "No moves match these filters.",
+      "allLevels": "All levels",
+      "hiddenByFilters": "Filters are hiding {} results",
+      "clearFilters": "Clear filters"
     },
     "ex": {
       "try": "Try this move",
@@ -1512,7 +1517,11 @@
     "length": {
       "short": "Short",
       "standard": "Standard",
-      "long": "Long"
+      "long": "Long",
+      "diffSets": "Same time, more sets",
+      "diffMoves": "Same time, different moves",
+      "diffDosage": "Same time, different reps/time",
+      "single": "One option today: {} · within safe limits"
     },
     "player": {
       "start": "Start session",
@@ -1545,7 +1554,11 @@
       "skip": "Skip",
       "startNow": "Start now",
       "voice": "Voice guide",
-      "tempoNote": "Tempo counter · {} s/rep · not camera-counted"
+      "tempoNote": "Tempo counter · {} s/rep · not camera-counted",
+      "startWithCoach": "Start with AI Coach",
+      "coachMoves": "The camera tracks {} moves",
+      "coachMoves1": "The camera tracks 1 move",
+      "cameraHelp": "How does the camera work?"
     },
     "voice": {
       "getReady": "Get ready. {}",
@@ -1601,7 +1614,7 @@
       "helloSub": "I'm a movement coach designed by a physiotherapist. Let's get to know you and build the right start.",
       "point1": "A plan built around your goal and time",
       "point2": "Moves adapted to your preferences",
-      "point3": "Form coaching with your camera",
+      "point3": "Camera tracking on supported moves",
       "time": "No medical questions. Takes about 2 minutes.",
       "goalsTitle": "What brings you here?",
       "goalsSub": "Pick up to 3 goals; the order sets priority.",
@@ -1657,9 +1670,6 @@
       "meetBody": "Tell us your goal, time and preferences, and we'll prepare your first session.",
       "suggested": "Suggested for you",
       "quick": "Quick breaks",
-      "coachTitle": "Camera coaching",
-      "coachSub": "Check your form with your camera · {}",
-      "coachSubNone": "The camera coach isn't available on this device.",
       "mindTitle": "Breath and relaxation",
       "mindSub": "Breathing, sounds and sleep",
       "focusTitle": "Today's focus",
@@ -1698,47 +1708,23 @@
     },
     "coach": {
       "name": "AI Movement Coach",
-      "heroTitle": "Check your form in real time",
-      "heroBody": "Your phone's camera follows your movement on your device; it measures range, counts reps and gives live tips.",
-      "tryWith": "Try: {}",
       "tryShort": "Try with camera",
       "trialsLeft": "You have {} free trials left",
       "premiumUnlimited": "Premium: unlimited camera sessions",
       "movesLeft": "{} free single-move tries left",
       "movesUsed": "Single-move tries used · camera sessions are counted separately",
       "betaFree": "This move doesn't use up a free try",
-      "notOnDevice": "No camera-coached move is available on this device yet.",
-      "howTitle": "How it works",
-      "how1": "Place your phone",
-      "how1Sub": "About 2 m away, at the angle the move needs.",
-      "how2": "Calibration",
-      "how2Sub": "Hold still for a few seconds so the coach can learn your frame.",
-      "how3": "Move and get feedback",
-      "how3Sub": "Reps, range and the form cues we can measure arrive live.",
-      "capTitle": "What the coach can do",
-      "exercisesTitle": "Camera-coached moves",
-      "moreSoon": "More moves will be added over time.",
-      "trustTitle": "Trust and privacy",
-      "criteriaTitle": "When do we call a move 'validated'?",
-      "criteriaBody": "A move keeps its beta label until tests with at least 15 people meet these criteria:",
-      "c1": "Rep counting at least 95% accurate",
-      "c2": "At least 80% of form errors detected",
-      "c3": "False alerts at most 10%",
-      "c4": "'Can't see you' at most 15% of the time",
-      "c5": "Results are compared with physiotherapist observation",
-      "privacyTitle": "Your video stays on your device",
-      "privacyBody": "Camera frames are processed only on your phone; they're never recorded or sent to a server. Only session summaries like reps and range are stored.",
       "privacyShort": "Video is processed on-device and never recorded.",
       "betaTitle": "Start with the camera coach",
       "betaBody": "Place your phone somewhere steady and keep your whole body in frame. Counts and tips are a guide; stop if you feel pain.",
       "startBeta": "Start",
-      "measuresTitle": "What the camera measures here",
+      "measuresTitle": "In this move the camera tracks",
       "measures": {
         "reps": "Rep count",
-        "range": "Range of the main joint angle (single camera, 2D; approximate)",
+        "range": "Range of motion of the main joint angle (single camera, 2D; approximate)",
         "hold": "Time held in position",
-        "movement": "Only whether you are moving (no reps or form)",
-        "formBeta": "Some form tips (not a full form analysis)"
+        "movement": "Time you keep moving (no reps or form)",
+        "formBeta": "Some form alerts (beta; not a full form analysis)"
       },
       "trialsOver": "Your free camera sessions are used up. Go Premium for unlimited use.",
       "noFreeNow": "You have no free camera session right now. You can keep going without the camera.",
@@ -1746,20 +1732,6 @@
       "sessionsLeft": "{} free camera sessions left",
       "weeklyReady": "This week's free camera session is ready",
       "nextFreeShort": "Next free camera session: {}"
-    },
-    "cap": {
-      "repsAndRange": "Reps and range of motion",
-      "formCues": "Form cues",
-      "symmetry": "Left-right comparison",
-      "tempo": "Tempo analysis",
-      "report": "Post-session movement report"
-    },
-    "capSub": {
-      "repsAndRange": "Phase-based counting, range from joint angles",
-      "formCues": "For errors a camera can measure reliably",
-      "symmetry": "Compares range on both sides",
-      "tempo": "Lowering and rising times",
-      "report": "Measured values and detection confidence"
     },
     "cue": {
       "rep": "{}",
@@ -1994,7 +1966,7 @@
       "f1": "Your full personal journey",
       "f1Sub": "A plan that progresses with you every week, all ready-made programs and your own sessions",
       "f2": "Unlimited camera coach",
-      "f2Sub": "Check your form as often as you like on measured moves",
+      "f2Sub": "Use the camera as often as you like on supported moves",
       "f3": "Every breathing exercise and sound",
       "f3Sub": "Locked breaths and long sound tracks",
       "f4": "Sleep insights and journal",
@@ -2028,8 +2000,8 @@
       "pricesFailed": "Prices couldn't load. Check your connection and try again.",
       "retry": "Try again",
       "continueFree": "Continue for free",
-      "p1": "Do every rep with good form",
-      "p1Sub": "The unlimited AI camera coach counts your reps and gives instant form tips.",
+      "p1": "Camera tracking on supported moves",
+      "p1Sub": "The unlimited AI camera coach tracks your reps, hold or movement time on supported moves.",
       "p2": "A plan written for you that adapts with you",
       "p2Sub": "Unlimited personal journey: adjusted to your goal (weight loss, posture, strength, flexibility) and your feedback after every session.",
       "p3": "See your progress, stay motivated",
@@ -2051,7 +2023,7 @@
         "conditioning": "A plan made for you that builds your fitness step by step",
         "balance": "A plan made for you that supports your balance and confidence in movement"
       },
-      "heroSub": "Unlimited personal plan, a camera coach in every session and all programs in one place.",
+      "heroSub": "Unlimited personal plan, a camera coach on supported moves and all programs in one place.",
       "cmpFree": "Free",
       "cmpUnlimited": "Unlimited",
       "cmpAll": "All",
@@ -2556,19 +2528,6 @@
         "p3a": "Designed by a physiotherapist",
         "p3b": "Too hard? Make it easier with one tap"
       },
-      "coach": {
-        "o1": "AI Coach",
-        "t1": "Your phone becomes your trainer",
-        "b1": "The camera follows your movement, counts your reps and gives live form tips. Setup takes seconds:",
-        "p1a": "Place your phone about 2 meters away, steady",
-        "p1b": "Keep your whole body in frame",
-        "p1c": "Choose a well-lit spot",
-        "o2": "Live feedback",
-        "t2": "You move, the coach watches",
-        "b2": "Reps and range of motion come by voice and on screen; if your form needs a fix, the coach tells you.",
-        "p2a": "Reps are counted automatically",
-        "p2b": "Video is processed on your device, never recorded"
-      },
       "mind": {
         "o1": "Mind",
         "t1": "A break for your mind",
@@ -2587,7 +2546,25 @@
         "b1": "Your movement and breathing sessions, your streak and your progress, all in one place.",
         "p1a": "Weekly calendar and streak",
         "p1b": "See how you improve over time"
+      },
+      "camera": {
+        "o1": "AI Coach",
+        "t1": "Set up the camera in seconds",
+        "b1": "On supported moves the camera tracks your reps, hold time or movement time. Each move only shows what it can measure.",
+        "p1a": "Place your phone about 2 meters away, steady",
+        "p1b": "Keep your whole body in frame",
+        "p1c": "Choose a well-lit spot",
+        "o2": "Privacy",
+        "t2": "Your video stays on your device",
+        "b2": "Camera video is processed only on your phone; it is never recorded or sent. Only session summaries such as reps and time are kept.",
+        "p2a": "Camera access is used only during the session",
+        "p2b": "If you don't allow it, the workout continues without the camera"
       }
+    },
+    "count": {
+      "main": "{} main moves",
+      "main1": "1 main move",
+      "total": "{} steps incl. warm-up"
     }
   }
 }

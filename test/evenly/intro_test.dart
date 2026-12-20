@@ -100,9 +100,22 @@ void main() {
     expect(find.text('İkinci'), findsNothing);
   });
 
-  test('her sekmenin tanıtımı var', () {
-    for (final t in [EvenlyTabs.today, EvenlyTabs.body, EvenlyTabs.coach, EvenlyTabs.mind, EvenlyTabs.progress]) {
+  test('dört sekmenin tanıtımı var; kamera tanıtımı ayrı', () {
+    for (final t in [EvenlyTabs.today, EvenlyTabs.body, EvenlyTabs.mind, EvenlyTabs.progress]) {
       expect(EvTabIntros.forTab(t), isNotNull);
+    }
+    expect(EvTabIntros.forTab(4), isNull);
+    expect(EvTabIntros.camera().id, 'camera');
+  });
+
+  test('sekme adları: eski "coach" hedefi Body\'ye gider, Mind Progress\'e kaymaz', () {
+    expect(EvenlyTabs.names, ['today', 'body', 'mind', 'progress']);
+    expect(EvenlyTabs.byName('coach'), EvenlyTabs.body);
+    expect(EvenlyTabs.byName('mind'), EvenlyTabs.mind);
+    expect(EvenlyTabs.byName('progress'), EvenlyTabs.progress);
+    expect(EvenlyTabs.byName('x'), isNull);
+    for (var i = 0; i < EvenlyTabs.names.length; i++) {
+      expect(EvenlyTabs.byName(EvenlyTabs.names[i]), i);
     }
   });
 }

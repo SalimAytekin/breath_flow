@@ -9,6 +9,7 @@ import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
 import '../domain/body_models.dart';
+import '../domain/library_search.dart';
 import 'body_common.dart';
 import 'body_labels.dart';
 
@@ -38,6 +39,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   /// Tek ekipman filtresi (dambıl, halter, bant); "Ekipmansız" ile birlikte seçilmez.
   Equipment? _gear;
   bool _cameraOnly = false;
+  int? _level;
   String? _area;
   String _q = '';
   final List<String> _sel = [];
@@ -64,30 +66,17 @@ class _LibraryScreenState extends State<LibraryScreen> {
               onPressed: _sel.isEmpty ? null : () => Navigator.of(context).pop(List.of(_sel)),
             ),
       child: ContentGate(builder: (content) {
-        final q = _q.trim().toLowerCase();
-        final list = content.exerciseList.where((e) {
-          if (_cat != null && e.category != _cat) return false;
-          // Nefes egzersizleri Mind'da; Body kütüphanesinde listelenmez.
-          if (e.isBreathing) return false;
-          if (_goal != null && !e.goals.contains(_goal)) return false;
-          if (_area != null && !e.areas.contains(_area)) return false;
-          if (_noEquipment && e.equipment.any((x) => x != Equipment.none && x != Equipment.wall)) return false;
-          if (_gear != null && !e.equipment.contains(_gear)) return false;
-          if (_cameraOnly && e.camera.status == CameraStatus.none) return false;
-          if (q.isNotEmpty && !e.name.of(lang).toLowerCase().contains(q) && !e.name.of('en').toLowerCase().contains(q)) {
-            return false;
-          }
-          return true;
-        }).toList()
-          ..sort((a, b) {
-            // Seçerken favoriler önce.
-            final f = (favs.contains(b.id) ? 1 : 0) - (favs.contains(a.id) ? 1 : 0);
-            if (f != 0) return f;
-            final c = a.category.index.compareTo(b.category.index);
-            if (c != 0) return c;
-            final l = a.level.compareTo(b.level);
-            return l != 0 ? l : a.name.of(lang).compareTo(b.name.of(lang));
-          });
+        final filter = LibraryFilter(
+          category: _cat,
+          goal: _goal,
+          area: _area,
+          noEquipment: _noEquipment,
+          gear: _gear,
+          cameraOnly: _cameraOnly,
+          level: _level,
+        );
+        final list = searchLibrary(content.exerciseList, filter, _q, lang, favorites: favs);
+        final hidden = hiddenByFilters(content.exerciseList, filter, _q, lang);
         return CustomScrollView(
           slivers: [
             SliverToBoxAdapter(
@@ -154,12 +143,41 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     onTap: () => setState(() => _cameraOnly = !_cameraOnly)),
               ]),
             ),
+            const SliverToBoxAdapter(child: SizedBox(height: 8)),
+            SliverToBoxAdapter(
+              child: _chipRow([
+                EvChip('ev.lib.allLevels'.tr(), selected: _level == null, onTap: () => setState(() => _level = null)),
+                for (final l in const [1, 2, 3])
+                  EvChip(levelLabel(l), selected: _level == l, onTap: () => setState(() => _level = _level == l ? null : l)),
+              ]),
+            ),
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 16, EvenlySpace.page, 4),
                 child: Text('ev.lib.count'.tr(args: ['${list.length}']), style: EvenlyText.small),
               ),
             ),
+            if (hidden > 0)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 2, EvenlySpace.page, 4),
+                  child: Row(children: [
+                    Expanded(child: Text('ev.lib.hiddenByFilters'.tr(args: ['$hidden']), style: EvenlyText.small)),
+                    TextButton(
+                      onPressed: () => setState(() {
+                        _cat = null;
+                        _goal = null;
+                        _area = null;
+                        _noEquipment = false;
+                        _gear = null;
+                        _cameraOnly = false;
+                        _level = null;
+                      }),
+                      child: Text('ev.lib.clearFilters'.tr()),
+                    ),
+                  ]),
+                ),
+              ),
             if (list.isEmpty)
               SliverToBoxAdapter(
                 child: Padding(

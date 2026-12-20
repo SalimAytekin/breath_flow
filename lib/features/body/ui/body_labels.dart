@@ -2,7 +2,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../../evenly/theme/evenly_theme.dart';
+import '../../coach/application/coach_support.dart';
 import '../domain/body_models.dart';
+import '../domain/session_options.dart';
 
 /// Enum → çeviri anahtarı, ikon ve renk eşlemeleri. Metinler
 /// `assets/translations/*.json` içindeki `ev.*` anahtarlarındadır.
@@ -75,6 +77,47 @@ String areaLabel(String area) {
   final v = key.tr();
   return v == key ? area : v;
 }
+
+/// Hareket satırındaki kamera etiketi: metin ve renk. Destek yoksa null.
+/// Tek kaynak [coachSupportOf]; etiket yalnız kameranın gerçekten ölçtüğü ana
+/// şeyi söyler (tekrar / tutuş süresi / hareket süresi).
+(String, Color)? coachTagOf(Exercise e) => switch (coachSupportOf(e)) {
+      CoachSupport.none => null,
+      CoachSupport.otherPlatform => (
+          e.camera.platforms.contains('android') ? 'ev.camera.androidOnly'.tr() : 'ev.camera.iosOnly'.tr(),
+          EvenlyColors.textMuted
+        ),
+      CoachSupport.available => (
+          switch (coachPrimaryMeasure(e)) {
+            'hold' => 'ev.camera.tagHold'.tr(),
+            'movement' => 'ev.camera.tagMovement'.tr(),
+            _ => 'ev.camera.tagReps'.tr(),
+          },
+          EvenlyColors.coach
+        ),
+    };
+
+/// Kart ve önizlemenin ortak sayım metni: "5 ana hareket · toplam 16 adım".
+String sessionCountsLabel(SessionCounts c) {
+  final main = c.mainMoves == 1 ? 'ev.count.main1'.tr() : 'ev.count.main'.tr(args: ['${c.mainMoves}']);
+  if (!c.hasExtras) return main;
+  return '$main · ${'ev.count.total'.tr(args: ['${c.totalItems}'])}';
+}
+
+/// "Kamera 3 hareketi izler" (tekil/çoğul ayrı).
+String coachMovesLabel(int n) => n == 1 ? 'ev.player.coachMoves1'.tr() : 'ev.player.coachMoves'.tr(args: ['$n']);
+
+/// Kameranın bu harekette ölçtükleri, okunur metin olarak.
+List<String> coachMeasureLabels(Exercise e) => [
+      for (final m in coachMeasuresOf(e))
+        switch (m) {
+          'reps' => 'ev.coach.measures.reps'.tr(),
+          'range' => 'ev.coach.measures.range'.tr(),
+          'hold' => 'ev.coach.measures.hold'.tr(),
+          'movement' => 'ev.coach.measures.movement'.tr(),
+          _ => 'ev.coach.measures.formBeta'.tr(),
+        },
+    ];
 
 extension CameraUi on CameraStatus {
   String get label => 'ev.camera.$name'.tr();

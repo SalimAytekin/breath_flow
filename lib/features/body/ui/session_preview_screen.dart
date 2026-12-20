@@ -4,7 +4,9 @@ import 'package:provider/provider.dart';
 
 import '../../../evenly/access/evenly_access.dart';
 import '../../../evenly/access/free_tier.dart';
-import '../../../evenly/premium/intro_paywall.dart';
+import '../../../evenly/intro/ev_intros.dart';
+import '../../coach/application/coach_support.dart';
+import '../domain/session_options.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
@@ -48,22 +50,9 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
   /// (yuva ya da hareket id, yeni hareket id; null = bugün atla)
   final List<(String, String?)> _ops = [];
 
-  /// "Başla"ya basıldı: geri dönüş değil, tanıtım premium ekranı gösterilmez.
-  bool _starting = false;
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.isJourney) IntroPaywall.markPlanSeen();
-  }
-
-  /// Kişisel programını görüp seansa başlamadan dönen kullanıcıya tanıtım
-  /// premium ekranı bir kez (seansın ortasında ya da sonunda değil).
-  void _onPop(bool didPop) {
-    if (!didPop || _starting || !widget.isJourney) return;
-    final nav = Navigator.of(context);
-    Future.microtask(() => IntroPaywall.maybeShow(nav.context));
-  }
+  // Önizlemeden geri çıkışta artık Premium teklifi gösterilmez (UX V2 §4):
+  // teklif ilk başarılı tam antrenman sonucundan sonra bir kez açılır
+  // (bkz. IntroPaywall.maybeShowAfterSession).
 
   Readiness _todayFor(SessionLength l) => _today.copyWith(minutes: lengthMinutes(context.read<BodyProfile>().minutes, l));
 
@@ -131,8 +120,13 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
             ? v2Sessions[l]!.built
             : (p == null ? buildJourneySession(context, length: l) : buildFor(context, p, widget.sessionIndex, length: l))
     };
-    final s = sessions[_length]!;
-    final js = v2Sessions?[_length];
+    // Aynı içerik ve dozu veren uzunluklar tek seçenek olur; seçim ve oynatıcı
+    // aynı seansı kullanır (UX V2 · D4).
+    final choices = distinctLengths(sessions);
+    final length = resolveLength(choices, _length);
+    final s = sessions[length]!;
+    final js = v2Sessions?[length];
+    final counts = sessionCounts(s);
     final blocked = js?.blockedReason == 'screening' || js?.blockedReason == 'screeningMissing';
     final step = progress.intensityFor(p?.id ?? BodyProgress.journeyId);
     final plan = p == null ? journeyPlan(context) : null;
@@ -141,44 +135,57 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
     // Ön izleme ücretsiz; kilit yalnız "Başla"da.
     final locked = p == null ? !journeySessionOpen(context) : !programSessionOpen(context, p);
     final source = p == null ? 'journey' : 'program';
-    final coachText = !premium && SessionPlayerScreen.coachAvailable(s) ? coachAllowanceText(context, context.watch<CoachAccess>(), false) : null;
+    final withCoach = s.items.isNotEmpty && SessionPlayerScreen.coachAvailable(s);
+    final coachText = !premium && withCoach ? coachAllowanceText(context, context.watch<CoachAccess>(), false) : null;
     final levelChanges = js == null ? const <ItemInfo>[] : js.info.where((i) => i.levelChange != 0).toList();
-    return PopScope(
-      onPopInvokedWithResult: (didPop, _) => _onPop(didPop),
-      child: EvPage(
+    return EvPage(
       title: p?.name.of(lang) ?? 'ev.journey.title'.tr(),
       bottom: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (locked)
           EvButton('ev.pay.unlockStart'.tr(), icon: Icons.lock_open_rounded, onPressed: s.items.isEmpty ? null : () => showEvenlyPremium(context, source: source))
         else
         EvButton(
-          'ev.player.start'.tr(),
-          icon: SessionPlayerScreen.coachAvailable(s) ? Icons.videocam_rounded : Icons.play_arrow_rounded,
-          kind: SessionPlayerScreen.coachAvailable(s) ? EvButtonKind.coach : EvButtonKind.primary,
+          withCoach ? 'ev.player.startWithCoach'.tr() : 'ev.player.start'.tr(),
+          icon: withCoach ? Icons.videocam_rounded : Icons.play_arrow_rounded,
+          kind: withCoach ? EvButtonKind.coach : EvButtonKind.primary,
           onPressed: s.items.isEmpty
               ? null
               : () async {
                   final nav = Navigator.of(context);
-                  _starting = true;
                   final coach = await SessionPlayerScreen.wantsCoach(context, s);
                   nav.pushReplacement(EvPageRoute(
                       builder: (_) => SessionPlayerScreen(session: s, coach: coach, journey: js, lowEnergy: js != null && _today.energy == Energy.low)));
                 },
         ),
-        if (!locked && s.items.isNotEmpty && SessionPlayerScreen.coachAvailable(s)) ...[
+        if (!locked && withCoach) ...[
           const SizedBox(height: 6),
-          Text(coachText ?? 'ev.player.coachBeta'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
-          const SizedBox(height: 4),
-          EvButton(
-            'ev.player.noCamera'.tr(),
-            kind: EvButtonKind.ghost,
-            icon: Icons.play_arrow_rounded,
-            onPressed: () {
-              _starting = true;
-              Navigator.of(context).pushReplacement(EvPageRoute(
-                  builder: (_) => SessionPlayerScreen(session: s, journey: js, lowEnergy: js != null && _today.energy == Energy.low)));
-            },
+          Text(
+            [
+              coachMovesLabel(coachMovesIn(s.items.map((i) => i.exercise))),
+              coachText ?? 'ev.player.coachBeta'.tr(),
+            ].join(' · '),
+            style: EvenlyText.small,
+            textAlign: TextAlign.center,
           ),
+          const SizedBox(height: 4),
+          Row(children: [
+            Expanded(
+              child: EvButton(
+                'ev.player.noCamera'.tr(),
+                kind: EvButtonKind.ghost,
+                icon: Icons.play_arrow_rounded,
+                onPressed: () {
+                  Navigator.of(context).pushReplacement(EvPageRoute(
+                      builder: (_) => SessionPlayerScreen(session: s, journey: js, lowEnergy: js != null && _today.energy == Energy.low)));
+                },
+              ),
+            ),
+            IconButton(
+              tooltip: 'ev.player.cameraHelp'.tr(),
+              onPressed: () => EvTabIntros.showCameraHelp(context),
+              icon: const Icon(Icons.help_outline_rounded, color: EvenlyColors.textMuted),
+            ),
+          ]),
         ],
       ]),
       child: ListView(
@@ -219,27 +226,37 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
           ],
           if (!blocked) ...[
           const SizedBox(height: 18),
+          if (choices.length > 1)
           Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final l in SessionLength.values) ...[
+              for (var k = 0; k < choices.length; k++) ...[
                 Expanded(
                   child: _LengthOption(
-                    label: 'ev.length.${l.name}'.tr(),
-                    minutes: sessions[l]!.totalMinutes,
-                    selected: _length == l,
-                    onTap: () => setState(() => _length = l),
+                    label: choices[k].lengths.map((l) => 'ev.length.${l.name}'.tr()).join(' / '),
+                    minutes: choices[k].session.totalMinutes,
+                    note: switch (choices[k].sameMinutesDiff) {
+                      'sets' => 'ev.length.diffSets'.tr(),
+                      'moves' => 'ev.length.diffMoves'.tr(),
+                      'dosage' => 'ev.length.diffDosage'.tr(),
+                      _ => null,
+                    },
+                    selected: length == choices[k].rep,
+                    onTap: () => setState(() => _length = choices[k].rep),
                   ),
                 ),
-                if (l != SessionLength.long) const SizedBox(width: 10),
+                if (k != choices.length - 1) const SizedBox(width: 10),
               ],
             ],
-          ),
+          )
+          else
+            Text('ev.length.single'.tr(args: [minutesLabel(s.totalMinutes)]), style: EvenlyText.small),
           const SizedBox(height: 14),
           Wrap(
             spacing: 14,
             runSpacing: 6,
             children: [
-              EvMeta(Icons.format_list_numbered_rounded, 'ev.unit.moves'.tr(args: ['${s.items.length}'])),
+              EvMeta(Icons.format_list_numbered_rounded, sessionCountsLabel(counts)),
               if (step != 0)
                 EvMeta(step > 0 ? Icons.trending_up_rounded : Icons.trending_down_rounded,
                     'ev.player.intensity'.tr(args: ['${step > 0 ? '+' : ''}${step * 10}']),
@@ -367,7 +384,6 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
           Text('ev.ex.safety'.tr(), style: EvenlyText.small),
         ],
       ),
-    ),
     );
   }
 }
@@ -375,9 +391,10 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
 class _LengthOption extends StatelessWidget {
   final String label;
   final int minutes;
+  final String? note;
   final bool selected;
   final VoidCallback onTap;
-  const _LengthOption({required this.label, required this.minutes, required this.selected, required this.onTap});
+  const _LengthOption({required this.label, required this.minutes, required this.selected, required this.onTap, this.note});
 
   @override
   Widget build(BuildContext context) {
@@ -394,7 +411,11 @@ class _LengthOption extends StatelessWidget {
           children: [
             FittedBox(fit: BoxFit.scaleDown, child: Text(minutesLabel(minutes), style: EvenlyText.subheading)),
             const SizedBox(height: 2),
-            Text(label, style: EvenlyText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
+            Text(label, style: EvenlyText.small, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
+            if (note != null) ...[
+              const SizedBox(height: 2),
+              Text(note!, style: EvenlyText.small.copyWith(color: EvenlyColors.move), maxLines: 2, textAlign: TextAlign.center),
+            ],
           ],
         ),
       ),

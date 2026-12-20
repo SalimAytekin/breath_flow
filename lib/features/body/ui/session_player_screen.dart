@@ -9,6 +9,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import '../../../core/analytics/analytics_service.dart';
 import '../../../evenly/mind/breath_visual.dart';
 import '../../../evenly/mind/mind_catalog.dart';
+import '../../../evenly/intro/ev_intros.dart';
 import '../domain/body_models.dart' show Exercise;
 import '../domain/journey_v2/engine.dart';
 import '../domain/journey_v2/readiness.dart';
@@ -63,6 +64,10 @@ class SessionPlayerScreen extends StatefulWidget {
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(coachNextFreeText(context, access.nextFreeAt))));
       return false;
     }
+    // İlk kamera kullanımında kısa kurulum ve gizlilik (bir kez).
+    await EvTabIntros.maybeShowCamera(context);
+    if (!context.mounted) return false;
+    // İzin reddinde seans kamerasız açılır (alternatif her zaman var).
     return ensureCameraPermission(context);
   }
 

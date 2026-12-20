@@ -69,6 +69,18 @@ abstract final class EvIntro {
     }
   }
 
+  /// Yardım olarak yeniden açar (görüldü bilgisine bakmadan).
+  static Future<void> show(BuildContext context, EvIntroSpec spec) async {
+    if (_showing) return;
+    _showing = true;
+    try {
+      final cta = await Navigator.of(context).push<bool>(_route(spec));
+      if (cta == true && context.mounted) spec.cta?.onTap(context);
+    } finally {
+      _showing = false;
+    }
+  }
+
   static PageRouteBuilder<bool> _route(EvIntroSpec spec) => PageRouteBuilder<bool>(
         fullscreenDialog: true,
         transitionDuration: const Duration(milliseconds: 420),

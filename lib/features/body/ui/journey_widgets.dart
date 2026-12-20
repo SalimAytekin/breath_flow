@@ -11,6 +11,7 @@ import '../domain/checkpoint.dart';
 import '../domain/journey.dart';
 import '../domain/session_builder.dart';
 import 'body_common.dart';
+import '../domain/session_options.dart';
 import 'body_labels.dart';
 import 'checkpoint_screen.dart';
 import 'coach_message_widgets.dart';
@@ -265,7 +266,7 @@ class JourneyNextCard extends StatelessWidget {
           Text(plan.dayTitle(pos.day).of(lang), style: EvenlyText.title),
           const SizedBox(height: 4),
           Text(
-            '${minutesLabel(s.totalMinutes)} · ${'ev.unit.moves'.tr(args: ['${s.block(BlockKind.main).length}'])}',
+            '${minutesLabel(s.totalMinutes)} · ${sessionCountsLabel(sessionCounts(s))}',
             style: EvenlyText.caption.copyWith(color: EvenlyColors.textBody),
           ),
           const SizedBox(height: 12),
