@@ -252,7 +252,7 @@ class ActivePlanCard extends StatelessWidget {
             children: [
               Expanded(
                 child: EvButton(
-                  finished ? 'ev.plan.repeat'.tr() : 'ev.plan.startNext'.tr(),
+                  finished ? 'ev.plan.repeat'.tr() : 'ev.common.previewStart'.tr(),
                   icon: Icons.play_arrow_rounded,
                   onPressed: () => openSession(context, program, next),
                 ),

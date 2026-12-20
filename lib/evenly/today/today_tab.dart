@@ -9,19 +9,26 @@ import '../../features/body/ui/body_labels.dart';
 import '../../features/body/ui/body_tab.dart' show ActivePlanCard, openBodyOnboarding;
 import '../../features/body/ui/checkpoint_screen.dart';
 import '../../features/body/ui/coach_message_widgets.dart';
-import '../../features/body/ui/gains_widgets.dart';
 import '../../features/body/ui/journey_widgets.dart';
 import '../assets/evenly_assets.dart';
-import '../mind/mind_catalog.dart';
-import '../mind/mind_need_card.dart';
+import '../../features/body/domain/checkpoint.dart' show testsFor;
+import '../../features/body/domain/coach_messages.dart' show CoachMessages;
+import '../mind/mind_tab.dart' show MindSuggestionCard;
 import '../shell/evenly_shell.dart';
 import '../widgets/evenly_widgets.dart';
 import 'quick_breaks.dart';
+import 'today_state.dart';
 
-/// Bugün: kişinin bugün yapacağı tek şeyi öne çıkarır, sonra saate göre
-/// kısa molalar, AI koç ve saate göre Mind önerileri.
-class TodayTab extends StatelessWidget {
+/// Bugün: tarih, profil, kısa haftalık özet ve TEK ana görev ([resolveToday]);
+/// sonra kısa molalar ve saate uygun tek bir Mind önerisi.
+class TodayTab extends StatefulWidget {
   const TodayTab({super.key});
+
+  @override
+  State<TodayTab> createState() => _TodayTabState();
+}
+
+class _TodayTabState extends State<TodayTab> {
 
   String _greeting() {
     final h = DateTime.now().hour;
@@ -32,34 +39,57 @@ class TodayTab extends StatelessWidget {
   }
 
   @override
+  void initState() {
+    super.initState();
+    if (!CheckpointPostpone.instance.loaded) CheckpointPostpone.instance.load();
+  }
+
+  @override
   Widget build(BuildContext context) {
     final locale = context.locale.toString();
     final date = DateFormat('EEEE, d MMMM', locale).format(DateTime.now());
+    final scope = EvenlyShellScope.maybeOf(context);
     return EvTabEntrance(
       tab: EvenlyTabs.today,
       child: EvBackground(
         child: SafeArea(
           bottom: false,
-          child: ContentGate(
+          child: ListenableBuilder(
+            listenable: CheckpointPostpone.instance,
+            builder: (context, _) => ContentGate(
             builder: (content) {
               final profile = context.watch<BodyProfile>();
               final progress = context.watch<BodyProgress>();
               final active = progress.activeProgramId == null ? null : content.program(progress.activeProgramId!);
-              final rec =
-                  active ?? (profile.onboardingDone ? content.recommend(goals: profile.goals, experience: profile.experience, minutes: profile.minutes, equipment: profile.equipment) : null);
-              final due = profile.onboardingDone ? dueCheckpointWeek(context) : null;
+              final rec = profile.onboardingDone && active == null
+                  ? content.recommend(goals: profile.goals, experience: profile.experience, minutes: profile.minutes, equipment: profile.equipment)
+                  : null;
+              final due = profile.onboardingDone && progress.onJourney ? dueCheckpointWeek(context) : null;
               final now = DateTime.now();
+              final restDay = profile.onboardingDone && !profile.weekdays.contains(now.weekday);
+              final main = resolveToday(TodayInputs(
+                onboardingDone: profile.onboardingDone,
+                onJourney: progress.onJourney,
+                dueCheckpoint: due,
+                checkpointPostponed: CheckpointPostpone.instance.postponed(due),
+                fullToday: fullToday(progress, now),
+                partialToday: partialToday(progress, now),
+                restDay: restDay,
+                missedThisWeek: missedThisWeek(progress, profile.weekdays, now),
+                hasActiveProgram: active != null,
+                hasSuggestion: rec != null,
+              ));
               final pick = QuickBreaks.pick(
                 hour: now.hour,
                 posture: profile.goals.contains(Goal.posture),
                 trainedToday: progress.weekDays(now)[now.weekday - 1],
-                restDay: profile.onboardingDone && !profile.weekdays.contains(now.weekday),
+                restDay: restDay,
               );
               final quick = [for (final id in pick.ids) content.program(id)].whereType<Program>().toList();
               return ListView(
                 padding: const EdgeInsets.only(bottom: 32),
                 children: evStaggered([
-                  EvTopBar(overline: date, title: _greeting()),
+                  EvTopBar(overline: date, title: _greeting(), onProfile: scope?.openProfile),
                   Padding(
                     padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 0),
                     child: WeekStrip(progress: progress, goal: profile.daysPerWeek),
@@ -67,25 +97,15 @@ class TodayTab extends StatelessWidget {
                   const SizedBox(height: 16),
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
-                    child:
-                        !profile.onboardingDone
-                            ? _HeroOnboarding(onTap: () => openBodyOnboarding(context))
-                            : progress.onJourney
-                            ? Column(
-                              children: [
-                                const CoachMessageCard(),
-                                const SizedBox(height: 12),
-                                const WeekRecapCard(),
-                                if (due != null) ...[CheckpointDueCard(week: due), const SizedBox(height: 12)],
-                                const JourneyNextCard(),
-                                if (active != null) ...[const SizedBox(height: 12), ActivePlanCard(program: active)],
-                              ],
-                            )
-                            : active != null
-                            ? ActivePlanCard(program: active)
-                            : rec != null
-                            ? _Suggested(program: rec)
-                            : const SizedBox.shrink(),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        if (progress.onJourney && main != TodayMain.onboarding) _CoachLine(main: main),
+                        _mainCard(context, main, due: due, active: active, rec: rec, quick: quick),
+                        // Ek program yolculukla birlikteyse ikinci büyük kart değil, kısa satır.
+                        if (progress.onJourney && active != null) ...[const SizedBox(height: 10), _ActiveProgramLine(program: active)],
+                      ],
+                    ),
                   ),
                   EvSectionHeader('ev.today.quick'.tr(), subtitle: pick.reasonKey.tr()),
                   SizedBox(
@@ -99,13 +119,218 @@ class TodayTab extends StatelessWidget {
                     ),
                   ),
                   EvSectionHeader('ev.today.mindFor'.tr()),
-                  MindNeedRow(needs: MindCatalog.forHour(now.hour)),
+                  const Padding(padding: EdgeInsets.symmetric(horizontal: EvenlySpace.page), child: MindSuggestionCard()),
                 ]),
               );
             },
           ),
+          ),
         ),
       ),
+    );
+  }
+
+  Widget _mainCard(BuildContext context, TodayMain main, {int? due, Program? active, Program? rec, List<Program> quick = const []}) {
+    switch (main) {
+      case TodayMain.onboarding:
+        return _HeroOnboarding(onTap: () => openBodyOnboarding(context));
+      case TodayMain.baseline:
+        return _CheckpointMain(week: 0);
+      case TodayMain.checkpoint:
+        return _CheckpointMain(week: due!);
+      case TodayMain.completed:
+        return _CompletedToday(nextJourney: context.read<BodyProgress>().onJourney, program: active);
+      case TodayMain.partial:
+        return _StateCard(
+          icon: Icons.replay_rounded,
+          title: 'ev.today.partialTitle'.tr(),
+          body: 'ev.today.partialBody'.tr(),
+          action: 'ev.today.restartPreview'.tr(),
+          onAction: () => _openNext(context, active),
+        );
+      case TodayMain.rest:
+        return _StateCard(
+          icon: Icons.self_improvement_rounded,
+          title: 'ev.today.restTitle'.tr(),
+          body: 'ev.today.restBody'.tr(),
+          action: quick.isEmpty ? null : 'ev.today.restBreak'.tr(),
+          onAction: quick.isEmpty ? null : () => openSession(context, quick.first, 0),
+          secondary: 'ev.today.restNext'.tr(),
+          onSecondary: () => _openNext(context, active),
+        );
+      case TodayMain.missed:
+        return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Text('ev.today.missedNote'.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.textBody)),
+          ),
+          if (context.read<BodyProgress>().onJourney) const JourneyNextCard() else ActivePlanCard(program: active!),
+        ]);
+      case TodayMain.planned:
+        return const JourneyNextCard();
+      case TodayMain.program:
+        return ActivePlanCard(program: active!);
+      case TodayMain.suggested:
+        return _Suggested(program: rec!);
+      case TodayMain.none:
+        return const SizedBox.shrink();
+    }
+  }
+
+  static void _openNext(BuildContext context, Program? active) {
+    if (context.read<BodyProgress>().onJourney) {
+      openJourneySession(context);
+    } else if (active != null) {
+      openSession(context, active, context.read<BodyProgress>().completedFor(active.id));
+    }
+  }
+}
+
+/// Koç satırı: yalnız kartta olmayan, veriye dayalı bilgi varsa.
+class _CoachLine extends StatelessWidget {
+  final TodayMain main;
+  const _CoachLine({required this.main});
+
+  @override
+  Widget build(BuildContext context) {
+    context.watch<BodyProgress>();
+    final msg = CoachMessages.today(coachStateOf(context));
+    if (!coachMessageAddsInfo(msg.id, main)) return const SizedBox.shrink();
+    return const Padding(padding: EdgeInsets.only(bottom: 12), child: CoachMessageCard());
+  }
+}
+
+/// Başlangıç / kontrol testi ana görev: test birincil; "sonra" ve doğrudan
+/// antrenman ikincil. Ertelenince test erişimi Progress ve yolculuk haritasında kalır.
+class _CheckpointMain extends StatelessWidget {
+  final int week;
+  const _CheckpointMain({required this.week});
+
+  @override
+  Widget build(BuildContext context) {
+    final plan = journeyPlan(context);
+    final n = testsFor(plan.primary).length;
+    return EvCard(
+      color: EvenlyColors.surfaceBreath,
+      borderColor: EvenlyColors.breath.withValues(alpha: 0.35),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(children: [
+            Container(
+              width: 48,
+              height: 48,
+              decoration: BoxDecoration(color: EvenlyColors.breath.withValues(alpha: 0.18), shape: BoxShape.circle),
+              child: const Icon(Icons.flag_rounded, color: EvenlyColors.breath),
+            ),
+            const SizedBox(width: 14),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(week == 0 ? 'ev.check.baselineTitle'.tr() : 'ev.check.dueTitle'.tr(), style: EvenlyText.heading),
+                const SizedBox(height: 2),
+                Text('ev.check.dueBody'.tr(args: ['$n']), style: EvenlyText.small),
+              ]),
+            ),
+          ]),
+          const SizedBox(height: 14),
+          EvButton('ev.check.begin'.tr(), kind: EvButtonKind.breath, icon: Icons.flag_rounded, onPressed: () => openCheckpoint(context, week)),
+          const SizedBox(height: 6),
+          Row(children: [
+            Expanded(
+              child: EvButton('ev.today.testLater'.tr(), kind: EvButtonKind.ghost, onPressed: () => CheckpointPostpone.instance.postpone(week)),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              child: EvButton('ev.today.workoutFirst'.tr(), kind: EvButtonKind.ghost, onPressed: () => openJourneySession(context)),
+            ),
+          ]),
+        ],
+      ),
+    );
+  }
+}
+
+/// Bugün tamamlandı: önce özet; sıradaki seans isteğe bağlı.
+class _CompletedToday extends StatelessWidget {
+  final bool nextJourney;
+  final Program? program;
+  const _CompletedToday({required this.nextJourney, this.program});
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = context.watch<BodyProgress>();
+    final today = bodyToday(progress, DateTime.now()).toList();
+    final secs = today.fold<int>(0, (s, r) => s + r.seconds);
+    return _StateCard(
+      icon: Icons.check_circle_rounded,
+      title: 'ev.today.doneTitle'.tr(),
+      body: 'ev.today.doneBody'.tr(args: ['${today.length}', minutesLabel((secs / 60).round().clamp(1, 999))]),
+      secondary: nextJourney || program != null ? 'ev.today.restNext'.tr() : null,
+      onSecondary: () => _TodayTabState._openNext(context, program),
+    );
+  }
+}
+
+/// Basit durum kartı: simge, başlık, açıklama, birincil ve ikincil eylem.
+class _StateCard extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String body;
+  final String? action;
+  final VoidCallback? onAction;
+  final String? secondary;
+  final VoidCallback? onSecondary;
+  const _StateCard({required this.icon, required this.title, required this.body, this.action, this.onAction, this.secondary, this.onSecondary});
+
+  @override
+  Widget build(BuildContext context) => EvCard(
+        color: EvenlyColors.surfaceMove,
+        borderColor: EvenlyColors.move.withValues(alpha: 0.25),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(children: [
+              Icon(icon, color: EvenlyColors.move, size: 30),
+              const SizedBox(width: 12),
+              Expanded(child: Text(title, style: EvenlyText.heading)),
+            ]),
+            const SizedBox(height: 8),
+            Text(body, style: EvenlyText.body),
+            if (action != null) ...[
+              const SizedBox(height: 14),
+              EvButton(action!, icon: Icons.play_arrow_rounded, onPressed: onAction),
+            ],
+            if (secondary != null) ...[
+              const SizedBox(height: 6),
+              EvButton(secondary!, kind: EvButtonKind.ghost, onPressed: onSecondary),
+            ],
+          ],
+        ),
+      );
+}
+
+/// Yolculukla birlikte aktif ek program: kısa satır.
+class _ActiveProgramLine extends StatelessWidget {
+  final Program program;
+  const _ActiveProgramLine({required this.program});
+
+  @override
+  Widget build(BuildContext context) {
+    final lang = evLang(context);
+    final done = context.watch<BodyProgress>().completedFor(program.id);
+    return EvCard(
+      radius: EvenlySpace.radiusTile,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      onTap: () => openProgram(context, program),
+      child: Row(children: [
+        const Icon(Icons.fitness_center_rounded, color: EvenlyColors.move, size: 20),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text('ev.today.extraProgram'.tr(args: [program.name.of(lang), '$done', '${program.totalSessions}']),
+              style: EvenlyText.small.copyWith(color: EvenlyColors.textBody), maxLines: 2, overflow: TextOverflow.ellipsis),
+        ),
+        const Icon(Icons.chevron_right_rounded, color: EvenlyColors.textMuted),
+      ]),
     );
   }
 }
@@ -223,7 +448,7 @@ class _Suggested extends StatelessWidget {
           const SizedBox(height: 4),
           Text(meta, style: EvenlyText.caption.copyWith(color: EvenlyColors.textBody)),
           const SizedBox(height: 16),
-          EvButton('ev.plan.startPlan'.tr(), icon: Icons.play_arrow_rounded, onPressed: () => openProgram(context, program)),
+          EvButton('ev.plan.viewProgram'.tr(), icon: Icons.arrow_forward_rounded, onPressed: () => openProgram(context, program)),
         ],
       ),
     );

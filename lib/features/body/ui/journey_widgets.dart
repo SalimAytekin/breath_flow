@@ -278,7 +278,7 @@ class JourneyNextCard extends StatelessWidget {
           ],
           Row(
             children: [
-              Expanded(child: EvButton('ev.journey.start'.tr(), icon: Icons.play_arrow_rounded, onPressed: () => openJourneySession(context))),
+              Expanded(child: EvButton('ev.common.previewStart'.tr(), icon: Icons.play_arrow_rounded, onPressed: () => openJourneySession(context))),
               const SizedBox(width: 10),
               // Dar ekranda ve büyük yazıda taşmasın diye yalnızca simge.
               SizedBox(

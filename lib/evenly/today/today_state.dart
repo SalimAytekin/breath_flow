@@ -1,0 +1,144 @@
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../features/body/application/body_state.dart';
+import '../../features/body/domain/coach_messages.dart';
+
+/// Bugün sekmesinin TEK ana görevi (UX V2 §4).
+///
+/// Çakışma önceliği (yukarıdaki kazanır; testlerle belgelenir —
+/// test/evenly/today_state_test.dart):
+///  1. [onboarding]  — profil kurulmadı.
+///  2. [baseline]    — yolculuğun ilk günü, başlangıç testi bekliyor ve ertelenmedi.
+///                     Test birincil; "sonra" ve doğrudan antrenman ikincil.
+///  3. [completed]   — bugün tam bir antrenman yapıldı: önce özet; sıradaki isteğe bağlı.
+///  4. [checkpoint]  — kontrol haftası, test bekliyor ve ertelenmedi: değerlendirme öne çıkar.
+///  5. [partial]     — bugün yarım kalmış bir antrenman var. Hareket konumu
+///                     kaydedilmediği için "kaldığın yerden" denmez; seans yeniden başlar.
+///  6. [rest]        — planlı antrenman günü değil: önce mola; sıradaki seans isteğe bağlı.
+///  7. [missed]      — bu hafta geçmiş planlı bir gün boş kaldı: nazik dönüş + sıradaki seans.
+///  8. [planned]     — yolculukta planlı gün.
+///  9. [program]     — yolculuk yok, aktif hazır program var.
+/// 10. [suggested]   — öneri.
+/// 11. [none]
+///
+/// Aktif bir ek program ve kişisel yolculuk birlikteyse ana görev yolculuktur;
+/// ek program büyük ikinci kart olarak değil, kısa bir satır olarak gösterilir.
+enum TodayMain { onboarding, baseline, completed, checkpoint, partial, rest, missed, planned, program, suggested, none }
+
+@immutable
+class TodayInputs {
+  final bool onboardingDone;
+  final bool onJourney;
+
+  /// Bekleyen kontrol testi haftası (0 = başlangıç testi), yoksa null.
+  final int? dueCheckpoint;
+  final bool checkpointPostponed;
+  final bool fullToday;
+  final bool partialToday;
+  final bool restDay;
+  final bool missedThisWeek;
+  final bool hasActiveProgram;
+  final bool hasSuggestion;
+
+  const TodayInputs({
+    required this.onboardingDone,
+    required this.onJourney,
+    this.dueCheckpoint,
+    this.checkpointPostponed = false,
+    this.fullToday = false,
+    this.partialToday = false,
+    this.restDay = false,
+    this.missedThisWeek = false,
+    this.hasActiveProgram = false,
+    this.hasSuggestion = false,
+  });
+}
+
+TodayMain resolveToday(TodayInputs i) {
+  if (!i.onboardingDone) return TodayMain.onboarding;
+  final due = i.onJourney ? i.dueCheckpoint : null;
+  if (due == 0 && !i.checkpointPostponed) return TodayMain.baseline;
+  if (i.fullToday) return TodayMain.completed;
+  if (due != null && due > 0 && !i.checkpointPostponed) return TodayMain.checkpoint;
+  if (i.partialToday) return TodayMain.partial;
+  if (i.onJourney || i.hasActiveProgram) {
+    if (i.restDay) return TodayMain.rest;
+    if (i.missedThisWeek) return TodayMain.missed;
+  }
+  if (i.onJourney) return TodayMain.planned;
+  if (i.hasActiveProgram) return TodayMain.program;
+  if (i.hasSuggestion) return TodayMain.suggested;
+  return TodayMain.none;
+}
+
+bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
+
+/// Bugünün antrenman kayıtları (nefes hariç).
+Iterable<SessionRecord> bodyToday(BodyProgress p, DateTime now) => p.history.where((r) => !r.isMind && _sameDay(r.at, now));
+
+bool fullToday(BodyProgress p, DateTime now) => bodyToday(p, now).any((r) => r.full);
+
+bool partialToday(BodyProgress p, DateTime now) {
+  final t = bodyToday(p, now);
+  return t.isNotEmpty && !t.any((r) => r.full);
+}
+
+/// Bu hafta bugünden önceki planlı günlerden biri boş kaldı mı.
+bool missedThisWeek(BodyProgress p, List<int> weekdays, DateTime now) {
+  final start = BodyProgress.weekStart(now);
+  final days = p.weekDays(now);
+  for (final wd in weekdays) {
+    if (wd >= now.weekday) continue;
+    final idx = wd - 1;
+    if (idx >= 0 && idx < 7 && !days[idx] && !start.add(Duration(days: idx)).isAfter(now)) return true;
+  }
+  return false;
+}
+
+/// Koç mesajı yalnız kartta zaten olmayan, veriye dayalı bilgi veriyorsa gösterilir.
+/// (Hoş geldin, bugünün seansı, kontrol hatırlatması ve "bugün tamam" mesajları
+/// ana kartla aynı şeyi söyler.)
+bool coachMessageAddsInfo(CoachMsg id, TodayMain main) {
+  const duplicates = {
+    CoachMsg.welcome,
+    CoachMsg.welcomeTest,
+    CoachMsg.today,
+    CoachMsg.checkpointDue,
+    CoachMsg.checkpointDueRef,
+    CoachMsg.doneToday,
+    CoachMsg.weekDoneToday,
+    CoachMsg.remaining,
+  };
+  if (duplicates.contains(id)) return false;
+  if (main == TodayMain.missed && id == CoachMsg.missed) return false;
+  return true;
+}
+
+/// Ertelenmiş test (başlangıç ya da kontrol): hafta başına bir kez ertelenir;
+/// test erişimi kalır, yeniden zorlanmaz. Cihazda saklanır.
+class CheckpointPostpone extends ChangeNotifier {
+  static const key = 'evenly_checkpoint_postponed_v1';
+  static final CheckpointPostpone instance = CheckpointPostpone();
+
+  int? _week;
+  bool _loaded = false;
+  bool get loaded => _loaded;
+
+  Future<void> load() async {
+    final p = await SharedPreferences.getInstance();
+    _week = p.getInt(key);
+    _loaded = true;
+    notifyListeners();
+  }
+
+  /// Bu kontrol haftası ertelendi mi.
+  bool postponed(int? week) => week != null && _week == week;
+
+  Future<void> postpone(int week) async {
+    _week = week;
+    notifyListeners();
+    final p = await SharedPreferences.getInstance();
+    await p.setInt(key, week);
+  }
+}

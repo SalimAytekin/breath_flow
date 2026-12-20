@@ -1251,7 +1251,8 @@
       "loadError": "İçerik yüklenemedi. Uygulamayı yeniden başlatmayı dene.",
       "close": "Kapat",
       "save": "Kaydet",
-      "later": "Sonra"
+      "later": "Sonra",
+      "previewStart": "Önizle ve başla"
     },
     "goal": {
       "loseWeight": "Kilo vermek",
@@ -1369,7 +1370,8 @@
       "switchTo": "Bu programa geç",
       "firstFree": "İlk seans ücretsiz",
       "firstUseFree": "İlk kullanım ücretsiz",
-      "lockedPreview": "Bu programın ilk seansı ücretsizdi. Seansları inceleyebilirsin; devam etmek için Premium gerekiyor."
+      "lockedPreview": "Bu programın ilk seansı ücretsizdi. Seansları inceleyebilirsin; devam etmek için Premium gerekiyor.",
+      "viewProgram": "Programı incele"
     },
     "pref": {
       "noJumping": "Zıplama olmasın",
@@ -1708,7 +1710,20 @@
       "quickRest": "Dinlenme günü: kısa bir mola yeter",
       "title": "Bugün",
       "lowEnergy": "Enerjim düşük",
-      "noGear": "{} yok"
+      "noGear": "{} yok",
+      "partialTitle": "Bugünkü seans yarım kaldı",
+      "partialBody": "Yaptığın kısım kaydedildi. İstersen seansı baştan, önizleyerek yeniden başlatabilirsin.",
+      "restartPreview": "Önizle ve yeniden başlat",
+      "restTitle": "Bugün dinlenme günü",
+      "restBody": "Kasların dinlenirken güçlenir. Kısa bir mola yeter; istersen sıradaki seansı da yapabilirsin.",
+      "restBreak": "Kısa bir mola başlat",
+      "restNext": "Sıradaki seansı önizle",
+      "missedNote": "Bu hafta bir antrenman günü boş kaldı, sorun değil. Plan seni bekliyor:",
+      "testLater": "Sonra yap",
+      "workoutFirst": "Antrenmana geç",
+      "doneTitle": "Bugünkü antrenman tamam",
+      "doneBody": "Bugün {} antrenman · {}. Dinlenmek de planın parçası.",
+      "extraProgram": "Ek program: {} · {}/{} seans"
     },
     "progress": {
       "title": "Gelişimin",
@@ -2413,7 +2428,7 @@
       "label": "Koçun",
       "welcome": "Yolculuğun başlıyor. İlk seansın {}, {} dakika. Acele yok; önce hareketleri doğru öğreniyoruz.",
       "welcomeTest": "Yolculuğun başlıyor. Önce 5 dakikalık başlangıç testi, sonra ilk seansın: {}.",
-      "comebackLong": "Tekrar hoş geldin. Uzun bir aradan sonra ilk seansı hafif tuttum; kaldığın yerden, acele etmeden devam.",
+      "comebackLong": "Tekrar hoş geldin. Uzun bir aradan sonra ilk seansı hafif tuttum; yolculuğuna acele etmeden devam.",
       "comeback": "Bir haftalık ara oldu, sorun değil. Bugünkü {} seansını %20 hafif tuttum.",
       "checkpointDue": "Bu hafta {}. hafta kontrolü var. 5 dakikada nereye geldiğini görelim.",
       "checkpointDueRef": "Bu hafta {}. hafta kontrolü var. Başlangıçta {}: {}. Bakalım şimdi nerdesin.",

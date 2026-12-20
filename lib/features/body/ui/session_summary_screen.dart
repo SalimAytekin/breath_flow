@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../evenly/access/evenly_access.dart';
+import '../../../evenly/premium/intro_paywall.dart';
 import '../../../evenly/widgets/ev_coach.dart';
 import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/theme/evenly_theme.dart';
@@ -106,10 +107,26 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
   int _kcal(EnergyBasis basis) => EnergyEstimate.display(EnergyEstimate.forPerformed(widget.session.items,
       seconds: widget.seconds, workSeconds: widget.workSeconds, basis: basis));
 
+  /// İlk başarılı tam antrenman sonucu: tanıtım Premium teklifi bu sonuçtan
+  /// sonra, "Bitti"ye basınca bir kez (UX V2 §4).
+  bool get _paywallEligible =>
+      IntroPaywall.qualifies(full: _full, counts: _counts, safetyStop: widget.stoppedForSafety, items: widget.session.items.length);
+
+  void _done() {
+    final nav = Navigator.of(context);
+    nav.pop();
+    if (_paywallEligible) {
+      Future.microtask(() {
+        if (nav.mounted) IntroPaywall.maybeShow(nav.context);
+      });
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     _kcalShown; // kayıttan ÖNCE hesaplanır
+    if (_paywallEligible) IntroPaywall.markFirstFullResult();
     if (_counts) _coach = CoachAfterSessionLine.forSession(context, widget.session.programId, widget.session.sessionIndex);
     // Rahatsızlık kaydı seans kısa olsa da tutulur (bir sonraki seansın güvenliği için; yalnızca cihazda).
     if (!_counts && _logs.any((l) => l.discomfort)) {
@@ -222,7 +239,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
     final hasProgram = widget.session.programId != null;
     return EvPage(
       title: '',
-      bottom: EvButton('ev.summary.done'.tr(), onPressed: () => Navigator.of(context).pop()),
+      bottom: EvButton('ev.summary.done'.tr(), onPressed: _done),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 32),
         children: [

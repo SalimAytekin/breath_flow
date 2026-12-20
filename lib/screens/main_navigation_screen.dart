@@ -87,7 +87,7 @@ with TickerProviderStateMixin {
     };
   }
   
-  /// Kişisel programını gördükten sonra (ve seansı bölmeden) tanıtım premium
+  /// İlk tam antrenman sonucu görüldü ama teklif açılamadıysa tanıtım premium
   /// ekranı bir kez: bkz. [IntroPaywall].
   Future<void> _maybeShowIntroPaywall() async {
     // Açılıştaki otomatik geri yükleme sonuçlansın diye kısa bekleme.

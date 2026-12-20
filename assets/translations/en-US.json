@@ -1246,7 +1246,8 @@
       "loadError": "Content could not be loaded. Try restarting the app.",
       "close": "Close",
       "save": "Save",
-      "later": "Later"
+      "later": "Later",
+      "previewStart": "Preview & start"
     },
     "goal": {
       "loseWeight": "Lose weight",
@@ -1364,7 +1365,8 @@
       "switchTo": "Switch to this program",
       "firstFree": "First session free",
       "firstUseFree": "First use free",
-      "lockedPreview": "The first session of this program was free. You can look through the sessions; continuing needs Premium."
+      "lockedPreview": "The first session of this program was free. You can look through the sessions; continuing needs Premium.",
+      "viewProgram": "View program"
     },
     "pref": {
       "noJumping": "No jumping",
@@ -1703,7 +1705,20 @@
       "quickRest": "Rest day: a short break is enough",
       "title": "Today",
       "lowEnergy": "Low energy",
-      "noGear": "No {}"
+      "noGear": "No {}",
+      "partialTitle": "Today's session was left unfinished",
+      "partialBody": "What you did has been saved. You can restart the session from the beginning after a preview.",
+      "restartPreview": "Preview & restart",
+      "restTitle": "Today is a rest day",
+      "restBody": "Muscles get stronger while resting. A short break is enough; you can also do your next session if you like.",
+      "restBreak": "Start a short break",
+      "restNext": "Preview next session",
+      "missedNote": "You missed a workout day this week, that's okay. Your plan is waiting:",
+      "testLater": "Do it later",
+      "workoutFirst": "Go to workout",
+      "doneTitle": "Today's workout is done",
+      "doneBody": "{} workouts today · {}. Rest is part of the plan too.",
+      "extraProgram": "Extra program: {} · {}/{} sessions"
     },
     "progress": {
       "title": "Your progress",
@@ -2408,7 +2423,7 @@
       "label": "Your coach",
       "welcome": "Your journey starts now. Your first session is {}, {} minutes. No rush; first we learn the moves well.",
       "welcomeTest": "Your journey starts now. First a 5-minute starting test, then your first session: {}.",
-      "comebackLong": "Welcome back. After a long break I kept your first session light; pick up where you left off, no rush.",
+      "comebackLong": "Welcome back. After a long break I kept your first session light; continue your journey, no rush.",
       "comeback": "A week's break happens. I made today's {} session 20% lighter.",
       "checkpointDue": "Your week {} check-in is due. Let's see where you are in 5 minutes.",
       "checkpointDueRef": "Your week {} check-in is due. At the start, {}: {}. Let's see where you are now.",
