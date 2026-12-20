@@ -9,12 +9,12 @@ import '../application/body_state.dart';
 import '../domain/body_models.dart';
 import '../domain/checkpoint.dart';
 import '../domain/journey.dart';
-import '../domain/session_builder.dart';
 import 'body_common.dart';
 import '../domain/session_options.dart';
 import 'body_labels.dart';
 import 'checkpoint_screen.dart';
 import 'coach_message_widgets.dart';
+import 'gains_widgets.dart';
 
 /// Hedef Yolculuğu arayüzü: özet (onboarding sonu, harita başı), Bugün kartı ve harita.
 
@@ -403,6 +403,20 @@ class _JourneyMapScreenState extends State<JourneyMapScreen> with SingleTickerPr
           Text('ev.journey.estEnd'.tr(args: [DateFormat('d MMMM y', locale).format(end)]), style: EvenlyText.small),
           const SizedBox(height: 14),
           const JourneyReminderTile(),
+          const SizedBox(height: 8),
+          // Beklenen kazanımlar ölçüm sonucu değildir: açılır bilgi olarak.
+          Theme(
+            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+            child: ExpansionTile(
+              tilePadding: EdgeInsets.zero,
+              childrenPadding: const EdgeInsets.only(bottom: 8),
+              iconColor: EvenlyColors.move,
+              collapsedIconColor: EvenlyColors.textMuted,
+              title: Text('ev.gain.expectedTitle'.tr(), style: EvenlyText.bodyStrong),
+              subtitle: Text('ev.gain.expectedSub'.tr(), style: EvenlyText.small),
+              children: [GainsTimelineCard(goals: context.read<BodyProfile>().goals, week: pos.week)],
+            ),
+          ),
           const SizedBox(height: 18),
           for (var w = 0; w <= weeks; w++)
             _WeekNode(

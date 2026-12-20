@@ -1707,7 +1707,7 @@
     },
     "progress": {
       "title": "Your progress",
-      "sessions": "sessions",
+      "sessions": "workouts",
       "minutes": "minutes moved",
       "streak": "weeks in a row",
       "history": "Session history",
@@ -1725,7 +1725,22 @@
       "tests": "Check-in tests",
       "testsEmpty": "As you do check-in tests, your results become a chart here.",
       "needTwo": "One more measurement is needed to compare.",
-      "lowerBetter": "Lower is better for this test."
+      "lowerBetter": "Lower is better for this test.",
+      "workoutTitle": "Workouts",
+      "breathTitle": "Breathing",
+      "breathSessions": "breathing sessions",
+      "breathMinutes": "breathing minutes",
+      "weekWorkouts": "This week {} / {} workouts",
+      "weekBreaths": "{} breathing (not counted toward goal)",
+      "recent": "Recent sessions",
+      "allHistory": "See all",
+      "startTitle": "Your progress will build up here",
+      "startBody": "After your first workout, your weekly summary, totals and test results appear here.",
+      "weeklyGoal": "Your weekly goal: {} workouts",
+      "firstBadge": "First badge: {} · {}",
+      "openNext": "Preview your next session",
+      "pickProgram": "Choose a program",
+      "baseline": "Take the baseline test"
     },
     "coach": {
       "name": "AI Movement Coach",
@@ -1902,7 +1917,9 @@
         "early": "Standing on one leg starts to feel familiar.",
         "middle": "Your ankle and hip muscles recover your balance faster.",
         "late": "Your steps feel steadier in daily life."
-      }
+      },
+      "expectedTitle": "What to expect over time",
+      "expectedSub": "General information, not a measured result"
     },
     "badge": {
       "title": "Your badges",
@@ -1931,7 +1948,10 @@
       "twentyFive": "Twenty-five",
       "twentyFiveSub": "Finish 25 sessions",
       "fifty": "Fifty",
-      "fiftySub": "Finish 50 sessions"
+      "fiftySub": "Finish 50 sessions",
+      "lastEarned": "Last earned",
+      "next": "Next",
+      "seeAll": "See all ({} / {})"
     },
     "recap": {
       "title": "Your last week",
@@ -2588,6 +2608,17 @@
       "main": "{} main moves",
       "main1": "1 main move",
       "total": "{} steps incl. warm-up"
+    },
+    "history": {
+      "all": "All",
+      "workout": "Workout",
+      "breath": "Breathing",
+      "camera": "Camera",
+      "prevMonth": "Previous month",
+      "nextMonth": "Next month",
+      "wholeMonth": "Whole month",
+      "none": "No sessions for this filter.",
+      "partial": "Partial"
     }
   }
 }

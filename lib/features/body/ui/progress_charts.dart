@@ -14,7 +14,9 @@ String _kg(double v) => '${v.toStringAsFixed(v == v.roundToDouble() ? 0 : 1)} kg
 
 /// İlerleme sekmesi: kilo (rızayla hesaba yedeklenir) ve kontrol testi grafikleri.
 class MeasuresSection extends StatefulWidget {
-  const MeasuresSection({super.key});
+  /// Kilo kartı hedefe uygunsa gösterilir (ör. duruş hedefinde öne çıkmaz).
+  final bool showWeight;
+  const MeasuresSection({super.key, this.showWeight = true});
 
   @override
   State<MeasuresSection> createState() => _MeasuresSectionState();
@@ -34,8 +36,10 @@ class _MeasuresSectionState extends State<MeasuresSection> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _WeightCard(log: profile.weightLog, consent: profile.metricsConsent),
-        const SizedBox(height: 12),
+        if (widget.showWeight) ...[
+          _WeightCard(log: profile.weightLog, consent: profile.metricsConsent),
+          const SizedBox(height: 12),
+        ],
         EvCard(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

@@ -884,14 +884,53 @@ class BodyProgress extends ChangeNotifier {
     return days;
   }
 
+  /// Tüm kayıtlar (antrenman + nefes). Ekranlar türe göre ayrı toplamları kullanır.
   int get totalSessions => history.length;
 
-  /// Haftanın yaklaşık enerjisi (Mind dahil, kcal'ı olan kayıtlar).
+  // ── Türe göre ayrı toplamlar (UX V2 · D6). Kayıtlar değiştirilmez; eski
+  // kayıtlarda tür yoksa `body` sayılır (SessionRecord.fromJson). ──
+  Iterable<SessionRecord> get bodyHistory => history.where((r) => !r.isMind);
+  Iterable<SessionRecord> get mindHistory => history.where((r) => r.isMind);
+  int get bodySessions => bodyHistory.length;
+  int get mindSessions => mindHistory.length;
+
+  /// Aktif egzersiz dakikası: yalnız antrenman (nefes dakikası eklenmez).
+  int get bodyMinutes => (bodyHistory.fold<int>(0, (s, r) => s + r.seconds) / 60).round();
+  int get mindMinutes => (mindHistory.fold<int>(0, (s, r) => s + r.seconds) / 60).round();
+
+  /// Geçmişte kamera kullanılan antrenman sayısı.
+  int get cameraSessions => bodyHistory.where((r) => r.camera).length;
+
+  /// Haftanın yaklaşık enerjisi: yalnız antrenman kayıtları (nefes kcal saymaz).
   int kcalInWeek(DateTime anyDay) {
     final start = DateTime(anyDay.year, anyDay.month, anyDay.day).subtract(Duration(days: anyDay.weekday - 1));
     final end = start.add(const Duration(days: 7));
-    return history.where((r) => !r.at.isBefore(start) && r.at.isBefore(end)).fold<int>(0, (s, r) => s + (r.kcal ?? 0));
+    return history.where((r) => !r.isMind && !r.at.isBefore(start) && r.at.isBefore(end)).fold<int>(0, (s, r) => s + (r.kcal ?? 0));
   }
+
+  /// Bu haftanın nefes kayıtları (haftalık antrenman hedefine sayılmaz).
+  List<SessionRecord> mindInWeek(DateTime anyDay) {
+    final start = weekStart(anyDay);
+    final end = start.add(const Duration(days: 7));
+    return history.where((r) => r.isMind && !r.at.isBefore(start) && r.at.isBefore(end)).toList();
+  }
+
+  /// Bir gündeki kayıt türleri (takvim): (antrenman var mı, nefes var mı).
+  (bool body, bool mind) dayKinds(DateTime day) {
+    var b = false, m = false;
+    for (final r in history) {
+      if (r.at.year == day.year && r.at.month == day.month && r.at.day == day.day) {
+        if (r.isMind) {
+          m = true;
+        } else {
+          b = true;
+        }
+      }
+    }
+    return (b, m);
+  }
+
+  /// Tüm kayıtların dakikası (geriye dönük uyumluluk; ekranlarda kullanılmaz).
   int get totalMinutes => (history.fold<int>(0, (s, r) => s + r.seconds) / 60).round();
 
   /// Haftalık hedefin tutturulduğu ardışık haftalar (bu hafta dahil, bitmemişse atlanır).

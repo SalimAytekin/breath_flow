@@ -42,7 +42,8 @@ abstract final class Milestones {
     final t = now ?? DateTime.now();
     final body = p.history.where((r) => !r.isMind).toList();
     final mind = p.history.where((r) => r.isMind).length;
-    final minutes = (p.history.fold<int>(0, (s, r) => s + r.seconds) / 60).round();
+    // "100 dakika hareket": yalnız antrenman dakikası (nefes eklenmez, UX V2 · D6).
+    final minutes = p.bodyMinutes;
     final goal = weeklyGoal.clamp(1, 7);
     // Hedefin tutturulduğu en az bir hafta var mı?
     final weeks = <DateTime, int>{};

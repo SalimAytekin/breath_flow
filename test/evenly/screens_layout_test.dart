@@ -41,6 +41,9 @@ import 'package:breathe_flow/features/coach/engine/specs/specs.dart';
 import 'package:breathe_flow/features/coach/platform/pose_stream.dart';
 import 'package:breathe_flow/features/coach/ui/coach_result_screen.dart';
 import 'package:breathe_flow/features/coach/ui/live_coach_screen.dart';
+import 'package:breathe_flow/evenly/progress/history_screen.dart';
+import 'package:breathe_flow/features/body/ui/programs_screen.dart';
+import 'package:breathe_flow/features/body/ui/gains_widgets.dart' show BadgesScreen;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -238,6 +241,25 @@ void main() {
     'todayJourneyDue': () => _journey(const TodayTab(), results: false),
     'todayJourney': () => _journey(const TodayTab()),
     'progressJourney': () => _journey(const ProgressTab()),
+    'progressMixed': () => ChangeNotifierProvider(
+          create: (_) => BodyProgress(persist: false)
+            ..history.addAll([
+              SessionRecord(at: DateTime(2026, 12, 6, 9), title: 'Sabah nefesi', seconds: 95, exercises: 1, kind: SessionRecord.kindMind),
+              SessionRecord(at: DateTime(2026, 12, 5, 9), title: 'Dik duruş · Hafta 1 seans 2', seconds: 1260, exercises: 6, camera: true, kcal: 80),
+              SessionRecord(at: DateTime(2026, 12, 3, 9), title: 'Dik duruş · Hafta 1 seans 1', seconds: 1180, exercises: 6),
+            ]),
+          child: const ProgressTab(),
+        ),
+    'history': () => ChangeNotifierProvider(
+          create: (_) => BodyProgress(persist: false)
+            ..history.addAll([
+              SessionRecord(at: DateTime.now(), title: 'Sabah nefesi', seconds: 95, exercises: 1, kind: SessionRecord.kindMind),
+              SessionRecord(at: DateTime.now(), title: 'Dik duruş · Hafta 1 seans 2 uzun başlık denemesi', seconds: 1260, exercises: 6, camera: true),
+            ]),
+          child: const HistoryScreen(),
+        ),
+    'badges': () => const BadgesScreen(),
+    'programs': () => const ProgramsScreen(),
     'journeyMap': () => _journey(const JourneyMapScreen()),
     'checkpoint': () => _journey(const CheckpointScreen(week: 4), results: false),
     'mind': () => const MindTab(),

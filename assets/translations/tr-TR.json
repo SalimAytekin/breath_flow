@@ -1712,7 +1712,7 @@
     },
     "progress": {
       "title": "Gelişimin",
-      "sessions": "seans",
+      "sessions": "antrenman",
       "minutes": "dakika hareket",
       "streak": "hafta üst üste",
       "history": "Seans geçmişi",
@@ -1730,7 +1730,22 @@
       "tests": "Kontrol testleri",
       "testsEmpty": "Kontrol testlerini yaptıkça sonuçların burada grafik olur.",
       "needTwo": "Karşılaştırma için bir ölçüm daha gerekiyor.",
-      "lowerBetter": "Bu testte düşük değer daha iyi."
+      "lowerBetter": "Bu testte düşük değer daha iyi.",
+      "workoutTitle": "Antrenman",
+      "breathTitle": "Nefes",
+      "breathSessions": "nefes seansı",
+      "breathMinutes": "dakika nefes",
+      "weekWorkouts": "Bu hafta {} / {} antrenman",
+      "weekBreaths": "{} nefes (hedefe sayılmaz)",
+      "recent": "Son seanslar",
+      "allHistory": "Tümünü gör",
+      "startTitle": "Gelişimin burada birikecek",
+      "startBody": "İlk antrenmanından sonra haftalık özetin, toplamların ve test sonuçların burada görünür.",
+      "weeklyGoal": "Haftalık hedefin: {} antrenman",
+      "firstBadge": "İlk rozet: {} · {}",
+      "openNext": "Sıradaki seansı önizle",
+      "pickProgram": "Bir program seç",
+      "baseline": "Başlangıç testini yap"
     },
     "coach": {
       "name": "AI Hareket Koçu",
@@ -1907,7 +1922,9 @@
         "early": "Tek ayak üzerinde durmak daha tanıdık gelir.",
         "middle": "Bilek ve kalça kasların dengeni daha hızlı toparlar.",
         "late": "Günlük hayatta adımların daha emin olur."
-      }
+      },
+      "expectedTitle": "Zamanla neler beklenebilir?",
+      "expectedSub": "Genel bilgi; ölçülmüş sonuç değildir"
     },
     "badge": {
       "title": "Rozetlerin",
@@ -1936,7 +1953,10 @@
       "twentyFive": "Yirmi beş",
       "twentyFiveSub": "25 seans tamamla",
       "fifty": "Elli",
-      "fiftySub": "50 seans tamamla"
+      "fiftySub": "50 seans tamamla",
+      "lastEarned": "Son kazandığın",
+      "next": "Sıradaki",
+      "seeAll": "Tümünü gör ({} / {})"
     },
     "recap": {
       "title": "Geçen haftan",
@@ -2593,6 +2613,17 @@
       "main": "{} ana hareket",
       "main1": "1 ana hareket",
       "total": "ısınma dahil {} adım"
+    },
+    "history": {
+      "all": "Tümü",
+      "workout": "Antrenman",
+      "breath": "Nefes",
+      "camera": "Kamera",
+      "prevMonth": "Önceki ay",
+      "nextMonth": "Sonraki ay",
+      "wholeMonth": "Tüm ay",
+      "none": "Bu filtrede kayıt yok.",
+      "partial": "Yarım"
     }
   }
 }
