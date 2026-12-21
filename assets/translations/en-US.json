@@ -1463,9 +1463,8 @@
     },
     "custom": {
       "section": "My sessions",
-      "sectionSub": "Pick, order and save your own moves",
       "create": "Build your own session",
-      "createSub": "Pick moves from the library; set your own sets and reps",
+      "createSub": "Choose the moves, sets and reps yourself",
       "newTitle": "New session",
       "editTitle": "Edit session",
       "nameHint": "Name your session",
@@ -1546,7 +1545,8 @@
       "diffSets": "Same time, more sets",
       "diffMoves": "Same time, different moves",
       "diffDosage": "Same time, different reps/time",
-      "single": "One option today: {} · within safe limits"
+      "recommended": "Recommended",
+      "singleNote": "The best length for today, within safe limits"
     },
     "player": {
       "start": "Start session",
@@ -1618,7 +1618,10 @@
       "repSources": "Rep sources",
       "kcal": "kcal (approx.)",
       "easierNote": "{} moves were made easier for you.",
-      "perItem": "Rate each exercise (optional)"
+      "perItem": "Rate each exercise (optional)",
+      "move1": "move",
+      "partialSaved": "What you did was saved to your history as a partial session.",
+      "resumeKept": "Where you stopped is kept only on this device, for today; you can continue from the Today screen."
     },
     "effort": {
       "easy": "Easy",
@@ -1690,7 +1693,7 @@
       "afternoon": "Good afternoon",
       "evening": "Good evening",
       "night": "Good night",
-      "weekGoal": "{} of {} sessions this week",
+      "weekGoal": "{} of {} workouts this week",
       "goalMet": "Goal met",
       "meetBody": "Tell us your goal, time and preferences, and we'll prepare your first session.",
       "suggested": "Suggested for you",
@@ -1720,7 +1723,8 @@
       "workoutFirst": "Go to workout",
       "doneTitle": "Today's workout is done",
       "doneBody": "{} workouts today · {}. Rest is part of the plan too.",
-      "extraProgram": "Extra program: {} · {}/{} sessions"
+      "extraProgram": "Extra program: {} · {}/{} sessions",
+      "coachTag": "AI Coach available"
     },
     "progress": {
       "title": "Your progress",
@@ -1747,8 +1751,7 @@
       "breathTitle": "Breathing",
       "breathSessions": "breathing sessions",
       "breathMinutes": "breathing minutes",
-      "weekWorkouts": "This week {} / {} workouts",
-      "weekBreaths": "{} breathing (not counted toward goal)",
+      "weekBreaths": "{} breathing sessions this week (not counted toward your workout goal)",
       "recent": "Recent sessions",
       "allHistory": "See all",
       "startTitle": "Your progress will build up here",
@@ -2565,11 +2568,7 @@
         "b1": "No need to decide what to do. Your session for the day is waiting here, matched to your goal and your time.",
         "p1a": "Start today’s session with one tap",
         "p1b": "Track your weekly goal here",
-        "o2": "Quick breaks",
-        "t2": "A few minutes is enough",
-        "b2": "At your desk, in the evening or before bed: pick a short break that fits the moment.",
-        "p2a": "2–5 minute breaks",
-        "p2b": "Set a reminder and let Evenly remember for you"
+        "p2a": "2–5 minute breaks"
       },
       "body": {
         "o1": "Body",
@@ -2577,11 +2576,7 @@
         "b1": "Back, neck, hips, strength or balance: programs that progress step by step over the weeks.",
         "p1a": "Pick a goal, the program grows with you",
         "p1b": "Short sessions by body area",
-        "o2": "Exercise library",
-        "t2": "Explore every move first",
-        "b2": "See how it’s done, try it on its own, and save the ones you like.",
         "p2a": "Step-by-step guidance and images",
-        "p2b": "Build your own session from favorites",
         "o3": "Safely",
         "t3": "Tell us if it hurts",
         "b3": "Pause during a session and tap “Pain / discomfort”. We’ll make the move easier, swap it, or stop safely.",
@@ -2599,13 +2594,6 @@
         "t2": "Breathe with the orb",
         "b2": "Breathe in through your nose as it grows, out slowly as it shrinks. Even three breaths make a difference.",
         "cta": "Start a 1-minute breath"
-      },
-      "progress": {
-        "o1": "Progress",
-        "t1": "Every session adds up here",
-        "b1": "Your movement and breathing sessions, your streak and your progress, all in one place.",
-        "p1a": "Weekly calendar and streak",
-        "p1b": "See how you improve over time"
       },
       "camera": {
         "o1": "AI Coach",

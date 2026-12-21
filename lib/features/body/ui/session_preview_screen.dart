@@ -230,16 +230,15 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
           ],
           if (!blocked) ...[
           const SizedBox(height: 18),
-          if (choices.length > 1)
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (var k = 0; k < choices.length; k++) ...[
                 Expanded(
                   child: _LengthOption(
-                    label: choices[k].lengths.map((l) => 'ev.length.${l.name}'.tr()).join(' / '),
+                    label: lengthChoiceLabel(choices[k], single: choices.length == 1),
                     minutes: choices[k].session.totalMinutes,
-                    note: switch (choices[k].sameMinutesDiff) {
+                    note: choices.length == 1 ? 'ev.length.singleNote'.tr() : switch (choices[k].sameMinutesDiff) {
                       'sets' => 'ev.length.diffSets'.tr(),
                       'moves' => 'ev.length.diffMoves'.tr(),
                       'dosage' => 'ev.length.diffDosage'.tr(),
@@ -252,9 +251,7 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                 if (k != choices.length - 1) const SizedBox(width: 10),
               ],
             ],
-          )
-          else
-            Text('ev.length.single'.tr(args: [minutesLabel(s.totalMinutes)]), style: EvenlyText.small),
+          ),
           const SizedBox(height: 14),
           Wrap(
             spacing: 14,

@@ -68,7 +68,7 @@ class _BodyTabState extends State<BodyTab> {
                   ),
                   if (!profile.onboardingDone && profile.loaded) SliverToBoxAdapter(child: _MeetCoachCard(onTap: () => openBodyOnboarding(context))),
                   // 2) Seans oluştur  3) Kayıtlı seanslar
-                  SliverToBoxAdapter(child: EvSectionHeader('ev.custom.section'.tr(), subtitle: 'ev.custom.sectionSub'.tr())),
+                  SliverToBoxAdapter(child: EvSectionHeader('ev.custom.section'.tr())),
                   const SliverToBoxAdapter(child: CustomSessionRow()),
                   // 4) Hazır programlar (aktif program burada yönetilir; günün ana kartı kopyalanmaz)
                   SliverToBoxAdapter(
@@ -280,6 +280,7 @@ class ActivePlanCard extends StatelessWidget {
             maxLines: 2,
             overflow: TextOverflow.ellipsis,
           ),
+          if (!finished) CoachAvailableTag(exercises: session.items.map((i) => i.exercise)),
           const SizedBox(height: 12),
           EvProgressBar(program.totalSessions == 0 ? 0 : done / program.totalSessions),
           const SizedBox(height: 6),

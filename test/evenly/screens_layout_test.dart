@@ -332,7 +332,7 @@ void main() {
         completedItems: 6,
       ));
     },
-    for (final tab in [EvenlyTabs.today, EvenlyTabs.body, EvenlyTabs.mind, EvenlyTabs.progress])
+    for (final tab in [EvenlyTabs.today, EvenlyTabs.body, EvenlyTabs.mind])
       'intro$tab': () => Builder(builder: (_) => EvIntroScreen(spec: EvTabIntros.forTab(tab)!)),
     'introCamera': () => Builder(builder: (_) => EvIntroScreen(spec: EvTabIntros.camera())),
     'summary': () => SessionSummaryScreen(

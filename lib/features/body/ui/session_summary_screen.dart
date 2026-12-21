@@ -20,6 +20,7 @@ import '../domain/energy.dart';
 import '../domain/session_builder.dart';
 import '../domain/coach_messages.dart';
 import 'body_common.dart';
+import 'body_labels.dart' show elapsedLabel;
 import 'coach_message_widgets.dart';
 import 'gains_widgets.dart';
 
@@ -254,7 +255,6 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final minutes = (widget.seconds / 60).round().clamp(1, 999);
     final kcal = _kcal(context.watch<BodyProfile>().energyBasis);
     final hasProgram = widget.session.programId != null;
     return EvPage(
@@ -289,8 +289,9 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
             padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
             child: Row(
               children: [
-                _Stat(minutes, 'ev.plan.minutes'.tr()),
-                _Stat(widget.completedItems, 'ev.summary.moves'.tr()),
+                // Gerçek geçen süre: 1 dakikanın altında saniye, üstünde dakika ve saniye.
+                _TextStat(elapsedLabel(widget.seconds), 'ev.mind.durationLabel'.tr()),
+                _Stat(widget.completedItems, (widget.completedItems == 1 ? 'ev.summary.move1' : 'ev.summary.moves').tr()),
                 if (_kcalShown) _Stat(kcal, 'ev.summary.kcal'.tr()),
               ],
             ),
@@ -381,6 +382,24 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
             const SizedBox(height: 16),
             Text('ev.summary.notRecorded'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
           ],
+          // Yarım seans: geçmişe ne yazıldı, cihazda ne saklandı (açıkça).
+          if (!_full && !widget.stoppedForSafety && widget.session.items.length >= ResumePoint.minItems) ...[
+            const SizedBox(height: 16),
+            EvCard(
+              padding: const EdgeInsets.all(14),
+              radius: EvenlySpace.radiusTile,
+              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                const Icon(Icons.bookmark_outline_rounded, color: EvenlyColors.move, size: 20),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    '${_counts ? '${'ev.summary.partialSaved'.tr()} ' : ''}${'ev.summary.resumeKept'.tr()}',
+                    style: EvenlyText.small.copyWith(color: EvenlyColors.textBody),
+                  ),
+                ),
+              ]),
+            ),
+          ],
         ],
       ),
     );
@@ -397,6 +416,27 @@ class _Stat extends StatelessWidget {
         child: Column(
           children: [
             EvCountUp(value, style: EvenlyText.number),
+            const SizedBox(height: 2),
+            Text(label, style: EvenlyText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
+          ],
+        ),
+      );
+}
+
+/// Metin değerli istatistik (süre gibi): uzun metin küçülerek sığar.
+class _TextStat extends StatelessWidget {
+  final String value;
+  final String label;
+  const _TextStat(this.value, this.label);
+
+  @override
+  Widget build(BuildContext context) => Expanded(
+        child: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+              child: FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: EvenlyText.number, maxLines: 1)),
+            ),
             const SizedBox(height: 2),
             Text(label, style: EvenlyText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
           ],

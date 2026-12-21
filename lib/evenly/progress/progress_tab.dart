@@ -14,7 +14,8 @@ import '../../features/body/ui/journey_widgets.dart';
 import '../../features/body/ui/progress_charts.dart';
 import '../access/evenly_access.dart';
 import '../shell/evenly_shell.dart';
-import '../today/today_tab.dart' show WeekStrip;
+import '../today/today_tab.dart' show ResumeTodayCard, WeekStrip;
+import '../../features/body/application/session_resume.dart';
 import '../widgets/evenly_widgets.dart';
 import 'history_screen.dart';
 
@@ -71,12 +72,24 @@ class ProgressTab extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 0),
                   child: WeekStrip(progress: progress, goal: profile.daysPerWeek),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 0),
-                  child: Text(
-                    weekSummaryText(progress.inWeek(now).length, profile.daysPerWeek, progress.mindInWeek(now).length),
-                    style: EvenlyText.small,
+                // Haftalık hedef yukarıdaki şeritte; burada yalnız nefes notu (hedefe sayılmaz).
+                if (progress.mindInWeek(now).isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 0),
+                    child: Text('ev.progress.weekBreaths'.tr(args: ['${progress.mindInWeek(now).length}']), style: EvenlyText.small),
                   ),
+                // Yarım kalan seans: Bugün'deki aynı devam kartı.
+                ListenableBuilder(
+                  listenable: ResumeStore.instance,
+                  builder: (context, _) {
+                    if (!ResumeStore.instance.loaded) ResumeStore.instance.load();
+                    final run = ResumeStore.instance.runFor(content.exercises, now);
+                    if (run == null) return const SizedBox.shrink();
+                    return Padding(
+                      padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 12, EvenlySpace.page, 0),
+                      child: ResumeTodayCard(run: run),
+                    );
+                  },
                 ),
                 EvSectionHeader('ev.progress.workoutTitle'.tr()),
                 Padding(
@@ -162,13 +175,6 @@ class ProgressTab extends StatelessWidget {
 
   /// Ana sayfadaki son seans sayısı (detay sayfasında sınır yok).
   static const recentCount = 3;
-}
-
-/// "Bu hafta 2/3 antrenman · 1 nefes" (nefes hedefe sayılmaz).
-String weekSummaryText(int workouts, int goal, int breaths) {
-  final w = 'ev.progress.weekWorkouts'.tr(args: ['$workouts', '$goal']);
-  if (breaths == 0) return w;
-  return '$w · ${'ev.progress.weekBreaths'.tr(args: ['$breaths'])}';
 }
 
 /// Yeni kullanıcı: kısa açıklama, başlangıç testi, haftalık hedef, ilk

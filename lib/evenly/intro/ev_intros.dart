@@ -20,7 +20,7 @@ abstract final class EvTabIntros {
         EvenlyTabs.today => _today(),
         EvenlyTabs.body => _body(),
         EvenlyTabs.mind => _mind(),
-        EvenlyTabs.progress => _progress(),
+        // Progress tanıtımı kaldırıldı: boş Progress zaten ne yapılacağını anlatıyor.
         _ => null,
       };
 
@@ -78,16 +78,7 @@ abstract final class EvTabIntros {
             points: [
               (Icons.play_circle_outline_rounded, _t('today.p1a')),
               (Icons.flag_outlined, _t('today.p1b')),
-            ],
-          ),
-          EvIntroPage(
-            art: EvenlyAssets.program('desk_break'),
-            overline: _t('today.o2'),
-            title: _t('today.t2'),
-            body: _t('today.b2'),
-            points: [
               (Icons.timer_outlined, _t('today.p2a')),
-              (Icons.notifications_none_rounded, _t('today.p2b')),
             ],
           ),
         ],
@@ -105,16 +96,7 @@ abstract final class EvTabIntros {
             points: [
               (Icons.track_changes_rounded, _t('body.p1a')),
               (Icons.accessibility_new_rounded, _t('body.p1b')),
-            ],
-          ),
-          EvIntroPage(
-            art: EvenlyAssets.program('strength_start'),
-            overline: _t('body.o2'),
-            title: _t('body.t2'),
-            body: _t('body.b2'),
-            points: [
               (Icons.menu_book_rounded, _t('body.p2a')),
-              (Icons.favorite_border_rounded, _t('body.p2b')),
             ],
           ),
         ],
@@ -175,23 +157,6 @@ abstract final class EvTabIntros {
             ),
     );
   }
-
-  static EvIntroSpec _progress() => EvIntroSpec(
-        id: 'progress',
-        accent: EvenlyColors.move,
-        pages: [
-          EvIntroPage(
-            art: EvenlyAssets.progressCard,
-            overline: _t('progress.o1'),
-            title: _t('progress.t1'),
-            body: _t('progress.b1'),
-            points: [
-              (Icons.calendar_month_outlined, _t('progress.p1a')),
-              (Icons.show_chart_rounded, _t('progress.p1b')),
-            ],
-          ),
-        ],
-      );
 
   /// Ücretsiz, sakinleştirici ilk nefes: varsa 4-6 uzun nefes verme.
   static BreathingExercise? _starterBreath() {

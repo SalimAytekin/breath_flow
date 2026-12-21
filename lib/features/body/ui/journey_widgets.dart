@@ -269,6 +269,7 @@ class JourneyNextCard extends StatelessWidget {
             '${minutesLabel(s.totalMinutes)} · ${sessionCountsLabel(sessionCounts(s))}',
             style: EvenlyText.caption.copyWith(color: EvenlyColors.textBody),
           ),
+          CoachAvailableTag(exercises: s.items.map((i) => i.exercise)),
           const SizedBox(height: 12),
           if (pos.week < weeks) ...[
             EvProgressBar(pos.index / (weeks * plan.week.length)),

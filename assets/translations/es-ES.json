@@ -1232,7 +1232,7 @@
       "continue": "Continue",
       "loadError": "Content could not be loaded. Try restarting the app.",
       "close": "Close",
-      "save": "Save",
+      "save": "Guardar",
       "later": "Later",
       "previewStart": "Ver y empezar"
     },
@@ -1432,12 +1432,12 @@
       "wrists": "Wrists"
     },
     "unit": {
-      "reps": "{} reps",
-      "sec": "{} sec",
-      "perSide": "{} per side",
+      "reps": "{} rep.",
+      "sec": "{} s",
+      "perSide": "{} por lado",
       "min": "{} min",
-      "weeks": "{} weeks",
-      "moves": "{} moves"
+      "weeks": "{} semanas",
+      "moves": "{} ejercicios"
     },
     "media": {
       "placeholder": "Placeholder"
@@ -1450,9 +1450,8 @@
     },
     "custom": {
       "section": "My sessions",
-      "sectionSub": "Pick, order and save your own moves",
       "create": "Build your own session",
-      "createSub": "Pick moves from the library; set your own sets and reps",
+      "createSub": "Elige tú los ejercicios, series y repeticiones",
       "newTitle": "New session",
       "editTitle": "Edit session",
       "nameHint": "Name your session",
@@ -1533,7 +1532,8 @@
       "diffSets": "Mismo tiempo, más series",
       "diffMoves": "Mismo tiempo, otros ejercicios",
       "diffDosage": "Mismo tiempo, otras reps/tiempo",
-      "single": "Una opción hoy: {} · dentro de límites seguros"
+      "recommended": "Recomendada",
+      "singleNote": "La duración adecuada para hoy, dentro de límites seguros"
     },
     "player": {
       "start": "Start session",
@@ -1596,7 +1596,7 @@
     "summary": {
       "title": "Session complete",
       "shortTitle": "Session ended",
-      "moves": "moves",
+      "moves": "ejercicios",
       "easier": "made easier",
       "done": "Finish",
       "how": "How did it feel?",
@@ -1605,7 +1605,10 @@
       "repSources": "Rep sources",
       "kcal": "kcal (approx.)",
       "easierNote": "{} moves were made easier for you.",
-      "perItem": "Rate each exercise (optional)"
+      "perItem": "Rate each exercise (optional)",
+      "move1": "ejercicio",
+      "partialSaved": "Lo que hiciste se guardó en tu historial como sesión parcial.",
+      "resumeKept": "Dónde lo dejaste se guarda solo en este dispositivo y solo por hoy; puedes continuar desde la pantalla Hoy."
     },
     "effort": {
       "easy": "Easy",
@@ -1677,7 +1680,7 @@
       "afternoon": "Good afternoon",
       "evening": "Good evening",
       "night": "Good night",
-      "weekGoal": "{} of {} sessions this week",
+      "weekGoal": "{} de {} entrenamientos esta semana",
       "goalMet": "Goal met",
       "meetBody": "Tell us your goal, time and preferences, and we'll prepare your first session.",
       "suggested": "Suggested for you",
@@ -1707,7 +1710,8 @@
       "workoutFirst": "Ir al entrenamiento",
       "doneTitle": "Entrenamiento de hoy hecho",
       "doneBody": "{} entrenamientos hoy · {}. Descansar también es parte del plan.",
-      "extraProgram": "Programa extra: {} · {}/{} sesiones"
+      "extraProgram": "Programa extra: {} · {}/{} sesiones",
+      "coachTag": "Con entrenador IA"
     },
     "progress": {
       "title": "Your progress",
@@ -1734,8 +1738,7 @@
       "breathTitle": "Respiración",
       "breathSessions": "sesiones de respiración",
       "breathMinutes": "minutos de respiración",
-      "weekWorkouts": "Esta semana {} / {} entrenamientos",
-      "weekBreaths": "{} respiración (no cuenta para el objetivo)",
+      "weekBreaths": "{} sesiones de respiración esta semana (no cuentan para tu objetivo de entrenamiento)",
       "recent": "Sesiones recientes",
       "allHistory": "Ver todo",
       "startTitle": "Aquí se irá sumando tu progreso",
@@ -2552,11 +2555,7 @@
         "b1": "No tienes que pensar qué hacer. Tu sesión del día te espera aquí, adaptada a tu objetivo y a tu tiempo.",
         "p1a": "Empieza la sesión de hoy con un toque",
         "p1b": "Sigue aquí tu objetivo semanal",
-        "o2": "Pausas cortas",
-        "t2": "Bastan unos minutos",
-        "b2": "En el escritorio, por la tarde o antes de dormir: elige una pausa corta que encaje con el momento.",
-        "p2a": "Pausas de 2–5 minutos",
-        "p2b": "Pon un recordatorio y Evenly se acordará por ti"
+        "p2a": "Pausas de 2–5 minutos"
       },
       "body": {
         "o1": "Body",
@@ -2564,11 +2563,7 @@
         "b1": "Espalda, cuello, cadera, fuerza o equilibrio: programas que avanzan paso a paso semana tras semana.",
         "p1a": "Elige un objetivo y el programa crece contigo",
         "p1b": "Sesiones cortas por zona del cuerpo",
-        "o2": "Biblioteca de ejercicios",
-        "t2": "Explora cada ejercicio primero",
-        "b2": "Mira cómo se hace, pruébalo por separado y guarda tus favoritos.",
         "p2a": "Guía paso a paso con imágenes",
-        "p2b": "Crea tu propia sesión con tus favoritos",
         "o3": "Con seguridad",
         "t3": "Dinos si te duele",
         "b3": "Pausa la sesión y avisa si sientes dolor o molestias. Facilitamos el ejercicio, lo cambiamos o paramos con seguridad.",
@@ -2586,13 +2581,6 @@
         "t2": "Respira con la esfera",
         "b2": "Inspira por la nariz mientras crece y espira despacio mientras se encoge. Incluso tres respiraciones se notan.",
         "cta": "Empezar 1 minuto de respiración"
-      },
-      "progress": {
-        "o1": "Progreso",
-        "t1": "Cada sesión suma aquí",
-        "b1": "Tus sesiones de movimiento y respiración, tu racha y tu progreso en un solo lugar.",
-        "p1a": "Calendario semanal y racha",
-        "p1b": "Mira cómo mejoras con el tiempo"
       },
       "camera": {
         "o1": "Coach IA",

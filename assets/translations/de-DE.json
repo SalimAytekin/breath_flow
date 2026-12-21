@@ -1232,7 +1232,7 @@
       "continue": "Continue",
       "loadError": "Content could not be loaded. Try restarting the app.",
       "close": "Close",
-      "save": "Save",
+      "save": "Speichern",
       "later": "Later",
       "previewStart": "Ansehen & starten"
     },
@@ -1432,12 +1432,12 @@
       "wrists": "Wrists"
     },
     "unit": {
-      "reps": "{} reps",
-      "sec": "{} sec",
-      "perSide": "{} per side",
-      "min": "{} min",
-      "weeks": "{} weeks",
-      "moves": "{} moves"
+      "reps": "{} Wdh.",
+      "sec": "{} Sek.",
+      "perSide": "{} pro Seite",
+      "min": "{} Min.",
+      "weeks": "{} Wochen",
+      "moves": "{} Übungen"
     },
     "media": {
       "placeholder": "Placeholder"
@@ -1450,9 +1450,8 @@
     },
     "custom": {
       "section": "My sessions",
-      "sectionSub": "Pick, order and save your own moves",
       "create": "Build your own session",
-      "createSub": "Pick moves from the library; set your own sets and reps",
+      "createSub": "Wähle Übungen, Sätze und Wiederholungen selbst",
       "newTitle": "New session",
       "editTitle": "Edit session",
       "nameHint": "Name your session",
@@ -1533,7 +1532,8 @@
       "diffSets": "Gleiche Zeit, mehr Sätze",
       "diffMoves": "Gleiche Zeit, andere Übungen",
       "diffDosage": "Gleiche Zeit, andere Wdh./Dauer",
-      "single": "Heute eine Option: {} · innerhalb sicherer Grenzen"
+      "recommended": "Empfohlen",
+      "singleNote": "Die passende Dauer für heute, in sicheren Grenzen"
     },
     "player": {
       "start": "Start session",
@@ -1596,7 +1596,7 @@
     "summary": {
       "title": "Session complete",
       "shortTitle": "Session ended",
-      "moves": "moves",
+      "moves": "Übungen",
       "easier": "made easier",
       "done": "Finish",
       "how": "How did it feel?",
@@ -1605,7 +1605,10 @@
       "repSources": "Rep sources",
       "kcal": "kcal (approx.)",
       "easierNote": "{} moves were made easier for you.",
-      "perItem": "Rate each exercise (optional)"
+      "perItem": "Rate each exercise (optional)",
+      "move1": "Übung",
+      "partialSaved": "Dein Teil wurde als unvollständige Einheit in deinem Verlauf gespeichert.",
+      "resumeKept": "Wo du aufgehört hast, wird nur auf diesem Gerät und nur für heute gespeichert; du kannst über „Heute“ weitermachen."
     },
     "effort": {
       "easy": "Easy",
@@ -1677,7 +1680,7 @@
       "afternoon": "Good afternoon",
       "evening": "Good evening",
       "night": "Good night",
-      "weekGoal": "{} of {} sessions this week",
+      "weekGoal": "{} von {} Trainings diese Woche",
       "goalMet": "Goal met",
       "meetBody": "Tell us your goal, time and preferences, and we'll prepare your first session.",
       "suggested": "Suggested for you",
@@ -1707,7 +1710,8 @@
       "workoutFirst": "Zum Training",
       "doneTitle": "Heutiges Training erledigt",
       "doneBody": "Heute {} Trainings · {}. Ruhe gehört auch zum Plan.",
-      "extraProgram": "Zusatzprogramm: {} · {}/{} Einheiten"
+      "extraProgram": "Zusatzprogramm: {} · {}/{} Einheiten",
+      "coachTag": "Mit KI-Coach"
     },
     "progress": {
       "title": "Your progress",
@@ -1734,8 +1738,7 @@
       "breathTitle": "Atmung",
       "breathSessions": "Atemeinheiten",
       "breathMinutes": "Atemminuten",
-      "weekWorkouts": "Diese Woche {} / {} Trainings",
-      "weekBreaths": "{} Atmung (zählt nicht zum Ziel)",
+      "weekBreaths": "{} Atemübungen diese Woche (zählen nicht zum Trainingsziel)",
       "recent": "Letzte Einheiten",
       "allHistory": "Alle ansehen",
       "startTitle": "Hier sammelt sich dein Fortschritt",
@@ -2552,11 +2555,7 @@
         "b1": "Du musst nicht überlegen, was du tust. Deine Einheit für heute wartet hier – passend zu deinem Ziel und deiner Zeit.",
         "p1a": "Die heutige Einheit mit einem Tipp starten",
         "p1b": "Dein Wochenziel hier im Blick",
-        "o2": "Kurze Pausen",
-        "t2": "Ein paar Minuten reichen",
-        "b2": "Am Schreibtisch, am Abend oder vor dem Schlafen: Wähle eine kurze Pause, die gerade passt.",
-        "p2a": "Pausen von 2–5 Minuten",
-        "p2b": "Erinnerung einstellen – Evenly denkt für dich daran"
+        "p2a": "Pausen von 2–5 Minuten"
       },
       "body": {
         "o1": "Body",
@@ -2564,11 +2563,7 @@
         "b1": "Rücken, Nacken, Hüfte, Kraft oder Gleichgewicht: Programme, die sich Woche für Woche steigern.",
         "p1a": "Ziel wählen, das Programm wächst mit dir",
         "p1b": "Kurze Einheiten nach Körperbereich",
-        "o2": "Übungsbibliothek",
-        "t2": "Jede Übung zuerst ansehen",
-        "b2": "Sieh dir die Ausführung an, probiere sie einzeln aus und speichere deine Favoriten.",
         "p2a": "Schritt-für-Schritt-Anleitung mit Bildern",
-        "p2b": "Eigene Einheit aus Favoriten bauen",
         "o3": "Sicher",
         "t3": "Sag uns, wenn es schmerzt",
         "b3": "Pausiere während der Einheit und melde Schmerzen oder Beschwerden. Wir erleichtern die Übung, tauschen sie oder beenden sicher.",
@@ -2586,13 +2581,6 @@
         "t2": "Atme mit der Kugel",
         "b2": "Atme durch die Nase ein, während sie wächst, und langsam aus, während sie schrumpft. Schon drei Atemzüge machen einen Unterschied.",
         "cta": "1-Minuten-Atmung starten"
-      },
-      "progress": {
-        "o1": "Fortschritt",
-        "t1": "Jede Einheit zählt hier",
-        "b1": "Deine Bewegungs- und Atemeinheiten, deine Serie und dein Fortschritt an einem Ort.",
-        "p1a": "Wochenkalender und Serie",
-        "p1b": "Sieh, wie du dich mit der Zeit verbesserst"
       },
       "camera": {
         "o1": "KI-Coach",

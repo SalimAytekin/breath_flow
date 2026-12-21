@@ -52,6 +52,11 @@ class MindTab extends StatelessWidget {
                       padding: EdgeInsets.fromLTRB(EvenlySpace.page, 12, EvenlySpace.page, 0),
                       child: _QuickLinks(),
                     ),
+                    // Kayıtlı ses karışımları varsa üstte (yoksa hiçbir şey çizilmez).
+                    const Padding(
+                      padding: EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 0),
+                      child: SavedMixesList(),
+                    ),
                     const _RecentBreaths(),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 20, EvenlySpace.page, 12),
@@ -83,10 +88,6 @@ class MindTab extends StatelessWidget {
                         separatorBuilder: (_, __) => const SizedBox(width: 12),
                         itemBuilder: (_, i) => _SoundCard(sound: sounds[i], onTap: () => _openSound(context, sounds[i])),
                       ),
-                    ),
-                    const Padding(
-                      padding: EdgeInsets.symmetric(horizontal: EvenlySpace.page),
-                      child: SavedMixesList(),
                     ),
                     EvSectionHeader('ev.mind.sleep'.tr()),
                     const Padding(padding: EdgeInsets.symmetric(horizontal: EvenlySpace.page), child: _SleepCard()),
@@ -123,17 +124,60 @@ class MindSuggestionCard extends StatelessWidget {
     final premium = context.watch<EvenlyAccess>().isPremium;
     final need = MindCatalog.suggestionFor(hour ?? DateTime.now().hour, premium: premium);
     final e = need.exercise;
-    return EvCard(
-      color: need.tint.withValues(alpha: 0.12),
-      borderColor: need.tint.withValues(alpha: 0.35),
-      onTap: e == null ? null : () => openMindNeed(context, need),
-      child: Row(
+    // Önceki yağmurlu pencere görseli kompakt bir arka plan olarak kalır; soldan
+    // koyulaşan katman metnin okunurluğunu korur.
+    final radius = BorderRadius.circular(EvenlySpace.radiusCard);
+    return Semantics(
+      button: e != null,
+      container: true,
+      child: Material(
+        color: EvenlyColors.surface,
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          onTap: e == null ? null : () => openMindNeed(context, need),
+          child: Stack(
+            children: [
+              const Positioned.fill(
+                child: ExcludeSemantics(child: EvArt(EvenlyAssets.mindCard, fallback: EvenlyColors.breath, fallbackIcon: Icons.spa_rounded)),
+              ),
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: [
+                        EvenlyColors.background.withValues(alpha: 0.94),
+                        EvenlyColors.background.withValues(alpha: 0.82),
+                        EvenlyColors.background.withValues(alpha: 0.45),
+                      ],
+                      stops: const [0, 0.6, 1],
+                    ),
+                    border: Border.all(color: need.tint.withValues(alpha: 0.35)),
+                    borderRadius: radius,
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(16),
+                child: _suggestionRow(context, need, e),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _suggestionRow(BuildContext context, MindMood need, BreathingExercise? e) {
+    return Row(
         children: [
           Container(
-            width: 52,
-            height: 52,
-            decoration: BoxDecoration(color: need.tint.withValues(alpha: 0.2), shape: BoxShape.circle),
-            child: Icon(need.icon, color: need.tint, size: 26),
+            width: 48,
+            height: 48,
+            decoration: BoxDecoration(color: need.tint.withValues(alpha: 0.22), shape: BoxShape.circle),
+            child: Icon(need.icon, color: need.tint, size: 24),
           ),
           const SizedBox(width: 14),
           Expanded(
@@ -160,7 +204,6 @@ class MindSuggestionCard extends StatelessWidget {
             child: Icon(Icons.play_circle_fill_rounded, color: need.tint, size: 40),
           ),
         ],
-      ),
     );
   }
 }

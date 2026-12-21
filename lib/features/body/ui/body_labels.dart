@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../coach/application/coach_support.dart';
 import '../domain/body_models.dart';
+import '../domain/session_builder.dart' show SessionLength;
 import '../domain/session_options.dart';
 
 /// Enum → çeviri anahtarı, ikon ve renk eşlemeleri. Metinler
@@ -145,4 +146,44 @@ String elapsedLabel(int seconds) {
   if (m == 0) return 'ev.unit.sec'.tr(args: ['$r']);
   if (r == 0) return minutesLabel(m);
   return '${minutesLabel(m)} ${'ev.unit.sec'.tr(args: ['$r'])}';
+}
+
+
+/// Ana antrenman kartında küçük "AI Koç destekli" etiketi. Kaynak: gerçek
+/// kamera uygunluğu ([coachMovesIn] → [coachSupportOf]); bu cihazda kamera
+/// koçu açılabilen hareket yoksa hiçbir şey çizilmez.
+class CoachAvailableTag extends StatelessWidget {
+  final Iterable<Exercise> exercises;
+  const CoachAvailableTag({super.key, required this.exercises});
+
+  @override
+  Widget build(BuildContext context) {
+    if (coachMovesIn(exercises) == 0) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 8),
+      child: Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(
+            color: EvenlyColors.coach.withValues(alpha: 0.16),
+            borderRadius: BorderRadius.circular(999),
+            border: Border.all(color: EvenlyColors.coach.withValues(alpha: 0.4)),
+          ),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.center_focus_strong_rounded, size: 14, color: EvenlyColors.coach),
+            const SizedBox(width: 6),
+            Flexible(child: Text('ev.today.coachTag'.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.coach))),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
+/// Süre seçeneğinin adı. Aynı seansı veren seçenekler birleştiyse "Standart ·
+/// Uzun" yazılmaz: standart içeren grup ve tek seçenek "Önerilen" adını alır.
+String lengthChoiceLabel(LengthChoice c, {bool single = false}) {
+  if (single || (c.lengths.length > 1 && c.lengths.contains(SessionLength.standard))) return 'ev.length.recommended'.tr();
+  return 'ev.length.${c.rep.name}'.tr();
 }

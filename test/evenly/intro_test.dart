@@ -100,16 +100,18 @@ void main() {
     expect(find.text('İkinci'), findsNothing);
   });
 
-  test('dört sekmenin tanıtımı var; kamera tanıtımı ayrı', () {
-    for (final t in [EvenlyTabs.today, EvenlyTabs.body, EvenlyTabs.mind, EvenlyTabs.progress]) {
-      expect(EvTabIntros.forTab(t), isNotNull);
-    }
+  test('Today ve Body tek sayfa, Mind etkileşimli kalır, Progress tanıtımı yok; kamera ayrı', () {
+    expect(EvTabIntros.forTab(EvenlyTabs.today)!.pages.length, 1);
+    expect(EvTabIntros.forTab(EvenlyTabs.body)!.pages.length, 1);
+    expect(EvTabIntros.forTab(EvenlyTabs.mind), isNotNull);
+    expect(EvTabIntros.forTab(EvenlyTabs.progress), isNull);
     expect(EvTabIntros.forTab(4), isNull);
+    // Kamera gizliliği korunur: kurulum + gizlilik sayfası.
+    expect(EvTabIntros.camera().pages.length, 2);
     expect(EvTabIntros.camera().id, 'camera');
   });
 
   test('Body tanıtımı kısa; ağrı bilgisi ilk antrenman anında ayrı ve kaybolmaz', () {
-    expect(EvTabIntros.forTab(EvenlyTabs.body)!.pages.length, 2);
     final safety = EvTabIntros.safety();
     expect(safety.id, 'safety');
     expect(safety.pages.single.points.length, 2);

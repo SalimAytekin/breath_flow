@@ -146,17 +146,7 @@ class _TodayTabState extends State<TodayTab> {
       case TodayMain.completed:
         return _CompletedToday(nextJourney: context.read<BodyProgress>().onJourney, program: active);
       case TodayMain.partial when resume != null:
-        final p = resume.point;
-        return _StateCard(
-          icon: Icons.replay_rounded,
-          title: 'ev.today.partialTitle'.tr(),
-          body: '${'ev.resume.where'.tr(args: [p.title.of(evLang(context)), '${p.itemIndex + 1}', '${p.total}'])} '
-              '${(resume.hasWarmup ? 'ev.resume.warmupNote' : 'ev.resume.directNote').tr()}',
-          action: 'ev.resume.continue'.tr(args: ['${p.itemIndex + 1}', '${p.total}']),
-          onAction: () => SessionPlayerScreen.openResume(context, resume),
-          secondary: 'ev.resume.restart'.tr(),
-          onSecondary: () => _restart(context, p),
-        );
+        return ResumeTodayCard(run: resume);
       case TodayMain.partial:
         return _StateCard(
           icon: Icons.replay_rounded,
@@ -194,9 +184,23 @@ class _TodayTabState extends State<TodayTab> {
     }
   }
 
+  static void _openNext(BuildContext context, Program? active) {
+    if (context.read<BodyProgress>().onJourney) {
+      openJourneySession(context);
+    } else if (active != null) {
+      openSession(context, active, context.read<BodyProgress>().completedFor(active.id));
+    }
+  }
+}
+
+/// Yarım kalan seansa devam kartı (Bugün ve Progress aynı kartı kullanır).
+class ResumeTodayCard extends StatelessWidget {
+  final ResumeRun run;
+  const ResumeTodayCard({super.key, required this.run});
+
   /// "Baştan başla": devam kaydı silinir, AYNI seans ilk adımdan başlar.
   /// Yarım kayıt geçmişte yarım olarak kalır (gerçekten yapıldı).
-  static Future<void> _restart(BuildContext context, ResumePoint p) async {
+  static Future<void> restart(BuildContext context, ResumePoint p) async {
     final nav = Navigator.of(context);
     await ResumeStore.instance.clear(key: p.key);
     if (!context.mounted) return;
@@ -204,12 +208,19 @@ class _TodayTabState extends State<TodayTab> {
     nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: p.session, lowEnergy: p.lowEnergy)));
   }
 
-  static void _openNext(BuildContext context, Program? active) {
-    if (context.read<BodyProgress>().onJourney) {
-      openJourneySession(context);
-    } else if (active != null) {
-      openSession(context, active, context.read<BodyProgress>().completedFor(active.id));
-    }
+  @override
+  Widget build(BuildContext context) {
+    final p = run.point;
+    return _StateCard(
+      icon: Icons.replay_rounded,
+      title: 'ev.today.partialTitle'.tr(),
+      body: '${'ev.resume.where'.tr(args: [p.title.of(evLang(context)), '${p.itemIndex + 1}', '${p.total}'])} '
+          '${(run.hasWarmup ? 'ev.resume.warmupNote' : 'ev.resume.directNote').tr()}',
+      action: 'ev.resume.continue'.tr(args: ['${p.itemIndex + 1}', '${p.total}']),
+      onAction: () => SessionPlayerScreen.openResume(context, run),
+      secondary: 'ev.resume.restart'.tr(),
+      onSecondary: () => restart(context, p),
+    );
   }
 }
 
@@ -474,6 +485,7 @@ class _Suggested extends StatelessWidget {
           Text(program.name.of(lang), style: EvenlyText.title),
           const SizedBox(height: 4),
           Text(meta, style: EvenlyText.caption.copyWith(color: EvenlyColors.textBody)),
+          CoachAvailableTag(exercises: s.items.map((i) => i.exercise)),
           const SizedBox(height: 16),
           EvButton('ev.plan.viewProgram'.tr(), icon: Icons.arrow_forward_rounded, onPressed: () => openProgram(context, program)),
         ],

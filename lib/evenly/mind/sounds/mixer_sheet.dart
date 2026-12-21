@@ -41,31 +41,92 @@ Future<void> openSavedMixWithFeedback(BuildContext context, SavedMix mix) async 
 Future<void> saveCurrentMix(BuildContext context, AudioProvider audio) async {
   final sounds = audio.mixerSounds;
   if (sounds.isEmpty) return;
-  final ctrl = TextEditingController();
+  // Denetleyici diyaloğun kendi State'inde yaşar: kapanış animasyonu bitip
+  // TextField ağaçtan çıktıktan sonra dispose edilir. (Önceden diyalog kapanır
+  // kapanmaz dispose ediliyordu; animasyon sırasında TextField dispose edilmiş
+  // denetleyiciyi kullanınca '_dependents.isEmpty' kırmızı ekranı çıkıyordu.)
   final name = await showDialog<String>(
     context: context,
-    builder: (ctx) => AlertDialog(
-      backgroundColor: EvenlyColors.surface,
-      title: Text('ev.sound.saveMixTitle'.tr(), style: EvenlyText.heading),
-      content: TextField(
-        controller: ctrl,
-        autofocus: true,
-        maxLength: SavedMixStore.maxNameLength,
-        style: EvenlyText.body.copyWith(color: EvenlyColors.text),
-        decoration: InputDecoration(hintText: 'ev.sound.saveMixHint'.tr()),
-        onSubmitted: (v) => Navigator.of(ctx).pop(v),
-      ),
-      actions: [
-        TextButton(onPressed: () => Navigator.of(ctx).pop(), child: Text('ev.common.cancel'.tr())),
-        TextButton(onPressed: () => Navigator.of(ctx).pop(ctrl.text), child: Text('ev.sound.saveMix'.tr())),
-      ],
-    ),
+    builder: (_) => const SaveMixDialog(),
   );
-  ctrl.dispose();
   if (name == null || name.trim().isEmpty) return;
   final saved = await SavedMixStore.instance.save(name, {for (final s in sounds) s.id: audio.getVolume(s.id)});
   if (saved != null && context.mounted) {
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('ev.sound.mixSaved'.tr(args: [saved.name]))));
+  }
+}
+
+/// Karışıma ad soran diyalog. Koyu Evenly temasıyla çizilir; boş ad kaydedilmez.
+class SaveMixDialog extends StatefulWidget {
+  const SaveMixDialog({super.key});
+
+  @override
+  State<SaveMixDialog> createState() => _SaveMixDialogState();
+}
+
+class _SaveMixDialogState extends State<SaveMixDialog> {
+  final _ctrl = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl.addListener(_changed);
+  }
+
+  void _changed() => setState(() {});
+
+  @override
+  void dispose() {
+    _ctrl.removeListener(_changed);
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  bool get _valid => _ctrl.text.trim().isNotEmpty;
+
+  void _save() {
+    if (_valid) Navigator.of(context).pop(_ctrl.text.trim());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Theme(
+      data: EvenlyTheme.dark,
+      child: AlertDialog(
+        backgroundColor: EvenlyColors.surface,
+        surfaceTintColor: Colors.transparent,
+        title: Text('ev.sound.saveMixTitle'.tr(), style: EvenlyText.heading),
+        content: TextField(
+          controller: _ctrl,
+          autofocus: true,
+          maxLength: SavedMixStore.maxNameLength,
+          textInputAction: TextInputAction.done,
+          cursorColor: EvenlyColors.breath,
+          style: EvenlyText.body.copyWith(color: EvenlyColors.text),
+          decoration: InputDecoration(
+            hintText: 'ev.sound.saveMixHint'.tr(),
+            hintStyle: EvenlyText.body.copyWith(color: EvenlyColors.textFaint),
+            counterStyle: EvenlyText.small,
+            filled: true,
+            fillColor: EvenlyColors.background,
+            enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: EvenlyColors.line)),
+            focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: EvenlyColors.breath)),
+          ),
+          onSubmitted: (_) => _save(),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: Text('ev.common.cancel'.tr(), style: EvenlyText.bodyStrong.copyWith(color: EvenlyColors.textBody)),
+          ),
+          TextButton(
+            onPressed: _valid ? _save : null,
+            child: Text('ev.common.save'.tr(),
+                style: EvenlyText.bodyStrong.copyWith(color: _valid ? EvenlyColors.breath : EvenlyColors.textFaint)),
+          ),
+        ],
+      ),
+    );
   }
 }
 

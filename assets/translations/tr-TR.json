@@ -1468,9 +1468,8 @@
     },
     "custom": {
       "section": "Seanslarım",
-      "sectionSub": "Hareketleri kendin seç, sırala, kaydet",
       "create": "Kendi seansını oluştur",
-      "createSub": "Kütüphaneden hareket seç; set ve tekrarı sen belirle",
+      "createSub": "Hareketleri, seti ve tekrarı sen seç",
       "newTitle": "Yeni seans",
       "editTitle": "Seansı düzenle",
       "nameHint": "Seansına bir ad ver",
@@ -1551,7 +1550,8 @@
       "diffSets": "Aynı süre, daha çok set",
       "diffMoves": "Aynı süre, farklı hareketler",
       "diffDosage": "Aynı süre, farklı tekrar/süre",
-      "single": "Bugün için tek seçenek: {} · güvenli sınırlar içinde"
+      "recommended": "Önerilen",
+      "singleNote": "Bugün için en uygun süre, güvenli sınırlar içinde"
     },
     "player": {
       "start": "Seansı başlat",
@@ -1623,7 +1623,10 @@
       "repSources": "Tekrar kaynakları",
       "kcal": "kcal (yaklaşık)",
       "easierNote": "{} hareket senin için kolaylaştırıldı.",
-      "perItem": "Hareket bazında değerlendir (isteğe bağlı)"
+      "perItem": "Hareket bazında değerlendir (isteğe bağlı)",
+      "move1": "hareket",
+      "partialSaved": "Yaptığın kısım geçmişine yarım seans olarak kaydedildi.",
+      "resumeKept": "Kaldığın yer yalnız bu cihazda, bugün için saklanıyor; Bugün ekranından devam edebilirsin."
     },
     "effort": {
       "easy": "Kolaydı",
@@ -1695,7 +1698,7 @@
       "afternoon": "İyi günler",
       "evening": "İyi akşamlar",
       "night": "İyi geceler",
-      "weekGoal": "Bu hafta {} / {} seans",
+      "weekGoal": "Bu hafta {} / {} antrenman",
       "goalMet": "Hedef tamam",
       "meetBody": "Hedefini, zamanını ve tercihlerini öğrenelim; sana uygun ilk seansı hazırlayalım.",
       "suggested": "Senin için önerilen",
@@ -1725,7 +1728,8 @@
       "workoutFirst": "Antrenmana geç",
       "doneTitle": "Bugünkü antrenman tamam",
       "doneBody": "Bugün {} antrenman · {}. Dinlenmek de planın parçası.",
-      "extraProgram": "Ek program: {} · {}/{} seans"
+      "extraProgram": "Ek program: {} · {}/{} seans",
+      "coachTag": "AI Koç destekli"
     },
     "progress": {
       "title": "Gelişimin",
@@ -1752,8 +1756,7 @@
       "breathTitle": "Nefes",
       "breathSessions": "nefes seansı",
       "breathMinutes": "dakika nefes",
-      "weekWorkouts": "Bu hafta {} / {} antrenman",
-      "weekBreaths": "{} nefes (hedefe sayılmaz)",
+      "weekBreaths": "Bu hafta {} nefes egzersizi (antrenman hedefine sayılmaz)",
       "recent": "Son seanslar",
       "allHistory": "Tümünü gör",
       "startTitle": "Gelişimin burada birikecek",
@@ -2570,11 +2573,7 @@
         "b1": "Ne yapacağını düşünmene gerek yok. Hedefine ve zamanına göre günün seansı seni burada bekler.",
         "p1a": "Günün seansı tek dokunuşla başlar",
         "p1b": "Haftalık hedefini burada takip edersin",
-        "o2": "Kısa molalar",
-        "t2": "Gün içinde birkaç dakika yeter",
-        "b2": "Masa başında, akşam ya da uyumadan önce: o ana uygun kısa bir mola seç.",
-        "p2a": "2–5 dakikalık molalar",
-        "p2b": "İstersen hatırlatma kur, gerisini Evenly hatırlasın"
+        "p2a": "2–5 dakikalık molalar"
       },
       "body": {
         "o1": "Body",
@@ -2582,11 +2581,7 @@
         "b1": "Sırt, boyun, kalça, güç ya da denge: haftalar boyunca adım adım ilerleyen programlar.",
         "p1a": "Hedefini seç, program seninle ilerlesin",
         "p1b": "Bölgeye göre kısa seanslar",
-        "o2": "Hareket kütüphanesi",
-        "t2": "Her hareketi önce incele",
-        "b2": "Nasıl yapılacağını gör, tek başına dene, beğendiklerini favorilerine ekle.",
         "p2a": "Adım adım anlatım ve görseller",
-        "p2b": "Favorilerinle kendi seansını kur",
         "o3": "Güvenle",
         "t3": "Ağrı olursa söyle",
         "b3": "Seans sırasında duraklat ve “Ağrı / rahatsızlık” düğmesine dokun. Hareketi kolaylaştırır, değiştirir ya da güvenle durdururuz.",
@@ -2604,13 +2599,6 @@
         "t2": "Küreyle birlikte nefes al",
         "b2": "Küre büyürken burnundan al, küçülürken yavaşça ver. Üç nefes bile fark ettirir.",
         "cta": "1 dakikalık nefese başla"
-      },
-      "progress": {
-        "o1": "İlerleme",
-        "t1": "Her seans burada birikir",
-        "b1": "Hareket ve nefes seansların, art arda günlerin ve gelişimin tek yerde.",
-        "p1a": "Haftalık takvim ve art arda günlerin",
-        "p1b": "Zamanla nasıl ilerlediğini gör"
       },
       "camera": {
         "o1": "AI Koç",
