@@ -1621,7 +1621,9 @@
       "perItem": "Rate each exercise (optional)",
       "move1": "move",
       "partialSaved": "What you did was saved to your history as a partial session.",
-      "resumeKept": "Where you stopped is kept only on this device, for today; you can continue from the Today screen."
+      "resumeKept": "Where you stopped is kept only on this device, for today; you can continue from the Today screen.",
+      "partialTitle": "You did part of this session",
+      "safetyTitle": "Session stopped"
     },
     "effort": {
       "easy": "Easy",

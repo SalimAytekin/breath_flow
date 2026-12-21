@@ -114,6 +114,22 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
   /// sonradan kilitlenmez).
   late final bool _kcalShown = context.read<EvenlyAccess>().isPremium || context.read<BodyProgress>().kcalFreeForNext;
 
+  /// Başlık: tam seans, yarım seans, güvenlik durdurması ve kayda girmeyen kısa seans ayrı.
+  String get _titleKey {
+    if (widget.stoppedForSafety) return 'ev.summary.safetyTitle';
+    if (!_counts) return 'ev.summary.shortTitle';
+    return _full ? 'ev.summary.title' : 'ev.summary.partialTitle';
+  }
+
+  /// Bu seans için cihazda gerçekten devam edilebilir bir kayıt var mı
+  /// (yalnız anahtarın varlığı yetmez: kayıt [ResumeStore]'da bulunmalı ve bugün geçerli olmalı).
+  bool _resumable(BuildContext context) {
+    final key = widget.resumeKey;
+    if (key == null || widget.stoppedForSafety || _full) return false;
+    final run = ResumeStore.instance.runFor(context.read<BodyContent>().exercises, DateTime.now());
+    return run != null && run.point.key == key;
+  }
+
   int _kcal(EnergyBasis basis) => EnergyEstimate.display(EnergyEstimate.forPerformed(widget.session.items,
       seconds: widget.seconds, workSeconds: widget.workSeconds, basis: basis));
 
@@ -137,7 +153,11 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
     super.initState();
     _kcalShown; // kayıttan ÖNCE hesaplanır
     if (_paywallEligible) IntroPaywall.markFirstFullResult();
-    if (_counts) _coach = CoachAfterSessionLine.forSession(context, widget.session.programId, widget.session.sessionIndex);
+    if (_counts) {
+      final coach = CoachAfterSessionLine.forSession(context, widget.session.programId, widget.session.sessionIndex);
+      // "N. hafta tamam" gibi kutlamalar yalnız tam seansta: yarım seans haftayı kutlatmaz.
+      _coach = (coach != null && coach.celebrate && !_full) ? null : coach;
+    }
     // Rahatsızlık kaydı seans kısa olsa da tutulur (bir sonraki seansın güvenliği için; yalnızca cihazda).
     if (!_counts && _logs.any((l) => l.discomfort)) {
       WidgetsBinding.instance.addPostFrameCallback((_) => context.read<BodyProgress>().recordExerciseLogs(_logs.where((l) => l.discomfort).toList()));
@@ -281,7 +301,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
             ),
           ),
           const SizedBox(height: 18),
-          Text(_counts ? 'ev.summary.title'.tr() : 'ev.summary.shortTitle'.tr(), style: EvenlyText.title, textAlign: TextAlign.center),
+          Text(_titleKey.tr(), style: EvenlyText.title, textAlign: TextAlign.center),
           const SizedBox(height: 6),
           Text(widget.session.title.of(evLang(context)), style: EvenlyText.caption, textAlign: TextAlign.center),
           const SizedBox(height: 22),
@@ -382,24 +402,31 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
             const SizedBox(height: 16),
             Text('ev.summary.notRecorded'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
           ],
-          // Yarım seans: geçmişe ne yazıldı, cihazda ne saklandı (açıkça).
-          if (!_full && !widget.stoppedForSafety && widget.session.items.length >= ResumePoint.minItems) ...[
-            const SizedBox(height: 16),
-            EvCard(
-              padding: const EdgeInsets.all(14),
-              radius: EvenlySpace.radiusTile,
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Icon(Icons.bookmark_outline_rounded, color: EvenlyColors.move, size: 20),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    '${_counts ? '${'ev.summary.partialSaved'.tr()} ' : ''}${'ev.summary.resumeKept'.tr()}',
-                    style: EvenlyText.small.copyWith(color: EvenlyColors.textBody),
+          // Yarım seans: geçmişe ne yazıldı, cihazda ne saklandı (açıkça). "Kaldığın
+          // yer saklanıyor" yalnız devam kaydı gerçekten varsa yazılır.
+          if (!_full && !widget.stoppedForSafety && widget.session.items.length >= ResumePoint.minItems)
+            ListenableBuilder(
+              listenable: ResumeStore.instance,
+              builder: (context, _) {
+                final parts = [
+                  if (_counts) 'ev.summary.partialSaved'.tr(),
+                  if (_resumable(context)) 'ev.summary.resumeKept'.tr(),
+                ];
+                if (parts.isEmpty) return const SizedBox.shrink();
+                return Padding(
+                  padding: const EdgeInsets.only(top: 16),
+                  child: EvCard(
+                    padding: const EdgeInsets.all(14),
+                    radius: EvenlySpace.radiusTile,
+                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      const Icon(Icons.bookmark_outline_rounded, color: EvenlyColors.move, size: 20),
+                      const SizedBox(width: 10),
+                      Expanded(child: Text(parts.join(' '), style: EvenlyText.small.copyWith(color: EvenlyColors.textBody))),
+                    ]),
                   ),
-                ),
-              ]),
+                );
+              },
             ),
-          ],
         ],
       ),
     );

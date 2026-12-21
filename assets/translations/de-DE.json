@@ -1608,7 +1608,9 @@
       "perItem": "Rate each exercise (optional)",
       "move1": "Übung",
       "partialSaved": "Dein Teil wurde als unvollständige Einheit in deinem Verlauf gespeichert.",
-      "resumeKept": "Wo du aufgehört hast, wird nur auf diesem Gerät und nur für heute gespeichert; du kannst über „Heute“ weitermachen."
+      "resumeKept": "Wo du aufgehört hast, wird nur auf diesem Gerät und nur für heute gespeichert; du kannst über „Heute“ weitermachen.",
+      "partialTitle": "Du hast einen Teil der Einheit geschafft",
+      "safetyTitle": "Einheit beendet"
     },
     "effort": {
       "easy": "Easy",

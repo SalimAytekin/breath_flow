@@ -1608,7 +1608,9 @@
       "perItem": "Rate each exercise (optional)",
       "move1": "ejercicio",
       "partialSaved": "Lo que hiciste se guardó en tu historial como sesión parcial.",
-      "resumeKept": "Dónde lo dejaste se guarda solo en este dispositivo y solo por hoy; puedes continuar desde la pantalla Hoy."
+      "resumeKept": "Dónde lo dejaste se guarda solo en este dispositivo y solo por hoy; puedes continuar desde la pantalla Hoy.",
+      "partialTitle": "Hiciste parte de la sesión",
+      "safetyTitle": "Sesión detenida"
     },
     "effort": {
       "easy": "Easy",

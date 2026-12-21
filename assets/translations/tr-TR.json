@@ -1626,7 +1626,9 @@
       "perItem": "Hareket bazında değerlendir (isteğe bağlı)",
       "move1": "hareket",
       "partialSaved": "Yaptığın kısım geçmişine yarım seans olarak kaydedildi.",
-      "resumeKept": "Kaldığın yer yalnız bu cihazda, bugün için saklanıyor; Bugün ekranından devam edebilirsin."
+      "resumeKept": "Kaldığın yer yalnız bu cihazda, bugün için saklanıyor; Bugün ekranından devam edebilirsin.",
+      "partialTitle": "Seansın bir kısmını yaptın",
+      "safetyTitle": "Seans durduruldu"
     },
     "effort": {
       "easy": "Kolaydı",

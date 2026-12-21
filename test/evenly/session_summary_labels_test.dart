@@ -1,3 +1,4 @@
+import 'package:breathe_flow/features/body/application/session_resume.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
 import 'package:breathe_flow/features/body/ui/session_summary_screen.dart';
@@ -28,7 +29,20 @@ void main() {
   }
 
   testWidgets('35 sn kısa seans: "35 sn", tekil hareket, kaydedilmedi + cihazda saklanan yer', (t) async {
-    await pump(t, SessionSummaryScreen(session: session(4), seconds: 35, workSeconds: 30, completedItems: 1));
+    // "Kaldığın yer saklanıyor" yalnız cihazda gerçekten devam kaydı varsa yazılır (F2).
+    final s = session(4);
+    ResumeStore.instance.debugReset();
+    await t.runAsync(() => ResumeStore.instance.save(ResumePoint(
+          key: ResumePoint.keyOf(s),
+          title: s.title,
+          items: s.items,
+          itemIndex: 1,
+          seconds: 35,
+          workSeconds: 30,
+          completedItems: 1,
+          savedAt: DateTime.now(),
+        )));
+    await pump(t, SessionSummaryScreen(session: s, seconds: 35, workSeconds: 30, completedItems: 1, resumeKey: ResumePoint.keyOf(s)));
     expect(find.text('35 sn'), findsOneWidget);
     expect(find.text('1 dk'), findsNothing);
     expect(find.text('hareket'), findsOneWidget);
