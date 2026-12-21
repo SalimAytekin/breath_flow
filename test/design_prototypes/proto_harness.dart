@@ -1,0 +1,214 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:breathe_flow/evenly/assets/evenly_assets.dart';
+import 'package:breathe_flow/evenly/theme/evenly_theme.dart';
+import 'package:breathe_flow/features/body/application/body_state.dart';
+import 'package:breathe_flow/features/body/domain/body_models.dart';
+import 'package:breathe_flow/features/body/domain/checkpoint.dart';
+import 'package:breathe_flow/features/body/domain/custom_session.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../evenly/ux_harness.dart';
+
+/// Tasarım prototipleri için görüntü altyapısı (yalnız test; uygulamaya girmez).
+///
+/// - Gerçek fontlar: proje kökündeki `google_fonts/` (Manrope) ve Flutter
+///   SDK'daki Material Icons, `FontLoader` ile; aksi hâlde test fontu (Ahem)
+///   kutular çizer.
+/// - Gerçek görseller: `EvenlyAssets.init()` + pump'lar arasında `runAsync`
+///   ile çözülen `precacheImage`; aksi hâlde yer tutucular görünür.
+/// - Yakalama: `RepaintBoundary.toImage(pixelRatio: 2)`, 412×915 dp.
+const protoSize = Size(412, 915);
+const protoPixelRatio = 2.0;
+final outDir = Directory('docs/review/design_alternatives');
+
+/// Telefonun sistem çubukları (tüm varyantlarda aynı).
+const protoSafeArea = EdgeInsets.only(top: 28, bottom: 16);
+
+Future<void> protoSetUpAll() async {
+  await uxSetUpAll();
+  await _loadFonts();
+  await EvenlyAssets.init();
+  outDir.createSync(recursive: true);
+}
+
+Future<void> _loadFonts() async {
+  final files = <int, String>{
+    400: 'google_fonts/Manrope-Regular.ttf',
+    500: 'google_fonts/Manrope-Medium.ttf',
+    600: 'google_fonts/Manrope-SemiBold.ttf',
+    700: 'google_fonts/Manrope-Bold.ttf',
+    800: 'google_fonts/Manrope-ExtraBold.ttf',
+  };
+  ByteData read(String p) => ByteData.sublistView(File(p).readAsBytesSync());
+  int nearest(int w) => files.keys.reduce((a, b) => (a - w).abs() <= (b - w).abs() ? a : b);
+  // google_fonts aile adları: "Manrope_regular", "Manrope_500" … "Manrope_900".
+  for (var w = 100; w <= 900; w += 100) {
+    final family = w == 400 ? 'Manrope_regular' : 'Manrope_$w';
+    await (FontLoader(family)..addFont(Future.value(read(files[nearest(w)]!)))).load();
+  }
+  final all = FontLoader('Manrope');
+  for (final f in files.values) {
+    all.addFont(Future.value(read(f)));
+  }
+  await all.load();
+  final sdk = Platform.environment['FLUTTER_ROOT'] ?? '${Platform.environment['HOME']}/flutter';
+  final icons = File('$sdk/bin/cache/artifacts/material_fonts/MaterialIcons-Regular.otf');
+  final iconsLower = File('$sdk/bin/cache/artifacts/material_fonts/materialicons-regular.otf');
+  final iconFile = icons.existsSync() ? icons : iconsLower;
+  await (FontLoader('MaterialIcons')..addFont(Future.value(read(iconFile.path)))).load();
+  final roboto = FontLoader('Roboto');
+  for (final n in ['Regular', 'Medium', 'Bold']) {
+    final f = File('$sdk/bin/cache/artifacts/material_fonts/Roboto-$n.ttf');
+    if (f.existsSync()) roboto.addFont(Future.value(read(f.path)));
+  }
+  await roboto.load();
+}
+
+// ── Kullanıcı durumları (test/evenly/screens_layout_test.dart ile aynı) ──
+
+/// 1) İlk açılış: onboarding yapılmamış, geçmiş yok, ücretsiz.
+BodyProfile firstProfile() => BodyProfile();
+BodyProgress firstProgress() => BodyProgress(persist: false);
+
+/// 2) Yolculukta 5. hafta (2. gün), kontrol testi sonuçları var; Body için
+/// iki favori hareket ve bir kayıtlı seans. Ücretsiz kullanıcı.
+BodyProfile journeyProfile() {
+  final p = BodyProfile()
+    ..goals = [Goal.buildMuscle, Goal.loseWeight]
+    ..onboardingDone = true
+    ..daysPerWeek = 3
+    ..minutes = 20;
+  final now = DateTime.now();
+  for (var i = 0; i < 5; i++) {
+    BodyProfile.addWeightEntry(p.weightLog, WeightEntry(now.subtract(Duration(days: 28 - i * 7)), 84 - i * 0.6));
+  }
+  return p;
+}
+
+BodyProgress journeyProgress() {
+  final now = DateTime.now();
+  final p = BodyProgress(persist: false)
+    ..activeProgramId = BodyProgress.journeyId
+    ..journeyAt = now.subtract(const Duration(days: 30));
+  p.completed[BodyProgress.journeyId] = 13; // 5. hafta, 2. gün
+  p.checkpoints.addAll([
+    CheckpointResult(
+      at: now.subtract(const Duration(days: 1)),
+      week: 4,
+      values: {CheckTest.pushUp: 12, CheckTest.sitToStand: 13, CheckTest.plank: 45},
+      pushUpVariant: PushUpVariant.wall,
+    ),
+    CheckpointResult(
+      at: now.subtract(const Duration(days: 29)),
+      week: 0,
+      values: {CheckTest.pushUp: 8, CheckTest.sitToStand: 9, CheckTest.plank: 30},
+      pushUpVariant: PushUpVariant.wall,
+    ),
+  ]);
+  p.favorites.addAll(['squat', 'plank']);
+  p.customSessions.add(CustomSession(
+    id: 'c1',
+    name: 'Akşam kuvvet ve esneme seansı',
+    items: const [CustomItem(exerciseId: 'squat', sets: 3, amount: 12), CustomItem(exerciseId: 'plank', sets: 2, amount: 30)],
+    updatedAt: DateTime(2026),
+  ));
+  return p;
+}
+
+enum ProtoState { first, journey }
+
+extension ProtoStateX on ProtoState {
+  String get file => this == ProtoState.first ? 'first' : 'week5';
+  String get labelTr => this == ProtoState.first ? 'İlk açılış' : '5. hafta, yolculuk';
+  BodyProfile profile() => this == ProtoState.first ? firstProfile() : journeyProfile();
+  BodyProgress progress() => this == ProtoState.first ? firstProgress() : journeyProgress();
+}
+
+// ── Çizim ve yakalama ──
+
+const _boundary = ValueKey('proto-boundary');
+
+/// Ekranı telefon güvenli alanıyla çizer, görselleri çözer, animasyonları bitirir.
+Future<void> pumpProto(WidgetTester t, Widget screen, ProtoState state, {Size size = protoSize}) async {
+  await pumpUx(
+    t,
+    RepaintBoundary(
+      key: _boundary,
+      child: Builder(
+        builder: (c) => MediaQuery(
+          data: MediaQuery.of(c).copyWith(padding: protoSafeArea, viewPadding: protoSafeArea),
+          child: screen,
+        ),
+      ),
+    ),
+    profile: state.profile(),
+    progress: state.progress(),
+    size: size,
+  );
+  await settle(t);
+}
+
+/// Görselleri gerçekten çözer (runAsync) ve giriş animasyonlarını bitirir.
+Future<void> settle(WidgetTester t) async {
+  for (var round = 0; round < 3; round++) {
+    await t.runAsync(() async {
+      for (final e in find.byType(Image).evaluate().toList()) {
+        final img = e.widget as Image;
+        try {
+          await precacheImage(img.image, e);
+        } catch (_) {}
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 150));
+    });
+    for (var i = 0; i < 6; i++) {
+      await t.pump(const Duration(milliseconds: 400));
+    }
+  }
+}
+
+Future<File> capture(WidgetTester t, String name) async {
+  final boundary = t.renderObject<RenderRepaintBoundary>(find.byKey(_boundary));
+  final bytes = await t.runAsync(() async {
+    final ui.Image img = await boundary.toImage(pixelRatio: protoPixelRatio);
+    final data = await img.toByteData(format: ui.ImageByteFormat.png);
+    img.dispose();
+    return data!.buffer.asUint8List();
+  });
+  final f = File('${outDir.path}/$name.png')..writeAsBytesSync(bytes!);
+  return f;
+}
+
+/// En uzun dikey kaydırmanın kalan uzunluğu.
+double _remainingScroll(WidgetTester t) {
+  var best = 0.0;
+  for (final e in find.byType(Scrollable).evaluate()) {
+    final s = (e as StatefulElement).state as ScrollableState;
+    if (s.position.axis != Axis.vertical) continue;
+    final ext = s.position.maxScrollExtent;
+    if (ext > best) best = ext;
+  }
+  return best;
+}
+
+/// Ekran yüksekliği ve tüm kaydırma görüntüsü.
+Future<void> captureBoth(WidgetTester t, Widget Function() screen, ProtoState state, String name) async {
+  await pumpProto(t, screen(), state);
+  await capture(t, name);
+  var h = protoSize.height;
+  for (var i = 0; i < 5; i++) {
+    final more = _remainingScroll(t);
+    if (more < 1) break;
+    h += more;
+    await pumpProto(t, screen(), state, size: Size(protoSize.width, h.ceilToDouble()));
+  }
+  await capture(t, '${name}_long');
+  await t.binding.setSurfaceSize(protoSize);
+}
+
+/// Prototiplerde ortak koyu zemin (yalnız çizim; uygulama temasını değiştirmez).
+ThemeData protoTheme() => EvenlyTheme.dark;
