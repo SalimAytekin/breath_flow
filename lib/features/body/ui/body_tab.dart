@@ -13,6 +13,7 @@ import 'body_onboarding_screen.dart';
 import 'custom_session_widgets.dart';
 import 'exercise_media.dart';
 import 'library_screen.dart';
+import 'package:breathe_flow/utils/locale_case.dart';
 
 /// Body sekmesi: yolculuk, yolculuğa ek programlar, favori hareketler ve
 /// hareket kütüphanesi. Kısa molalar Bugün sekmesinde (saate göre).
@@ -270,7 +271,7 @@ class ActivePlanCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('ev.plan.active'.tr().toUpperCase(), style: EvenlyText.overline),
+          Text('ev.plan.active'.tr().upperIn(context), style: EvenlyText.overline),
           const SizedBox(height: 6),
           Text(program.name.of(lang), style: EvenlyText.heading),
           const SizedBox(height: 4),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../premium/premium_button.dart';
 import '../theme/evenly_theme.dart';
+import 'package:breathe_flow/utils/locale_case.dart';
 
 /// Evenly'nin ortak yapı taşları. Tüm yeni ekranlar bunları kullanır; renk ve
 /// ölçüler yalnızca [EvenlyColors] / [EvenlySpace] üzerinden gelir.
@@ -47,7 +48,7 @@ class EvTopBar extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (overline != null) Text(overline!.toUpperCase(), style: EvenlyText.overline, maxLines: 1, overflow: TextOverflow.ellipsis),
+                if (overline != null) Text(overline!.upperIn(context), style: EvenlyText.overline, maxLines: 1, overflow: TextOverflow.ellipsis),
                 if (overline != null) const SizedBox(height: 4),
                 Text(title, style: EvenlyText.title, maxLines: 2, overflow: TextOverflow.ellipsis),
               ],

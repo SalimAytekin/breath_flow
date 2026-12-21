@@ -15,6 +15,7 @@ import 'body_labels.dart';
 import 'checkpoint_screen.dart';
 import 'coach_message_widgets.dart';
 import 'gains_widgets.dart';
+import 'package:breathe_flow/utils/locale_case.dart';
 
 /// Hedef Yolculuğu arayüzü: özet (onboarding sonu, harita başı), Bugün kartı ve harita.
 
@@ -191,12 +192,12 @@ class JourneyOverview extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('ev.journey.goal'.tr().toUpperCase(), style: EvenlyText.overline),
+              Text('ev.journey.goal'.tr().upperIn(context), style: EvenlyText.overline),
               const SizedBox(height: 6),
               Text(plan.goals.map((g) => g.label).join(' + '), style: EvenlyText.heading),
               const SizedBox(height: 14),
               // Yakın hedef önde: 16 hafta değil, "4 hafta sonra ilk durak".
-              Text((currentWeek == null ? 'ev.journey.firstStop' : 'ev.journey.nextStop').tr().toUpperCase(), style: EvenlyText.overline),
+              Text((currentWeek == null ? 'ev.journey.firstStop' : 'ev.journey.nextStop').tr().upperIn(context), style: EvenlyText.overline),
               const SizedBox(height: 6),
               Text('ev.journey.weeksN'.tr(args: ['${_weeksToStop(plan, currentWeek)}']), style: EvenlyText.title),
               const SizedBox(height: 4),
@@ -261,7 +262,7 @@ class JourneyNextCard extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(over.toUpperCase(), style: EvenlyText.overline.copyWith(color: phaseColor(phase))),
+          Text(over.upperIn(context), style: EvenlyText.overline.copyWith(color: phaseColor(phase))),
           const SizedBox(height: 6),
           Text(plan.dayTitle(pos.day).of(lang), style: EvenlyText.title),
           const SizedBox(height: 4),
@@ -502,7 +503,7 @@ class _WeekNode extends StatelessWidget {
               children: [
                 Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
                 const SizedBox(width: 10),
-                Text(phaseLabel(phase).toUpperCase(), style: EvenlyText.overline.copyWith(color: color)),
+                Text(phaseLabel(phase).upperIn(context), style: EvenlyText.overline.copyWith(color: color)),
                 const SizedBox(width: 8),
                 Expanded(child: Text('ev.journey.phaseDesc.${phase.name}'.tr(), style: EvenlyText.small, maxLines: 2)),
               ],

@@ -8,6 +8,7 @@ import '../data/fitness_content.dart';
 import '../models/fitness_exercise.dart';
 import '../providers/user_goal_provider.dart';
 import 'ai_program_detail_screen.dart';
+import 'package:breathe_flow/utils/locale_case.dart';
 
 class _ExploreFilter {
   final String label;
@@ -315,7 +316,7 @@ class _ProgramGridCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      program.totalDuration + ' • ' + program.difficulty.name.toUpperCase(),
+                      program.totalDuration + ' • ' + program.difficulty.name.upperIn(context),
                       style: AppTypography.bodySmall.copyWith(
                         color: Colors.white70,
                         fontSize: 11,

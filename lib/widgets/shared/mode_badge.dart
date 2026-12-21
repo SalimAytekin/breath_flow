@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../../providers/app_mode_provider.dart';
 import '../../constants/app_colors.dart';
 import '../../constants/app_typography.dart';
+import 'package:breathe_flow/utils/locale_case.dart';
 
 class ModeBadge extends StatelessWidget {
   final String label;
@@ -52,7 +53,7 @@ class ModeBadge extends StatelessWidget {
             const SizedBox(width: 4),
           ],
           Text(
-            label.toUpperCase(),
+            label.upperIn(context),
             style: AppTypography.labelSmall.copyWith(
               color: textColor,
               fontWeight: FontWeight.w800,

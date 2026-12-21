@@ -15,6 +15,7 @@ import '../domain/journey.dart';
 import 'body_common.dart';
 import 'checkpoint_screen.dart';
 import 'journey_widgets.dart';
+import 'package:breathe_flow/utils/locale_case.dart';
 
 /// Kural tabanlı koç mesajlarının arayüzü: metne çevirme, Bugün kartı, seans özeti satırı.
 
@@ -101,7 +102,7 @@ class CoachMessageCard extends StatelessWidget {
               children: [
                 Padding(
                   padding: const EdgeInsets.only(left: 4, top: 2, bottom: 6),
-                  child: Text('ev.coachMsg.label'.tr().toUpperCase(), style: EvenlyText.overline.copyWith(color: EvenlyColors.move)),
+                  child: Text('ev.coachMsg.label'.tr().upperIn(context), style: EvenlyText.overline.copyWith(color: EvenlyColors.move)),
                 ),
                 // Konuşma balonu: sol üst köşe sivri, koçtan çıkıyormuş gibi.
                 Container(

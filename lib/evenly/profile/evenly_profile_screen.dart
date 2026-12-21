@@ -20,6 +20,7 @@ import '../settings/coach_voice_screen.dart';
 import '../theme/evenly_theme.dart';
 import '../widgets/ev_coach.dart';
 import '../widgets/evenly_widgets.dart';
+import 'package:breathe_flow/utils/locale_case.dart';
 
 /// Evenly profil ekranı: hesap, plan, hatırlatma, tercihler, destek ve
 /// hesap işlemleri. Eski ProfileScreen'in yerini alır; servisler aynı.
@@ -350,7 +351,7 @@ class _AccountHeader extends StatelessWidget {
         ? user!.displayName!.trim()
         : (user?.email?.split('@').first ?? 'ev.profile.guest'.tr());
     final photo = user?.photoURL;
-    final initial = name.isEmpty ? 'E' : name.characters.first.toUpperCase();
+    final initial = name.isEmpty ? 'E' : name.characters.first.upperIn(context);
     final fallback = Container(
       width: 60,
       height: 60,
@@ -494,7 +495,7 @@ class _Section extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.fromLTRB(4, 24, 4, 10),
-        child: Text(title.toUpperCase(), style: EvenlyText.overline.copyWith(color: EvenlyColors.textMuted)),
+        child: Text(title.upperIn(context), style: EvenlyText.overline.copyWith(color: EvenlyColors.textMuted)),
       );
 }
 

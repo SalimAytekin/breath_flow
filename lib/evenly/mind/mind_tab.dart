@@ -21,6 +21,7 @@ import 'sounds/mixer_sheet.dart' show SavedMixesList;
 import 'sounds/now_playing_bar.dart';
 import 'sounds/sound_library_screen.dart';
 import 'sounds/sound_player_screen.dart';
+import 'package:breathe_flow/utils/locale_case.dart';
 
 /// Mind sekmesi: "Şu an nasılsın? / Nefes / Sesler / Uyku" tek sayfada.
 /// (docs/mind/MIND_PROPOSAL.md). Bir ses çalarken altta "şu an çalıyor" çubuğu görünür.
@@ -184,7 +185,7 @@ class MindSuggestionCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('ev.mind.suggestNow'.tr().toUpperCase(), style: EvenlyText.overline.copyWith(color: need.tint)),
+                Text('ev.mind.suggestNow'.tr().upperIn(context), style: EvenlyText.overline.copyWith(color: need.tint)),
                 const SizedBox(height: 2),
                 Text(need.labelKey.tr(), style: EvenlyText.subheading, maxLines: 2, overflow: TextOverflow.ellipsis),
                 const SizedBox(height: 2),

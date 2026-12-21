@@ -6,6 +6,7 @@ import '../../core/analytics/analytics_service.dart';
 import '../assets/evenly_assets.dart';
 import '../theme/evenly_theme.dart';
 import '../widgets/evenly_widgets.dart';
+import 'package:breathe_flow/utils/locale_case.dart';
 
 /// Tanıtımın bir sayfası. Üst yarıda ya gerçek bir görsel ([art]) ya da canlı
 /// bir bileşen ([visual]) durur; altında kısa başlık, bir cümle ve en çok üç
@@ -260,7 +261,7 @@ class _IntroPageView extends StatelessWidget {
                 child: _Reveal(
                   active: active,
                   children: [
-                    Text(page.overline.toUpperCase(), style: EvenlyText.overline.copyWith(color: accent, letterSpacing: 1.6)),
+                    Text(page.overline.upperIn(context), style: EvenlyText.overline.copyWith(color: accent, letterSpacing: 1.6)),
                     const SizedBox(height: 10),
                     Text(page.title, style: EvenlyText.display),
                     const SizedBox(height: 12),

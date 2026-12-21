@@ -22,6 +22,7 @@ import '../../../core/analytics/analytics_service.dart';
 import 'journey_widgets.dart';
 import 'body_labels.dart';
 import 'coach_message_widgets.dart' show applyJourneyReminder;
+import 'package:breathe_flow/utils/locale_case.dart';
 
 /// "Koçunla tanış": sağlık anketi değil, kişiselleştirme. Tıbbi soru yok;
 /// kısa bir genel güvenlik bilgisi var. Sonunda ilk seansa yönlendirir.
@@ -806,7 +807,7 @@ class _PlanPreview extends StatelessWidget {
                     separatorBuilder: (_, __) => const SizedBox(width: 6),
                     itemBuilder: (_, i) {
                       if (i == 0) {
-                        return Center(child: Text('ev.onb.previewLabel'.tr().toUpperCase(), style: EvenlyText.overline.copyWith(color: EvenlyColors.move)));
+                        return Center(child: Text('ev.onb.previewLabel'.tr().upperIn(context), style: EvenlyText.overline.copyWith(color: EvenlyColors.move)));
                       }
                       final (icon, label) = parts[i - 1];
                       return AnimatedSwitcher(

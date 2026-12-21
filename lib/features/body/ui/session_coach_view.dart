@@ -11,6 +11,7 @@ import '../../coach/ui/live_coach_screen.dart';
 import '../application/session_player_controller.dart';
 import 'body_labels.dart';
 import 'exercise_media.dart';
+import 'package:breathe_flow/utils/locale_case.dart';
 
 /// Seansın kamera koçlu oynatıcısı. AI Koç'un canlı ekranıyla aynı tasarım:
 /// tam ekran kamera, köşelerde küçük kontroller, altta sabit yükseklikte
@@ -283,7 +284,7 @@ class _Cover extends StatelessWidget {
           Flexible(child: breath ?? ExerciseMedia(exercise: ex, height: 260, animate: true)),
           const SizedBox(height: 14),
           if (tracked) ...[
-            Text('ev.player.coachNext'.tr().toUpperCase(), style: EvenlyText.overline.copyWith(color: EvenlyColors.coach)),
+            Text('ev.player.coachNext'.tr().upperIn(context), style: EvenlyText.overline.copyWith(color: EvenlyColors.coach)),
             const SizedBox(height: 6),
             Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               Icon(view == 'side' ? Icons.switch_account_rounded : Icons.person_rounded, color: EvenlyColors.coach, size: 24),
@@ -321,7 +322,7 @@ class _NextCard extends StatelessWidget {
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           ClipRRect(borderRadius: BorderRadius.circular(10), child: ExerciseMedia(exercise: player.item.exercise, height: 100, animate: true)),
           const SizedBox(height: 6),
-          Text('ev.player.coachNext'.tr().toUpperCase(), style: EvenlyText.overline.copyWith(color: EvenlyColors.coach, fontSize: 10)),
+          Text('ev.player.coachNext'.tr().upperIn(context), style: EvenlyText.overline.copyWith(color: EvenlyColors.coach, fontSize: 10)),
           const SizedBox(height: 2),
           Row(children: [
             Icon(view == 'side' ? Icons.switch_account_rounded : Icons.person_rounded, color: EvenlyColors.coach, size: 16),

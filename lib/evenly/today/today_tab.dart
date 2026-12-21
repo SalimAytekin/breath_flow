@@ -20,6 +20,7 @@ import 'quick_breaks.dart';
 import 'today_state.dart';
 import '../../features/body/application/session_resume.dart';
 import '../../features/body/ui/session_player_screen.dart' show SessionPlayerScreen;
+import 'package:breathe_flow/utils/locale_case.dart';
 
 /// Bugün: tarih, profil, kısa haftalık özet ve TEK ana görev ([resolveToday]);
 /// sonra kısa molalar ve saate uygun tek bir Mind önerisi.
@@ -445,7 +446,7 @@ class _HeroOnboarding extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('ev.brand.tagline'.tr().toUpperCase(), style: EvenlyText.overline),
+          Text('ev.brand.tagline'.tr().upperIn(context), style: EvenlyText.overline),
           const SizedBox(height: 10),
           Text('ev.onb.meetTitle'.tr(), style: EvenlyText.title),
           const SizedBox(height: 8),
@@ -480,7 +481,7 @@ class _Suggested extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('ev.today.suggested'.tr().toUpperCase(), style: EvenlyText.overline),
+          Text('ev.today.suggested'.tr().upperIn(context), style: EvenlyText.overline),
           const SizedBox(height: 6),
           Text(program.name.of(lang), style: EvenlyText.title),
           const SizedBox(height: 4),

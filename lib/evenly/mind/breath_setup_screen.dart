@@ -11,6 +11,7 @@ import '../widgets/evenly_widgets.dart';
 import 'breath_player_screen.dart';
 import 'mind_catalog.dart';
 import 'mind_favorites.dart';
+import 'package:breathe_flow/utils/locale_case.dart';
 
 /// Adım talimatı, sondaki "(4 sn)" gibi süre eki olmadan (süre ayrıca gösterilir).
 String stepHint(String instruction) =>
@@ -98,7 +99,7 @@ class _BreathSetupScreenState extends State<BreathSetupScreen> {
         padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 32),
         children: [
           if (mood != null) ...[
-            Text('ev.mind.suggested'.tr().toUpperCase(), style: EvenlyText.overline.copyWith(color: EvenlyColors.breath)),
+            Text('ev.mind.suggested'.tr().upperIn(context), style: EvenlyText.overline.copyWith(color: EvenlyColors.breath)),
             const SizedBox(height: 6),
           ],
           Text(e.name, style: EvenlyText.title),

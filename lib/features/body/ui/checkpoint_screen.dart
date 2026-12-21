@@ -11,6 +11,7 @@ import '../application/body_state.dart';
 import '../domain/body_models.dart';
 import '../domain/checkpoint.dart';
 import 'body_common.dart';
+import 'package:breathe_flow/utils/locale_case.dart';
 
 /// Kontrol noktası: başlangıç ve her 4 haftada bir kısa testler.
 
@@ -285,7 +286,7 @@ class _TestStepState extends State<_TestStep> with SingleTickerProviderStateMixi
     return ListView(
       padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 32),
       children: [
-        Text('ev.check.stepOf'.tr(args: ['${widget.index + 1}', '${widget.count}']).toUpperCase(), style: EvenlyText.overline.copyWith(color: EvenlyColors.breath)),
+        Text('ev.check.stepOf'.tr(args: ['${widget.index + 1}', '${widget.count}']).upperIn(context), style: EvenlyText.overline.copyWith(color: EvenlyColors.breath)),
         const SizedBox(height: 6),
         Text(checkName(t, variant: widget.variant), style: EvenlyText.title),
         const SizedBox(height: 8),

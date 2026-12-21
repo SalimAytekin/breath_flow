@@ -13,6 +13,7 @@ import '../domain/journey_v2/swap.dart';
 import '../domain/journey_v2/volume.dart' show volumeGroups;
 import 'body_common.dart';
 import 'body_labels.dart';
+import 'package:breathe_flow/utils/locale_case.dart';
 
 /// Günün uyarlaması: enerji ve bugün eksik ekipman (K-34). Varsayılan seansı değiştirmez.
 class ReadinessRow extends StatelessWidget {
@@ -27,7 +28,7 @@ class ReadinessRow extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('ev.today.title'.tr().toUpperCase(), style: EvenlyText.overline.copyWith(color: EvenlyColors.textFaint)),
+        Text('ev.today.title'.tr().upperIn(context), style: EvenlyText.overline.copyWith(color: EvenlyColors.textFaint)),
         const SizedBox(height: 8),
         Wrap(
           spacing: 8,

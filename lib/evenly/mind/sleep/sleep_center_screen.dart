@@ -9,6 +9,7 @@ import 'sleep_common.dart';
 import 'sleep_insights_screen.dart' show SleepDetailCharts;
 import 'sleep_log_screen.dart';
 import 'sleep_logic.dart';
+import 'package:breathe_flow/utils/locale_case.dart';
 
 /// Uyku: tek sayfada son gece, haftalık özet, (Premium) grafikler ve son
 /// kayıtlar. Kayıt yokken yalnız tek bir "kaydet" çağrısı. Rüya günlüğü alttaki
@@ -98,7 +99,7 @@ class _LatestCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${'ev.sleep.latest'.tr().toUpperCase()} · ${dayLabel(context, entry.date).toUpperCase()}',
+            '${'ev.sleep.latest'.tr().upperIn(context)} · ${dayLabel(context, entry.date).upperIn(context)}',
             style: EvenlyText.overline.copyWith(color: EvenlyColors.breath),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

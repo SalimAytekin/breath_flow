@@ -10,6 +10,7 @@ import '../domain/body_models.dart';
 import 'body_common.dart';
 import 'body_labels.dart';
 import 'checkpoint_screen.dart' show checkName;
+import 'package:breathe_flow/utils/locale_case.dart';
 
 /// "Neler kazanıyorsun": hedefe göre üç aşama. [week] verilirse o aşama
 /// "Şu an buradasın" olarak işaretlenir; verilmezse (onboarding) ileriye bakar.
@@ -73,7 +74,7 @@ class _GainsTimelineCardState extends State<GainsTimelineCard> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('ev.gain.sinceStart'.tr().toUpperCase(), style: EvenlyText.overline.copyWith(color: EvenlyColors.move)),
+                        Text('ev.gain.sinceStart'.tr().upperIn(context), style: EvenlyText.overline.copyWith(color: EvenlyColors.move)),
                         Text('ev.gain.testDelta'.tr(args: [checkName(delta.test), '${delta.from}', '${delta.to}']), style: EvenlyText.bodyStrong),
                       ],
                     ),
@@ -361,7 +362,7 @@ class WeekRecapCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('ev.recap.title'.tr().toUpperCase(), style: EvenlyText.overline.copyWith(color: EvenlyColors.breath)),
+                  Text('ev.recap.title'.tr().upperIn(context), style: EvenlyText.overline.copyWith(color: EvenlyColors.breath)),
                   const SizedBox(height: 2),
                   Text('ev.recap.line'.tr(args: ['${r.sessions}', minutesLabel(r.minutes)]), style: EvenlyText.bodyStrong),
                   const SizedBox(height: 2),

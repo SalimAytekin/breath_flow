@@ -11,6 +11,7 @@ import '../../widgets/evenly_widgets.dart';
 import '../mind_favorites.dart';
 import 'mind_audio.dart';
 import 'mixer_sheet.dart' show SleepTimerPicker, VolumeSlider;
+import 'package:breathe_flow/utils/locale_case.dart';
 
 /// Sade tam ekran ses oynatıcı: kapak, çal/duraklat, ses seviyesi, uyku zamanlayıcısı.
 /// Geri dönünce ses çalmaya devam eder (Mind'daki "şu an çalıyor" çubuğundan yönetilir);
@@ -164,7 +165,7 @@ class _SoundPlayerScreenState extends State<SoundPlayerScreen> with SingleTicker
                                         ),
                                         Expanded(
                                           child: Text(
-                                            (playing ? 'ev.sound.nowPlaying' : 'ev.sound.paused').tr().toUpperCase(),
+                                            (playing ? 'ev.sound.nowPlaying' : 'ev.sound.paused').tr().upperIn(context),
                                             style: EvenlyText.overline.copyWith(color: EvenlyColors.breath),
                                             textAlign: TextAlign.center,
                                             maxLines: 1,

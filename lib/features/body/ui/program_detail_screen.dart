@@ -11,6 +11,7 @@ import '../domain/body_models.dart';
 import '../domain/session_builder.dart';
 import 'body_common.dart';
 import 'body_labels.dart';
+import 'package:breathe_flow/utils/locale_case.dart';
 
 class ProgramDetailScreen extends StatelessWidget {
   final Program program;
@@ -114,7 +115,7 @@ class ProgramDetailScreen extends StatelessWidget {
             if (first.block(k).isNotEmpty) ...[
               Padding(
                 padding: const EdgeInsets.only(top: 12, bottom: 2),
-                child: Text('ev.block.${k.name}'.tr().toUpperCase(), style: EvenlyText.overline.copyWith(color: EvenlyColors.textFaint)),
+                child: Text('ev.block.${k.name}'.tr().upperIn(context), style: EvenlyText.overline.copyWith(color: EvenlyColors.textFaint)),
               ),
               for (final it in first.block(k))
                 ExerciseTile(

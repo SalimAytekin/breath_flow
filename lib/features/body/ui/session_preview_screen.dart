@@ -22,6 +22,7 @@ import '../domain/journey_v2/screening.dart';
 import '../domain/journey_v2/swap.dart';
 import 'journey_v2_widgets.dart';
 import 'session_player_screen.dart';
+import 'package:breathe_flow/utils/locale_case.dart';
 
 /// Seans önizleme: süre seçimi (kısa / standart / uzun), uyarlama bilgisi ve
 /// hareket listesi. Süre etikete yazılmaz, kurulan seanstan hesaplanır.
@@ -202,13 +203,13 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
             Text(
                 '${'ev.journey.weekN'.tr(args: ['${js.week + 1}'])} · ${'ev.journey.phase.${plan!.phaseAt(js.week).phase.name}'.tr()}'
                         '${js.deload ? ' · ${'ev.journey.recovery'.tr()}' : ''}'
-                    .toUpperCase(),
+                    .upperIn(context),
                 style: EvenlyText.overline)
           else if (plan != null && pos != null)
             Text(
                 '${'ev.journey.weekN'.tr(args: ['${pos.week + 1}'])} · ${'ev.journey.phase.${plan.phaseAt(pos.week).phase.name}'.tr()}'
                         '${plan.isRecoveryWeek(pos.week) ? ' · ${'ev.journey.recovery'.tr()}' : ''}'
-                    .toUpperCase(),
+                    .upperIn(context),
                 style: EvenlyText.overline),
           const SizedBox(height: 6),
           Text(s.title.of(lang), style: EvenlyText.title),
@@ -356,7 +357,7 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
             if (s.block(k).isNotEmpty) ...[
               Padding(
                 padding: const EdgeInsets.only(top: 18, bottom: 2),
-                child: Text('ev.block.${k.name}'.tr().toUpperCase(), style: EvenlyText.overline.copyWith(color: EvenlyColors.textFaint)),
+                child: Text('ev.block.${k.name}'.tr().upperIn(context), style: EvenlyText.overline.copyWith(color: EvenlyColors.textFaint)),
               ),
               for (final it in s.block(k))
                 ExerciseTile(

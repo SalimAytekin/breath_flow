@@ -37,6 +37,7 @@ import 'body_labels.dart';
 import 'exercise_media.dart';
 import 'session_coach_view.dart';
 import 'session_summary_screen.dart';
+import 'package:breathe_flow/utils/locale_case.dart';
 
 class SessionPlayerScreen extends StatefulWidget {
   final BuiltSession session;
@@ -717,10 +718,10 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
               children: [
                 Text(
                   isRest
-                      ? (c.restIsSideSwitch ? 'ev.player.switchSide'.tr() : 'ev.player.rest'.tr()).toUpperCase()
+                      ? (c.restIsSideSwitch ? 'ev.player.switchSide'.tr() : 'ev.player.rest'.tr()).upperIn(context)
                       : isWork
-                          ? 'ev.block.${it.block.name}'.tr().toUpperCase()
-                          : 'ev.player.getReady'.tr().toUpperCase(),
+                          ? 'ev.block.${it.block.name}'.tr().upperIn(context)
+                          : 'ev.player.getReady'.tr().upperIn(context),
                   style: EvenlyText.overline.copyWith(color: isRest ? EvenlyColors.breath : accent),
                   textAlign: TextAlign.center,
                 ),
