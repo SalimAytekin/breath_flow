@@ -101,7 +101,9 @@ class ExerciseDetailScreen extends StatelessWidget {
               if (e.highImpact) EvTag('ev.ex.highImpact'.tr(), color: EvenlyColors.breath),
             ],
           ),
-          if (coachSupportOf(e) != CoachSupport.none) ...[
+          // Kamera kartı yalnız bu cihazda kamera koçu açılabiliyorsa (F6):
+          // desteklemeyen cihazda "bu cihazda yok" kutusu gösterilmez.
+          if (coachSupportOf(e) == CoachSupport.available) ...[
             const SizedBox(height: 16),
             _CameraStatusCard(exercise: e),
           ],
@@ -221,9 +223,7 @@ class _CameraStatusCard extends StatelessWidget {
                 ],
                 const SizedBox(height: 6),
                 Text(
-                  support == CoachSupport.otherPlatform
-                      ? 'ev.camera.betaPlatform'.tr()
-                      : (validated ? 'ev.camera.validatedDesc'.tr() : 'ev.coach.measuresTitle'.tr()),
+                  validated ? 'ev.camera.validatedDesc'.tr() : 'ev.coach.measuresTitle'.tr(),
                   style: EvenlyText.small.copyWith(color: EvenlyColors.textBody),
                 ),
                 if (support == CoachSupport.available)

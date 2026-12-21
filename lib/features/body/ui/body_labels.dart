@@ -79,15 +79,13 @@ String areaLabel(String area) {
   return v == key ? area : v;
 }
 
-/// Hareket satırındaki kamera etiketi: metin ve renk. Destek yoksa null.
-/// Tek kaynak [coachSupportOf]; etiket yalnız kameranın gerçekten ölçtüğü ana
-/// şeyi söyler (tekrar / tutuş süresi / hareket süresi).
+/// Kamera etiketi metni ve rengi (hareket detayındaki kamera kartı ve satır
+/// ikonunun erişilebilirlik etiketi). Yalnız bu cihazda kamera koçu
+/// açılabiliyorsa döner; desteklemeyen cihazda platform adı ("Android") ya da
+/// "bu cihazda yok" gösterilmez (F6). Tek kaynak [coachSupportOf]; etiket
+/// yalnız kameranın gerçekten ölçtüğü ana şeyi söyler (tekrar / tutuş / hareket süresi).
 (String, Color)? coachTagOf(Exercise e) => switch (coachSupportOf(e)) {
-      CoachSupport.none => null,
-      CoachSupport.otherPlatform => (
-          e.camera.platforms.contains('android') ? 'ev.camera.androidOnly'.tr() : 'ev.camera.iosOnly'.tr(),
-          EvenlyColors.textMuted
-        ),
+      CoachSupport.none || CoachSupport.otherPlatform => null,
       CoachSupport.available => (
           switch (coachPrimaryMeasure(e)) {
             'hold' => 'ev.camera.tagHold'.tr(),
@@ -97,6 +95,32 @@ String areaLabel(String area) {
           EvenlyColors.coach
         ),
     };
+
+/// Hareket satırındaki metinsiz kamera rozeti: yalnız kamera koçu bu cihazda
+/// açılabiliyorsa küçük bir ikon; ekran okuyucu etiketi okur.
+class CoachCameraBadge extends StatelessWidget {
+  final Exercise exercise;
+  const CoachCameraBadge({super.key, required this.exercise});
+
+  @override
+  Widget build(BuildContext context) {
+    final tag = coachTagOf(exercise);
+    if (tag == null) return const SizedBox.shrink();
+    return Semantics(
+      label: tag.$1,
+      container: true,
+      child: ExcludeSemantics(
+        child: Container(
+          key: const ValueKey('coach-camera-badge'),
+          width: 22,
+          height: 22,
+          decoration: BoxDecoration(color: tag.$2.withValues(alpha: 0.14), borderRadius: BorderRadius.circular(7)),
+          child: Icon(Icons.videocam_outlined, size: 14, color: tag.$2),
+        ),
+      ),
+    );
+  }
+}
 
 /// Kart ve önizlemenin ortak sayım metni: "5 ana hareket · toplam 16 adım".
 String sessionCountsLabel(SessionCounts c) {

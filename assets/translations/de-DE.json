@@ -2249,7 +2249,7 @@
       "tempo": "Average rep time",
       "faults": "Form points noticed",
       "noFaults": "No clear issues in the form points we can measure.",
-      "lowConfidenceTag": "low confidence",
+      "lowConfidenceTag": "nicht sicher",
       "betaNote": "Diese Werte sind kamerabasierte Schätzungen; sie ersetzen keine medizinische Beurteilung.",
       "notEnough": "Not enough data was collected for an assessment.",
       "done": "Done",

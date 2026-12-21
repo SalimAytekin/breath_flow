@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../../evenly/theme/evenly_theme.dart';
+import '../../../utils/locale_format.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../body/domain/body_models.dart';
 import '../engine/movement_analyzer.dart';
@@ -39,19 +40,15 @@ class CoachResultScreen extends StatelessWidget {
           if (!enough)
             EvCard(child: Text('ev.result.notEnough'.tr(), style: EvenlyText.body))
           else ...[
-            Row(children: [
-              Expanded(child: _Stat(label: 'ev.result.reps'.tr(), value: '${s.reps}', color: EvenlyColors.move)),
-              const SizedBox(width: EvenlySpace.gap),
-              Expanded(child: _Stat(label: 'ev.result.duration'.tr(), value: _dur(s.durationMs))),
+            // Eşit yükseklikte iki sütunlu ızgara (F12); kutularda yalnız değer ve ad.
+            _StatGrid(stats: [
+              _Stat(label: 'ev.result.reps'.tr(), value: '${s.reps}', color: EvenlyColors.move),
+              _Stat(label: 'ev.result.duration'.tr(), value: _dur(s.durationMs)),
+              if (s.partialAttempts > 0) _Stat(label: 'ev.result.partials'.tr(), value: '${s.partialAttempts}', color: EvenlyColors.breath),
+              _Stat(label: 'ev.result.tracking'.tr(), value: context.percent(s.trackingCoverage)),
             ]),
-            const SizedBox(height: EvenlySpace.gap),
-            Row(children: [
-              if (s.partialAttempts > 0) ...[
-                Expanded(child: _Stat(label: 'ev.result.partials'.tr(), value: '${s.partialAttempts}', color: EvenlyColors.breath)),
-                const SizedBox(width: EvenlySpace.gap),
-              ],
-              Expanded(child: _Stat(label: 'ev.result.tracking'.tr(), value: '${(s.trackingCoverage * 100).round()}%', note: 'ev.result.trackingNote'.tr())),
-            ]),
+            const SizedBox(height: 8),
+            Text('${'ev.result.tracking'.tr()}: ${'ev.result.trackingNote'.tr()}', style: EvenlyText.small),
             if (s.romMean != null) ...[
               const SizedBox(height: EvenlySpace.gap),
               EvCard(
@@ -102,21 +99,58 @@ class CoachResultScreen extends StatelessWidget {
   }
 }
 
-class _Stat extends StatelessWidget {
+/// İstatistik kutuları: iki sütun, TÜM kutular aynı yükseklikte (F12).
+/// Her kutunun ad alanı, diğer adların görünmez kopyalarını da taşır; böylece
+/// yükseklik en uzun ada göre belirlenir (dil ve yazı ölçeği değişse de).
+/// Tek kalan kutu yarım genişlikte kalır (ızgara bozulmaz).
+class _StatGrid extends StatelessWidget {
+  final List<_Stat> stats;
+  const _StatGrid({required this.stats});
+
+  @override
+  Widget build(BuildContext context) {
+    final labels = [for (final s in stats) s.label];
+    Widget cell(int i) => i < stats.length ? _StatBox(stat: stats[i], allLabels: labels) : const SizedBox.shrink();
+    final rows = <Widget>[];
+    for (var i = 0; i < stats.length; i += 2) {
+      if (i > 0) rows.add(const SizedBox(height: EvenlySpace.gap));
+      rows.add(Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Expanded(child: cell(i)),
+        const SizedBox(width: EvenlySpace.gap),
+        Expanded(child: cell(i + 1)),
+      ]));
+    }
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
+  }
+}
+
+class _Stat {
   final String label;
   final String value;
   final Color color;
-  final String? note;
-  const _Stat({required this.label, required this.value, this.color = EvenlyColors.text, this.note});
+  const _Stat({required this.label, required this.value, this.color = EvenlyColors.text});
+}
+
+class _StatBox extends StatelessWidget {
+  final _Stat stat;
+  final List<String> allLabels;
+  const _StatBox({required this.stat, required this.allLabels});
 
   @override
   Widget build(BuildContext context) => EvCard(
         padding: const EdgeInsets.all(16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(value, style: EvenlyText.title.copyWith(color: color)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: AlignmentDirectional.centerStart,
+            child: Text(stat.value, style: EvenlyText.title.copyWith(color: stat.color), maxLines: 1),
+          ),
           const SizedBox(height: 4),
-          Text(label, style: EvenlyText.caption),
-          if (note != null) ...[const SizedBox(height: 6), Text(note!, style: EvenlyText.small)],
+          Stack(children: [
+            for (final l in allLabels)
+              if (l != stat.label) ExcludeSemantics(child: Opacity(opacity: 0, child: Text(l, style: EvenlyText.caption))),
+            Text(stat.label, style: EvenlyText.caption),
+          ]),
         ]),
       );
 }

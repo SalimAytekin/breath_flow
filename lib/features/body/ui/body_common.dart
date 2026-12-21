@@ -426,7 +426,6 @@ class ExerciseTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lang = evLang(context);
-    final cam = coachTagOf(exercise);
     return InkWell(
       onTap: onTap ?? () => openExercise(context, exercise),
       borderRadius: BorderRadius.circular(EvenlySpace.radiusTile),
@@ -442,16 +441,21 @@ class ExerciseTile extends StatelessWidget {
                 children: [
                   Text(exercise.name.of(lang), style: EvenlyText.bodyStrong, maxLines: 2, overflow: TextOverflow.ellipsis),
                   const SizedBox(height: 3),
-                  Text(
-                    note ?? '${exercise.category.label} · ${levelLabel(exercise.level)}',
-                    style: EvenlyText.small,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (cam != null) ...[
-                    const SizedBox(height: 5),
-                    EvTag(cam.$1, color: cam.$2, icon: Icons.center_focus_weak_rounded),
-                  ],
+                  Row(children: [
+                    Flexible(
+                      child: Text(
+                        note ?? '${exercise.category.label} · ${levelLabel(exercise.level)}',
+                        style: EvenlyText.small,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    // Kamera koçu bu cihazda açılabiliyorsa metinsiz küçük ikon (F6).
+                    if (coachTagOf(exercise) != null) ...[
+                      const SizedBox(width: 8),
+                      CoachCameraBadge(exercise: exercise),
+                    ],
+                  ]),
                 ],
               ),
             ),

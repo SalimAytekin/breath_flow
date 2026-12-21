@@ -2267,7 +2267,7 @@
       "tempo": "Ortalama tekrar süresi",
       "faults": "Fark edilen form noktaları",
       "noFaults": "Ölçebildiğimiz form noktalarında belirgin sorun görülmedi.",
-      "lowConfidenceTag": "düşük güven",
+      "lowConfidenceTag": "kesin değil",
       "betaNote": "Bu değerler kameradan yapılan tahminlerdir; tıbbi değerlendirme yerine geçmez.",
       "notEnough": "Değerlendirme için yeterli veri toplanamadı.",
       "done": "Tamam",
