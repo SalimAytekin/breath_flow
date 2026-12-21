@@ -2623,6 +2623,13 @@
       "wholeMonth": "Todo el mes",
       "none": "No hay sesiones con este filtro.",
       "partial": "Parcial"
+    },
+    "resume": {
+      "where": "{}: te quedaste en el paso {}/{}.",
+      "directNote": "Seguirás desde el inicio de ese ejercicio.",
+      "warmupNote": "Como la pausa fue larga, primero un calentamiento corto y luego el ejercicio donde te quedaste.",
+      "continue": "Continuar donde lo dejaste ({}/{})",
+      "restart": "Empezar de nuevo"
     }
   }
 }

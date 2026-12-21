@@ -2636,6 +2636,13 @@
       "wholeMonth": "Whole month",
       "none": "No sessions for this filter.",
       "partial": "Partial"
+    },
+    "resume": {
+      "where": "{}: you stopped at step {}/{}.",
+      "directNote": "You'll continue from the start of that move.",
+      "warmupNote": "Since the break was long, a short warm-up first, then the move you stopped at.",
+      "continue": "Continue where you left off ({}/{})",
+      "restart": "Start over"
     }
   }
 }

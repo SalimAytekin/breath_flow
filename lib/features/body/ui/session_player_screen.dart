@@ -30,6 +30,7 @@ import '../../coach/ui/live_coach_screen.dart';
 import '../application/body_state.dart';
 import '../application/evenly_voice.dart';
 import '../application/session_player_controller.dart';
+import '../application/session_resume.dart';
 import '../data/body_content.dart';
 import '../domain/session_builder.dart';
 import 'body_labels.dart';
@@ -48,7 +49,18 @@ class SessionPlayerScreen extends StatefulWidget {
 
   /// Bugün düşük enerji seçildi (kayıtlar ilerlemeye sayılmaz).
   final bool lowEnergy;
-  const SessionPlayerScreen({super.key, required this.session, this.coach = false, this.journey, this.lowEnergy = false});
+
+  /// Yarım kalan seansa devam (bkz. [ResumeRun]): [session] asıl seanstır,
+  /// oynatılan adımlar [resume]'dan gelir.
+  final ResumeRun? resume;
+  const SessionPlayerScreen({super.key, required this.session, this.coach = false, this.journey, this.lowEnergy = false, this.resume});
+
+  /// Bugün kartından devam: kamera koçu açılmaz (yeni kamera hakkı harcamasın).
+  static Future<void> openResume(BuildContext context, ResumeRun run) async {
+    final nav = Navigator.of(context);
+    await beforeStart(context);
+    nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: run.point.session, resume: run, lowEnergy: run.point.lowEnergy)));
+  }
 
   /// Bu seansta kamera koçu kullanılabilir mi (Android'de en az bir hareket).
   static bool coachAvailable(BuiltSession s) =>
@@ -111,7 +123,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
     final profile = context.read<BodyProfile>();
     _voice = EvenlyVoice(enabled: profile.voiceGuide);
     _c = SessionPlayerController(
-      items: widget.session.items,
+      items: widget.resume?.items ?? widget.session.items,
       library: context.read<BodyContent>().exercises,
       onEvent: _onEvent,
     )..addListener(_onChange);
@@ -119,7 +131,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
     WidgetsBinding.instance.addObserver(this);
     if (widget.coach && SessionPlayerScreen.coachAvailable(widget.session)) _enableCoach();
     AnalyticsService.instance.logScreenView('workout');
-    _log('workout_start', {'items': widget.session.items.length});
+    _log('workout_start', {'items': widget.session.items.length, if (widget.resume != null) 'resumed': 1});
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       _lang = evLang(context);
       await _voice.init(_lang);
@@ -242,6 +254,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState s) {
+    // Telefon geldi, uygulamadan çıkıldı: kalınan yer cihaza yazılır.
+    if (s == AppLifecycleState.paused) _saveResume();
     final coach = _coach;
     if (coach == null) return;
     if (s == AppLifecycleState.paused && coach.running) {
@@ -288,6 +302,16 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
   void _onChange() {
     if (_c.phase == PlayerPhase.done && !_navigated) {
       _navigated = true;
+      final run = widget.resume;
+      final sessionDone = run == null ? _c.completedItems : run.point.completedItems + run.completedOfSession(_c);
+      final full = !_stoppedForSafety && sessionDone >= widget.session.items.length;
+      // Tamamlandı ya da güvenlik nedeniyle durdu: devam yok. Erken bitirildiyse
+      // kalınan yer saklanır (devam bugün teklif edilir).
+      if (full || _stoppedForSafety) {
+        ResumeStore.instance.clear(key: _resumeKey);
+      } else {
+        _saveResume();
+      }
       _log('workout_complete', {
         'duration_s': _c.totalSeconds,
         'work_s': _c.workSeconds,
@@ -301,10 +325,12 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
         Navigator.of(context).pushReplacement(EvPageRoute(
           builder: (_) => SessionSummaryScreen(
             session: widget.session,
-            seconds: _c.totalSeconds,
-            workSeconds: _c.workSeconds,
-            completedItems: _c.completedItems,
-            easierSwaps: _c.easierSwaps,
+            seconds: (run?.point.seconds ?? 0) + _c.totalSeconds,
+            workSeconds: (run?.point.workSeconds ?? 0) + _c.workSeconds,
+            completedItems: sessionDone,
+            easierSwaps: (run?.point.easierSwaps ?? 0) + _c.easierSwaps,
+            resumeKey: _resumeKey,
+            mergeWith: run?.point.recordAt,
             journey: widget.journey,
             exerciseLogs: widget.session.programId == BodyProgress.journeyId
                 ? logsFromPlayer(_c,
@@ -331,9 +357,48 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
     });
   }
 
+  String get _resumeKey => widget.resume?.point.key ?? ResumePoint.keyOf(widget.session);
+
+  /// Kalınan yeri cihaza yazar (tek hareket denemeleri ve kısa molalar hariç).
+  void _saveResume() {
+    if (_stoppedForSafety || widget.session.items.length < ResumePoint.minItems || _c.items.isEmpty) return;
+    final run = widget.resume;
+    final idx = run == null ? _c.itemIndex : run.sourceItem(_c.itemIndex);
+    // Devamda başa eklenen ısınma asıl seansa sayılmaz.
+    final items = run == null ? List<BuiltItem>.of(_c.items) : _mergedItems(run);
+    if (idx >= items.length) return;
+    ResumeStore.instance.save(ResumePoint(
+      key: _resumeKey,
+      programId: widget.session.programId,
+      sessionIndex: widget.session.sessionIndex,
+      title: widget.session.title,
+      items: items,
+      itemIndex: idx,
+      seconds: (run?.point.seconds ?? 0) + _c.totalSeconds,
+      workSeconds: (run?.point.workSeconds ?? 0) + _c.workSeconds,
+      completedItems: run == null ? _c.completedItems : run.point.completedItems + run.completedOfSession(_c),
+      easierSwaps: (run?.point.easierSwaps ?? 0) + _c.easierSwaps,
+      discomfortIds: {...?run?.point.discomfortIds, for (final d in _c.stoppedForDiscomfort) d.$1.exercise.id},
+      lowEnergy: widget.lowEnergy,
+      savedAt: DateTime.now(),
+      recordAt: run?.point.recordAt,
+    ));
+  }
+
+  /// Devam oturumundaki değişiklikler (kolaylaştırma, değiştirme) asıl listeye yansır.
+  List<BuiltItem> _mergedItems(ResumeRun run) {
+    final out = List<BuiltItem>.of(run.point.items);
+    for (var i = run.prefix; i < _c.items.length; i++) {
+      final s = run.sourceIndex[i];
+      if (s >= 0 && s < out.length) out[s] = _c.items[i];
+    }
+    return out;
+  }
+
   @override
   void dispose() {
     if (!_navigated) {
+      _saveResume();
       // Seans bitmeden çıkıldı (geri tuşu ya da "bitir" değil).
       _log('workout_exit', {
         'at_item': _c.itemIndex,

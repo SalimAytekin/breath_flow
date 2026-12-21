@@ -808,6 +808,35 @@ class BodyProgress extends ChangeNotifier {
   /// yoğunluğunu ayarlar. Ağrı ya da sağlık bilgisi kullanılmaz.
   Future<void> recordSession(SessionRecord r) async {
     history.insert(0, r);
+    await _afterRecord(r);
+  }
+
+  /// Yarım kalıp devam edilen seans: ilk bölümün kaydı ([partialAt]) yerinde
+  /// güncellenir, iki ayrı seans görünmez. Kayıt aynı zaman ve başlıkla kalır;
+  /// yedek birleştirmesinde cihazdaki (güncel) kayıt kazanır. İlk bölüm hiç
+  /// yazılmadıysa (ör. uygulama kapandı) yeni kayıt eklenir.
+  Future<void> mergeSession(SessionRecord r, {DateTime? partialAt}) async {
+    final i = partialAt == null ? -1 : history.indexWhere((h) => !h.isMind && h.at == partialAt);
+    if (i < 0) return recordSession(r);
+    final old = history.removeAt(i);
+    final merged = SessionRecord(
+      at: old.at,
+      title: old.title,
+      programId: r.programId,
+      sessionIndex: r.sessionIndex,
+      seconds: r.seconds,
+      exercises: r.exercises,
+      effort: r.effort ?? old.effort,
+      camera: r.camera || old.camera,
+      kcal: r.kcal,
+      full: r.full,
+      kcalOpen: r.kcalOpen || old.kcalOpen,
+    );
+    history.insert(0, merged);
+    await _afterRecord(merged);
+  }
+
+  Future<void> _afterRecord(SessionRecord r) async {
     if (history.length > 500) history.removeRange(500, history.length);
     final pid = r.programId;
     // Hazır programlarda yalnız TAMAMLANMIŞ seans ilerletir: yarım bırakılan,

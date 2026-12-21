@@ -18,6 +18,8 @@ import '../shell/evenly_shell.dart';
 import '../widgets/evenly_widgets.dart';
 import 'quick_breaks.dart';
 import 'today_state.dart';
+import '../../features/body/application/session_resume.dart';
+import '../../features/body/ui/session_player_screen.dart' show SessionPlayerScreen;
 
 /// Bugün: tarih, profil, kısa haftalık özet ve TEK ana görev ([resolveToday]);
 /// sonra kısa molalar ve saate uygun tek bir Mind önerisi.
@@ -42,6 +44,7 @@ class _TodayTabState extends State<TodayTab> {
   void initState() {
     super.initState();
     if (!CheckpointPostpone.instance.loaded) CheckpointPostpone.instance.load();
+    if (!ResumeStore.instance.loaded) ResumeStore.instance.load();
   }
 
   @override
@@ -55,7 +58,7 @@ class _TodayTabState extends State<TodayTab> {
         child: SafeArea(
           bottom: false,
           child: ListenableBuilder(
-            listenable: CheckpointPostpone.instance,
+            listenable: Listenable.merge([CheckpointPostpone.instance, ResumeStore.instance]),
             builder: (context, _) => ContentGate(
             builder: (content) {
               final profile = context.watch<BodyProfile>();
@@ -66,6 +69,7 @@ class _TodayTabState extends State<TodayTab> {
                   : null;
               final due = profile.onboardingDone && progress.onJourney ? dueCheckpointWeek(context) : null;
               final now = DateTime.now();
+              final resume = profile.onboardingDone ? ResumeStore.instance.runFor(content.exercises, now) : null;
               final restDay = profile.onboardingDone && !profile.weekdays.contains(now.weekday);
               final main = resolveToday(TodayInputs(
                 onboardingDone: profile.onboardingDone,
@@ -73,7 +77,7 @@ class _TodayTabState extends State<TodayTab> {
                 dueCheckpoint: due,
                 checkpointPostponed: CheckpointPostpone.instance.postponed(due),
                 fullToday: fullToday(progress, now),
-                partialToday: partialToday(progress, now),
+                partialToday: partialToday(progress, now) || resume != null,
                 restDay: restDay,
                 missedThisWeek: missedThisWeek(progress, profile.weekdays, now),
                 hasActiveProgram: active != null,
@@ -101,7 +105,7 @@ class _TodayTabState extends State<TodayTab> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (progress.onJourney && main != TodayMain.onboarding) _CoachLine(main: main),
-                        _mainCard(context, main, due: due, active: active, rec: rec, quick: quick),
+                        _mainCard(context, main, due: due, active: active, rec: rec, quick: quick, resume: resume),
                         // Ek program yolculukla birlikteyse ikinci büyük kart değil, kısa satır.
                         if (progress.onJourney && active != null) ...[const SizedBox(height: 10), _ActiveProgramLine(program: active)],
                       ],
@@ -130,7 +134,8 @@ class _TodayTabState extends State<TodayTab> {
     );
   }
 
-  Widget _mainCard(BuildContext context, TodayMain main, {int? due, Program? active, Program? rec, List<Program> quick = const []}) {
+  Widget _mainCard(BuildContext context, TodayMain main,
+      {int? due, Program? active, Program? rec, List<Program> quick = const [], ResumeRun? resume}) {
     switch (main) {
       case TodayMain.onboarding:
         return _HeroOnboarding(onTap: () => openBodyOnboarding(context));
@@ -140,6 +145,18 @@ class _TodayTabState extends State<TodayTab> {
         return _CheckpointMain(week: due!);
       case TodayMain.completed:
         return _CompletedToday(nextJourney: context.read<BodyProgress>().onJourney, program: active);
+      case TodayMain.partial when resume != null:
+        final p = resume.point;
+        return _StateCard(
+          icon: Icons.replay_rounded,
+          title: 'ev.today.partialTitle'.tr(),
+          body: '${'ev.resume.where'.tr(args: [p.title.of(evLang(context)), '${p.itemIndex + 1}', '${p.total}'])} '
+              '${(resume.hasWarmup ? 'ev.resume.warmupNote' : 'ev.resume.directNote').tr()}',
+          action: 'ev.resume.continue'.tr(args: ['${p.itemIndex + 1}', '${p.total}']),
+          onAction: () => SessionPlayerScreen.openResume(context, resume),
+          secondary: 'ev.resume.restart'.tr(),
+          onSecondary: () => _restart(context, p),
+        );
       case TodayMain.partial:
         return _StateCard(
           icon: Icons.replay_rounded,
@@ -175,6 +192,16 @@ class _TodayTabState extends State<TodayTab> {
       case TodayMain.none:
         return const SizedBox.shrink();
     }
+  }
+
+  /// "Baştan başla": devam kaydı silinir, AYNI seans ilk adımdan başlar.
+  /// Yarım kayıt geçmişte yarım olarak kalır (gerçekten yapıldı).
+  static Future<void> _restart(BuildContext context, ResumePoint p) async {
+    final nav = Navigator.of(context);
+    await ResumeStore.instance.clear(key: p.key);
+    if (!context.mounted) return;
+    await SessionPlayerScreen.beforeStart(context);
+    nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: p.session, lowEnergy: p.lowEnergy)));
   }
 
   static void _openNext(BuildContext context, Program? active) {

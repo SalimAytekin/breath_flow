@@ -2641,6 +2641,13 @@
       "wholeMonth": "Tüm ay",
       "none": "Bu filtrede kayıt yok.",
       "partial": "Yarım"
+    },
+    "resume": {
+      "where": "{}: {}/{}. adımda kaldın.",
+      "directNote": "Kaldığın hareketin başından devam edersin.",
+      "warmupNote": "Ara uzadığı için önce kısa bir ısınma, sonra kaldığın hareket.",
+      "continue": "Kaldığın yerden devam et ({}/{})",
+      "restart": "Baştan başla"
     }
   }
 }

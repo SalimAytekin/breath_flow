@@ -2623,6 +2623,13 @@
       "wholeMonth": "Ganzer Monat",
       "none": "Keine Einheiten für diesen Filter.",
       "partial": "Teilweise"
+    },
+    "resume": {
+      "where": "{}: Du hast bei Schritt {}/{} aufgehört.",
+      "directNote": "Du machst am Anfang dieser Übung weiter.",
+      "warmupNote": "Da die Pause lang war, zuerst kurz aufwärmen, dann die Übung, bei der du aufgehört hast.",
+      "continue": "Dort weitermachen ({}/{})",
+      "restart": "Von vorn beginnen"
     }
   }
 }

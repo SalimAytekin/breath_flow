@@ -1,0 +1,317 @@
+import 'dart:convert';
+
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../domain/body_models.dart';
+import '../domain/session_builder.dart';
+import 'session_player_controller.dart';
+
+/// Yarım kalan antrenmana "kaldığın yerden" devam (2026-12-21 kararı).
+///
+/// Kurallar (fizyoterapist kararı):
+/// - Aradan [directWindow] (20 dk) geçmediyse: kalınan hareketin BAŞINDAN devam
+///   (yarım set sayılmaz). Kaslar hâlâ ısınmış.
+/// - 20 dk – gün sonu: önce KISA ISINMA (seansın kendi ısınmasından en fazla
+///   [warmupItems] hareket, tek set), sonra kalınan hareketten devam.
+///   Isınmanın etkisi 15–30 dk dinlenmede büyük ölçüde kaybolur.
+/// - Ertesi gün ya da sonrası: devam teklifi yok; yarım kayıt geçmişte kalır.
+/// - Güvenlik nedeniyle durdurulan seans: devam yok (kayıt silinir).
+/// - Ağrı/rahatsızlık işaretlenen hareket kalan listeden çıkarılır (yerine
+///   alternatif seçildiyse alternatif listede zaten durur).
+/// - Kullanıcı her zaman "Baştan başla" diyebilir.
+///
+/// Kayıt YALNIZ cihazda tutulur (sunucuya, yedeğe gitmez) ve gün bitince
+/// geçersiz olur. Kamera koçu devamda açılmaz (yeni bir kamera hakkı harcamasın).
+enum ResumeMode { direct, warmup, none }
+
+class ResumePoint {
+  static const directWindow = Duration(minutes: 20);
+  static const warmupItems = 2;
+
+  /// En az bu kadar adımı olan seanslar için devam tutulur (tek hareket
+  /// denemeleri ve çok kısa molalar için değil).
+  static const minItems = 3;
+
+  /// Seans kimliği: aynı seans tamamlanınca kayıt silinir.
+  final String key;
+  final String? programId;
+  final int? sessionIndex;
+  final LText title;
+
+  /// Seansın tam adım listesi (seans içi değiştirmeler dahil).
+  final List<BuiltItem> items;
+
+  /// Kalınan adım: devam bu adımın BAŞINDAN.
+  final int itemIndex;
+
+  /// Bu ana kadar yapılanlar (kayıt birleştirmesi için).
+  final int seconds;
+  final int workSeconds;
+  final int completedItems;
+  final int easierSwaps;
+
+  /// Ağrı/rahatsızlık işaretlenen hareketler: kalan listeden çıkarılır.
+  final Set<String> discomfortIds;
+  final bool lowEnergy;
+
+  /// Kesintinin zamanı.
+  final DateTime savedAt;
+
+  /// İlk bölüm geçmişe yarım seans olarak yazıldıysa o kaydın zamanı:
+  /// devam bitince aynı kayıt güncellenir (iki ayrı seans görünmez).
+  final DateTime? recordAt;
+
+  const ResumePoint({
+    required this.key,
+    this.programId,
+    this.sessionIndex,
+    required this.title,
+    required this.items,
+    required this.itemIndex,
+    required this.seconds,
+    required this.workSeconds,
+    required this.completedItems,
+    this.easierSwaps = 0,
+    this.discomfortIds = const {},
+    this.lowEnergy = false,
+    required this.savedAt,
+    this.recordAt,
+  });
+
+  static String keyOf(BuiltSession s) =>
+      '${s.programId ?? '-'}|${s.sessionIndex ?? '-'}|${s.items.map((i) => (i.adaptedFrom ?? i.exercise).id).take(6).join(',')}';
+
+  bool get valid => items.isNotEmpty && itemIndex >= 0 && itemIndex < items.length;
+
+  /// Kalan adım sayısı (devam ekranındaki "4/10" için: [itemIndex] + 1 / [items]).
+  int get total => items.length;
+
+  BuiltSession get session => BuiltSession(programId: programId, sessionIndex: sessionIndex, title: title, items: items);
+
+  ResumePoint copyWith({DateTime? recordAt}) => ResumePoint(
+        key: key,
+        programId: programId,
+        sessionIndex: sessionIndex,
+        title: title,
+        items: items,
+        itemIndex: itemIndex,
+        seconds: seconds,
+        workSeconds: workSeconds,
+        completedItems: completedItems,
+        easierSwaps: easierSwaps,
+        discomfortIds: discomfortIds,
+        lowEnergy: lowEnergy,
+        savedAt: savedAt,
+        recordAt: recordAt ?? this.recordAt,
+      );
+
+  Map<String, dynamic> toJson() => {
+        'key': key,
+        'programId': programId,
+        'sessionIndex': sessionIndex,
+        'title': title.values,
+        'items': [
+          for (final it in items)
+            {
+              'ex': it.exercise.id,
+              'block': it.block.name,
+              'sets': it.sets,
+              'rest': it.restSeconds,
+              'dosage': {
+                'type': it.dosage.type == DosageType.time ? 'time' : 'reps',
+                'amount': it.dosage.amount,
+                'perSide': it.dosage.perSide,
+                'tempo': it.dosage.secondsPerRep,
+              },
+              if (it.adaptedFrom != null) 'from': it.adaptedFrom!.id,
+            },
+        ],
+        'itemIndex': itemIndex,
+        'seconds': seconds,
+        'work': workSeconds,
+        'completed': completedItems,
+        'easier': easierSwaps,
+        if (discomfortIds.isNotEmpty) 'discomfort': discomfortIds.toList(),
+        if (lowEnergy) 'lowEnergy': true,
+        'savedAt': savedAt.toIso8601String(),
+        if (recordAt != null) 'recordAt': recordAt!.toIso8601String(),
+      };
+
+  /// Kütüphanede artık olmayan bir hareket varsa null (eski içerik): devam
+  /// teklif edilmez, kullanıcı baştan başlar.
+  static ResumePoint? fromJson(Map<String, dynamic> j, Map<String, Exercise> library) {
+    try {
+      final items = <BuiltItem>[];
+      for (final raw in (j['items'] as List)) {
+        final m = Map<String, dynamic>.from(raw as Map);
+        final ex = library[m['ex']];
+        if (ex == null) return null;
+        items.add(BuiltItem(
+          exercise: ex,
+          block: BlockKind.values.firstWhere((b) => b.name == m['block'], orElse: () => BlockKind.main),
+          sets: (m['sets'] as num).toInt(),
+          restSeconds: (m['rest'] as num).toInt(),
+          dosage: Dosage.fromJson(m['dosage']),
+          adaptedFrom: m['from'] == null ? null : library[m['from']],
+        ));
+      }
+      final p = ResumePoint(
+        key: j['key'] as String,
+        programId: j['programId'] as String?,
+        sessionIndex: (j['sessionIndex'] as num?)?.toInt(),
+        title: LText.fromJson(j['title']),
+        items: items,
+        itemIndex: (j['itemIndex'] as num).toInt(),
+        seconds: (j['seconds'] as num?)?.toInt() ?? 0,
+        workSeconds: (j['work'] as num?)?.toInt() ?? 0,
+        completedItems: (j['completed'] as num?)?.toInt() ?? 0,
+        easierSwaps: (j['easier'] as num?)?.toInt() ?? 0,
+        discomfortIds: {for (final d in (j['discomfort'] as List? ?? const [])) d.toString()},
+        lowEnergy: j['lowEnergy'] == true,
+        savedAt: DateTime.parse(j['savedAt'] as String),
+        recordAt: j['recordAt'] == null ? null : DateTime.tryParse(j['recordAt'] as String),
+      );
+      return p.valid ? p : null;
+    } catch (_) {
+      return null;
+    }
+  }
+}
+
+bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
+
+/// Aradan geçen süreye göre devam biçimi.
+ResumeMode resumeModeFor(ResumePoint p, DateTime now) {
+  if (!p.valid || !_sameDay(p.savedAt, now)) return ResumeMode.none;
+  final gap = now.difference(p.savedAt);
+  if (gap.isNegative) return ResumeMode.none; // saat geri alınmış
+  return gap <= ResumePoint.directWindow ? ResumeMode.direct : ResumeMode.warmup;
+}
+
+/// Devam oturumu: oynatılacak adımlar ve başa eklenen ısınma sayısı.
+class ResumeRun {
+  final ResumePoint point;
+  final List<BuiltItem> items;
+
+  /// Başa eklenen kısa ısınma adımı sayısı (asıl seansa sayılmaz).
+  final int prefix;
+
+  /// [items] içindeki her adımın asıl seanstaki yeri (ısınma için -1).
+  final List<int> sourceIndex;
+  const ResumeRun._(this.point, this.items, this.prefix, this.sourceIndex);
+
+  /// Kurallara göre devam listesini kurar; devam yoksa null.
+  static ResumeRun? build(ResumePoint p, DateTime now) {
+    final mode = resumeModeFor(p, now);
+    if (mode == ResumeMode.none) return null;
+    final rest = <BuiltItem>[];
+    final src = <int>[];
+    for (var i = p.itemIndex; i < p.items.length; i++) {
+      final it = p.items[i];
+      if (p.discomfortIds.contains(it.exercise.id)) continue; // ağrı işaretlenen hareket tekrar gelmez
+      rest.add(it);
+      src.add(i);
+    }
+    if (rest.isEmpty) return null;
+    final warm = <BuiltItem>[];
+    // Kalınan yer zaten ısınmanın içindeyse ısınma oradan sürer; ayrıca eklenmez.
+    if (mode == ResumeMode.warmup && p.items[p.itemIndex].block != BlockKind.warmup) {
+      for (final it in p.items) {
+        if (warm.length >= ResumePoint.warmupItems) break;
+        if (it.block != BlockKind.warmup || p.discomfortIds.contains(it.exercise.id)) continue;
+        warm.add(BuiltItem(exercise: it.exercise, block: BlockKind.warmup, sets: 1, dosage: it.dosage, restSeconds: it.restSeconds, adaptedFrom: it.adaptedFrom));
+      }
+    }
+    return ResumeRun._(p, [...warm, ...rest], warm.length, [for (var i = 0; i < warm.length; i++) -1, ...src]);
+  }
+
+  bool get hasWarmup => prefix > 0;
+
+  /// Isınmadan sonra asıl seansta tamamlanan adım sayısı.
+  int completedOfSession(SessionPlayerController c) {
+    var n = 0;
+    for (var i = prefix; i < c.items.length; i++) {
+      if ((c.setsDoneAt[i] ?? 0) >= c.items[i].sets && !c.removedAt.contains(i)) n++;
+    }
+    return n;
+  }
+
+  /// Oynatıcının şu anki adımının asıl seanstaki yeri (ısınmadaysa kalınan yer).
+  int sourceItem(int playerIndex) {
+    if (playerIndex < 0 || playerIndex >= sourceIndex.length) return point.itemIndex;
+    final s = sourceIndex[playerIndex];
+    return s < 0 ? point.itemIndex : s;
+  }
+}
+
+/// Cihazdaki tek devam kaydı (en son kesilen seans).
+class ResumeStore extends ChangeNotifier {
+  static const prefKey = 'evenly_resume_v1';
+  static final ResumeStore instance = ResumeStore();
+
+  Map<String, dynamic>? _raw;
+  bool _loaded = false;
+  bool get loaded => _loaded;
+
+  Future<void> load() async {
+    final p = await SharedPreferences.getInstance();
+    final s = p.getString(prefKey);
+    try {
+      _raw = s == null ? null : Map<String, dynamic>.from(jsonDecode(s) as Map);
+    } catch (_) {
+      _raw = null;
+    }
+    _loaded = true;
+    notifyListeners();
+  }
+
+  /// Kayıtlı nokta (kütüphaneye göre çözülür); yoksa ya da bozuksa null.
+  ResumePoint? point(Map<String, Exercise> library) => _raw == null ? null : ResumePoint.fromJson(_raw!, library);
+
+  /// Bugün devam edilebilir bir nokta.
+  ResumeRun? runFor(Map<String, Exercise> library, DateTime now) {
+    final p = point(library);
+    return p == null ? null : ResumeRun.build(p, now);
+  }
+
+  Future<void> save(ResumePoint p) async {
+    // Aynı seansın önceki bölümü geçmişe yazıldıysa o kaydın zamanı korunur.
+    final prev = _raw;
+    final keepRecord = p.recordAt == null && prev != null && prev['key'] == p.key && prev['recordAt'] != null;
+    _raw = (keepRecord ? p.copyWith(recordAt: DateTime.tryParse(prev['recordAt'] as String)) : p).toJson();
+    notifyListeners();
+    await _write();
+  }
+
+  /// Yarım seans geçmişe yazıldı: devam bitince bu kayıt güncellenir.
+  Future<void> attachRecord(String key, DateTime at) async {
+    if (_raw == null || _raw!['key'] != key) return;
+    _raw = {..._raw!, 'recordAt': at.toIso8601String()};
+    await _write();
+  }
+
+  /// [key] verilirse yalnız o seansın kaydı silinir.
+  Future<void> clear({String? key}) async {
+    if (_raw == null || (key != null && _raw!['key'] != key)) return;
+    _raw = null;
+    notifyListeners();
+    final p = await SharedPreferences.getInstance();
+    await p.remove(prefKey);
+  }
+
+  Future<void> _write() async {
+    final p = await SharedPreferences.getInstance();
+    if (_raw == null) {
+      await p.remove(prefKey);
+    } else {
+      await p.setString(prefKey, jsonEncode(_raw));
+    }
+  }
+
+  @visibleForTesting
+  void debugReset() {
+    _raw = null;
+    _loaded = false;
+  }
+}

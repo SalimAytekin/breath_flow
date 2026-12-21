@@ -12,6 +12,7 @@ import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
 import '../application/gains.dart' show MilestoneState;
 import '../application/journey_logs.dart';
+import '../application/session_resume.dart';
 import '../data/body_content.dart';
 import '../domain/journey_v2/engine.dart';
 import '../domain/journey_v2/performance.dart';
@@ -40,7 +41,15 @@ class SessionSummaryScreen extends StatefulWidget {
 
   /// Ciddi belirti nedeniyle seans durduruldu: güvenlik mesajı gösterilir.
   final bool stoppedForSafety;
+
+  /// Devam kaydının kimliği (bkz. [ResumePoint.keyOf]).
+  final String? resumeKey;
+
+  /// Yarım kalıp devam edilen seansta ilk bölümün geçmiş kaydı: aynı kayıt güncellenir.
+  final DateTime? mergeWith;
   const SessionSummaryScreen({
+    this.resumeKey,
+    this.mergeWith,
     super.key,
     required this.session,
     required this.seconds,
@@ -135,8 +144,10 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
     if (_counts) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         final before = milestonesOf(context, listen: false).where((m) => m.done).map((m) => m.m).toSet();
-        await context.read<BodyProgress>().recordSession(SessionRecord(
-              at: DateTime.now(),
+        final progress = context.read<BodyProgress>();
+        final at = DateTime.now();
+        final record = SessionRecord(
+              at: at,
               title: widget.session.title.of(evLang(context)),
               programId: widget.session.programId,
               sessionIndex: widget.session.sessionIndex,
@@ -145,7 +156,16 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
               kcal: _kcal(context.read<BodyProfile>().energyBasis),
               full: _full,
               kcalOpen: _kcalShown,
-            ));
+            );
+        if (widget.mergeWith != null) {
+          await progress.mergeSession(record, partialAt: widget.mergeWith);
+        } else {
+          await progress.recordSession(record);
+        }
+        // Erken bitirildiyse bu kayıt devam bitince güncellenir (iki ayrı seans olmaz).
+        if (!_full && !widget.stoppedForSafety && widget.resumeKey != null) {
+          await ResumeStore.instance.attachRecord(widget.resumeKey!, widget.mergeWith ?? at);
+        }
         _recorded = true;
         if (!mounted) return;
         await _saveLogs();
