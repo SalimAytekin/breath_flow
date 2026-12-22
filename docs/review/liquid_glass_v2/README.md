@@ -4,5 +4,8 @@ Her dosya tek ekran, telefon çözünürlüğünde (1236×2745; "tam" olanlar ek
 bütünü). Uygulamanın gerçek ekranlarından test motorunda çizildi; telefon
 ekran görüntüsü değildir. Önceki sürüm: `../liquid_glass/`.
 
+Mind görüntüleri `mind/` klasöründedir: önce/sonra çiftleri ve ayrı ekranlar
+(durum adları: `mind_new`, `mind_regular`, `mind_rich`, `mind_playing`, `mind_ocean`).
+
 Yeniden üretmek için:
 `SCALE=3 PROTO_WRITE=1 OUT=<klasör> ONLY=onboarding,planned,resume,tab_body,body_first,body_active flutter test test/design_prototypes/render_today_states_test.dart`
