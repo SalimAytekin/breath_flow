@@ -151,7 +151,7 @@ Future<void> pumpProto(WidgetTester t, Widget screen, ProtoState state, {Size si
       key: _boundary,
       child: Builder(
         builder: (c) => MediaQuery(
-          data: MediaQuery.of(c).copyWith(padding: protoSafeArea, viewPadding: protoSafeArea),
+          data: MediaQuery.of(c).copyWith(size: size, padding: protoSafeArea, viewPadding: protoSafeArea),
           child: screen,
         ),
       ),

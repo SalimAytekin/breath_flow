@@ -17,6 +17,7 @@ import 'package:breathe_flow/features/body/ui/session_player_view.dart';
 import 'package:breathe_flow/features/body/ui/session_preview_screen.dart';
 import 'package:breathe_flow/features/body/ui/session_summary_screen.dart';
 import 'package:breathe_flow/features/coach/engine/movement_analyzer.dart';
+import 'package:breathe_flow/features/coach/engine/pose_frame.dart';
 import 'package:breathe_flow/features/coach/engine/specs/specs.dart';
 import 'package:breathe_flow/features/coach/ui/coach_launcher.dart';
 import 'package:breathe_flow/features/coach/ui/coach_result_screen.dart';
@@ -62,19 +63,33 @@ void _phone({int permission = 1}) {
 int _t = 0;
 
 /// Sentetik kareler: ayakta duran (ya da çömelen) kişi.
-Future<void> _frames(WidgetTester t, List<(int, double)> keys, {double from = 178}) async {
-  final line = timeline(from, keys, t0: _t);
-  for (final (at, knee) in line) {
+Future<void> _frames(WidgetTester t, List<(int, double)> keys, {double from = 178}) =>
+    _send(t, keys, (at, knee) => sideBody(at, kneeInterior: knee), from: from);
+
+Future<void> _send(WidgetTester t, List<(int, double)> keys, PoseFrame Function(int at, double v) pose, {double from = 178}) async {
+  for (final (at, v) in timeline(from, keys, t0: _t)) {
     _t = at;
-    final Float64List data = sideBody(at, kneeInterior: knee).encode();
-    await t.binding.defaultBinaryMessenger.handlePlatformMessage(
-      'com.breathflow.app/evenly_pose_frames',
-      const StandardMethodCodec().encodeSuccessEnvelope(data),
-      (_) {},
-    );
+    await _emit(t, pose(at, v).encode());
   }
-  await t.pump(const Duration(milliseconds: 400));
+  await t.pump(const Duration(milliseconds: 100));
+  await t.pump(const Duration(milliseconds: 300));
 }
+
+/// Kadrajda kimse yok.
+Future<void> _gone(WidgetTester t, int ms) async {
+  for (final (at, _) in timeline(0, [(ms, 0)], t0: _t)) {
+    _t = at;
+    await _emit(t, sideBody(at).encode()..[5] = 0);
+  }
+  await t.pump(const Duration(milliseconds: 100));
+  await t.pump(const Duration(milliseconds: 300));
+}
+
+Future<void> _emit(WidgetTester t, Float64List data) => t.binding.defaultBinaryMessenger.handlePlatformMessage(
+  'com.breathflow.app/evenly_pose_frames',
+  const StandardMethodCodec().encodeSuccessEnvelope(data),
+  (_) {},
+);
 
 Future<void> _images(WidgetTester t) async {
   await t.runAsync(() async {
@@ -337,6 +352,97 @@ void main() {
     await _tick(t, 1);
     await _frames(t, [(700, 95), (300, 95), (700, 178), (700, 95), (300, 95), (700, 178), (500, 120)]);
   });
+
+  // Kameralı oynatıcının durumları ve boyutları.
+  Future<void> cam(WidgetTester t, List<BuiltItem> items, {Size size = protoSize, double text = 1}) async {
+    t.platformDispatcher.textScaleFactorTestValue = text;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await _open(t, SessionPlayerScreen(session: BuiltSession(title: _session().title, items: items), coach: true), size: size);
+  }
+
+  Future<void> squatting(WidgetTester t) async {
+    await _frames(t, [(3500, 178)]);
+    await _tick(t, 4);
+    await _frames(t, [(700, 95), (300, 95), (700, 178), (700, 95), (300, 95), (700, 178), (500, 120)]);
+  }
+
+  // Göğsü öne düşen çömelme: form uyarısı.
+  Future<void> leaning(WidgetTester t) async {
+    await _send(t, [(500, 178), (1200, 100), (300, 100), (400, 145)], (at, k) => sideBody(at, kneeInterior: k, extraTrunk: k < 140 ? 35 : 0), from: 120);
+  }
+
+  shot('3c_calibrating', (t) async {
+    await cam(t, _session().items);
+    await _tick(t, 4);
+    await _frames(t, [(1300, 178)]);
+  });
+  shot('3c_warning', (t) async {
+    await cam(t, _session().items);
+    await squatting(t);
+    await leaning(t);
+  });
+  shot('3c_lost', (t) async {
+    await cam(t, _session().items);
+    await squatting(t);
+    await _gone(t, 1500);
+  });
+  shot('3c_lost_pause', wholeScreen: true, (t) async {
+    await cam(t, _session().items);
+    await squatting(t);
+    await _gone(t, 1500);
+    await t.pump(SessionPlayerScreen.lostGrace);
+    await t.pump(const Duration(seconds: 1));
+  });
+  shot('3c_neck', (t) async {
+    await cam(t, [_it('neck_side_bend'), _it('squat')]);
+    await _send(t, [(3500, 0)], (at, v) => frontNeck(at, tiltDeg: v), from: 0);
+    await _tick(t, 4);
+    await _send(t, [(900, -32), (900, -32)], (at, v) => frontNeck(at, tiltDeg: v), from: 0);
+  });
+  shot('3c_neck_arrow', (t) async {
+    await cam(t, [_it('neck_side_bend'), _it('squat')]);
+    await _send(t, [(3500, 0)], (at, v) => frontNeck(at, tiltDeg: v), from: 0);
+    await _tick(t, 4);
+    await _send(t, [(600, 0)], (at, v) => frontNeck(at, tiltDeg: v), from: 0);
+  });
+  shot('3c_breath', (t) async {
+    final breath = uxContent.exerciseList.firstWhere((e) => e.isBreathing).id;
+    await cam(t, [_it(breath, sets: 1), _it('squat')]);
+    await _tick(t, 5);
+  });
+  shot('3c_rest_last', (t) async {
+    await cam(t, [_it('squat', rest: 8), _it('plank')]);
+    await squatting(t);
+    await _tap(t, 'ev.player.doneSet');
+    await _tick(t, 4);
+  });
+  for (final (name, size, text) in const [
+    ('320', Size(320, 640), 1.0),
+    ('360', Size(360, 640), 1.0),
+    ('360_text', Size(360, 640), 1.5),
+    ('360x800', Size(360, 800), 1.0),
+    ('412_text', Size(412, 915), 1.5),
+  ]) {
+    shot('3c_size_${name}_count', (t) async {
+      await cam(t, [_it('split_squat'), _it('squat')], size: size, text: text);
+      await squatting(t);
+    });
+    shot('3c_size_${name}_warning', (t) async {
+      await cam(t, _session().items, size: size, text: text);
+      await squatting(t);
+      await leaning(t);
+    });
+    shot('3c_size_${name}_ready', (t) async {
+      await cam(t, _session().items, size: size, text: text);
+      await _tick(t, 1);
+    });
+    shot('3c_size_${name}_rest', (t) async {
+      await cam(t, _session().items, size: size, text: text);
+      await squatting(t);
+      await _tap(t, 'ev.player.doneSet');
+      await _tick(t, 2);
+    });
+  }
 
   // 4. Hareket değiştirme
   for (final picked in [false, true]) {

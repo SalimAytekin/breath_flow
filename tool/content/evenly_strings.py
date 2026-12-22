@@ -171,6 +171,7 @@ S = {
     "player.startNow": ("Şimdi başla", "Start now"), "player.voice": ("Sesli rehber", "Voice guide"),
     "player.sound": ("Ses", "Sound"),
     "player.paced": ("tekrar · tempoyla sayılır", "reps · counted by tempo"),
+    "player.lostPaused": ("Seni göremediğim için durdurdum. Hazır olunca telefondan devam et.", "I paused because I can't see you. Resume on your phone when you're ready."),
     "voice.getReady": ("Hazırlan. {}", "Get ready. {}"), "voice.go": ("Başla", "Go"), "voice.goReps": ("Başla. {} tekrar", "Go. {} reps"),
     "voice.restSet": ("Dinlen", "Rest"), "voice.restNext": ("Dinlen. Sıradaki: {}", "Rest. Up next: {}"),
     "voice.switchSide": ("Taraf değiştir", "Switch sides"), "voice.done": ("Harika iş. Seans bitti.", "Great work. Session complete."),

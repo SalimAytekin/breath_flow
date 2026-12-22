@@ -13,7 +13,9 @@ import 'package:breathe_flow/features/body/domain/journey_v2/engine.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
 import 'package:breathe_flow/features/body/ui/body_common.dart';
 import 'package:breathe_flow/features/body/ui/session_player_screen.dart';
+import 'package:breathe_flow/features/body/ui/session_player_view.dart';
 import 'package:breathe_flow/features/body/ui/session_summary_screen.dart';
+import 'package:breathe_flow/features/coach/engine/pose_frame.dart';
 import 'package:breathe_flow/features/coach/ui/coach_launcher.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
@@ -51,18 +53,28 @@ void _phone() {
 }
 
 /// Sentetik kareler: diz açısı zaman çizgisi (178 ayakta, 95 çömelmiş).
-Future<void> _frames(WidgetTester t, List<(int, double)> keys, {double from = 178}) async {
+Future<void> _frames(WidgetTester t, List<(int, double)> keys, {double from = 178, PoseFrame Function(int at, double knee)? pose}) async {
   for (final (at, knee) in timeline(from, keys, t0: _t)) {
     _t = at;
-    final Float64List data = sideBody(at, kneeInterior: knee).encode();
-    await t.binding.defaultBinaryMessenger.handlePlatformMessage(
-      'com.breathflow.app/evenly_pose_frames',
-      const StandardMethodCodec().encodeSuccessEnvelope(data),
-      (_) {},
-    );
+    await _emit(t, (pose?.call(at, knee) ?? sideBody(at, kneeInterior: knee)).encode());
   }
   await t.pump(const Duration(milliseconds: 100));
 }
+
+/// Kadrajda kimse yok.
+Future<void> _gone(WidgetTester t, int ms) async {
+  for (final (at, _) in timeline(0, [(ms, 0)], t0: _t)) {
+    _t = at;
+    await _emit(t, sideBody(at).encode()..[5] = 0);
+  }
+  await t.pump(const Duration(milliseconds: 100));
+}
+
+Future<void> _emit(WidgetTester t, Float64List data) => t.binding.defaultBinaryMessenger.handlePlatformMessage(
+  'com.breathflow.app/evenly_pose_frames',
+  const StandardMethodCodec().encodeSuccessEnvelope(data),
+  (_) {},
+);
 
 const _squat = [(700, 95.0), (300, 95.0), (700, 178.0)];
 
@@ -623,6 +635,96 @@ void main() {
     await t.pumpWidget(const SizedBox());
     WorkoutInterruptions.debugAudio = null;
     debugDefaultTargetPlatformOverride = null;
+  });
+
+  // ── Kişi kadrajdan çıkarsa ──
+  Future<void> twoReps(WidgetTester t) async {
+    await _open(t, coach: true);
+    await _frames(t, [(3500, 178)]);
+    await _wait(t, 4);
+    await _frames(t, [..._squat, (300, 178)]);
+    await _frames(t, [..._squat, (300, 178)]);
+    expect(_count(2), findsWidgets);
+  }
+
+  testWidgets('kamera: kişi birkaç saniye yoksa duraklatır, nedenini söyler; dönünce yalnız "Devam et" ile sürer', (t) async {
+    await twoReps(t);
+    await _gone(t, 1500);
+    await t.pump(SessionPlayerScreen.lostGrace - const Duration(seconds: 1));
+    expect(panel, findsNothing, reason: 'süre dolmadan duraklatmaz');
+    _spoken.clear();
+    await _wait(t, 2);
+    expect(panel, findsOneWidget);
+    expect(find.text('ev.player.lostPaused'.tr()), findsOneWidget);
+    expect(_spoken, contains('ev.player.lostPaused'.tr()));
+    // Kişi geri gelip hareket etse de pencere durur, sayılmaz.
+    await _frames(t, [(3000, 178), ..._squat, (300, 178)]);
+    await _wait(t, 3);
+    expect(panel, findsOneWidget);
+    expect(_count(3), findsNothing);
+    await _tap(t, 'ev.player.resume'.tr());
+    expect(panel, findsNothing);
+    await _frames(t, [(4000, 178)]);
+    await _frames(t, [..._squat, (300, 178)]);
+    expect(_count(3), findsWidgets, reason: 'sayılanlar korunur, üstüne sayar');
+    // Sonraki elle duraklatmada eski neden görünmez.
+    await _pause(t);
+    expect(find.text('ev.player.lostPaused'.tr()), findsNothing);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('kamera: kısa kayıp, dinlenme ve görünen kişinin uzaklık sorunu duraklatmaz', (t) async {
+    await twoReps(t);
+    await _gone(t, 1500);
+    await _wait(t, 2);
+    await _frames(t, [(4000, 178)]);
+    await _wait(t, 8);
+    expect(panel, findsNothing, reason: 'süre dolmadan geri geldi');
+    // Uzakta ama görünüyor: söylenir, duraklatılmaz.
+    PoseFrame far(int at, double k) {
+      final f = sideBody(at, kneeInterior: k).encode();
+      for (var i = PoseFrame.headerLength; i < f.length; i += 4) {
+        f[i] = f[2] / 2 + (f[i] - f[2] / 2) * 0.3;
+        f[i + 1] = f[3] / 2 + (f[i + 1] - f[3] / 2) * 0.3;
+      }
+      return PoseFrame.decode(f)!;
+    }
+
+    await _frames(t, [(3000, 178)], pose: far);
+    await _wait(t, 9);
+    expect(find.text('ev.cue.issue.tooFar'.tr()), findsWidgets);
+    expect(panel, findsNothing);
+    // Dinlenmede kadrajdan çıkmak serbest.
+    await t.tap(find.text('ev.player.doneSet'.tr()).last);
+    await t.pump(const Duration(milliseconds: 300));
+    await _gone(t, 1500);
+    await _wait(t, 10);
+    expect(panel, findsNothing);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('kamera: dinlenmede halkalı görünüm, son saniyelerde kamera; kamera yeniden kurulmaz, duraklatma yerinde kalır', (t) async {
+    await twoReps(t);
+    final pause = find.byKey(const ValueKey('player-pause'));
+    final at = t.getRect(pause);
+    _camera.clear();
+    await t.tap(find.text('ev.player.doneSet'.tr()).last);
+    await t.pump(const Duration(milliseconds: 600));
+    expect(find.byType(SessionPlayerView), findsOneWidget);
+    expect(find.text('ev.player.plus15'.tr()), findsOneWidget);
+    expect(t.getRect(pause), at);
+    await _wait(t, 36);
+    expect(find.byType(SessionPlayerView), findsNothing, reason: 'yerini alırken kendini görür');
+    expect(t.getRect(pause), at);
+    expect(_camera, isEmpty, reason: 'kamera açık kalır');
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('kamera: form uyarısı komut şeridinde çıkar', (t) async {
+    await twoReps(t);
+    await _frames(t, [(300, 178), (1200, 100), (300, 100), (400, 145)], pose: (at, k) => sideBody(at, kneeInterior: k, extraTrunk: k < 140 ? 35 : 0));
+    expect(find.descendant(of: find.byKey(const ValueKey('coach-command')), matching: find.text('ev.cue.chestUp'.tr())), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
   });
 
   testWidgets('iOS: sistem kamerayı keserse duraklatır; anlık kesinti duraklatmaz', (t) async {

@@ -32,9 +32,13 @@ Future<PauseAction?> showPausePanel(
   required String endNote,
   String? easier,
   bool canSwap = false,
-}) => _showPanel(context, (_) => _PausePanel(exercise: exercise, detail: detail, endNote: endNote, easier: easier, canSwap: canSwap),
-    // Antrenman yalnız açık "Devam et" ile sürer: dışarı dokunmak paneli kapatmaz.
-    dismissible: false);
+  String? note,
+}) => _showPanel(
+  context,
+  (_) => _PausePanel(exercise: exercise, detail: detail, endNote: endNote, easier: easier, canSwap: canSwap, note: note),
+  // Antrenman yalnız açık "Devam et" ile sürer: dışarı dokunmak paneli kapatmaz.
+  dismissible: false,
+);
 
 /// Sonuç: `severe`, `remove`, `resume`, `alt:<id>`; null = duraklatmaya geri dön.
 Future<String?> showPainPanel(BuildContext context, {required List<({String id, String name})> alternatives}) =>
@@ -78,7 +82,10 @@ class _PausePanel extends StatefulWidget {
   final String endNote;
   final String? easier;
   final bool canSwap;
-  const _PausePanel({required this.exercise, required this.detail, required this.endNote, this.easier, required this.canSwap});
+
+  /// Antrenman neden durdu (kendiliğinden durduysa).
+  final String? note;
+  const _PausePanel({required this.exercise, required this.detail, required this.endNote, this.easier, required this.canSwap, this.note});
 
   @override
   State<_PausePanel> createState() => _PausePanelState();
@@ -172,6 +179,10 @@ class _PausePanelState extends State<_PausePanel> {
               Text('ev.player.paused'.tr(), style: GlassType.greeting.copyWith(fontSize: 22)),
               const SizedBox(height: 2),
               Text('${widget.exercise} · ${widget.detail}', style: GlassType.soft, maxLines: 1, overflow: TextOverflow.ellipsis),
+              if (widget.note != null) ...[
+                const SizedBox(height: 8),
+                Text(widget.note!, style: GlassType.strong(16).copyWith(color: GlassColors.amber, height: 1.3)),
+              ],
             ],
           ),
         ),

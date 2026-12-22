@@ -1557,6 +1557,7 @@
       "breatheOut": "Breathe out",
       "sound": "Sound",
       "paced": "reps · counted by tempo",
+      "lostPaused": "I paused because I can't see you. Resume on your phone when you're ready.",
       "start": "Start session",
       "coachStart": "Do it with the camera coach",
       "noCamera": "Start without camera",

@@ -1544,6 +1544,7 @@
       "breatheOut": "Ausatmen",
       "sound": "Ton",
       "paced": "Wdh. · nach Tempo gezählt",
+      "lostPaused": "Ich habe pausiert, weil ich dich nicht sehe. Setze am Handy fort, wenn du bereit bist.",
       "start": "Start session",
       "coachStart": "Do it with the camera coach",
       "noCamera": "Ohne Kamera starten",

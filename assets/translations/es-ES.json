@@ -1544,6 +1544,7 @@
       "breatheOut": "Exhala",
       "sound": "Sonido",
       "paced": "rep. · contadas por tempo",
+      "lostPaused": "He pausado porque no te veo. Continúa desde el teléfono cuando quieras.",
       "start": "Start session",
       "coachStart": "Do it with the camera coach",
       "noCamera": "Empezar sin cámara",

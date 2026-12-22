@@ -9,8 +9,6 @@ import 'package:provider/provider.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../../core/analytics/analytics_service.dart';
-import '../../../evenly/mind/breath_visual.dart';
-import '../../../evenly/mind/mind_catalog.dart';
 import '../../../evenly/intro/ev_intros.dart';
 import '../domain/body_models.dart' show Exercise;
 import '../domain/journey_v2/engine.dart';
@@ -57,6 +55,10 @@ class SessionPlayerScreen extends StatefulWidget {
   /// Yarım kalan seansa devam (bkz. [ResumeRun]): [session] asıl seanstır,
   /// oynatılan adımlar [resume]'dan gelir.
   final ResumeRun? resume;
+
+  /// Kişi bu kadar süre görünmezse antrenman kendini duraklatır.
+  static const lostGrace = Duration(seconds: 6);
+
   const SessionPlayerScreen({super.key, required this.session, this.coach = false, this.journey, this.lowEnergy = false, this.resume});
 
   /// Bugün kartından devam: kamera koçu açılmaz (yeni kamera hakkı harcamasın).
@@ -115,6 +117,10 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   /// Kesintiden önceki son kamera sonucu: yeni kare gelene dek "görüyor" sayılmaz.
   AnalyzerOutput? _stale;
   Timer? _cameraLost;
+  Timer? _personLost;
+
+  /// Duraklatma panelinde bir kez gösterilen neden (kişi kadrajdan çıktı).
+  String? _pauseNote;
 
   // ── kamera koçu ──
   LiveCoachController? _coach;
@@ -327,6 +333,38 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       _cameraLost?.cancel();
       _cameraLost = null;
     }
+    _watchPerson();
+  }
+
+  /// Çalışma sırasında kişi [lostGrace] boyunca kadrajda yoksa antrenman durur; uzaktaki kişi
+  /// nedenini sesle duyar. Kısa kayıplarda yalnız sayım durur (motorun kendi davranışı);
+  /// görünen kişinin açı/uzaklık sorunu da duraklatmaz, ekranda ve sesle söylenir.
+  bool get _personGone {
+    final out = _coach?.output;
+    return _tracked &&
+        _c.phase == PlayerPhase.work &&
+        !_c.paused &&
+        out?.state == CoachState.lost &&
+        const {null, PositionIssue.notVisible, PositionIssue.lowVisibility}.contains(out?.issue);
+  }
+
+  void _watchPerson() {
+    if (!_personGone) {
+      _personLost?.cancel();
+      _personLost = null;
+      return;
+    }
+    _personLost ??= Timer(SessionPlayerScreen.lostGrace, () {
+      _personLost = null;
+      if (!mounted || !_personGone) return;
+      _pauseNote = 'ev.player.lostPaused'.tr();
+      _autoPause();
+      if (_pauseOpen) {
+        _voice.say('ev.player.lostPaused'.tr());
+      } else {
+        _pauseNote = null;
+      }
+    });
   }
 
   Future<void> _switchCamera() async {
@@ -480,6 +518,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     }
     _interruptions.dispose();
     _cameraLost?.cancel();
+    _personLost?.cancel();
     _coach?.removeListener(_onCoachChange);
     _coach?.dispose();
     _c.removeListener(_onChange);
@@ -527,6 +566,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       chosen = await _pauseFlow();
     } finally {
       _pauseOpen = false;
+      _pauseNote = null;
     }
     if (!chosen || !mounted || _c.phase == PlayerPhase.done) return;
     // Seçim işlenirken arka plana geçildiyse antrenman sürmez.
@@ -547,6 +587,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
         easier: _c.easierOption?.name.of(_lang),
         canSwap: widget.journey != null && _c.item.block == BlockKind.main,
         endNote: _endNote(),
+        note: _pauseNote,
       );
       debugPrint('[PAUSE-DBG] panel sonucu=$action mounted=$mounted');
       if (!mounted) return false;
@@ -670,8 +711,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
           backgroundColor: EvenlyColors.background,
           body: ListenableBuilder(
             listenable: _c,
-            // Kamerasız görünümün zemini ekranın kenarlarına kadar uzanır.
-            builder: (context, _) => _coach != null ? SafeArea(child: _body(context)) : _body(context),
+            // Zemin ekranın kenarlarına kadar uzanır; güvenli alanı görünümler bırakır.
+            builder: (context, _) => _body(context),
           ),
         ),
       ),
@@ -681,10 +722,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   Widget _body(BuildContext context) {
     final c = _c;
     if (c.items.isEmpty) return const SizedBox.shrink();
-    final ex = c.item.exercise;
     final coach = _coach;
     if (coach != null) {
-      // Kamera koçu: AI Koç'un canlı ekran tasarımı, tam ekran.
       return ListenableBuilder(
         listenable: coach,
         builder: (context, _) => SessionCoachView(
@@ -693,7 +732,6 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
           tracked: _tracked,
           lang: _lang,
           voiceOn: _voice.enabled,
-          breath: ex.isBreathing && MindCatalog.forBodyExercise(ex.id) != null ? _breathOrb(c, ex, 240) : null,
           onCameraCreated: () => _afterStart(coach, coach.start(front: _front)),
           onSwitchCamera: _switchCamera,
           onPause: _openPause,
@@ -711,21 +749,6 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       onPause: _openPause,
       onVoice: _toggleVoice,
       onCoach: _toggleCoach,
-    );
-  }
-
-  /// Nefes hareketi Mind'daki egzersizin ritmiyle ve Mind'ın nefes görseliyle oynar.
-  Widget _breathOrb(SessionPlayerController c, Exercise ex, double size) {
-    final steps = MindCatalog.forBodyExercise(ex.id)!.steps;
-    final at = c.phase == PlayerPhase.work ? breathStepAt(steps, c.workElapsed) : null;
-    return BreathOrb(
-      size: size,
-      phase: at?.step.type,
-      phaseSeconds: at?.step.duration ?? 0,
-      phaseKey: at == null ? null : (c.itemIndex, c.setIndex, at.cycle, at.index),
-      running: !c.paused && at != null,
-      label: at == null ? 'ev.mind.getReady'.tr() : MindCatalog.phaseLabel(at.step.type),
-      value: at == null ? '${c.remaining.clamp(0, 99)}' : '${at.step.duration - at.intoStep}',
     );
   }
 

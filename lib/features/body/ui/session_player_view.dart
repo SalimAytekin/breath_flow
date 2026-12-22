@@ -25,6 +25,9 @@ class SessionPlayerView extends StatefulWidget {
   final String lang;
   final bool voiceOn;
   final bool coachAvailable;
+
+  /// Kamera açık: simge dolu görünür ve kamerayı kapatır.
+  final bool coachOn;
   final VoidCallback onPause;
   final VoidCallback onVoice;
   final VoidCallback onCoach;
@@ -34,6 +37,7 @@ class SessionPlayerView extends StatefulWidget {
     required this.lang,
     required this.voiceOn,
     required this.coachAvailable,
+    this.coachOn = false,
     required this.onPause,
     required this.onVoice,
     required this.onCoach,
@@ -43,6 +47,9 @@ class SessionPlayerView extends StatefulWidget {
 
   /// Kısa ekranda panel biraz incelir; yer görsele kalır.
   static double panelHeight(BuildContext context) => MediaQuery.sizeOf(context).height < 700 ? 76 : 84;
+
+  /// Panelin ekranın altından yüksekliği.
+  static double panelBottom(BuildContext context) => math.max(MediaQuery.paddingOf(context).bottom, 6.0) + 6;
 
   @override
   State<SessionPlayerView> createState() => _SessionPlayerViewState();
@@ -72,7 +79,7 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
     final steps = rest || !c.item.exercise.isBreathing ? null : MindCatalog.forBodyExercise(c.item.exercise.id)?.steps;
     final scene = rest ? 'rest' : (steps != null ? 'breath' : 'move');
     final panel = SessionPlayerView.panelHeight(context);
-    final bottom = math.max(MediaQuery.paddingOf(context).bottom, 6.0) + 6;
+    final bottom = SessionPlayerView.panelBottom(context);
     return Stack(
       fit: StackFit.expand,
       children: [
@@ -100,20 +107,11 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
           right: 12,
           bottom: bottom,
           height: panel,
-          child: _Panel(
+          child: PlayerPanel(
             onPause: widget.onPause,
             // Ses hareket sırasında panelde, dinlenmede (+15 varken) üst çubuktadır.
-            left:
-                rest
-                    ? _Action('ev.player.plus15'.tr(), () => c.addRest(15))
-                    : _Action(
-                      'ev.player.sound'.tr(),
-                      widget.onVoice,
-                      icon: widget.voiceOn ? Icons.volume_up_rounded : Icons.volume_off_rounded,
-                      hint: 'ev.player.voice'.tr(),
-                      on: widget.voiceOn,
-                    ),
-            right: _Action(work ? (c.isReps ? 'ev.player.doneSet'.tr() : 'ev.player.skip'.tr()) : 'ev.player.startNow'.tr(), c.skip),
+            left: rest ? PlayerAction('ev.player.plus15'.tr(), () => c.addRest(15)) : PlayerAction.sound(on: widget.voiceOn, onTap: widget.onVoice),
+            right: PlayerAction(work ? (c.isReps ? 'ev.player.doneSet'.tr() : 'ev.player.skip'.tr()) : 'ev.player.startNow'.tr(), c.skip),
           ),
         ),
       ],
@@ -155,7 +153,13 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
                   widget.onVoice,
                   dim: !widget.voiceOn,
                 ),
-              if (widget.coachAvailable) icon(Icons.videocam_off_rounded, 'ev.player.coachToggle'.tr(), widget.onCoach, dim: true),
+              if (widget.coachAvailable)
+                icon(
+                  widget.coachOn ? Icons.videocam_rounded : Icons.videocam_off_rounded,
+                  'ev.player.coachToggle'.tr(),
+                  widget.onCoach,
+                  dim: !widget.coachOn,
+                ),
             ],
           ),
         ),
@@ -165,7 +169,7 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
 }
 
 /// "Set 2 / 3 · 1. taraf". Tek setlik, tek taraflı harekette boştur: hedef zaten sayaçta.
-String _setLine(SessionPlayerController c) => [
+String playerSetLine(SessionPlayerController c) => [
   if (c.item.sets > 1) 'ev.player.setOf'.tr(args: ['${c.setIndex + 1}', '${c.item.sets}']),
   if (c.item.dosage.perSide) 'ev.player.side'.tr(args: ['${c.side + 1}']),
 ].join(' · ');
@@ -218,10 +222,10 @@ class _Cue extends StatelessWidget {
   );
 }
 
-String _clock(int s) => s < 60 ? '$s' : '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
+String playerClock(int s) => s < 60 ? '$s' : '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
 
 /// "{} sn" biriminden yalnız birim.
-String _unit() => 'ev.unit.sec'.tr(args: ['']).trim();
+String playerSecondsUnit() => 'ev.unit.sec'.tr(args: ['']).trim();
 
 /// Uzun adlar küçülür, tek sözcüklü kısa adlar büyük kalır.
 double _nameSize(String name, double height) {
@@ -256,7 +260,7 @@ class _Name extends StatelessWidget {
 }
 
 /// Büyük sayı; değişince yeni değer kısaca belirir (eskisi üst üste binmez).
-class _Number extends StatelessWidget {
+class PlayerNumber extends StatelessWidget {
   final String text;
   final double size;
   final String? unit;
@@ -264,7 +268,7 @@ class _Number extends StatelessWidget {
 
   /// Birim yalın yazılır; nefeste sayıyla aynı ağırlıktadır.
   final bool quietUnit;
-  const _Number(this.text, this.size, {this.unit, this.color = EvenlyColors.text, this.quietUnit = true});
+  const PlayerNumber(this.text, this.size, {super.key, this.unit, this.color = EvenlyColors.text, this.quietUnit = true});
 
   @override
   Widget build(BuildContext context) {
@@ -348,7 +352,7 @@ class _Move extends StatelessWidget {
         final h = box.maxHeight;
         final big = (h * 0.165).clamp(56.0, 118.0);
         final gap = (h * 0.013).clamp(2.0, 12.0);
-        final name = ex.name.of(lang), set = _setLine(c);
+        final name = ex.name.of(lang), set = playerSetLine(c);
         return CustomMultiChildLayout(
           delegate: _MoveLayout(ex.id, 36),
           children: [
@@ -391,9 +395,14 @@ class _Move extends StatelessWidget {
                   ],
                   SizedBox(height: gap),
                   if (reps)
-                    _Number('${c.reps}', big, unit: '/ ${c.dosage.amount}')
+                    PlayerNumber('${c.reps}', big, unit: '/ ${c.dosage.amount}')
                   else
-                    _Number(_clock(c.remaining), big, unit: c.remaining < 60 ? _unit() : null, color: work ? EvenlyColors.text : GlassColors.amber),
+                    PlayerNumber(
+                      playerClock(c.remaining),
+                      big,
+                      unit: c.remaining < 60 ? playerSecondsUnit() : null,
+                      color: work ? EvenlyColors.text : GlassColors.amber,
+                    ),
                   if (reps)
                     FittedBox(
                       fit: BoxFit.scaleDown,
@@ -494,7 +503,10 @@ class _Rest extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
-                      children: [_Number(_clock(c.remaining), ring * 0.44), if (c.remaining < 60) Text(_unit(), style: _info(ring * 0.12))],
+                      children: [
+                        PlayerNumber(playerClock(c.remaining), ring * 0.44),
+                        if (c.remaining < 60) Text(playerSecondsUnit(), style: _info(ring * 0.12)),
+                      ],
                     ),
                   ),
                 ),
@@ -540,7 +552,7 @@ class _Breath extends StatelessWidget {
     final work = c.phase == PlayerPhase.work;
     final at = work ? breathStepAt(steps, c.workElapsed) : null;
     final name = ex.name.of(lang);
-    final left = c.remaining < 60 ? 'ev.unit.sec'.tr(args: ['${c.remaining}']) : _clock(c.remaining);
+    final left = c.remaining < 60 ? 'ev.unit.sec'.tr(args: ['${c.remaining}']) : playerClock(c.remaining);
     return LayoutBuilder(
       builder: (context, box) {
         final h = box.maxHeight, w = box.maxWidth;
@@ -552,7 +564,7 @@ class _Breath extends StatelessWidget {
               SizedBox(height: h * 0.012),
               _Name(name, math.min(34, _nameSize(name, h))),
               if (it.sets > 1 || it.dosage.perSide)
-                FittedBox(fit: BoxFit.scaleDown, child: Text(_setLine(c), style: _setStyle(h), textAlign: TextAlign.center, maxLines: 1)),
+                FittedBox(fit: BoxFit.scaleDown, child: Text(playerSetLine(c), style: _setStyle(h), textAlign: TextAlign.center, maxLines: 1)),
               Expanded(
                 child: LayoutBuilder(
                   builder:
@@ -577,7 +589,7 @@ class _Breath extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: h * 0.008),
-              _Number('${at == null ? c.remaining : at.step.duration - at.intoStep}', big, unit: _unit(), quietUnit: false),
+              PlayerNumber('${at == null ? c.remaining : at.step.duration - at.intoStep}', big, unit: playerSecondsUnit(), quietUnit: false),
               SizedBox(height: h * 0.02),
               Text(
                 at == null ? ex.cue.of(lang) : 'ev.player.timeLeft'.tr(args: [left]),
@@ -596,23 +608,31 @@ class _Breath extends StatelessWidget {
 }
 
 /// Panelin yan düğmesi. [on] verilirse açık/kapalı durumudur.
-class _Action {
+class PlayerAction {
   final String label;
   final VoidCallback onTap;
   final IconData? icon;
   final String? hint;
   final bool? on;
-  const _Action(this.label, this.onTap, {this.icon, this.hint, this.on});
+  const PlayerAction(this.label, this.onTap, {this.icon, this.hint, this.on});
+
+  factory PlayerAction.sound({required bool on, required VoidCallback onTap}) => PlayerAction(
+    'ev.player.sound'.tr(),
+    onTap,
+    icon: on ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+    hint: 'ev.player.voice'.tr(),
+    on: on,
+  );
 }
 
 /// Yüzen kontrol camı: ortada duraklatma, yanlarda ikincil eylemler. Yüzeyi ana
 /// navigasyonla aynıdır ([GlassBar]).
-class _Panel extends StatelessWidget {
+class PlayerPanel extends StatelessWidget {
   final VoidCallback onPause;
-  final _Action left, right;
-  const _Panel({required this.onPause, required this.left, required this.right});
+  final PlayerAction left, right;
+  const PlayerPanel({super.key, required this.onPause, required this.left, required this.right});
 
-  Widget _side(_Action a) {
+  Widget _side(PlayerAction a) {
     final color = a.on == false ? GlassColors.textSoft : EvenlyColors.text;
     final text = Text(a.label, style: GlassType.strong(18).copyWith(height: 1.2, color: color), textAlign: TextAlign.center, maxLines: 2);
     return EvPressable(
