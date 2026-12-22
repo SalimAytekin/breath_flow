@@ -94,6 +94,7 @@ class _BreathOrbState extends State<BreathOrb> with SingleTickerProviderStateMix
   final _phaseClock = Stopwatch();
   Duration _last = Duration.zero;
   double _t = 0; // ortam hareketi için saniye
+  bool _still = false;
   double _level = 0.12;
   double _from = 0.12;
   Color _color = EvenlyColors.breath;
@@ -106,6 +107,12 @@ class _BreathOrbState extends State<BreathOrb> with SingleTickerProviderStateMix
     _color = _fromColor = breathPhaseColor(widget.phase);
     _ticker = createTicker(_onFrame)..start();
     if (widget.running) _phaseClock.start();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _still = MediaQuery.disableAnimationsOf(context);
   }
 
   @override
@@ -130,7 +137,8 @@ class _BreathOrbState extends State<BreathOrb> with SingleTickerProviderStateMix
   void _onFrame(Duration now) {
     final dt = (now - _last).inMicroseconds / 1e6;
     _last = now;
-    _t += dt.clamp(0, 0.1) * (widget.running ? 1 : 0.25);
+    // "Hareketi azalt": dönme ve parıltı durur; yalnız ritmi gösteren açılıp kapanma kalır.
+    if (!_still) _t += dt.clamp(0, 0.1) * (widget.running ? 1 : 0.25);
     final p = Curves.easeInOutSine.transform(_progress);
     final target = switch (widget.phase) {
       BreathingStepType.inhale => 1.0,
@@ -196,7 +204,7 @@ class _BreathOrbState extends State<BreathOrb> with SingleTickerProviderStateMix
     );
   }
 
-  static const _shadow = [Shadow(color: Color(0x99171513), blurRadius: 12)];
+  static const _shadow = [Shadow(color: Color(0xE60C1713), blurRadius: 6), Shadow(color: Color(0x990C1713), blurRadius: 22)];
 }
 
 class _BreathPainter extends CustomPainter {

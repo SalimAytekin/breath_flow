@@ -23,6 +23,57 @@ abstract final class MindScenes {
     'clear' || 'sleep' => ocean,
     _ => forest,
   };
+
+  /// Nefes tekniğinin sahnesi: canlandıranlar nehir, uykuya yakın olanlar gece,
+  /// uzun ve yavaş olanlar deniz, kalanı orman.
+  static String breath(BreathingType t, {String? needId}) =>
+      needId == 'sleep'
+          ? night
+          : needId != null
+          ? of(needId)
+          : switch (t) {
+            BreathingType.breathing478 || BreathingType.progressiveRelaxation => night,
+            BreathingType.extendedExhale ||
+            BreathingType.coherentBreathing ||
+            BreathingType.resonanceBreathing ||
+            BreathingType.deepBreathing => ocean,
+            BreathingType.wimHof || BreathingType.kapalabhati || BreathingType.bellowsBreath || BreathingType.alternateNostril => river,
+            _ => forest,
+          };
+}
+
+/// Tam ekran doğa sahnesi: fotoğraf koyulaşır, alt yarı metin ve düğmeler için
+/// sakin kalır. Nefes ve ses oynatıcısının zemini; hareketsizdir.
+class MindBackdrop extends StatelessWidget {
+  final String path;
+  final double dim;
+  const MindBackdrop(this.path, {super.key, this.dim = 1});
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: Stack(
+      fit: StackFit.expand,
+      children: [
+        const ColoredBox(color: MindAtmosphere.base),
+        SizedAssetImage(path, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+        AnimatedOpacity(
+          opacity: dim,
+          duration: const Duration(milliseconds: 700),
+          curve: Curves.easeOut,
+          child: const DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: [0, 0.22, 0.52, 0.8, 1],
+                colors: [Color(0xA60C1713), Color(0x660C1713), Color(0x990C1713), Color(0xE60C1713), Color(0xF50C1713)],
+              ),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// Mind'ın zemini: Bugün ve Body ile aynı koyu yeşil, ama üstte kenardan kenara

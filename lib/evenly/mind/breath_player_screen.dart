@@ -9,10 +9,13 @@ import '../../models/breathing_exercise.dart';
 import '../../models/sound_item.dart';
 import '../../providers/audio_provider.dart';
 import '../../providers/breathing_provider.dart';
+import '../glass/evenly_glass.dart';
 import '../theme/evenly_theme.dart';
+import '../widgets/ev_sheet.dart';
 import '../widgets/evenly_widgets.dart';
 import 'breath_visual.dart';
 import 'mind_catalog.dart';
+import 'mind_scene.dart' show MindAtmosphere, MindBackdrop, MindScenes;
 import 'mind_summary_screen.dart';
 
 /// Evenly tarzında nefes oynatıcısı. Zamanlama eski [BreathingProvider]'dan gelir
@@ -73,9 +76,9 @@ class _BreathPlayerScreenState extends State<BreathPlayerScreen> {
     final seconds = _p.actualSessionDurationSeconds;
     _p.stop(); // eski oynatıcının "seans bitti" durumunu temizler
     _voice.say('ev.voice.done'.tr());
-    Navigator.of(context).pushReplacement(EvPageRoute(
-      builder: (_) => MindSummaryScreen(exercise: widget.exercise, seconds: seconds, cycles: _cycles),
-    ));
+    Navigator.of(
+      context,
+    ).pushReplacement(EvPageRoute(builder: (_) => MindSummaryScreen(exercise: widget.exercise, seconds: seconds, cycles: _cycles)));
   }
 
   /// X ve sistem geri tuşu: ilerlemiş seansta "devam et / bitir" sorulur;
@@ -88,17 +91,12 @@ class _BreathPlayerScreenState extends State<BreathPlayerScreen> {
     }
     final wasPaused = _p.isPaused;
     if (!wasPaused) _p.pause();
-    final finish = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: EvenlyColors.surface,
-        title: Text('ev.mind.quitTitle'.tr(), style: EvenlyText.heading),
-        content: Text('ev.mind.quitBody'.tr(), style: EvenlyText.body),
-        actions: [
-          TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text('ev.mind.keepGoing'.tr())),
-          TextButton(onPressed: () => Navigator.of(ctx).pop(true), child: Text('ev.mind.finish'.tr())),
-        ],
-      ),
+    final finish = await showEvConfirm(
+      context,
+      title: 'ev.mind.quitTitle'.tr(),
+      body: 'ev.mind.quitBody'.tr(),
+      action: 'ev.mind.finish'.tr(),
+      cancel: 'ev.mind.keepGoing'.tr(),
     );
     if (!mounted) return;
     if (finish == true) {
@@ -115,9 +113,7 @@ class _BreathPlayerScreenState extends State<BreathPlayerScreen> {
     final seconds = _p.actualSessionDurationSeconds;
     final done = _p.completedCycles;
     _p.stop();
-    Navigator.of(context).pushReplacement(EvPageRoute(
-      builder: (_) => MindSummaryScreen(exercise: widget.exercise, seconds: seconds, cycles: done),
-    ));
+    Navigator.of(context).pushReplacement(EvPageRoute(builder: (_) => MindSummaryScreen(exercise: widget.exercise, seconds: seconds, cycles: done)));
   }
 
   @override
@@ -139,21 +135,29 @@ class _BreathPlayerScreenState extends State<BreathPlayerScreen> {
         if (!didPop) _requestQuit();
       },
       child: Theme(
-      data: EvenlyTheme.dark,
-      child: Scaffold(
-        backgroundColor: EvenlyColors.background,
-        body: EvBackground(
-          mood: EvMood.ember,
-          child: SafeArea(
-            child: ListenableBuilder(
-              listenable: _p,
-              builder: (context, _) => _body(context),
-            ),
+        data: EvenlyTheme.dark,
+        child: Scaffold(
+          backgroundColor: MindAtmosphere.base,
+          body: Stack(
+            fit: StackFit.expand,
+            children: [
+              RepaintBoundary(child: MindBackdrop(MindScenes.breath(widget.exercise.type))),
+              SafeArea(child: ListenableBuilder(listenable: _p, builder: (context, _) => _body(context))),
+            ],
           ),
         ),
       ),
-    ),
     );
+  }
+
+  /// Seansın sonuna kalan süre: bu aşamanın kalanı, turun kalan aşamaları ve sonraki turlar.
+  int _secondsLeft(BreathingStep? step, int remaining) {
+    final e = widget.exercise;
+    final left = (_cycles - _p.completedCycles).clamp(0, _cycles);
+    if (step == null) return left * e.totalDuration;
+    final i = e.steps.indexOf(step);
+    final rest = i < 0 ? 0 : e.steps.skip(i + 1).fold<int>(0, (t, s) => t + s.duration);
+    return remaining + rest + (left - 1).clamp(0, _cycles) * e.totalDuration;
   }
 
   Widget _body(BuildContext context) {
@@ -168,14 +172,15 @@ class _BreathPlayerScreenState extends State<BreathPlayerScreen> {
           padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
           child: Row(
             children: [
-              IconButton(
-                tooltip: 'ev.mind.finish'.tr(),
-                onPressed: _requestQuit,
-                icon: const Icon(Icons.close_rounded, color: EvenlyColors.text),
-              ),
+              IconButton(tooltip: 'ev.mind.finish'.tr(), onPressed: _requestQuit, icon: const Icon(Icons.close_rounded, color: EvenlyColors.text)),
               Expanded(
-                child: Text(widget.exercise.name,
-                    style: EvenlyText.subheading, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
+                child: Text(
+                  widget.exercise.name,
+                  style: GlassType.strong(17),
+                  textAlign: TextAlign.center,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
               ),
               BreathStyleButton(tooltip: 'ev.mind.style'.tr()),
               IconButton(
@@ -208,35 +213,42 @@ class _BreathPlayerScreenState extends State<BreathPlayerScreen> {
             ),
           ),
         ),
+        // Aşama süresi kürenin içinde; seansın toplamı ayrı ve sakin durur.
         Padding(
-          padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 0, EvenlySpace.page, 8),
+          padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
           child: Column(
             children: [
-              EvProgressBar(_cycles == 0 ? 0 : p.completedCycles / _cycles, color: EvenlyColors.breath),
-              const SizedBox(height: 8),
-              Text('ev.mind.cycleOf'.tr(args: ['$cycle', '$_cycles']), style: EvenlyText.caption),
+              Text(
+                'ev.mind.timeLeft'.tr(args: [_mmss(_secondsLeft(counting ? null : step, remaining))]),
+                style: GlassType.strong(18).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+              ),
+              const SizedBox(height: 2),
+              Text('ev.mind.cycleOf'.tr(args: ['$cycle', '$_cycles']), style: GlassType.soft),
             ],
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 20),
+          padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 18, EvenlySpace.page, 20),
           child: EvButton(
             p.isPaused ? 'ev.mind.resume'.tr() : 'ev.mind.pause'.tr(),
             icon: p.isPaused ? Icons.play_arrow_rounded : Icons.pause_rounded,
-            kind: EvButtonKind.secondary,
-            onPressed: counting && !p.isPaused
-                ? null
-                : () {
-                    if (p.isPaused) {
-                      p.resume();
-                    } else {
-                      p.pause();
-                      _voice.stop();
-                    }
-                  },
+            kind: p.isPaused ? EvButtonKind.breath : EvButtonKind.secondary,
+            onPressed:
+                counting && !p.isPaused
+                    ? null
+                    : () {
+                      if (p.isPaused) {
+                        p.resume();
+                      } else {
+                        p.pause();
+                        _voice.stop();
+                      }
+                    },
           ),
         ),
       ],
     );
   }
+
+  static String _mmss(int s) => '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
 }

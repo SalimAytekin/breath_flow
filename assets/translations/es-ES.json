@@ -1221,7 +1221,9 @@
       "recommended": "sugerido",
       "suggestNow": "Sugerencia para ahora",
       "favorites": "Mis favoritos",
-      "recent": "Hechos recientemente"
+      "recent": "Hechos recientemente",
+      "timeLeft": "Quedan {}",
+      "rhythm": "Ritmo"
     },
     "common": {
       "all": "All",
@@ -1317,7 +1319,10 @@
       "savedMixes": "Tus mezclas guardadas",
       "mixSounds": "{} sonidos",
       "deleteMix": "Eliminar mezcla",
-      "mixDeleted": "\"{}\" eliminada"
+      "mixDeleted": "\"{}\" eliminada",
+      "layers": "Sonidos",
+      "addMore": "Añadir otro sonido",
+      "timerSub": "El sonido se apaga solo al terminar."
     },
     "plan": {
       "gear": "Equipment needed: {}",
@@ -2181,7 +2186,10 @@
       "unlock": "See Premium",
       "noData": "No entries in this period.",
       "dayRule": "El tiempo se calcula a partir de la hora de acostarte y de levantarte (tiempo en la cama). El sueño que pasa la medianoche se guarda en la noche en que te acostaste.",
-      "midnightNote": "Pasa la medianoche: noche del {} → mañana del {}"
+      "midnightNote": "Pasa la medianoche: noche del {} → mañana del {}",
+      "bedTitle": "¿A qué hora te acostaste?",
+      "wakeTitle": "¿A qué hora te levantaste?",
+      "pick": "Elegir"
     },
     "journal": {
       "mood": "How did you wake up?",
@@ -2200,7 +2208,10 @@
       "empty": "No journal entries yet.",
       "freeLimit": "Free plan: {} entries a month. This month: {}",
       "new": "New entry",
-      "editing": "Editing"
+      "editing": "Editing",
+      "add": "Añadir un sueño",
+      "emptySub": "Al despertar, escribe lo que recuerdes. Unas pocas líneas bastan.",
+      "leaveBody": "Si sales, se perderá lo que has escrito."
     },
     "live": {
       "betaShort": "Beta",

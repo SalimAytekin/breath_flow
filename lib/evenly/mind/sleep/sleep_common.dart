@@ -6,8 +6,7 @@ import '../../../models/journal_entry.dart';
 import '../../../models/sleep_entry.dart';
 import '../../../providers/journal_provider.dart';
 import '../../../providers/sleep_provider.dart';
-import '../../theme/evenly_theme.dart';
-import '../../widgets/evenly_widgets.dart';
+import '../../glass/evenly_glass.dart';
 import 'sleep_logic.dart';
 
 /// Uyku kayıtları (dinleyerek). Kaynak SleepProvider; o yoksa (önizleme/test)
@@ -77,25 +76,19 @@ String dayLabel(BuildContext context, DateTime d, {DateTime? now}) {
 
 String clockText(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';
 
-/// Değer + etiket kutusu (özet kartlarında yan yana).
+/// Değer ve etiketi; özetlerde yan yana.
 class SleepStat extends StatelessWidget {
   final String value;
   final String label;
-  final Color? color;
-  const SleepStat(this.value, this.label, {super.key, this.color});
+  const SleepStat(this.value, this.label, {super.key});
 
   @override
   Widget build(BuildContext context) => Expanded(
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        FittedBox(
-          fit: BoxFit.scaleDown,
-          alignment: Alignment.centerLeft,
-          child: Text(value, style: EvenlyText.number.copyWith(color: color), maxLines: 1),
-        ),
-        const SizedBox(height: 2),
-        Text(label, style: EvenlyText.small, maxLines: 2, overflow: TextOverflow.ellipsis),
+        FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(value, style: GlassType.strong(22), maxLines: 1)),
+        Text(label, style: GlassType.soft),
       ],
     ),
   );
@@ -109,38 +102,32 @@ class SleepWeekCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = stats;
-    final balance = s.weekBalance;
-    return EvCard(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('ev.sleep.thisWeek'.tr(), style: EvenlyText.heading),
-          const SizedBox(height: 14),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SleepStat(s.weekNights == 0 ? '–' : formatHm(s.weekAverage), 'ev.sleep.avg'.tr()),
-              const SizedBox(width: 12),
-              SleepStat('${s.weekNights}', 'ev.sleep.nights'.tr()),
-            ],
-          ),
-          const SizedBox(height: 14),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SleepStat(
-                s.weekNights == 0 ? '–' : balanceText(balance),
-                'ev.sleep.balance'.tr(),
-                color: s.weekNights == 0 ? null : (balance.isNegative ? EvenlyColors.danger : EvenlyColors.move),
-              ),
-              const SizedBox(width: 12),
-              SleepStat(s.weekNights == 0 ? '–' : '${s.weekScore}', 'ev.sleep.score'.tr()),
-            ],
-          ),
-          const SizedBox(height: 10),
-          Text('${'ev.sleep.target'.tr()} · ${'ev.sleep.scoreHint'.tr()}', style: EvenlyText.small),
-        ],
-      ),
+    final none = s.weekNights == 0;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(header: true, child: Text('ev.sleep.thisWeek'.tr(), style: GlassType.section)),
+        const SizedBox(height: 12),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SleepStat(none ? '–' : formatHm(s.weekAverage), 'ev.sleep.avg'.tr()),
+            const SizedBox(width: 16),
+            SleepStat('${s.weekNights}', 'ev.sleep.nights'.tr()),
+          ],
+        ),
+        const SizedBox(height: 16),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            SleepStat(none ? '–' : balanceText(s.weekBalance), 'ev.sleep.balance'.tr()),
+            const SizedBox(width: 16),
+            SleepStat(none ? '–' : '${s.weekScore}', 'ev.sleep.score'.tr()),
+          ],
+        ),
+        const SizedBox(height: 10),
+        Text('${'ev.sleep.target'.tr()} · ${'ev.sleep.scoreHint'.tr()}', style: GlassType.soft),
+      ],
     );
   }
 }
@@ -152,31 +139,28 @@ class SleepEntryTile extends StatelessWidget {
   const SleepEntryTile({super.key, required this.entry, this.onTap});
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: EvCard(
-        onTap: onTap,
-        radius: EvenlySpace.radiusTile,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          children: [
-            const Icon(Icons.nightlight_round, color: EvenlyColors.breath, size: 20),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(dayLabel(context, entry.date), style: EvenlyText.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis),
-                  Text('${clockText(entry.bedTime)} – ${clockText(entry.wakeTime)}', style: EvenlyText.small),
-                ],
-              ),
+  Widget build(BuildContext context) => GlassTouch(
+    borderRadius: BorderRadius.circular(14),
+    onTap: onTap,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 11),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(dayLabel(context, entry.date), style: GlassType.strong(16)),
+                Text('${clockText(entry.bedTime)} – ${clockText(entry.wakeTime)}', style: GlassType.soft),
+              ],
             ),
-            const SizedBox(width: 8),
-            Text(formatHm(entry.actualSleep), style: EvenlyText.bodyStrong.copyWith(color: EvenlyColors.breath)),
-          ],
-        ),
+          ),
+          const SizedBox(width: 8),
+          Text(formatHm(entry.actualSleep), style: GlassType.strong(16)),
+          const SizedBox(width: 4),
+          const Icon(Icons.chevron_right_rounded, color: GlassColors.textSoft, size: 20),
+        ],
       ),
-    );
-  }
+    ),
+  );
 }

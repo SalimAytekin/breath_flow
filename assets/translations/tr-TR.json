@@ -1239,7 +1239,9 @@
       "recommended": "önerilen",
       "suggestNow": "Şu an için öneri",
       "favorites": "Favorilerim",
-      "recent": "Son yaptıkların"
+      "recent": "Son yaptıkların",
+      "timeLeft": "{} kaldı",
+      "rhythm": "Ritim"
     },
     "common": {
       "all": "Tümü",
@@ -1335,7 +1337,10 @@
       "savedMixes": "Kayıtlı karışımların",
       "mixSounds": "{} ses",
       "deleteMix": "Karışımı sil",
-      "mixDeleted": "\"{}\" silindi"
+      "mixDeleted": "\"{}\" silindi",
+      "layers": "Sesler",
+      "addMore": "Başka ses ekle",
+      "timerSub": "Süre dolunca ses kendiliğinden kapanır."
     },
     "plan": {
       "gear": "Gerekli ekipman: {}",
@@ -2199,7 +2204,10 @@
       "unlock": "Premium'u gör",
       "noData": "Bu dönemde kayıt yok.",
       "dayRule": "Süre, girdiğin yatış ve kalkış saatinden hesaplanır (yatakta geçen süre). Gece yarısını geçen uyku, yattığın günün gecesine kaydedilir.",
-      "midnightNote": "Gece yarısını geçiyor: {} gecesi → {} sabahı"
+      "midnightNote": "Gece yarısını geçiyor: {} gecesi → {} sabahı",
+      "bedTitle": "Kaçta yattın?",
+      "wakeTitle": "Kaçta kalktın?",
+      "pick": "Seç"
     },
     "journal": {
       "mood": "Nasıl uyandın?",
@@ -2218,7 +2226,10 @@
       "empty": "Henüz günlük kaydın yok.",
       "freeLimit": "Ücretsiz sürümde ayda {} kayıt. Bu ay: {}",
       "new": "Yeni kayıt",
-      "editing": "Düzenleniyor"
+      "editing": "Düzenleniyor",
+      "add": "Rüya ekle",
+      "emptySub": "Uyanınca aklında kalanı birkaç cümleyle yazabilirsin.",
+      "leaveBody": "Çıkarsan yazdıkların kaybolur."
     },
     "live": {
       "betaShort": "Beta",

@@ -6,16 +6,17 @@ import '../../features/body/ui/body_common.dart' show showEvenlyPremium;
 import '../../models/breathing_exercise.dart';
 import '../../models/sound_item.dart';
 import '../access/evenly_access.dart';
+import '../glass/evenly_glass.dart';
 import '../theme/evenly_theme.dart';
 import '../widgets/evenly_widgets.dart';
 import 'breath_player_screen.dart';
+import 'breath_visual.dart' show breathPhaseColor;
 import 'mind_catalog.dart';
 import 'mind_favorites.dart';
-import 'package:breathe_flow/utils/locale_case.dart';
+import 'mind_scene.dart' show MindScenes;
 
 /// Adım talimatı, sondaki "(4 sn)" gibi süre eki olmadan (süre ayrıca gösterilir).
-String stepHint(String instruction) =>
-    instruction.replaceFirst(RegExp(r'\s*\(\s*\d+\s*[^()\d]*\)\s*$'), '').trim();
+String stepHint(String instruction) => instruction.replaceFirst(RegExp(r'\s*\(\s*\d+\s*[^()\d]*\)\s*$'), '').trim();
 
 /// Nefes seansı hazırlığı: ritim, süre ve (ruh hali akışında) arka plan sesi.
 /// Tek "Başla" ile oynatıcı açılır.
@@ -32,6 +33,7 @@ class BreathSetupScreen extends StatefulWidget {
 class _BreathSetupScreenState extends State<BreathSetupScreen> {
   late BreathingExercise _exercise = widget.exercise;
   late int _minutes = MindCatalog.durations.contains(widget.initialMinutes) ? widget.initialMinutes : 3;
+
   /// Seçili arka plan sesi; null = sessiz. İhtiyaçtan açılınca önerilen ses
   /// seçili gelir, teknikten açılınca sessiz başlar (otomatik ses yok).
   late String? _soundId = widget.mood == null ? null : _recommended?.id;
@@ -79,9 +81,9 @@ class _BreathSetupScreenState extends State<BreathSetupScreen> {
   void _start() {
     final sound = _sound;
     final useSound = sound != null && (!sound.isPremium || context.read<EvenlyAccess>().isPremium);
-    Navigator.of(context).pushReplacement(EvPageRoute(
-      builder: (_) => BreathPlayerScreen(exercise: _exercise, minutes: _minutes, sound: useSound ? sound : null),
-    ));
+    Navigator.of(
+      context,
+    ).pushReplacement(EvPageRoute(builder: (_) => BreathPlayerScreen(exercise: _exercise, minutes: _minutes, sound: useSound ? sound : null)));
   }
 
   @override
@@ -90,107 +92,160 @@ class _BreathSetupScreenState extends State<BreathSetupScreen> {
     final mood = widget.mood;
     final premium = _premium;
     final cycles = MindCatalog.cyclesFor(e, _minutes);
+    final scene = MindScenes.breath(e.type, needId: mood?.id);
     return EvPage(
       title: mood == null ? '' : mood.labelKey.tr(),
-      glow: EvenlyColors.breath,
+      behindBar: true,
       actions: [FavoriteButton.exercise(e)],
       bottom: EvButton('ev.mind.start'.tr(), icon: Icons.play_arrow_rounded, kind: EvButtonKind.breath, onPressed: _start),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 32),
+        padding: const EdgeInsets.only(bottom: 32),
         children: [
-          if (mood != null) ...[
-            Text('ev.mind.suggested'.tr().upperIn(context), style: EvenlyText.overline.copyWith(color: EvenlyColors.breath)),
-            const SizedBox(height: 6),
-          ],
-          Text(e.name, style: EvenlyText.title),
-          const SizedBox(height: 8),
-          Text(e.description, style: EvenlyText.body),
-          const SizedBox(height: 24),
-          Text('ev.mind.howTo'.tr(), style: EvenlyText.heading),
-          const SizedBox(height: 6),
-          Text('ev.mind.howToTip'.tr(), style: EvenlyText.small),
-          const SizedBox(height: 12),
-          EvCard(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          EvSceneHeader(
+            scene,
+            height: EvSceneHeader.fit(context, share: 0.36, max: 330),
+            textFrom: 0.52,
             child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                for (final st in e.steps)
-                  Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 6),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            Expanded(child: Text(MindCatalog.phaseLabel(st.type), style: EvenlyText.bodyStrong)),
-                            Text('ev.mind.seconds'.tr(args: ['${st.duration}']), style: EvenlyText.caption),
-                          ],
-                        ),
-                        if (stepHint(st.instruction) case final hint when hint.isNotEmpty) ...[
-                          const SizedBox(height: 2),
-                          Text(hint, style: EvenlyText.small),
-                        ],
-                      ],
-                    ),
-                  ),
+                if (mood != null) Text('ev.mind.suggested'.tr(), style: GlassType.strong(14).copyWith(color: GlassColors.amber)),
+                Text(e.name, style: GlassType.hero),
+                const SizedBox(height: 6),
+                Text(e.description, style: GlassType.body.copyWith(fontSize: 16)),
               ],
             ),
           ),
-          const SizedBox(height: 24),
-          Text('ev.mind.duration'.tr(), style: EvenlyText.heading),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final m in MindCatalog.durations)
-                EvChip('ev.mind.minutes'.tr(args: ['$m']),
-                    selected: _minutes == m, accent: EvenlyColors.breath, onTap: () => setState(() => _minutes = m)),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text('ev.mind.cycles'.tr(args: ['$cycles']), style: EvenlyText.small),
-          const SizedBox(height: 24),
-          Text('ev.mind.bgSound'.tr(), style: EvenlyText.heading),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              EvChip('ev.mind.noSound'.tr(),
-                  icon: Icons.volume_off_rounded, selected: _soundId == null, accent: EvenlyColors.breath, onTap: () => _pickSound(null)),
-              for (final snd in _soundChoices)
-                EvChip(
-                  snd.id == _recommended?.id ? '${snd.name} · ${'ev.mind.recommended'.tr()}' : snd.name,
-                  selected: _soundId == snd.id,
-                  accent: EvenlyColors.breath,
-                  icon: snd.isPremium && !premium ? Icons.lock_outline_rounded : null,
-                  onTap: () => _pickSound(snd),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: GlassSpace.page),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 22),
+                _Rhythm(steps: e.steps),
+                const SizedBox(height: 26),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Expanded(child: Text('ev.mind.duration'.tr(), style: GlassType.section)),
+                    const SizedBox(width: 12),
+                    Text('ev.mind.cycles'.tr(args: ['$cycles']), style: GlassType.soft),
+                  ],
                 ),
-            ],
-          ),
-          if (mood != null && mood.preset.alternativeExercises.isNotEmpty) ...[
-            const SizedBox(height: 24),
-            Text('ev.mind.alternatives'.tr(), style: EvenlyText.heading),
-            const SizedBox(height: 10),
-            Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: [
-                for (final t in mood.preset.allExercises)
-                  if (MindCatalog.exerciseOf(t) case final alt?)
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final m in MindCatalog.durations)
+                      EvChip(
+                        'ev.mind.minutes'.tr(args: ['$m']),
+                        selected: _minutes == m,
+                        accent: EvenlyColors.breath,
+                        onTap: () => setState(() => _minutes = m),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 26),
+                Text('ev.mind.bgSound'.tr(), style: GlassType.section),
+                const SizedBox(height: 10),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
                     EvChip(
-                      alt.name,
-                      selected: alt.name == e.name,
+                      'ev.mind.noSound'.tr(),
+                      icon: Icons.volume_off_rounded,
+                      selected: _soundId == null,
                       accent: EvenlyColors.breath,
-                      icon: alt.isPremium && !_premium ? Icons.lock_outline_rounded : null,
-                      onTap: () => _pickExercise(alt),
+                      onTap: () => _pickSound(null),
                     ),
+                    for (final snd in _soundChoices)
+                      EvChip(
+                        snd.id == _recommended?.id ? '${snd.name} · ${'ev.mind.recommended'.tr()}' : snd.name,
+                        selected: _soundId == snd.id,
+                        accent: EvenlyColors.breath,
+                        icon: snd.isPremium && !premium ? Icons.lock_outline_rounded : null,
+                        onTap: () => _pickSound(snd),
+                      ),
+                  ],
+                ),
+                if (mood != null && mood.preset.alternativeExercises.isNotEmpty) ...[
+                  const SizedBox(height: 26),
+                  Text('ev.mind.alternatives'.tr(), style: GlassType.section),
+                  const SizedBox(height: 10),
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
+                    children: [
+                      for (final t in mood.preset.allExercises)
+                        if (MindCatalog.exerciseOf(t) case final alt?)
+                          EvChip(
+                            alt.name,
+                            selected: alt.name == e.name,
+                            accent: EvenlyColors.breath,
+                            icon: alt.isPremium && !_premium ? Icons.lock_outline_rounded : null,
+                            onTap: () => _pickExercise(alt),
+                          ),
+                    ],
+                  ),
+                ],
+                const SizedBox(height: 28),
+                Text('ev.mind.howTo'.tr(), style: GlassType.section),
+                const SizedBox(height: 8),
+                for (final st in e.steps)
+                  if (stepHint(st.instruction) case final hint when hint.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text.rich(
+                        TextSpan(
+                          children: [TextSpan(text: '${MindCatalog.phaseLabel(st.type)}: ', style: GlassType.strong(15)), TextSpan(text: hint)],
+                        ),
+                        style: GlassType.body,
+                      ),
+                    ),
+                const SizedBox(height: 4),
+                Text('ev.mind.howToTip'.tr(), style: GlassType.body),
               ],
             ),
-          ],
+          ),
         ],
       ),
     );
   }
+}
+
+/// Ritim bir bakışta: her aşama, süresi kadar geniş bir çizgi; üstünde adı ve saniyesi.
+class _Rhythm extends StatelessWidget {
+  final List<BreathingStep> steps;
+  const _Rhythm({required this.steps});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: [
+      for (final s in steps) '${MindCatalog.phaseLabel(s.type)} ${'ev.mind.seconds'.tr(args: ['${s.duration}'])}',
+    ].join(', '),
+    excludeSemantics: true,
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final (i, s) in steps.indexed) ...[
+          if (i > 0) const SizedBox(width: 6),
+          Expanded(
+            // Çok kısa aşamanın yazısı da sığsın diye en az pay verilir.
+            flex: s.duration.clamp(3, 8),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(height: 6, decoration: BoxDecoration(color: breathPhaseColor(s.type), borderRadius: BorderRadius.circular(3))),
+                const SizedBox(height: 8),
+                FittedBox(fit: BoxFit.scaleDown, child: Text(MindCatalog.phaseLabel(s.type), style: GlassType.strong(16))),
+                FittedBox(fit: BoxFit.scaleDown, child: Text('ev.mind.seconds'.tr(args: ['${s.duration}']), style: GlassType.soft)),
+              ],
+            ),
+          ),
+        ],
+      ],
+    ),
+  );
 }

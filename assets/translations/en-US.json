@@ -1234,7 +1234,9 @@
       "recommended": "suggested",
       "suggestNow": "Suggested for now",
       "favorites": "My favorites",
-      "recent": "Recently done"
+      "recent": "Recently done",
+      "timeLeft": "{} left",
+      "rhythm": "Rhythm"
     },
     "common": {
       "all": "All",
@@ -1330,7 +1332,10 @@
       "savedMixes": "Your saved mixes",
       "mixSounds": "{} sounds",
       "deleteMix": "Delete mix",
-      "mixDeleted": "\"{}\" deleted"
+      "mixDeleted": "\"{}\" deleted",
+      "layers": "Sounds",
+      "addMore": "Add another sound",
+      "timerSub": "The sound stops by itself when time is up."
     },
     "plan": {
       "gear": "Equipment needed: {}",
@@ -2194,7 +2199,10 @@
       "unlock": "See Premium",
       "noData": "No entries in this period.",
       "dayRule": "Time is calculated from the bedtime and wake time you enter (time in bed). Sleep that crosses midnight is saved to the night you went to bed.",
-      "midnightNote": "Crosses midnight: night of {} → morning of {}"
+      "midnightNote": "Crosses midnight: night of {} → morning of {}",
+      "bedTitle": "When did you go to bed?",
+      "wakeTitle": "When did you get up?",
+      "pick": "Set"
     },
     "journal": {
       "mood": "How did you wake up?",
@@ -2213,7 +2221,10 @@
       "empty": "No journal entries yet.",
       "freeLimit": "Free plan: {} entries a month. This month: {}",
       "new": "New entry",
-      "editing": "Editing"
+      "editing": "Editing",
+      "add": "Add a dream",
+      "emptySub": "Write down what you remember when you wake up. A few lines are enough.",
+      "leaveBody": "If you leave, what you wrote will be lost."
     },
     "live": {
       "betaShort": "Beta",

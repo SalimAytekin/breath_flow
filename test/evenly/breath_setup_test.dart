@@ -22,14 +22,14 @@ void main() {
     final calm = MindCatalog.need('calm');
     await pumpUx(tester, BreathSetupScreen(exercise: calm.exercise!));
     await expectSameSettings(tester);
-    expect(find.textContaining('önerilen'), findsOneWidget);
+    expect(find.textContaining('· önerilen'), findsOneWidget);
   });
 
   testWidgets('ihtiyaçtan açılınca aynı ayarlar, önerilen ses seçili gelir', (tester) async {
     final calm = MindCatalog.need('calm');
     await pumpUx(tester, BreathSetupScreen(exercise: calm.exercise!, mood: calm, initialMinutes: 3));
     await expectSameSettings(tester);
-    expect(find.textContaining('önerilen'), findsOneWidget);
+    expect(find.textContaining('· önerilen'), findsOneWidget);
   });
 
   test('aynı teknik için iki yolun önerdiği ses aynı', () {

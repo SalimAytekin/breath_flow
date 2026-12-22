@@ -549,6 +549,33 @@ class EvScene extends StatelessWidget {
   );
 }
 
+/// Kaydırılan sayfanın başında sahne fotoğrafı ve fotoğrafın eridiği yerden başlayan metin.
+/// [EvPage.behindBar] ile kullanılır.
+class EvSceneHeader extends StatelessWidget {
+  final String path;
+  final double height;
+  final Alignment alignment;
+
+  /// Metnin başladığı yer (fotoğraf yüksekliğinin oranı).
+  final double textFrom;
+  final Widget child;
+  const EvSceneHeader(this.path, {super.key, required this.height, this.alignment = Alignment.topCenter, this.textFrom = 0.6, required this.child});
+
+  /// Ekrana göre fotoğraf yüksekliği: küçük ekranda içerik geç kalmaz.
+  static double fit(BuildContext context, {double share = 0.4, double max = 380}) => (MediaQuery.sizeOf(context).height * share).clamp(220.0, max);
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      EvScene(path, height: height, alignment: alignment),
+      Padding(
+        padding: EdgeInsets.fromLTRB(EvenlySpace.page, height * textFrom, EvenlySpace.page, 0),
+        child: SizedBox(width: double.infinity, child: child),
+      ),
+    ],
+  );
+}
+
 /// Tüm metin alanlarının ortak görünümü: koyu cam zemin, ince kenar, odakta nane.
 InputDecoration evFieldDecoration({String? hint, IconData? icon, String? label, Widget? suffix}) {
   OutlineInputBorder border(Color c, [double w = 1]) =>

@@ -22,6 +22,7 @@ import 'package:breathe_flow/evenly/profile/evenly_profile_screen.dart';
 import 'package:breathe_flow/evenly/progress/history_screen.dart';
 import 'package:breathe_flow/evenly/settings/coach_voice_screen.dart';
 import 'package:breathe_flow/evenly/shell/evenly_shell.dart';
+import 'package:breathe_flow/evenly/widgets/ev_sheet.dart';
 import 'package:breathe_flow/evenly/widgets/evenly_widgets.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
@@ -376,10 +377,9 @@ final _cases = <String, _Case>{
   'mind_sound_player': _Case(() => SoundPlayerScreen(sound: MindCatalog.sounds().first)),
   'mind_mixer': _Case(
     () => _host(
-      (c) => showModalBottomSheet<void>(
-        context: c,
-        isScrollControlled: true,
-        backgroundColor: Colors.transparent,
+      (c) => showEvSheet<void>(
+        c,
+        padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
         builder:
             (_) => ChangeNotifierProvider<AudioProvider>.value(value: _Audio(MindCatalog.sounds().take(3).toList()), child: const MixerSheet()),
       ),
@@ -388,6 +388,10 @@ final _cases = <String, _Case>{
   'mind_sleep': _Case(() => const SleepCenterScreen()),
   'mind_sleep_log': _Case(() => const SleepLogScreen()),
   'mind_sleep_insights': _Case(() => const SleepInsightsScreen(), premium: true),
+  'mind_dreams_empty': _Case(() => const DreamJournalScreen(), fresh: true),
+  'mind_dream_new': _Case(() => const DreamEntryScreen()),
+  'mind_time': _Case(() => const SleepLogScreen(), act: (t) => _icon(t, Icons.bedtime_outlined)),
+  'mind_timer': _Case(() => SoundPlayerScreen(sound: MindCatalog.sounds().first), act: (t) => _icon(t, Icons.bedtime_outlined)),
   'mind_dreams': _Case(() => const DreamJournalScreen()),
   // Aşama 8
   'prog_map': _Case(() => const JourneyMapScreen()),

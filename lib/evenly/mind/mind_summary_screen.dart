@@ -5,8 +5,9 @@ import 'package:provider/provider.dart';
 import '../../features/body/application/body_state.dart';
 import '../../features/body/ui/body_labels.dart' show elapsedLabel;
 import '../../models/breathing_exercise.dart';
-import '../theme/evenly_theme.dart';
+import '../glass/evenly_glass.dart';
 import '../widgets/evenly_widgets.dart';
+import 'mind_scene.dart' show MindScenes;
 
 /// Nefes seansı özeti. Seans Body geçmişine "mind" türüyle yazılır: İlerleme'de
 /// görünür, Body'nin haftalık hedefine sayılmaz.
@@ -34,13 +35,9 @@ class _MindSummaryScreenState extends State<MindSummaryScreen> {
     super.initState();
     if (_counts) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
-        context.read<BodyProgress>().recordSession(SessionRecord(
-              at: DateTime.now(),
-              title: widget.exercise.name,
-              seconds: widget.seconds,
-              exercises: 1,
-              kind: SessionRecord.kindMind,
-            ));
+        context.read<BodyProgress>().recordSession(
+          SessionRecord(at: DateTime.now(), title: widget.exercise.name, seconds: widget.seconds, exercises: 1, kind: SessionRecord.kindMind),
+        );
       });
     }
   }
@@ -49,35 +46,34 @@ class _MindSummaryScreenState extends State<MindSummaryScreen> {
   Widget build(BuildContext context) {
     return EvPage(
       title: '',
-      glow: EvenlyColors.breath,
+      behindBar: true,
       bottom: EvButton('ev.summary.done'.tr(), kind: EvButtonKind.breath, onPressed: () => Navigator.of(context).pop()),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 32),
+        padding: const EdgeInsets.only(bottom: 32),
         children: [
-          Center(
-            child: Container(
-              width: 88,
-              height: 88,
-              decoration: BoxDecoration(color: EvenlyColors.breath.withValues(alpha: 0.16), shape: BoxShape.circle),
-              child: const Icon(Icons.spa_rounded, color: EvenlyColors.breath, size: 44),
-            ),
-          ),
-          const SizedBox(height: 18),
-          Text(_counts ? 'ev.mind.doneTitle'.tr() : 'ev.summary.shortTitle'.tr(), style: EvenlyText.title, textAlign: TextAlign.center),
-          const SizedBox(height: 6),
-          Text(widget.exercise.name, style: EvenlyText.caption, textAlign: TextAlign.center),
-          const SizedBox(height: 22),
-          EvCard(
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-            child: Row(
+          EvSceneHeader(
+            MindScenes.breath(widget.exercise.type),
+            height: EvSceneHeader.fit(context, share: 0.5, max: 470),
+            textFrom: 0.62,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                _Stat(elapsedLabel(widget.seconds), 'ev.mind.durationLabel'.tr()),
-                _Stat('${widget.cycles}', 'ev.mind.cyclesLabel'.tr()),
+                Text(widget.exercise.name, style: GlassType.strong(15).copyWith(color: GlassColors.amber)),
+                Text(_counts ? 'ev.mind.doneTitle'.tr() : 'ev.summary.shortTitle'.tr(), style: GlassType.hero),
+                const SizedBox(height: 22),
+                Wrap(
+                  spacing: 36,
+                  runSpacing: 14,
+                  children: [
+                    _Stat(elapsedLabel(widget.seconds), 'ev.mind.durationLabel'.tr()),
+                    _Stat('${widget.cycles}', 'ev.mind.cyclesLabel'.tr()),
+                  ],
+                ),
+                const SizedBox(height: 22),
+                Text(_counts ? 'ev.mind.doneSub'.tr() : 'ev.summary.notRecorded'.tr(), style: GlassType.body),
               ],
             ),
           ),
-          const SizedBox(height: 18),
-          Text(_counts ? 'ev.mind.doneSub'.tr() : 'ev.summary.notRecorded'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
         ],
       ),
     );
@@ -90,13 +86,6 @@ class _Stat extends StatelessWidget {
   const _Stat(this.value, this.label);
 
   @override
-  Widget build(BuildContext context) => Expanded(
-        child: Column(
-          children: [
-            FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: EvenlyText.number, maxLines: 1)),
-            const SizedBox(height: 2),
-            Text(label, style: EvenlyText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
-          ],
-        ),
-      );
+  Widget build(BuildContext context) =>
+      Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(value, style: GlassType.strong(30)), Text(label, style: GlassType.soft)]);
 }

@@ -6,12 +6,13 @@ import 'package:flutter/services.dart';
 
 import '../../../models/sound_item.dart';
 import '../../../providers/audio_provider.dart';
+import '../../glass/evenly_glass.dart';
 import '../../theme/evenly_theme.dart';
 import '../../widgets/evenly_widgets.dart';
 import '../mind_favorites.dart';
+import '../mind_scene.dart' show MindAtmosphere, MindBackdrop;
 import 'mind_audio.dart';
-import 'mixer_sheet.dart' show SleepTimerPicker, VolumeSlider;
-import 'package:breathe_flow/utils/locale_case.dart';
+import 'mixer_sheet.dart' show SleepTimerRow, VolumeSlider;
 
 /// Sade tam ekran ses oynatıcı: kapak, çal/duraklat, ses seviyesi, uyku zamanlayıcısı.
 /// Geri dönünce ses çalmaya devam eder (Mind'daki "şu an çalıyor" çubuğundan yönetilir);
@@ -102,30 +103,19 @@ class _SoundPlayerScreenState extends State<SoundPlayerScreen> with SingleTicker
     return Theme(
       data: EvenlyTheme.dark,
       child: Scaffold(
-        backgroundColor: EvenlyColors.background,
+        backgroundColor: MindAtmosphere.base,
         body: Stack(
           fit: StackFit.expand,
           children: [
-            if (s.imagePath.isNotEmpty)
-              AnimatedBuilder(
-                animation: _drift,
-                builder: (_, child) => Transform.scale(scale: 1 + 0.08 * Curves.easeInOut.transform(_drift.value), child: child),
-                child: Image.asset(s.imagePath, fit: BoxFit.cover, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
-              ),
-            AnimatedOpacity(
-              opacity: _controls ? 1 : 0.15,
-              duration: const Duration(milliseconds: 700),
-              curve: Curves.easeOut,
-              child: const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    stops: [0, 0.45, 1],
-                    colors: [Color(0x66171513), Color(0xCC171513), Color(0xFF171513)],
-                  ),
-                ),
-              ),
+            RepaintBoundary(
+              child:
+                  evReduceMotion(context)
+                      ? MindBackdrop(s.imagePath, dim: _controls ? 1 : 0.15)
+                      : AnimatedBuilder(
+                        animation: _drift,
+                        builder: (_, child) => Transform.scale(scale: 1 + 0.08 * Curves.easeInOut.transform(_drift.value), child: child),
+                        child: MindBackdrop(s.imagePath, dim: _controls ? 1 : 0.15),
+                      ),
             ),
             // Gizliyken ilk dokunuş yalnız kontrolleri geri getirir.
             if (!_controls)
@@ -165,8 +155,8 @@ class _SoundPlayerScreenState extends State<SoundPlayerScreen> with SingleTicker
                                         ),
                                         Expanded(
                                           child: Text(
-                                            (playing ? 'ev.sound.nowPlaying' : 'ev.sound.paused').tr().upperIn(context),
-                                            style: EvenlyText.overline.copyWith(color: EvenlyColors.breath),
+                                            (playing ? 'ev.sound.nowPlaying' : 'ev.sound.paused').tr(),
+                                            style: GlassType.strong(14).copyWith(color: GlassColors.amber),
                                             textAlign: TextAlign.center,
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
@@ -181,16 +171,16 @@ class _SoundPlayerScreenState extends State<SoundPlayerScreen> with SingleTicker
                                     child: Column(
                                       crossAxisAlignment: CrossAxisAlignment.start,
                                       children: [
-                                        Text(s.name, style: EvenlyText.display),
+                                        Text(s.name, style: GlassType.hero),
                                         const SizedBox(height: 8),
-                                        Text(s.description, style: EvenlyText.body, maxLines: 4, overflow: TextOverflow.ellipsis),
+                                        Text(s.description, style: GlassType.body.copyWith(fontSize: 16)),
                                         const SizedBox(height: 28),
                                         Center(
                                           child: Semantics(
                                             button: true,
                                             label: playing ? 'ev.sound.pause'.tr() : 'ev.sound.play'.tr(),
                                             child: Material(
-                                              color: EvenlyColors.breath,
+                                              color: GlassColors.amber,
                                               shape: const CircleBorder(),
                                               child: InkWell(
                                                 customBorder: const CircleBorder(),
@@ -200,7 +190,7 @@ class _SoundPlayerScreenState extends State<SoundPlayerScreen> with SingleTicker
                                                   height: 84,
                                                   child: Icon(
                                                     playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
-                                                    color: EvenlyColors.background,
+                                                    color: GlassColors.onAmber,
                                                     size: 44,
                                                   ),
                                                 ),
@@ -209,20 +199,11 @@ class _SoundPlayerScreenState extends State<SoundPlayerScreen> with SingleTicker
                                           ),
                                         ),
                                         const SizedBox(height: 24),
-                                        Text('ev.sound.volume'.tr(), style: EvenlyText.bodyStrong),
-                                        VolumeSlider(
-                                          value: a?.getVolume(s.id) ?? 0.5,
-                                          onChanged: a == null ? null : (v) => a.setVolume(s.id, v),
-                                        ),
-                                        const SizedBox(height: 16),
-                                        SleepTimerPicker(audio: a),
-                                        const SizedBox(height: 24),
-                                        EvButton(
-                                          'ev.sound.stop'.tr(),
-                                          icon: Icons.stop_rounded,
-                                          kind: EvButtonKind.secondary,
-                                          onPressed: () => _stop(a),
-                                        ),
+                                        VolumeSlider(value: a?.getVolume(s.id) ?? 0.5, onChanged: a == null ? null : (v) => a.setVolume(s.id, v)),
+                                        const SizedBox(height: 4),
+                                        SleepTimerRow(audio: a, onOpen: () => _hide?.cancel(), onClosed: _poke),
+                                        const SizedBox(height: 8),
+                                        Center(child: EvTextButton('ev.sound.stop'.tr(), onPressed: () => _stop(a))),
                                       ],
                                     ),
                                   ),

@@ -7,11 +7,13 @@ import '../../models/breathing_exercise.dart';
 import '../../models/sound_item.dart';
 import '../../providers/user_preferences_provider.dart';
 import '../access/evenly_access.dart';
+import '../assets/evenly_assets.dart' show SizedAssetImage;
 import '../glass/evenly_glass.dart';
 import '../theme/evenly_theme.dart';
 import '../widgets/evenly_widgets.dart';
 import 'breath_setup_screen.dart';
 import 'mind_catalog.dart';
+import 'mind_scene.dart' show MindScenes;
 import 'sounds/mind_audio.dart';
 import 'sounds/now_playing_bar.dart';
 import 'sounds/sound_player_screen.dart';
@@ -91,39 +93,45 @@ class MindFavoritesScreen extends StatelessWidget {
     final premium = context.watch<EvenlyAccess>().isPremium;
     return EvPage(
       title: 'ev.fav.title'.tr(),
-      glow: EvenlyColors.breath,
       child: Column(
         children: [
           Expanded(
             child: ListView(
               padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 32),
               children: [
-                if (exercises.isEmpty && sounds.isEmpty) Text('ev.fav.empty'.tr(), style: EvenlyText.body),
+                if (exercises.isEmpty && sounds.isEmpty) ...[
+                  const SizedBox(height: 40),
+                  const Icon(Icons.favorite_border_rounded, color: GlassColors.amber, size: 40),
+                  const SizedBox(height: 16),
+                  Text('ev.fav.empty'.tr(), style: GlassType.body.copyWith(fontSize: 16), textAlign: TextAlign.center),
+                ],
                 if (exercises.isNotEmpty) ...[
-                  Text('ev.mind.breath'.tr(), style: EvenlyText.heading),
+                  Text('ev.mind.breath'.tr(), style: GlassType.section),
                   const SizedBox(height: 10),
                   for (final e in exercises)
                     _Row(
-                      icon: Icons.air_rounded,
+                      image: MindScenes.breath(e.type),
                       title: MindCatalog.shortName(e),
                       subtitle: MindCatalog.rhythm(e),
                       locked: e.isPremium && !premium,
                       trailing: FavoriteButton.exercise(e),
                       onTap: () {
                         if (e.isPremium && !isPremium(context)) return showEvenlyPremium(context, source: 'mind');
-                        Navigator.of(context).push(EvPageRoute(
-                          builder: (_) => BreathSetupScreen(exercise: e, initialMinutes: e.defaultDuration.clamp(1, MindCatalog.maxMinutes)),
-                        ));
+                        Navigator.of(context).push(
+                          EvPageRoute(
+                            builder: (_) => BreathSetupScreen(exercise: e, initialMinutes: e.defaultDuration.clamp(1, MindCatalog.maxMinutes)),
+                          ),
+                        );
                       },
                     ),
                   const SizedBox(height: 16),
                 ],
                 if (sounds.isNotEmpty) ...[
-                  Text('ev.mind.sounds'.tr(), style: EvenlyText.heading),
+                  Text('ev.mind.sounds'.tr(), style: GlassType.section),
                   const SizedBox(height: 10),
                   for (final s in sounds)
                     _Row(
-                      icon: Icons.graphic_eq_rounded,
+                      image: s.imagePath,
                       title: s.name,
                       subtitle: s.description,
                       locked: s.isPremium && !premium,
@@ -145,32 +153,40 @@ class MindFavoritesScreen extends StatelessWidget {
 }
 
 class _Row extends StatelessWidget {
-  final IconData icon;
+  final String image;
   final String title;
   final String subtitle;
   final bool locked;
   final Widget trailing;
   final VoidCallback onTap;
-  const _Row({required this.icon, required this.title, required this.subtitle, required this.locked, required this.trailing, required this.onTap});
+  const _Row({required this.image, required this.title, required this.subtitle, required this.locked, required this.trailing, required this.onTap});
 
   @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.only(bottom: 10),
-    child: EvCard(
-      onTap: onTap,
-      radius: EvenlySpace.radiusTile,
-      padding: const EdgeInsets.fromLTRB(16, 10, 4, 10),
+  Widget build(BuildContext context) => GlassTouch(
+    borderRadius: BorderRadius.circular(18),
+    onTap: onTap,
+    child: Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Row(
         children: [
-          Icon(locked ? Icons.lock_outline_rounded : icon, color: EvenlyColors.breath, size: 22),
-          const SizedBox(width: 12),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: SizedBox.square(
+              dimension: 64,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (image.isNotEmpty) SizedAssetImage(image, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+                  if (locked) const ColoredBox(color: Color(0x990C1713), child: Icon(Icons.lock_outline_rounded, color: EvenlyColors.text, size: 22)),
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: EvenlyText.bodyStrong, maxLines: 2, overflow: TextOverflow.ellipsis),
-                Text(subtitle, style: EvenlyText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
-              ],
+              children: [Text(title, style: GlassType.strong(16)), Text(subtitle, style: GlassType.soft)],
             ),
           ),
           trailing,

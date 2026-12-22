@@ -15,7 +15,7 @@ Başka bir oturum buradan devam edebilir: aşamalar sırayla, "Sıradaki görev"
 | 4 · Antrenman sonuçları | Bitti |
 | 5 · Önizleme ve hareket değiştirme | Bitti |
 | 6 · Body alt ekranları | Bitti |
-| 7 · Mind alt ekranları | Bekliyor |
+| 7 · Mind alt ekranları | Bitti |
 | 8 · İlerleme alt ekranları | Bekliyor |
 | 9 · Profil, ayarlar, Premium | Bekliyor |
 | 10 · İlk açılış ve tanıtımlar | Bekliyor |
@@ -111,3 +111,19 @@ kalan çeviri anahtarı testi düşürür. Görüntüler test motorundandır, ge
 - **Test sonuçları:** Yeni `body_subscreens_test.dart` (çıkış onayı, süzgeç, kırpılmayan görsel) ve ilgili gruplar (678 test) geçti.
 - **Görsel çıktılar:** `redesign_complete/06_body/`.
 - **Bilinen sorunlar:** Plank, yan plank ve duvar plank görsellerinin metinle uyumu ayrı görsel denetimin konusudur (`YAPILACAKLAR.md`).
+
+## Aşama 7 — Mind alt ekranları
+
+- **Durum:** Tamamlandı.
+- **Tamamlanan işler:**
+  - Nefes hazırlığı: tekniğe uygun doğa sahnesi, ritim süreyle orantılı renkli çizgiyle, açıklamalar en altta.
+  - Nefes oynatıcısı: tam ekran sahne, mevcut küre; aşama süresi kürede, seansın kalan süresi ("2:46 kaldı") ayrı satırda; "Hareketi azalt" açıkken dönme ve parıltı durur, yalnız ritmi gösteren açılıp kapanma kalır.
+  - Nefes sonucu, favoriler ve ses kütüphanesi: kutusuz, sesin ya da nefesin kendi görseliyle.
+  - Ses oynatıcısı: tek büyük düğme, ses seviyesi, zamanlayıcı tek satır (süreler pencerede). Karıştırıcı: her katman görsel, ad ve seviye; zamanlayıcı ve kaydetme sade.
+  - Uyku: gece sahnesi, son gece büyük rakamla, haftalık özet ve grafik kutusuz. Uyku kaydı: yan yana iki saat, çevirmeli tekerlek. Rüya günlüğü: liste ve ayrı giriş ekranı; yazılmış metin varken çıkış sorulur; ücretsiz hak dolduysa yazmadan önce söylenir (kural aynı).
+- **Sahneler:** orman, nehir, deniz ve gece; hepsi projede vardı.
+- **Değiştirilen dosyalar:** `lib/evenly/mind/**`, `ev_sheet.dart` (`showEvTimePicker`, `showEvDatePicker`), `evenly_widgets.dart` (`EvSceneHeader`).
+- **Davranış:** Ses motoru, arka planda çalma, nefes süreleri, kayıt eşikleri ve hakları değişmedi.
+- **Test sonuçları:** Yeni `mind_subscreens_test.dart` ve ilgili gruplar (yaklaşık 740 test) geçti; bir metin testi yeni büyük/küçük harfe göre daraltıldı.
+- **Görsel çıktılar:** `redesign_complete/07_mind/`.
+- **Gerçek cihazda doğrulanacaklar:** Nefes küresinin akıcılığı, tekerlek titreşimi, kilitli ekranda sesin sürmesi.

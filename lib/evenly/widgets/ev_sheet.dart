@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/cupertino.dart' show CupertinoDatePicker, CupertinoDatePickerMode, CupertinoTextThemeData, CupertinoTheme, CupertinoThemeData;
 import 'package:flutter/material.dart';
 
 import '../glass/evenly_glass.dart';
@@ -217,3 +218,70 @@ class EvDialog extends StatelessWidget {
     ),
   );
 }
+
+/// Saat seçimi: çevirmeli tekerlek, uygulamanın kendi penceresinde. Vazgeçilirse null.
+Future<TimeOfDay?> showEvTimePicker(BuildContext context, {required String title, required TimeOfDay initial, required String action}) {
+  var picked = initial;
+  return showEvSheet<TimeOfDay>(
+    context,
+    title: title,
+    builder:
+        (c) => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Flexible(
+              child: SizedBox(
+                height: 190,
+                child: CupertinoTheme(
+                  data: CupertinoThemeData(
+                    brightness: Brightness.dark,
+                    textTheme: CupertinoTextThemeData(dateTimePickerTextStyle: GlassType.strong(24)),
+                  ),
+                  child: CupertinoDatePicker(
+                    mode: CupertinoDatePickerMode.time,
+                    use24hFormat: true,
+                    initialDateTime: DateTime(2020, 1, 1, initial.hour, initial.minute),
+                    onDateTimeChanged: (d) => picked = TimeOfDay.fromDateTime(d),
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            EvButton(action, onPressed: () => Navigator.pop(c, picked)),
+          ],
+        ),
+  );
+}
+
+/// Tarih seçimi: sistemin takvimi, uygulamanın renkleriyle.
+Future<DateTime?> showEvDatePicker(
+  BuildContext context, {
+  required DateTime initial,
+  required DateTime first,
+  required DateTime last,
+  Locale? locale,
+}) => showDatePicker(
+  context: context,
+  initialDate: initial,
+  firstDate: first,
+  lastDate: last,
+  locale: locale,
+  builder:
+      (_, child) => Theme(
+        data: EvenlyTheme.dark.copyWith(
+          colorScheme: EvenlyTheme.dark.colorScheme.copyWith(
+            primary: GlassColors.mint,
+            onPrimary: GlassColors.onMint,
+            surface: GlassColors.solid,
+            onSurface: EvenlyColors.text,
+          ),
+          datePickerTheme: DatePickerThemeData(
+            backgroundColor: GlassColors.solid,
+            surfaceTintColor: Colors.transparent,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+          ),
+        ),
+        child: child!,
+      ),
+);
