@@ -78,6 +78,7 @@ class _TodayTabState extends State<TodayTab> {
                 checkpointPostponed: CheckpointPostpone.instance.postponed(due),
                 fullToday: fullToday(progress, now),
                 partialToday: partialToday(progress, now) || resume != null,
+                resumable: resume != null,
                 restDay: restDay,
                 missedThisWeek: missedThisWeek(progress, profile.weekdays, now),
                 hasActiveProgram: active != null,
@@ -143,7 +144,9 @@ class _TodayTabState extends State<TodayTab> {
       case TodayMain.completed:
         return _CompletedToday(nextJourney: context.read<BodyProgress>().onJourney, program: active);
       case TodayMain.partial when resume != null:
-        return ResumeTodayCard(run: resume);
+        // Bekleyen test (ertelenmediyse) devam kartında ikincil kalır.
+        final test = due != null && !CheckpointPostpone.instance.postponed(due) ? due : null;
+        return ResumeTodayCard(run: resume, checkpointWeek: test);
       case TodayMain.partial:
         return TodayStateCard(
           icon: Icons.replay_rounded,
@@ -192,7 +195,10 @@ class _TodayTabState extends State<TodayTab> {
 /// Yarım kalan seansa devam kartı (Bugün ve Progress aynı kartı kullanır).
 class ResumeTodayCard extends StatelessWidget {
   final ResumeRun run;
-  const ResumeTodayCard({super.key, required this.run});
+
+  /// Bekleyen başlangıç/kontrol testi: ikincil düğme olarak gösterilir.
+  final int? checkpointWeek;
+  const ResumeTodayCard({super.key, required this.run, this.checkpointWeek});
 
   /// "Baştan başla": devam kaydı silinir, AYNI seans ilk adımdan başlar.
   /// Yarım kayıt geçmişte yarım olarak kalır (gerçekten yapıldı).
@@ -217,7 +223,11 @@ class ResumeTodayCard extends StatelessWidget {
       title: title,
       body: body,
       primary: GlassButton(go, icon: Icons.play_arrow_rounded, onPressed: () => SessionPlayerScreen.openResume(context, run)),
-      secondary: [GlassButton(again, kind: GlassButtonKind.quiet, onPressed: () => restart(context, p))],
+      secondary: [
+        GlassButton(again, kind: GlassButtonKind.quiet, onPressed: () => restart(context, p)),
+        if (checkpointWeek case final week?)
+          GlassButton('ev.check.begin'.tr(), kind: GlassButtonKind.quiet, icon: Icons.flag_rounded, onPressed: () => openCheckpoint(context, week)),
+      ],
     );
   }
 }

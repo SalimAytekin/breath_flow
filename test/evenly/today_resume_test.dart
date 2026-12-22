@@ -32,11 +32,11 @@ void main() {
     );
   }
 
-  Future<void> pumpWith(WidgetTester tester, ResumePoint? p) async {
+  Future<void> pumpWith(WidgetTester tester, ResumePoint? p, {BodyProgress? progress}) async {
     SharedPreferences.setMockInitialValues({if (p != null) ResumeStore.prefKey: jsonEncode(p.toJson())});
     ResumeStore.instance.debugReset();
     await tester.runAsync(() => ResumeStore.instance.load());
-    await pumpUx(tester, const TodayTab(), profile: BodyProfile()..onboardingDone = true);
+    await pumpUx(tester, const TodayTab(), profile: BodyProfile()..onboardingDone = true, progress: progress);
     await tester.pump(const Duration(milliseconds: 600));
   }
 
@@ -51,5 +51,22 @@ void main() {
   testWidgets('dünden kalan kayıt devam teklif etmez', (tester) async {
     await pumpWith(tester, point(DateTime.now().subtract(const Duration(days: 1))));
     expect(find.textContaining('Kaldığın yerden devam et'), findsNothing);
+  });
+
+  Future<BodyProgress> firstDay(WidgetTester tester) async {
+    final progress = BodyProgress(persist: false);
+    await tester.runAsync(() => progress.startJourney(at: DateTime.now()));
+    return progress;
+  }
+
+  testWidgets('başlangıç testi beklerken de devam kartı görünür; test ikincil kalır', (tester) async {
+    await pumpWith(tester, null, progress: await firstDay(tester));
+    expect(find.text('Başlangıç testi'), findsOneWidget, reason: 'devam kaydı yokken ilk gün testle başlar');
+
+    await pumpWith(tester, point(DateTime.now().subtract(const Duration(minutes: 3))), progress: await firstDay(tester));
+    expect(find.text('Kaldığın yerden devam et (4/6)'), findsOneWidget);
+    expect(find.text('Teste başla'), findsOneWidget);
+    expect(find.text('Başlangıç testi'), findsNothing);
+    expect(tester.takeException(), isNull);
   });
 }

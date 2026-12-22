@@ -17,6 +17,7 @@ void main() {
     bool postponed = false,
     bool full = false,
     bool partial = false,
+    bool resumable = false,
     bool rest = false,
     bool missed = false,
     bool active = false,
@@ -29,6 +30,7 @@ void main() {
         checkpointPostponed: postponed,
         fullToday: full,
         partialToday: partial,
+        resumable: resumable,
         restDay: rest,
         missedThisWeek: missed,
         hasActiveProgram: active,
@@ -54,6 +56,14 @@ void main() {
     test('kontrol haftası değerlendirmeyi öne çıkarır (ertelenmediyse)', () {
       expect(resolveToday(w(due: 4)), TodayMain.checkpoint);
       expect(resolveToday(w(due: 4, postponed: true)), TodayMain.planned);
+    });
+    test('devam kaydı varsa "Bugün ekranından devam" sözü her durumda tutulur', () {
+      expect(resolveToday(w(due: 0, partial: true, resumable: true)), TodayMain.partial, reason: 'başlangıç testi kartı devamı gizlememeli');
+      expect(resolveToday(w(due: 4, partial: true, resumable: true)), TodayMain.partial);
+      expect(resolveToday(w(full: true, partial: true, resumable: true)), TodayMain.partial);
+      expect(resolveToday(w(onboardingDone: false, resumable: true)), TodayMain.onboarding);
+      // Devam kaydı yoksa test önceliği aynen sürer.
+      expect(resolveToday(w(due: 0, partial: true)), TodayMain.baseline);
     });
     test('yarım seans, dinlenme ve kaçırılan günün önüne geçer', () {
       expect(resolveToday(w(partial: true, rest: true, missed: true)), TodayMain.partial);

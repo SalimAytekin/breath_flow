@@ -9,6 +9,9 @@ import '../../features/body/domain/coach_messages.dart';
 /// Çakışma önceliği (yukarıdaki kazanır; testlerle belgelenir —
 /// test/evenly/today_state_test.dart):
 ///  1. [onboarding]  — profil kurulmadı.
+///  1b. [partial]    — bugün kaydedilmiş bir devam yeri var ([TodayInputs.resumable]). Seans
+///                     bitirilirken "Bugün ekranından devam edebilirsin" denir; bu söz her
+///                     durumda tutulur. Bekleyen test kaybolmaz, devam kartında ikincil kalır.
 ///  2. [baseline]    — yolculuğun ilk günü, başlangıç testi bekliyor ve ertelenmedi.
 ///                     Test birincil; "sonra" ve doğrudan antrenman ikincil.
 ///  3. [completed]   — bugün tam bir antrenman yapıldı: önce özet; sıradaki isteğe bağlı.
@@ -36,6 +39,9 @@ class TodayInputs {
   final bool checkpointPostponed;
   final bool fullToday;
   final bool partialToday;
+
+  /// Bugün için gerçek bir devam kaydı var (yalnız "yarım" kayıt değil).
+  final bool resumable;
   final bool restDay;
   final bool missedThisWeek;
   final bool hasActiveProgram;
@@ -48,6 +54,7 @@ class TodayInputs {
     this.checkpointPostponed = false,
     this.fullToday = false,
     this.partialToday = false,
+    this.resumable = false,
     this.restDay = false,
     this.missedThisWeek = false,
     this.hasActiveProgram = false,
@@ -57,6 +64,7 @@ class TodayInputs {
 
 TodayMain resolveToday(TodayInputs i) {
   if (!i.onboardingDone) return TodayMain.onboarding;
+  if (i.resumable) return TodayMain.partial;
   final due = i.onJourney ? i.dueCheckpoint : null;
   if (due == 0 && !i.checkpointPostponed) return TodayMain.baseline;
   if (i.fullToday) return TodayMain.completed;
