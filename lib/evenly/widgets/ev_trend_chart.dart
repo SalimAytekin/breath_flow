@@ -98,6 +98,21 @@ class TrendPainter extends CustomPainter {
     ];
   }
 
+  /// Çizginin [from]–[to] aralığındaki en yüksek (ekranda en üst) noktası.
+  static double topOver(List<Offset> line, double from, double to) {
+    var top = double.infinity;
+    for (var i = 0; i < line.length; i++) {
+      final a = line[i];
+      if (a.dx >= from && a.dx <= to) top = math.min(top, a.dy);
+      if (i == 0) continue;
+      final b = line[i - 1];
+      for (final x in [from, to]) {
+        if (a.dx - b.dx > 0 && x >= b.dx && x <= a.dx) top = math.min(top, b.dy + (a.dy - b.dy) * (x - b.dx) / (a.dx - b.dx));
+      }
+    }
+    return top.isFinite ? top : line.last.dy;
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     if (points.isEmpty) return;
@@ -164,15 +179,16 @@ class TrendPainter extends CustomPainter {
     }
     if (progress >= 0.98) {
       // Son değer etiketi (ve ilk değer, iki noktadan fazlaysa)
-      _label(canvas, size, pos.last, format(points.last.$2), valueStyle, area);
-      if (pos.length > 1) _label(canvas, size, pos.first, format(points.first.$2), labelStyle, area);
+      _label(canvas, size, pos.last, format(points.last.$2), valueStyle, pos);
+      if (pos.length > 1) _label(canvas, size, pos.first, format(points.first.$2), labelStyle, pos);
     }
   }
 
-  void _label(Canvas canvas, Size size, Offset at, String text, TextStyle style, Rect area) {
+  void _label(Canvas canvas, Size size, Offset at, String text, TextStyle style, List<Offset> line) {
     final tp = TextPainter(text: TextSpan(text: text, style: style), textDirection: TextDirection.ltr, maxLines: 1)..layout(maxWidth: size.width / 2);
     final dx = (at.dx - tp.width / 2).clamp(0.0, size.width - tp.width);
-    final above = at.dy - tp.height - 8;
+    // Etiket kendi genişliği boyunca çizginin en yüksek yerinin üstünde durur.
+    final above = topOver(line, dx, dx + tp.width) - tp.height - 8;
     final dy = above < 0 ? at.dy + 8 : above;
     tp.paint(canvas, Offset(dx, dy));
   }
