@@ -1718,6 +1718,11 @@
       "coachTag": "Con entrenador IA"
     },
     "progress": {
+      "spanWeeks": "{} semanas",
+      "keyWeek": "Cada tallo es una semana",
+      "keyWorkout": "Cada par de hojas es un entrenamiento",
+      "keyBreath": "Cada anillo es una sesión de respiración",
+      "allTime": "Desde el inicio",
       "title": "Your progress",
       "sessions": "entrenamientos",
       "minutes": "minutes moved",
@@ -2342,7 +2347,8 @@
       "next": "Up next",
       "start": "Start",
       "weekProgress": "Week {} of {}",
-      "thisWeek": "{}/{} sessions done this week",
+      "thisWeek": "{}/{} sesiones en esta etapa",
+      "weekNote": "No es una semana natural: avanza cada {} sesiones.",
       "estEnd": "Estimated arrival: {}",
       "you": "you are here",
       "freeUsed": "Has completado las {} primeras sesiones de tu recorrido. Tu plan está listo: siempre puedes ver la vista previa; para continuar necesitas Premium."

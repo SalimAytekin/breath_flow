@@ -1718,6 +1718,11 @@
       "coachTag": "Mit KI-Coach"
     },
     "progress": {
+      "spanWeeks": "{} Wochen",
+      "keyWeek": "Jeder Stiel ist eine Woche",
+      "keyWorkout": "Jedes Blattpaar ist ein Training",
+      "keyBreath": "Jeder Ring ist eine Atemeinheit",
+      "allTime": "Seit dem Start",
       "title": "Your progress",
       "sessions": "Trainings",
       "minutes": "minutes moved",
@@ -2342,7 +2347,8 @@
       "next": "Up next",
       "start": "Start",
       "weekProgress": "Week {} of {}",
-      "thisWeek": "{}/{} sessions done this week",
+      "thisWeek": "{}/{} Einheiten in dieser Etappe",
+      "weekNote": "Keine Kalenderwoche: Nach je {} Einheiten geht es weiter.",
       "estEnd": "Estimated arrival: {}",
       "you": "you are here",
       "freeUsed": "Du hast die ersten {} Einheiten deiner Reise abgeschlossen. Dein Plan ist fertig: Die Vorschau bleibt offen, zum Weitermachen brauchst du Premium."

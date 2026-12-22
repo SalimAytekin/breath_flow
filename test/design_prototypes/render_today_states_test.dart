@@ -1,3 +1,4 @@
+import 'package:breathe_flow/evenly/progress/progress_meadow.dart';
 import 'dart:convert';
 import 'dart:io';
 
@@ -283,6 +284,23 @@ void main() {
           return (f.profile, f.progress);
         },
       );
+      expect(t.takeException(), isNull);
+    });
+  }
+  // 26 haftalık görünümde parmakla incelenen eski bir hafta.
+  if (only == null || only.contains('progress_26')) {
+    testWidgets('progress_26', (t) async {
+      SharedPreferences.setMockInitialValues({});
+      ResumeStore.instance.debugReset();
+      final f = progressFixture(ProgressCase.veteran);
+      await pumpProto(t, _shell(const ProgressTab(), EvenlyTabs.progress), ProtoState.first, data: () => (f.profile, f.progress));
+      await t.tap(find.text('26 hafta'));
+      await t.pump();
+      await t.pump(const Duration(seconds: 3));
+      final box = t.getRect(find.byType(ProgressMeadow));
+      await t.tapAt(Offset(box.left + box.width * 0.62, box.top + 100));
+      await t.pump(const Duration(seconds: 1));
+      await capture(t, 'progress_26');
       expect(t.takeException(), isNull);
     });
   }

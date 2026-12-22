@@ -125,13 +125,18 @@ void fillWeeks(BodyProgress p, List<int> body, {List<int> mind = const []}) {
     }
 
     for (var i = 0; i < body[w]; i++) {
-      p.history.add(SessionRecord(at: day(i, 18), title: titles[i % 3], programId: BodyProgress.journeyId, sessionIndex: 0, seconds: (16 + (w * 3 + i * 5) % 9) * 60, exercises: 7, kcal: 80));
+      // Beşte biri yolculuk dışı kısa seans: takvim haftasına sayılır, yolculuğu ilerletmez.
+      final extra = (w + i) % 5 == 1;
+      p.history.add(SessionRecord(at: day(i, 18), title: extra ? 'Masa başı molası' : titles[i % 3], programId: extra ? null : BodyProgress.journeyId, sessionIndex: extra ? null : 0, seconds: (16 + (w * 3 + i * 5) % 9) * 60, exercises: 7, kcal: 80));
     }
     for (var i = 0; i < (w < mind.length ? mind[w] : 0); i++) {
       p.history.add(SessionRecord(at: day(i, 21), title: 'Uzunca Nefes Ver', programId: 'mind', kind: SessionRecord.kindMind, seconds: 180, exercises: 0));
     }
   }
   p.history.sort((a, b) => b.at.compareTo(a.at));
+  // Yolculuk sayacı, uygulamanın kaydederken yaptığı gibi yolculuk seanslarını izler.
+  p.journeyAt = now.subtract(Duration(days: 7 * body.length));
+  p.completed[BodyProgress.journeyId] = p.history.where((r) => r.programId == BodyProgress.journeyId).length;
 }
 
 TodayFixture progressFixture(ProgressCase c) {
@@ -163,8 +168,6 @@ TodayFixture progressFixture(ProgressCase c) {
         mind: [2, 1, 3, 0, 1, 2, 1, 0, 2, 1, 1, 0, 3, 1, 0, 1, 2, 0, 1, 1, 0, 2, 0, 1, 0, 0, 1],
       );
       weights([86.2, 85.4, 84.9, 84.1, 83.8, 83.9, 82.7, 82.1, 81.6, 81.2], 23);
-      p.journeyAt = now.subtract(const Duration(days: 7 * 31));
-      p.completed[BodyProgress.journeyId] = 52;
       p.checkpoints
         ..clear()
         ..addAll([

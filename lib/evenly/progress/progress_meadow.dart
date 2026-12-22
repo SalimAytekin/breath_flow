@@ -20,19 +20,28 @@ class MeadowWeek {
   final bool ahead;
   const MeadowWeek(this.start, {this.sessions = 0, this.minutes = 0, this.breaths = 0, this.ahead = false});
 
-  /// En az [slots] hafta: geçmiş kısaysa kalan yer gelecek haftalara bırakılır.
-  /// Uzun geçmişte son [longest] hafta (yarım yıl) görünür.
+  /// Varsayılan görünüm son [slots] hafta. Geçmiş daha kısaysa kalan yer gelecek
+  /// haftalara bırakılır: kullanıcının başlamadığı haftalar boş geçmiş gibi durmaz.
   static const slots = 8, longest = 26;
 
-  static List<MeadowWeek> of(BodyProgress p, DateTime now) {
+  /// İlk kayıttan bu haftaya kadar kaç hafta geçti (bu hafta dahil).
+  static int lived(BodyProgress p, DateTime now) {
+    if (p.history.isEmpty) return 1;
+    final oldest = p.history.map((r) => r.at).reduce((a, b) => a.isBefore(b) ? a : b);
+    final days = BodyProgress.weekStart(now).difference(BodyProgress.weekStart(oldest)).inHours / 24;
+    return math.max(1, (days / 7).round() + 1);
+  }
+
+  /// Sunulan görünümler. Daha uzunu yalnız gösterecek geçmiş varsa çıkar.
+  static List<int> spans(BodyProgress p, DateTime now) {
+    final n = lived(p, now);
+    return [slots, if (n > slots) 12, if (n > 12) longest];
+  }
+
+  static List<MeadowWeek> of(BodyProgress p, DateTime now, {int span = slots}) {
     final current = BodyProgress.weekStart(now);
     DateTime week(int offset) => DateTime(current.year, current.month, current.day + 7 * offset);
-    var past = 0;
-    if (p.history.isNotEmpty) {
-      final oldest = p.history.map((r) => r.at).reduce((a, b) => a.isBefore(b) ? a : b);
-      past = (current.difference(BodyProgress.weekStart(oldest)).inHours / (7 * 24)).round();
-      past = past.clamp(0, longest - 1);
-    }
+    final past = math.min(lived(p, now), span) - 1;
     return [
       for (var i = -past; i <= math.max(0, slots - 1 - past); i++)
         if (i > 0)
@@ -51,17 +60,58 @@ class MeadowWeek {
   }
 }
 
+/// Çayır, zaman aralığı seçimi ve işaretlerin anlamı bir arada.
+class MeadowExplorer extends StatefulWidget {
+  final BodyProgress progress;
+  final int goal;
+  final DateTime now;
+  const MeadowExplorer({super.key, required this.progress, required this.goal, required this.now});
+
+  @override
+  State<MeadowExplorer> createState() => _MeadowExplorerState();
+}
+
+class _MeadowExplorerState extends State<MeadowExplorer> {
+  int _span = MeadowWeek.slots;
+
+  @override
+  Widget build(BuildContext context) {
+    final spans = MeadowWeek.spans(widget.progress, widget.now);
+    final span = spans.contains(_span) ? _span : spans.first;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (spans.length > 1)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 6),
+            child: GlassChoiceRail<int>(
+              items: [
+                for (final n in spans) (n, 'ev.progress.spanWeeks'.tr(args: ['$n']), null),
+              ],
+              selected: span,
+              onChanged: (n) => setState(() => _span = n),
+            ),
+          ),
+        // Aralık değişince çayır yeni saplarla yeniden büyür, bu haftayı seçer.
+        ProgressMeadow(key: ValueKey(span), weeks: MeadowWeek.of(widget.progress, widget.now, span: span), goal: widget.goal),
+        Padding(padding: const EdgeInsets.fromLTRB(GlassSpace.page, 14, GlassSpace.page, 0), child: MeadowLegend(goal: widget.goal)),
+      ],
+    );
+  }
+}
+
 /// Haftaların çayırı: her hafta bir sap, her antrenman sapta bir yaprak çifti.
 /// Haftalık hedefe ulaşan sapın ucunda bir ışık yanar. Nefes seansları toprağın
 /// altında küçük halkalardır; hedefe sayılmadıkları için sapı uzatmazlar.
 ///
-/// Dokununca ya da yatay kaydırınca o haftanın sayıları altta okunur.
+/// Dokununca ya da parmak yatay sürüklenince o haftanın sayıları altta okunur.
+/// Yeni antrenman kaydedilince bu haftanın sapı kaldığı yerden bir boy uzar.
 class ProgressMeadow extends StatefulWidget {
   final List<MeadowWeek> weeks;
   final int goal;
   const ProgressMeadow({super.key, required this.weeks, required this.goal});
 
-  static const height = 206.0;
+  static const height = 208.0;
 
   @override
   State<ProgressMeadow> createState() => _ProgressMeadowState();
@@ -70,6 +120,7 @@ class ProgressMeadow extends StatefulWidget {
 class _ProgressMeadowState extends State<ProgressMeadow> {
   /// Seçili haftanın bu haftaya uzaklığı (0 = bu hafta).
   int _back = 0;
+  bool _dragging = false;
 
   int get _now => widget.weeks.lastIndexWhere((w) => !w.ahead);
   int get _index => (_now - _back).clamp(0, _now);
@@ -81,6 +132,18 @@ class _ProgressMeadowState extends State<ProgressMeadow> {
     setState(() => _back = back);
   }
 
+  @override
+  void didUpdateWidget(ProgressMeadow old) {
+    super.didUpdateWidget(old);
+    int current(List<MeadowWeek> w) => w.lastWhere((x) => !x.ahead).sessions;
+    // Yeni kayıt: büyüyen sap görülsün diye seçim bu haftaya döner.
+    if (current(widget.weeks) > current(old.weeks)) _back = 0;
+  }
+
+  void _drag(bool on) {
+    if (_dragging != on) setState(() => _dragging = on);
+  }
+
   String _range(BuildContext context, MeadowWeek w) {
     final locale = context.locale.toString();
     final end = DateTime(w.start.year, w.start.month, w.start.day + 6);
@@ -88,11 +151,9 @@ class _ProgressMeadowState extends State<ProgressMeadow> {
     return w.start.month == end.month ? '${w.start.day} – ${f.format(end)}' : '${f.format(w.start)} – ${f.format(end)}';
   }
 
-  List<String> _facts(MeadowWeek w) => [
-    // Henüz hiç antrenman yokken sıfır yazılmaz.
-    if (widget.weeks.any((x) => x.sessions > 0)) '${w.sessions} ${'ev.progress.sessions'.tr()}',
-    if (w.minutes > 0) minutesLabel(w.minutes),
-    if (w.breaths > 0) '${w.breaths} ${'ev.progress.breathSessions'.tr()}',
+  List<(MeadowMark, String)> _facts(MeadowWeek w) => [
+    (MeadowMark.leaf, ['${w.sessions} ${'ev.progress.sessions'.tr()}', if (w.minutes > 0) minutesLabel(w.minutes)].join(' · ')),
+    if (w.breaths > 0) (MeadowMark.ring, '${w.breaths} ${'ev.progress.breathSessions'.tr()}'),
   ];
 
   @override
@@ -100,10 +161,12 @@ class _ProgressMeadowState extends State<ProgressMeadow> {
     final weeks = widget.weeks, i = _index, w = weeks[i];
     final goalText = 'ev.progress.weeklyGoal'.tr(args: ['${widget.goal}']);
     final met = widget.goal > 0 && w.sessions >= widget.goal;
-    String say(int k) => [_range(context, weeks[k]), ..._facts(weeks[k])].join(', ');
+    String say(int k) => [_range(context, weeks[k]), for (final (_, f) in _facts(weeks[k])) f].join(', ');
     final scaler = MediaQuery.textScalerOf(context);
     final labelStyle = GlassType.soft.copyWith(fontSize: 12);
-    final labelH = scaler.scale(12) * 1.35;
+    final labelH = scaler.scale(12) * 1.4;
+    final locale = context.locale.toString();
+    final months = [for (final m in weeks) DateFormat('MMM', locale).format(m.start)];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -118,11 +181,17 @@ class _ProgressMeadowState extends State<ProgressMeadow> {
           excludeSemantics: true,
           child: LayoutBuilder(
             builder: (context, c) {
-              final g = MeadowLayout(Size(c.maxWidth, ProgressMeadow.height + labelH), weeks, widget.goal, labelH);
+              final g = MeadowLayout(Size(c.maxWidth, ProgressMeadow.height + labelH * 2), weeks, widget.goal, labelH, dayWidth: scaler.scale(17));
               return GestureDetector(
                 behavior: HitTestBehavior.opaque,
-                onTapDown: (d) => _select(g.at(d.localPosition.dx)),
+                onTapUp: (d) => _select(g.at(d.localPosition.dx)),
+                onHorizontalDragStart: (d) {
+                  _drag(true);
+                  _select(g.at(d.localPosition.dx));
+                },
                 onHorizontalDragUpdate: (d) => _select(g.at(d.localPosition.dx)),
+                onHorizontalDragEnd: (_) => _drag(false),
+                onHorizontalDragCancel: () => _drag(false),
                 child: SizedBox(
                   height: g.size.height,
                   child: RepaintBoundary(
@@ -131,16 +200,25 @@ class _ProgressMeadowState extends State<ProgressMeadow> {
                       from: 0,
                       duration: const Duration(milliseconds: 1500),
                       curve: Curves.linear,
+                      // Bu haftanın sapı: yeni antrenmanda eski boyundan yenisine uzar.
                       builder:
-                          (_, t) => CustomPaint(
-                            painter: _MeadowPainter(
-                              g,
-                              evReduceMotion(context) ? 1 : t,
-                              i,
-                              [for (final m in weeks) DateFormat('MMM', context.locale.toString()).format(m.start)],
-                              labelStyle,
-                              scaler,
-                            ),
+                          (_, t) => GlassReveal(
+                            key: ValueKey(weeks[_now].start),
+                            value: weeks[_now].sessions.toDouble(),
+                            duration: const Duration(milliseconds: 1500),
+                            curve: Curves.easeInOutCubic,
+                            builder:
+                                (context, live) => CustomPaint(
+                                  painter: _MeadowPainter(
+                                    g.growing(_now, live),
+                                    evReduceMotion(context) ? 1 : t,
+                                    i,
+                                    months,
+                                    labelStyle,
+                                    scaler,
+                                    dim: _dragging || _back != 0,
+                                  ),
+                                ),
                           ),
                     ),
                   ),
@@ -149,20 +227,27 @@ class _ProgressMeadowState extends State<ProgressMeadow> {
             },
           ),
         ),
-        if (_facts(w).isNotEmpty) ...[
-          const SizedBox(height: 10),
-          ExcludeSemantics(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: GlassSpace.page),
-              child: Text.rich(
-                TextSpan(
-                  children: [TextSpan(text: _range(context, w), style: GlassType.strong(13)), TextSpan(text: '  ·  ${_facts(w).join('  ·  ')}')],
+        const SizedBox(height: 10),
+        ExcludeSemantics(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: GlassSpace.page),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Wrap(
+                  spacing: 12,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    Text(_range(context, w), style: GlassType.strong(17)),
+                    if (met) MeadowLegend.entry(MeadowMark.light, 'ev.today.goalMet'.tr(), GlassType.strong(13)),
+                  ],
                 ),
-                style: GlassType.soft,
-              ),
+                const SizedBox(height: 4),
+                Wrap(spacing: 18, runSpacing: 2, children: [for (final (m, text) in _facts(w)) MeadowLegend.entry(m, text, GlassType.body)]),
+              ],
             ),
           ),
-        ],
+        ),
       ],
     );
   }
@@ -174,8 +259,22 @@ class MeadowLayout {
   final Size size;
   final List<MeadowWeek> weeks;
   final int goal;
-  final double monthHeight;
-  MeadowLayout(this.size, this.weeks, this.goal, this.monthHeight);
+  final double label;
+
+  /// Hafta başının gün sayısı için gereken en ("30").
+  final double dayWidth;
+
+  /// Büyümekte olan haftanın sırası ve o anki (kesirli) antrenman sayısı.
+  final int? growingAt;
+  final double live;
+  MeadowLayout(this.size, this.weeks, this.goal, this.label, {this.dayWidth = 17, this.growingAt, this.live = 0});
+
+  MeadowLayout growing(int i, double live) => MeadowLayout(size, weeks, goal, label, dayWidth: dayWidth, growingAt: i, live: live);
+
+  double sessions(int i) => i == growingAt ? live : weeks[i].sessions.toDouble();
+
+  /// Sütunlar yeterince genişse her sapın altında haftanın ilk günü yazar.
+  bool get days => column >= dayWidth + 6;
 
   static const _top = 26.0, _roots = 26.0, _side = GlassSpace.page - 4;
 
@@ -185,16 +284,77 @@ class MeadowLayout {
 
   /// Toprak çizgisi hafifçe kabarır; saplar ve hedef çizgisi aynı eğriyi izlemez,
   /// yükseklik [ground] düzleminden ölçülür.
-  double get ground => size.height - monthHeight - _roots;
+  double get ground => size.height - label * (days ? 2 : 1) - _roots;
   double get unit {
-    final most = weeks.fold(math.max(goal, 1), (m, w) => math.max(m, w.sessions));
+    var most = math.max(goal, 1).toDouble();
+    for (var i = 0; i < weeks.length; i++) {
+      most = math.max(most, sessions(i));
+    }
     return (ground - _top) / math.max(most, 3);
   }
 
-  /// Hiç antrenman yok: çayır ne büyüyeceğini silik saplarla gösterir.
-  bool get empty => weeks.every((w) => w.sessions == 0);
-
   double get goalY => ground - unit * goal;
+}
+
+/// Ufuktaki ışık: çayırın arkasında alçak, geniş bir aydınlık.
+void _meadowGlow(Canvas canvas, Size size, double ground) {
+  final glow = Rect.fromCenter(center: Offset(size.width * 0.5, ground), width: size.width * 1.5, height: 300);
+  canvas.save();
+  canvas.clipRect(Rect.fromLTRB(0, 0, size.width, ground));
+  canvas.drawOval(
+    glow,
+    Paint()..shader = const RadialGradient(colors: [Color(0x6B8DBE93), Color(0x2E6B9C7C), Color(0x006B9C7C)], stops: [0, 0.5, 1]).createShader(glow),
+  );
+  canvas.restore();
+}
+
+/// Arka plandaki kısa çimen: yalnız doku, veri değil; bu yüzden çok sönük.
+void _meadowGrass(Canvas canvas, Size size, double ground) {
+  final r = math.Random(7);
+  final back =
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round
+        ..strokeWidth = 1.6;
+  for (var x = 0.0; x < size.width; x += 11 + r.nextDouble() * 12) {
+    final h = 18 + r.nextDouble() * 26, lean = (r.nextDouble() - 0.5) * 22;
+    back.color = GlassColors.glow.withValues(alpha: 0.12 + r.nextDouble() * 0.12);
+    canvas.drawPath(
+      Path()
+        ..moveTo(x, ground)
+        ..quadraticBezierTo(x + lean * 0.1, ground - h * 0.6, x + lean, ground - h),
+      back,
+    );
+  }
+  final p =
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeCap = StrokeCap.round;
+  for (var x = 2.0; x < size.width; x += 4.2 + r.nextDouble() * 3.4) {
+    final h = 5 + r.nextDouble() * 11, lean = (r.nextDouble() - 0.5) * 9;
+    p
+      ..strokeWidth = 0.9 + r.nextDouble() * 0.7
+      ..color = GlassColors.glow.withValues(alpha: 0.28 + r.nextDouble() * 0.22);
+    canvas.drawPath(
+      Path()
+        ..moveTo(x, ground)
+        ..quadraticBezierTo(x + lean * 0.2, ground - h * 0.6, x + lean, ground - h),
+      p,
+    );
+  }
+}
+
+void _meadowLeaf(Canvas canvas, Offset at, double len, int side, Color color) {
+  if (len < 0.5) return;
+  final end = at + Offset(side * len, -len * 0.62);
+  canvas.drawPath(
+    Path()
+      ..moveTo(at.dx, at.dy)
+      ..quadraticBezierTo(at.dx + side * len * 0.28, at.dy - len * 0.78, end.dx, end.dy)
+      ..quadraticBezierTo(at.dx + side * len * 0.86, at.dy + len * 0.10, at.dx, at.dy)
+      ..close(),
+    Paint()..color = color,
+  );
 }
 
 class _MeadowPainter extends CustomPainter {
@@ -204,7 +364,10 @@ class _MeadowPainter extends CustomPainter {
   final List<String> months;
   final TextStyle label;
   final TextScaler scaler;
-  const _MeadowPainter(this.g, this.t, this.selected, this.months, this.label, this.scaler);
+
+  /// Başka bir hafta incelenirken kalan saplar geri çekilir.
+  final bool dim;
+  const _MeadowPainter(this.g, this.t, this.selected, this.months, this.label, this.scaler, {this.dim = false});
 
   static const _light = Color(0xFFF3F6CF), _halo = Color(0xFFC9DF8E);
 
@@ -212,35 +375,39 @@ class _MeadowPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final n = g.weeks.length, ground = g.ground;
     // Ufuktaki ışık: çayırın arkasında alçak, geniş bir aydınlık.
-    final glow = Rect.fromCenter(center: Offset(size.width * 0.5, ground), width: size.width * 1.5, height: 300);
-    canvas.save();
-    canvas.clipRect(Rect.fromLTRB(0, 0, size.width, ground));
-    canvas.drawOval(
-      glow,
+    _meadowGlow(canvas, size, ground);
+    _meadowGrass(canvas, size, ground);
+
+    // Seçili hafta: gökten gün yazısına kadar inen ışık sütunu.
+    final sel = Rect.fromLTRB(
+      0,
+      4,
+      math.max(16, math.min(g.column * 0.92, 40)),
+      g.days ? ground + MeadowLayout._roots + g.label + 2 : ground + 26,
+    ).shift(Offset(g.x(selected), 0));
+    final pill = RRect.fromRectAndRadius(sel.shift(Offset(-sel.width / 2, 0)), Radius.circular(math.min(sel.width / 2, 14)));
+    canvas.drawRRect(
+      pill,
       Paint()
-        ..shader = const RadialGradient(colors: [Color(0x6B8DBE93), Color(0x2E6B9C7C), Color(0x006B9C7C)], stops: [0, 0.5, 1]).createShader(glow),
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x00EDF7F0), Color(0x1AEDF7F0), Color(0x3DEDF7F0)],
+          stops: [0, 0.5, 1],
+        ).createShader(sel),
     );
-    canvas.restore();
-
-    _grass(canvas, size);
-
-    // Seçili haftanın arkasında ince bir ışık sütunu (seçilecek tek hafta varsa gerekmez).
-    if (g.weeks.where((w) => !w.ahead).length > 1) {
-      final sel = Rect.fromCenter(
-        center: Offset(g.x(selected), (ground + 10) / 2),
-        width: math.max(14, math.min(g.column * 0.8, 32)),
-        height: ground + 14,
-      );
-      canvas.drawRRect(
-        RRect.fromRectAndRadius(sel, const Radius.circular(20)),
-        Paint()
-          ..shader = const LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0x00EDF7F0), Color(0x1FEDF7F0)],
-          ).createShader(sel),
-      );
-    }
+    canvas.drawRRect(
+      pill.deflate(0.6),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0x00CDF3DA), Color(0x00CDF3DA), Color(0x99CDF3DA)],
+          stops: [0, 0.35, 1],
+        ).createShader(sel),
+    );
 
     if (g.goal > 0) {
       final line =
@@ -270,51 +437,16 @@ class _MeadowPainter extends CustomPainter {
       final k = Curves.easeOutCubic.transform(((t - from) / 0.5).clamp(0.0, 1.0));
       _week(canvas, i, k);
     }
-    _months(canvas);
-  }
-
-  /// Arka plandaki kısa çimen: yalnız doku, veri değil; bu yüzden çok sönük.
-  void _grass(Canvas canvas, Size size) {
-    final r = math.Random(7);
-    final back =
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round
-          ..strokeWidth = 1.6;
-    for (var x = 0.0; x < size.width; x += 11 + r.nextDouble() * 12) {
-      final h = 18 + r.nextDouble() * 26, lean = (r.nextDouble() - 0.5) * 22;
-      back.color = GlassColors.glow.withValues(alpha: 0.12 + r.nextDouble() * 0.12);
-      canvas.drawPath(
-        Path()
-          ..moveTo(x, g.ground)
-          ..quadraticBezierTo(x + lean * 0.1, g.ground - h * 0.6, x + lean, g.ground - h),
-        back,
-      );
-    }
-    final p =
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeCap = StrokeCap.round;
-    for (var x = 2.0; x < size.width; x += 4.2 + r.nextDouble() * 3.4) {
-      final h = 5 + r.nextDouble() * 11, lean = (r.nextDouble() - 0.5) * 9;
-      p
-        ..strokeWidth = 0.9 + r.nextDouble() * 0.7
-        ..color = GlassColors.glow.withValues(alpha: 0.28 + r.nextDouble() * 0.22);
-      canvas.drawPath(
-        Path()
-          ..moveTo(x, g.ground)
-          ..quadraticBezierTo(x + lean * 0.2, g.ground - h * 0.6, x + lean, g.ground - h),
-        p,
-      );
-    }
+    _axis(canvas);
   }
 
   void _week(Canvas canvas, int i, double k) {
     final w = g.weeks[i];
+    final sessions = g.sessions(i);
     final x = g.x(i), ground = g.ground;
     final wide = math.min(g.column, 46.0);
     final on = i == selected;
-    if (w.ahead || w.sessions == 0) {
+    if (w.ahead || sessions == 0) {
       // Boş hafta bir eksik değil, bekleyen bir tohum.
       canvas.drawCircle(
         Offset(x, ground),
@@ -322,22 +454,18 @@ class _MeadowPainter extends CustomPainter {
         Paint()..color = w.ahead ? const Color(0xFF6F8C7B) : (on ? GlassColors.mintText : const Color(0xFF8DAA99)),
       );
     }
-    _roots(canvas, x, w.breaths, wide, k);
+    _roots(canvas, x, w.breaths, wide, k * (dim && !on ? 0.5 : 1));
     if (k <= 0) return;
-    if (w.sessions > 0) {
-      _plant(canvas, i, w.sessions, k, on: on);
-    } else if (g.empty && g.goal > 0) {
-      // Silik saplar soldan sağa solar: gelecek uzaklaştıkça belirsizleşir.
-      _plant(canvas, i, g.goal, k, ghost: 0.34 * (1 - i / g.weeks.length) + 0.06);
-    }
+    if (sessions > 0) _plant(canvas, i, sessions, k, on: on);
   }
 
-  /// [sessions] antrenmanlık sap. [ghost] verilirse yalnız silik bir örnek.
-  void _plant(Canvas canvas, int i, int sessions, double k, {bool on = false, double? ghost}) {
+  /// [sessions] antrenmanlık sap; büyürken kesirlidir.
+  void _plant(Canvas canvas, int i, double sessions, double k, {bool on = false}) {
     final x = g.x(i), ground = g.ground;
     final wide = math.min(g.column, 46.0);
-    final fade = ghost ?? 1;
-    final met = ghost == null && g.goal > 0 && sessions >= g.goal;
+    final fade = dim && !on ? 0.5 : 1.0;
+    // Işık, hedefi tamamlayan yaprak açılırken yanar.
+    final met = g.goal > 0 ? ((sessions - g.goal + 0.15) / 0.15).clamp(0.0, 1.0) : 0.0;
     final full = g.unit * sessions, h = full * k;
     // Sap hafifçe eğilir; yön haftaya bağlı, her çizimde aynı.
     final lean = (i.isEven ? 1 : -1) * math.min(wide * 0.12, 5.0);
@@ -359,23 +487,20 @@ class _MeadowPainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [
-            (on ? const Color(0xFFCDF3DA) : GlassColors.mint).withValues(alpha: fade),
-            (ghost == null ? const Color(0xFF3F7257) : GlassColors.mint).withValues(alpha: fade),
-          ],
+          colors: [(on ? const Color(0xFFCDF3DA) : GlassColors.mint).withValues(alpha: fade), const Color(0xFF3F7257).withValues(alpha: fade)],
         ).createShader(box),
     );
     final leaf = math.min(wide * 0.40, 15.0);
-    for (var s = 1; s <= sessions; s++) {
+    for (var s = 1; s <= sessions.ceil(); s++) {
       final y = g.unit * (s - 0.42);
       if (y > h) break;
       final grow = ((h - y) / (g.unit * 0.6)).clamp(0.0, 1.0);
       final shade = Color.lerp(const Color(0xFF6BA584), on ? const Color(0xFFCDF3DA) : GlassColors.mint, y / full)!.withValues(alpha: fade);
-      _leaf(canvas, at(y), leaf * grow, -1, shade);
-      _leaf(canvas, at(math.max(0, y - g.unit * 0.12)), leaf * 0.88 * grow, 1, shade);
+      _meadowLeaf(canvas, at(y), leaf * grow, -1, shade);
+      _meadowLeaf(canvas, at(math.max(0, y - g.unit * 0.12)), leaf * 0.88 * grow, 1, shade);
     }
-    if (met) {
-      final f = ((k - 0.8) / 0.2).clamp(0.0, 1.0);
+    if (met > 0) {
+      final f = ((k - 0.8) / 0.2).clamp(0.0, 1.0) * met;
       final halo = math.min(wide * 0.62, 17.0) * (on ? 1.15 : 1) * f;
       if (halo > 0) {
         final c = Rect.fromCircle(center: tip, radius: halo);
@@ -384,26 +509,13 @@ class _MeadowPainter extends CustomPainter {
           halo,
           Paint()
             ..shader = RadialGradient(
-              colors: [_halo.withValues(alpha: 0.75), _halo.withValues(alpha: 0.22), _halo.withValues(alpha: 0)],
+              colors: [_halo.withValues(alpha: 0.75 * fade), _halo.withValues(alpha: 0.22 * fade), _halo.withValues(alpha: 0)],
               stops: const [0, 0.45, 1],
             ).createShader(c),
         );
-        canvas.drawCircle(tip, math.max(2.4, math.min(wide * 0.12, 4.2)) * f, Paint()..color = _light);
+        canvas.drawCircle(tip, math.max(2.4, math.min(wide * 0.12, 4.2)) * f, Paint()..color = _light.withValues(alpha: fade));
       }
     }
-  }
-
-  void _leaf(Canvas canvas, Offset at, double len, int side, Color color) {
-    if (len < 0.5) return;
-    final end = at + Offset(side * len, -len * 0.62);
-    canvas.drawPath(
-      Path()
-        ..moveTo(at.dx, at.dy)
-        ..quadraticBezierTo(at.dx + side * len * 0.28, at.dy - len * 0.78, end.dx, end.dy)
-        ..quadraticBezierTo(at.dx + side * len * 0.86, at.dy + len * 0.10, at.dx, at.dy)
-        ..close(),
-      Paint()..color = color,
-    );
   }
 
   /// Nefes: toprağın altında alt alta küçük amber halkalar (en çok üçü çizilir,
@@ -422,7 +534,16 @@ class _MeadowPainter extends CustomPainter {
     }
   }
 
-  void _months(Canvas canvas) {
+  /// Altta haftanın ilk günü ve ayı: her sapın bir takvim haftası olduğu okunur.
+  void _axis(Canvas canvas) {
+    if (g.days) {
+      for (final (i, w) in g.weeks.indexed) {
+        final style = i == selected ? GlassType.strong(12) : (w.ahead ? label.copyWith(color: GlassColors.textSoft.withValues(alpha: 0.6)) : label);
+        final p = TextPainter(text: TextSpan(text: '${w.start.day}', style: style), textDirection: TextDirection.ltr, textScaler: scaler)..layout();
+        p.paint(canvas, Offset(g.x(i) - p.width / 2, g.ground + MeadowLayout._roots - 1));
+        p.dispose();
+      }
+    }
     var free = -1.0;
     for (var i = 0; i < months.length; i++) {
       if (i > 0 && g.weeks[i].start.month == g.weeks[i - 1].start.month) continue;
@@ -443,39 +564,194 @@ class _MeadowPainter extends CustomPainter {
   bool shouldRepaint(_MeadowPainter old) =>
       old.t != t ||
       old.selected != selected ||
+      old.dim != dim ||
+      old.g.live != g.live ||
       old.g.size != g.size ||
       old.g.goal != g.goal ||
       !identical(old.g.weeks, g.weeks) ||
       old.scaler != scaler;
 }
 
-/// Çizginin ve ışığın anlamı. Yaprak ile halkanın anlamı toplamlarda yazar.
+/// İşaretlerin anlamı: sap bir hafta, yaprak çifti bir antrenman, halka bir nefes.
 class MeadowLegend extends StatelessWidget {
   final int goal;
+  const MeadowLegend({super.key, required this.goal});
 
-  /// Işığın anlamı: antrenman yapılana kadar gösterilmez.
-  final bool light;
-  const MeadowLegend({super.key, required this.goal, this.light = true});
+  @override
+  Widget build(BuildContext context) {
+    final style = GlassType.soft.copyWith(fontSize: 12);
+    return ExcludeSemantics(
+      child: Wrap(
+        spacing: 16,
+        runSpacing: 6,
+        children: [
+          entry(MeadowMark.stem, 'ev.progress.keyWeek'.tr(), style),
+          entry(MeadowMark.leaf, 'ev.progress.keyWorkout'.tr(), style),
+          entry(MeadowMark.ring, 'ev.progress.keyBreath'.tr(), style),
+          entry(MeadowMark.goal, 'ev.progress.weeklyGoal'.tr(args: ['$goal']), style),
+        ],
+      ),
+    );
+  }
+
+  static Widget entry(MeadowMark m, String text, TextStyle style) =>
+      Row(mainAxisSize: MainAxisSize.min, children: [MeadowMarkIcon(m), const SizedBox(width: 6), Flexible(child: Text(text, style: style))]);
+}
+
+/// Yeni kullanıcı: toprağı yeni yarmış tek bir filiz. Veri değildir, bu yüzden
+/// ekran okuyucuya söylenmez; yalnız nefes yapan kullanıcının seansları kökte
+/// amber halkalar olarak durur (sayısı toplamlarda yazar).
+class ProgressSprout extends StatelessWidget {
+  final int breaths;
+  const ProgressSprout({super.key, this.breaths = 0});
+
+  static const height = 262.0;
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: Wrap(
-      spacing: 18,
-      runSpacing: 6,
-      children: [
-        _entry(MeadowMark.goal, 'ev.progress.weeklyGoal'.tr(args: ['$goal'])),
-        if (light) _entry(MeadowMark.light, 'ev.today.goalMet'.tr()),
-      ],
+    child: SizedBox(
+      height: height,
+      child: RepaintBoundary(
+        child: GlassReveal(
+          value: 1,
+          from: 0,
+          duration: const Duration(milliseconds: 1900),
+          curve: Curves.easeOutCubic,
+          builder: (_, t) => CustomPaint(painter: _SproutPainter(t, math.min(breaths, 5))),
+        ),
+      ),
     ),
-  );
-
-  static Widget _entry(MeadowMark m, String text) => Row(
-    mainAxisSize: MainAxisSize.min,
-    children: [MeadowMarkIcon(m), const SizedBox(width: 6), Flexible(child: Text(text, style: GlassType.soft.copyWith(fontSize: 12)))],
   );
 }
 
-enum MeadowMark { leaf, light, ring, goal }
+class _SproutPainter extends CustomPainter {
+  final double t;
+  final int breaths;
+  const _SproutPainter(this.t, this.breaths);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final ground = size.height - 36, x = size.width / 2;
+    _meadowGlow(canvas, size, ground);
+    // Filizin arkasındaki sabah ışığı.
+    final sun = Rect.fromCircle(center: Offset(x, ground - 82), radius: 140);
+    canvas.save();
+    canvas.clipRect(Rect.fromLTRB(0, 0, size.width, ground));
+    canvas.drawCircle(
+      sun.center,
+      140,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [const Color(0xFFE6F0B8).withValues(alpha: 0.42 * t), const Color(0xFFB9D795).withValues(alpha: 0.14 * t), const Color(0x00B9D795)],
+          stops: const [0, 0.45, 1],
+        ).createShader(sun),
+    );
+    canvas.restore();
+    _meadowGrass(canvas, size, ground);
+
+    // Küçük toprak tümseği.
+    final mound =
+        Path()
+          ..moveTo(x - 58, ground + 1)
+          ..cubicTo(x - 30, ground - 1, x - 22, ground - 11, x, ground - 11)
+          ..cubicTo(x + 22, ground - 11, x + 30, ground - 1, x + 58, ground + 1)
+          ..close();
+    canvas.drawPath(
+      mound,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF3B5A47), Color(0xFF1B2E24)],
+        ).createShader(Rect.fromLTRB(x - 58, ground - 11, x + 58, ground + 1)),
+    );
+    canvas.drawLine(
+      Offset(0, ground),
+      Offset(size.width, ground),
+      Paint()
+        ..shader = const LinearGradient(
+          colors: [Color(0x00CFE8D8), Color(0x66CFE8D8), Color(0x00CFE8D8)],
+        ).createShader(Offset(0, ground) & Size(size.width, 1)),
+    );
+
+    // Gövde: önce toprağı yarar, sonra yapraklar açılır.
+    final rise = (t / 0.7).clamp(0.0, 1.0), open = ((t - 0.4) / 0.6).clamp(0.0, 1.0);
+    final base = Offset(x, ground - 9);
+    final tip = base + Offset(6 * rise, -86 * rise);
+    final stem =
+        Path()
+          ..moveTo(base.dx, base.dy)
+          ..cubicTo(base.dx - 9 * rise, base.dy - 28 * rise, base.dx - 4 * rise, base.dy - 62 * rise, tip.dx, tip.dy);
+    canvas.drawPath(
+      stem,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 4
+        ..strokeCap = StrokeCap.round
+        ..shader = const LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFB4E6C3), Color(0xFF4F8A68)],
+        ).createShader(Rect.fromPoints(base, tip).inflate(8)),
+    );
+    if (open > 0) {
+      _cotyledon(canvas, tip, -0.42, 60 * open, -1);
+      _cotyledon(canvas, tip, -0.62, 51 * open, 1);
+    }
+
+    for (var b = 0; b < breaths; b++) {
+      canvas.drawCircle(
+        Offset(x + (b - (breaths - 1) / 2) * 15, ground + 15 + (b.isOdd ? 5 : 0)),
+        4,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.8
+          ..color = GlassColors.amber.withValues(alpha: t),
+      );
+    }
+  }
+
+  /// Dolgun ilk yaprak: ucu yuvarlak, ortasında açık bir damar.
+  void _cotyledon(Canvas canvas, Offset at, double tilt, double len, int side) {
+    canvas.save();
+    canvas.translate(at.dx, at.dy);
+    canvas.scale(side.toDouble(), 1);
+    canvas.rotate(tilt);
+    final w = len * 0.34;
+    final leaf =
+        Path()
+          ..moveTo(0, 0)
+          ..cubicTo(len * 0.22, -w * 1.25, len * 0.78, -w * 1.3, len, -w * 0.12)
+          ..cubicTo(len * 0.86, w * 0.72, len * 0.32, w * 0.75, 0, 0)
+          ..close();
+    canvas.drawPath(
+      leaf,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: [Color(0xFFD8F6E0), Color(0xFF8ED0A6), Color(0xFF5B9A77)],
+          stops: [0, 0.5, 1],
+        ).createShader(Rect.fromLTRB(0, -w, len, w)),
+    );
+    canvas.drawPath(
+      Path()
+        ..moveTo(len * 0.08, -w * 0.05)
+        ..quadraticBezierTo(len * 0.45, -w * 0.32, len * 0.82, -w * 0.18),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2
+        ..strokeCap = StrokeCap.round
+        ..color = const Color(0x80F2FBF4),
+    );
+    canvas.restore();
+  }
+
+  @override
+  bool shouldRepaint(_SproutPainter old) => old.t != t || old.breaths != breaths;
+}
+
+enum MeadowMark { stem, leaf, light, ring, goal }
 
 /// Çayırdaki işaretin küçük hâli.
 class MeadowMarkIcon extends StatelessWidget {
@@ -494,6 +770,15 @@ class _MarkPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
     switch (mark) {
+      case MeadowMark.stem:
+        canvas.drawLine(
+          Offset(c.dx, c.dy + 7),
+          Offset(c.dx, c.dy - 7),
+          Paint()
+            ..color = GlassColors.mint
+            ..strokeWidth = 2.4
+            ..strokeCap = StrokeCap.round,
+        );
       case MeadowMark.leaf:
         final p = Paint()..color = GlassColors.mint;
         for (final s in [-1.0, 1.0]) {

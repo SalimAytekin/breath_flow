@@ -1736,6 +1736,11 @@
       "coachTag": "AI Koç destekli"
     },
     "progress": {
+      "spanWeeks": "{} hafta",
+      "keyWeek": "Her sap bir hafta",
+      "keyWorkout": "Her yaprak çifti bir antrenman",
+      "keyBreath": "Her halka bir nefes seansı",
+      "allTime": "Başından beri",
       "title": "Gelişimin",
       "sessions": "antrenman",
       "minutes": "dakika hareket",
@@ -2360,7 +2365,8 @@
       "next": "Sıradaki",
       "start": "Başla",
       "weekProgress": "{}. hafta / {}",
-      "thisWeek": "Bu hafta {}/{} seans tamam",
+      "thisWeek": "Yolculuk haftanda {}/{} seans",
+      "weekNote": "Takvim haftasından farklıdır: {} seans bitince bir sonrakine geçersin.",
       "estEnd": "Tahmini varış: {}",
       "you": "buradasın",
       "freeUsed": "Yolculuğunun ilk {} seansını tamamladın. Planın hazır: ön izlemeye her zaman bakabilirsin, devam etmek için Premium gerekiyor."

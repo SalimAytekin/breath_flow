@@ -121,12 +121,22 @@ void main() {
     }
   });
 
-  test('uzun geçmiş: son 26 hafta; boş geçmiş: bu hafta ve yedi gelecek hafta', () {
-    final weeks = MeadowWeek.of(progressFixture(ProgressCase.veteran).progress, DateTime.now());
-    expect(weeks.length, MeadowWeek.longest);
-    expect(weeks.any((w) => w.ahead), isFalse);
-    final empty = MeadowWeek.of(BodyProgress(persist: false), DateTime.now());
-    expect((empty.length, empty.where((w) => w.ahead).length), (8, 7));
+  test('varsayılan son 8 hafta; 12 ve 26 yalnız gösterecek geçmiş varsa', () {
+    final now = DateTime.now();
+    final p = progressFixture(ProgressCase.veteran).progress;
+    expect(MeadowWeek.spans(p, now), [8, 12, 26]);
+    for (final n in [8, 12, 26]) {
+      final weeks = MeadowWeek.of(p, now, span: n);
+      expect(weeks.length, n);
+      expect(weeks.any((w) => w.ahead), isFalse);
+      expect(weeks.last.start, BodyProgress.weekStart(now));
+    }
+    expect(MeadowWeek.of(p, now).length, 8);
+    final nine = BodyProgress(persist: false);
+    fillWeeks(nine, List.filled(9, 1));
+    expect(MeadowWeek.spans(nine, now), [8, 12]);
+    expect(MeadowWeek.of(nine, now, span: 12).length, 9);
+    expect(MeadowWeek.spans(progressFixture(ProgressCase.regular).progress, now), [8]);
   });
 
   test('saat değişimi ve yıl sınırı haftaları kaydırmaz', () {
@@ -135,12 +145,12 @@ void main() {
       for (var i = 0; i < 12; i++) {
         p.history.add(SessionRecord(at: DateTime(now.year, now.month, now.day - 7 * i, 9), title: 'x', seconds: 600, exercises: 1));
       }
-      expect([for (final w in MeadowWeek.of(p, now)) w.sessions], List.filled(12, 1), reason: '$now');
+      expect([for (final w in MeadowWeek.of(p, now, span: 12)) w.sessions], List.filled(12, 1), reason: '$now');
     }
   });
 
   test('boy yalnız antrenmana bağlı ve hedefle aynı ölçekte', () {
-    final weeks = MeadowWeek.of(progressFixture(ProgressCase.veteran).progress, DateTime.now());
+    final weeks = MeadowWeek.of(progressFixture(ProgressCase.veteran).progress, DateTime.now(), span: 26);
     final g = MeadowLayout(const Size(412, 220), weeks, 3, 16);
     expect(g.ground - g.goalY, closeTo(g.unit * 3, 0.001));
     expect(g.ground - g.unit * 4, greaterThan(0));
@@ -149,21 +159,88 @@ void main() {
     }
   });
 
-  testWidgets('haftaya dokununca ve kaydırınca o haftanın sayıları okunur', (t) async {
+  MeadowLayout layoutOf(WidgetTester t) => MeadowLayout(const Size(412, 240), t.widget<ProgressMeadow>(find.byType(ProgressMeadow)).weeks, 3, 16);
+  Finder readout(String s) => find.descendant(of: find.byType(ProgressMeadow), matching: find.textContaining(s));
+
+  testWidgets('haftaya dokununca ve parmak sürüklenince o haftanın sayıları okunur', (t) async {
     await _pump(t, ProgressCase.regular);
     final box = t.getRect(find.byType(ProgressMeadow));
-    final g = MeadowLayout(const Size(412, 220), t.widget<ProgressMeadow>(find.byType(ProgressMeadow)).weeks, 3, 16);
-    expect(find.textContaining('2 antrenman  ·'), findsOneWidget);
+    final g = layoutOf(t);
+    expect(readout('2 antrenman'), findsOneWidget);
     await t.tapAt(Offset(g.x(1), box.top + 120));
     await t.pump();
-    expect(find.textContaining('1 antrenman  ·'), findsOneWidget);
-    await t.dragFrom(Offset(g.x(1), box.top + 120), Offset(g.x(3) - g.x(1), 0));
+    expect(readout('1 antrenman'), findsOneWidget);
+    // Sürüklerken her hafta sırayla okunur.
+    final finger = await t.startGesture(Offset(g.x(1), box.top + 120));
+    await finger.moveBy(const Offset(24, 0));
+    await finger.moveTo(Offset(g.x(3), box.top + 120));
     await t.pump();
-    expect(find.textContaining('3 antrenman  ·'), findsOneWidget);
+    expect(readout('3 antrenman'), findsOneWidget);
+    expect(readout('Hedef tamam'), findsOneWidget);
+    await finger.moveTo(Offset(g.x(0), box.top + 120));
+    await t.pump();
+    expect(readout('2 antrenman'), findsOneWidget);
+    await finger.up();
     // Gelecek haftaya dokunmak bu haftada kalır.
     await t.tapAt(Offset(g.x(7), box.top + 120));
     await t.pump();
-    expect(find.textContaining('2 antrenman  ·'), findsOneWidget);
+    expect(readout('1 nefes seansı'), findsOneWidget);
+  });
+
+  testWidgets('sayfa çayırın üstünden kaydırılınca seçim değişmez', (t) async {
+    await _pump(t, ProgressCase.regular, size: const Size(412, 915));
+    final before = t.widget<Text>(readout('antrenman').first).data;
+    final box = t.getRect(find.byType(ProgressMeadow));
+    await t.dragFrom(Offset(layoutOf(t).x(1), box.top + 150), const Offset(0, -120));
+    await t.pump();
+    expect(t.getRect(find.byType(ProgressMeadow)).top, lessThan(box.top));
+    expect(t.widget<Text>(readout('antrenman').first).data, before);
+  });
+
+  testWidgets('aralık seçimi çayırı değiştirir', (t) async {
+    await _pump(t, ProgressCase.veteran);
+    expect(layoutOf(t).weeks.length, 8);
+    for (final n in [12, 26, 8]) {
+      await t.tap(find.text('$n hafta'));
+      await _settle(t);
+      expect(layoutOf(t).weeks.length, n);
+    }
+  });
+
+  for (final still in [false, true]) {
+    testWidgets(still ? 'hareket azaltmada yeni antrenman doğrudan görünür' : 'yeni antrenman kaydında sap uzar ve durur', (t) async {
+      final f = progressFixture(ProgressCase.regular);
+      SharedPreferences.setMockInitialValues({});
+      const tab = Scaffold(body: ProgressTab());
+      await pumpUx(
+        t,
+        still ? Builder(builder: (c) => MediaQuery(data: MediaQuery.of(c).copyWith(disableAnimations: true), child: tab)) : tab,
+        profile: f.profile,
+        progress: f.progress,
+        size: const Size(412, 915),
+      );
+      await t.pump(const Duration(seconds: 3));
+      await t.pump();
+      expect(t.hasRunningAnimations, isFalse);
+      await t.tapAt(Offset(layoutOf(t).x(0), t.getRect(find.byType(ProgressMeadow)).top + 120));
+      await f.progress.recordSession(SessionRecord(at: DateTime.now(), title: 'x', seconds: 900, exercises: 5));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 200));
+      expect(t.hasRunningAnimations, !still);
+      // Seçim bu haftaya döndü.
+      expect(readout('3 antrenman'), findsOneWidget);
+      await t.pump(const Duration(seconds: 3));
+      await t.pump();
+      expect(t.hasRunningAnimations, isFalse);
+    });
+  }
+
+  testWidgets('takvim haftası ile yolculuk haftası ayrı adlandırılır', (t) async {
+    final f = await _pump(t, ProgressCase.veteran);
+    final done = f.progress.journeyIndex % 3;
+    expect(find.text('Yolculuk haftanda $done/3 seans'), findsOneWidget);
+    expect(find.textContaining('Takvim haftasından farklıdır'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^Bu hafta \d/\d seans')), findsNothing);
   });
 
   testWidgets('ekran okuyucu haftalar arasında gezer', (t) async {
@@ -179,13 +256,14 @@ void main() {
 
   // ── Durumlar ──
 
-  testWidgets('yeni kullanıcı: çayır, ilk adım; sıfırlar ve boş panolar yok', (t) async {
+  testWidgets('yeni kullanıcı: tek filiz ve ilk adım; boş çayır ve panolar yok', (t) async {
     await _pump(t, ProgressCase.fresh);
-    expect(find.byType(ProgressMeadow), findsOneWidget);
+    expect(find.byType(ProgressSprout), findsOneWidget);
+    expect(find.byType(ProgressMeadow), findsNothing);
     for (final s in ['Gelişimin burada birikecek', 'Haftalık hedefin: 3 antrenman', 'Sıradaki seansı önizle']) {
       expect(find.text(s), findsOneWidget, reason: s);
     }
-    expect(find.textContaining(RegExp(r'^0|\b0 ')), findsNothing);
+    expect(find.textContaining(RegExp(r'^0|\b0 (?!/)')), findsNothing);
     for (final s in ['Kontrol testleri', 'Rozetlerin', 'Son seanslar']) {
       expect(find.text(s), findsNothing, reason: s);
     }
@@ -201,7 +279,6 @@ void main() {
     expect(find.text('${f.progress.bodyMinutes}'), findsOneWidget);
     expect(find.text('Başlangıca göre 3 testte daha iyisin. Emeğin karşılığını veriyor.'), findsOneWidget);
     expect(find.text('%50 daha iyi'), findsNWidgets(2));
-    expect(find.text('Son kazandığın'), findsOneWidget);
     expect(find.text('Sıradaki'), findsOneWidget);
   });
 
@@ -250,15 +327,49 @@ void main() {
     expect(find.descendant(of: find.byType(ProgressTests), matching: find.byType(EvTrendChart)), findsNothing);
     await t.tap(find.text('Plank'));
     await _settle(t);
-    final chart = t.widget<EvTrendChart>(find.descendant(of: find.byType(ProgressTests), matching: find.byType(EvTrendChart)));
-    expect([for (final p in chart.points) p.$2], [30, 45, 58, 75, 74, 90]);
+    final chart = find.descendant(of: find.byType(ProgressTests), matching: find.byType(EvTrendChart));
+    expect([for (final p in t.widget<EvTrendChart>(chart).points) p.$2], [30, 45, 58, 75, 74, 90]);
+    // Açılışta son ölçüm; ilk noktaya dokununca onun tarihi ve değeri.
+    Finder shown(String s) => find.descendant(of: chart, matching: find.textContaining(s, findRichText: true));
+    expect(shown('90 sn'), findsOneWidget);
+    final box = t.getRect(chart);
+    await t.tapAt(Offset(box.left + 34, box.bottom - 40));
+    await t.pump();
+    final first = t.widget<EvTrendChart>(chart).points.first.$1;
+    expect(shown('30 sn'), findsOneWidget);
+    expect(shown('${first.day} '), findsOneWidget);
+    await t.dragFrom(Offset(box.left + 60, box.bottom - 60), Offset(box.width, 0));
+    await t.pump();
+    expect(shown('90 sn'), findsOneWidget);
   });
 
-  test('grafik etiketi yükselen çizginin üstünde kalır', () {
-    const line = [Offset(0, 100), Offset(40, 60), Offset(80, 90)];
-    expect(TrendPainter.topOver(line, 0, 20), 80);
-    expect(TrendPainter.topOver(line, 0, 60), 60);
-    expect(TrendPainter.topOver(line, 80, 80), 90);
+  test('tarihler üst üste binmez; seçili olan her zaman yazar', () {
+    final left = [0.0, 20.0, 60.0, 100.0], width = List.filled(4, 40.0);
+    expect(TrendPainter.shownDates(left, width, 3), {3, 0});
+    expect(TrendPainter.shownDates(left, width, 1), {1, 3});
+  });
+
+  testWidgets('kilo grafiği tarihli', (t) async {
+    await _pump(t, ProgressCase.veteran);
+    final chart = find.descendant(of: find.byType(ProgressWeight), matching: find.byType(EvTrendChart));
+    expect(find.descendant(of: chart, matching: find.textContaining('81.2 kg', findRichText: true)), findsOneWidget);
+    final s = t.ensureSemantics();
+    final node = t.getSemantics(chart);
+    expect(node.label, 'Kilo');
+    expect(node.value, contains('81.2 kg'));
+    s.dispose();
+  });
+
+  testWidgets('rozet simgesine dokununca adı ve koşulu okunur', (t) async {
+    await _pump(t, ProgressCase.regular);
+    expect(find.text('Sıradaki'), findsOneWidget);
+    expect(find.text('Düzen'), findsNothing);
+    await t.tap(find.bySemanticsLabel(RegExp('^Düzen')));
+    await t.pump();
+    expect(find.text('Düzen'), findsOneWidget);
+    expect(find.text('2 / 3'), findsOneWidget);
+    // Simge hem listede hem üstteki madalyada.
+    expect(find.byIcon(Icons.event_repeat_rounded), findsNWidgets(2));
   });
 
   test('farklı şınav varyasyonları karşılaştırılmaz; düşük değerin iyi olduğu test doğru yönde', () {

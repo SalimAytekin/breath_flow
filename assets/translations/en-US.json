@@ -1731,6 +1731,11 @@
       "coachTag": "AI Coach available"
     },
     "progress": {
+      "spanWeeks": "{} weeks",
+      "keyWeek": "Each stem is one week",
+      "keyWorkout": "Each pair of leaves is one workout",
+      "keyBreath": "Each ring is one breathing session",
+      "allTime": "Since you started",
       "title": "Your progress",
       "sessions": "workouts",
       "minutes": "minutes moved",
@@ -2355,7 +2360,8 @@
       "next": "Up next",
       "start": "Start",
       "weekProgress": "Week {} of {}",
-      "thisWeek": "{}/{} sessions done this week",
+      "thisWeek": "{}/{} sessions in this journey week",
+      "weekNote": "Not a calendar week: it moves on after every {} sessions.",
       "estEnd": "Estimated arrival: {}",
       "you": "you are here",
       "freeUsed": "You've completed the first {} sessions of your journey. Your plan is ready: you can always preview it; continuing needs Premium."

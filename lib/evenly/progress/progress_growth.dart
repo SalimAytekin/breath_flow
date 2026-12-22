@@ -29,6 +29,8 @@ class ProgressTotals extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Text('ev.progress.allTime'.tr(), style: GlassType.soft),
+        const SizedBox(height: 4),
         if (p.bodySessions > 0)
           _line(context, MeadowMark.leaf, GlassColors.mintText, [
             (p.bodySessions, 'ev.progress.sessions'.tr()),
@@ -76,9 +78,9 @@ class ProgressTotals extends StatelessWidget {
   );
 }
 
-/// Kontrol testleri: her test başlangıçtan bugüne kat edilen yol. Halka ilk
-/// ölçüm, ışık son ölçüm; aradaki çizgi değişimin kendisi. Dokununca bütün
-/// ölçümler zaman içinde açılır.
+/// Kontrol testleri: her ölçüm bir sütun, son ölçüm parlak. Kesik çizgi
+/// başlangıcın yüksekliği; sütunun onu ne kadar geçtiği bakınca görülür.
+/// Dokununca bütün ölçümler tarihleriyle açılır.
 class ProgressTests extends StatefulWidget {
   final List<CheckpointResult> results;
   final int? due;
@@ -142,7 +144,7 @@ class _ProgressTestsState extends State<ProgressTests> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final t in tests)
-            _TestPath(
+            _TestRow(
               test: t,
               series: Checkpoints.series(widget.results, t),
               delta: ProgressTests.deltaOf(widget.results, t),
@@ -156,25 +158,23 @@ class _ProgressTestsState extends State<ProgressTests> {
   }
 }
 
-class _TestPath extends StatelessWidget {
+class _TestRow extends StatelessWidget {
   final CheckTest test;
   final List<(DateTime, int)> series;
   final CheckDelta? delta;
   final bool open;
   final VoidCallback onTap;
-  const _TestPath({required this.test, required this.series, required this.delta, required this.open, required this.onTap});
+  const _TestRow({required this.test, required this.series, required this.delta, required this.open, required this.onTap});
 
-  /// Değerin yoldaki yeri (0..1). Sağa gitmek her zaman daha iyi. Tekrar ve
-  /// sürede sıfırdan başlar, böylece uzunluk yanıltmaz; ölçekli testlerde
-  /// ölçeğin tamamı kullanılır.
-  double _at(int v) {
-    final s = checkSpecs[test]!;
-    if (s.kind == CheckKind.scale) {
-      final k = (v - s.min) / (s.max - s.min);
-      return s.higherIsBetter ? k : 1 - k;
-    }
-    final most = series.map((e) => e.$2).fold(1, math.max);
-    return v / (most * 1.12);
+  /// Sütunların yüksekliği (0..1), sıfırdan başlar: uzunluk yanıltmaz. Ölçekli
+  /// testlerde ölçeğin tamamı kullanılır. En çok [_bars] ölçüm: ilki ve en yeniler.
+  static const _bars = 7;
+  List<double> get _heights {
+    final spec = checkSpecs[test]!;
+    final v = [for (final e in series) e.$2];
+    final most = spec.kind == CheckKind.scale ? spec.max : math.max(1, v.reduce(math.max));
+    final shown = v.length <= _bars ? v : [v.first, ...v.skip(v.length - _bars + 1)];
+    return [for (final x in shown) x / most];
   }
 
   @override
@@ -221,26 +221,33 @@ class _TestPath extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 6),
-              SizedBox(
-                height: 26,
-                child: GlassReveal(
-                  value: 1,
-                  from: 0,
-                  duration: const Duration(milliseconds: 1100),
-                  builder: (_, t) => CustomPaint(painter: _PathPainter([for (final e in series) _at(e.$2)], t)),
-                ),
-              ),
-              const SizedBox(height: 4),
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                spacing: 14,
-                runSpacing: 2,
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
-                  Text.rich(
-                    TextSpan(children: [if (d != null) TextSpan(text: '$first  →  '), TextSpan(text: last, style: GlassType.strong(14))]),
-                    style: GlassType.soft,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text.rich(
+                          TextSpan(children: [if (d != null) TextSpan(text: '$first  →  '), TextSpan(text: last, style: GlassType.strong(16))]),
+                          style: GlassType.soft,
+                        ),
+                        const SizedBox(height: 2),
+                        Text(verdict, style: good ? GlassType.strong(14).copyWith(color: GlassColors.mintText) : GlassType.soft),
+                      ],
+                    ),
                   ),
-                  Text(verdict, style: good ? GlassType.strong(14).copyWith(color: GlassColors.mintText) : GlassType.soft),
+                  const SizedBox(width: 14),
+                  SizedBox(
+                    width: 112,
+                    height: 50,
+                    child: GlassReveal(
+                      value: 1,
+                      from: 0,
+                      duration: const Duration(milliseconds: 1000),
+                      builder: (_, t) => CustomPaint(painter: _BarsPainter(_heights, t)),
+                    ),
+                  ),
                 ],
               ),
               if (lower) Text('ev.progress.lowerBetter'.tr(), style: GlassType.soft.copyWith(fontSize: 12)),
@@ -264,7 +271,10 @@ class _TestPath extends StatelessWidget {
                     child: EvTrendChart(
                       points: [for (final s in series) (s.$1, s.$2.toDouble())],
                       color: GlassColors.amber,
-                      height: 128,
+                      height: 132,
+                      semanticsLabel: checkName(test),
+                      // Otur-uzan'ın basamakları söz, sayı değil.
+                      axis: test == CheckTest.sitReach ? null : (v) => '${v.round()}',
                       format: (v) => checkValueLabel(test, v.round()),
                     ),
                   )
@@ -275,62 +285,62 @@ class _TestPath extends StatelessWidget {
   }
 }
 
-class _PathPainter extends CustomPainter {
-  /// Ölçümlerin yoldaki yerleri, eskiden yeniye.
+class _BarsPainter extends CustomPainter {
+  /// Sütun yükseklikleri, eskiden yeniye.
   final List<double> at;
   final double t;
-  const _PathPainter(this.at, this.t);
+  const _BarsPainter(this.at, this.t);
+
+  static const _bar = 10.0, _gap = 7.0;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final y = size.height / 2;
-    double x(double k) => 6 + (size.width - 12) * k.clamp(0.0, 1.0);
-    canvas.drawLine(
-      Offset(6, y),
-      Offset(size.width - 6, y),
-      Paint()
-        ..color = const Color(0x3DEBD9C0)
-        ..strokeWidth = 2
-        ..strokeCap = StrokeCap.round,
-    );
-    final from = Offset(x(at.first), y), end = Offset(x(at.last), y);
-    final now = Offset.lerp(from, end, t)!;
-    if ((end - from).distance > 1 && t > 0) {
-      canvas.drawLine(
-        from,
-        now,
+    const step = _bar + _gap;
+    // Sağa yaslı: son ölçüm her satırda aynı yerde durur.
+    final x0 = size.width - (at.length * step - _gap);
+    final base = size.height - 1, room = size.height - 6;
+    canvas.drawLine(Offset(x0 - 4, base), Offset(size.width, base), Paint()..color = const Color(0x40EBD9C0));
+    for (final (i, v) in at.indexed) {
+      // Sütunlar soldan sağa sırayla yükselir.
+      final from = at.length == 1 ? 0.0 : 0.4 * i / (at.length - 1);
+      final k = ((t - from) / 0.6).clamp(0.0, 1.0);
+      final h = math.max(3.0, room * v.clamp(0.0, 1.0)) * k;
+      if (h <= 0) continue;
+      final last = i == at.length - 1;
+      final box = Rect.fromLTWH(x0 + i * step, base - h, _bar, h);
+      if (last) {
+        final halo = box.inflate(7);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(halo, const Radius.circular(12)),
+          Paint()
+            ..color = GlassColors.amber.withValues(alpha: 0.22 * k)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
+        );
+      }
+      canvas.drawRRect(
+        RRect.fromRectAndCorners(box, topLeft: const Radius.circular(4), topRight: const Radius.circular(4)),
         Paint()
-          ..strokeWidth = 5
-          ..strokeCap = StrokeCap.round
           ..shader = LinearGradient(
-            colors: end.dx > from.dx ? const [Color(0x66EBB67E), GlassColors.amber] : const [GlassColors.amber, Color(0x66EBB67E)],
-          ).createShader(Rect.fromPoints(from, end).inflate(1)),
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: last ? const [Color(0xFFFBE0BC), GlassColors.amber] : const [Color(0x99EBB67E), Color(0x52EBB67E)],
+          ).createShader(box),
       );
     }
-    final ring =
+    if (at.length < 2) return;
+    final y = base - math.max(3.0, room * at.first.clamp(0.0, 1.0));
+    final line =
         Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.8
-          ..color = GlassColors.amber;
-    // Aradaki ölçümler küçük izler; ilk ölçüm halka.
-    for (final k in at.skip(1).take(math.max(0, at.length - 2))) {
-      canvas.drawCircle(Offset(x(k), y), 1.8, Paint()..color = const Color(0xFF3A2A18));
+          ..color = const Color(0xCCF5E6CF)
+          ..strokeWidth = 1.2
+          ..strokeCap = StrokeCap.round;
+    for (var x = x0; x < x0 + (size.width - x0) * t; x += 6) {
+      canvas.drawLine(Offset(x, y), Offset(math.min(x + 2.4, size.width), y), line);
     }
-    if (at.length > 1) {
-      canvas.drawCircle(from, 5, Paint()..color = const Color(0xFF2A241B));
-      canvas.drawCircle(from, 5, ring);
-    }
-    final halo = Rect.fromCircle(center: now, radius: 13);
-    canvas.drawCircle(
-      now,
-      13,
-      Paint()..shader = RadialGradient(colors: [GlassColors.amber.withValues(alpha: 0.6), GlassColors.amber.withValues(alpha: 0)]).createShader(halo),
-    );
-    canvas.drawCircle(now, 5.5, Paint()..color = const Color(0xFFFBE7CB));
   }
 
   @override
-  bool shouldRepaint(_PathPainter old) => old.t != t || !_same(old.at, at);
+  bool shouldRepaint(_BarsPainter old) => old.t != t || !_same(old.at, at);
 
   static bool _same(List<double> a, List<double> b) {
     if (a.length != b.length) return false;
@@ -341,43 +351,92 @@ class _PathPainter extends CustomPainter {
   }
 }
 
-/// Rozetler: son yanan ışık ve sıradaki. Altta bütün rozetler küçük ışıklar
-/// olarak dizilir; kaçının yandığı tek bakışta görünür.
-class ProgressBadges extends StatelessWidget {
+/// Rozetler: üstte seçili rozetin adı ve durumu, altında on iki rozetin kendi
+/// simgeleri. Kazanılanlar dolu, sıradakiler çevrelerindeki halka kadar yakın.
+/// Bir simgeye dokununca adı ve koşulu üstte okunur; açılışta sıradaki seçilidir.
+class ProgressBadges extends StatefulWidget {
   final List<MilestoneState> all;
   const ProgressBadges({super.key, required this.all});
 
   @override
+  State<ProgressBadges> createState() => _ProgressBadgesState();
+}
+
+class _ProgressBadgesState extends State<ProgressBadges> {
+  Milestone? _picked;
+
+  @override
   Widget build(BuildContext context) {
+    final all = widget.all;
     final (last, next) = badgeHighlights(all);
-    return LayoutBuilder(
-      builder: (context, c) {
-        final wide = glassRoomy(context, c.maxWidth, 300);
-        final slots = [
-          if (last != null) BadgeLight(title: 'ev.badge.lastEarned'.tr(), state: last),
-          if (next != null) BadgeLight(title: 'ev.badge.next'.tr(), state: next),
-        ];
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (slots.length == 1)
-              BadgeLight(title: slots.single.title, state: slots.single.state, beside: wide)
-            else if (wide)
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final (i, s) in slots.indexed) ...[if (i > 0) const SizedBox(width: 14), Expanded(child: s)],
-                ],
-              )
-            else
-              for (final (i, s) in slots.indexed) ...[if (i > 0) const SizedBox(height: 16), s],
-            const SizedBox(height: 18),
-            ExcludeSemantics(child: SizedBox(height: 16, child: CustomPaint(painter: _LightsPainter([for (final m in all) m.ratio])))),
-          ],
-        );
-      },
+    final shown = all.where((s) => s.m == _picked).firstOrNull ?? next ?? last ?? all.first;
+    String overline(MilestoneState s) =>
+        s.m == next?.m
+            ? 'ev.badge.next'.tr()
+            : s.m == last?.m
+            ? 'ev.badge.lastEarned'.tr()
+            : 'ev.badge.count'.tr(args: ['${math.min(s.current, s.target)}', '${s.target}']);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        BadgeLight(key: ValueKey(shown.m), title: overline(shown), state: shown),
+        const SizedBox(height: 14),
+        for (final row in [all.take(6), all.skip(6)])
+          Row(
+            children: [
+              for (final s in row)
+                Expanded(
+                  child: _BadgeDot(
+                    state: s,
+                    selected: s.m == shown.m,
+                    onTap: () {
+                      if (s.m != shown.m) GlassHaptics.selection();
+                      setState(() => _picked = s.m);
+                    },
+                  ),
+                ),
+            ],
+          ),
+      ],
     );
   }
+}
+
+String _badgeSays(MilestoneState s) =>
+    '${'ev.badge.${s.m.name}'.tr()}. ${'ev.badge.${s.m.name}Sub'.tr()}. ${math.min(s.current, s.target)} / ${s.target}';
+
+class _BadgeDot extends StatelessWidget {
+  final MilestoneState state;
+  final bool selected;
+  final VoidCallback onTap;
+  const _BadgeDot({required this.state, required this.selected, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    button: true,
+    selected: selected,
+    inMutuallyExclusiveGroup: true,
+    label: _badgeSays(state),
+    excludeSemantics: true,
+    onTap: onTap,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: SizedBox(
+        height: 54,
+        child: Center(
+          child: SizedBox.square(
+            dimension: 44,
+            child: CustomPaint(
+              painter: _MedalPainter(state.ratio, state.done, selected: selected, halo: false),
+              child: Icon(milestoneIcon(state.m), size: 19, color: state.done ? GlassColors.onMint : GlassColors.textSoft),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Tek rozet: kazanılan yanar; sıradakinin çevresindeki halka ne kadar yol
@@ -385,10 +444,7 @@ class ProgressBadges extends StatelessWidget {
 class BadgeLight extends StatelessWidget {
   final String title;
   final MilestoneState state;
-
-  /// Tek başınaysa yazı madalyanın yanında durur.
-  final bool beside;
-  const BadgeLight({super.key, required this.title, required this.state, this.beside = false});
+  const BadgeLight({super.key, required this.title, required this.state});
 
   @override
   Widget build(BuildContext context) {
@@ -412,17 +468,15 @@ class BadgeLight extends StatelessWidget {
       children: [
         Text(title, style: GlassType.soft.copyWith(fontSize: 12)),
         Text(name, style: GlassType.strong(15)),
-        Text(done ? sub : '$sub · ${state.current} / ${state.target}', style: GlassType.soft),
+        Text(done || title.contains('/') ? sub : '$sub · ${state.current} / ${state.target}', style: GlassType.soft),
       ],
     );
     return Semantics(
       container: true,
-      label: '$title. $name. $sub${done ? '' : '. ${state.current} / ${state.target}'}',
+      liveRegion: true,
+      label: '$title. ${_badgeSays(state)}',
       excludeSemantics: true,
-      child:
-          beside
-              ? Row(children: [medal, const SizedBox(width: 16), Expanded(child: text)])
-              : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [medal, const SizedBox(height: 10), text]),
+      child: Row(children: [medal, const SizedBox(width: 16), Expanded(child: text)]),
     );
   }
 }
@@ -430,24 +484,38 @@ class BadgeLight extends StatelessWidget {
 class _MedalPainter extends CustomPainter {
   final double v;
   final bool done;
-  const _MedalPainter(this.v, this.done);
+  final bool selected;
+  final bool halo;
+  const _MedalPainter(this.v, this.done, {this.selected = false, this.halo = true});
 
   @override
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
     final r = size.width / 2 - 3;
-    final box = Rect.fromCircle(center: c, radius: r);
-    if (done) {
-      final halo = Rect.fromCircle(center: c, radius: r + 16);
+    if (selected) {
       canvas.drawCircle(
         c,
-        r + 16,
+        r + 4,
         Paint()
-          ..shader = RadialGradient(
-            colors: [GlassColors.mint.withValues(alpha: 0.42 * v), GlassColors.mint.withValues(alpha: 0)],
-            stops: const [0.45, 1],
-          ).createShader(halo),
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.6
+          ..color = GlassColors.mintText,
       );
+    }
+    final box = Rect.fromCircle(center: c, radius: r);
+    if (done) {
+      final glow = Rect.fromCircle(center: c, radius: r + 16);
+      if (halo) {
+        canvas.drawCircle(
+          c,
+          r + 16,
+          Paint()
+            ..shader = RadialGradient(
+              colors: [GlassColors.mint.withValues(alpha: 0.42 * v), GlassColors.mint.withValues(alpha: 0)],
+              stops: const [0.45, 1],
+            ).createShader(glow),
+        );
+      }
       canvas.drawCircle(
         c,
         r,
@@ -465,50 +533,14 @@ class _MedalPainter extends CustomPainter {
     final ring =
         Paint()
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 3.4
+          ..strokeWidth = halo ? 3.4 : 2.6
           ..strokeCap = StrokeCap.round;
     canvas.drawCircle(c, r, ring..color = GlassColors.trackOff);
     if (v > 0) canvas.drawArc(box, -math.pi / 2, math.pi * 2 * v, false, ring..color = GlassColors.mint);
   }
 
   @override
-  bool shouldRepaint(_MedalPainter old) => old.v != v || old.done != done;
-}
-
-class _LightsPainter extends CustomPainter {
-  final List<double> ratios;
-  const _LightsPainter(this.ratios);
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final y = size.height / 2, step = (size.width - 16) / math.max(1, ratios.length - 1);
-    canvas.drawLine(Offset(8, y), Offset(size.width - 8, y), Paint()..color = const Color(0x24EDF7F0));
-    for (final (i, r) in ratios.indexed) {
-      final c = Offset(8 + step * i, y);
-      if (r >= 1) {
-        final h = Rect.fromCircle(center: c, radius: 8);
-        canvas.drawCircle(
-          c,
-          8,
-          Paint()..shader = RadialGradient(colors: [GlassColors.mint.withValues(alpha: 0.6), GlassColors.mint.withValues(alpha: 0)]).createShader(h),
-        );
-        canvas.drawCircle(c, 3.4, Paint()..color = const Color(0xFFD3F4DE));
-      } else {
-        canvas.drawCircle(c, 3, Paint()..color = const Color(0xFF15241C));
-        canvas.drawCircle(
-          c,
-          3,
-          Paint()
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.3
-            ..color = const Color(0xFF7F9A8B),
-        );
-      }
-    }
-  }
-
-  @override
-  bool shouldRepaint(_LightsPainter old) => old.ratios.join() != ratios.join();
+  bool shouldRepaint(_MedalPainter old) => old.v != v || old.done != done || old.selected != selected;
 }
 
 /// Yolculuktaki yer: hafta hafta bölünmüş yol; dokununca harita açılır.
@@ -525,10 +557,12 @@ class ProgressJourney extends StatelessWidget {
     final weeks = math.max(1, plan.totalWeeks);
     final week = 'ev.journey.weekN'.tr(args: ['${pos.week + 1}']);
     final here = 'ev.journey.thisWeek'.tr(args: ['${pos.day}', '${plan.week.length}']);
+    // Yolculuk haftası takvimle değil seansla ilerler; "bu hafta" hedefinden ayrı okunmalı.
+    final note = 'ev.journey.weekNote'.tr(args: ['${plan.week.length}']);
     void open() => Navigator.of(context).push(EvPageRoute(builder: (_) => const JourneyMapScreen()));
     return Semantics(
       button: true,
-      label: '$week, ${phaseLabel(phase)}. $here. ${'ev.journey.map'.tr()}',
+      label: '$week, ${phaseLabel(phase)}. $here. $note. ${'ev.journey.map'.tr()}',
       excludeSemantics: true,
       onTap: open,
       child: GlassPanel(
@@ -546,13 +580,13 @@ class ProgressJourney extends StatelessWidget {
               groups: [for (var i = 0; i < weeks; i++) plan.phaseAt(i).phase],
               current: pos.week,
             ),
-            const SizedBox(height: 10),
+            const SizedBox(height: 12),
             Wrap(
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: 12,
               children: [
-                Text(here, style: GlassType.soft),
+                Text(here, style: GlassType.strong(14)),
                 Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -562,6 +596,7 @@ class ProgressJourney extends StatelessWidget {
                 ),
               ],
             ),
+            Text(note, style: GlassType.soft.copyWith(fontSize: 12)),
           ],
         ),
       ),
@@ -599,7 +634,14 @@ class ProgressWeight extends StatelessWidget {
           if (log.isEmpty)
             Text('ev.progress.weightEmpty'.tr(), style: GlassType.body)
           else ...[
-            EvTrendChart(points: [for (final e in log) (e.at, e.kg)], format: _kg, color: GlassColors.mint, height: 132),
+            EvTrendChart(
+              points: [for (final e in log) (e.at, e.kg)],
+              format: _kg,
+              axis: (v) => v.toStringAsFixed(1),
+              color: GlassColors.mint,
+              height: 136,
+              semanticsLabel: 'ev.progress.weight'.tr(),
+            ),
             if (log.length < 2) Text('ev.progress.needTwo'.tr(), style: GlassType.soft),
           ],
           const SizedBox(height: 14),

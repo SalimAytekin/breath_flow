@@ -53,7 +53,6 @@ class ProgressTab extends StatelessWidget {
     final streak = progress.weeksStreak(profile.daysPerWeek, now);
     final breathsThisWeek = progress.mindInWeek(now).length;
     Widget page(Widget child, {double top = 0}) => Padding(padding: EdgeInsets.fromLTRB(GlassSpace.page, top, GlassSpace.page, 0), child: child);
-    final meadow = ProgressMeadow(weeks: MeadowWeek.of(progress, now), goal: profile.daysPerWeek);
     return EvTabEntrance(
       tab: EvenlyTabs.progress,
       child: GlassAtmosphere(
@@ -64,15 +63,13 @@ class ProgressTab extends StatelessWidget {
             children: evStaggered([
               GlassHeader(overline: 'ev.nav.progress'.tr(), title: 'ev.progress.title'.tr(), onProfile: scope?.openProfile),
               if (!hasBody) ...[
-                const SizedBox(height: 8),
-                meadow,
-                page(MeadowLegend(goal: profile.daysPerWeek, light: false), top: 10),
-                page(ProgressFirstStep(due: due), top: GlassSpace.section - 6),
+                ProgressSprout(breaths: progress.mindSessions),
+                page(ProgressFirstStep(due: due), top: 4),
                 if (hasMind) ...[GlassSection('ev.progress.breathTitle'.tr()), page(ProgressTotals(progress: progress))],
               ] else ...[
                 page(_Headline(streak: streak, sessions: progress.bodySessions), top: 18),
-                meadow,
-                page(MeadowLegend(goal: profile.daysPerWeek), top: 10),
+                const SizedBox(height: 10),
+                MeadowExplorer(progress: progress, goal: profile.daysPerWeek, now: now),
                 page(TodayWeek(progress: progress, planned: profile.weekdays, goal: profile.daysPerWeek), top: 18),
                 // Nefes ayrı yazılır: haftalık antrenman hedefine sayılmaz.
                 if (breathsThisWeek > 0) page(Text('ev.progress.weekBreaths'.tr(args: ['$breathsThisWeek']), style: GlassType.soft), top: 10),
@@ -157,8 +154,8 @@ class _Headline extends StatelessWidget {
   );
 }
 
-/// Yeni kullanıcı: çayırın altında kısa açıklama, ilk ulaşılabilir rozet ve
-/// sıradaki seansa giden doğru bağlantı.
+/// Yeni kullanıcı: filizin altında kısa açıklama, sıradaki seansa giden doğru
+/// bağlantı ve ilk ulaşılabilir rozet.
 class ProgressFirstStep extends StatelessWidget {
   final int? due;
   const ProgressFirstStep({super.key, required this.due});
@@ -174,22 +171,8 @@ class ProgressFirstStep extends StatelessWidget {
         Text('ev.progress.startTitle'.tr(), style: GlassType.hero),
         const SizedBox(height: 8),
         Text('ev.progress.startBody'.tr(), style: GlassType.body),
-        if (next != null) ...[
-          const SizedBox(height: 14),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Icon(Icons.emoji_events_outlined, size: 20, color: GlassColors.amber),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'ev.progress.firstBadge'.tr(args: ['ev.badge.${next.m.name}'.tr(), 'ev.badge.${next.m.name}Sub'.tr()]),
-                  style: GlassType.soft,
-                ),
-              ),
-            ],
-          ),
-        ],
+        const SizedBox(height: 16),
+        MeadowLegend(goal: context.read<BodyProfile>().daysPerWeek),
         const SizedBox(height: 20),
         GlassButton(
           (journey ? 'ev.progress.openNext' : 'ev.progress.pickProgram').tr(),
@@ -206,6 +189,7 @@ class ProgressFirstStep extends StatelessWidget {
             onPressed: () => openCheckpoint(context, week),
           ),
         ],
+        if (next != null) ...[const SizedBox(height: 26), BadgeLight(title: 'ev.badge.next'.tr(), state: next)],
       ],
     );
   }
