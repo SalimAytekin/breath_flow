@@ -20,13 +20,28 @@
    gereksiz bir devam kaydı bırakıyordu.
 
 ## Karar bekleyenler
-1. **Arka plan:** duraklatmadan uygulamadan çıkılırsa (arama, bildirim) antrenman kendiliğinden
-   durmuyor; tempo sayacı ve ses sürebiliyor. Duraklatılmışken çıkıp dönmek doğru çalışıyor.
+1. ~~Arka plan~~: onaylandı ve uygulandı, aşağıya bakın.
 2. **Almanca ve İspanyolca güvenlik metinleri İngilizce:** `ev.pain.*` ve bazı oynatıcı
    metinleri bu iki dilde çevrilmemiş. Tıbbi içerik olduğu için dokunulmadı.
 3. Duraklatmada kamera görüntüsü açık kalıyor, yalnız sayım duruyor.
 
-## Sonraki aşama için: plank görselleri
+## Otomatik duraklatma (`workout_interruptions.dart`)
+| Durum | Android | iOS |
+|---|---|---|
+| Uygulamadan çıkma, ekran kilidi | hemen durur | hemen durur |
+| Bildirim paneli, izin penceresi, denetim merkezi | durmaz | 5 sn'den kısa ise durmaz |
+| Tam ekran arama | hemen durur | 5 sn sonra (`inactive`) ya da ses kesintisiyle hemen |
+| Uygulamadan çıkmadan yanıtlanan arama | algılanmaz (sistem bildirmez) | ses oturumu kesintisiyle durur |
+| Sistem kamerayı aldı | - | 1 sn sonra durur |
+
+Dönüşte duraklatma penceresi açıktır; kamera yeniden açılır ama "Devam et"ten sonra kişi yeniden
+görülüp kalibre olmadan sayım başlamaz. Açık olan ağrı ya da onay penceresi aynen kalır.
+Ses oturumu yalnız dinlenir, ayarına dokunulmaz. Gerçek telefonda arama denenmedi.
+
+## Yapılacaklar: hareket görselleri
+Plank, duvarda plank ve yan plank düzeltilecek. Sonra bütün hareketlerin başlangıç ve bitiş görseli,
+kimliği, varyasyonu ve açıklaması birlikte incelenecek.
+
 - `plank`: ilk kare (`plank.webp`) dizler havada, metne uygun. İkinci kare (`plank_b.webp`)
   dizler yerde. Oynatıcı iki kareyi sırayla gösterdiği için tam plank sırasında dizli sürüm
   görünüyor. Kimlik ve metin doğru, eşleşmeyen ikinci kare. Dizli sürümün ayrı bir hareket
