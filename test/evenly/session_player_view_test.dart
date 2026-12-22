@@ -9,6 +9,7 @@ import 'package:breathe_flow/features/body/domain/body_models.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
 import 'package:breathe_flow/features/body/ui/player_gauges.dart';
 import 'package:breathe_flow/features/body/ui/player_picture.dart';
+import 'package:breathe_flow/features/body/ui/player_picture_bounds.dart';
 import 'package:breathe_flow/features/body/ui/session_player_screen.dart';
 import 'package:breathe_flow/features/body/ui/session_player_view.dart';
 import 'package:breathe_flow/features/coach/ui/coach_launcher.dart';
@@ -90,7 +91,7 @@ void _check(WidgetTester t, String where, Size size) {
   _pauseRect ??= panel;
   expect(panel, _pauseRect, reason: '$where: duraklatma yer değiştirdi');
   expect(panel.center.dx, closeTo(size.width / 2, 0.6), reason: where);
-  final top = size.height - 16 - 6 - SessionPlayerView.panelHeight;
+  final top = size.height - 16 - 6 - (size.height < 700 ? 76 : 84);
 
   final texts = <(String, Rect)>[];
   for (final e in find.descendant(of: view, matching: find.byType(RichText)).evaluate()) {
@@ -114,11 +115,20 @@ void _check(WidgetTester t, String where, Size size) {
     }
   }
 
-  // Görsel: tam kare, kırpılmadan, yazılara ve halkaya değmeden.
+  // Görsel: kişi bütün pozlarıyla kutunun içinde; yazılara ve halkaya değmeden.
   for (final e in find.byKey(const ValueKey('player-picture')).evaluate()) {
     final r = t.getRect(find.byWidget(e.widget));
-    expect(r.width / r.height, closeTo(4 / 3, 0.02), reason: '$where: görsel oranı');
-    expect(r.width, greaterThanOrEqualTo(size.width * (size.height < 700 ? 0.30 : (t.platformDispatcher.textScaleFactor > 1.3 ? 0.8 : 0.9))), reason: '$where: görsel küçük kaldı ${r.size}');
+    final id = _c(t).item.exercise.id;
+    final photo = PlayerPicture.place(id, r.size), f = PlayerPicture.figureFraction(id);
+    expect(photo.width / photo.height, closeTo(4 / 3, 0.01), reason: '$where: görsel oranı');
+    final body = Rect.fromLTRB(f.left * photo.width, f.top * photo.height, f.right * photo.width, f.bottom * photo.height).shift(photo.topLeft);
+    expect(
+      body.left >= -0.5 && body.top >= -0.5 && body.right <= r.width + 0.5 && body.bottom <= r.height + 0.5,
+      isTrue,
+      reason: '$where: kişi kırpıldı $body / ${r.size}',
+    );
+    final least = size.height < 700 ? 0.42 : (t.platformDispatcher.textScaleFactor > 1.3 ? 0.8 : 0.9);
+    expect(photo.width, greaterThanOrEqualTo(size.width * least), reason: '$where: görsel küçük kaldı ${photo.size}');
     for (final (s, tr) in texts) {
       final o = tr.intersect(r);
       expect(o.width > 1 && o.height > 1, isFalse, reason: '$where: "$s" görselin üstünde');
@@ -223,7 +233,7 @@ void main() {
     expect(gauge().value, closeTo(reps / 12, 1e-9));
     expect(find.text('$reps'), findsOneWidget);
     expect(find.text('/ 12'), findsOneWidget);
-    expect(find.text('ev.player.tempoNote'.tr(args: ['$per'])), findsOneWidget, reason: 'sayımın tempo olduğu yazmalı');
+    expect(find.text('ev.player.paced'.tr()), findsOneWidget, reason: 'sayımın tempo olduğu yazmalı');
 
     await _tap(t, 'ev.player.doneSet'.tr());
     expect(find.byType(PlayerGauge), findsNothing, reason: 'dinlenmede dikey çubuk yok');
@@ -351,10 +361,52 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
-  test('her karenin maskesi var', () {
+  testWidgets('ilerleme göstergesi yalnız hareket sürerken görünür', (t) async {
+    await _open(t, [_it('dumbbell_single_leg_rdl', sets: 1), _it('squat')]);
+    final gauge = find.byType(PlayerGauge);
+    expect(gauge, findsNothing, reason: 'hazırlık');
+    await _tap(t, 'ev.player.startNow'.tr());
+    expect(gauge, findsOneWidget);
+    await _tap(t, 'ev.player.doneSet'.tr());
+    expect(_c(t).restIsSideSwitch, isTrue);
+    expect(gauge, findsNothing, reason: 'taraf değiştirme');
+    await _tap(t, 'ev.player.startNow'.tr());
+    expect(gauge, findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('ses her durumda tek yerde: harekette panelde, dinlenmede üst çubukta', (t) async {
+    await _open(t, [_it('squat', sets: 1), _it('box_breathing', sets: 1), _it('plank')]);
+    final icon = find.byWidgetPredicate((w) => w is Icon && (w.icon == Icons.volume_up_rounded || w.icon == Icons.volume_off_rounded));
+    final pause = t.getRect(find.byKey(const ValueKey('player-pause')));
+    Future<void> toggles(String where, {required bool panel}) async {
+      expect(icon, findsOneWidget, reason: where);
+      expect(t.getRect(find.byKey(const ValueKey('player-pause'))), pause, reason: where);
+      final at = t.getCenter(icon);
+      expect(panel ? at.dx < 206 && at.dy > 800 : at.dx > 300 && at.dy < 80, isTrue, reason: '$where $at');
+      final on = t.widget<SessionPlayerView>(find.byType(SessionPlayerView)).voiceOn;
+      await t.tap(icon);
+      await t.pump(const Duration(milliseconds: 300));
+      expect(t.widget<SessionPlayerView>(find.byType(SessionPlayerView)).voiceOn, !on, reason: where);
+      expect(_c(t).paused, isFalse);
+    }
+
+    await toggles('hazırlık', panel: true);
+    await _tap(t, 'ev.player.startNow'.tr());
+    await toggles('hareket', panel: true);
+    await _tap(t, 'ev.player.doneSet'.tr());
+    expect(find.text('ev.player.sound'.tr()), findsNothing);
+    await toggles('dinlenme', panel: false);
+    await _tap(t, 'ev.player.startNow'.tr());
+    await toggles('nefes', panel: true);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  test('her karenin maskesi ve her hareketin kişi alanı var', () {
     for (final e in uxContent.exerciseList) {
       final frames = EvenlyAssets.exerciseFrames(e.id);
       expect(frames, isNotEmpty, reason: e.id);
+      expect(playerPictureBounds[e.id], isNotNull, reason: e.id);
       for (final f in frames) {
         expect(EvenlyAssets.has(EvenlyAssets.exerciseMask(f)), isTrue, reason: 'maske yok: $f (tool/exercise_masks.py)');
       }
