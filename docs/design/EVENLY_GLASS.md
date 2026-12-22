@@ -54,13 +54,20 @@ Aynı cam, aynı yazı ve boşluklar; farkı ışık ve sahnedir (`mind_scene.da
 - Her sap bir hafta, her yaprak çifti bir antrenman, kesik çizgi haftalık hedef,
   uçtaki ışık tutturulan hafta. Nefesler toprağın altındaki amber halkalardır;
   hedefe sayılmadıkları için sap uzatmazlar.
-- En az 8, en çok 26 hafta. Sayılar `BodyProgress.inWeek` / `mindInWeek` ile gelir;
-  ekran kendi hesabını yapmaz. Boş hafta boş görünür, uyarı rengi almaz.
-- Dokunma ve kaydırma haftanın sayılarını okur; ekran okuyucuda haftalar arasında
-  artır/azalt ile gezilir.
-- Hiç antrenman yokken silik saplar ne büyüyeceğini gösterir; sıfır yazılmaz.
-- Kontrol testi: başlangıç halkasından bugünün ışığına bir yol; dokununca bütün
-  ölçümler açılır. Gerileyen test de aynı açıklıkla gösterilir.
+- Varsayılan son 8 hafta; 12 ve 26 yalnız gösterecek geçmiş varsa sunulur. Sayılar
+  `BodyProgress.inWeek` / `mindInWeek` ile gelir; ekran kendi hesabını yapmaz.
+  Boş hafta boş görünür, uyarı rengi almaz.
+- Dokunma ve yatay sürükleme haftayı seçer; seçili hafta ışık sütunundadır, kalan
+  saplar geri çekilir. Ekran okuyucuda haftalar artır/azalt ile gezilir.
+- Yeni antrenmanda bu haftanın sapı kaldığı boydan uzar (1,5 sn, bir kez).
+  "Hareketi azalt" açıksa son hâl doğrudan gelir.
+- Hiç antrenman yokken çayır yerine tek filiz (`ProgressSprout`) çizilir.
+- Takvim haftası (bütün antrenmanlar) ile yolculuk haftası (yalnız plan seansları,
+  takvimden bağımsız) farklı sayılardır; ikisine birden "bu hafta" denmez.
+- Kontrol testi: her ölçüm bir sütun, kesik çizgi başlangıç. Kaydırma çubuğuna
+  benzeyen yatay çizgi ve topuz kullanılmaz. Gerileyen test de aynı açıklıkla görünür.
+- `EvTrendChart`: altta tarihler, üstte seçili ölçümün tarihi ve değeri.
+- Rozetler kendi simgeleriyle dizilir; dokunulanın adı ve koşulu üstte okunur.
 
 ## Yapı taşları
 
