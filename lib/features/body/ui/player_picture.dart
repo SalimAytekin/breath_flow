@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
@@ -6,12 +7,16 @@ import 'package:flutter/material.dart';
 import '../../../evenly/assets/evenly_assets.dart';
 import '../domain/body_models.dart';
 import 'exercise_media.dart';
+import 'player_picture_bounds.dart';
 
-/// Oynatıcıdaki hareket görseli: karenin tamamı, kırpılmadan.
+/// Oynatıcıdaki hareket görseli.
 ///
-/// Fotoğrafların gri stüdyo zemini ekrana karışsın diye yalnız zemin yeşile boyanır ve
-/// kenarlarda erir. Kişi ve ekipman `exercise_masks/<kare>.webp` maskesiyle ayrılır;
-/// renkleri, oranları ve kare sırası aynen kalır. Maske yoksa fotoğraf olduğu gibi çizilir.
+/// Fotoğrafların gri stüdyo zemini ekrana karışsın diye yalnız zemin yeşile boyanır, ışığı
+/// ekranın kenarına kadar sürer; fotoğraftaki gerçek yer gölgesi belirginleştirilir. Kişi,
+/// ekipman ve minder maskeyle ayrılır ([EvenlyAssets.exerciseMask]); renkleri, oranları ve kare
+/// sırası aynen kalır. Maske yoksa fotoğraf olduğu gibi çizilir.
+///
+/// Kişi hiçbir zaman kırpılmaz ([figureFraction]); yer darsa yalnız boş zemin kısalır.
 ///
 /// Pozlar [ExerciseMedia] ile aynı ritimde yer değiştirir; "Hareketi azalt" açıksa ya da
 /// [animate] kapalıysa ilk poz durur.
@@ -24,6 +29,50 @@ class PlayerPicture extends StatefulWidget {
   const PlayerPicture({super.key, required this.exercise, required this.tint, this.animate = true});
 
   static const aspect = 4 / 3;
+
+  /// Kişi, bütün pozlarıyla, fotoğrafın neresinde (0–1).
+  static Rect figureFraction(String id) {
+    final (l, t, r, b) = playerPictureBounds[id] ?? (0, 0, 1000, 1000);
+    return Rect.fromLTRB(l / 1000, t / 1000, r / 1000, b / 1000);
+  }
+
+  static const _above = 0.012, _below = 0.035; // baş üstü ve ayak altı payı (fotoğraf genişliğine göre)
+
+  /// En çok bu genişlikte çizilir: kişi ekrana sığdıkça biraz yakınlaşır.
+  static double _maxWidth(Rect f, double width) => math.min(width * 1.12, math.max(width, width * 0.95 / f.width));
+
+  /// Bu genişlikte tam kare için gereken yükseklik.
+  static double fullHeight(String id, double width) => _maxWidth(figureFraction(id), width) / aspect;
+
+  /// Bu genişlikte kişiyi en büyük gösteren en kısa yükseklik.
+  static double figureHeight(String id, double width) {
+    final f = figureFraction(id);
+    return _maxWidth(f, width) * (f.height / aspect + _above + _below);
+  }
+
+  /// [box] içinde fotoğrafın yeri. Kişi hep kutunun içindedir; taşan yalnız boş zemindir.
+  static Rect place(String id, Size box) {
+    final f = figureFraction(id);
+    final w = math.min(_maxWidth(f, box.width), box.height / (f.height / aspect + _above + _below));
+    final h = w / aspect;
+    double x = (box.width - w) / 2, y;
+    if (w > box.width) {
+      // Yakınlaşınca kişi ortalanır ama zemin kenarda bitmez.
+      x = (box.width / 2 - f.center.dx * w).clamp(box.width - w, 0.0);
+    } else if (w < box.width * 0.97) {
+      // Dar ekranda yanlarda zaten zemin sürer: kişi tam ortada durur.
+      x = box.width / 2 - f.center.dx * w;
+    }
+    if (h <= box.height) {
+      y = (box.height - h) / 2;
+    } else {
+      final top = f.top * h - _above * w, bottom = (1 - f.bottom) * h - _below * w;
+      final spare = top + bottom;
+      y = -(h - box.height) * (spare <= 0 ? 0.5 : (top / spare).clamp(0.0, 1.0));
+    }
+    return Rect.fromLTWH(x, y, w, h);
+  }
+
   static const cycle = Duration(milliseconds: 3000);
 
   @override
@@ -150,13 +199,17 @@ class PlayerPictureState extends State<PlayerPicture> with SingleTickerProviderS
     if (!_hasPhoto) return ExerciseMedia(exercise: widget.exercise, radius: 24, animate: widget.animate);
     return LayoutBuilder(
       builder: (context, box) {
-        final size = applyBoxFit(BoxFit.contain, const Size(4, 3), box.biggest).destination;
-        _prepare(size.width, size.width < MediaQuery.sizeOf(context).width * 0.97);
-        return Center(
-          child: Semantics(
-            image: true,
-            label: widget.exercise.name.of(Localizations.localeOf(context).languageCode),
-            child: RepaintBoundary(child: CustomPaint(key: const ValueKey('player-picture'), size: size, painter: _FramesPainter(_frames, _clock))),
+        final size = box.biggest;
+        final photo = PlayerPicture.place(widget.exercise.id, size);
+        _prepare(photo.width, photo.width < size.width * 0.97);
+        return Semantics(
+          image: true,
+          label: widget.exercise.name.of(Localizations.localeOf(context).languageCode),
+          child: RepaintBoundary(
+            child: CustomPaint(
+              painter: _StudioPainter(photo, widget.tint),
+              child: CustomPaint(key: const ValueKey('player-picture'), size: size, painter: _FramesPainter(_frames, _clock, photo)),
+            ),
           ),
         );
       },
@@ -185,11 +238,23 @@ Future<ui.Image> composePlayerFrame(ui.Image photo, ui.Image? mask, Color tint, 
     );
   }
 
+  // Dosyanın üst yarısı maske, alt yarısı gölge haritasıdır.
+  final half = mask == null ? Rect.zero : Offset.zero & Size(mask.width.toDouble(), mask.height / 2);
   canvas.saveLayer(r, Paint());
   canvas.drawImage(photo, Offset.zero, mask == null ? hq : (Paint()..colorFilter = ColorFilter.mode(tint, BlendMode.modulate)));
-  fade(Alignment.topCenter, Alignment.bottomCenter, const [0, 0.13, 0.34, 0.80, 0.91, 1]);
+  if (mask != null) {
+    canvas.drawImageRect(
+      mask,
+      half.shift(Offset(0, half.height)),
+      r,
+      Paint()
+        ..blendMode = BlendMode.multiply
+        ..filterQuality = FilterQuality.medium,
+    );
+  }
+  fade(Alignment.topCenter, Alignment.bottomCenter, const [0, 0.10, 0.30, 0.90, 0.96, 1]);
   // Tam genişlikte zemin ekranın kenarına kadar sürer; dar kaldıysa yanlar da erir.
-  if (sideFade) fade(Alignment.centerLeft, Alignment.centerRight, const [0, 0.12, 0.32, 0.68, 0.88, 1]);
+  if (sideFade) fade(Alignment.centerLeft, Alignment.centerRight, const [0, 0.10, 0.28, 0.72, 0.90, 1]);
   canvas.restore();
 
   if (mask != null) {
@@ -197,7 +262,7 @@ Future<ui.Image> composePlayerFrame(ui.Image photo, ui.Image? mask, Color tint, 
     canvas.drawImage(photo, Offset.zero, hq);
     canvas.drawImageRect(
       mask,
-      Offset.zero & Size(mask.width.toDouble(), mask.height.toDouble()),
+      half.deflate(0.5),
       r,
       Paint()
         ..blendMode = BlendMode.dstIn
@@ -214,12 +279,13 @@ Future<ui.Image> composePlayerFrame(ui.Image photo, ui.Image? mask, Color tint, 
 class _FramesPainter extends CustomPainter {
   final List<ui.Image> frames;
   final Animation<double> clock;
-  _FramesPainter(this.frames, this.clock) : super(repaint: clock);
+  final Rect photo;
+  _FramesPainter(this.frames, this.clock, this.photo) : super(repaint: clock);
 
   @override
   void paint(Canvas canvas, Size size) {
     if (frames.isEmpty) return;
-    final dst = Offset.zero & size;
+    final dst = photo;
     void draw(ui.Image i, Paint p) =>
         canvas.drawImageRect(i, Offset.zero & Size(i.width.toDouble(), i.height.toDouble()), dst, p..filterQuality = FilterQuality.medium);
     if (frames.length < 2) return draw(frames.first, Paint());
@@ -241,5 +307,44 @@ class _FramesPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_FramesPainter old) => old.frames != frames || old.clock != clock;
+  bool shouldRepaint(_FramesPainter old) => old.frames != frames || old.clock != clock || old.photo != photo;
+}
+
+/// Fotoğrafın eriyen kenarlarının arkasında aynı stüdyo sürer: duvar yukarıda söner,
+/// aydınlık zemin ayakların altından aşağı doğru yumuşakça kararır.
+class _StudioPainter extends CustomPainter {
+  final Rect photo;
+  final Color tint;
+  const _StudioPainter(this.photo, this.tint);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    Color lit(double grey) => Color.from(alpha: 1, red: tint.r * grey, green: tint.g * grey, blue: tint.b * grey);
+    final wall = lit(0.51), floor = lit(0.575);
+    final top = math.min(photo.top, 0.0) - 90, bottom = math.min(photo.bottom, size.height + 24) + 96;
+    final r = Rect.fromLTRB(0, top, size.width, bottom);
+    double at(double y) => ((y - top) / r.height).clamp(0.0, 1.0);
+    final a = at(photo.top + photo.height * 0.30), b = at(photo.top + photo.height * 0.72), c = at(math.min(photo.bottom, size.height) - 2);
+    canvas.drawRect(
+      r,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: [0, a * 0.5, a, math.max(a, b), math.max(b, c), c + (1 - c) * 0.45, 1],
+          colors: [
+            wall.withValues(alpha: 0),
+            wall.withValues(alpha: 0.5),
+            wall,
+            wall,
+            floor,
+            floor.withValues(alpha: 0.42),
+            floor.withValues(alpha: 0),
+          ],
+        ).createShader(r),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_StudioPainter old) => old.photo != photo || old.tint != tint;
 }
