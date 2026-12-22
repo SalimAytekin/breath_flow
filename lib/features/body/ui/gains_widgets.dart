@@ -2,7 +2,10 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../evenly/glass/evenly_glass.dart';
+import '../../../evenly/progress/progress_growth.dart' show BadgeMedal;
 import '../../../evenly/theme/evenly_theme.dart';
+import '../../../evenly/widgets/ev_sheet.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
 import '../application/gains.dart';
@@ -33,8 +36,8 @@ class _GainsTimelineCardState extends State<GainsTimelineCard> {
     final g = goals.contains(_goal) ? _goal! : goals.first;
     final current = widget.week == null ? null : Gains.stageFor(widget.week!);
     final delta = widget.showImprovement ? Gains.bestImprovement(context.watch<BodyProgress>().checkpoints) : null;
-    return EvCard(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -60,28 +63,16 @@ class _GainsTimelineCardState extends State<GainsTimelineCard> {
               last: s == GainStage.late,
             ),
           const SizedBox(height: 4),
-          Text('ev.gain.note'.tr(), style: EvenlyText.small),
+          Text('ev.gain.note'.tr(), style: GlassType.soft),
           if (delta != null) ...[
             const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: EvenlyColors.surfaceMove, borderRadius: BorderRadius.circular(14)),
-              child: Row(
-                children: [
-                  const Icon(Icons.trending_up_rounded, color: EvenlyColors.move),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text('ev.gain.sinceStart'.tr().upperIn(context), style: EvenlyText.overline.copyWith(color: EvenlyColors.move)),
-                        Text('ev.gain.testDelta'.tr(args: [checkName(delta.test), '${delta.from}', '${delta.to}']), style: EvenlyText.bodyStrong),
-                      ],
-                    ),
-                  ),
-                  if (delta.percent != null) EvTag('+${delta.percent}%'),
-                ],
-              ),
+            Text('ev.gain.sinceStart'.tr(), style: GlassType.soft),
+            Text(
+              [
+                'ev.gain.testDelta'.tr(args: [checkName(delta.test), '${delta.from}', '${delta.to}']),
+                if (delta.percent != null) '+${delta.percent}%',
+              ].join('  '),
+              style: GlassType.strong(16),
             ),
           ],
         ],
@@ -103,7 +94,7 @@ class _StageRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final now = state == 1;
     final past = state == -1;
-    final dot = now ? EvenlyColors.move : (past ? EvenlyColors.move.withValues(alpha: 0.5) : EvenlyColors.line);
+    final dot = now ? GlassColors.mint : (past ? GlassColors.mint.withValues(alpha: 0.5) : GlassColors.trackOff);
     return IntrinsicHeight(
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -121,9 +112,9 @@ class _StageRow extends StatelessWidget {
                     color: now || past ? dot : Colors.transparent,
                     border: Border.all(color: dot, width: 2),
                   ),
-                  child: past ? const Icon(Icons.check_rounded, size: 8, color: EvenlyColors.onMove) : null,
+                  child: past ? const Icon(Icons.check_rounded, size: 8, color: GlassColors.onMint) : null,
                 ),
-                if (!last) Expanded(child: Container(width: 2, margin: const EdgeInsets.symmetric(vertical: 3), color: EvenlyColors.line)),
+                if (!last) Expanded(child: Container(width: 2, margin: const EdgeInsets.symmetric(vertical: 3), color: GlassColors.trackOff)),
               ],
             ),
           ),
@@ -138,13 +129,13 @@ class _StageRow extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Text(Gains.stageLabel(stage).tr(),
-                            style: EvenlyText.overline.copyWith(color: now ? EvenlyColors.move : EvenlyColors.textMuted)),
+                            style: GlassType.strong(14).copyWith(color: now ? GlassColors.mintText : GlassColors.textSoft)),
                       ),
-                      if (now) ...[const SizedBox(width: 8), EvTag('ev.gain.youAreHere'.tr())],
+                      if (now) Text(' · ${'ev.gain.youAreHere'.tr()}', style: GlassType.strong(14).copyWith(color: GlassColors.mintText)),
                     ],
                   ),
                   const SizedBox(height: 4),
-                  Text(text, style: EvenlyText.body.copyWith(color: now ? EvenlyColors.text : EvenlyColors.textBody)),
+                  Text(text, style: GlassType.body.copyWith(color: now ? EvenlyColors.text : null)),
                 ],
               ),
             ),
@@ -190,101 +181,128 @@ List<MilestoneState> milestonesOf(BuildContext context, {bool listen = true}) {
   return (last, next);
 }
 
-/// Tüm rozetler.
+/// Tüm rozetler: sıradakiler koşulu ve ilerlemesiyle, kazanılanlar yan yana.
+/// Dokununca rozetin kendisi açılır.
 class BadgesScreen extends StatelessWidget {
   const BadgesScreen({super.key});
 
   @override
-  Widget build(BuildContext context) => EvPage(
-        title: 'ev.badge.title'.tr(),
-        child: ListView(
-          padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 32),
-          children: const [BadgesGrid()],
-        ),
-      );
-}
-
-/// Rozet ızgarası: kazanılanlar renkli, sıradakiler ilerleme çubuğuyla.
-class BadgesGrid extends StatelessWidget {
-  const BadgesGrid({super.key});
-
-  @override
   Widget build(BuildContext context) {
     final all = milestonesOf(context);
-    final done = all.where((m) => m.done).length;
-    return EvCard(
-      padding: const EdgeInsets.fromLTRB(12, 14, 12, 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+    final done = [for (final m in all) if (m.done) m];
+    // En yakın olan önce.
+    final ahead = [for (final m in all) if (!m.done) m]..sort((a, b) => b.ratio.compareTo(a.ratio));
+    return EvPage(
+      title: 'ev.badge.title'.tr(),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 32),
         children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 4),
-            child: Text('ev.badge.count'.tr(args: ['$done', '${all.length}']), style: EvenlyText.caption),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text('${done.length}', style: GlassType.strong(48)),
+              const SizedBox(width: 8),
+              Text('/ ${all.length}', style: GlassType.strong(20).copyWith(color: GlassColors.textSoft)),
+            ],
           ),
-          const SizedBox(height: 10),
-          LayoutBuilder(builder: (context, c) {
-            final cols = c.maxWidth > 360 ? 4 : 3;
-            final w = (c.maxWidth - (cols - 1) * 8) / cols;
-            return Wrap(
-              spacing: 8,
-              runSpacing: 12,
-              children: [for (final m in all) SizedBox(width: w, child: BadgeTile(state: m))],
-            );
-          }),
+          if (ahead.isNotEmpty) ...[
+            const SizedBox(height: 20),
+            Semantics(header: true, child: Text('ev.badge.ahead'.tr(), style: GlassType.section)),
+            const SizedBox(height: 6),
+            for (final m in ahead)
+              GlassTouch(
+                borderRadius: BorderRadius.circular(20),
+                onTap: () => showBadgeSheet(context, m),
+                child: Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: _AheadRow(state: m)),
+              ),
+          ],
+          if (done.isNotEmpty) ...[
+            const SizedBox(height: 26),
+            Semantics(header: true, child: Text('ev.badge.earned'.tr(), style: GlassType.section)),
+            const SizedBox(height: 16),
+            LayoutBuilder(
+              builder: (context, c) {
+                final scale = MediaQuery.textScalerOf(context).scale(1);
+                final cols = c.maxWidth / scale < 260 ? 2 : 3;
+                final w = (c.maxWidth - (cols - 1) * 10) / cols;
+                return Wrap(
+                  spacing: 10,
+                  runSpacing: 22,
+                  children: [
+                    for (final m in done)
+                      SizedBox(
+                        width: w,
+                        child: GlassTouch(
+                          borderRadius: BorderRadius.circular(20),
+                          onTap: () => showBadgeSheet(context, m),
+                          child: Column(
+                            children: [
+                              BadgeMedal(m, size: 72, halo: false),
+                              const SizedBox(height: 8),
+                              Text('ev.badge.${m.m.name}'.tr(), style: GlassType.strong(15).copyWith(height: 1.2), textAlign: TextAlign.center),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+          ],
         ],
       ),
     );
   }
 }
 
-class BadgeTile extends StatelessWidget {
+class _AheadRow extends StatelessWidget {
   final MilestoneState state;
-  final bool highlight;
-  const BadgeTile({super.key, required this.state, this.highlight = false});
+  const _AheadRow({required this.state});
 
   @override
-  Widget build(BuildContext context) {
-    final done = state.done;
-    final name = 'ev.badge.${state.m.name}'.tr();
-    final sub = 'ev.badge.${state.m.name}Sub'.tr();
-    return Tooltip(
-      message: sub,
-      triggerMode: TooltipTriggerMode.tap,
-      child: Semantics(
-        label: '$name. $sub${done ? '' : ' ${state.current}/${state.target}'}',
-        excludeSemantics: true,
+  Widget build(BuildContext context) => Row(
+    children: [
+      BadgeMedal(state, size: 58),
+      const SizedBox(width: 16),
+      Expanded(
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: 52,
-              height: 52,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: done
-                    ? const LinearGradient(colors: [EvenlyColors.moveStrong, EvenlyColors.breath], begin: Alignment.topLeft, end: Alignment.bottomRight)
-                    : null,
-                color: done ? null : EvenlyColors.surfaceHigh,
-                border: Border.all(color: done ? Colors.transparent : EvenlyColors.line),
-                boxShadow: highlight ? [BoxShadow(color: EvenlyColors.breath.withValues(alpha: 0.5), blurRadius: 18)] : null,
-              ),
-              child: Icon(milestoneIcon(state.m), color: done ? EvenlyColors.onMove : EvenlyColors.textFaint, size: 24),
-            ),
-            const SizedBox(height: 6),
-            Text(name,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: EvenlyText.small.copyWith(color: done ? EvenlyColors.text : EvenlyColors.textMuted, fontWeight: FontWeight.w600)),
-            if (!done) ...[
-              const SizedBox(height: 4),
-              SizedBox(width: 40, child: EvProgressBar(state.ratio, height: 3)),
-            ],
+            Text('ev.badge.${state.m.name}'.tr(), style: GlassType.strong(16)),
+            Text('ev.badge.${state.m.name}Sub'.tr(), style: GlassType.soft),
           ],
         ),
       ),
-    );
-  }
+      const SizedBox(width: 12),
+      Text('ev.badge.count'.tr(args: ['${state.current}', '${state.target}']), style: GlassType.strong(15)),
+    ],
+  );
 }
+
+/// Tek rozetin penceresi: simge, koşul ve gerçek ilerleme.
+Future<void> showBadgeSheet(BuildContext context, MilestoneState m) => showEvSheet<void>(
+  context,
+  builder:
+      (_) => SingleChildScrollView(
+        child: Column(
+          children: [
+            const SizedBox(height: 12),
+            BadgeMedal(m, size: 112),
+            const SizedBox(height: 18),
+            Text('ev.badge.${m.m.name}'.tr(), style: GlassType.hero, textAlign: TextAlign.center),
+            const SizedBox(height: 6),
+            Text('ev.badge.${m.m.name}Sub'.tr(), style: GlassType.body.copyWith(fontSize: 16), textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+            if (m.done)
+              Text('ev.badge.earnedState'.tr(), style: GlassType.strong(16).copyWith(color: GlassColors.mintText))
+            else
+              Text('ev.badge.count'.tr(args: ['${m.current}', '${m.target}']), style: GlassType.strong(24)),
+            const SizedBox(height: 20),
+          ],
+        ),
+      ),
+);
 
 /// Bugün: hafta başında geçen haftanın kısa özeti.
 class WeekRecapCard extends StatelessWidget {

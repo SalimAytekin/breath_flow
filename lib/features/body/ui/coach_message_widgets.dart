@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../../evenly/widgets/ev_coach.dart';
 import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
+import '../../../evenly/widgets/ev_sheet.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../services/notification_service.dart';
 import '../application/body_state.dart';
@@ -254,7 +255,12 @@ class _JourneyReminderTileState extends State<JourneyReminderTile> {
 
   Future<void> _pickTime() async {
     final p = _prefs!;
-    final t = await showTimePicker(context: context, initialTime: TimeOfDay(hour: p.hour, minute: p.minute));
+    final t = await showEvTimePicker(
+      context,
+      title: 'ev.reminder.tile'.tr(),
+      initial: TimeOfDay(hour: p.hour, minute: p.minute),
+      action: 'ev.sleep.pick'.tr(),
+    );
     if (t == null || !mounted) return;
     await _apply(p.copyWith(hour: t.hour, minute: t.minute, on: true));
   }
@@ -265,8 +271,8 @@ class _JourneyReminderTileState extends State<JourneyReminderTile> {
     if (p == null) return const SizedBox.shrink();
     final time = MaterialLocalizations.of(context).formatTimeOfDay(TimeOfDay(hour: p.hour, minute: p.minute), alwaysUse24HourFormat: true);
     final day = p.days.map((d) => weekdayShort(context, d)).join(', ');
-    return EvCard(
-      padding: const EdgeInsets.fromLTRB(16, 10, 8, 10),
+    return GlassTouch(
+      borderRadius: BorderRadius.circular(18),
       onTap: _busy || !p.on ? null : _pickTime,
       child: Row(
         children: [
@@ -276,8 +282,8 @@ class _JourneyReminderTileState extends State<JourneyReminderTile> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('ev.reminder.tile'.tr(), style: EvenlyText.bodyStrong),
-                Text(p.on ? 'ev.reminder.when'.tr(args: [day, time]) : 'ev.reminder.off'.tr(), style: EvenlyText.small),
+                Text('ev.reminder.tile'.tr(), style: GlassType.strong(16)),
+                Text(p.on ? 'ev.reminder.when'.tr(args: [day, time]) : 'ev.reminder.off'.tr(), style: GlassType.soft),
               ],
             ),
           ),

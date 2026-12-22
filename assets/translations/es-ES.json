@@ -2003,7 +2003,10 @@
       "fiftySub": "Finish 50 sessions",
       "lastEarned": "Última conseguida",
       "next": "Siguiente",
-      "seeAll": "Ver todas ({} / {})"
+      "seeAll": "Ver todas ({} / {})",
+      "earned": "Conseguidas",
+      "ahead": "Próximas",
+      "earnedState": "Conseguida"
     },
     "recap": {
       "title": "Your last week",
@@ -2408,7 +2411,12 @@
       "weekNote": "No es una semana natural: avanza cada {} sesiones.",
       "estEnd": "Estimated arrival: {}",
       "you": "you are here",
-      "freeUsed": "Has completado las {} primeras sesiones de tu recorrido. Tu plan está listo: siempre puedes ver la vista previa; para continuar necesitas Premium."
+      "freeUsed": "Has completado las {} primeras sesiones de tu recorrido. Tu plan está listo: siempre puedes ver la vista previa; para continuar necesitas Premium.",
+      "weekOf": "Semana {}",
+      "totalOf": "{} en total",
+      "stopIn": "Punto de control en {} semanas",
+      "stopInOne": "Punto de control la próxima semana",
+      "path": "Semanas"
     },
     "check": {
       "baselineTitle": "Starting test",
@@ -2476,7 +2484,10 @@
       "up": "Better",
       "same": "Same",
       "lower": "Lower today",
-      "weightPrompt": "You can also log your weight. It stays on this device only and is added to your chart."
+      "weightPrompt": "You can also log your weight. It stays on this device only and is added to your chart.",
+      "fromTo": "{} → {}",
+      "compareNote": "Valor inicial → hoy",
+      "resultsTitle": "Tus resultados"
     },
     "coachMsg": {
       "label": "Your coach",
@@ -2682,7 +2693,15 @@
       "nextMonth": "Mes siguiente",
       "wholeMonth": "Todo el mes",
       "none": "No hay sesiones con este filtro.",
-      "partial": "Parcial"
+      "partial": "Parcial",
+      "noneYet": "No hay registros este mes. Cada sesión que hagas aparecerá aquí.",
+      "showAll": "Ver todos los registros",
+      "detailDuration": "Duración",
+      "detailExercises": "Ejercicios",
+      "detailEffort": "Esfuerzo",
+      "detailPartial": "Esta sesión terminó antes de completarse.",
+      "detailCamera": "Usaste la cámara en esta sesión.",
+      "detailEnergy": "Energía estimada"
     },
     "resume": {
       "where": "{}: te quedaste en el paso {}/{}.",

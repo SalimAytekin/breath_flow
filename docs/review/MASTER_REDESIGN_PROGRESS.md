@@ -16,7 +16,7 @@ Başka bir oturum buradan devam edebilir: aşamalar sırayla, "Sıradaki görev"
 | 5 · Önizleme ve hareket değiştirme | Bitti |
 | 6 · Body alt ekranları | Bitti |
 | 7 · Mind alt ekranları | Bitti |
-| 8 · İlerleme alt ekranları | Bekliyor |
+| 8 · İlerleme alt ekranları | Bitti |
 | 9 · Profil, ayarlar, Premium | Bekliyor |
 | 10 · İlk açılış ve tanıtımlar | Bekliyor |
 | 11 · Metinler ve dört dil | Bekliyor |
@@ -127,3 +127,20 @@ kalan çeviri anahtarı testi düşürür. Görüntüler test motorundandır, ge
 - **Test sonuçları:** Yeni `mind_subscreens_test.dart` ve ilgili gruplar (yaklaşık 740 test) geçti; bir metin testi yeni büyük/küçük harfe göre daraltıldı.
 - **Görsel çıktılar:** `redesign_complete/07_mind/`.
 - **Gerçek cihazda doğrulanacaklar:** Nefes küresinin akıcılığı, tekerlek titreşimi, kilitli ekranda sesin sürmesi.
+
+## Aşama 8 — İlerleme alt ekranları
+
+- **Durum:** Tamamlandı.
+- **Tamamlanan işler:**
+  - Yolculuk haritası: hedefin fotoğrafı, bulunulan hafta büyük, sıradaki kontrol noktası; biten hafta yaprak, bugünkü filiz, gelecek boş halka. Haftalık plan artık iki kez yazmıyor.
+  - Kontrol testleri: hazırlık, test, süre ve sonuç ekranları; düğmeler hep altta görünür. Süre işlerken yalnız sayaç kalır. Hareketin başlangıç pozu, metinle birebir uyan görsel varsa gösterilir (tek ayak, Y-T-W ve otur-uzan için yok).
+  - Test sonucu: "başlangıç → bugün" ve sözle fark; gerileme de yazılır.
+  - Rozetler: sıradakiler gerçek ilerlemesiyle, kazanılanlar ayrı; dokununca rozet penceresi.
+  - Geçmiş: takvim kutusuz, nefes noktası görünür; satıra dokununca seans ayrıntısı (yalnız kayıtta olan değerler; kalori kilidi aynı). Boş ay ve boş filtre için ayrı metin.
+  - Antrenman hatırlatması saati uygulamanın saat penceresiyle seçilir.
+- **Değiştirilen dosyalar:** `checkpoint_screen.dart`, `journey_widgets.dart`, `gains_widgets.dart`, `coach_message_widgets.dart`, `history_screen.dart`, `progress_growth.dart`. Kullanılmayan `CheckpointDueCard` kaldırıldı.
+- **Davranış:** Yolculuk hesabı, test eşikleri, rozet kuralları ve kayıtlar değişmedi.
+- **Test sonuçları:** Yeni `progress_subscreens_test.dart` ve ilgili gruplar (yaklaşık 860 test) geçti.
+- **Görsel çıktılar:** `redesign_complete/08_progress/`.
+- **Eksik görseller:** Tek ayak duruş, Y-T-W ve otur-uzan test pozları.
+- **Gerçek cihazda doğrulanacaklar:** Test sayacının titreşimi, uzun haritada kaydırma akıcılığı.

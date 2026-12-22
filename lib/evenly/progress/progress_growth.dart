@@ -481,6 +481,23 @@ class BadgeLight extends StatelessWidget {
   }
 }
 
+/// Rozetin madalyası tek başına; [halo] kazanılanın çevresindeki ışık.
+class BadgeMedal extends StatelessWidget {
+  final MilestoneState state;
+  final double size;
+  final bool halo;
+  const BadgeMedal(this.state, {super.key, this.size = 64, this.halo = true});
+
+  @override
+  Widget build(BuildContext context) => SizedBox.square(
+    dimension: size,
+    child: CustomPaint(
+      painter: _MedalPainter(state.done ? 1 : state.ratio, state.done, halo: halo),
+      child: Icon(milestoneIcon(state.m), size: size * 0.42, color: state.done ? GlassColors.onMint : GlassColors.textSoft),
+    ),
+  );
+}
+
 class _MedalPainter extends CustomPainter {
   final double v;
   final bool done;

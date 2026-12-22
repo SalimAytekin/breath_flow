@@ -2016,7 +2016,10 @@
       "fiftySub": "Finish 50 sessions",
       "lastEarned": "Last earned",
       "next": "Next",
-      "seeAll": "See all ({} / {})"
+      "seeAll": "See all ({} / {})",
+      "earned": "Earned",
+      "ahead": "Up next",
+      "earnedState": "You earned this"
     },
     "recap": {
       "title": "Your last week",
@@ -2421,7 +2424,12 @@
       "weekNote": "Not a calendar week: it moves on after every {} sessions.",
       "estEnd": "Estimated arrival: {}",
       "you": "you are here",
-      "freeUsed": "You've completed the first {} sessions of your journey. Your plan is ready: you can always preview it; continuing needs Premium."
+      "freeUsed": "You've completed the first {} sessions of your journey. Your plan is ready: you can always preview it; continuing needs Premium.",
+      "weekOf": "Week {}",
+      "totalOf": "{} in total",
+      "stopIn": "Checkpoint in {} weeks",
+      "stopInOne": "Checkpoint next week",
+      "path": "Weeks"
     },
     "check": {
       "baselineTitle": "Starting test",
@@ -2489,7 +2497,10 @@
       "up": "Better",
       "same": "Same",
       "lower": "Lower today",
-      "weightPrompt": "You can also log your weight. It stays on this device only and is added to your chart."
+      "weightPrompt": "You can also log your weight. It stays on this device only and is added to your chart.",
+      "fromTo": "{} → {}",
+      "compareNote": "Starting value → today",
+      "resultsTitle": "Your results"
     },
     "coachMsg": {
       "label": "Your coach",
@@ -2695,7 +2706,15 @@
       "nextMonth": "Next month",
       "wholeMonth": "Whole month",
       "none": "No sessions for this filter.",
-      "partial": "Partial"
+      "partial": "Partial",
+      "noneYet": "Nothing this month. Every session you do shows up here.",
+      "showAll": "Show all entries",
+      "detailDuration": "Duration",
+      "detailExercises": "Exercises",
+      "detailEffort": "Effort",
+      "detailPartial": "This session ended before the last exercise.",
+      "detailCamera": "You used the camera in this session.",
+      "detailEnergy": "Estimated energy"
     },
     "resume": {
       "where": "{}: you stopped at step {}/{}.",

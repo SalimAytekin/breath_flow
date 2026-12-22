@@ -2021,7 +2021,10 @@
       "fiftySub": "50 seans tamamla",
       "lastEarned": "Son kazandığın",
       "next": "Sıradaki",
-      "seeAll": "Tümünü gör ({} / {})"
+      "seeAll": "Tümünü gör ({} / {})",
+      "earned": "Kazandıkların",
+      "ahead": "Sıradakiler",
+      "earnedState": "Kazandın"
     },
     "recap": {
       "title": "Geçen haftan",
@@ -2426,7 +2429,12 @@
       "weekNote": "Takvim haftasından farklıdır: {} seans bitince bir sonrakine geçersin.",
       "estEnd": "Tahmini varış: {}",
       "you": "buradasın",
-      "freeUsed": "Yolculuğunun ilk {} seansını tamamladın. Planın hazır: ön izlemeye her zaman bakabilirsin, devam etmek için Premium gerekiyor."
+      "freeUsed": "Yolculuğunun ilk {} seansını tamamladın. Planın hazır: ön izlemeye her zaman bakabilirsin, devam etmek için Premium gerekiyor.",
+      "weekOf": "{}. hafta",
+      "totalOf": "Toplam {}",
+      "stopIn": "{} hafta sonra: kontrol noktası",
+      "stopInOne": "Gelecek hafta: kontrol noktası",
+      "path": "Haftalar"
     },
     "check": {
       "baselineTitle": "Başlangıç testi",
@@ -2494,7 +2502,10 @@
       "up": "Daha iyi",
       "same": "Aynı",
       "lower": "Bugün geride",
-      "weightPrompt": "İstersen kilonu da kaydet. Yalnızca bu cihazda saklanır ve grafiğe eklenir."
+      "weightPrompt": "İstersen kilonu da kaydet. Yalnızca bu cihazda saklanır ve grafiğe eklenir.",
+      "fromTo": "{} → {}",
+      "compareNote": "Başlangıçtaki değer → bugün",
+      "resultsTitle": "Sonuçların"
     },
     "coachMsg": {
       "label": "Koçun",
@@ -2700,7 +2711,15 @@
       "nextMonth": "Sonraki ay",
       "wholeMonth": "Tüm ay",
       "none": "Bu filtrede kayıt yok.",
-      "partial": "Yarım"
+      "partial": "Yarım",
+      "noneYet": "Bu ay kayıt yok. Yaptığın her seans burada görünür.",
+      "showAll": "Tüm kayıtları göster",
+      "detailDuration": "Süre",
+      "detailExercises": "Hareket",
+      "detailEffort": "Zorlanma",
+      "detailPartial": "Bu seans tamamlanmadan bitirildi.",
+      "detailCamera": "Bu seansta kamera kullandın.",
+      "detailEnergy": "Yaklaşık enerji"
     },
     "resume": {
       "where": "{}: {}/{}. adımda kaldın.",

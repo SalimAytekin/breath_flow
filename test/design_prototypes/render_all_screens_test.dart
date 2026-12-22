@@ -56,6 +56,7 @@ import 'package:breathe_flow/providers/auth_provider.dart';
 import 'package:breathe_flow/providers/breathing_provider.dart';
 import 'package:breathe_flow/providers/premium_provider.dart';
 import 'package:breathe_flow/main.dart' show BeautifulSplashScreen;
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -264,6 +265,36 @@ class _HostState extends State<_Host> {
   Widget build(BuildContext context) => const EvPage(child: SizedBox.expand());
 }
 
+Future<void> _text(WidgetTester t, String key) async {
+  final f = find.text(tr(key));
+  if (f.evaluate().isEmpty) await t.scrollUntilVisible(f, 200, scrollable: find.byType(Scrollable).first);
+  await t.ensureVisible(f.last);
+  await settle(t);
+  await t.tap(f.last, warnIfMissed: false);
+  await settle(t);
+}
+
+Future<void> _checkRun(WidgetTester t) async {
+  await _text(t, 'ev.check.begin');
+  await _text(t, 'ev.check.skip');
+  await _text(t, 'ev.check.startTimer');
+}
+
+Future<void> _checkResult(WidgetTester t) async {
+  await _text(t, 'ev.check.begin');
+  await t.scrollUntilVisible(find.byTooltip('+1'), 120, scrollable: find.byType(Scrollable).first);
+  await settle(t);
+  for (var k = 0; k < 11; k++) {
+    await t.tap(find.byTooltip('+1'));
+  }
+  await _text(t, 'ev.check.saveNext');
+  await _text(t, 'ev.check.skip');
+  await _text(t, 'ev.check.startTimer');
+  await t.pump(const Duration(seconds: 5));
+  await _text(t, 'ev.check.stop');
+  await _text(t, 'ev.check.finish');
+}
+
 Future<void> _icon(WidgetTester t, IconData i) async {
   if (find.byIcon(i).evaluate().isEmpty) await t.scrollUntilVisible(find.byIcon(i), 200, scrollable: find.byType(Scrollable).first);
   await t.ensureVisible(find.byIcon(i).last);
@@ -396,6 +427,17 @@ final _cases = <String, _Case>{
   // Aşama 8
   'prog_map': _Case(() => const JourneyMapScreen()),
   'prog_checkpoint': _Case(() => const CheckpointScreen(week: 8)),
+  'prog_check_start': _Case(() => const CheckpointScreen(week: 8), act: (t) => _text(t, 'ev.check.begin')),
+  'prog_check_run': _Case(() => const CheckpointScreen(week: 8), act: _checkRun),
+  'prog_check_result': _Case(() => const CheckpointScreen(week: 8), act: _checkResult),
+  'prog_badge_sheet': _Case(() => const BadgesScreen(), veteran: true, act: (t) => _text(t, 'ev.badge.streak3')),
+  'prog_session': _Case(() => const HistoryScreen(), veteran: true, act: (t) async {
+    await t.scrollUntilVisible(find.byType(HistoryRow).first, 200, scrollable: find.byType(Scrollable).first);
+    await t.ensureVisible(find.byType(HistoryRow).first);
+    await settle(t);
+    await t.tap(find.byType(HistoryRow).first);
+    await settle(t);
+  }),
   'prog_badges': _Case(() => const BadgesScreen(), veteran: true),
   'prog_history': _Case(() => const HistoryScreen(), veteran: true),
   'prog_history_empty': _Case(() => const HistoryScreen(), fresh: true),

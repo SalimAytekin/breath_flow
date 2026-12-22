@@ -114,14 +114,35 @@ class PhaseBar extends StatelessWidget {
                         ),
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    Text(phaseLabel(spans[i].phase), style: EvenlyText.small.copyWith(color: EvenlyColors.text), maxLines: 1, overflow: TextOverflow.ellipsis),
-                    Text('ev.journey.weeksN'.tr(args: ['${spans[i].weeks}']), style: EvenlyText.small, maxLines: 1),
                   ],
                 ),
               ),
               if (i < spans.length - 1) const SizedBox(width: 4),
             ],
+          ],
+        ),
+        const SizedBox(height: 10),
+        Wrap(
+          spacing: 16,
+          runSpacing: 6,
+          children: [
+            for (final p in spans)
+              Text.rich(
+                TextSpan(
+                  children: [
+                    WidgetSpan(
+                      alignment: PlaceholderAlignment.middle,
+                      child: Padding(
+                        padding: const EdgeInsetsDirectional.only(end: 6),
+                        child: SizedBox.square(dimension: 8, child: DecoratedBox(decoration: BoxDecoration(color: phaseColor(p.phase), shape: BoxShape.circle))),
+                      ),
+                    ),
+                    TextSpan(text: phaseLabel(p.phase), style: GlassType.strong(14)),
+                    TextSpan(text: '  ${'ev.journey.weeksN'.tr(args: ['${p.weeks}'])}'),
+                  ],
+                ),
+                style: GlassType.soft,
+              ),
           ],
         ),
       ],
@@ -149,13 +170,13 @@ class WeekPlanList extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 5),
             child: Row(
               children: [
-                SizedBox(width: 44, child: Text(weekdayShort(context, days[i]), style: EvenlyText.caption.copyWith(color: EvenlyColors.text))),
-                Expanded(child: Text(plan.dayTitle(i).of(lang), style: EvenlyText.body.copyWith(color: EvenlyColors.text))),
+                SizedBox(width: 44, child: Text(weekdayShort(context, days[i]), style: GlassType.strong(15))),
+                Expanded(child: Text(plan.dayTitle(i).of(lang), style: GlassType.body.copyWith(color: EvenlyColors.text))),
                 if (doneThisWeek != null)
                   Icon(
                     i < doneThisWeek! ? Icons.check_circle_rounded : (i == doneThisWeek ? Icons.radio_button_checked_rounded : Icons.circle_outlined),
                     size: 20,
-                    color: i <= doneThisWeek! ? EvenlyColors.move : EvenlyColors.textFaint,
+                    color: i <= doneThisWeek! ? GlassColors.mint : GlassColors.textSoft,
                   ),
               ],
             ),
@@ -165,7 +186,6 @@ class WeekPlanList extends StatelessWidget {
   }
 }
 
-/// Onboarding sonu ve harita başı: hedef, süre, fazlar, haftalık plan.
 /// Sıradaki kontrol noktasına kalan hafta (başlangıçta ilk durak: 4 hafta).
 int _weeksToStop(JourneyPlan plan, int? currentWeek) {
   final from = currentWeek ?? 0;
@@ -175,6 +195,7 @@ int _weeksToStop(JourneyPlan plan, int? currentWeek) {
   return (plan.totalWeeks - from).clamp(1, 99);
 }
 
+/// Onboarding sonu: hedef, ilk durak, fazlar ve haftalık plan.
 class JourneyOverview extends StatelessWidget {
   final JourneyPlan plan;
   final int? currentWeek;
@@ -182,51 +203,51 @@ class JourneyOverview extends StatelessWidget {
   const JourneyOverview({super.key, required this.plan, this.currentWeek, this.weekdays});
 
   @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Text('ev.journey.goal'.tr(), style: GlassType.soft),
+      Text(plan.goals.map((g) => g.label).join(' + '), style: GlassType.cardTitle),
+      const SizedBox(height: 18),
+      // Yakın hedef önde: 16 hafta değil, "4 hafta sonra ilk durak".
+      Text((currentWeek == null ? 'ev.journey.firstStop' : 'ev.journey.nextStop').tr(), style: GlassType.soft),
+      Text('ev.journey.weeksN'.tr(args: ['${_weeksToStop(plan, currentWeek)}']), style: GlassType.strong(34)),
+      const SizedBox(height: 2),
+      Text('ev.journey.stopSub'.tr(), style: GlassType.body),
+      const SizedBox(height: 18),
+      PhaseBar(plan: plan, currentWeek: currentWeek),
+      const SizedBox(height: 12),
+      Text('ev.journey.totalLine'.tr(args: [durationLabel(plan)]), style: GlassType.strong(15)),
+      _WeightNotes(plan: plan),
+      const SizedBox(height: 28),
+      Text('ev.journey.yourWeek'.tr(), style: GlassType.section),
+      const SizedBox(height: 6),
+      WeekPlanList(plan: plan, weekdays: weekdays),
+    ],
+  );
+}
+
+/// Kilo hedefinde hız ve beslenme notu; diğer hedeflerde boş.
+class _WeightNotes extends StatelessWidget {
+  final JourneyPlan plan;
+  const _WeightNotes({required this.plan});
+
+  @override
   Widget build(BuildContext context) {
     final w = plan.weight;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        EvCard(
-          color: EvenlyColors.surfaceMove,
-          borderColor: EvenlyColors.move.withValues(alpha: 0.3),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text('ev.journey.goal'.tr().upperIn(context), style: EvenlyText.overline),
-              const SizedBox(height: 6),
-              Text(plan.goals.map((g) => g.label).join(' + '), style: EvenlyText.heading),
-              const SizedBox(height: 14),
-              // Yakın hedef önde: 16 hafta değil, "4 hafta sonra ilk durak".
-              Text((currentWeek == null ? 'ev.journey.firstStop' : 'ev.journey.nextStop').tr().upperIn(context), style: EvenlyText.overline),
-              const SizedBox(height: 6),
-              Text('ev.journey.weeksN'.tr(args: ['${_weeksToStop(plan, currentWeek)}']), style: EvenlyText.title),
-              const SizedBox(height: 4),
-              Text('ev.journey.stopSub'.tr(), style: EvenlyText.caption.copyWith(color: EvenlyColors.textBody)),
-              const SizedBox(height: 12),
-              Text('ev.journey.totalLine'.tr(args: [durationLabel(plan)]), style: EvenlyText.bodyStrong),
-              if (w != null) ...[
-                const SizedBox(height: 4),
-                Text(
-                  'ev.journey.rateNote'.tr(
-                    args: [w.weeklyRate.toStringAsFixed(w.weeklyRate == w.weeklyRate.roundToDouble() ? 0 : 1), w.kgToLose.round().toString()],
-                  ),
-                  style: EvenlyText.caption.copyWith(color: EvenlyColors.textBody),
-                ),
-              ],
-              if (plan.primary == Goal.loseWeight) ...[const SizedBox(height: 8), Text('ev.journey.weightDisclaimer'.tr(), style: EvenlyText.small)],
-              const SizedBox(height: 18),
-              PhaseBar(plan: plan, currentWeek: currentWeek),
-            ],
+        if (w != null) ...[
+          const SizedBox(height: 6),
+          Text(
+            'ev.journey.rateNote'.tr(
+              args: [w.weeklyRate.toStringAsFixed(w.weeklyRate == w.weeklyRate.roundToDouble() ? 0 : 1), w.kgToLose.round().toString()],
+            ),
+            style: GlassType.body,
           ),
-        ),
-        const SizedBox(height: 14),
-        EvCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [Text('ev.journey.yourWeek'.tr(), style: EvenlyText.subheading), const SizedBox(height: 6), WeekPlanList(plan: plan, weekdays: weekdays)],
-          ),
-        ),
+        ],
+        if (plan.primary == Goal.loseWeight) ...[const SizedBox(height: 6), Text('ev.journey.weightDisclaimer'.tr(), style: GlassType.soft)],
       ],
     );
   }
@@ -392,44 +413,87 @@ class _JourneyMapScreenState extends State<JourneyMapScreen> with SingleTickerPr
     final weeks = plan.totalWeeks;
     final baseline = Checkpoints.baseline(progress.journeyCheckpoints);
     _start(weeks + 1);
+    final toStop = _weeksToStop(plan, pos.week);
     return EvPage(
       title: 'ev.journey.map'.tr(),
+      behindBar: true,
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 4, EvenlySpace.page, 32),
+        padding: const EdgeInsets.only(bottom: 32),
         children: [
-          JourneyOverview(plan: plan, currentWeek: pos.week),
-          const SizedBox(height: 10),
-          Text('ev.journey.estEnd'.tr(args: [DateFormat('d MMMM y', locale).format(end)]), style: EvenlyText.small),
-          const SizedBox(height: 14),
-          const JourneyReminderTile(),
-          const SizedBox(height: 8),
-          // Beklenen kazanımlar ölçüm sonucu değildir: açılır bilgi olarak.
-          Theme(
-            data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
-            child: ExpansionTile(
-              tilePadding: EdgeInsets.zero,
-              childrenPadding: const EdgeInsets.only(bottom: 8),
-              iconColor: EvenlyColors.move,
-              collapsedIconColor: EvenlyColors.textMuted,
-              title: Text('ev.gain.expectedTitle'.tr(), style: EvenlyText.bodyStrong),
-              subtitle: Text('ev.gain.expectedSub'.tr(), style: EvenlyText.small),
-              children: [GainsTimelineCard(goals: context.read<BodyProfile>().goals, week: pos.week)],
+          EvSceneHeader(
+            EvenlyAssets.goal(plan.primary.name).path,
+            height: EvSceneHeader.fit(context),
+            alignment: Alignment.center,
+            textFrom: 0.62,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(plan.goals.map((g) => g.label).join(' + '), style: GlassType.strong(16).copyWith(color: GlassColors.mintText)),
+                Text(
+                  pos.week >= weeks ? phaseLabel(JourneyPhase.maintenance) : 'ev.journey.weekOf'.tr(args: ['${pos.week + 1}']),
+                  style: GlassType.strong(42),
+                ),
+                Text(
+                  pos.week >= weeks
+                      ? 'ev.journey.phaseDesc.maintenance'.tr()
+                      : plan.isCheckpointWeek(pos.week) && progress.checkpointFor(pos.week) == null
+                      ? 'ev.check.dueTitle'.tr()
+                      : toStop == 1
+                      ? 'ev.journey.stopInOne'.tr()
+                      : 'ev.journey.stopIn'.tr(args: ['$toStop']),
+                  style: GlassType.body.copyWith(fontSize: 16),
+                ),
+                const SizedBox(height: 20),
+                PhaseBar(plan: plan, currentWeek: pos.week),
+                const SizedBox(height: 12),
+                Text(
+                  '${'ev.journey.totalOf'.tr(args: [durationLabel(plan)])} · ${'ev.journey.estEnd'.tr(args: [DateFormat('d MMMM y', locale).format(end)])}',
+                  style: GlassType.soft,
+                ),
+                _WeightNotes(plan: plan),
+              ],
             ),
           ),
-          const SizedBox(height: 18),
-          for (var w = 0; w <= weeks; w++)
-            _WeekNode(
-              plan: plan,
-              week: w,
-              state: w < pos.week ? _NodeState.done : (w == pos.week ? _NodeState.current : _NodeState.future),
-              isFirstOfPhase: w == 0 || plan.phaseAt(w).phase != plan.phaseAt(w - 1).phase,
-              isLast: w == weeks,
-              doneThisWeek: w == pos.week ? pos.day : null,
-              lang: lang,
-              result: plan.isCheckpointWeek(w) ? progress.checkpointFor(w) : null,
-              baseline: baseline,
-              reveal: _reveal(w),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 28),
+                Semantics(header: true, child: Text('ev.journey.path'.tr(), style: GlassType.section)),
+                const SizedBox(height: 6),
+                for (var w = 0; w <= weeks; w++)
+                  _WeekNode(
+                    plan: plan,
+                    week: w,
+                    state: w < pos.week ? _NodeState.done : (w == pos.week ? _NodeState.current : _NodeState.future),
+                    isFirstOfPhase: w == 0 || plan.phaseAt(w).phase != plan.phaseAt(w - 1).phase,
+                    isLast: w == weeks,
+                    doneThisWeek: w == pos.week ? pos.day : null,
+                    lang: lang,
+                    result: plan.isCheckpointWeek(w) ? progress.checkpointFor(w) : null,
+                    baseline: baseline,
+                    reveal: _reveal(w),
+                  ),
+                const SizedBox(height: 20),
+                const JourneyReminderTile(),
+                const SizedBox(height: 8),
+                // Beklenen kazanımlar ölçüm sonucu değildir: açılır bilgi olarak.
+                Theme(
+                  data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
+                  child: ExpansionTile(
+                    tilePadding: EdgeInsets.zero,
+                    childrenPadding: const EdgeInsets.only(bottom: 8),
+                    iconColor: GlassColors.mint,
+                    collapsedIconColor: GlassColors.textSoft,
+                    title: Text('ev.gain.expectedTitle'.tr(), style: GlassType.strong(16)),
+                    subtitle: Text('ev.gain.expectedSub'.tr(), style: GlassType.soft),
+                    children: [GainsTimelineCard(goals: context.read<BodyProfile>().goals, week: pos.week)],
+                  ),
+                ),
+              ],
             ),
+          ),
         ],
       ),
     );
@@ -476,6 +540,7 @@ class _WeekNode extends StatelessWidget {
         : Padding(
           padding: const EdgeInsets.only(top: 6),
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               for (final e in r.values.entries)
                 CheckResultRow(
@@ -495,14 +560,12 @@ class _WeekNode extends StatelessWidget {
       children: [
         if (isFirstOfPhase)
           Padding(
-            padding: const EdgeInsets.only(top: 10, bottom: 8),
-            child: Row(
+            padding: const EdgeInsets.only(top: 14, bottom: 10),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(width: 10, height: 10, decoration: BoxDecoration(color: color, shape: BoxShape.circle)),
-                const SizedBox(width: 10),
-                Text(phaseLabel(phase).upperIn(context), style: EvenlyText.overline.copyWith(color: color)),
-                const SizedBox(width: 8),
-                Expanded(child: Text('ev.journey.phaseDesc.${phase.name}'.tr(), style: EvenlyText.small, maxLines: 2)),
+                Text(phaseLabel(phase), style: GlassType.strong(17).copyWith(color: color)),
+                if (!maintenance) Text('ev.journey.phaseDesc.${phase.name}'.tr(), style: GlassType.soft),
               ],
             ),
           ),
@@ -526,7 +589,7 @@ class _WeekNode extends StatelessWidget {
                       Expanded(
                         child: SizedBox(
                           width: 3,
-                          child: CustomPaint(painter: _PathPainter(reveal, state == _NodeState.done ? color : EvenlyColors.line)),
+                          child: CustomPaint(painter: _PathPainter(reveal, state == _NodeState.done ? color : const Color(0x40EDF7F0))),
                         ),
                       ),
                   ],
@@ -538,26 +601,24 @@ class _WeekNode extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 14),
                   child:
                       state == _NodeState.current
-                          ? EvCard(
-                            color: color.withValues(alpha: 0.12),
-                            borderColor: color.withValues(alpha: 0.5),
-                            radius: EvenlySpace.radiusTile,
-                            padding: const EdgeInsets.fromLTRB(14, 10, 14, 8),
+                          ? GlassPanel(
+                            shadow: false,
+                            padding: const EdgeInsets.fromLTRB(16, 14, 16, 12),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  '${'ev.journey.weekN'.tr(args: ['${week + 1}'])} · ${'ev.journey.you'.tr()}',
-                                  style: EvenlyText.subheading.copyWith(color: color),
+                                  maintenance ? phaseLabel(phase) : '${'ev.journey.weekN'.tr(args: ['${week + 1}'])} · ${'ev.journey.you'.tr()}',
+                                  style: GlassType.strong(18),
                                 ),
-                                if (tags.isNotEmpty) Text(tags.join(' · '), style: EvenlyText.small),
+                                if (tags.isNotEmpty) Text(tags.join(' · '), style: GlassType.strong(14).copyWith(color: GlassColors.amber)),
+                                const SizedBox(height: 6),
+                                WeekPlanList(plan: plan, doneThisWeek: doneThisWeek),
                                 if (results != null) results,
                                 if (due) ...[
-                                  const SizedBox(height: 8),
+                                  const SizedBox(height: 10),
                                   EvButton('ev.check.begin'.tr(), kind: EvButtonKind.breath, icon: Icons.flag_rounded, onPressed: () => openCheckpoint(context, week)),
                                 ],
-                                const SizedBox(height: 4),
-                                WeekPlanList(plan: plan, doneThisWeek: doneThisWeek),
                               ],
                             ),
                           )
@@ -568,12 +629,12 @@ class _WeekNode extends StatelessWidget {
                               children: [
                                 Text(
                                   maintenance ? phaseLabel(phase) : 'ev.journey.weekN'.tr(args: ['${week + 1}']),
-                                  style: EvenlyText.bodyStrong.copyWith(color: state == _NodeState.done ? EvenlyColors.text : EvenlyColors.textMuted),
+                                  style: GlassType.strong(16).copyWith(color: state == _NodeState.done ? null : GlassColors.textSoft),
                                 ),
                                 if (maintenance)
-                                  Text('ev.journey.phaseDesc.maintenance'.tr(), style: EvenlyText.small)
+                                  Text('ev.journey.phaseDesc.maintenance'.tr(), style: GlassType.soft)
                                 else if (tags.isNotEmpty)
-                                  Text(tags.join(' · '), style: EvenlyText.small.copyWith(color: plan.isCheckpointWeek(week) ? EvenlyColors.breath : null)),
+                                  Text(tags.join(' · '), style: GlassType.soft.copyWith(color: plan.isCheckpointWeek(week) ? GlassColors.amber : null)),
                                 if (results != null) results,
                               ],
                             ),
@@ -647,12 +708,12 @@ class _DotState extends State<_Dot> with SingleTickerProviderStateMixin {
         width: 22,
         height: 22,
         decoration: BoxDecoration(color: c, shape: BoxShape.circle),
-        child: const Icon(Icons.check_rounded, size: 15, color: EvenlyColors.background),
+        child: const Icon(Icons.eco_rounded, size: 15, color: EvenlyColors.background),
       ),
       _NodeState.future => Container(
         width: 22,
         height: 22,
-        decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: EvenlyColors.line, width: 2)),
+        decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0x40EDF7F0), width: 2)),
       ),
       _NodeState.current => AnimatedBuilder(
         animation: _c,
@@ -665,6 +726,7 @@ class _DotState extends State<_Dot> with SingleTickerProviderStateMixin {
                 shape: BoxShape.circle,
                 boxShadow: [BoxShadow(color: c.withValues(alpha: 0.55 * (1 - _c.value)), blurRadius: 4 + 14 * _c.value, spreadRadius: 6 * _c.value)],
               ),
+              child: const Icon(Icons.spa_rounded, size: 16, color: EvenlyColors.background),
             ),
       ),
     };

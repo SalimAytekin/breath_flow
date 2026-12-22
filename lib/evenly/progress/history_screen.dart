@@ -7,7 +7,9 @@ import '../../features/body/data/body_content.dart';
 import '../../features/body/ui/body_labels.dart';
 import '../../features/coach/application/coach_history.dart';
 import '../access/evenly_access.dart';
+import '../glass/evenly_glass.dart';
 import '../theme/evenly_theme.dart';
+import '../widgets/ev_sheet.dart';
 import '../widgets/evenly_widgets.dart';
 
 /// Geçmiş türü filtresi.
@@ -59,6 +61,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final list = filterHistory(progress.history, kind: _kind, month: _month, day: _day);
     final now = DateTime.now();
     final isCurrent = _month.year == now.year && _month.month == now.month;
+    final filtered = _kind != HistoryKind.all || _day != null;
     return EvPage(
       title: 'ev.progress.history'.tr(),
       child: ListView(
@@ -83,7 +86,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 onPressed: () => _shiftMonth(-1),
                 icon: const Icon(Icons.chevron_left_rounded, color: EvenlyColors.text),
               ),
-              Expanded(child: Text(DateFormat('MMMM y', locale).format(_month), style: EvenlyText.subheading, textAlign: TextAlign.center)),
+              Expanded(child: Text(DateFormat('MMMM y', locale).format(_month), style: GlassType.section, textAlign: TextAlign.center)),
               IconButton(
                 tooltip: 'ev.history.nextMonth'.tr(),
                 onPressed: isCurrent ? null : () => _shiftMonth(1),
@@ -105,20 +108,36 @@ class _HistoryScreenState extends State<HistoryScreen> {
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Row(children: [
-                Expanded(child: Text(DateFormat('d MMMM EEEE', locale).format(_day!), style: EvenlyText.bodyStrong)),
-                TextButton(onPressed: () => setState(() => _day = null), child: Text('ev.history.wholeMonth'.tr())),
+                Expanded(child: Text(DateFormat('d MMMM EEEE', locale).format(_day!), style: GlassType.section)),
+                EvTextButton('ev.history.wholeMonth'.tr(), onPressed: () => setState(() => _day = null)),
               ]),
             ),
           if (list.isEmpty)
             Padding(
-              padding: const EdgeInsets.symmetric(vertical: 24),
-              child: Text('ev.history.none'.tr(), style: EvenlyText.caption, textAlign: TextAlign.center),
+              padding: const EdgeInsets.symmetric(vertical: 20),
+              child: Column(
+                children: [
+                  Text((filtered ? 'ev.history.none' : 'ev.history.noneYet').tr(), style: GlassType.body, textAlign: TextAlign.center),
+                  if (filtered) ...[
+                    const SizedBox(height: 6),
+                    EvTextButton(
+                      'ev.history.showAll'.tr(),
+                      onPressed: () => setState(() {
+                        _kind = HistoryKind.all;
+                        _day = null;
+                      }),
+                    ),
+                  ],
+                ],
+              ),
             )
           else
-            EvCard(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-              child: Column(children: [for (final r in list) HistoryRow(record: r, locale: locale, showKcal: premium || progress.kcalFreeFor(r))]),
-            ),
+            for (final r in list)
+              GlassTouch(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => showSessionSheet(context, r, showKcal: premium || progress.kcalFreeFor(r)),
+                child: HistoryRow(record: r, locale: locale, showKcal: premium || progress.kcalFreeFor(r)),
+              ),
           if (_kind == HistoryKind.camera || _kind == HistoryKind.all) _CoachResults(month: _month, day: _day),
         ],
       ),
@@ -174,6 +193,58 @@ class HistoryRow extends StatelessWidget {
   }
 }
 
+/// Tek seansın ayrıntısı; yalnız kayıtta olan değerler yazılır.
+Future<void> showSessionSheet(BuildContext context, SessionRecord r, {bool showKcal = false}) {
+  final locale = context.locale.toString();
+  final facts = [
+    ('ev.history.detailDuration'.tr(), r.isMind ? elapsedLabel(r.seconds) : minutesLabel((r.seconds / 60).round().clamp(1, 999))),
+    if (!r.isMind && r.exercises > 0) ('ev.history.detailExercises'.tr(), '${r.exercises}'),
+    if (!r.isMind && showKcal && (r.kcal ?? 0) > 0) ('ev.history.detailEnergy'.tr(), 'ev.energy.kcal'.tr(args: ['${r.kcal}'])),
+    if (r.effort != null) ('ev.history.detailEffort'.tr(), 'ev.effort.${r.effort!.name}'.tr()),
+  ];
+  final notes = [
+    if (!r.isMind && !r.full) (Icons.timelapse_rounded, 'ev.history.detailPartial'.tr()),
+    if (r.camera) (Icons.videocam_outlined, 'ev.history.detailCamera'.tr()),
+  ];
+  return showEvSheet<void>(
+    context,
+    title: r.title,
+    subtitle: DateFormat('d MMMM y EEEE, HH:mm', locale).format(r.at),
+    builder:
+        (_) => SingleChildScrollView(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (label, value) in facts)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 9),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Expanded(child: Text(label, style: GlassType.body)),
+                      const SizedBox(width: 16),
+                      Expanded(child: Text(value, style: GlassType.strong(17), textAlign: TextAlign.end)),
+                    ],
+                  ),
+                ),
+              for (final (icon, text) in notes)
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 9),
+                  child: Row(
+                    children: [
+                      Icon(icon, size: 20, color: GlassColors.amber),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(text, style: GlassType.body)),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: 14),
+            ],
+          ),
+        ),
+  );
+}
+
 /// Ay takvimi: antrenman günleri dolu daire, nefes günleri halka; ikisi birden
 /// dolu daire + nefes noktası. Bugün çerçeveli; seçili gün vurgulu.
 class HistoryCalendar extends StatelessWidget {
@@ -191,8 +262,8 @@ class HistoryCalendar extends StatelessWidget {
     final offset = first.weekday - 1;
     final weekStart = BodyProgress.weekStart(first);
     final now = DateTime.now();
-    return EvCard(
-      padding: const EdgeInsets.all(14),
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8),
       child: Column(
         children: [
           Row(
@@ -202,7 +273,7 @@ class HistoryCalendar extends StatelessWidget {
                   child: Center(
                     child: Text(
                       DateFormat('E', locale).format(weekStart.add(Duration(days: i))).characters.take(2).toString(),
-                      style: EvenlyText.small.copyWith(color: EvenlyColors.textFaint),
+                      style: GlassType.soft,
                     ),
                   ),
                 ),
@@ -240,17 +311,26 @@ class HistoryCalendar extends StatelessWidget {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: body ? EvenlyColors.move : (sel ? EvenlyColors.surfaceHigh : Colors.transparent),
+                          color: body ? GlassColors.mint : (sel ? const Color(0x1FEDF7F0) : Colors.transparent),
                           border: !body && mind
-                              ? Border.all(color: EvenlyColors.breath, width: 2)
-                              : (today || sel ? Border.all(color: sel ? EvenlyColors.text : EvenlyColors.move, width: 1.5) : null),
+                              ? Border.all(color: GlassColors.amber, width: 2)
+                              : (today || sel ? Border.all(color: sel ? EvenlyColors.text : GlassColors.mint, width: 1.5) : null),
                         ),
-                        child: Text('${day.day}', style: EvenlyText.small.copyWith(color: body ? EvenlyColors.onMove : EvenlyColors.textBody)),
+                        child: Text('${day.day}', style: GlassType.strong(14).copyWith(color: body ? GlassColors.onMint : EvenlyColors.text)),
                       ),
                       if (body && mind)
                         Positioned(
-                          bottom: 2,
-                          child: Container(width: 6, height: 6, decoration: const BoxDecoration(color: EvenlyColors.breath, shape: BoxShape.circle)),
+                          bottom: 0,
+                          right: 4,
+                          child: Container(
+                            width: 11,
+                            height: 11,
+                            decoration: BoxDecoration(
+                              color: GlassColors.amber,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: GlassColors.baseMid, width: 2),
+                            ),
+                          ),
                         ),
                     ],
                   ),
@@ -275,11 +355,11 @@ class _Legend extends StatelessWidget {
           decoration: BoxDecoration(shape: BoxShape.circle, color: fill, border: ring == null ? null : Border.all(color: ring, width: 2)),
         );
     return Wrap(spacing: 16, runSpacing: 6, children: [
-      Row(mainAxisSize: MainAxisSize.min, children: [dot(EvenlyColors.move), const SizedBox(width: 6), Text('ev.history.workout'.tr(), style: EvenlyText.small)]),
+      Row(mainAxisSize: MainAxisSize.min, children: [dot(GlassColors.mint), const SizedBox(width: 6), Text('ev.history.workout'.tr(), style: GlassType.soft)]),
       Row(mainAxisSize: MainAxisSize.min, children: [
-        dot(Colors.transparent, ring: EvenlyColors.breath),
+        dot(Colors.transparent, ring: GlassColors.amber),
         const SizedBox(width: 6),
-        Text('ev.history.breath'.tr(), style: EvenlyText.small),
+        Text('ev.history.breath'.tr(), style: GlassType.soft),
       ]),
     ]);
   }
@@ -311,38 +391,30 @@ class _CoachResults extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 20),
-        Text('ev.progress.coachHistory'.tr(), style: EvenlyText.heading),
+        Text('ev.progress.coachHistory'.tr(), style: GlassType.section),
         const SizedBox(height: 10),
-        EvCard(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
-          child: Column(
-            children: [
-              for (final r in records)
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 10),
-                  child: Row(
+        for (final r in records)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Row(
+              children: [
+                const Icon(Icons.videocam_outlined, color: GlassColors.amber, size: 22),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(Icons.videocam_outlined, color: EvenlyColors.coach, size: 22),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(content.exercise(r.exerciseId)?.name.of(lang) ?? r.exerciseId,
-                                style: EvenlyText.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis),
-                            Text(
-                              '${DateFormat('d MMM, HH:mm', locale).format(r.at)} · ${r.reps} ${'ev.live.reps'.tr().toLowerCase()} (${'ev.source.${r.source.name}'.tr()})',
-                              style: EvenlyText.small,
-                            ),
-                          ],
-                        ),
+                      Text(content.exercise(r.exerciseId)?.name.of(lang) ?? r.exerciseId, style: GlassType.strong(16)),
+                      Text(
+                        '${DateFormat('d MMM, HH:mm', locale).format(r.at)} · ${'ev.unit.reps'.tr(args: ['${r.reps}'])} (${'ev.source.${r.source.name}'.tr()})',
+                        style: GlassType.soft,
                       ),
                     ],
                   ),
                 ),
-            ],
+              ],
+            ),
           ),
-        ),
       ],
     );
   }

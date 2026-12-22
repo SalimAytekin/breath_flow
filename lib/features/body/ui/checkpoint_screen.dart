@@ -4,14 +4,16 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../../evenly/assets/evenly_assets.dart';
+import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/ev_celebration.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
+import '../data/body_content.dart';
 import '../domain/body_models.dart';
 import '../domain/checkpoint.dart';
 import 'body_common.dart';
-import 'package:breathe_flow/utils/locale_case.dart';
 
 /// Kontrol noktası: başlangıç ve her 4 haftada bir kısa testler.
 
@@ -37,45 +39,6 @@ int? dueCheckpointWeek(BuildContext context) {
 
 void openCheckpoint(BuildContext context, int week) =>
     Navigator.of(context).push(EvPageRoute(builder: (_) => CheckpointScreen(week: week)));
-
-/// Bugün sekmesi: kontrol noktası zamanı geldiyse.
-class CheckpointDueCard extends StatelessWidget {
-  final int week;
-  const CheckpointDueCard({super.key, required this.week});
-
-  @override
-  Widget build(BuildContext context) {
-    final plan = journeyPlan(context);
-    final n = testsFor(plan.primary).length;
-    return EvCard(
-      color: EvenlyColors.surfaceBreath,
-      borderColor: EvenlyColors.breath.withValues(alpha: 0.35),
-      onTap: () => openCheckpoint(context, week),
-      child: Row(
-        children: [
-          Container(
-            width: 48,
-            height: 48,
-            decoration: BoxDecoration(color: EvenlyColors.breath.withValues(alpha: 0.18), shape: BoxShape.circle),
-            child: const Icon(Icons.flag_rounded, color: EvenlyColors.breath),
-          ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(week == 0 ? 'ev.check.baselineTitle'.tr() : 'ev.check.dueTitle'.tr(), style: EvenlyText.subheading),
-                const SizedBox(height: 2),
-                Text('ev.check.dueBody'.tr(args: ['$n']), style: EvenlyText.small),
-              ],
-            ),
-          ),
-          const Icon(Icons.chevron_right_rounded, color: EvenlyColors.breath),
-        ],
-      ),
-    );
-  }
-}
 
 class CheckpointScreen extends StatefulWidget {
   final int week;
@@ -156,17 +119,32 @@ class _CheckpointScreenState extends State<CheckpointScreen> {
     }
     return EvPage(
       title: title,
-      glow: EvenlyColors.breath,
+      behindBar: _step < 0,
       child: AnimatedSwitcher(
-        duration: MediaQuery.of(context).disableAnimations ? Duration.zero : const Duration(milliseconds: 320),
-        transitionBuilder: (child, a) => FadeTransition(
-          opacity: a,
-          child: SlideTransition(position: Tween(begin: const Offset(0.06, 0), end: Offset.zero).animate(a), child: child),
-        ),
+        duration: evReduceMotion(context) ? Duration.zero : const Duration(milliseconds: 280),
         child: KeyedSubtree(key: ValueKey(_step), child: body),
       ),
     );
   }
+}
+
+/// Testlerin ekran iskeleti: içerik kayar, düğmeler hep altta ve görünür.
+class _StepFrame extends StatelessWidget {
+  final List<Widget> children;
+  final List<Widget> actions;
+  final EdgeInsets padding;
+  const _StepFrame({required this.children, required this.actions, this.padding = const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 20)});
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      Expanded(child: ListView(padding: padding, children: children)),
+      Padding(
+        padding: EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 10 + MediaQuery.paddingOf(context).bottom),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: actions),
+      ),
+    ],
+  );
 }
 
 class _Intro extends StatelessWidget {
@@ -175,30 +153,58 @@ class _Intro extends StatelessWidget {
   const _Intro({required this.count, required this.onStart});
 
   @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 12, EvenlySpace.page, 32),
-      children: [
-        Center(
-          child: Container(
-            width: 88,
-            height: 88,
-            decoration: BoxDecoration(color: EvenlyColors.breath.withValues(alpha: 0.16), shape: BoxShape.circle),
-            child: const Icon(Icons.flag_rounded, color: EvenlyColors.breath, size: 44),
-          ),
+  Widget build(BuildContext context) => _StepFrame(
+    padding: const EdgeInsets.only(bottom: 20),
+    actions: [
+      EvButton('ev.check.begin'.tr(), icon: Icons.arrow_forward_rounded, onPressed: onStart),
+      EvTextButton('ev.check.later'.tr(), onPressed: () => Navigator.of(context).maybePop()),
+    ],
+    children: [
+      EvSceneHeader(
+        EvenlyAssets.progressCard.path,
+        height: EvSceneHeader.fit(context),
+        textFrom: 0.64,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('ev.check.intro'.tr(args: ['$count']), style: GlassType.cardTitle),
+            const SizedBox(height: 16),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.health_and_safety_outlined, color: GlassColors.amber, size: 22),
+                const SizedBox(width: 12),
+                Expanded(child: Text('ev.check.safety'.tr(), style: GlassType.body.copyWith(color: EvenlyColors.text))),
+              ],
+            ),
+            const SizedBox(height: 18),
+            Text('ev.check.why'.tr(), style: GlassType.body),
+          ],
         ),
-        const SizedBox(height: 18),
-        Text('ev.check.intro'.tr(args: ['$count']), style: EvenlyText.body.copyWith(color: EvenlyColors.text), textAlign: TextAlign.center),
-        const SizedBox(height: 10),
-        Text('ev.check.why'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
-        const SizedBox(height: 18),
-        EvMeta(Icons.health_and_safety_outlined, 'ev.check.safety'.tr(), color: EvenlyColors.textBody, maxLines: 3),
-        const SizedBox(height: 24),
-        EvButton('ev.check.begin'.tr(), icon: Icons.arrow_forward_rounded, kind: EvButtonKind.breath, onPressed: onStart),
-        const SizedBox(height: 8),
-        EvButton('ev.check.later'.tr(), kind: EvButtonKind.ghost, onPressed: () => Navigator.of(context).maybePop()),
-      ],
-    );
+      ),
+    ],
+  );
+}
+
+/// Testin duruşunu gösteren hareket görseli (başlangıç pozu). Metnin anlattığı
+/// duruşla birebir aynı görsel yoksa boş: yanlış poz göstermektense yazı kalır.
+Exercise? _pictureOf(BuildContext context, CheckTest t, PushUpVariant variant) {
+  final id = switch (t) {
+    CheckTest.sitToStand => 'sit_to_stand',
+    CheckTest.pushUp => switch (variant) {
+      PushUpVariant.wall => 'wall_push_up',
+      PushUpVariant.knee => 'knee_push_up',
+      PushUpVariant.full => 'push_up',
+    },
+    CheckTest.plank => 'plank',
+    CheckTest.march => 'march_in_place',
+    CheckTest.singleLegStand || CheckTest.ytw || CheckTest.sitReach => null,
+  };
+  if (id == null) return null;
+  try {
+    return context.watch<BodyContent>().exercise(id);
+  } on ProviderNotFoundException {
+    return null;
   }
 }
 
@@ -283,55 +289,71 @@ class _TestStepState extends State<_TestStep> with SingleTickerProviderStateMixi
   Widget build(BuildContext context) {
     final t = widget.test;
     final running = _running;
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 32),
+    final started = _elapsedTime > Duration.zero;
+    final asks = _measured || _spec.kind == CheckKind.maxReps;
+    final picture = _pictureOf(context, t, widget.variant);
+    return _StepFrame(
+      actions: [
+        if (_hasClock && running)
+          EvButton(_countdown ? 'ev.check.stopEarly'.tr() : 'ev.check.stop'.tr(), icon: Icons.stop_rounded, onPressed: _stop)
+        else if (_hasClock && !started)
+          EvButton('ev.check.startTimer'.tr(), icon: Icons.timer_outlined, onPressed: _start)
+        else
+          EvButton(
+            widget.last ? 'ev.check.finish'.tr() : 'ev.check.saveNext'.tr(),
+            onPressed: _value == null && _spec.kind == CheckKind.scale ? null : () => widget.onDone(_value ?? 0),
+          ),
+        EvTextButton('ev.check.skip'.tr(), onPressed: running ? null : () => widget.onDone(null)),
+      ],
       children: [
-        Text('ev.check.stepOf'.tr(args: ['${widget.index + 1}', '${widget.count}']).upperIn(context), style: EvenlyText.overline.copyWith(color: EvenlyColors.breath)),
-        const SizedBox(height: 6),
-        Text(checkName(t, variant: widget.variant), style: EvenlyText.title),
+        Text('ev.check.stepOf'.tr(args: ['${widget.index + 1}', '${widget.count}']), style: GlassType.strong(14).copyWith(color: GlassColors.mintText)),
         const SizedBox(height: 8),
-        Text(t == CheckTest.pushUp ? 'ev.check.how.pushUp.${widget.variant.name}'.tr() : 'ev.check.how.${t.name}'.tr(), style: EvenlyText.body),
-        const SizedBox(height: 20),
-        if (_hasClock) ...[
+        GlassTrack(value: (widget.index + (asks && !running && started ? 1 : 0.5)) / widget.count),
+        const SizedBox(height: 18),
+        Text(checkName(t, variant: widget.variant), style: GlassType.hero),
+        const SizedBox(height: 8),
+        // Süre işlerken yalnız sayaç kalır: okunacak başka bir şey yok.
+        if (!running)
+          Text(
+            t == CheckTest.pushUp ? 'ev.check.how.pushUp.${widget.variant.name}'.tr() : 'ev.check.how.${t.name}'.tr(),
+            style: GlassType.body.copyWith(fontSize: 16),
+          ),
+        if (picture != null && !started) ...[
+          const SizedBox(height: 18),
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 340),
+              child: AspectRatio(aspectRatio: 4 / 3, child: LayoutBuilder(builder: (_, c) => ExerciseThumb(picture, width: c.maxWidth))),
+            ),
+          ),
+        ],
+        const SizedBox(height: 26),
+        if (_hasClock && started) ...[
           _Clock(
             seconds: _countdown ? (_spec.seconds - _elapsed).clamp(0, _spec.seconds) : _elapsed,
             fraction: _countdown ? (_elapsed / _spec.seconds).clamp(0.0, 1.0) : (_elapsed / _spec.max).clamp(0.0, 1.0),
             running: running,
           ),
-          const SizedBox(height: 14),
-          if (running)
-            EvButton(_countdown ? 'ev.check.stopEarly'.tr() : 'ev.check.stop'.tr(), icon: Icons.stop_rounded, kind: EvButtonKind.secondary, onPressed: _stop)
-          else
-            EvButton(
-              _elapsedTime > Duration.zero ? 'ev.check.restart'.tr() : 'ev.check.startTimer'.tr(),
-              icon: Icons.timer_outlined,
-              kind: _elapsedTime > Duration.zero ? EvButtonKind.secondary : EvButtonKind.breath,
-              onPressed: _start,
-            ),
-          const SizedBox(height: 20),
+          if (!running) Center(child: EvTextButton('ev.check.restart'.tr(), onPressed: _start)),
+          const SizedBox(height: 18),
         ],
-        if (_measured || _spec.kind == CheckKind.maxReps) ...[
+        if (asks && !running) ...[
           Text(
             switch (_spec.kind) {
               CheckKind.timedReps || CheckKind.maxReps => 'ev.check.enterReps'.tr(),
               CheckKind.hold => 'ev.check.enterHold'.tr(),
               CheckKind.scale => t == CheckTest.sitReach ? 'ev.check.enterReach'.tr() : 'ev.check.enterEffort'.tr(),
             },
-            style: EvenlyText.subheading,
+            style: GlassType.section,
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           if (_spec.kind == CheckKind.scale)
             Wrap(
               spacing: 8,
               runSpacing: 8,
               children: [
                 for (var v = _spec.min; v <= _spec.max; v++)
-                  EvChip(
-                    t == CheckTest.sitReach ? 'ev.check.reach.$v'.tr() : '$v',
-                    selected: _value == v,
-                    accent: EvenlyColors.breath,
-                    onTap: () => setState(() => _value = v),
-                  ),
+                  EvChip(t == CheckTest.sitReach ? 'ev.check.reach.$v'.tr() : '$v', selected: _value == v, onTap: () => setState(() => _value = v)),
               ],
             )
           else
@@ -342,15 +364,7 @@ class _TestStepState extends State<_TestStep> with SingleTickerProviderStateMixi
               label: checkValueLabel(t, _value ?? 0),
               onChanged: (v) => setState(() => _value = v),
             ),
-          const SizedBox(height: 24),
-          EvButton(
-            widget.last ? 'ev.check.finish'.tr() : 'ev.check.saveNext'.tr(),
-            kind: EvButtonKind.breath,
-            onPressed: _value == null && _spec.kind == CheckKind.scale ? null : () => widget.onDone(_value ?? 0),
-          ),
         ],
-        const SizedBox(height: 8),
-        EvButton('ev.check.skip'.tr(), kind: EvButtonKind.ghost, onPressed: running ? null : () => widget.onDone(null)),
       ],
     );
   }
@@ -367,8 +381,8 @@ class _Clock extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: SizedBox(
-        width: 168,
-        height: 168,
+        width: 208,
+        height: 208,
         child: Stack(
           alignment: Alignment.center,
           children: [
@@ -378,15 +392,16 @@ class _Clock extends StatelessWidget {
                 duration: const Duration(milliseconds: 220),
                 builder: (_, v, __) => CircularProgressIndicator(
                   value: v,
-                  strokeWidth: 8,
-                  color: EvenlyColors.breath,
-                  backgroundColor: EvenlyColors.surfaceHigh,
+                  strokeWidth: 9,
+                  strokeCap: StrokeCap.round,
+                  color: GlassColors.mint,
+                  backgroundColor: GlassColors.trackOff,
                 ),
               ),
             ),
             Semantics(
               liveRegion: running,
-              child: Text('$seconds', style: EvenlyText.number.copyWith(fontSize: 48)),
+              child: Text('$seconds', style: GlassType.strong(64)),
             ),
           ],
         ),
@@ -413,16 +428,16 @@ class _Stepper extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        IconButton.filledTonal(onPressed: value > 0 ? () => set(value - big) : null, icon: const Icon(Icons.remove_rounded), tooltip: '-$big'),
+        IconButton.filledTonal(iconSize: 28, style: IconButton.styleFrom(minimumSize: const Size.square(56), backgroundColor: const Color(0x1FEDF7F0), foregroundColor: EvenlyColors.text), onPressed: value > 0 ? () => set(value - big) : null, icon: const Icon(Icons.remove_rounded), tooltip: '-$big'),
         const SizedBox(width: 12),
         Flexible(
           child: ConstrainedBox(
             constraints: const BoxConstraints(minWidth: 120),
-            child: Text(label, style: EvenlyText.number.copyWith(fontSize: 28), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
+            child: Text(label, style: GlassType.strong(30), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
           ),
         ),
         const SizedBox(width: 12),
-        IconButton.filledTonal(onPressed: value < max ? () => set(value + big) : null, icon: const Icon(Icons.add_rounded), tooltip: '+$big'),
+        IconButton.filledTonal(iconSize: 28, style: IconButton.styleFrom(minimumSize: const Size.square(56), backgroundColor: const Color(0x1FEDF7F0), foregroundColor: EvenlyColors.text), onPressed: value < max ? () => set(value + big) : null, icon: const Icon(Icons.add_rounded), tooltip: '+$big'),
       ],
     );
   }
@@ -439,22 +454,17 @@ class _Result extends StatelessWidget {
   Widget build(BuildContext context) {
     final deltas = baseline == null ? const <CheckDelta>[] : Checkpoints.compare(baseline!, result);
     final improved = deltas.where((d) => d.improved).toList();
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 12, EvenlySpace.page, 32),
+    return _StepFrame(
+      actions: [EvButton('ev.summary.done'.tr(), onPressed: () => Navigator.of(context).maybePop())],
       children: [
-        Center(
-          child: EvCelebration(
-            burst: improved.isNotEmpty,
-            child: Container(
-              width: 88,
-              height: 88,
-              decoration: BoxDecoration(color: EvenlyColors.move.withValues(alpha: 0.16), shape: BoxShape.circle),
-              child: Icon(improved.isNotEmpty ? Icons.trending_up_rounded : Icons.check_rounded, color: EvenlyColors.move, size: 48),
-            ),
-          ),
-        ),
-        const SizedBox(height: 16),
-        Text('ev.check.doneTitle'.tr(), style: EvenlyText.title, textAlign: TextAlign.center),
+        if (improved.isNotEmpty)
+          const EvCelebration(
+            child: Align(alignment: AlignmentDirectional.centerStart, child: Icon(Icons.trending_up_rounded, color: GlassColors.mint, size: 48)),
+          )
+        else
+          const Align(alignment: AlignmentDirectional.centerStart, child: Icon(Icons.check_circle_rounded, color: GlassColors.mint, size: 44)),
+        const SizedBox(height: 12),
+        Text('ev.check.doneTitle'.tr(), style: GlassType.hero),
         const SizedBox(height: 6),
         Text(
           baseline == null
@@ -462,42 +472,30 @@ class _Result extends StatelessWidget {
               : improved.isNotEmpty
               ? 'ev.check.doneImproved'.tr(args: ['${improved.length}'])
               : 'ev.check.doneSteady'.tr(),
-          style: EvenlyText.body,
-          textAlign: TextAlign.center,
+          style: GlassType.body.copyWith(fontSize: 16),
         ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 28),
         if (result.values.isEmpty)
-          Text('ev.check.noneRecorded'.tr(), style: EvenlyText.small, textAlign: TextAlign.center)
-        else
-          EvCard(
-            child: Column(
-              children: [
-                for (final e in result.values.entries)
-                  CheckResultRow(test: e.key, value: e.value, variant: result.pushUpVariant, delta: deltas.where((d) => d.test == e.key).firstOrNull),
-              ],
-            ),
-          ),
-        if (askWeight) ...[
-          const SizedBox(height: 16),
-          EvCard(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('ev.check.weightPrompt'.tr(), style: EvenlyText.small),
-                const SizedBox(height: 10),
-                EvButton('ev.progress.addWeight'.tr(), icon: Icons.monitor_weight_outlined, kind: EvButtonKind.secondary, onPressed: () => showWeightSheet(context)),
-              ],
-            ),
-          ),
+          Text('ev.check.noneRecorded'.tr(), style: GlassType.body)
+        else ...[
+          Text('ev.check.resultsTitle'.tr(), style: GlassType.section),
+          if (deltas.isNotEmpty) Text('ev.check.compareNote'.tr(), style: GlassType.soft),
+          const SizedBox(height: 8),
+          for (final e in result.values.entries)
+            CheckResultRow(test: e.key, value: e.value, variant: result.pushUpVariant, delta: deltas.where((d) => d.test == e.key).firstOrNull),
         ],
-        const SizedBox(height: 24),
-        EvButton('ev.summary.done'.tr(), onPressed: () => Navigator.of(context).maybePop()),
+        if (askWeight) ...[
+          const SizedBox(height: 24),
+          Text('ev.check.weightPrompt'.tr(), style: GlassType.body),
+          const SizedBox(height: 12),
+          EvButton('ev.progress.addWeight'.tr(), icon: Icons.monitor_weight_outlined, kind: EvButtonKind.secondary, onPressed: () => showWeightSheet(context)),
+        ],
       ],
     );
   }
 }
 
-/// Bir test sonucunun satırı; başlangıca göre fark varsa yanında.
+/// Bir test sonucunun satırı: ad, başlangıç → şimdi ve sözle fark. Gerileme de yazılır.
 class CheckResultRow extends StatelessWidget {
   final CheckTest test;
   final int value;
@@ -508,24 +506,31 @@ class CheckResultRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final d = delta;
+    final now = checkValueLabel(test, value);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
+      padding: const EdgeInsets.symmetric(vertical: 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(child: Text(checkName(test, variant: variant), style: EvenlyText.body.copyWith(color: EvenlyColors.text))),
-          Text(checkValueLabel(test, value), style: EvenlyText.bodyStrong),
-          if (d != null) ...[
-            const SizedBox(width: 8),
-            EvTag(
-              d.improved
-                  ? (d.percent != null ? 'ev.check.better'.tr(args: ['${d.percent}']) : 'ev.check.up'.tr())
-                  : d.change == 0
-                  ? 'ev.check.same'.tr()
-                  : 'ev.check.lower'.tr(),
-              color: d.improved ? EvenlyColors.move : EvenlyColors.textMuted,
-              icon: d.improved ? Icons.trending_up_rounded : null,
-            ),
-          ],
+          Text(checkName(test, variant: variant), style: GlassType.body),
+          const SizedBox(height: 2),
+          Wrap(
+            spacing: 14,
+            runSpacing: 2,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(d == null ? now : 'ev.check.fromTo'.tr(args: [checkValueLabel(test, d.from), now]), style: GlassType.strong(17)),
+              if (d != null)
+                Text(
+                  d.improved
+                      ? (d.percent != null ? 'ev.check.better'.tr(args: ['${d.percent}']) : 'ev.check.up'.tr())
+                      : d.change == 0
+                      ? 'ev.check.same'.tr()
+                      : 'ev.check.lower'.tr(),
+                  style: GlassType.strong(14).copyWith(color: d.improved ? GlassColors.mintText : GlassColors.textSoft),
+                ),
+            ],
+          ),
         ],
       ),
     );
