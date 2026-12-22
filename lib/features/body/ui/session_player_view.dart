@@ -40,7 +40,9 @@ class SessionPlayerView extends StatefulWidget {
   });
 
   static const barHeight = 52.0;
-  static const panelHeight = 84.0;
+
+  /// Kısa ekranda panel biraz incelir; yer görsele kalır.
+  static double panelHeight(BuildContext context) => MediaQuery.sizeOf(context).height < 700 ? 76 : 84;
 
   @override
   State<SessionPlayerView> createState() => _SessionPlayerViewState();
@@ -69,16 +71,14 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
     if (!rest) _restKey = null;
     final steps = rest || !c.item.exercise.isBreathing ? null : MindCatalog.forBodyExercise(c.item.exercise.id)?.steps;
     final scene = rest ? 'rest' : (steps != null ? 'breath' : 'move');
+    final panel = SessionPlayerView.panelHeight(context);
     final bottom = math.max(MediaQuery.paddingOf(context).bottom, 6.0) + 6;
     return Stack(
       fit: StackFit.expand,
       children: [
         if (steps != null) const _Forest() else CustomPaint(painter: _BackdropPainter(rest: rest)),
         Padding(
-          padding: EdgeInsets.only(
-            top: MediaQuery.paddingOf(context).top + SessionPlayerView.barHeight,
-            bottom: bottom + SessionPlayerView.panelHeight + 10,
-          ),
+          padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + SessionPlayerView.barHeight, bottom: bottom + panel + 10),
           child: _Appear(
             key: ValueKey(scene),
             child: switch (scene) {
@@ -88,23 +88,39 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
             },
           ),
         ),
-        Positioned(top: MediaQuery.paddingOf(context).top, left: 6, right: 6, height: SessionPlayerView.barHeight, child: _topBar(context)),
+        Positioned(
+          top: MediaQuery.paddingOf(context).top,
+          left: 6,
+          right: 6,
+          height: SessionPlayerView.barHeight,
+          child: _topBar(context, voice: rest),
+        ),
         Positioned(
           left: 12,
           right: 12,
           bottom: bottom,
-          height: SessionPlayerView.panelHeight,
+          height: panel,
           child: _Panel(
             onPause: widget.onPause,
-            left: rest ? ('ev.player.plus15'.tr(), () => c.addRest(15)) : null,
-            right: (work ? (c.isReps ? 'ev.player.doneSet'.tr() : 'ev.player.skip'.tr()) : 'ev.player.startNow'.tr(), c.skip),
+            // Ses hareket sırasında panelde, dinlenmede (+15 varken) üst çubuktadır.
+            left:
+                rest
+                    ? _Action('ev.player.plus15'.tr(), () => c.addRest(15))
+                    : _Action(
+                      'ev.player.sound'.tr(),
+                      widget.onVoice,
+                      icon: widget.voiceOn ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+                      hint: 'ev.player.voice'.tr(),
+                      on: widget.voiceOn,
+                    ),
+            right: _Action(work ? (c.isReps ? 'ev.player.doneSet'.tr() : 'ev.player.skip'.tr()) : 'ev.player.startNow'.tr(), c.skip),
           ),
         ),
       ],
     );
   }
 
-  Widget _topBar(BuildContext context) {
+  Widget _topBar(BuildContext context, {required bool voice}) {
     Widget icon(IconData i, String tip, VoidCallback onTap, {bool dim = false}) =>
         IconButton(tooltip: tip, onPressed: onTap, icon: Icon(i, size: 26, color: dim ? GlassColors.textSoft : EvenlyColors.text));
     // İki yanda eşit yer: adım sayısı hep ekranın ortasında kalır.
@@ -132,7 +148,13 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
           child: Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
-              icon(widget.voiceOn ? Icons.volume_up_rounded : Icons.volume_off_rounded, 'ev.player.voice'.tr(), widget.onVoice, dim: !widget.voiceOn),
+              if (voice)
+                icon(
+                  widget.voiceOn ? Icons.volume_up_rounded : Icons.volume_off_rounded,
+                  'ev.player.voice'.tr(),
+                  widget.onVoice,
+                  dim: !widget.voiceOn,
+                ),
               if (widget.coachAvailable) icon(Icons.videocam_off_rounded, 'ev.player.coachToggle'.tr(), widget.onCoach, dim: true),
             ],
           ),
@@ -142,13 +164,52 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
   }
 }
 
-String _setLine(SessionPlayerController c) {
-  final it = c.item;
-  final parts = [
-    if (it.sets > 1) 'ev.player.setOf'.tr(args: ['${c.setIndex + 1}', '${it.sets}']),
-    if (it.dosage.perSide) 'ev.player.side'.tr(args: ['${c.side + 1}']),
-  ];
-  return parts.isEmpty ? dosageLabel(it.dosage) : parts.join(' · ');
+/// "Set 2 / 3 · 1. taraf". Tek setlik, tek taraflı harekette boştur: hedef zaten sayaçta.
+String _setLine(SessionPlayerController c) => [
+  if (c.item.sets > 1) 'ev.player.setOf'.tr(args: ['${c.setIndex + 1}', '${c.item.sets}']),
+  if (c.item.dosage.perSide) 'ev.player.side'.tr(args: ['${c.side + 1}']),
+].join(' · ');
+
+/// İkincil bilgi (set, taraf, birim).
+TextStyle _info(double size) => EvenlyText.body.copyWith(fontSize: size, color: GlassColors.textSoft, height: 1.25);
+
+/// Hareket ipucu: uzaktan okunur, sayaçtan sonra ikinci sırada. En çok iki satırdır;
+/// tek sözcük alta düşecekse ya da sığmayacaksa kesilmez, biraz küçülür.
+class _Cue extends StatelessWidget {
+  final String text;
+  final double height;
+  const _Cue(this.text, this.height);
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final base = height < 520 ? 17.0 : (height < 660 ? 20.0 : 22.0);
+      TextStyle style(double size) => EvenlyText.subheading.copyWith(fontSize: size, height: 1.25);
+      bool fits(double size, int lines) {
+        final p = TextPainter(
+          text: TextSpan(text: text, style: DefaultTextStyle.of(context).style.merge(style(size))),
+          textDirection: Directionality.of(context),
+          textScaler: MediaQuery.textScalerOf(context),
+          maxLines: lines,
+        )..layout(maxWidth: box.maxWidth - 1);
+        final ok = !p.didExceedMaxLines;
+        p.dispose();
+        return ok;
+      }
+
+      var size = base;
+      while (size > base * 0.9 && !fits(size, 1)) {
+        size -= 0.5;
+      }
+      if (!fits(size, 1)) {
+        size = base;
+        while (size > 12 && !fits(size, 2)) {
+          size -= 0.5;
+        }
+      }
+      return Text(text, style: style(size), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis);
+    },
+  );
 }
 
 String _clock(int s) => s < 60 ? '$s' : '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
@@ -194,7 +255,10 @@ class _Number extends StatelessWidget {
   final double size;
   final String? unit;
   final Color color;
-  const _Number(this.text, this.size, {this.unit, this.color = EvenlyColors.text});
+
+  /// Birim yalın yazılır; nefeste sayıyla aynı ağırlıktadır.
+  final bool quietUnit;
+  const _Number(this.text, this.size, {this.unit, this.color = EvenlyColors.text, this.quietUnit = true});
 
   @override
   Widget build(BuildContext context) {
@@ -218,7 +282,14 @@ class _Number extends StatelessWidget {
             ),
             if (unit != null) ...[
               SizedBox(width: size * 0.09),
-              Text(unit!, style: EvenlyText.title.copyWith(fontSize: size * 0.36, color: EvenlyColors.text, height: 1)),
+              Text(
+                unit!,
+                style: (quietUnit ? EvenlyText.body : EvenlyText.title).copyWith(
+                  fontSize: size * 0.36,
+                  color: quietUnit ? GlassColors.textSoft : EvenlyColors.text,
+                  height: 1,
+                ),
+              ),
             ],
           ],
         ),
@@ -227,33 +298,34 @@ class _Number extends StatelessWidget {
   }
 }
 
-enum _Slot { glow, picture, text, gauge }
+enum _Slot { picture, text, gauge }
 
-/// Yazı ne kadar yer isterse onu alır, kalan görselindir (en çok tam genişlikte 4:3).
+/// Yazı ne kadar yer isterse onu alır, kalan görselindir (en çok tam kare).
 class _MoveLayout extends MultiChildLayoutDelegate {
-  static const side = 38.0;
+  final String exercise;
+  final double side;
+  _MoveLayout(this.exercise, this.side);
 
   @override
   void performLayout(Size size) {
     final text = layoutChild(_Slot.text, BoxConstraints.tightFor(width: size.width - side * 2).copyWith(maxHeight: size.height));
-    final pic = math.min(size.width / PlayerPicture.aspect, math.max(0.0, size.height - text.height - 8));
+    final pic = math.min(PlayerPicture.fullHeight(exercise, size.width), math.max(0.0, size.height - text.height - 4));
     layoutChild(_Slot.picture, BoxConstraints.tight(Size(size.width, pic)));
     positionChild(_Slot.picture, Offset.zero);
-    layoutChild(_Slot.glow, BoxConstraints.tight(Size(size.width, pic + 150)));
-    positionChild(_Slot.glow, const Offset(0, -100));
     final room = size.height - pic;
     positionChild(_Slot.text, Offset(side, pic + (room - text.height) / 2));
+    if (!hasChild(_Slot.gauge)) return;
     final gauge = math.max(0.0, room - math.min(28, room * 0.1));
     layoutChild(_Slot.gauge, BoxConstraints.tight(Size(PlayerGauge.width, gauge)));
     positionChild(_Slot.gauge, Offset(16, pic + (room - gauge) / 2));
   }
 
   @override
-  bool shouldRelayout(_MoveLayout old) => false;
+  bool shouldRelayout(_MoveLayout old) => old.exercise != exercise || old.side != side;
 }
 
-const _studio = Color(0xFF7A9F8B); // zeminin grisi bununla çarpılınca [_StudioGlow] rengine yakın çıkar
-const _studioRest = Color(0xFF3C6655);
+const _studio = Color(0xFF7A9F8B); // stüdyonun gri zemini ve duvarı bununla çarpılır
+const _studioRest = Color(0xFF496F5F);
 
 class _Move extends StatelessWidget {
   final SessionPlayerController c;
@@ -268,30 +340,31 @@ class _Move extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final h = box.maxHeight;
-        final big = (h * 0.165).clamp(58.0, 118.0);
-        final gap = (h * 0.014).clamp(4.0, 12.0);
-        final name = ex.name.of(lang);
+        final big = (h * 0.165).clamp(56.0, 118.0);
+        final gap = (h * 0.013).clamp(2.0, 12.0);
+        final name = ex.name.of(lang), set = _setLine(c);
         return CustomMultiChildLayout(
-          delegate: _MoveLayout(),
+          delegate: _MoveLayout(ex.id, 36),
           children: [
-            LayoutId(id: _Slot.glow, child: const CustomPaint(painter: _StudioGlow())),
             LayoutId(id: _Slot.picture, child: PlayerPicture(exercise: ex, tint: _studio, animate: !c.paused)),
-            LayoutId(
-              id: _Slot.gauge,
-              child: LayoutBuilder(
-                builder:
-                    (context, g) =>
-                        c.isReps
-                            ? PlayerGauge(
-                              value: work ? c.reps / math.max(1, c.dosage.amount) : 0,
-                              segments: PlayerGauge.segmentsFor(c.dosage.amount, g.maxHeight),
-                            )
-                            : PlayerGauge(
-                              value: work ? _ahead(c.workElapsed, c.dosage.amount, evReduceMotion(context) ? 0 : 1) : 0,
-                              duration: Duration(milliseconds: work ? 1000 : 320),
-                            ),
+            // Yalnız hareket sürerken: hazırlıkta ve taraf değiştirirken ilerleme yok.
+            if (work)
+              LayoutId(
+                id: _Slot.gauge,
+                child: LayoutBuilder(
+                  builder:
+                      (context, g) =>
+                          reps
+                              ? PlayerGauge(
+                                value: c.reps / math.max(1, c.dosage.amount),
+                                segments: PlayerGauge.segmentsFor(c.dosage.amount, g.maxHeight),
+                              )
+                              : PlayerGauge(
+                                value: _ahead(c.workElapsed, c.dosage.amount, evReduceMotion(context) ? 0 : 1),
+                                duration: const Duration(seconds: 1),
+                              ),
+                ),
               ),
-            ),
             LayoutId(
               id: _Slot.text,
               child: Column(
@@ -300,48 +373,29 @@ class _Move extends StatelessWidget {
                   if (!work) ...[
                     Text(
                       c.restIsSideSwitch && c.phase == PlayerPhase.rest ? 'ev.player.switchSide'.tr() : 'ev.player.getReady'.tr(),
-                      style: GlassType.strong(17).copyWith(color: GlassColors.amber),
+                      style: GlassType.strong(18).copyWith(color: GlassColors.amber, height: 1.25),
                       textAlign: TextAlign.center,
                     ),
-                    SizedBox(height: gap * 0.5),
+                    SizedBox(height: gap * 0.4),
                   ],
                   _Name(name, _nameSize(name, h)),
-                  SizedBox(height: gap * 0.5),
-                  Text(
-                    _setLine(c),
-                    style: EvenlyText.body.copyWith(fontSize: 16, color: EvenlyColors.text, height: 1.3),
-                    textAlign: TextAlign.center,
-                  ),
+                  if (set.isNotEmpty) ...[SizedBox(height: gap * 0.4), Text(set, style: _info(17), textAlign: TextAlign.center)],
                   SizedBox(height: gap),
                   if (reps)
                     _Number('${c.reps}', big, unit: '/ ${c.dosage.amount}')
                   else
                     _Number(_clock(c.remaining), big, unit: c.remaining < 60 ? _unit() : null, color: work ? EvenlyColors.text : GlassColors.amber),
-                  SizedBox(height: gap),
-                  Text(
-                    ex.cue.of(lang),
-                    style: EvenlyText.body.copyWith(fontSize: 16, color: EvenlyColors.text, height: 1.3),
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  if (reps) ...[
-                    SizedBox(height: gap * 0.6),
+                  if (reps)
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(
-                        'ev.player.tempoNote'.tr(args: ['${c.dosage.secondsPerRep}']),
-                        style: EvenlyText.small.copyWith(color: GlassColors.textSoft),
-                      ),
+                      child: Text(c.cameraReps ? 'ev.player.coachCounting'.tr() : 'ev.player.paced'.tr(), style: _info(h < 520 ? 14 : 16)),
                     ),
-                  ],
-                  if (it.adaptedFrom != null) ...[
+                  SizedBox(height: gap),
+                  _Cue(ex.cue.of(lang), h),
+                  // Uyarlama notu bir kez, hareket başlamadan görünür.
+                  if (it.adaptedFrom != null && !work) ...[
                     SizedBox(height: gap * 0.4),
-                    Text(
-                      'ev.plan.adaptedFrom'.tr(args: [it.adaptedFrom!.name.of(lang)]),
-                      style: EvenlyText.small.copyWith(color: GlassColors.textSoft),
-                      textAlign: TextAlign.center,
-                    ),
+                    Text('ev.plan.adaptedFrom'.tr(args: [it.adaptedFrom!.name.of(lang)]), style: _info(13), textAlign: TextAlign.center),
                   ],
                 ],
               ),
@@ -353,6 +407,43 @@ class _Move extends StatelessWidget {
   }
 
   static double _ahead(int done, int total, int by) => total <= 0 ? 0 : math.min(1, (done + by) / total);
+}
+
+enum _RestSlot { title, ring, picture, info }
+
+/// Dört öğe arasındaki boşluklar eşittir; görsel kişiyi tam genişlikte gösterecek kadar
+/// yer alır, yer darsa en son o küçülür.
+class _RestLayout extends MultiChildLayoutDelegate {
+  final String exercise;
+  final double ring;
+  _RestLayout(this.exercise, this.ring);
+
+  @override
+  void performLayout(Size size) {
+    final wide = BoxConstraints(maxWidth: size.width - 40, maxHeight: size.height);
+    final title = layoutChild(_RestSlot.title, wide), info = layoutChild(_RestSlot.info, wide);
+    layoutChild(_RestSlot.ring, BoxConstraints.tight(Size.square(ring)));
+    final free = size.height - title.height - info.height - ring;
+    final least = math.min(12.0, size.height * 0.014);
+    final figure = PlayerPicture.figureHeight(exercise, size.width);
+    // Alçak pozlarda üstte biraz nefes payı, ayakta duranlarda yalnız kişi.
+    final want = math.min(math.max(figure, math.min(figure * 1.2, size.width * 0.5)), PlayerPicture.fullHeight(exercise, size.width));
+    final pic = math.max(0.0, math.min(want, free - least * 4));
+    layoutChild(_RestSlot.picture, BoxConstraints.tight(Size(size.width, pic)));
+    // Başlık halkaya, bilgi görsele aittir: o aralıklar daha dar.
+    final gap = (free - pic) / 4.4;
+    var y = gap * 0.5;
+    positionChild(_RestSlot.title, Offset((size.width - title.width) / 2, y));
+    y += title.height + gap * 0.9;
+    positionChild(_RestSlot.ring, Offset((size.width - ring) / 2, y));
+    y += ring + gap * 1.2;
+    positionChild(_RestSlot.picture, Offset(0, y));
+    y += pic + gap * 0.9;
+    positionChild(_RestSlot.info, Offset((size.width - info.width) / 2, y));
+  }
+
+  @override
+  bool shouldRelayout(_RestLayout old) => old.exercise != exercise || old.ring != ring;
 }
 
 class _Rest extends StatelessWidget {
@@ -368,64 +459,58 @@ class _Rest extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, box) {
         final h = box.maxHeight, w = box.maxWidth;
-        final ring = math.min(w * 0.46, h * (h < 520 ? 0.26 : 0.29)).clamp(100.0, 220.0);
+        final small = h < 520;
+        final ring = math.min(w * 0.47, h * (small ? 0.26 : 0.29)).clamp(100.0, 230.0);
         final name = '${'ev.player.next'.tr()}: ${it.exercise.name.of(lang)}';
-        final picture = PlayerPicture(exercise: it.exercise, tint: _studioRest, animate: !c.paused);
-        return Column(
+        return CustomMultiChildLayout(
+          delegate: _RestLayout(it.exercise.id, ring),
           children: [
-            SizedBox(height: h * 0.012),
-            Text('ev.player.rest'.tr(), style: EvenlyText.display.copyWith(fontSize: (h * 0.056).clamp(24.0, 38.0)), textAlign: TextAlign.center),
-            SizedBox(height: h * 0.02),
-            RestRing(
-              size: ring,
-              value: (c.remaining - soft) / total,
-              child: Padding(
-                padding: EdgeInsets.all(ring * 0.13),
-                child: FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      _Number(_clock(c.remaining), ring * 0.44),
-                      if (c.remaining < 60)
-                        Text(_unit(), style: EvenlyText.body.copyWith(fontSize: ring * 0.12, color: EvenlyColors.text, height: 1.2)),
-                    ],
+            LayoutId(id: _RestSlot.picture, child: PlayerPicture(exercise: it.exercise, tint: _studioRest, animate: !c.paused)),
+            LayoutId(
+              id: _RestSlot.title,
+              child: Text(
+                'ev.player.rest'.tr(),
+                style: EvenlyText.display.copyWith(fontSize: (h * 0.056).clamp(24.0, 38.0)),
+                textAlign: TextAlign.center,
+              ),
+            ),
+            LayoutId(
+              id: _RestSlot.ring,
+              child: RestRing(
+                size: ring,
+                value: (c.remaining - soft) / total,
+                child: Padding(
+                  padding: EdgeInsets.all(ring * 0.13),
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [_Number(_clock(c.remaining), ring * 0.44), if (c.remaining < 60) Text(_unit(), style: _info(ring * 0.12))],
+                    ),
                   ),
                 ),
               ),
             ),
-            Expanded(
-              child: Padding(
-                padding: EdgeInsets.symmetric(vertical: h * 0.012),
-                child: Center(
-                  child: ConstrainedBox(constraints: BoxConstraints(maxHeight: w / PlayerPicture.aspect), child: SizedBox.expand(child: picture)),
-                ),
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 24),
+            LayoutId(
+              id: _RestSlot.info,
               child: Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
-                  _Name(name, h < 520 ? 19 : (name.length <= 24 ? 24 : 20)),
-                  const SizedBox(height: 4),
+                  _Name(name, small ? 20 : (name.length <= 24 ? 26 : 23)),
+                  const SizedBox(height: 3),
                   Text(
                     [
                       dosageLabel(it.dosage),
                       if (it.sets > 1) 'ev.player.setOf'.tr(args: ['${c.setIndex + 1}', '${it.sets}']),
                     ].join(' · '),
-                    style: EvenlyText.body.copyWith(fontSize: 16, color: EvenlyColors.text, height: 1.3),
+                    style: _info(17),
                     textAlign: TextAlign.center,
                   ),
                   if (it.adaptedFrom != null)
-                    Text(
-                      'ev.plan.adaptedFrom'.tr(args: [it.adaptedFrom!.name.of(lang)]),
-                      style: EvenlyText.small.copyWith(color: GlassColors.textSoft),
-                      textAlign: TextAlign.center,
-                    ),
+                    Text('ev.plan.adaptedFrom'.tr(args: [it.adaptedFrom!.name.of(lang)]), style: _info(13), textAlign: TextAlign.center),
                 ],
               ),
             ),
-            SizedBox(height: h * 0.012),
           ],
         );
       },
@@ -482,7 +567,7 @@ class _Breath extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: h * 0.008),
-              _Number('${at == null ? c.remaining : at.step.duration - at.intoStep}', big, unit: _unit()),
+              _Number('${at == null ? c.remaining : at.step.duration - at.intoStep}', big, unit: _unit(), quietUnit: false),
               SizedBox(height: h * 0.02),
               Text(
                 at == null ? ex.cue.of(lang) : 'ev.player.timeLeft'.tr(args: [left]),
@@ -500,27 +585,46 @@ class _Breath extends StatelessWidget {
   }
 }
 
-/// Yüzen kontrol camı: ortada duraklatma, yanlarda ikincil eylemler.
+/// Panelin yan düğmesi. [on] verilirse açık/kapalı durumudur.
+class _Action {
+  final String label;
+  final VoidCallback onTap;
+  final IconData? icon;
+  final String? hint;
+  final bool? on;
+  const _Action(this.label, this.onTap, {this.icon, this.hint, this.on});
+}
+
+/// Yüzen kontrol camı: ortada duraklatma, yanlarda ikincil eylemler. Yüzeyi ana
+/// navigasyonla aynıdır ([GlassBar]).
 class _Panel extends StatelessWidget {
   final VoidCallback onPause;
-  final (String, VoidCallback)? left;
-  final (String, VoidCallback) right;
+  final _Action left, right;
   const _Panel({required this.onPause, required this.left, required this.right});
 
-  static final _radius = BorderRadius.circular(SessionPlayerView.panelHeight / 2);
-
-  Widget _side((String, VoidCallback)? a) {
-    if (a == null) return const SizedBox.shrink();
+  Widget _side(_Action a) {
+    final color = a.on == false ? GlassColors.textSoft : EvenlyColors.text;
+    final text = Text(a.label, style: GlassType.strong(18).copyWith(height: 1.2, color: color), textAlign: TextAlign.center, maxLines: 2);
     return EvPressable(
       child: Semantics(
         button: true,
+        toggled: a.on,
+        label: a.hint,
+        excludeSemantics: a.hint != null,
+        onTap: a.hint != null ? a.onTap : null,
         child: GlassTouch(
-          borderRadius: BorderRadius.circular(30),
-          onTap: a.$2,
+          borderRadius: BorderRadius.circular(34),
+          onTap: a.onTap,
           child: Center(
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 8),
-              child: Text(a.$1, style: GlassType.strong(17).copyWith(height: 1.2), textAlign: TextAlign.center, maxLines: 2),
+              child:
+                  a.icon == null
+                      ? text
+                      : FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(a.icon, size: 26, color: color), const SizedBox(width: 8), text]),
+                      ),
             ),
           ),
         ),
@@ -529,52 +633,50 @@ class _Panel extends StatelessWidget {
   }
 
   @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(
-      borderRadius: _radius,
-      gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xD9163226), Color(0xE60B1F18)]),
-    ),
-    child: GlassPanel(
-      borderRadius: _radius,
-      padding: const EdgeInsets.all(8),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Expanded(child: _side(left)),
-          const SizedBox(width: 6),
-          Center(
-            child: EvPressable(
-              scale: 0.94,
-              child: Semantics(
-                button: true,
-                label: 'ev.player.pause'.tr(),
-                child: Container(
-                  key: const ValueKey('player-pause'),
-                  width: 66,
-                  height: 66,
-                  decoration: const BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
-                      colors: [GlassColors.mintTop, GlassColors.mintBottom],
+  Widget build(BuildContext context) => GlassBar(
+    radius: BorderRadius.circular(SessionPlayerView.panelHeight(context) / 2),
+    builder:
+        (context, _) => Padding(
+          padding: const EdgeInsets.all(5),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(child: _side(left)),
+              const SizedBox(width: 6),
+              Center(
+                child: EvPressable(
+                  scale: 0.94,
+                  child: Semantics(
+                    button: true,
+                    label: 'ev.player.pause'.tr(),
+                    child: Container(
+                      key: const ValueKey('player-pause'),
+                      width: 66,
+                      height: 66,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        gradient: const LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          colors: [GlassColors.mintTop, GlassColors.mintBottom],
+                        ),
+                        border: Border.all(color: const Color(0x40FFFFFF)),
+                        boxShadow: const [BoxShadow(color: Color(0x40040A07), blurRadius: 10, offset: Offset(0, 4))],
+                      ),
+                      child: GlassTouch(
+                        borderRadius: BorderRadius.circular(33),
+                        onTap: onPause,
+                        child: const Center(child: Icon(Icons.pause_rounded, size: 42, color: GlassColors.onMint)),
+                      ),
                     ),
-                    boxShadow: [BoxShadow(color: Color(0x40040A07), blurRadius: 10, offset: Offset(0, 4))],
-                  ),
-                  child: GlassTouch(
-                    borderRadius: BorderRadius.circular(33),
-                    onTap: onPause,
-                    child: const Center(child: Icon(Icons.pause_rounded, size: 42, color: GlassColors.onMint)),
                   ),
                 ),
               ),
-            ),
+              const SizedBox(width: 6),
+              Expanded(child: _side(right)),
+            ],
           ),
-          const SizedBox(width: 6),
-          Expanded(child: _side(right)),
-        ],
-      ),
-    ),
+        ),
   );
 }
 
@@ -594,29 +696,6 @@ class _Appear extends StatelessWidget {
       child: child,
     );
   }
-}
-
-/// Fotoğrafın eriyen kenarlarının arkasında aynı stüdyo ışığı sürer.
-class _StudioGlow extends CustomPainter {
-  const _StudioGlow();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    const c = Color(0xFF364E43);
-    canvas.drawRect(
-      Offset.zero & size,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          stops: const [0, 0.22, 0.42, 0.72, 0.86, 1],
-          colors: [c.withValues(alpha: 0), c.withValues(alpha: 0.5), c, c, c.withValues(alpha: 0.4), c.withValues(alpha: 0)],
-        ).createShader(Offset.zero & size),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_StudioGlow old) => false;
 }
 
 class _BackdropPainter extends CustomPainter {
