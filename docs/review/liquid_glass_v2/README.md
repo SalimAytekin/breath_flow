@@ -10,7 +10,7 @@ Mind görüntüleri `mind/` klasöründedir: önce/sonra çiftleri ve ayrı ekra
 
 İlerleme görüntüleri `progress/` klasöründedir: yeni, düzenli ve uzun süreli
 kullanıcı ayrı ayrı (`progress_new`, `progress_regular`, `progress_veteran`,
-`progress_breath`, `progress_open`, `progress_26`). Geçmişler örnek veridir.
+`progress_breath`, `progress_open`, `progress_26`, `progress_later`, `progress_later_open`). Geçmişler örnek veridir.
 
 Yeniden üretmek için:
 `SCALE=3 PROTO_WRITE=1 OUT=<klasör> ONLY=onboarding,planned,resume,tab_body,body_first,body_active flutter test test/design_prototypes/render_today_states_test.dart`
