@@ -33,6 +33,18 @@ class MindTab extends StatefulWidget {
 class _MindTabState extends State<MindTab> {
   final _scroll = ScrollController();
 
+  /// Kullanıcının seçtiği ihtiyaç; seçmediyse saate uygun öneri.
+  String? _picked;
+
+  void _pick(MindMood m) {
+    GlassHaptics.selection();
+    setState(() => _picked = m.id);
+    // Seçim üstteki öneriyi değiştirir: kaydırılmışsa öneriye dön.
+    if (_scroll.hasClients && _scroll.offset > 40) {
+      evReduceMotion(context) ? _scroll.jumpTo(0) : _scroll.animateTo(0, duration: const Duration(milliseconds: 420), curve: Curves.easeOutCubic);
+    }
+  }
+
   @override
   void dispose() {
     _scroll.dispose();
@@ -43,7 +55,8 @@ class _MindTabState extends State<MindTab> {
   Widget build(BuildContext context) {
     final sounds = MindCatalog.sounds();
     final premium = context.watch<EvenlyAccess>().isPremium;
-    final need = MindCatalog.suggestionFor(widget.hour ?? DateTime.now().hour, premium: premium);
+    final suggestion = MindCatalog.suggestionFor(widget.hour ?? DateTime.now().hour, premium: premium);
+    final need = _picked == null ? suggestion : MindCatalog.need(_picked!);
     final favs = mindFavorites(context, exerciseIds: widget.favoriteExerciseIds, soundIds: widget.favoriteSoundIds);
     final hasFavs = favs.$1.isNotEmpty || favs.$2.isNotEmpty;
     void open(Widget screen) => Navigator.of(context).push(EvPageRoute(builder: (_) => screen));
@@ -61,9 +74,15 @@ class _MindTabState extends State<MindTab> {
                 padding: EdgeInsets.zero,
                 children: evStaggered([
                   GlassHeader(overline: 'ev.nav.mind'.tr(), title: 'ev.mind.title'.tr()),
-                  MindHero(need: need, onStart: () => openMindNeed(context, need)),
+                  MindHero(
+                    need: need,
+                    overline: (need.id == suggestion.id ? 'ev.mind.suggestNow' : 'ev.mind.suggested').tr(),
+                    sound: mindNeedSound(need, premium: premium),
+                    onStart: () => startMindNeed(context, need),
+                    onSettings: () => openMindNeed(context, need),
+                  ),
                   GlassSection('ev.mind.howNow'.tr()),
-                  const MindNeedRow(needs: MindCatalog.moods),
+                  MindNeedRow(needs: MindCatalog.moods, selected: need.id, onPick: _pick),
                   // Kullanıcının kendi içeriği: yalnız doluysa çizilir.
                   const MindRecents(),
                   if (hasFavs) ...[

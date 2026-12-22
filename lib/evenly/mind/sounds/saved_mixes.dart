@@ -77,12 +77,17 @@ class SavedMixStore extends ChangeNotifier {
   static final SavedMixStore instance = SavedMixStore();
 
   final List<SavedMix> mixes = [];
+  /// Son silinen karışım ve listedeki yeri: geri alınabilsin diye bellekte tutulur.
+  (SavedMix, int)? get removed => _removed;
+  (SavedMix, int)? _removed;
+
   bool _loaded = false;
   bool get loaded => _loaded;
 
   Future<void> load() async {
     final p = await SharedPreferences.getInstance();
     mixes.clear();
+    _removed = null;
     try {
       final raw = jsonDecode(p.getString(key) ?? '[]');
       if (raw is List) {
@@ -108,6 +113,7 @@ class SavedMixStore extends ChangeNotifier {
     final n = name.trim();
     if (n.isEmpty || volumes.isEmpty) return null;
     if (!_loaded) await load();
+    _removed = null;
     final at = now ?? DateTime.now();
     final trimmed = n.length > maxNameLength ? n.substring(0, maxNameLength) : n;
     final existing = mixes.indexWhere((m) => m.name.toLowerCase() == trimmed.toLowerCase());
@@ -128,8 +134,27 @@ class SavedMixStore extends ChangeNotifier {
   }
 
   Future<void> remove(String id) async {
-    mixes.removeWhere((m) => m.id == id);
+    final i = mixes.indexWhere((m) => m.id == id);
+    if (i < 0) return;
+    _removed = (mixes.removeAt(i), i);
+    notifyListeners();
     await _persist();
+  }
+
+  /// Son silineni eski yerine koyar.
+  Future<void> undoRemove() async {
+    final r = _removed;
+    if (r == null) return;
+    _removed = null;
+    mixes.insert(r.$2.clamp(0, mixes.length), r.$1);
+    notifyListeners();
+    await _persist();
+  }
+
+  /// Geri alma süresi doldu.
+  void forgetRemoved() {
+    if (_removed == null) return;
+    _removed = null;
     notifyListeners();
   }
 }

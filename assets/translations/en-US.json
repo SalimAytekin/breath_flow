@@ -1247,6 +1247,7 @@
       "close": "Close",
       "save": "Save",
       "later": "Later",
+      "undo": "Undo",
       "previewStart": "Preview & start"
     },
     "goal": {
@@ -1328,7 +1329,8 @@
       "mixNothingPlayable": "None of the sounds in this mix are available right now",
       "savedMixes": "Your saved mixes",
       "mixSounds": "{} sounds",
-      "deleteMix": "Delete mix"
+      "deleteMix": "Delete mix",
+      "mixDeleted": "\"{}\" deleted"
     },
     "plan": {
       "gear": "Equipment needed: {}",

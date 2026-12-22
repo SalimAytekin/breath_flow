@@ -1234,6 +1234,7 @@
       "close": "Close",
       "save": "Guardar",
       "later": "Later",
+      "undo": "Deshacer",
       "previewStart": "Ver y empezar"
     },
     "goal": {
@@ -1315,7 +1316,8 @@
       "mixNothingPlayable": "Ninguno de los sonidos de esta mezcla está disponible ahora",
       "savedMixes": "Tus mezclas guardadas",
       "mixSounds": "{} sonidos",
-      "deleteMix": "Eliminar mezcla"
+      "deleteMix": "Eliminar mezcla",
+      "mixDeleted": "\"{}\" eliminada"
     },
     "plan": {
       "gear": "Equipment needed: {}",

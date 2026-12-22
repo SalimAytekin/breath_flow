@@ -21,7 +21,9 @@ import 'mind_catalog.dart';
 import 'mind_scene.dart';
 import 'sleep/sleep_center_screen.dart';
 import 'sounds/mind_audio.dart';
+import 'sounds/mix_actions.dart';
 import 'sounds/mixer_sheet.dart' show openSavedMixWithFeedback;
+import 'sounds/now_playing_bar.dart';
 import 'sounds/saved_mixes.dart';
 import 'sounds/sound_player_screen.dart';
 
@@ -264,7 +266,7 @@ class _MindMixesState extends State<MindMixes> {
     listenable: _store,
     builder: (context, _) {
       final mixes = _store.mixes;
-      if (mixes.isEmpty) return const SizedBox.shrink();
+      if (mixes.isEmpty && _store.removed == null) return const SizedBox.shrink();
       final more = !_all && mixes.length > MindMixes.collapsed + 1;
       return Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -274,26 +276,24 @@ class _MindMixesState extends State<MindMixes> {
             padding: const EdgeInsets.symmetric(horizontal: GlassSpace.page),
             child: GlassGroup(
               children: [
-                for (final m in more ? mixes.take(MindMixes.collapsed) : mixes)
-                  Row(
-                    children: [
-                      Expanded(
-                        child: GlassRow(
-                          leading: _MixThumb(mix: m),
-                          title: m.name,
-                          subtitle: 'ev.sound.mixSounds'.tr(args: ['${m.volumes.length}']),
-                          trailing: null,
-                          onTap: () => openSavedMixWithFeedback(context, m),
+                ...withMixUndo(_store, [
+                  for (final m in more ? mixes.take(MindMixes.collapsed) : mixes)
+                    Row(
+                      children: [
+                        Expanded(
+                          child: GlassRow(
+                            leading: _MixThumb(mix: m),
+                            title: m.name,
+                            subtitle: 'ev.sound.mixSounds'.tr(args: ['${m.volumes.length}']),
+                            trailing: null,
+                            onTap: () => openSavedMixWithFeedback(context, m),
+                          ),
                         ),
-                      ),
-                      IconButton(
-                        tooltip: 'ev.sound.deleteMix'.tr(),
-                        onPressed: () => _store.remove(m.id),
-                        icon: const Icon(Icons.delete_outline_rounded, size: 22, color: GlassColors.textSoft),
-                      ),
-                      const SizedBox(width: 6),
-                    ],
-                  ),
+                        MixMenu(mix: m),
+                        const SizedBox(width: 6),
+                      ],
+                    ),
+                ]),
                 if (more)
                   Align(
                     child: GlassLink(
@@ -382,7 +382,7 @@ class MindSleepScene extends StatelessWidget {
     // Sahne menünün altına kadar iner; ses çubuğu görünürse yazı onun üstünde kalır.
     final audio = maybeAudio(context, listen: true);
     final playing = audio != null && NowPlaying.of(audio).isActive;
-    final bottom = glassBottomInset(context) + (playing ? MediaQuery.textScalerOf(context).scale(36) + 40 : 0);
+    final bottom = glassBottomInset(context) + (playing ? NowPlayingBar.extent(context) + 8 : 0);
     void open() => Navigator.of(context).push(EvPageRoute(builder: (_) => const SleepCenterScreen()));
     return Padding(
       padding: const EdgeInsets.only(top: GlassSpace.section - 8),

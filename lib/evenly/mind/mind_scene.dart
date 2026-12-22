@@ -7,6 +7,7 @@ import '../assets/evenly_assets.dart';
 import '../glass/evenly_glass.dart';
 import '../widgets/evenly_widgets.dart';
 import '../../models/breathing_exercise.dart';
+import '../../models/sound_item.dart';
 import 'mind_catalog.dart';
 
 /// Mind'ın sahneleri: uygulamadaki doğa fotoğrafları, ihtiyaca göre.
@@ -64,7 +65,13 @@ class MindAtmosphere extends StatelessWidget {
                     child: photo,
                   );
                 },
-                child: RepaintBoundary(child: _Scene(scene)),
+                child: RepaintBoundary(
+                  child: AnimatedSwitcher(
+                    duration: evReduceMotion(context) ? Duration.zero : const Duration(milliseconds: 700),
+                    layoutBuilder: (now, before) => Stack(fit: StackFit.expand, children: [...before, if (now != null) now]),
+                    child: _Scene(scene, key: ValueKey(scene)),
+                  ),
+                ),
               ),
             ),
           ),
@@ -78,7 +85,7 @@ class MindAtmosphere extends StatelessWidget {
 
 class _Scene extends StatelessWidget {
   final String path;
-  const _Scene(this.path);
+  const _Scene(this.path, {super.key});
 
   @override
   Widget build(BuildContext context) => Stack(
@@ -150,51 +157,92 @@ class _EmberPainter extends CustomPainter {
   bool shouldRepaint(_EmberPainter old) => false;
 }
 
-/// Sahnenin üstündeki tek eylem: saate uygun nefesi başlat. Kart yok; ışık,
-/// önerilen nefesin ritminde açılıp kapanır.
+/// Sahnenin üstündeki öneri. Işık seansı hemen başlatır; altındaki küçük
+/// düğme önce süreyi ve sesi değiştirmek isteyen için. Kart yok; ışık, önerilen
+/// nefesin ritminde açılıp kapanır.
 class MindHero extends StatelessWidget {
   final MindMood need;
+  final String overline;
+
+  /// Başlayınca çalacak ses; null = sessiz.
+  final SoundItem? sound;
   final VoidCallback onStart;
-  const MindHero({super.key, required this.need, required this.onStart});
+  final VoidCallback onSettings;
+  const MindHero({super.key, required this.need, required this.overline, required this.sound, required this.onStart, required this.onSettings});
 
   @override
   Widget build(BuildContext context) {
     final e = need.exercise;
     final minutes = 'ev.mind.minutes'.tr(args: ['${MindCatalog.moodMinutes}']);
+    final soundName = sound?.name ?? 'ev.mind.noSound'.tr();
     void start() {
       GlassHaptics.action();
       onStart();
     }
 
-    return Semantics(
-      container: true,
-      button: true,
-      label: ['ev.mind.start'.tr(), need.labelKey.tr(), if (e != null) MindCatalog.shortName(e), minutes].join('. '),
-      excludeSemantics: true,
-      onTap: e == null ? null : start,
-      child: EvPressable(
-        scale: 0.98,
-        enabled: e != null,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: e == null ? null : start,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(GlassSpace.page, 30, GlassSpace.page, 0),
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(GlassSpace.page, 26, GlassSpace.page, 0),
+      child: Column(
+        children: [
+          Semantics(
+            container: true,
+            button: true,
+            label: ['ev.mind.start'.tr(), need.labelKey.tr(), if (e != null) MindCatalog.shortName(e), minutes, soundName].join('. '),
+            excludeSemantics: true,
+            onTap: e == null ? null : start,
+            child: EvPressable(
+              scale: 0.96,
+              enabled: e != null,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: e == null ? null : start,
+                child: BreathOrb(steps: [for (final s in e?.steps ?? const <BreathingStep>[]) (s.type.name, s.duration)]),
+              ),
+            ),
+          ),
+          const SizedBox(height: 8),
+          // İhtiyaç değişince ekran okuyucu yeni öneriyi kendiliğinden okur.
+          Semantics(
+            container: true,
+            liveRegion: true,
             child: Column(
               children: [
-                BreathOrb(steps: [for (final s in e?.steps ?? const <BreathingStep>[]) (s.type.name, s.duration)]),
-                const SizedBox(height: 10),
-                Text('ev.mind.suggestNow'.tr(), textAlign: TextAlign.center, style: GlassType.soft.copyWith(color: GlassColors.amber)),
+                Text(overline, textAlign: TextAlign.center, style: GlassType.soft.copyWith(color: GlassColors.amber)),
                 const SizedBox(height: 2),
                 Text(need.labelKey.tr(), textAlign: TextAlign.center, style: GlassType.hero),
                 const SizedBox(height: 4),
                 Text(need.subtitleKey.tr(), textAlign: TextAlign.center, style: GlassType.body),
-                const SizedBox(height: 6),
-                GlassMeta(strong: minutes, rest: e == null ? '' : MindCatalog.shortName(e)),
               ],
             ),
           ),
-        ),
+          const SizedBox(height: 12),
+          if (e != null)
+            Semantics(
+              container: true,
+              button: true,
+              label: '${'ev.mind.duration'.tr()}: $minutes. ${'ev.mind.bgSound'.tr()}: $soundName',
+              excludeSemantics: true,
+              onTap: onSettings,
+              child: GlassPanel(
+                tone: GlassTone.dark,
+                radius: GlassSpace.touch / 2,
+                shadow: false,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                onTap: onSettings,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: GlassSpace.touch - 12),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(Icons.tune_rounded, size: 18, color: GlassColors.amber),
+                      const SizedBox(width: 9),
+                      Flexible(child: GlassMeta(strong: minutes, rest: soundName)),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }

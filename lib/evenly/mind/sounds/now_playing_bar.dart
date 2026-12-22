@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
@@ -47,6 +49,19 @@ class NowPlayingBar extends StatelessWidget {
   final VoidCallback onStop;
   const NowPlayingBar({super.key, required this.state, required this.onOpen, this.onToggle, required this.onStop});
 
+  static const _outer = EdgeInsets.fromLTRB(12, 4, 12, 6);
+  static const _textPad = 4.0;
+  static TextStyle get _title => GlassType.strong(14).copyWith(height: 1.25);
+  static TextStyle get _sub => GlassType.soft.copyWith(color: GlassColors.amber, fontSize: 12, height: 1.25);
+
+  /// Çubuğun kapladığı yükseklik; altındaki sayfa son öğesini bu kadar yukarıda bitirir.
+  static double extent(BuildContext context) =>
+      _outer.vertical +
+      math.max(
+        kMinInteractiveDimension,
+        _textPad * 2 + glassTextHeight(context, [('A', _title)], 200) + glassTextHeight(context, [('A', _sub)], 200),
+      );
+
   @override
   Widget build(BuildContext context) {
     final s = state;
@@ -56,9 +71,9 @@ class NowPlayingBar extends StatelessWidget {
             : s.isMix
             ? 'ev.sound.mixCount'.tr(args: ['${s.mix.length}'])
             : (s.paused ? 'ev.sound.paused'.tr() : 'ev.sound.nowPlaying'.tr());
-    const br = BorderRadius.all(Radius.circular(GlassSpace.radiusCard));
+    const br = BorderRadius.all(Radius.circular(20));
     return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
+      padding: _outer,
       child: GlassQualityBuilder(
         builder:
             (context, q) => DecoratedBox(
@@ -70,27 +85,30 @@ class NowPlayingBar extends StatelessWidget {
                   borderRadius: br,
                   onTap: onOpen,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 8, 4, 8),
+                    padding: const EdgeInsets.fromLTRB(7, 0, 2, 0),
                     child: Row(
                       children: [
                         ExcludeSemantics(
                           child: SizedBox.square(
-                            dimension: 44,
+                            dimension: 36,
                             child: GlassThumb(
-                              radius: 14,
+                              radius: 11,
                               child: s.imagePath.isEmpty ? _noArt : SizedAssetImage(s.imagePath, errorBuilder: (_, __, ___) => _noArt),
                             ),
                           ),
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 10),
                         Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(s.title, style: GlassType.strong(15), maxLines: 1, overflow: TextOverflow.ellipsis),
-                              Text(sub, style: GlassType.soft.copyWith(color: GlassColors.amber), maxLines: 1, overflow: TextOverflow.ellipsis),
-                            ],
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: _textPad),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(s.title, style: _title, maxLines: 1, overflow: TextOverflow.ellipsis),
+                                Text(sub, style: _sub, maxLines: 1, overflow: TextOverflow.ellipsis),
+                              ],
+                            ),
                           ),
                         ),
                         if (onToggle != null)

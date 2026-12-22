@@ -1234,6 +1234,7 @@
       "close": "Close",
       "save": "Speichern",
       "later": "Later",
+      "undo": "Rückgängig",
       "previewStart": "Ansehen & starten"
     },
     "goal": {
@@ -1315,7 +1316,8 @@
       "mixNothingPlayable": "Keiner der Klänge in diesem Mix ist gerade verfügbar",
       "savedMixes": "Deine gespeicherten Mixe",
       "mixSounds": "{} Klänge",
-      "deleteMix": "Mix löschen"
+      "deleteMix": "Mix löschen",
+      "mixDeleted": "\"{}\" gelöscht"
     },
     "plan": {
       "gear": "Equipment needed: {}",

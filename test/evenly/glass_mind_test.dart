@@ -1,7 +1,18 @@
 import 'dart:io';
 
 import 'package:breathe_flow/evenly/glass/evenly_glass.dart';
+import 'package:breathe_flow/evenly/access/evenly_access.dart';
+import 'package:breathe_flow/evenly/mind/breath_player_screen.dart';
 import 'package:breathe_flow/evenly/mind/breath_setup_screen.dart';
+import 'package:breathe_flow/evenly/mind/mind_need_card.dart';
+import 'package:breathe_flow/evenly/mind/sounds/mix_actions.dart';
+import 'package:breathe_flow/evenly/shell/evenly_shell.dart';
+import 'package:breathe_flow/models/sound_item.dart';
+import 'package:breathe_flow/providers/audio_provider.dart';
+import 'package:breathe_flow/providers/breathing_provider.dart';
+import 'package:breathe_flow/data/mood_presets.dart';
+import 'package:breathe_flow/models/breathing_exercise.dart';
+import 'package:provider/provider.dart';
 import 'package:breathe_flow/evenly/mind/mind_cards.dart';
 import 'package:breathe_flow/evenly/mind/mind_catalog.dart';
 import 'package:breathe_flow/evenly/mind/mind_favorites.dart';
@@ -28,6 +39,40 @@ import 'ux_harness.dart';
 
 final _boundary = GlobalKey();
 
+/// Geri sayımda bekleyen nefes oynatıcısı.
+class _FakeBreathing extends ChangeNotifier implements BreathingProvider {
+  @override
+  BreathingStep? get currentStep => null;
+  @override
+  bool get isCountingDown => true;
+  @override
+  bool get isPaused => false;
+  @override
+  bool get isRunning => false;
+  @override
+  int get preCountdown => 3;
+  @override
+  int get completedCycles => 0;
+  @override
+  dynamic noSuchMethod(Invocation i) => null;
+}
+
+/// Tek ses çalıyor.
+class _FakeAudio extends ChangeNotifier implements AudioProvider {
+  final SoundItem sound;
+  _FakeAudio(this.sound);
+  @override
+  SoundItem? get exclusiveSound => sound;
+  @override
+  PlayerState get exclusivePlayerState => PlayerState.playing;
+  @override
+  List<SoundItem> get mixerSounds => const [];
+  @override
+  bool get isTimerActive => false;
+  @override
+  dynamic noSuchMethod(Invocation i) => null;
+}
+
 /// Yeni kullanıcı; geçmişi olan düzenli kullanıcı; favorileri ve karışımları olan.
 enum _User { fresh, regular, rich }
 
@@ -39,6 +84,9 @@ Future<void> _pump(
   int hour = 20,
   int mixes = 2,
   bool still = false,
+  bool premium = false,
+  AudioProvider? audio,
+  bool nav = false,
 }) async {
   SharedPreferences.setMockInitialValues({});
   final store = SavedMixStore.instance;
@@ -69,6 +117,8 @@ Future<void> _pump(
   final tab = RepaintBoundary(
     key: _boundary,
     child: Scaffold(
+      extendBody: nav,
+      bottomNavigationBar: nav ? EvenlyNavBar(currentIndex: EvenlyTabs.mind, onTap: (_) {}) : null,
       body: MindTab(
         hour: hour,
         favoriteExerciseIds: rich ? const ['boxBreathing', 'extendedExhale'] : null,
@@ -76,9 +126,18 @@ Future<void> _pump(
       ),
     ),
   );
+  // Oynatıcı nefes sağlayıcısını ister: açılan sayfalar da onu görsün diye iç gezgin.
+  final page = MultiProvider(
+    providers: [
+      ChangeNotifierProvider<BreathingProvider>(create: (_) => _FakeBreathing()),
+      if (audio != null) ChangeNotifierProvider<AudioProvider>.value(value: audio),
+    ],
+    child: Navigator(onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => tab)),
+  );
   await pumpUx(
     t,
-    still ? Builder(builder: (c) => MediaQuery(data: MediaQuery.of(c).copyWith(disableAnimations: true), child: tab)) : tab,
+    still ? Builder(builder: (c) => MediaQuery(data: MediaQuery.of(c).copyWith(disableAnimations: true), child: page)) : page,
+    access: EvenlyAccess(premium: premium),
     profile: f.profile,
     progress: f.progress,
     size: size,
@@ -155,8 +214,7 @@ void main() {
       (find.text('Dün geceyi kaydet'), SleepCenterScreen),
       (find.descendant(of: find.byType(MindSoundStrip), matching: find.text('Çadırda Yağmur')), SoundPlayerScreen),
       (find.descendant(of: find.byType(MindBreathStrip), matching: find.text('Kutu Nefesi')), BreathSetupScreen),
-      (find.text('Odaklanmak'), BreathSetupScreen),
-      (find.byType(BreathOrb), BreathSetupScreen),
+      (find.byIcon(Icons.tune_rounded).first, BreathSetupScreen),
     ]) {
       await t.tap(tap);
       await _settle(t);
@@ -181,14 +239,158 @@ void main() {
     expect(find.descendant(of: strip, matching: find.text('Orman Sesleri')), findsOneWidget);
     expect(find.text('Favorilerim'), findsOneWidget);
     expect(t.getTopLeft(find.text('Kayıtlı karışımların')).dy, lessThan(t.getTopLeft(find.text('Nefes')).dy));
-    await t.runAsync(() async {
-      await t.tap(find.byTooltip('Karışımı sil').first);
-      await Future<void>.delayed(const Duration(milliseconds: 50));
-    });
-    await t.pump();
-    expect(find.text('Karışım 0'), findsNothing);
-    expect(find.text('Karışım 1'), findsOneWidget);
   });
+
+  Future<void> deleteFirst(WidgetTester t) async {
+    await t.tap(find.byType(MixMenu).first);
+    await _settle(t);
+    await t.tap(find.text('Karışımı sil'));
+    await _settle(t);
+  }
+
+  testWidgets('karışım üç nokta menüsünden silinir ve yerine geri alınır', (t) async {
+    await _pump(t, _User.rich, mixes: 3);
+    expect(find.byIcon(Icons.delete_outline_rounded), findsNothing);
+    await deleteFirst(t);
+    expect(find.text('Karışım 0'), findsNothing);
+    expect(find.text('"Karışım 0" silindi'), findsOneWidget);
+    expect((await SharedPreferences.getInstance()).getString(SavedMixStore.key), isNot(contains('Karışım 0')));
+    await t.tap(find.text('Geri al'));
+    await _settle(t);
+    expect(find.text('Geri al'), findsNothing);
+    expect([for (final m in SavedMixStore.instance.mixes) m.name], ['Karışım 0', 'Karışım 1', 'Karışım 2']);
+    expect((await SharedPreferences.getInstance()).getString(SavedMixStore.key), contains('Karışım 0'));
+  });
+
+  testWidgets('geri alma süresi dolunca satır kaybolur, silme kalıcıdır', (t) async {
+    await _pump(t, _User.rich, mixes: 1);
+    await deleteFirst(t);
+    expect(find.text('Geri al'), findsOneWidget);
+    await t.pump(const Duration(seconds: 11));
+    await t.pump();
+    expect(find.text('Geri al'), findsNothing);
+    expect(find.text('Kayıtlı karışımların'), findsNothing);
+    expect(SavedMixStore.instance.mixes, isEmpty);
+  });
+
+  // ── Tek dokunuşla başlatma ──
+
+  Future<Widget> startedScreen(WidgetTester t, _User u) async {
+    await _pump(t, u);
+    await t.tap(find.byType(BreathOrb));
+    await _settle(t);
+    final player = find.byType(BreathPlayerScreen).evaluate();
+    return player.isNotEmpty ? player.single.widget : find.byType(BreathSetupScreen).evaluate().single.widget;
+  }
+
+  testWidgets('ışık seansı önerilen süre ve sesle hemen başlatır', (t) async {
+    final w = await startedScreen(t, _User.regular) as BreathPlayerScreen;
+    final need = MindCatalog.need('calm');
+    expect((w.exercise.name, w.minutes, w.sound?.id), (need.exercise!.name, MindCatalog.moodMinutes, need.sound!.id));
+  });
+
+  testWidgets('ilk nefes: güvenlik notunun olduğu hazırlık ekranı atlanmaz', (t) async {
+    final w = await startedScreen(t, _User.fresh) as BreathSetupScreen;
+    expect((w.mood?.id, w.initialMinutes), ('calm', MindCatalog.moodMinutes));
+    expect(find.textContaining('başın dönerse ara ver'), findsOneWidget);
+  });
+
+  testWidgets('üyelik gerektiren nefes doğrudan başlamaz; üyede başlar', (t) async {
+    // Bugünkü ihtiyaçların hepsi ücretsiz; katalog değişirse kural yine tutmalı.
+    final locked = MindCatalog.exercises().firstWhere((e) => MindCatalog.exerciseOf(e.type)!.isPremium);
+    final need = MindMood(
+      'calm',
+      MoodPreset(moodKey: 'x', defaultExercise: locked.type, alternativeExercises: const [], defaultSoundId: 'forest', exerciseSoundMap: const {}),
+      Icons.air,
+      Colors.amber,
+    );
+    for (final premium in [false, true]) {
+      await _pump(t, _User.regular, premium: premium);
+      startMindNeed(t.element(find.byType(MindHero)), need);
+      await _settle(t);
+      expect(find.byType(BreathSetupScreen), premium ? findsNothing : findsOneWidget);
+      expect(find.byType(BreathPlayerScreen), premium ? findsOneWidget : findsNothing);
+      await t.pumpWidget(const SizedBox());
+    }
+  });
+
+  test('kilitli ses doğrudan başlatmada çalmaz', () {
+    for (final m in MindCatalog.moods) {
+      final free = mindNeedSound(m, premium: false);
+      expect(free == null || !free.isPremium, isTrue, reason: m.id);
+      expect(mindNeedSound(m, premium: true)?.id, m.sound?.id);
+    }
+  });
+
+  testWidgets('ihtiyaç seçimi üstteki öneriyi, sahneyi ve seçili durumu değiştirir', (t) async {
+    final s = t.ensureSemantics();
+    await _pump(t, _User.regular);
+    SemanticsNode orb(String name) => t.getSemantics(find.bySemanticsLabel(RegExp('^$name\\. ')));
+    bool on(String name) => orb(name).flagsCollection.isSelected.toBoolOrNull() ?? false;
+    expect((on('Sakinleşmek'), on('Uykuya geçmek')), (true, false));
+    expect(find.text('Şu an için öneri'), findsOneWidget);
+    await t.tap(find.text('Uykuya geçmek'));
+    await _settle(t);
+    expect((on('Sakinleşmek'), on('Uykuya geçmek')), (false, true));
+    expect(find.text('Şu an için öneri'), findsNothing);
+    expect(find.text('Uykuya geçmek'), findsNWidgets(2));
+    expect(t.widget<MindAtmosphere>(find.byType(MindAtmosphere)).scene, MindScenes.of('sleep'));
+    expect(find.byType(BreathSetupScreen), findsNothing);
+    s.dispose();
+  });
+
+  testWidgets('ayar düğmesi: ayrı, en az 44 dp ve okunur', (t) async {
+    final s = t.ensureSemantics();
+    await _pump(t, _User.fresh);
+    final node = t.getSemantics(find.bySemanticsLabel(RegExp(r'^Süre: 3 dk\. Arka plan sesi: ')));
+    expect(node.rect.height, greaterThanOrEqualTo(44));
+    s.dispose();
+  });
+
+  testWidgets('ihtiyaç adları birbirine yapışmaz: aralık en az 12 dp', (t) async {
+    await _pump(t, _User.fresh);
+    final row = find.byType(MindNeedRow);
+    final boxes = [for (final e in find.descendant(of: row, matching: find.byType(Text)).evaluate()) t.getRect(find.byWidget(e.widget))];
+    expect(boxes.length, 5);
+    for (var i = 1; i < boxes.length; i++) {
+      expect(boxes[i].left - boxes[i - 1].right, greaterThanOrEqualTo(12));
+    }
+    expect(boxes.last.right, lessThanOrEqualTo(412));
+  });
+
+  // ── Ses çubuğu ve menü birlikte ──
+
+  for (final (w, scale) in const [(320.0, 1.4), (412.0, 1.0)]) {
+    testWidgets('ses çubuğu ve menü açıkken sayfanın sonu ikisinin üstünde: ${w.toInt()} dp, yazı $scale', (t) async {
+      t.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      await _pump(t, _User.rich, size: Size(w, 800), audio: _FakeAudio(MindCatalog.soundById('forest')!), nav: true);
+      final bar = find.byType(NowPlayingBar);
+      expect(bar, findsOneWidget);
+      expect(t.getRect(bar).bottom, lessThanOrEqualTo(t.getRect(find.byType(EvenlyNavBar)).top + 1));
+      expect(t.getSize(bar).height, closeTo(NowPlayingBar.extent(t.element(bar)), 0.6));
+      final top = t.getRect(bar).top;
+      final list = find.byType(ListView).first;
+      final pos = t.state<ScrollableState>(find.descendant(of: list, matching: find.byType(Scrollable)).first).position;
+      // Her bölüm başlığı ve içerik çubuğun üstündeki alana getirilebilmeli.
+      for (final s in ['Neye ihtiyacın var?', 'Son yaptıkların', 'Favorilerim', 'Kayıtlı karışımların', 'Nefes', 'Sesler', 'Sesleri karıştır']) {
+        await t.scrollUntilVisible(find.text(s), 120, scrollable: find.descendant(of: list, matching: find.byType(Scrollable)).first);
+        await t.pump();
+        final r = t.getRect(find.text(s));
+        final room = pos.maxScrollExtent - pos.pixels;
+        expect(r.bottom - room, lessThanOrEqualTo(top), reason: s);
+      }
+      // Yatay şeritler görünürken sayfa bir adım daha açılabilir; en sona git.
+      for (var i = 0; i < 4; i++) {
+        pos.jumpTo(pos.maxScrollExtent);
+        await t.pump();
+      }
+      final sleep = t.getRect(find.text('Dün geceyi kaydet'));
+      expect(sleep.bottom, lessThan(top));
+      expect(t.getRect(find.text('Yatakta geçen süre, haftalık özet ve rüya günlüğü')).bottom, lessThan(top));
+      expect(t.takeException(), isNull);
+    });
+  }
 
   testWidgets('çok karışım: ilk üçü görünür, "Tümü" kalanını açar', (t) async {
     await _pump(t, _User.rich, mixes: 6);

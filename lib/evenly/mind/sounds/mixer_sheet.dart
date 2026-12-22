@@ -8,6 +8,7 @@ import '../../theme/evenly_theme.dart';
 import '../../widgets/evenly_widgets.dart';
 import '../../../data/sounds_loader.dart' show SoundsLoader;
 import 'mind_audio.dart';
+import 'mix_actions.dart';
 import 'saved_mixes.dart';
 
 /// Kayıtlı karışımı açar: önce çalanlar durur, sonra erişilebilen sesler
@@ -328,7 +329,7 @@ class _SavedMixesListState extends State<SavedMixesList> {
       listenable: _store,
       builder: (context, _) {
         final mixes = _store.mixes;
-        if (mixes.isEmpty) return const SizedBox.shrink();
+        if (mixes.isEmpty && _store.removed == null) return const SizedBox.shrink();
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -337,19 +338,15 @@ class _SavedMixesListState extends State<SavedMixesList> {
               Text('ev.sound.savedMixes'.tr(), style: EvenlyText.bodyStrong),
               const SizedBox(height: 4),
             ],
-            for (final m in mixes)
+            ...withMixUndo(_store, [for (final m in mixes)
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Icons.queue_music_rounded, color: EvenlyColors.breath),
                 title: Text(m.name, style: EvenlyText.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis),
                 subtitle: Text('ev.sound.mixSounds'.tr(args: ['${m.volumes.length}']), style: EvenlyText.small),
                 onTap: () => openSavedMixWithFeedback(context, m),
-                trailing: IconButton(
-                  tooltip: 'ev.sound.deleteMix'.tr(),
-                  onPressed: () => _store.remove(m.id),
-                  icon: const Icon(Icons.delete_outline_rounded, color: EvenlyColors.textMuted),
-                ),
-              ),
+                trailing: MixMenu(mix: m),
+              )]),
           ],
         );
       },

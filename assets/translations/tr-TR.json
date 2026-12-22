@@ -1252,6 +1252,7 @@
       "close": "Kapat",
       "save": "Kaydet",
       "later": "Sonra",
+      "undo": "Geri al",
       "previewStart": "Önizle ve başla"
     },
     "goal": {
@@ -1333,7 +1334,8 @@
       "mixNothingPlayable": "Bu karışımdaki seslerin hiçbiri şu an erişilebilir değil",
       "savedMixes": "Kayıtlı karışımların",
       "mixSounds": "{} ses",
-      "deleteMix": "Karışımı sil"
+      "deleteMix": "Karışımı sil",
+      "mixDeleted": "\"{}\" silindi"
     },
     "plan": {
       "gear": "Gerekli ekipman: {}",
