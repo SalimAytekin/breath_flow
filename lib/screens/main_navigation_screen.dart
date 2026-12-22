@@ -14,6 +14,7 @@ import '../providers/audio_provider.dart';
 import '../providers/premium_provider.dart';
 import '../services/payment_service.dart';
 import '../widgets/smart_premium_dialog.dart';
+import '../evenly/glass/evenly_glass.dart';
 import '../evenly/shell/evenly_shell.dart';
 import '../evenly/intro/ev_intros.dart';
 
@@ -56,6 +57,7 @@ with TickerProviderStateMixin {
       curve: AppSpacing.easeOutQuart,
     ));
     _animationController.forward();
+    GlassPerformance.instance.start();
     AnalyticsService.instance.logScreenView(_tabNames[_selectedIndex]);
     
     // 🔔 Premium süresi doldu kontrolü (uygulama açılışında)
@@ -161,6 +163,7 @@ with TickerProviderStateMixin {
 
   @override
   void dispose() {
+    GlassPerformance.instance.stop();
     _animationController.dispose();
     super.dispose();
   }
@@ -245,12 +248,15 @@ Widget build(BuildContext context) {
             data: EvenlyTheme.dark,
             child: Scaffold(
               backgroundColor: EvenlyColors.background,
+              // İçerik yüzen cam menünün altından geçer; sekmeler alt boşluğu
+              // [glassBottomInset] ile bırakır.
+              extendBody: true,
               body: FadeTransition(
                 opacity: _fadeAnimation,
                 // Sekmeler const ve IndexedStack'te canlı: yalnız `.tr()` kullanan
                 // sekmeler (ör. Mind) dil değişince yeniden çizilmiyor, eski
                 // dilde kalıyordu. Dil değişince sekmeler yeniden kurulur.
-                child: IndexedStack(key: ValueKey(context.locale.toString()), index: _selectedIndex, children: _tabs),
+                child: EvenlyTabStack(key: ValueKey(context.locale.toString()), index: _selectedIndex, children: _tabs),
               ),
               bottomNavigationBar: EvenlyNavBar(currentIndex: _selectedIndex, onTap: _onItemTapped),
             ),

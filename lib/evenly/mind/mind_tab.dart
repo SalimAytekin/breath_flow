@@ -9,6 +9,7 @@ import '../../models/sound_item.dart';
 import '../../providers/sleep_provider.dart';
 import '../access/evenly_access.dart';
 import '../assets/evenly_assets.dart';
+import '../glass/evenly_glass.dart';
 import '../shell/evenly_shell.dart';
 import '../widgets/evenly_widgets.dart';
 import 'breath_setup_screen.dart';
@@ -42,7 +43,7 @@ class MindTab extends StatelessWidget {
             children: [
               Expanded(
                 child: ListView(
-                  padding: const EdgeInsets.only(bottom: 32),
+                  padding: EdgeInsets.only(bottom: 32 + glassBottomInset(context)),
                   children: evStaggered([
                     EvTopBar(overline: 'ev.nav.mind'.tr(), title: 'ev.mind.title'.tr()),
                     const Padding(
@@ -95,7 +96,7 @@ class MindTab extends StatelessWidget {
                   ]),
                 ),
               ),
-              const MindNowPlayingBar(),
+              MindNowPlayingBar(bottomInset: glassBottomInset(context)),
             ],
           ),
         ),
@@ -118,13 +119,16 @@ class MindTab extends StatelessWidget {
 /// tek dokunuşla başlatma. Otomatik ses çalmaz.
 class MindSuggestionCard extends StatelessWidget {
   final int? hour;
-  const MindSuggestionCard({super.key, this.hour});
+  /// Bugün'deki cam görünüm: fotoğraf açık, tek oynat düğmesi.
+  final bool glass;
+  const MindSuggestionCard({super.key, this.hour, this.glass = false});
 
   @override
   Widget build(BuildContext context) {
     final premium = context.watch<EvenlyAccess>().isPremium;
     final need = MindCatalog.suggestionFor(hour ?? DateTime.now().hour, premium: premium);
     final e = need.exercise;
+    if (glass) return _GlassMind(need: need, onTap: e == null ? null : () => openMindNeed(context, need));
     // Önceki yağmurlu pencere görseli kompakt bir arka plan olarak kalır; soldan
     // koyulaşan katman metnin okunurluğunu korur.
     final radius = BorderRadius.circular(EvenlySpace.radiusCard);
@@ -205,6 +209,77 @@ class MindSuggestionCard extends StatelessWidget {
             child: Icon(Icons.play_circle_fill_rounded, color: need.tint, size: 40),
           ),
         ],
+    );
+  }
+}
+
+/// Bugün: yağmurlu pencere görseli görünür kalır; metin sol alttaki koyu bölgede.
+class _GlassMind extends StatelessWidget {
+  final MindMood need;
+  final VoidCallback? onTap;
+  const _GlassMind({required this.need, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final br = BorderRadius.circular(GlassSpace.radiusCard);
+    final e = need.exercise;
+    return Semantics(
+      button: onTap != null,
+      container: true,
+      child: EvPressable(
+        enabled: onTap != null,
+        scale: 0.98,
+        child: LayoutBuilder(
+          builder: (context, c) {
+            final roomy = glassRoomy(context, c.maxWidth, 330);
+            return ClipRRect(
+              borderRadius: br,
+              child: Stack(
+                children: [
+                  const Positioned.fill(child: ExcludeSemantics(child: EvArt(EvenlyAssets.mindCard, fallback: EvenlyColors.breath, fallbackIcon: Icons.spa_rounded))),
+                  Positioned.fill(
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          stops: const [0, 0.5, 0.8],
+                          colors: [const Color(0xE6101418), const Color(0x99101418), Color(roomy ? 0x00101418 : 0x99101418)],
+                        ),
+                      ),
+                    ),
+                  ),
+                  Positioned.fill(child: GlassPhotoEdge(radius: br)),
+                  Positioned.fill(child: GlassTouch(borderRadius: br, onTap: onTap)),
+                  IgnorePointer(
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 136),
+                      alignment: Alignment.bottomLeft,
+                      padding: EdgeInsets.fromLTRB(16, 16, roomy ? 120 : 16, 16),
+                      child: Row(
+                        children: [
+                          GlassPlayBadge(size: 44, color: need.tint),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(need.labelKey.tr(), style: EvenlyText.subheading.copyWith(height: 1.25)),
+                                Text(
+                                  '${e == null ? '' : MindCatalog.shortName(e)} · ${'ev.mind.minutes'.tr(args: ['${MindCatalog.moodMinutes}'])}',
+                                  style: EvenlyText.small.copyWith(color: EvenlyColors.textBody),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ),
     );
   }
 }

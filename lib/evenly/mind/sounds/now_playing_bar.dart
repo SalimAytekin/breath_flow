@@ -10,7 +10,9 @@ import 'sound_player_screen.dart';
 /// Mind sayfalarının altındaki "şu an çalıyor" çubuğu. Ses yoksa hiç yer kaplamaz.
 /// Dokununca tek ses için oynatıcı, karışım için karıştırıcı açılır.
 class MindNowPlayingBar extends StatelessWidget {
-  const MindNowPlayingBar({super.key});
+  /// Altında yüzen menü varken (Mind sekmesi) çubuk onun üstünde durur.
+  final double bottomInset;
+  const MindNowPlayingBar({super.key, this.bottomInset = 0});
 
   @override
   Widget build(BuildContext context) {
@@ -18,7 +20,7 @@ class MindNowPlayingBar extends StatelessWidget {
     if (audio == null) return const SizedBox.shrink();
     final np = NowPlaying.of(audio);
     if (!np.isActive) return const SizedBox.shrink();
-    return NowPlayingBar(
+    final bar = NowPlayingBar(
       state: np,
       onOpen: () {
         final s = np.single;
@@ -34,6 +36,7 @@ class MindNowPlayingBar extends StatelessWidget {
         audio.stopAllSounds();
       },
     );
+    return bottomInset == 0 ? bar : Padding(padding: EdgeInsets.only(bottom: bottomInset), child: bar);
   }
 }
 

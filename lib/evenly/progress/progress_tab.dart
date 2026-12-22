@@ -13,6 +13,7 @@ import '../../features/body/ui/body_tab.dart' show ActivePlanCard;
 import '../../features/body/ui/journey_widgets.dart';
 import '../../features/body/ui/progress_charts.dart';
 import '../access/evenly_access.dart';
+import '../glass/evenly_glass.dart';
 import '../shell/evenly_shell.dart';
 import '../today/today_tab.dart' show ResumeTodayCard, WeekStrip;
 import '../../features/body/application/session_resume.dart';
@@ -51,7 +52,7 @@ class ProgressTab extends StatelessWidget {
         child: SafeArea(
           bottom: false,
           child: ListView(
-            padding: const EdgeInsets.only(bottom: 32),
+            padding: EdgeInsets.only(bottom: 32 + glassBottomInset(context)),
             children: evStaggered([
               EvTopBar(overline: 'ev.nav.progress'.tr(), title: 'ev.progress.title'.tr(), onProfile: scope?.openProfile),
               if (!hasBody) ...[

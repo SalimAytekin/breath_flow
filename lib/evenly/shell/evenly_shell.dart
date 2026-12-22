@@ -1,10 +1,10 @@
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/evenly_theme.dart';
 import '../widgets/evenly_widgets.dart' show EvEntranceScope;
 
 export '../theme/evenly_theme.dart';
+export 'evenly_nav_bar.dart';
 export '../today/today_tab.dart';
 export '../progress/progress_tab.dart';
 export '../mind/mind_tab.dart';
@@ -54,91 +54,18 @@ abstract final class EvenlyTabs {
       };
 }
 
-class EvenlyNavBar extends StatelessWidget {
-  final int currentIndex;
-  final ValueChanged<int> onTap;
-  const EvenlyNavBar({super.key, required this.currentIndex, required this.onTap});
-
-  static const _items = [
-    (Icons.wb_sunny_outlined, Icons.wb_sunny_rounded, 'ev.nav.today', EvenlyColors.move),
-    (Icons.directions_run_outlined, Icons.directions_run_rounded, 'ev.nav.body', EvenlyColors.move),
-    (Icons.spa_outlined, Icons.spa_rounded, 'ev.nav.mind', EvenlyColors.breath),
-    (Icons.insights_outlined, Icons.insights_rounded, 'ev.nav.progress', EvenlyColors.move),
-  ];
+/// Sekmeler canlı kalır (kaydırma ve durum korunur) ama görünmeyenlerin
+/// animasyonları durur: arkadaki sekme kare üretip pil harcamaz.
+class EvenlyTabStack extends StatelessWidget {
+  final int index;
+  final List<Widget> children;
+  const EvenlyTabStack({super.key, required this.index, required this.children});
 
   @override
-  Widget build(BuildContext context) {
-    final bottom = MediaQuery.of(context).padding.bottom;
-    return Container(
-      decoration: const BoxDecoration(
-        color: Color(0xFF1B1916),
-        border: Border(top: BorderSide(color: EvenlyColors.lineSoft)),
-      ),
-      padding: EdgeInsets.only(bottom: bottom),
-      child: SizedBox(
-        height: EvenlySpace.navHeight,
-        child: Row(
-          children: [
-            for (var i = 0; i < _items.length; i++)
-              Expanded(child: _NavItem(item: _items[i], selected: i == currentIndex, onTap: () => onTap(i))),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _NavItem extends StatelessWidget {
-  final (IconData, IconData, String, Color) item;
-  final bool selected;
-  final VoidCallback onTap;
-  const _NavItem({required this.item, required this.selected, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    final (icon, activeIcon, key, accent) = item;
-    final color = selected ? accent : EvenlyColors.textFaint;
-    return Semantics(
-      selected: selected,
-      button: true,
-      label: key.tr(),
-      excludeSemantics: true,
-      child: InkResponse(
-        onTap: onTap,
-        highlightShape: BoxShape.rectangle,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-              decoration: BoxDecoration(
-                color: selected ? accent.withValues(alpha: 0.16) : Colors.transparent,
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Icon(selected ? activeIcon : icon, color: color, size: 23),
-            ),
-            const SizedBox(height: 4),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  key.tr(),
-                  maxLines: 1,
-                  style: EvenlyText.small.copyWith(
-                    fontSize: 11,
-                    color: color,
-                    fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => IndexedStack(
+        index: index,
+        children: [for (final (i, c) in children.indexed) TickerMode(enabled: i == index, child: c)],
+      );
 }
 
 /// Profil ekranı sekme olarak tasarlandığı için itildiğinde geri düğmesi ekler.
