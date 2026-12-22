@@ -10,8 +10,8 @@ Başka bir oturum buradan devam edebilir: aşamalar sırayla, "Sıradaki görev"
 | 0 · Ortak temel (zemin, kart, düğme, hap, pencere) | Bitti |
 | 1 · Duraklatma ve ağrı pencereleri | Bitti (daha önce onaylandı) |
 | 2 · Kamerasız oynatıcı | Bitti (daha önce onaylandı) |
-| 2.1 · Oynatıcı kontrolü | Bekliyor |
-| 3 · Kamera koçu | Oynatıcı bitti (`851fa5f`), diğer ekranlar bekliyor |
+| 2.1 · Oynatıcı kontrolü | Bitti (telefonda doğrulama bekliyor) |
+| 3 · Kamera koçu | Bitti (gerçek kamerayla doğrulama bekliyor) |
 | 4 · Antrenman sonuçları | Bekliyor |
 | 5 · Önizleme ve hareket değiştirme | Bekliyor |
 | 6 · Body alt ekranları | Bekliyor |
@@ -47,3 +47,30 @@ kalan çeviri anahtarı testi düşürür. Görüntüler test motorundandır, ge
 - **Kontrol:** Bugün, Body, Mind birebir aynı (piksel farkı 0). İlerleme'de yalnız en alttaki
   anahtarın ve küçük etiketin rengi yeni palete geçti.
 - **Test:** 1703 test geçti.
+
+## Aşama 2.1 · Oynatıcı kontrolü
+
+- **Durum:** Kod ve test tarafı bitti; telefonda doğrulama kullanıcıda.
+- **Neden:** Pencere sonuç vermeden kapandığında akış "seçim yapıldı" sayılıyordu (`eac95f9` ile
+  düzeltilmişti). Bu incelemede ikinci bir yol bulundu: hareket değiştirme penceresindeki
+  "Tercihleri sıfırla" da antrenmanı kendiliğinden başlatıyordu. Artık duraklatmaya döner.
+- **Test:** Hazırlık, aktif hareket, dinlenme, taraf değişimi ve kamera anlarının her birinde geri tuşu,
+  dışarı dokunma ve aşağı sürükleme denendi (`session_pause_behaviour_test.dart`, 36 test geçti).
+- **Aynı kalan:** 170 ms poz geçişi, 48 hareketin ortak ölçeği, 33 güvenilmez hareket görsel denetim listesinde.
+- **Gerçek cihazda:** Üç kapatma yolu dinlenmede denenecek. Sorun yoksa geçici `[PAUSE-DBG]`
+  kayıtları (`6de414d`) kaldırılacak.
+
+## Aşama 3 · Kamera koçu
+
+- **Durum:** Bitti; gerçek kamerayla denenmedi.
+- **Tamamlanan:** Tek hareket ekranı onaylı kameralı oynatıcının düzenine geçti (üstte büyük sayı ve tek
+  komut, kamera boş, altta kontrol paneli). Kurulum tek sayfa: hareketin duruşu, üç kısa adım, ne ölçüldüğü;
+  ayrı "Başla" penceresi kalktı. İzin kapalıysa kendi sayfası açılır, ayarlardan dönünce kaldığı yerden sürer.
+  Kamera hatasında "Yeniden dene" var. Sonuç kutusuz; kişi az görüldüyse "sorun yok" demez, ne yapılacağını söyler.
+  Tanıtım sayfaları koyu orman zeminine eriyen fotoğrafla yenilendi (bütün sekmeler).
+- **Dosyalar:** `live_coach_screen.dart`, yeni `coach_stage.dart`, `coach_launcher.dart`, `coach_result_screen.dart`,
+  `session_coach_view.dart`, `session_player_view.dart`, `ev_intro.dart`, `evenly_widgets.dart` (`EvPage.behindBar`).
+- **Karar:** Yatay kullanım açılmadı, takip kaybı kuralı değişmedi: `redesign_complete/03_camera/KAMERA_RAPORU.md`.
+- **Görseller:** `redesign_complete/03_camera/`. **Eksik görseller:** G01–G04 (`VISUAL_ASSET_REQUESTS.md`).
+- **Metin aracı:** `tool/content/add_strings.py` dört dile birden yazar; `evenly_strings.py` artık var olan çeviriyi ezmez.
+- **Gerçek cihazda:** 2 m'den okunurluk, açık ve koyu odada kontrast, izin akışı, kamera hatasından dönüş.

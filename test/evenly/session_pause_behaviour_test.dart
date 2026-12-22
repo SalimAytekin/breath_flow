@@ -258,6 +258,81 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
+  // Aşama 2.1: pencere hangi anda ve nasıl kapanırsa kapansın antrenmanı yalnız açık seçim başlatır.
+  final moments = <String, Future<void> Function(WidgetTester)>{
+    'hazırlık': (t) async => _open(t, journey: true),
+    'aktif hareket': (t) async {
+      await _open(t, journey: true);
+      await _wait(t, 8);
+    },
+    'dinlenme': (t) async {
+      await _open(t, journey: true);
+      for (var i = 0; i < 150 && find.text('ev.player.rest'.tr()).evaluate().isEmpty; i++) {
+        await t.pump(const Duration(seconds: 1));
+      }
+      expect(find.text('ev.player.rest'.tr()), findsWidgets);
+    },
+    'taraf değişimi': (t) async {
+      await _open(t, journey: true, session: _session(const ['side_plank', 'squat']));
+      for (var i = 0; i < 150 && find.text('ev.player.switchSide'.tr()).evaluate().isEmpty; i++) {
+        await t.pump(const Duration(seconds: 1));
+      }
+      expect(find.text('ev.player.switchSide'.tr()), findsWidgets);
+    },
+    'kamera': (t) async {
+      await _open(t, journey: true, coach: true);
+      await _frames(t, [(3500, 178)]);
+      await _wait(t, 4);
+      await _frames(t, [..._squat, (300, 178)]);
+      expect(_count(1), findsWidgets);
+    },
+  };
+  for (final MapEntry(key: moment, value: reach) in moments.entries) {
+    testWidgets('değiştirme penceresi seçimsiz kapanınca antrenman başlamaz: $moment', (t) async {
+      await reach(t);
+      await _pause(t);
+      final before = shown(t);
+      _spoken.clear();
+      for (final how in ['geri', 'dış', 'sürükle']) {
+        await _tap(t, 'ev.swap.title'.tr());
+        expect(find.text('ev.swap.skipToday'.tr()), findsOneWidget, reason: how);
+        switch (how) {
+          case 'geri':
+            await t.binding.handlePopRoute();
+          case 'dış':
+            await t.tapAt(const Offset(200, 20));
+          default:
+            await t.fling(find.text('ev.swap.title'.tr()).last, const Offset(0, 500), 2500);
+        }
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 700));
+        expect(find.text('ev.swap.skipToday'.tr()), findsNothing, reason: how);
+        // Kameralı ekran da "Duraklatıldı" yazar; paneli kendi eylemi tanıtır.
+        expect(find.text('ev.swap.title'.tr()), findsOneWidget, reason: how);
+        if (moment == 'kamera') await _frames(t, [..._squat, (300, 178)]);
+        await _wait(t, 5);
+        expect(shown(t), before, reason: how);
+        expect(_spoken, isEmpty, reason: how);
+      }
+      await t.pumpWidget(const SizedBox());
+    });
+  }
+
+  testWidgets('"Tercihleri sıfırla" hareket seçimi değildir: duraklatmaya dönülür', (t) async {
+    await _open(t, journey: true);
+    await _wait(t, 8);
+    await _pause(t);
+    final before = shown(t);
+    _spoken.clear();
+    await _tap(t, 'ev.swap.title'.tr());
+    await _tap(t, 'ev.swap.reset'.tr());
+    expect(find.text('ev.player.paused'.tr()), findsOneWidget);
+    await _wait(t, 5);
+    expect(shown(t), before);
+    expect(_spoken, isEmpty);
+    await t.pumpWidget(const SizedBox());
+  });
+
   testWidgets('duraklatma paneli sonuçsuz kapanırsa antrenman başlamaz; oynatıcı kapanırsa panel yeniden açılmaz', (t) async {
     await _open(t, journey: true);
     await _wait(t, 8);

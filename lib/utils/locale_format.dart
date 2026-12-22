@@ -15,4 +15,14 @@ extension LocalePercent on BuildContext {
     final l = Localizations.maybeLocaleOf(this);
     return percentForLocale(fraction, l == null ? 'en' : l.toLanguageTag().replaceAll('-', '_'));
   }
+
+  /// Bir ondalıklı sayı: TR/DE/ES "2,4", EN "2.4".
+  String decimal(double v) {
+    final l = Localizations.maybeLocaleOf(this);
+    try {
+      return NumberFormat('0.0', l?.toLanguageTag().replaceAll('-', '_') ?? 'en').format(v);
+    } catch (_) {
+      return v.toStringAsFixed(1);
+    }
+  }
 }

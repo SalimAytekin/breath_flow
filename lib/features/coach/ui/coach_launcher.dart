@@ -1,12 +1,9 @@
 import 'dart:io' show Platform;
 
-import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../evenly/theme/evenly_theme.dart';
-import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../evenly/access/evenly_access.dart';
 import '../../../evenly/intro/ev_intros.dart';
 import '../engine/specs/specs.dart';
@@ -71,57 +68,7 @@ abstract final class CoachLauncher {
     // İlk kamera kullanımında kısa kurulum ve gizlilik (bir kez).
     await EvTabIntros.maybeShowCamera(context);
     if (!context.mounted) return;
-    final ok = await showModalBottomSheet<bool>(
-      context: context,
-      backgroundColor: EvenlyColors.surface,
-      isScrollControlled: true,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-      builder: (ctx) => _BetaSheet(allowance: premium ? null : coachMovesText(access, false), free: false),
-    );
-    if (ok != true || !context.mounted) return;
     await Navigator.of(context)
         .push(MaterialPageRoute(builder: (_) => CoachSetupScreen(exercise: e, spec: spec, beta: beta, creditSessionId: newCoachSessionId())));
-  }
-}
-
-class _BetaSheet extends StatelessWidget {
-  final String? allowance;
-  final bool free;
-  const _BetaSheet({this.allowance, this.free = true});
-
-  @override
-  Widget build(BuildContext context) {
-    return SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Center(
-              child: Container(width: 40, height: 4, decoration: BoxDecoration(color: EvenlyColors.line, borderRadius: BorderRadius.circular(2))),
-            ),
-            const SizedBox(height: 18),
-            Text('ev.coach.betaTitle'.tr(), style: EvenlyText.heading),
-            const SizedBox(height: 8),
-            Text('ev.coach.betaBody'.tr(), style: EvenlyText.body),
-            const SizedBox(height: 12),
-            EvMeta(Icons.lock_outline_rounded, 'ev.coach.privacyShort'.tr(), color: EvenlyColors.textBody),
-            if (free) ...[
-              const SizedBox(height: 8),
-              EvMeta(Icons.card_giftcard_rounded, 'ev.coach.betaFree'.tr(), color: EvenlyColors.coach),
-            ],
-            if (allowance != null) ...[
-              const SizedBox(height: 8),
-              EvMeta(Icons.confirmation_number_outlined, allowance!, color: EvenlyColors.coach),
-            ],
-            const SizedBox(height: 20),
-            EvButton('ev.coach.startBeta'.tr(), kind: EvButtonKind.coach, onPressed: () => Navigator.pop(context, true)),
-            const SizedBox(height: 6),
-            EvButton('ev.common.cancel'.tr(), kind: EvButtonKind.ghost, onPressed: () => Navigator.pop(context, false)),
-          ],
-        ),
-      ),
-    );
   }
 }

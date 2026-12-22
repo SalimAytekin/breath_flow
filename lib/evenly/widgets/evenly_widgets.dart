@@ -409,6 +409,11 @@ class EvPage extends StatelessWidget {
   final Widget? scene;
   final List<Widget>? actions;
 
+  /// İçerik üst çubuğun arkasından başlar (tepede görsel olan sayfalar). İçerik
+  /// ilk satırını [barHeight] + güvenli alan kadar aşağıdan başlatır.
+  final bool behindBar;
+  static const barHeight = 56.0;
+
   /// Geri oku; uygulamanın ilk ekranında (dönülecek sayfa yokken) gizlenir.
   final bool showBack;
   const EvPage({
@@ -420,6 +425,7 @@ class EvPage extends StatelessWidget {
     this.mood,
     this.scene,
     this.actions,
+    this.behindBar = false,
     this.showBack = true,
   });
 
@@ -427,63 +433,55 @@ class EvPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = mood ?? (glow == EvenlyColors.breath ? EvMood.ember : EvMood.forest);
     final base = m == EvMood.night ? const Color(0xFF0C1518) : const Color(0xFF0F1A15);
-    final body = SafeArea(
-      bottom: false,
-      child: Column(
+    final bar = Padding(
+      padding: const EdgeInsets.fromLTRB(12, 6, 12, 2),
+      child: Row(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 6, 12, 2),
-            child: Row(
-              children: [
-                if (showBack)
-                  IconButton(
-                    tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                    onPressed: () => Navigator.of(context).maybePop(),
-                    icon: const Icon(Icons.arrow_back_rounded, color: EvenlyColors.text),
-                  )
-                else
-                  const SizedBox(width: 8, height: 48),
-                const SizedBox(width: 2),
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    child: Text(title ?? '', style: GlassType.strong(17), maxLines: 1, overflow: TextOverflow.ellipsis),
-                  ),
-                ),
-                ...?actions,
-              ],
-            ),
-          ),
+          if (showBack)
+            IconButton(
+              tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+              onPressed: () => Navigator.of(context).maybePop(),
+              icon: const Icon(Icons.arrow_back_rounded, color: EvenlyColors.text),
+            )
+          else
+            const SizedBox(width: 8, height: 48),
+          const SizedBox(width: 2),
           Expanded(
-            child:
-                bottom == null
-                    ? child
-                    : Stack(
-                      children: [
-                        Positioned.fill(child: child),
-                        Positioned(
-                          left: 0,
-                          right: 0,
-                          bottom: 0,
-                          height: 28,
-                          child: IgnorePointer(
-                            child: DecoratedBox(
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  begin: Alignment.topCenter,
-                                  end: Alignment.bottomCenter,
-                                  colors: [base.withValues(alpha: 0), base.withValues(alpha: 0.9)],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
+            child: Semantics(header: true, child: Text(title ?? '', style: GlassType.strong(17), maxLines: 1, overflow: TextOverflow.ellipsis)),
           ),
+          ...?actions,
         ],
       ),
     );
+    Widget fade(bool top, double h, double alpha) => Positioned(
+      left: 0,
+      right: 0,
+      top: top ? 0 : null,
+      bottom: top ? null : 0,
+      height: h,
+      child: IgnorePointer(
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: top ? Alignment.bottomCenter : Alignment.topCenter,
+              end: top ? Alignment.topCenter : Alignment.bottomCenter,
+              colors: [base.withValues(alpha: 0), base.withValues(alpha: alpha)],
+            ),
+          ),
+        ),
+      ),
+    );
+    final content = bottom == null ? child : Stack(children: [Positioned.fill(child: child), fade(false, 28, 0.9)]);
+    final body =
+        behindBar
+            ? Stack(
+              children: [
+                Positioned.fill(child: content),
+                fade(true, MediaQuery.paddingOf(context).top + barHeight, 0.72),
+                Positioned(top: 0, left: 0, right: 0, child: SafeArea(bottom: false, child: bar)),
+              ],
+            )
+            : SafeArea(bottom: false, child: Column(children: [bar, Expanded(child: content)]));
     return Theme(
       data: EvenlyTheme.dark,
       child: EvBackground(

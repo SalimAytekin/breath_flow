@@ -4,9 +4,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/analytics/analytics_service.dart';
 import '../assets/evenly_assets.dart';
+import '../glass/evenly_glass.dart';
 import '../theme/evenly_theme.dart';
 import '../widgets/evenly_widgets.dart';
-import 'package:breathe_flow/utils/locale_case.dart';
 
 /// Tanıtımın bir sayfası. Üst yarıda ya gerçek bir görsel ([art]) ya da canlı
 /// bir bileşen ([visual]) durur; altında kısa başlık, bir cümle ve en çok üç
@@ -227,12 +227,16 @@ class _IntroPageView extends StatelessWidget {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, c) {
-        // Çok maddeli sayfalarda görsel biraz kısalır; metin düğmelere yaklaşmaz.
-        final artH = (c.maxHeight * (page.points.length >= 3 ? 0.44 : 0.5)).clamp(200.0, 500.0);
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
+        // Fotoğraf zemine erir; metin onun söndüğü yerde başlar, düğmelere yaklaşmaz.
+        final artH = (c.maxHeight * (page.points.length >= 3 ? 0.52 : 0.58)).clamp(220.0, 620.0);
+        final foot = 134 + MediaQuery.paddingOf(context).bottom;
+        const base = EvenlyColors.background;
+        return Stack(
           children: [
-            SizedBox(
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
               height: artH,
               child: Stack(
                 fit: StackFit.expand,
@@ -240,46 +244,43 @@ class _IntroPageView extends StatelessWidget {
                   page.visual != null
                       ? page.visual!(context)
                       : ClipRect(child: _KenBurns(active: active, focal: page.art!.focal, child: EvArt(page.art!, fallback: accent))),
-                  // Görsel, metne yumuşakça karışır.
-                  const DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        stops: [0, 0.18, 0.55, 1],
-                        colors: [Color(0x99171513), Color(0x00171513), Color(0x00171513), EvenlyColors.background],
+                  Positioned.fill(
+                    bottom: -1,
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          begin: Alignment.topCenter,
+                          end: Alignment.bottomCenter,
+                          stops: const [0, 0.16, 0.5, 0.74, 0.9, 1],
+                          colors: [
+                            for (final a in const [0.5, 0.0, 0.0, 0.5, 0.92, 1.0]) base.withValues(alpha: a),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ],
               ),
             ),
-            Expanded(
+            Positioned.fill(
+              bottom: foot,
               child: SingleChildScrollView(
-                // Alttaki düğmeler için boşluk.
-                padding: EdgeInsets.fromLTRB(EvenlySpace.page + 4, 6, EvenlySpace.page + 4, 150 + MediaQuery.paddingOf(context).bottom),
+                padding: EdgeInsets.fromLTRB(GlassSpace.page + 4, artH * 0.84, GlassSpace.page + 4, 12),
                 child: _Reveal(
                   active: active,
                   children: [
-                    Text(page.overline.upperIn(context), style: EvenlyText.overline.copyWith(color: accent, letterSpacing: 1.6)),
+                    Text(page.title, style: GlassType.hero.copyWith(fontSize: 30)),
                     const SizedBox(height: 10),
-                    Text(page.title, style: EvenlyText.display),
-                    const SizedBox(height: 12),
-                    Text(page.body, style: EvenlyText.body.copyWith(fontSize: 16)),
-                    if (page.points.isNotEmpty) const SizedBox(height: 20),
+                    Text(page.body, style: GlassType.body.copyWith(fontSize: 16)),
+                    if (page.points.isNotEmpty) const SizedBox(height: 18),
                     for (final (icon, text) in page.points)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
                         child: Row(
                           children: [
-                            Container(
-                              width: 36,
-                              height: 36,
-                              decoration: BoxDecoration(color: accent.withValues(alpha: 0.14), shape: BoxShape.circle),
-                              child: Icon(icon, size: 18, color: accent),
-                            ),
+                            Icon(icon, size: 24, color: accent),
                             const SizedBox(width: 14),
-                            Expanded(child: Text(text, style: EvenlyText.bodyStrong.copyWith(color: EvenlyColors.textBody))),
+                            Expanded(child: Text(text, style: GlassType.strong(15))),
                           ],
                         ),
                       ),

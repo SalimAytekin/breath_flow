@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../utils/locale_format.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
@@ -17,140 +18,91 @@ class CoachResultScreen extends StatelessWidget {
   final bool beta;
   const CoachResultScreen({super.key, required this.exercise, required this.spec, required this.summary, this.beta = true});
 
-  String _dur(int ms) {
-    final s = (ms / 1000).round();
-    return '${s ~/ 60}:${(s % 60).toString().padLeft(2, '0')}';
-  }
-
   @override
   Widget build(BuildContext context) {
     final s = summary;
-    final lang = evLang(context);
-    final enough = s.activeMs > 3000;
+    final hold = spec.pattern is HoldPattern;
+    final main = hold ? s.heldMs ~/ 1000 : s.reps;
+    // Yeterince izlenmediyse sayı öne çıkarılmaz ve "sorun görülmedi" denmez.
+    final weak = s.activeMs <= 3000 || (main == 0 && s.trackingCoverage < 0.6);
+    final seconds = (s.durationMs / 1000).round();
     final romKey = spec.romLabelKey;
     return EvPage(
       title: 'ev.result.title'.tr(),
-      glow: EvenlyColors.coach,
       bottom: EvButton('ev.result.done'.tr(), onPressed: () => Navigator.maybePop(context)),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 24),
+        padding: const EdgeInsets.fromLTRB(GlassSpace.page, 4, GlassSpace.page, 28),
         children: [
-          Text(exercise.name.of(lang), style: EvenlyText.title),
-          const SizedBox(height: 18),
-          if (!enough)
-            EvCard(child: Text('ev.result.notEnough'.tr(), style: EvenlyText.body))
-          else ...[
-            // Eşit yükseklikte iki sütunlu ızgara (F12); kutularda yalnız değer ve ad.
-            _StatGrid(stats: [
-              _Stat(label: 'ev.result.reps'.tr(), value: '${s.reps}', color: EvenlyColors.move),
-              _Stat(label: 'ev.result.duration'.tr(), value: _dur(s.durationMs)),
-              if (s.partialAttempts > 0) _Stat(label: 'ev.result.partials'.tr(), value: '${s.partialAttempts}', color: EvenlyColors.breath),
-              _Stat(label: 'ev.result.tracking'.tr(), value: context.percent(s.trackingCoverage)),
-            ]),
-            const SizedBox(height: 8),
-            Text('${'ev.result.tracking'.tr()}: ${'ev.result.trackingNote'.tr()}', style: EvenlyText.small),
+          Text(exercise.name.of(evLang(context)), style: GlassType.strong(17).copyWith(color: GlassColors.textSoft)),
+          if (weak) ...[
+            const SizedBox(height: 10),
+            Text('ev.result.weak'.tr(), style: GlassType.hero),
+            const SizedBox(height: 12),
+            Text('ev.result.weakTip'.tr(), style: GlassType.body.copyWith(fontSize: 16)),
+          ] else ...[
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                EvCountUp(main, style: EvenlyText.counter.copyWith(fontSize: 96, color: GlassColors.mintText)),
+                const SizedBox(width: 12),
+                Flexible(child: Text((hold ? 'ev.result.bigHold' : 'ev.result.bigReps').tr(), style: GlassType.strong(22))),
+              ],
+            ),
+            const SizedBox(height: 14),
+            _Line('ev.result.duration'.tr(), '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}'),
+            _Line('ev.result.tracking'.tr(), context.percent(s.trackingCoverage)),
+            if (s.partialAttempts > 0) _Line('ev.result.partials'.tr(), '${s.partialAttempts}'),
+            if (s.meanRepMs != null) _Line('ev.result.tempo'.tr(), 'ev.unit.sec'.tr(args: [context.decimal(s.meanRepMs! / 1000)])),
             if (s.romMean != null) ...[
-              const SizedBox(height: EvenlySpace.gap),
-              EvCard(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('ev.rom.$romKey'.tr(), style: EvenlyText.subheading),
-                  const SizedBox(height: 8),
-                  Text('${'ev.result.romMean'.tr()}: ${s.romMean!.round()}°   ·   ${'ev.result.romBest'.tr()}: ${s.romBest!.round()}°', style: EvenlyText.body),
-                  if (s.leftPeakMean != null && s.rightPeakMean != null) ...[
-                    const SizedBox(height: 6),
-                    Text('${'ev.result.leftRight'.tr()}: ${s.leftPeakMean!.abs().round()}° / ${s.rightPeakMean!.abs().round()}°', style: EvenlyText.body),
-                  ],
-                  if (s.meanRepMs != null) ...[
-                    const SizedBox(height: 6),
-                    Text('${'ev.result.tempo'.tr()}: ${(s.meanRepMs! / 1000).toStringAsFixed(1)} s', style: EvenlyText.body),
-                  ],
-                ]),
-              ),
+              const SizedBox(height: 26),
+              Text('ev.rom.$romKey'.tr(), style: GlassType.section),
+              const SizedBox(height: 6),
+              _Line('ev.result.romMean'.tr(), '${s.romMean!.round()}°'),
+              _Line('ev.result.romBest'.tr(), '${s.romBest!.round()}°'),
+              if (s.leftPeakMean != null && s.rightPeakMean != null)
+                _Line('ev.result.leftRight'.tr(), '${s.leftPeakMean!.abs().round()}° / ${s.rightPeakMean!.abs().round()}°'),
             ],
-            const SizedBox(height: EvenlySpace.section),
-            EvSectionHeader('ev.result.faults'.tr()),
-            const SizedBox(height: 8),
+            const SizedBox(height: 26),
+            Text('ev.result.faults'.tr(), style: GlassType.section),
+            const SizedBox(height: 6),
             if (s.faultCounts.isEmpty)
-              Text('ev.result.noFaults'.tr(), style: EvenlyText.body)
+              Text('ev.result.noFaults'.tr(), style: GlassType.body)
             else
               for (final e in s.faultCounts.entries)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: EvCard(
-                    padding: const EdgeInsets.all(14),
-                    child: Row(children: [
-                      Expanded(child: Text('ev.fault.${e.key}'.tr(), style: EvenlyText.bodyStrong)),
-                      if (s.lowConfidenceFaults.contains(e.key)) ...[
-                        EvTag('ev.result.lowConfidenceTag'.tr(), color: EvenlyColors.textMuted),
-                        const SizedBox(width: 8),
-                      ],
-                      Text('×${e.value}', style: EvenlyText.number),
-                    ]),
-                  ),
-                ),
+                _Line('ev.fault.${e.key}'.tr(), '${e.value}×', note: s.lowConfidenceFaults.contains(e.key) ? 'ev.result.lowConfidenceTag'.tr() : null),
           ],
-          const SizedBox(height: 18),
-          if (beta) Text('ev.result.betaNote'.tr(), style: EvenlyText.small),
-          const SizedBox(height: 8),
-          EvMeta(Icons.lock_outline_rounded, 'ev.coach.privacyShort'.tr()),
+          const SizedBox(height: 22),
+          if (beta) Text('ev.result.betaNote'.tr(), style: GlassType.soft),
         ],
       ),
     );
   }
 }
 
-/// İstatistik kutuları: iki sütun, TÜM kutular aynı yükseklikte (F12).
-/// Her kutunun ad alanı, diğer adların görünmez kopyalarını da taşır; böylece
-/// yükseklik en uzun ada göre belirlenir (dil ve yazı ölçeği değişse de).
-/// Tek kalan kutu yarım genişlikte kalır (ızgara bozulmaz).
-class _StatGrid extends StatelessWidget {
-  final List<_Stat> stats;
-  const _StatGrid({required this.stats});
-
-  @override
-  Widget build(BuildContext context) {
-    final labels = [for (final s in stats) s.label];
-    Widget cell(int i) => i < stats.length ? _StatBox(stat: stats[i], allLabels: labels) : const SizedBox.shrink();
-    final rows = <Widget>[];
-    for (var i = 0; i < stats.length; i += 2) {
-      if (i > 0) rows.add(const SizedBox(height: EvenlySpace.gap));
-      rows.add(Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Expanded(child: cell(i)),
-        const SizedBox(width: EvenlySpace.gap),
-        Expanded(child: cell(i + 1)),
-      ]));
-    }
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows);
-  }
-}
-
-class _Stat {
+/// Ölçülen tek değer: solda adı, sağda sayısı; kutu ve çizgi yok.
+class _Line extends StatelessWidget {
   final String label;
   final String value;
-  final Color color;
-  const _Stat({required this.label, required this.value, this.color = EvenlyColors.text});
-}
-
-class _StatBox extends StatelessWidget {
-  final _Stat stat;
-  final List<String> allLabels;
-  const _StatBox({required this.stat, required this.allLabels});
+  final String? note;
+  const _Line(this.label, this.value, {this.note});
 
   @override
-  Widget build(BuildContext context) => EvCard(
-        padding: const EdgeInsets.all(16),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            alignment: AlignmentDirectional.centerStart,
-            child: Text(stat.value, style: EvenlyText.title.copyWith(color: stat.color), maxLines: 1),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 7),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.baseline,
+      textBaseline: TextBaseline.alphabetic,
+      children: [
+        Expanded(
+          child: Text.rich(
+            TextSpan(children: [TextSpan(text: label), if (note != null) TextSpan(text: '  ·  $note', style: GlassType.soft)]),
+            style: GlassType.body.copyWith(fontSize: 16),
           ),
-          const SizedBox(height: 4),
-          Stack(children: [
-            for (final l in allLabels)
-              if (l != stat.label) ExcludeSemantics(child: Opacity(opacity: 0, child: Text(l, style: EvenlyText.caption))),
-            Text(stat.label, style: EvenlyText.caption),
-          ]),
-        ]),
-      );
+        ),
+        const SizedBox(width: 14),
+        Text(value, style: GlassType.strong(18)),
+      ],
+    ),
+  );
 }

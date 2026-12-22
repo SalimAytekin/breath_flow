@@ -2205,11 +2205,11 @@
       "sideR": "Sağ",
       "sideL": "Sol",
       "title": "Kamera koçu",
-      "permissionTitle": "Kamera izni gerekli",
-      "permissionBody": "Hareketini görebilmem için kamera izni gerekiyor. Görüntü cihazında işlenir, kaydedilmez.",
-      "permissionButton": "İzin ver",
+      "permissionTitle": "Kamera izni kapalı",
+      "permissionBody": "Tekrarlarını sayabilmem için seni görmem gerekiyor. Görüntü telefonunda işlenir, kaydedilmez.",
+      "permissionButton": "Yeniden sor",
       "openSettings": "Ayarları aç",
-      "cameraError": "Kamera başlatılamadı",
+      "cameraError": "Kamera açılamadı",
       "unsupported": "Kamera koçu bu cihazda henüz desteklenmiyor",
       "starting": "Kamera açılıyor…",
       "searching": "Seni arıyorum",
@@ -2241,7 +2241,18 @@
       "helpBody": "Bir süredir hareketi güvenilir şekilde izleyemiyorum.",
       "helpReposition": "Kamerayı yeniden konumlayacağım",
       "helpRecalibrate": "Yeniden kalibre et",
-      "helpNoCamera": "Kamerasız devam et"
+      "helpNoCamera": "Kamerasız devam et",
+      "permissionHow": "Ayarlarda Kamera'yı açıp geri dön.",
+      "noCamera": "Kamerasız devam et",
+      "cameraErrorHint": "Kamerayı kullanan başka bir uygulama varsa kapatıp yeniden dene.",
+      "retry": "Yeniden dene",
+      "setupDistance": "Yaklaşık 2 metre uzaklaş",
+      "setupDistanceSub": "Başın ve ayakların görünsün",
+      "setupPhone": "Telefonu bel hizasına sabitle",
+      "setupPhoneSub": "Dik dursun, kıpırdamasın",
+      "setupLight": "Işığı karşına al",
+      "setupLightSub": "Arkanda parlak pencere olmasın",
+      "setupSafety": "Ağrı olursa dur."
     },
     "fault": {
       "bodyLine": "Vücut hattının bozulması",
@@ -2273,11 +2284,11 @@
       "side": "Kameraya yan dön"
     },
     "result": {
-      "title": "Kamera seansı özeti",
+      "title": "Kamera sonucu",
       "reps": "Kamerayla sayılan tekrar",
       "partials": "Yarım kalan deneme",
       "duration": "Süre",
-      "tracking": "Takip süresi oranı",
+      "tracking": "Kadrajda göründün",
       "trackingNote": "Kişinin kadrajda algılandığı sürenin oranıdır; doğruluk ölçüsü değildir.",
       "romMean": "Ortalama",
       "romBest": "En iyi",
@@ -2289,7 +2300,11 @@
       "betaNote": "Bu değerler kameradan yapılan tahminlerdir; tıbbi değerlendirme yerine geçmez.",
       "notEnough": "Değerlendirme için yeterli veri toplanamadı.",
       "done": "Tamam",
-      "history": "Kamera seansları"
+      "history": "Kamera seansları",
+      "bigReps": "tekrar",
+      "bigHold": "saniye tuttun",
+      "weak": "Bu denemede seni yeterince net göremedim.",
+      "weakTip": "Biraz geri çekil, ışığı karşına al ve yeniden dene."
     },
     "source": {
       "camera": "kamera",

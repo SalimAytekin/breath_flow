@@ -2187,11 +2187,11 @@
       "sideR": "R",
       "sideL": "L",
       "title": "Camera coach",
-      "permissionTitle": "Camera permission needed",
-      "permissionBody": "I need camera access to see your movement. Video is processed on-device and never recorded.",
-      "permissionButton": "Allow",
+      "permissionTitle": "El acceso a la cámara está desactivado",
+      "permissionBody": "Necesito verte para contar tus repeticiones. La imagen se procesa en tu teléfono y no se guarda.",
+      "permissionButton": "Volver a preguntar",
       "openSettings": "Open settings",
-      "cameraError": "Couldn't start the camera",
+      "cameraError": "No se pudo abrir la cámara",
       "unsupported": "The camera coach isn't supported on this device yet",
       "starting": "Starting camera…",
       "searching": "Looking for you",
@@ -2223,7 +2223,18 @@
       "helpBody": "Hace un rato que no puedo seguir el movimiento de forma fiable.",
       "helpReposition": "Recolocaré la cámara",
       "helpRecalibrate": "Recalibrar",
-      "helpNoCamera": "Continuar sin cámara"
+      "helpNoCamera": "Continuar sin cámara",
+      "permissionHow": "Activa la cámara en Ajustes y vuelve.",
+      "noCamera": "Continuar sin cámara",
+      "cameraErrorHint": "Cierra cualquier otra app que use la cámara e inténtalo de nuevo.",
+      "retry": "Reintentar",
+      "setupDistance": "Aléjate unos 2 metros",
+      "setupDistanceSub": "Que se vean tu cabeza y tus pies",
+      "setupPhone": "Fija el teléfono a la altura de la cadera",
+      "setupPhoneSub": "En vertical y estable",
+      "setupLight": "Con la luz de frente",
+      "setupLightSub": "Sin una ventana brillante detrás",
+      "setupSafety": "Para si sientes dolor."
     },
     "fault": {
       "bodyLine": "Body line breaking",
@@ -2255,11 +2266,11 @@
       "side": "Turn sideways to the camera"
     },
     "result": {
-      "title": "Camera session summary",
+      "title": "Resultado de la cámara",
       "reps": "Reps counted by camera",
       "partials": "Partial attempts",
       "duration": "Duration",
-      "tracking": "Time tracked",
+      "tracking": "Tiempo en cuadro",
       "trackingNote": "Share of time you were detected in frame; this is not an accuracy score.",
       "romMean": "Average",
       "romBest": "Best",
@@ -2271,7 +2282,11 @@
       "betaNote": "Estos valores son estimaciones de la cámara; no sustituyen una evaluación médica.",
       "notEnough": "Not enough data was collected for an assessment.",
       "done": "Done",
-      "history": "Camera sessions"
+      "history": "Camera sessions",
+      "bigReps": "rep.",
+      "bigHold": "segundos mantenidos",
+      "weak": "Esta vez no pude verte con suficiente claridad.",
+      "weakTip": "Aléjate un poco, ponte de cara a la luz e inténtalo de nuevo."
     },
     "source": {
       "camera": "camera",

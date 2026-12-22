@@ -1,5 +1,8 @@
-"""Evenly yeni arayüz metinleri (ev.*). tr-TR ve en-US'e yazar; de-DE ve es-ES
-için yeni özelliklerde İngilizce kopya kullanılır (Mind çevirilerine dokunulmaz).
+"""Evenly arayüz metinlerinin ilk TR/EN listesi (ev.*).
+
+Kaynak artık `assets/translations/*.json` dosyalarıdır; metinler orada düzeltilir.
+Bu betik yalnız EKSİK anahtarı ekler, var olan metni değiştirmez (eskiden de-DE ve
+es-ES'in üstüne İngilizce yazıyordu). Yeni metin için: `add_strings.py` (dört dil).
 
 Çalıştırma: python -X utf8 tool/content/evenly_strings.py
 """
@@ -869,11 +872,19 @@ def nest(lang_idx):
     return root
 
 
+def merge(into, block):
+    for k, v in block.items():
+        if isinstance(v, dict):
+            merge(into.setdefault(k, {}), v)
+        else:
+            into.setdefault(k, v)
+
+
 def write(fname, block):
     path = os.path.join(TR_DIR, fname)
     with open(path, encoding="utf-8") as f:
         data = json.load(f)
-    data["ev"] = block
+    merge(data.setdefault("ev", {}), block)
     with open(path, "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
         f.write("\n")

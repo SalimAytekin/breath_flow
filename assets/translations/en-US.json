@@ -2200,11 +2200,11 @@
       "sideR": "R",
       "sideL": "L",
       "title": "Camera coach",
-      "permissionTitle": "Camera permission needed",
-      "permissionBody": "I need camera access to see your movement. Video is processed on-device and never recorded.",
-      "permissionButton": "Allow",
+      "permissionTitle": "Camera access is off",
+      "permissionBody": "I need to see you to count your reps. Video is processed on your phone and never saved.",
+      "permissionButton": "Ask again",
       "openSettings": "Open settings",
-      "cameraError": "Couldn't start the camera",
+      "cameraError": "The camera didn't open",
       "unsupported": "The camera coach isn't supported on this device yet",
       "starting": "Starting camera…",
       "searching": "Looking for you",
@@ -2236,7 +2236,18 @@
       "helpBody": "I haven't been able to track the movement reliably for a while.",
       "helpReposition": "I'll reposition the camera",
       "helpRecalibrate": "Recalibrate",
-      "helpNoCamera": "Continue without camera"
+      "helpNoCamera": "Continue without camera",
+      "permissionHow": "Turn on Camera in Settings, then come back.",
+      "noCamera": "Continue without camera",
+      "cameraErrorHint": "Close any other app using the camera, then try again.",
+      "retry": "Try again",
+      "setupDistance": "Step back about 2 metres",
+      "setupDistanceSub": "Your head and feet should be visible",
+      "setupPhone": "Prop your phone at hip height",
+      "setupPhoneSub": "Upright and steady",
+      "setupLight": "Face the light",
+      "setupLightSub": "No bright window behind you",
+      "setupSafety": "Stop if you feel pain."
     },
     "fault": {
       "bodyLine": "Body line breaking",
@@ -2268,11 +2279,11 @@
       "side": "Turn sideways to the camera"
     },
     "result": {
-      "title": "Camera session summary",
+      "title": "Camera result",
       "reps": "Reps counted by camera",
       "partials": "Partial attempts",
       "duration": "Duration",
-      "tracking": "Time tracked",
+      "tracking": "Time in frame",
       "trackingNote": "Share of time you were detected in frame; this is not an accuracy score.",
       "romMean": "Average",
       "romBest": "Best",
@@ -2284,7 +2295,11 @@
       "betaNote": "These values are camera-based estimates; they don't replace a medical assessment.",
       "notEnough": "Not enough data was collected for an assessment.",
       "done": "Done",
-      "history": "Camera sessions"
+      "history": "Camera sessions",
+      "bigReps": "reps",
+      "bigHold": "seconds held",
+      "weak": "I couldn't see you clearly enough this time.",
+      "weakTip": "Step back a little, face the light and try again."
     },
     "source": {
       "camera": "camera",

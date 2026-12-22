@@ -334,7 +334,7 @@ class _MoveLayout extends MultiChildLayoutDelegate {
   bool shouldRelayout(_MoveLayout old) => old.exercise != exercise || old.side != side;
 }
 
-const _studio = Color(0xFF7A9F8B); // stüdyonun gri zemini ve duvarı bununla çarpılır
+const playerStudio = Color(0xFF7A9F8B); // stüdyonun gri zemini ve duvarı bununla çarpılır
 const _studioRest = Color(0xFF496F5F);
 
 class _Move extends StatelessWidget {
@@ -356,7 +356,7 @@ class _Move extends StatelessWidget {
         return CustomMultiChildLayout(
           delegate: _MoveLayout(ex.id, 36),
           children: [
-            LayoutId(id: _Slot.picture, child: PlayerPicture(exercise: ex, tint: _studio, animate: !c.paused)),
+            LayoutId(id: _Slot.picture, child: PlayerPicture(exercise: ex, tint: playerStudio, animate: !c.paused)),
             // Yalnız hareket sürerken: hazırlıkta ve taraf değiştirirken ilerleme yok.
             if (work)
               LayoutId(
@@ -630,7 +630,10 @@ class PlayerAction {
 class PlayerPanel extends StatelessWidget {
   final VoidCallback onPause;
   final PlayerAction left, right;
-  const PlayerPanel({super.key, required this.onPause, required this.left, required this.right});
+
+  /// Duraklatılınca aynı düğme sürdürür (duraklatma paneli olmayan tek hareket ekranı).
+  final bool paused;
+  const PlayerPanel({super.key, required this.onPause, required this.left, required this.right, this.paused = false});
 
   Widget _side(PlayerAction a) {
     final color = a.on == false ? GlassColors.textSoft : EvenlyColors.text;
@@ -678,7 +681,7 @@ class PlayerPanel extends StatelessWidget {
                   scale: 0.94,
                   child: Semantics(
                     button: true,
-                    label: 'ev.player.pause'.tr(),
+                    label: (paused ? 'ev.live.resume' : 'ev.player.pause').tr(),
                     child: Container(
                       key: const ValueKey('player-pause'),
                       width: 66,
@@ -696,7 +699,7 @@ class PlayerPanel extends StatelessWidget {
                       child: GlassTouch(
                         borderRadius: BorderRadius.circular(33),
                         onTap: onPause,
-                        child: const Center(child: Icon(Icons.pause_rounded, size: 42, color: GlassColors.onMint)),
+                        child: Center(child: Icon(paused ? Icons.play_arrow_rounded : Icons.pause_rounded, size: 42, color: GlassColors.onMint)),
                       ),
                     ),
                   ),

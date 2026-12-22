@@ -41,7 +41,7 @@ void main() {
     await pumpUx(t, screen());
     expect(find.text('%92'), findsOneWidget);
     expect(find.text('92%'), findsNothing);
-    expect(find.text('kesin değil'), findsOneWidget);
+    expect(find.textContaining('kesin değil', findRichText: true), findsOneWidget);
     expect(find.textContaining('düşük güven'), findsNothing);
     expect(t.takeException(), isNull);
   });
@@ -49,29 +49,44 @@ void main() {
   testWidgets('EN: "92%", "not certain"', (t) async {
     await pumpUx(t, screen(), locale: const Locale('en', 'US'));
     expect(find.text('92%'), findsOneWidget);
-    expect(find.text('not certain'), findsOneWidget);
+    expect(find.textContaining('not certain', findRichText: true), findsOneWidget);
     expect(find.textContaining('low confidence'), findsNothing);
   });
 
   for (final partials in [2, 0]) {
-    testWidgets('istatistik kutuları eşit yükseklikte ızgara (kısmi deneme: $partials)', (t) async {
+    testWidgets('kutusuz sonuç: tekrar öne çıkar, değerler sağda hizalı (kısmi deneme: $partials)', (t) async {
       await pumpUx(t, screen(partials: partials));
-      final values = ['8', '1:04', if (partials > 0) '$partials', '%92'];
-      final cards = [
-        for (final v in values) find.ancestor(of: find.text(v), matching: find.byType(EvCard)).first,
+      expect(find.byType(EvCard), findsNothing);
+      final main = t.getSize(find.text('8')).height;
+      final rights = [
+        for (final v in ['1:04', '%92', if (partials > 0) '$partials']) t.getRect(find.text(v)).right,
       ];
-      final rects = [for (final c in cards) t.getRect(c)];
-      final h = rects.first.height;
-      for (final r in rects) {
-        expect(r.height, moreOrLessEquals(h, epsilon: 0.5));
-        expect(r.width, moreOrLessEquals(rects.first.width, epsilon: 0.5));
-      }
-      // İki sütun: ilk iki kutu aynı satırda.
-      expect(rects[0].top, moreOrLessEquals(rects[1].top, epsilon: 0.5));
-      expect(rects[1].left, greaterThan(rects[0].right));
+      expect(rights.toSet().length, 1, reason: 'değerler aynı sütunda');
+      expect(main, greaterThan(t.getSize(find.text('1:04')).height * 2));
+      expect(find.text('Yarım kalan deneme'), partials > 0 ? findsOneWidget : findsNothing);
       expect(t.takeException(), isNull);
     });
   }
+
+  testWidgets('kişi görülmediyse sayı ve "sorun görülmedi" yok, yol gösterilir', (t) async {
+    const none = MovementSummary(
+      specId: 'squat',
+      reps: 0,
+      partialAttempts: 0,
+      durationMs: 64000,
+      activeMs: 60000,
+      trackingCoverage: 0.2,
+      repRecords: [],
+      faultCounts: {},
+      lowConfidenceFaults: {},
+      romMetric: 'knee',
+      romValues: [],
+    );
+    await pumpUx(t, CoachResultScreen(exercise: uxContent.exercise('squat')!, spec: CoachSpecs.squat, summary: none));
+    expect(find.textContaining('net göremedim'), findsOneWidget);
+    expect(find.textContaining('sorun görülmedi'), findsNothing);
+    expect(find.text('0'), findsNothing);
+  });
 
   testWidgets('dar ekran (320 dp) ve büyük yazı: taşma yok', (t) async {
     await pumpUx(t, MediaQuery(data: const MediaQueryData(textScaler: TextScaler.linear(1.4)), child: screen()), size: const Size(320, 700));

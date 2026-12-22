@@ -2187,11 +2187,11 @@
       "sideR": "R",
       "sideL": "L",
       "title": "Camera coach",
-      "permissionTitle": "Camera permission needed",
-      "permissionBody": "I need camera access to see your movement. Video is processed on-device and never recorded.",
-      "permissionButton": "Allow",
+      "permissionTitle": "Kamerazugriff ist aus",
+      "permissionBody": "Damit ich deine Wiederholungen zählen kann, muss ich dich sehen. Das Bild wird auf deinem Handy verarbeitet und nicht gespeichert.",
+      "permissionButton": "Erneut fragen",
       "openSettings": "Open settings",
-      "cameraError": "Couldn't start the camera",
+      "cameraError": "Die Kamera ließ sich nicht öffnen",
       "unsupported": "The camera coach isn't supported on this device yet",
       "starting": "Starting camera…",
       "searching": "Looking for you",
@@ -2223,7 +2223,18 @@
       "helpBody": "Ich kann die Bewegung seit einer Weile nicht zuverlässig verfolgen.",
       "helpReposition": "Ich richte die Kamera neu aus",
       "helpRecalibrate": "Neu kalibrieren",
-      "helpNoCamera": "Ohne Kamera weitermachen"
+      "helpNoCamera": "Ohne Kamera weitermachen",
+      "permissionHow": "Schalte die Kamera in den Einstellungen ein und komm zurück.",
+      "noCamera": "Ohne Kamera weitermachen",
+      "cameraErrorHint": "Schließe andere Apps, die die Kamera nutzen, und versuche es erneut.",
+      "retry": "Erneut versuchen",
+      "setupDistance": "Geh etwa 2 Meter zurück",
+      "setupDistanceSub": "Kopf und Füße sollten zu sehen sein",
+      "setupPhone": "Stell das Handy auf Hüfthöhe fest auf",
+      "setupPhoneSub": "Aufrecht und stabil",
+      "setupLight": "Licht von vorn",
+      "setupLightSub": "Kein helles Fenster hinter dir",
+      "setupSafety": "Hör auf, wenn etwas wehtut."
     },
     "fault": {
       "bodyLine": "Body line breaking",
@@ -2255,11 +2266,11 @@
       "side": "Turn sideways to the camera"
     },
     "result": {
-      "title": "Camera session summary",
+      "title": "Kamera-Ergebnis",
       "reps": "Reps counted by camera",
       "partials": "Partial attempts",
       "duration": "Duration",
-      "tracking": "Time tracked",
+      "tracking": "Im Bild zu sehen",
       "trackingNote": "Share of time you were detected in frame; this is not an accuracy score.",
       "romMean": "Average",
       "romBest": "Best",
@@ -2271,7 +2282,11 @@
       "betaNote": "Diese Werte sind kamerabasierte Schätzungen; sie ersetzen keine medizinische Beurteilung.",
       "notEnough": "Not enough data was collected for an assessment.",
       "done": "Done",
-      "history": "Camera sessions"
+      "history": "Camera sessions",
+      "bigReps": "Wdh.",
+      "bigHold": "Sekunden gehalten",
+      "weak": "Ich konnte dich diesmal nicht klar genug sehen.",
+      "weakTip": "Geh etwas zurück, stell dich mit dem Gesicht zum Licht und versuche es noch einmal."
     },
     "source": {
       "camera": "camera",

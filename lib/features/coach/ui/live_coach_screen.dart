@@ -9,8 +9,13 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:provider/provider.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
+import '../../../evenly/widgets/ev_sheet.dart' show evPanelDecoration;
 import '../../../evenly/widgets/evenly_widgets.dart';
+import '../../body/ui/body_common.dart' show coachMovesText;
+import '../../body/ui/player_picture.dart';
+import '../../body/ui/session_player_view.dart';
 import '../../body/application/evenly_voice.dart';
 import '../../body/domain/body_models.dart';
 import '../../body/application/body_state.dart' show CoachAccess;
@@ -32,6 +37,7 @@ import '../engine/movement_analyzer.dart';
 import '../engine/movement_spec.dart';
 import '../platform/pose_stream.dart';
 import 'coach_result_screen.dart';
+import 'coach_stage.dart';
 
 /// Motor ipucu anahtarını ekrandaki/sesli metne çevirir.
 String cueText(Cue c) => switch (c) {
@@ -41,7 +47,10 @@ String cueText(Cue c) => switch (c) {
       _ => 'ev.cue.${c.key}'.tr(args: c.args.isEmpty ? null : c.args),
     };
 
-/// Kamera iznini ister; reddedilirse açıklama (gerekirse ayarlara git) gösterir.
+/// Uzaktan okunacak kısa hâl: uzun ipucunun yalnız yapılacak iş cümlesi.
+String cueAction(Cue c) => c.key == 'personChanged' ? cueText(c).split('. ').last : cueText(c);
+
+/// Kamera iznini ister; reddedilirse [CameraDeniedScreen] açılır.
 Future<bool> ensureCameraPermission(BuildContext context) async {
   var status = await Permission.camera.status;
   if (!status.isGranted) {
@@ -50,30 +59,100 @@ Future<bool> ensureCameraPermission(BuildContext context) async {
       'result': status.isGranted ? 'granted' : (status.isPermanentlyDenied ? 'blocked' : 'denied'),
     });
   }
+  if (status.isGranted) return context.mounted;
   if (!context.mounted) return false;
-  if (!status.isGranted) {
-    await showDialog<void>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: EvenlyColors.surface,
-        title: Text('ev.live.permissionTitle'.tr(), style: EvenlyText.heading),
-        content: Text('ev.live.permissionBody'.tr(), style: EvenlyText.body),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: Text('ev.common.cancel'.tr())),
-          if (status.isPermanentlyDenied)
-            TextButton(
-              onPressed: () {
-                Navigator.pop(ctx);
-                openAppSettings();
-              },
-              child: Text('ev.live.openSettings'.tr()),
-            ),
-        ],
-      ),
-    );
-    return false;
+  return await Navigator.of(context).push<bool>(EvPageRoute(fullscreenDialog: true, builder: (_) => const CameraDeniedScreen())) ?? false;
+}
+
+/// Kamera izni kapalıyken: neden gerektiği, nasıl açılacağı ve kamerasız yol.
+/// Ayarlardan dönünce izin yeniden okunur; açıldıysa akış kaldığı yerden sürer.
+class CameraDeniedScreen extends StatefulWidget {
+  const CameraDeniedScreen({super.key});
+
+  @override
+  State<CameraDeniedScreen> createState() => _CameraDeniedScreenState();
+}
+
+class _CameraDeniedScreenState extends State<CameraDeniedScreen> with WidgetsBindingObserver {
+  bool _blocked = false;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _check();
   }
-  return true;
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState s) {
+    if (s == AppLifecycleState.resumed) _check();
+  }
+
+  void _use(PermissionStatus s) {
+    if (!mounted) return;
+    if (s.isGranted) {
+      if (ModalRoute.of(context)?.isCurrent ?? false) Navigator.of(context).pop(true);
+      return;
+    }
+    setState(() => _blocked = s.isPermanentlyDenied || s.isRestricted);
+  }
+
+  Future<void> _check() async {
+    try {
+      _use(await Permission.camera.status);
+    } catch (_) {}
+  }
+
+  Future<void> _ask() async {
+    if (_busy) return;
+    _busy = true;
+    try {
+      _use(await Permission.camera.request());
+    } finally {
+      _busy = false;
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => EvPage(
+    title: '',
+    bottom: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _blocked
+            ? EvButton('ev.live.openSettings'.tr(), icon: Icons.settings_outlined, onPressed: openAppSettings)
+            : EvButton('ev.live.permissionButton'.tr(), icon: Icons.videocam_rounded, onPressed: _ask),
+        const SizedBox(height: 4),
+        EvTextButton('ev.live.noCamera'.tr(), onPressed: () => Navigator.of(context).pop(false)),
+      ],
+    ),
+    child: Center(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(28, 8, 28, 24),
+        child: Column(
+          children: [
+            const Icon(Icons.videocam_off_outlined, size: 64, color: GlassColors.amber),
+            const SizedBox(height: 22),
+            Text('ev.live.permissionTitle'.tr(), style: GlassType.hero, textAlign: TextAlign.center),
+            const SizedBox(height: 12),
+            Text('ev.live.permissionBody'.tr(), style: GlassType.body.copyWith(fontSize: 16), textAlign: TextAlign.center),
+            if (_blocked) ...[
+              const SizedBox(height: 16),
+              Text('ev.live.permissionHow'.tr(), style: GlassType.strong(15).copyWith(color: GlassColors.amber), textAlign: TextAlign.center),
+            ],
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 // ─────────────────────────── kurulum ───────────────────────────
@@ -97,52 +176,82 @@ class CoachSetupScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lang = evLang(context);
-    final view = spec.view == CameraView.side ? 'side' : 'front';
+    final side = spec.view == CameraView.side;
+    final access = creditSessionId == null ? null : context.watch<CoachAccess>();
+    final premium = context.watch<EvenlyAccess>().isPremium;
     return EvPage(
       title: 'ev.live.title'.tr(),
-      glow: EvenlyColors.coach,
-      bottom: EvButton('ev.live.setupStart'.tr(), kind: EvButtonKind.coach, icon: Icons.videocam_rounded, onPressed: () => _open(context)),
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 24),
-        children: [
-          Text(exercise.name.of(lang), style: EvenlyText.title),
-          const SizedBox(height: 18),
-          EvCard(
-            child: Row(children: [
-              Icon(view == 'side' ? Icons.switch_account_rounded : Icons.person_rounded, color: EvenlyColors.coach, size: 32),
-              const SizedBox(width: 14),
-              Expanded(child: Text('ev.view.$view'.tr(), style: EvenlyText.subheading)),
-            ]),
-          ),
-          const SizedBox(height: 18),
-          Text('ev.live.setupTitle'.tr(), style: EvenlyText.heading),
-          const SizedBox(height: 10),
-          for (final (i, k) in const ['setup1', 'setup2', 'setup3'].indexed)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                CircleAvatar(radius: 13, backgroundColor: EvenlyColors.surfaceHigh, child: Text('${i + 1}', style: EvenlyText.small.copyWith(color: EvenlyColors.coach))),
-                const SizedBox(width: 12),
-                Expanded(child: Text('ev.live.$k'.tr(), style: EvenlyText.body)),
-              ]),
-            ),
-          const SizedBox(height: 8),
-          Text('ev.cue.${spec.startCue}'.tr(), style: EvenlyText.bodyStrong),
-          const SizedBox(height: 18),
-          // Kameranın bu harekette gerçekte ölçtükleri (abartmadan).
-          Text('ev.coach.measuresTitle'.tr(), style: EvenlyText.heading),
-          const SizedBox(height: 8),
-          for (final m in coachMeasures(spec))
-            Padding(
-              padding: const EdgeInsets.only(bottom: 6),
-              child: EvMeta(m == 'formBeta' ? Icons.info_outline_rounded : Icons.check_rounded, 'ev.coach.measures.$m'.tr(), color: EvenlyColors.textBody),
-            ),
-          const SizedBox(height: 18),
-          EvMeta(Icons.lock_outline_rounded, 'ev.coach.privacyShort'.tr(), color: EvenlyColors.textBody),
-        ],
+      behindBar: true,
+      bottom: EvButton('ev.live.setupStart'.tr(), icon: Icons.videocam_rounded, onPressed: () => _open(context)),
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final w = box.maxWidth;
+          final short = box.maxHeight < 620;
+          final top = MediaQuery.paddingOf(context).top + EvPage.barHeight - 8;
+          final h = math.min(PlayerPicture.fullHeight(exercise.id, w), box.maxHeight * (short ? 0.34 : 0.38));
+          return ListView(
+            padding: EdgeInsets.only(top: top, bottom: 28),
+            children: [
+              SizedBox(height: h, child: PlayerPicture(exercise: exercise, tint: playerStudio)),
+              Padding(
+                padding: EdgeInsets.fromLTRB(GlassSpace.page, short ? 10 : 16, GlassSpace.page, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(exercise.name.of(lang), style: GlassType.strong(16).copyWith(color: GlassColors.amber)),
+                    const SizedBox(height: 2),
+                    Text((side ? 'ev.view.side' : 'ev.view.front').tr(), style: GlassType.hero),
+                    const SizedBox(height: 4),
+                    Text('ev.cue.${spec.startCue}'.tr(), style: GlassType.body),
+                    SizedBox(height: short ? 14 : 22),
+                    _SetupStep(Icons.straighten_rounded, 'ev.live.setupDistance'.tr(), 'ev.live.setupDistanceSub'.tr()),
+                    _SetupStep(Icons.stay_current_portrait_rounded, 'ev.live.setupPhone'.tr(), 'ev.live.setupPhoneSub'.tr()),
+                    _SetupStep(Icons.wb_sunny_outlined, 'ev.live.setupLight'.tr(), 'ev.live.setupLightSub'.tr()),
+                    const SizedBox(height: 8),
+                    // Kameranın bu harekette gerçekte ölçtükleri (abartmadan).
+                    Text('ev.coach.measuresTitle'.tr(), style: GlassType.strong(15)),
+                    const SizedBox(height: 4),
+                    Text([for (final m in coachMeasures(spec)) 'ev.coach.measures.$m'.tr()].join(' · '), style: GlassType.soft),
+                    const SizedBox(height: 14),
+                    Text('${'ev.live.setupSafety'.tr()} ${'ev.coach.privacyShort'.tr()}', style: GlassType.soft),
+                    if (access != null && !premium) ...[
+                      const SizedBox(height: 10),
+                      Text(coachMovesText(access, false), style: GlassType.strong(13).copyWith(color: GlassColors.mintText)),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
       ),
     );
   }
+}
+
+/// Kurulumun bir adımı: simge, yapılacak iş, kısa açıklama.
+class _SetupStep extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String sub;
+  const _SetupStep(this.icon, this.title, this.sub);
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 14),
+    child: Row(
+      children: [
+        Icon(icon, size: 28, color: GlassColors.mintText),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [Text(title, style: GlassType.strong(16)), Text(sub, style: GlassType.soft)],
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 // ─────────────────────────── canlı ekran ───────────────────────────
@@ -304,8 +413,12 @@ class _LiveCoachScreenState extends State<LiveCoachScreen> with WidgetsBindingOb
     Navigator.of(context).maybePop();
   }
 
-  Future<void> _switchCamera() async {
+  Future<void> _switchCamera() {
     _front = !_front;
+    return _restart();
+  }
+
+  Future<void> _restart() async {
     await c.source.stop();
     c.phase = LiveCoachPhase.idle;
     await c.start(front: _front);
@@ -315,52 +428,201 @@ class _LiveCoachScreenState extends State<LiveCoachScreen> with WidgetsBindingOb
   Widget build(BuildContext context) {
     return Theme(
       data: EvenlyTheme.dark,
-      child: Scaffold(
-        backgroundColor: Colors.black,
-        body: ListenableBuilder(
-          listenable: c,
-          // Kameranın üstüne yazı konmaz (cihaz testi 2026-12-06: panel yüzü kapatıyordu):
-          // üstte kontroller, ortada yalnız görüntü, altta yönlendirme + sayaç.
-          builder: (context, _) => SafeArea(
-            // Üstteki küçük kontroller görüntünün köşelerine biner (ayrı şerit kamerayı
-            // küçültüyordu); yönerge ve sayaç kompakt alt panelde.
-            child: Column(children: [
-              Expanded(
-                child: Stack(fit: StackFit.expand, children: [
-                  ClipRect(child: CoachCameraLayer(c: c, native: _native, onCreated: () => c.start(front: _front))),
-                  Align(
-                    alignment: Alignment.topCenter,
-                    child: _TopBar(
-                      c: c,
-                      beta: widget.beta,
-                      onClose: () => Navigator.maybePop(context),
-                      onSwitch: _switchCamera,
-                      onDebug: dev.enabled
-                          ? () => setState(() {
-                                _showDebug = !_showDebug;
-                                c.setDebug(_showDebug);
-                              })
-                          : null,
-                      recording: _recording != null,
+      child: Scaffold(backgroundColor: coachDark, body: ListenableBuilder(listenable: c, builder: (context, _) => _stage(context))),
+    );
+  }
+
+  /// Seans oynatıcısıyla aynı düzen: üstte sayaç ve tek komut, ortada boş bırakılan
+  /// kamera, altta kontrol paneli. Kameranın üstüne yönlendirme binmez.
+  Widget _stage(BuildContext context) {
+    final size = MediaQuery.sizeOf(context), pad = MediaQuery.paddingOf(context);
+    final tall = size.height >= 760;
+    const bar = 48.0;
+    final number = tall ? (size.height * 0.125).clamp(92.0, 118.0) : 84.0;
+    final command = tall ? (size.height * 0.085).clamp(62.0, 80.0) : 0.0;
+    final strip = pad.top + bar + number + command + CoachMeter.height;
+    final bottom = SessionPlayerView.panelBottom(context), panel = SessionPlayerView.panelHeight(context);
+    final state = _stateOf(c);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Positioned.fill(
+          top: strip,
+          bottom: bottom + panel + 8,
+          child: LayoutBuilder(
+            builder:
+                (context, box) => Center(
+                  child: SizedBox(
+                    width: math.min(box.maxWidth, box.maxHeight * 0.75 * 1.12),
+                    height: box.maxHeight,
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        CoachLight(
+                          color: coachLightOf(state),
+                          child: ClipRect(child: CoachCameraLayer(c: c, native: _native, onCreated: () => c.start(front: _front), onRetry: _restart)),
+                        ),
+                        if (_showDebug) Positioned(left: 8, right: 8, top: 8, bottom: 8, child: IgnorePointer(child: CoachDebugPanel(c: c))),
+                        if (c.phase != LiveCoachPhase.error)
+                          Positioned(
+                            right: 14,
+                            bottom: 14,
+                            child: CoachStatePill(text: 'ev.live.${state.name}'.tr(), color: coachLightOf(state) ?? GlassColors.textSoft),
+                          ),
+                        if (c.cameraInterrupted || c.suspended) const Center(child: _InterruptedNote()),
+                      ],
                     ),
                   ),
-                  if (_showDebug) Positioned(left: 8, right: 8, top: 72, bottom: 8, child: IgnorePointer(child: CoachDebugPanel(c: c))),
-                  if (c.cameraInterrupted || c.suspended) const Center(child: _InterruptedNote()),
-                  if (c.needsHelp && !c.paused)
-                    Align(
-                      alignment: Alignment.center,
-                      child: CoachHelpCard(onReposition: c.dismissHelp, onRecalibrate: c.recalibrate, onNoCamera: _continueWithoutCamera),
-                    ),
-                  // Form uyarıları görüntünün alt kenarına biner: sürekli görünmedikleri için
-                  // panelde onlara ayrılmış boş bir şerit kamerayı küçültüyordu.
-                  Align(alignment: Alignment.bottomCenter, child: CoachWarningBadge(warning: coachWarningOf(c))),
-                ]),
-              ),
-              _BottomPanel(c: c, exercise: widget.exercise, onFinish: _finish),
-            ]),
+                ),
           ),
         ),
-      ),
+        Positioned(
+          top: 0,
+          left: 0,
+          right: 0,
+          height: strip,
+          child: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.15,
+            child: Padding(
+              padding: EdgeInsets.only(top: pad.top),
+              child: Column(
+                children: [
+                  SizedBox(
+                    height: bar,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 6),
+                      child: Row(
+                        children: [
+                          _barIcon(Icons.close_rounded, 'ev.common.close'.tr(), () => Navigator.maybePop(context)),
+                          const Spacer(),
+                          if (_recording != null) const CoachStatePill(text: 'REC', color: Color(0xFFE8705A)),
+                          if (dev.enabled)
+                            _barIcon(
+                              Icons.bug_report_outlined,
+                              'Debug',
+                              () => setState(() {
+                                _showDebug = !_showDebug;
+                                c.setDebug(_showDebug);
+                              }),
+                            ),
+                          _barIcon(Icons.cameraswitch_rounded, 'ev.live.switchCamera'.tr(), _switchCamera),
+                        ],
+                      ),
+                    ),
+                  ),
+                  Expanded(child: _strip(context, state, tall: tall, number: number)),
+                  CoachMeter(
+                    value: state == CoachState.calibrating ? (c.output?.calibrationProgress ?? 0) : (_guideOf(state)?.progress ?? 0),
+                    color: state == CoachState.calibrating ? GlassColors.amber : GlassColors.mint,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        Positioned(
+          left: 12,
+          right: 12,
+          bottom: bottom,
+          height: panel,
+          child: PlayerPanel(
+            onPause: c.togglePause,
+            paused: c.paused,
+            left: PlayerAction.sound(
+              on: voice.enabled,
+              onTap: () {
+                setState(() => voice.enabled = !voice.enabled);
+                if (!voice.enabled) voice.stop();
+              },
+            ),
+            right: PlayerAction('ev.live.finish'.tr(), _finish),
+          ),
+        ),
+        if (c.needsHelp && !c.paused && c.phase != LiveCoachPhase.error)
+          Positioned(
+            left: 12,
+            right: 12,
+            bottom: bottom,
+            child: CoachHelpCard(onReposition: c.dismissHelp, onRecalibrate: c.recalibrate, onNoCamera: _continueWithoutCamera),
+          ),
+      ],
+    );
+  }
+
+  Widget _barIcon(IconData i, String tip, VoidCallback onTap) =>
+      IconButton(tooltip: tip, onPressed: onTap, icon: Icon(i, size: 26, color: EvenlyColors.text));
+
+  GuideStep? _guideOf(CoachState s) => s == CoachState.active ? c.guide : null;
+
+  /// Tek komut: konum sorunu, hazırlık ya da sıradaki adım. Uzun cümlenin yalnız
+  /// yapılacak iş kısmı yazılır; tamamı sesle söylenir.
+  String _commandOf(CoachState state) {
+    if (c.phase == LiveCoachPhase.error || c.stalled) return 'ev.live.cameraError'.tr();
+    if (c.textureId == null && _native) return 'ev.live.starting'.tr();
+    final guide = _guideOf(state);
+    if (guide != null) return 'ev.cue.${guide.key}'.tr();
+    if (state == CoachState.paused) return 'ev.live.paused'.tr();
+    if (state == CoachState.calibrating) return 'ev.cue.${c.spec.startCue}'.tr();
+    final show = c.output?.show;
+    if (show != null && show.kind != CueKind.rep) return cueAction(show);
+    if (state == CoachState.lost) return 'ev.cue.issue.notVisible'.tr();
+    if (state == CoachState.active) {
+      final weak = c.framesReceived > 30 && c.framesWithPose / c.framesReceived < 0.6;
+      return weak ? 'ev.live.lowConfidence'.tr() : widget.exercise.cue.of(evLang(context));
+    }
+    return (c.spec.view == CameraView.side ? 'ev.view.side' : 'ev.view.front').tr();
+  }
+
+  Widget _strip(BuildContext context, CoachState state, {required bool tall, required double number}) {
+    final out = c.output, d = widget.exercise.dosage;
+    final hold = c.spec.pattern is HoldPattern;
+    final target = hold == (d.type == DosageType.time) ? d.amount : null;
+    final count = PlayerNumber(
+      '${hold ? (out?.heldMs ?? 0) ~/ 1000 : (out?.reps ?? 0)}',
+      number,
+      unit: target != null ? '/ $target' : (hold ? playerSecondsUnit() : null),
+      color: state == CoachState.paused ? GlassColors.textSoft : EvenlyColors.text,
+    );
+    final warning = coachWarningOf(c);
+    final say = CoachCommand(
+      warning == null ? _commandOf(state) : cueAction(warning),
+      guide: warning == null ? _guideOf(state) : null,
+      warning: warning != null,
+      lines: tall ? 2 : 4,
+    );
+    final about = CoachAbout(
+      status: null,
+      name: widget.exercise.name.of(evLang(context)),
+      set: (hold ? 'ev.live.held' : 'ev.live.reps').tr(),
+      sides: _guideOf(state)?.sides,
+    );
+    if (!tall) {
+      return Row(
+        children: [
+          const SizedBox(width: 14),
+          Flexible(flex: 4, child: Align(alignment: Alignment.centerLeft, child: count)),
+          const SizedBox(width: 8),
+          Expanded(flex: 6, child: say),
+        ],
+      );
+    }
+    return Column(
+      children: [
+        SizedBox(
+          height: number,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: Row(
+              children: [
+                Flexible(flex: 6, child: Align(alignment: Alignment.centerLeft, child: count)),
+                const SizedBox(width: 14),
+                Expanded(flex: 5, child: about),
+              ],
+            ),
+          ),
+        ),
+        Expanded(child: say),
+      ],
     );
   }
 }
@@ -369,7 +631,10 @@ class CoachCameraLayer extends StatelessWidget {
   final LiveCoachController c;
   final bool native;
   final VoidCallback onCreated;
-  const CoachCameraLayer({super.key, required this.c, required this.native, required this.onCreated});
+
+  /// Kamera açılamazsa gösterilen "Yeniden dene"; verilmezse yalnız açıklama yazar.
+  final VoidCallback? onRetry;
+  const CoachCameraLayer({super.key, required this.c, required this.native, required this.onCreated, this.onRetry});
 
   static const viewType = 'com.breathflow.app/evenly_pose_preview';
 
@@ -397,16 +662,24 @@ class CoachCameraLayer extends StatelessWidget {
         const ColoredBox(color: Colors.black),
       if (c.phase == LiveCoachPhase.error)
         ColoredBox(
-          color: Colors.black,
+          color: const Color(0xFF14211A),
           child: Center(
-            child: Padding(
-              padding: const EdgeInsets.all(32),
-              child: Text('ev.live.cameraError'.tr(), style: EvenlyText.heading, textAlign: TextAlign.center),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.all(24),
+              child: Column(mainAxisSize: MainAxisSize.min, children: [
+                const Icon(Icons.videocam_off_outlined, size: 48, color: GlassColors.amber),
+                const SizedBox(height: 14),
+                Text('ev.live.cameraErrorHint'.tr(), style: GlassType.strong(17).copyWith(height: 1.35), textAlign: TextAlign.center),
+                if (onRetry != null) ...[
+                  const SizedBox(height: 18),
+                  EvButton('ev.live.retry'.tr(), icon: Icons.refresh_rounded, kind: EvButtonKind.secondary, expand: false, onPressed: onRetry),
+                ],
+              ]),
             ),
           ),
         )
       else if (c.textureId == null)
-        Center(child: Text('ev.live.starting'.tr(), style: EvenlyText.body)),
+        Center(child: Text('ev.live.starting'.tr(), style: GlassType.strong(18).copyWith(color: GlassColors.textSoft))),
     ]);
   }
 }
@@ -418,324 +691,7 @@ Cue? coachWarningOf(LiveCoachController c) {
   return show.kind == CueKind.form || show.kind == CueKind.safety ? show : null;
 }
 
-class CoachWarningBadge extends StatelessWidget {
-  final Cue? warning;
-  const CoachWarningBadge({super.key, required this.warning});
-
-  @override
-  Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
-        child: AnimatedOpacity(
-          opacity: warning == null ? 0 : 1,
-          duration: const Duration(milliseconds: 150),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-            decoration: BoxDecoration(
-              color: Colors.black.withValues(alpha: 0.7),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: EvenlyColors.breath.withValues(alpha: 0.8)),
-            ),
-            child: Row(mainAxisSize: MainAxisSize.min, children: [
-              const Icon(Icons.error_outline_rounded, color: EvenlyColors.breath, size: 18),
-              const SizedBox(width: 6),
-              Flexible(
-                child: Text(warning == null ? '' : cueText(warning!),
-                    style: EvenlyText.bodyStrong.copyWith(color: EvenlyColors.breath), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
-              ),
-            ]),
-          ),
-        ),
-      );
-}
-
 CoachState _stateOf(LiveCoachController c) => c.paused ? CoachState.paused : (c.output?.state ?? CoachState.searching);
-
-class _TopBar extends StatelessWidget {
-  final LiveCoachController c;
-  final bool beta;
-  final VoidCallback onClose;
-  final VoidCallback onSwitch;
-  final VoidCallback? onDebug;
-  final bool recording;
-  const _TopBar({required this.c, required this.beta, required this.onClose, required this.onSwitch, this.onDebug, this.recording = false});
-
-  @override
-  Widget build(BuildContext context) {
-    final state = _stateOf(c);
-    final stateColor = switch (state) {
-      CoachState.active => EvenlyColors.move,
-      CoachState.calibrating => EvenlyColors.coach,
-      CoachState.lost || CoachState.searching => EvenlyColors.danger,
-      _ => EvenlyColors.breath,
-    };
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(10, 8, 10, 8),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        CoachRound(icon: Icons.close_rounded, onTap: onClose, label: 'ev.common.close'.tr()),
-        const SizedBox(width: 8),
-        Expanded(
-          child: Wrap(spacing: 6, runSpacing: 6, children: [
-            CoachPill(text: 'ev.live.${state.name}'.tr(), color: stateColor),
-            if (recording) const CoachPill(text: 'REC', color: EvenlyColors.danger),
-          ]),
-        ),
-        if (onDebug != null) ...[
-          CoachRound(icon: Icons.bug_report_outlined, onTap: onDebug!, label: 'Debug'),
-          const SizedBox(width: 8),
-        ],
-        CoachRound(icon: Icons.cameraswitch_rounded, onTap: onSwitch, label: 'ev.live.switchCamera'.tr()),
-      ]),
-    );
-  }
-}
-
-/// Kameranın altındaki alan. YÜKSEKLİĞİ SABİTTİR: içerik değişince kamera
-/// alanı büyüyüp küçülmez (cihaz testi 2026-12-06). Sırayla: uyarı satırı
-/// (her zaman yer ayrılır), yönerge/mesaj alanı, sayaç ve kontroller.
-class _BottomPanel extends StatelessWidget {
-  final LiveCoachController c;
-  final Exercise exercise;
-  final VoidCallback onFinish;
-  const _BottomPanel({required this.c, required this.exercise, required this.onFinish});
-
-  static const double guideH = 122; // cihaz testi: 150 ile yazının altında boşluk kalıyordu
-  static const double controlsH = 60;
-
-  @override
-  Widget build(BuildContext context) {
-    final out = c.output;
-    final state = _stateOf(c);
-    final target = exercise.dosage.type == DosageType.reps ? exercise.dosage.amount : null;
-    // Tutuşlu harekette sayaç tekrar değil, tutulan saniyeyi gösterir.
-    final holdSpec = c.spec.pattern is HoldPattern;
-    final counter = holdSpec ? (out?.heldMs ?? 0) ~/ 1000 : (out?.reps ?? 0);
-    final targetSec = holdSpec && exercise.dosage.type == DosageType.time ? exercise.dosage.amount : null;
-    final guide = state == CoachState.active ? c.guide : null;
-    final show = out?.show;
-    final lowConfidence = state == CoachState.active && c.framesReceived > 30 && c.framesWithPose / c.framesReceived < 0.6;
-    final message = c.stalled
-        ? 'ev.live.cameraError'.tr()
-        : guide == null
-            ? (show != null ? cueText(show) : (lowConfidence ? 'ev.live.lowConfidence'.tr() : null))
-            : null;
-    // Büyük yazı ayarında da panel taşmasın: ölçek sınırlanır, yükseklikler ölçekle büyür.
-    final scaler = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.25);
-    final k = scaler.scale(1);
-
-    return MediaQuery(
-      data: MediaQuery.of(context).copyWith(textScaler: scaler),
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(14, 6, 14, 8),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          SizedBox(
-            height: guideH * k,
-            child: guide != null
-                ? CoachGuidePanel(step: guide, hint: c.spec.hintKey != null ? 'ev.cue.${c.spec.hintKey}'.tr() : exercise.cue.of(evLang(context)))
-                : Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    if (message != null)
-                      Text(message, style: EvenlyText.subheading, textAlign: TextAlign.center, maxLines: 3, overflow: TextOverflow.ellipsis),
-                    if (state == CoachState.calibrating) ...[
-                      const SizedBox(height: 12),
-                      EvProgressBar(out?.calibrationProgress ?? 0, color: EvenlyColors.coach),
-                    ],
-                  ]),
-          ),
-          const SizedBox(height: 6),
-          SizedBox(
-            height: controlsH * k,
-            child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-              // tekrar sayılınca sayı büyüyüp yerine oturur
-              AnimatedSwitcher(
-                duration: const Duration(milliseconds: 350),
-                layoutBuilder: (current, _) => current ?? const SizedBox.shrink(), // eski sayı üstte kalmasın
-                transitionBuilder: (child, a) => ScaleTransition(scale: Tween(begin: 1.6, end: 1.0).animate(CurvedAnimation(parent: a, curve: Curves.easeOutBack)), child: child),
-                child: Text('$counter', key: ValueKey(counter), style: EvenlyText.counter.copyWith(fontSize: 44, height: 1)),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Text((holdSpec ? 'ev.live.held' : 'ev.live.reps').tr(), style: EvenlyText.overline.copyWith(color: EvenlyColors.text), maxLines: 1),
-                  if (target != null && !holdSpec) Text('ev.live.target'.tr(args: ['$target']), style: EvenlyText.caption.copyWith(color: EvenlyColors.text), maxLines: 1),
-                  if (targetSec != null) Text('ev.live.targetSec'.tr(args: ['$targetSec']), style: EvenlyText.caption.copyWith(color: EvenlyColors.text), maxLines: 1),
-                ]),
-              ),
-              CoachRound(icon: c.paused ? Icons.play_arrow_rounded : Icons.pause_rounded, onTap: c.togglePause, label: (c.paused ? 'ev.live.resume' : 'ev.live.pause').tr()),
-              const SizedBox(width: 10),
-              SizedBox(width: 112, child: EvButton('ev.live.finish'.tr(), kind: EvButtonKind.coach, onPressed: onFinish)),
-            ]),
-          ),
-        ]),
-      ),
-    );
-  }
-}
-
-/// "Şimdi ne yapmalıyım?" paneli: yönerge + oyunlaştırılmış hedef göstergesi
-/// + form notu. Gösterge hedefe yaklaşmayı gösterir; doğruluk puanı DEĞİLDİR.
-class CoachGuidePanel extends StatelessWidget {
-  final GuideStep step;
-  final String hint;
-  const CoachGuidePanel({super.key, required this.step, required this.hint});
-
-  @override
-  Widget build(BuildContext context) {
-    final holding = step.countdown != null;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
-      decoration: BoxDecoration(
-        color: EvenlyColors.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: (holding ? EvenlyColors.move : EvenlyColors.coach).withValues(alpha: 0.45)),
-      ),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Expanded(
-          child: Row(children: [
-            SizedBox(
-              width: 34,
-              child: step.arrow == -1 ? const Icon(Icons.arrow_back_rounded, color: EvenlyColors.coach, size: 30) : null,
-            ),
-            Expanded(
-              child: Center(
-                child: Text('ev.cue.${step.key}'.tr(),
-                    style: EvenlyText.subheading, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
-              ),
-            ),
-            SizedBox(
-              width: 34,
-              child: step.arrow == 1 ? const Icon(Icons.arrow_forward_rounded, color: EvenlyColors.coach, size: 30) : null,
-            ),
-          ]),
-        ),
-        _TargetMeter(step: step),
-        const SizedBox(height: 6),
-        Text(hint, style: EvenlyText.small.copyWith(color: EvenlyColors.textBody), textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis),
-      ]),
-    );
-  }
-}
-
-/// Oyun gibi hedef göstergesi:
-///  - hedefe doğru: çubuk dolar, renk mavi → amber → yeşil, sağ uçta hedef bayrağı;
-///  - hedefte tutarken: yeşil parlar, tutma zamanlayıcısı dolar, kalan saniye büyük;
-///  - sağ/sol taraf işaretleri bu tekrarda tamamlananları gösterir.
-class _TargetMeter extends StatelessWidget {
-  final GuideStep step;
-  const _TargetMeter({required this.step});
-
-  static Color _colorFor(double p, bool holding) {
-    if (holding || p >= 1) return EvenlyColors.move;
-    if (p >= 0.7) return EvenlyColors.breath;
-    return EvenlyColors.coach;
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final holding = step.countdown != null;
-    final p = (step.progress ?? 0).clamp(0.0, 1.0);
-    final color = _colorFor(p, holding);
-    return SizedBox(
-      height: 30,
-      child: Row(children: [
-        if (step.sides != null) ...[
-          _SideDot(label: 'ev.live.sideR'.tr(), done: step.sides!.contains('right')),
-          const SizedBox(width: 4),
-          _SideDot(label: 'ev.live.sideL'.tr(), done: step.sides!.contains('left')),
-          const SizedBox(width: 10),
-        ],
-        Expanded(
-          child: LayoutBuilder(builder: (context, box) {
-            return Stack(alignment: Alignment.centerLeft, clipBehavior: Clip.none, children: [
-              Container(
-                height: 14,
-                decoration: BoxDecoration(color: EvenlyColors.surfaceHigh, borderRadius: BorderRadius.circular(7)),
-              ),
-              TweenAnimationBuilder<double>(
-                tween: Tween(end: p),
-                duration: const Duration(milliseconds: 140),
-                builder: (context, v, _) => Container(
-                  width: box.maxWidth * v,
-                  height: 14,
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(7),
-                    gradient: LinearGradient(colors: [EvenlyColors.coach, color]),
-                    boxShadow: holding || p >= 1 ? [BoxShadow(color: color.withValues(alpha: 0.7), blurRadius: 14, spreadRadius: 1)] : null,
-                  ),
-                ),
-              ),
-              // hedef bayrağı
-              Positioned(
-                right: -2,
-                child: Icon(holding ? Icons.check_circle_rounded : Icons.flag_rounded, size: 22, color: p >= 1 || holding ? EvenlyColors.move : EvenlyColors.textMuted),
-              ),
-            ]);
-          }),
-        ),
-        if (holding) ...[
-          const SizedBox(width: 10),
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 250),
-            layoutBuilder: (current, _) => current ?? const SizedBox.shrink(), // eski sayı üstte kalmasın
-            transitionBuilder: (child, a) => ScaleTransition(scale: a, child: child),
-            child: Text('${step.countdown}', key: ValueKey(step.countdown), style: EvenlyText.counter.copyWith(color: EvenlyColors.move, fontSize: 30, height: 1)),
-          ),
-        ],
-      ]),
-    );
-  }
-}
-
-class _SideDot extends StatelessWidget {
-  final String label;
-  final bool done;
-  const _SideDot({required this.label, required this.done});
-
-  @override
-  Widget build(BuildContext context) => AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
-        height: 26,
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(13),
-          color: done ? EvenlyColors.move : Colors.transparent,
-          border: Border.all(color: done ? EvenlyColors.move : EvenlyColors.textMuted, width: 1.5),
-        ),
-        child: Text(label, style: EvenlyText.small.copyWith(color: done ? EvenlyColors.onMove : EvenlyColors.textMuted, fontWeight: FontWeight.w800)),
-      );
-}
-
-class CoachPill extends StatelessWidget {
-  final String text;
-  final Color color;
-  const CoachPill({super.key, required this.text, required this.color});
-  @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-        decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.55), borderRadius: BorderRadius.circular(20), border: Border.all(color: color.withValues(alpha: 0.7))),
-        child: Text(text, style: EvenlyText.small.copyWith(color: color)),
-      );
-}
-
-class CoachRound extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback onTap;
-  final String label;
-  const CoachRound({super.key, required this.icon, required this.onTap, required this.label});
-  @override
-  Widget build(BuildContext context) => Semantics(
-        button: true,
-        label: label,
-        child: Material(
-          color: Colors.black.withValues(alpha: 0.55),
-          shape: const CircleBorder(),
-          child: InkWell(
-            customBorder: const CircleBorder(),
-            onTap: onTap,
-            child: SizedBox(width: 52, height: 52, child: Icon(icon, color: EvenlyColors.text)),
-          ),
-        ),
-      );
-}
 
 /// Ölçek yardımcıları (test ve önizleme için dışa açık).
 double uprightAspect(int w, int h, int rotation) => ((rotation ~/ 90) % 2 == 1) ? h / w : w / h;
@@ -745,14 +701,14 @@ class _InterruptedNote extends StatelessWidget {
   const _InterruptedNote();
   @override
   Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.all(24),
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.75), borderRadius: BorderRadius.circular(18)),
-        child: Text('ev.live.cameraInterrupted'.tr(), style: EvenlyText.subheading, textAlign: TextAlign.center),
+        margin: const EdgeInsets.all(20),
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(color: const Color(0xE60A1410), borderRadius: BorderRadius.circular(22)),
+        child: Text('ev.live.cameraInterrupted'.tr(), style: GlassType.strong(18).copyWith(height: 1.3), textAlign: TextAlign.center),
       );
 }
 
-/// Algılama uzun süre yetersiz kalınca gösterilen seçenekler.
+/// Algılama uzun süre yetersiz kalınca gösterilen seçenekler (kontrol panelinin yerinde).
 class CoachHelpCard extends StatelessWidget {
   final VoidCallback onReposition;
   final VoidCallback onRecalibrate;
@@ -760,20 +716,19 @@ class CoachHelpCard extends StatelessWidget {
   const CoachHelpCard({super.key, required this.onReposition, required this.onRecalibrate, required this.onNoCamera});
 
   @override
-  Widget build(BuildContext context) => Container(
-        margin: const EdgeInsets.symmetric(horizontal: 20),
-        padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
-        decoration: BoxDecoration(color: EvenlyColors.surface.withValues(alpha: 0.95), borderRadius: BorderRadius.circular(22)),
-        child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('ev.live.helpTitle'.tr(), style: EvenlyText.heading, textAlign: TextAlign.center),
-          const SizedBox(height: 6),
-          Text('ev.live.helpBody'.tr(), style: EvenlyText.body, textAlign: TextAlign.center),
-          const SizedBox(height: 12),
-          EvButton('ev.live.helpReposition'.tr(), kind: EvButtonKind.coach, onPressed: onReposition),
-          const SizedBox(height: 6),
-          EvButton('ev.live.helpRecalibrate'.tr(), kind: EvButtonKind.ghost, onPressed: onRecalibrate),
-          EvButton('ev.live.helpNoCamera'.tr(), kind: EvButtonKind.ghost, onPressed: onNoCamera),
-        ]),
+  Widget build(BuildContext context) => DecoratedBox(
+        decoration: evPanelDecoration,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 10),
+          child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Text('ev.live.helpTitle'.tr(), style: GlassType.cardTitle, textAlign: TextAlign.center),
+            const SizedBox(height: 14),
+            EvButton('ev.live.helpReposition'.tr(), onPressed: onReposition),
+            const SizedBox(height: 6),
+            EvButton('ev.live.helpRecalibrate'.tr(), kind: EvButtonKind.secondary, onPressed: onRecalibrate),
+            EvTextButton('ev.live.helpNoCamera'.tr(), onPressed: onNoCamera),
+          ]),
+        ),
       );
 }
 

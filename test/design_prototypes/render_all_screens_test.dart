@@ -58,6 +58,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 
+import '../coach/synthetic_pose.dart';
 import '../evenly/today_fixtures.dart';
 import '../evenly/ux_harness.dart';
 import 'proto_harness.dart';
@@ -126,14 +127,53 @@ class _Prem extends ChangeNotifier implements PremiumProvider {
   dynamic noSuchMethod(Invocation i) => null;
 }
 
-class _Quiet implements PoseSource {
+/// Sentetik poz kaynağı: kamera yok, kareler testten beslenir.
+class _Feed implements PoseSource {
+  final ctrl = StreamController<PoseStreamEvent>.broadcast();
+  final bool fail;
+  _Feed({this.fail = false});
   @override
-  Stream<PoseStreamEvent> get events => const Stream.empty();
+  Stream<PoseStreamEvent> get events => ctrl.stream;
   @override
-  Future<PoseStreamStart> start({bool front = true, PoseModel model = PoseModel.mlkitBase}) async => const PoseStreamStart(1, true);
+  Future<PoseStreamStart> start({bool front = true, PoseModel model = PoseModel.mlkitBase}) async {
+    if (fail) throw PlatformException(code: 'CAMERA_START');
+    return const PoseStreamStart(1, true);
+  }
+
   @override
   Future<void> stop() async {}
 }
+
+late _Feed _feed;
+int _at = 0;
+
+Widget _live({bool fail = false}) {
+  _feed = _Feed(fail: fail);
+  _at = 0;
+  return LiveCoachScreen(exercise: _ex('squat'), spec: CoachSpecs.squat, source: _feed);
+}
+
+/// Çömelen kişi: (süre ms, diz açısı) adımları.
+Future<void> _squat(WidgetTester t, List<(int, double)> keys) async {
+  await t.pump(const Duration(milliseconds: 50));
+  for (final (at, v) in timeline(178, keys, t0: _at)) {
+    _at = at;
+    _feed.ctrl.add(PoseFrameEvent(sideBody(at, kneeInterior: v), at));
+  }
+  await t.pump(const Duration(milliseconds: 100));
+  await t.pump(const Duration(milliseconds: 400));
+}
+
+Future<void> _nobody(WidgetTester t, int ms) async {
+  for (final (at, _) in timeline(0, [(ms, 0)], t0: _at)) {
+    _at = at;
+    _feed.ctrl.add(PoseFrameEvent(null, at));
+  }
+  await t.pump(const Duration(milliseconds: 100));
+  await t.pump(const Duration(milliseconds: 400));
+}
+
+const _reps = [(3500, 178.0), (700, 95.0), (300, 95.0), (700, 178.0), (700, 95.0), (300, 95.0), (700, 178.0), (500, 120.0)];
 
 List<SleepEntry> _sleep() {
   final n = DateTime.now();
@@ -222,7 +262,7 @@ class _HostState extends State<_Host> {
 }
 
 Future<void> _icon(WidgetTester t, IconData i) async {
-  await t.scrollUntilVisible(find.byIcon(i), 200, scrollable: find.byType(Scrollable).first);
+  if (find.byIcon(i).evaluate().isEmpty) await t.scrollUntilVisible(find.byIcon(i), 200, scrollable: find.byType(Scrollable).first);
   await t.ensureVisible(find.byIcon(i).last);
   await settle(t);
   await t.tap(find.byIcon(i).last, warnIfMissed: false);
@@ -237,7 +277,26 @@ final _cases = <String, _Case>{
   'tab_progress': _Case(() => const ProgressTab(), veteran: true),
   // Aşama 3
   'cam_setup': _Case(() => CoachSetupScreen(exercise: _ex('squat'), spec: CoachSpecs.squat)),
-  'cam_live': _Case(() => LiveCoachScreen(exercise: _ex('squat'), spec: CoachSpecs.squat, source: _Quiet())),
+  'cam_live': _Case(_live),
+  'cam_live_active': _Case(_live, act: (t) => _squat(t, _reps)),
+  'cam_live_lost': _Case(
+    _live,
+    act: (t) async {
+      await _squat(t, _reps);
+      await _nobody(t, 3000);
+    },
+  ),
+  'cam_live_help': _Case(_live, act: (t) => _nobody(t, 30000)),
+  'cam_live_paused': _Case(
+    _live,
+    act: (t) async {
+      await _squat(t, _reps);
+      await _icon(t, Icons.pause_rounded);
+    },
+  ),
+  'cam_error': _Case(() => _live(fail: true)),
+  'cam_denied': _Case(() => const CameraDeniedScreen()),
+  'cam_intro2': _Case(() => Builder(builder: (_) => EvIntroScreen(spec: EvTabIntros.camera())), act: (t) => _icon(t, Icons.arrow_forward_rounded)),
   'cam_intro': _Case(() => Builder(builder: (_) => EvIntroScreen(spec: EvTabIntros.camera()))),
   'cam_result': _Case(() => CoachResultScreen(exercise: _ex('squat'), spec: CoachSpecs.squat, summary: _camera())),
   'cam_result_none': _Case(() => CoachResultScreen(exercise: _ex('squat'), spec: CoachSpecs.squat, summary: _camera(reps: 0, coverage: 0.2))),

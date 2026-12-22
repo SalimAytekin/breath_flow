@@ -655,8 +655,9 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     if (c == null) return false;
     final progress = context.read<BodyProgress>();
     if (c.reset) {
+      // Kalıcı tercihler silindi; bu hareket için bir seçim değil: duraklatmaya dönülür.
       await progress.setExercisePrefs(resetPrefs(DateTime.now()));
-      return true;
+      return false;
     }
     if (c.skip) {
       _c.skipItem();
