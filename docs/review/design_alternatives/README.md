@@ -1,6 +1,8 @@
 # Evenly görsel kimlik alternatifleri: Bugün ve Body
 
 Bu klasör, Bugün (Today) ve Body ekranları için üç görsel yön önerisini ve mevcut tasarımı yan yana gösterir. Prototipler gerçek Flutter widget'larıdır, `test/design_prototypes/` altındadır ve uygulamaya bağlı değildir. `lib/` içindeki ekranlar ve tema dosyaları değiştirilmedi.
+> **Durum (2026-12-22):** Kullanıcı üç alternatifi inceledi ve hiçbirini uygulamaya almadı. Bu klasör yalnız kayıt olarak duruyor. Impeccable skill'i ve `PRODUCT.md` repodan kaldırıldı.
+
 
 Etiketler:
 - **[G] Gözlem**: Görüntülerde ya da kodda doğrudan görülen şeyler.

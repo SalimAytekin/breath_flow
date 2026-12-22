@@ -5,8 +5,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Prototiplerin ortak küçük parçaları. Marka yazı tipi Manrope (PRODUCT.md
-/// marka taahhüdü) üç alternatifte de korunur; fark ağırlık, ölçek, harf
+/// Prototiplerin ortak küçük parçaları. Marka yazı tipi Manrope (
+/// marka kararı) üç alternatifte de korunur; fark ağırlık, ölçek, harf
 /// aralığı ve büyük/küçük harf kullanımındadır.
 TextStyle mr(double size, FontWeight w, Color color, {double? height, double? spacing, bool tabular = false}) =>
     GoogleFonts.manrope(fontSize: size, fontWeight: w, color: color, height: height, letterSpacing: spacing)
