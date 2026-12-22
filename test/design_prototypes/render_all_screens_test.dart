@@ -222,13 +222,13 @@ CustomSession _custom() => CustomSession(
 
 Exercise _ex(String id) => uxContent.exercise(id)!;
 
-Widget _summary({int? sessionIndex = 14, int seconds = 1140, int done = 6, bool safety = false}) {
+Widget _summary({int? sessionIndex = 14, int seconds = 1140, int? done, bool safety = false}) {
   final s = uxContent.builder.build(uxContent.program('upright_easy')!, 0, const BuildContextData());
   return SessionSummaryScreen(
     session: BuiltSession(programId: BodyProgress.journeyId, sessionIndex: sessionIndex ?? 14, title: s.title, items: s.items, removedCount: 0),
     seconds: seconds,
     workSeconds: seconds * 6 ~/ 10,
-    completedItems: done,
+    completedItems: done ?? s.items.length,
     stoppedForSafety: safety,
   );
 }
@@ -301,11 +301,14 @@ final _cases = <String, _Case>{
   'cam_result': _Case(() => CoachResultScreen(exercise: _ex('squat'), spec: CoachSpecs.squat, summary: _camera())),
   'cam_result_none': _Case(() => CoachResultScreen(exercise: _ex('squat'), spec: CoachSpecs.squat, summary: _camera(reps: 0, coverage: 0.2))),
   // Aşama 4
-  'result_full': _Case(() => _summary(), premium: true),
+  'result_full': _Case(() => _summary(sessionIndex: 13), premium: true),
+  'result_week': _Case(() => _summary(), premium: true),
   'result_partial': _Case(() => _summary(done: 3, seconds: 560), premium: true),
   'result_short': _Case(() => _summary(done: 1, seconds: 45), premium: true),
   'result_safety': _Case(() => _summary(done: 2, seconds: 372, safety: true), premium: true),
-  'result_free': _Case(() => _summary()),
+  'result_free': _Case(() => _summary(sessionIndex: 13)),
+  'result_goal': _Case(() => _summary(sessionIndex: 13), premium: true, veteran: true),
+  'result_rated': _Case(() => _summary(sessionIndex: 13), premium: true, veteran: true, act: (t) => _icon(t, Icons.thumb_up_alt_outlined)),
   // Aşama 5
   'preview_journey': _Case(() => const SessionPreviewScreen.journey()),
   'preview_program': _Case(() => SessionPreviewScreen(program: uxContent.program('upright_easy')!, sessionIndex: 0)),

@@ -296,6 +296,50 @@ class _ProgressMeadowState extends State<ProgressMeadow> {
   }
 }
 
+/// Seans sonucundaki çayır: İlerleme'dekiyle aynı çizim ve aynı veri, dokunmasız.
+/// Kayıt düşünce bu haftanın sapına bir yaprak çifti eklenir; hedef dolduysa ucundaki
+/// ışık yanar. Aynı kayda eklenen devam seansı yeni yaprak açmaz (sayı değişmez).
+class MeadowGlimpse extends StatelessWidget {
+  final BodyProgress progress;
+  final int goal;
+  final DateTime now;
+  const MeadowGlimpse({super.key, required this.progress, required this.goal, required this.now});
+
+  static const height = 150.0;
+
+  @override
+  Widget build(BuildContext context) {
+    final weeks = MeadowWeek.of(progress, now);
+    final at = weeks.lastIndexWhere((w) => !w.ahead);
+    final scaler = MediaQuery.textScalerOf(context);
+    final labelH = scaler.scale(12) * 1.4;
+    final locale = context.locale.toString();
+    final months = [for (final m in weeks) DateFormat('MMM', locale).format(m.start)];
+    return ExcludeSemantics(
+      child: LayoutBuilder(
+        builder: (context, c) {
+          final g = MeadowLayout(Size(c.maxWidth, height + labelH * 2), weeks, goal, labelH, dayWidth: scaler.scale(17));
+          return SizedBox(
+            height: g.size.height,
+            child: RepaintBoundary(
+              child: GlassReveal(
+                key: ValueKey(weeks[at].start),
+                value: weeks[at].sessions.toDouble(),
+                duration: const Duration(milliseconds: 1500),
+                curve: Curves.easeInOutCubic,
+                builder:
+                    (context, live) => CustomPaint(
+                      painter: _MeadowPainter(g.growing(at, live), 1, at, months, GlassType.soft.copyWith(fontSize: 12), scaler),
+                    ),
+              ),
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
 /// Çayırın ölçüleri: hafta başına sütun, antrenman başına boy. Boy her haftada
 /// aynı ölçekle çizilir, böylece saplar birbiriyle ve hedefle karşılaştırılır.
 class MeadowLayout {

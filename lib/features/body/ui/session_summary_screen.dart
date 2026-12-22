@@ -4,11 +4,12 @@ import 'package:provider/provider.dart';
 
 import '../../../evenly/access/evenly_access.dart';
 import '../../../evenly/premium/intro_paywall.dart';
-import '../../../evenly/widgets/ev_coach.dart';
-import '../../../evenly/assets/evenly_assets.dart';
+import '../../../evenly/glass/evenly_glass.dart';
+import '../../../evenly/progress/progress_meadow.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/ev_celebration.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
+import '../../../utils/locale_format.dart';
 import '../application/body_state.dart';
 import '../application/gains.dart' show MilestoneState;
 import '../application/journey_logs.dart';
@@ -80,18 +81,17 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
   final Map<String, double> _kg = {};
   bool _perItem = false;
 
-  static ItemEffort _item(Effort e) => switch (e) { Effort.easy => ItemEffort.easy, Effort.right => ItemEffort.right, Effort.hard => ItemEffort.hard };
+  static ItemEffort _item(Effort e) => switch (e) {
+    Effort.easy => ItemEffort.easy,
+    Effort.right => ItemEffort.right,
+    Effort.hard => ItemEffort.hard,
+  };
 
   /// Genel cevap, hareket bazında seçilmeyenlere uygulanır; kg girildiyse yazılır.
   List<ExerciseLog> _resolved() => [
-        for (final l in _logs)
-          l.discomfort
-              ? l
-              : l.copyWith(
-                  effort: _itemEffort[l.exerciseId] ?? (_effort == null ? null : _item(_effort!)),
-                  loadKg: _kg[l.exerciseId],
-                ),
-      ];
+    for (final l in _logs)
+      l.discomfort ? l : l.copyWith(effort: _itemEffort[l.exerciseId] ?? (_effort == null ? null : _item(_effort!)), loadKg: _kg[l.exerciseId]),
+  ];
 
   Future<void> _saveLogs() async {
     if (_logs.isEmpty) return;
@@ -130,8 +130,9 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
     return run != null && run.point.key == key;
   }
 
-  int _kcal(EnergyBasis basis) => EnergyEstimate.display(EnergyEstimate.forPerformed(widget.session.items,
-      seconds: widget.seconds, workSeconds: widget.workSeconds, basis: basis));
+  int _kcal(EnergyBasis basis) => EnergyEstimate.display(
+    EnergyEstimate.forPerformed(widget.session.items, seconds: widget.seconds, workSeconds: widget.workSeconds, basis: basis),
+  );
 
   /// İlk başarılı tam antrenman sonucu: tanıtım Premium teklifi bu sonuçtan
   /// sonra, "Bitti"ye basınca bir kez (UX V2 §4).
@@ -168,16 +169,16 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
         final progress = context.read<BodyProgress>();
         final at = DateTime.now();
         final record = SessionRecord(
-              at: at,
-              title: widget.session.title.of(evLang(context)),
-              programId: widget.session.programId,
-              sessionIndex: widget.session.sessionIndex,
-              seconds: widget.seconds,
-              exercises: widget.completedItems,
-              kcal: _kcal(context.read<BodyProfile>().energyBasis),
-              full: _full,
-              kcalOpen: _kcalShown,
-            );
+          at: at,
+          title: widget.session.title.of(evLang(context)),
+          programId: widget.session.programId,
+          sessionIndex: widget.session.sessionIndex,
+          seconds: widget.seconds,
+          exercises: widget.completedItems,
+          kcal: _kcal(context.read<BodyProfile>().energyBasis),
+          full: _full,
+          kcalOpen: _kcalShown,
+        );
         if (widget.mergeWith != null) {
           await progress.mergeSession(record, partialAt: widget.mergeWith);
         } else {
@@ -208,67 +209,86 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
   Widget _perItemSection(BuildContext context) {
     final lang = evLang(context);
     final content = context.read<BodyContent>();
-    final rows = [for (final l in _logs) if (!l.discomfort && !l.skipped) l];
+    final rows = [
+      for (final l in _logs)
+        if (!l.discomfort && !l.skipped) l,
+    ];
     if (rows.isEmpty) return const SizedBox.shrink();
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         TextButton.icon(
+          style: TextButton.styleFrom(padding: EdgeInsets.zero, foregroundColor: GlassColors.mintText),
           onPressed: () => setState(() => _perItem = !_perItem),
           icon: Icon(_perItem ? Icons.expand_less_rounded : Icons.expand_more_rounded),
-          label: Text('ev.summary.perItem'.tr()),
+          label: Text('ev.summary.perItem'.tr(), style: GlassType.strong(15).copyWith(color: GlassColors.mintText)),
         ),
         if (_perItem)
           for (final l in rows)
-            Builder(builder: (context) {
-              final ex = content.exercises[l.exerciseId];
-              final info = widget.journey?.infoFor(l.exerciseId);
-              final current = _itemEffort[l.exerciseId] ?? (_effort == null ? null : _item(_effort!));
-              return Padding(
-                padding: const EdgeInsets.symmetric(vertical: 6),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(ex?.name.of(lang) ?? l.exerciseId, style: EvenlyText.bodyStrong),
-                    const SizedBox(height: 6),
-                    Wrap(spacing: 8, runSpacing: 6, children: [
-                      for (final e in ItemEffort.values)
-                        EvChip('ev.effort.${e.name}'.tr(), selected: current == e, onTap: () {
-                          setState(() => _itemEffort[l.exerciseId] = e);
-                          if (_recorded) _saveLogs();
-                        }),
-                    ]),
-                    if (ex != null && tracksLoad(ex)) ...[
-                      const SizedBox(height: 6),
-                      Row(children: [
-                        SizedBox(
-                          width: 110,
-                          child: TextField(
-                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                            // Boşken de ne girileceği görünsün (suffix yalnız odakta görünür).
-                            decoration: InputDecoration(
-                                isDense: true, suffixText: 'kg', hintText: info?.loadKg != null ? '${info!.loadKg!.toStringAsFixed(1)} kg' : 'kg'),
-                            onChanged: (v) {
-                              final kg = double.tryParse(v.replaceAll(',', '.'));
-                              if (kg == null || kg <= 0 || kg > 300) {
-                                _kg.remove(l.exerciseId);
-                              } else {
-                                _kg[l.exerciseId] = kg;
-                              }
-                              if (_recorded) _saveLogs();
-                            },
-                          ),
-                        ),
-                        if (info?.loadAdvice != null && info!.loadAdvice != 'none') ...[
-                          const SizedBox(width: 10),
-                          Expanded(child: Text('ev.load.${info.loadAdvice}'.tr(), style: EvenlyText.small)),
+            Builder(
+              builder: (context) {
+                final ex = content.exercises[l.exerciseId];
+                final info = widget.journey?.infoFor(l.exerciseId);
+                final current = _itemEffort[l.exerciseId] ?? (_effort == null ? null : _item(_effort!));
+                return Padding(
+                  padding: const EdgeInsets.only(top: 10, bottom: 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(ex?.name.of(lang) ?? l.exerciseId, style: GlassType.strong(16)),
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 8,
+                        children: [
+                          for (final e in ItemEffort.values)
+                            EvChip(
+                              'ev.effort.${e.name}'.tr(),
+                              selected: current == e,
+                              onTap: () {
+                                setState(() => _itemEffort[l.exerciseId] = e);
+                                if (_recorded) _saveLogs();
+                              },
+                            ),
                         ],
-                      ]),
+                      ),
+                      if (ex != null && tracksLoad(ex)) ...[
+                        const SizedBox(height: 8),
+                        Row(
+                          children: [
+                            SizedBox(
+                              width: 110,
+                              child: TextField(
+                                keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                                // Boşken de ne girileceği görünsün (suffix yalnız odakta görünür).
+                                decoration: InputDecoration(
+                                  isDense: true,
+                                  suffixText: 'kg',
+                                  hintText: info?.loadKg != null ? '${context.decimal(info!.loadKg!)} kg' : 'kg',
+                                ),
+                                onChanged: (v) {
+                                  final kg = double.tryParse(v.replaceAll(',', '.'));
+                                  if (kg == null || kg <= 0 || kg > 300) {
+                                    _kg.remove(l.exerciseId);
+                                  } else {
+                                    _kg[l.exerciseId] = kg;
+                                  }
+                                  if (_recorded) _saveLogs();
+                                },
+                              ),
+                            ),
+                            if (info?.loadAdvice != null && info!.loadAdvice != 'none') ...[
+                              const SizedBox(width: 12),
+                              Expanded(child: Text('ev.load.${info.loadAdvice}'.tr(), style: GlassType.soft)),
+                            ],
+                          ],
+                        ),
+                      ],
                     ],
-                  ],
-                ),
-              );
-            }),
+                  ),
+                );
+              },
+            ),
       ],
     );
   }
@@ -279,196 +299,240 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
     if (widget.stoppedForSafety) {
       return SafetyStopView(
         session: widget.session.title.of(evLang(context)),
-        facts: '${elapsedLabel(widget.seconds)} · ${widget.completedItems} ${(widget.completedItems == 1 ? 'ev.summary.move1' : 'ev.summary.moves').tr()}',
+        facts:
+            '${elapsedLabel(widget.seconds)} · ${widget.completedItems} ${(widget.completedItems == 1 ? 'ev.summary.move1' : 'ev.summary.moves').tr()}',
         note: _counts ? null : 'ev.summary.notRecorded'.tr(),
         onDone: _done,
       );
     }
     final kcal = _kcal(context.watch<BodyProfile>().energyBasis);
     final hasProgram = widget.session.programId != null;
+    final celebrate = _coach?.celebrate ?? false;
+    const page = EdgeInsets.symmetric(horizontal: GlassSpace.page);
     return EvPage(
       title: '',
+      behindBar: _counts,
       bottom: EvButton('ev.summary.done'.tr(), onPressed: _done),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 32),
+        padding: EdgeInsets.only(top: _counts ? MediaQuery.paddingOf(context).top + 22 : 24, bottom: 32),
         children: [
-          Center(
-            // Hafta, faz ya da yolculuk bitince parçacıklı kutlama; diğer seanslarda yalnızca simge gelir.
-            child: EvCelebration(
-              burst: _coach?.celebrate ?? false,
-              child: EvCoachAvatar(
-                size: 120,
-                pose: CoachPose.cheer,
-                ring: EvenlyColors.move.withValues(alpha: 0.6),
-                fallback: Container(
-                  width: 88,
-                  height: 88,
-                  decoration: BoxDecoration(color: EvenlyColors.move.withValues(alpha: 0.16), shape: BoxShape.circle),
-                  child: Icon(_coach?.celebrate ?? false ? Icons.emoji_events_rounded : Icons.check_rounded, color: EvenlyColors.move, size: 48),
-                ),
-              ),
-            ),
-          ),
-          const SizedBox(height: 18),
-          Text(_titleKey.tr(), style: EvenlyText.title, textAlign: TextAlign.center),
-          const SizedBox(height: 6),
-          Text(widget.session.title.of(evLang(context)), style: EvenlyText.caption, textAlign: TextAlign.center),
-          const SizedBox(height: 22),
-          EvCard(
-            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 8),
-            child: Row(
+          // Yalnız kayda geçen seans bu haftanın sapına yaprak ekler; kutlama yazıyı örtmez.
+          if (_counts) ...[_WeekMeadow(goal: context.watch<BodyProfile>().daysPerWeek, celebrate: celebrate), const SizedBox(height: 18)],
+          Padding(
+            padding: page,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
+                Text(_titleKey.tr(), style: GlassType.hero.copyWith(fontSize: 30)),
+                const SizedBox(height: 4),
+                Text(widget.session.title.of(evLang(context)), style: GlassType.body.copyWith(fontSize: 16)),
+                const SizedBox(height: 22),
                 // Gerçek geçen süre: 1 dakikanın altında saniye, üstünde dakika ve saniye.
-                _TextStat(elapsedLabel(widget.seconds), 'ev.mind.durationLabel'.tr()),
-                _Stat(widget.completedItems, (widget.completedItems == 1 ? 'ev.summary.move1' : 'ev.summary.moves').tr()),
-                if (_kcalShown) _Stat(kcal, 'ev.summary.kcal'.tr()),
+                Wrap(
+                  spacing: 30,
+                  runSpacing: 14,
+                  children: [
+                    _Fact(elapsedLabel(widget.seconds), 'ev.mind.durationLabel'.tr()),
+                    _Fact('${widget.completedItems}', (widget.completedItems == 1 ? 'ev.summary.move1' : 'ev.summary.moves').tr()),
+                    if (_kcalShown) _Fact('$kcal', 'ev.summary.kcal'.tr()),
+                  ],
+                ),
+                if (!_counts) ...[const SizedBox(height: 20), Text('ev.summary.notRecorded'.tr(), style: GlassType.body.copyWith(fontSize: 16))],
+                if (_coach != null) ...[const SizedBox(height: 20), CoachAfterSessionLine(message: _coach!)],
+                if (widget.easierSwaps > 0) ...[
+                  const SizedBox(height: 10),
+                  Text('ev.summary.easierNote'.tr(args: ['${widget.easierSwaps}']), style: GlassType.body),
+                ],
+                _saved(context),
+                for (final b in _newBadges.take(3)) _Pop(child: _NewBadge(b)),
+                if (_counts && hasProgram) ..._feeling(context),
+                if (_counts) ...[const SizedBox(height: 22), if (_kcalShown) EnergyNote(kcal: kcal, showValue: false) else const KcalLockedNote()],
               ],
             ),
           ),
-          const SizedBox(height: 4),
-          if (_kcalShown) EnergyNote(kcal: kcal, showValue: false) else const KcalLockedNote(),
-          if (_coach != null) ...[
-            const SizedBox(height: 12),
-            CoachAfterSessionLine(message: _coach!),
-          ],
-          if (_newBadges.isNotEmpty) ...[
-            const SizedBox(height: 18),
-            Text('ev.badge.new'.tr(), style: EvenlyText.heading, textAlign: TextAlign.center),
-            const SizedBox(height: 10),
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: 10,
-              runSpacing: 10,
-              children: [
-                for (final b in _newBadges.take(3))
-                  SizedBox(width: 104, child: _Pop(child: BadgeTile(state: b, highlight: true))),
-              ],
-            ),
-          ],
-          if (widget.easierSwaps > 0)
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Text('ev.summary.easierNote'.tr(args: ['${widget.easierSwaps}']), style: EvenlyText.small),
-            ),
-          if (_counts && hasProgram) ...[
-            const SizedBox(height: 26),
-            Text('ev.summary.how'.tr(), style: EvenlyText.heading, textAlign: TextAlign.center),
-            const SizedBox(height: 6),
-            Text('ev.summary.howSub'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                for (final e in Effort.values) ...[
-                  Expanded(
-                    child: EvCard(
-                      onTap: () => _rate(e),
-                      radius: EvenlySpace.radiusTile,
-                      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
-                      color: _effort == e ? EvenlyColors.move.withValues(alpha: 0.16) : EvenlyColors.surface,
-                      borderColor: _effort == e ? EvenlyColors.move : EvenlyColors.line,
-                      child: Column(
-                        children: [
-                          Icon(
-                            switch (e) {
-                              Effort.easy => Icons.sentiment_satisfied_alt_rounded,
-                              Effort.right => Icons.thumb_up_alt_outlined,
-                              Effort.hard => Icons.local_fire_department_outlined,
-                            },
-                            color: _effort == e ? EvenlyColors.move : EvenlyColors.textMuted,
-                          ),
-                          const SizedBox(height: 6),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text('ev.effort.${e.name}'.tr(), style: EvenlyText.caption.copyWith(color: EvenlyColors.text)),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (e != Effort.hard) const SizedBox(width: 10),
-                ],
-              ],
-            ),
-            if (_effort != null) ...[
-              const SizedBox(height: 12),
-              Text('ev.effortResult.${_effort!.name}'.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.move), textAlign: TextAlign.center),
-            ],
-            if (widget.journey != null && _logs.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              _perItemSection(context),
-            ],
-          ],
-          if (!_counts) ...[
-            const SizedBox(height: 16),
-            Text('ev.summary.notRecorded'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
-          ],
-          // Yarım seans: geçmişe ne yazıldı, cihazda ne saklandı (açıkça). "Kaldığın
-          // yer saklanıyor" yalnız devam kaydı gerçekten varsa yazılır.
-          if (!_full && widget.session.items.length >= ResumePoint.minItems)
-            ListenableBuilder(
-              listenable: ResumeStore.instance,
-              builder: (context, _) {
-                final parts = [
-                  if (_counts) 'ev.summary.partialSaved'.tr(),
-                  if (_resumable(context)) 'ev.summary.resumeKept'.tr(),
-                ];
-                if (parts.isEmpty) return const SizedBox.shrink();
-                return Padding(
-                  padding: const EdgeInsets.only(top: 16),
-                  child: EvCard(
-                    padding: const EdgeInsets.all(14),
-                    radius: EvenlySpace.radiusTile,
-                    child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      const Icon(Icons.bookmark_outline_rounded, color: EvenlyColors.move, size: 20),
-                      const SizedBox(width: 10),
-                      Expanded(child: Text(parts.join(' '), style: EvenlyText.small.copyWith(color: EvenlyColors.textBody))),
-                    ]),
-                  ),
-                );
-              },
-            ),
         ],
+      ),
+    );
+  }
+
+  /// Yarım seans: geçmişe ne yazıldı, cihazda ne saklandı (açıkça). "Kaldığın yer
+  /// saklanıyor" yalnız devam kaydı gerçekten varsa yazılır.
+  Widget _saved(BuildContext context) {
+    if (_full || widget.session.items.length < ResumePoint.minItems) return const SizedBox.shrink();
+    return ListenableBuilder(
+      listenable: ResumeStore.instance,
+      builder: (context, _) {
+        final parts = [if (_counts) 'ev.summary.partialSaved'.tr(), if (_resumable(context)) 'ev.summary.resumeKept'.tr()];
+        if (parts.isEmpty) return const SizedBox.shrink();
+        return Padding(
+          padding: const EdgeInsets.only(top: 20),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.bookmark_outline_rounded, color: GlassColors.mintText, size: 22),
+              const SizedBox(width: 12),
+              Expanded(child: Text(parts.join(' '), style: GlassType.body)),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  List<Widget> _feeling(BuildContext context) => [
+    const SizedBox(height: 30),
+    Text('ev.summary.how'.tr(), style: GlassType.section),
+    const SizedBox(height: 4),
+    Text((_effort == null ? 'ev.summary.howSub' : 'ev.effortResult.${_effort!.name}').tr(), style: GlassType.body),
+    const SizedBox(height: 14),
+    IntrinsicHeight(
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          for (final e in Effort.values) ...[
+            Expanded(child: _EffortChoice(e, selected: _effort == e, onTap: () => _rate(e))),
+            if (e != Effort.hard) const SizedBox(width: 8),
+          ],
+        ],
+      ),
+    ),
+    if (widget.journey != null && _logs.isNotEmpty) ...[const SizedBox(height: 10), _perItemSection(context)],
+  ];
+}
+
+/// Bu haftanın sapı ve hedefe göre yeri. Sayılar [BodyProgress]'in kendi hesabıdır.
+class _WeekMeadow extends StatelessWidget {
+  final int goal;
+
+  /// Hafta, faz ya da yolculuk bitti: çayırın üstünde açılıp sönen parçacıklar.
+  final bool celebrate;
+  const _WeekMeadow({required this.goal, required this.celebrate});
+
+  @override
+  Widget build(BuildContext context) {
+    final progress = context.watch<BodyProgress>();
+    final now = DateTime.now();
+    final done = progress.inWeek(now).length;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Stack(
+          alignment: Alignment.center,
+          children: [
+            MeadowGlimpse(progress: progress, goal: goal, now: now),
+            if (celebrate) const Positioned.fill(child: IgnorePointer(child: Center(child: EvCelebration(size: 180, child: SizedBox.shrink())))),
+          ],
+        ),
+        if (goal > 0)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(GlassSpace.page, 8, GlassSpace.page, 0),
+            child: Wrap(
+              spacing: 14,
+              children: [
+                Text('ev.today.weekGoal'.tr(args: ['$done', '$goal']), style: GlassType.strong(15).copyWith(color: GlassColors.mintText)),
+                if (done >= goal) MeadowLegend.entry(MeadowMark.light, 'ev.today.goalMet'.tr(), GlassType.strong(15)),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Kutusuz istatistik: büyük değer, altında adı.
+class _Fact extends StatelessWidget {
+  final String value;
+  final String label;
+  const _Fact(this.value, this.label);
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [Text(value, style: GlassType.strong(26).copyWith(height: 1.15)), Text(label, style: GlassType.soft)],
+  );
+}
+
+class _EffortChoice extends StatelessWidget {
+  final Effort effort;
+  final bool selected;
+  final VoidCallback onTap;
+  const _EffortChoice(this.effort, {required this.selected, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? GlassColors.mintText : EvenlyColors.text;
+    return EvPressable(
+      child: Semantics(
+        button: true,
+        selected: selected,
+        child: GlassPanel(
+          tone: selected ? GlassTone.mint : GlassTone.clear,
+          radius: 22,
+          shadow: false,
+          padding: EdgeInsets.zero,
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 88),
+            padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 4),
+            alignment: Alignment.center,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  switch (effort) {
+                    Effort.easy => Icons.sentiment_satisfied_alt_rounded,
+                    Effort.right => Icons.thumb_up_alt_outlined,
+                    Effort.hard => Icons.local_fire_department_outlined,
+                  },
+                  size: 26,
+                  color: color,
+                ),
+                const SizedBox(height: 8),
+                Text('ev.effort.${effort.name}'.tr(), style: GlassType.strong(14).copyWith(color: color, height: 1.2), textAlign: TextAlign.center),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
 }
 
-class _Stat extends StatelessWidget {
-  final int value;
-  final String label;
-  const _Stat(this.value, this.label);
+/// Yeni rozet: kendi simgesi, adı ve ne için verildiği.
+class _NewBadge extends StatelessWidget {
+  final MilestoneState badge;
+  const _NewBadge(this.badge);
 
   @override
-  Widget build(BuildContext context) => Expanded(
-        child: Column(
-          children: [
-            EvCountUp(value, style: EvenlyText.number),
-            const SizedBox(height: 2),
-            Text(label, style: EvenlyText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
-          ],
-        ),
-      );
-}
-
-/// Metin değerli istatistik (süre gibi): uzun metin küçülerek sığar.
-class _TextStat extends StatelessWidget {
-  final String value;
-  final String label;
-  const _TextStat(this.value, this.label);
-
-  @override
-  Widget build(BuildContext context) => Expanded(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: EvenlyText.number, maxLines: 1)),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: 22),
+    child: MergeSemantics(
+      child: Row(
+        children: [
+          Container(
+            width: 58,
+            height: 58,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(colors: [EvenlyColors.moveStrong, EvenlyColors.breath], begin: Alignment.topLeft, end: Alignment.bottomRight),
             ),
-            const SizedBox(height: 2),
-            Text(label, style: EvenlyText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
-          ],
-        ),
-      );
+            child: Icon(milestoneIcon(badge.m), color: EvenlyColors.onMove, size: 28),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('ev.badge.new'.tr(), style: GlassType.strong(13).copyWith(color: GlassColors.amber)),
+                Text('ev.badge.${badge.m.name}'.tr(), style: GlassType.strong(17)),
+                Text('ev.badge.${badge.m.name}Sub'.tr(), style: GlassType.soft),
+              ],
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// Yeni rozet hafif bir büyümeyle gelir.
@@ -478,10 +542,10 @@ class _Pop extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TweenAnimationBuilder<double>(
-        tween: Tween<double>(begin: 0.6, end: 1),
-        duration: const Duration(milliseconds: 520),
-        curve: Curves.elasticOut,
-        builder: (_, v, c) => Transform.scale(scale: v, child: c),
-        child: child,
-      );
+    tween: Tween<double>(begin: evReduceMotion(context) ? 1 : 0.9, end: 1),
+    duration: const Duration(milliseconds: 420),
+    curve: Curves.easeOutBack,
+    builder: (_, v, c) => Transform.scale(scale: v, alignment: Alignment.centerLeft, child: c),
+    child: child,
+  );
 }

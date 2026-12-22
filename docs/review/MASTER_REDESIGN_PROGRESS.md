@@ -12,7 +12,7 @@ Başka bir oturum buradan devam edebilir: aşamalar sırayla, "Sıradaki görev"
 | 2 · Kamerasız oynatıcı | Bitti (daha önce onaylandı) |
 | 2.1 · Oynatıcı kontrolü | Bitti (telefonda doğrulama bekliyor) |
 | 3 · Kamera koçu | Bitti (gerçek kamerayla doğrulama bekliyor) |
-| 4 · Antrenman sonuçları | Bekliyor |
+| 4 · Antrenman sonuçları | Bitti |
 | 5 · Önizleme ve hareket değiştirme | Bekliyor |
 | 6 · Body alt ekranları | Bekliyor |
 | 7 · Mind alt ekranları | Bekliyor |
@@ -74,3 +74,15 @@ kalan çeviri anahtarı testi düşürür. Görüntüler test motorundandır, ge
 - **Görseller:** `redesign_complete/03_camera/`. **Eksik görseller:** G01–G04 (`VISUAL_ASSET_REQUESTS.md`).
 - **Metin aracı:** `tool/content/add_strings.py` dört dile birden yazar; `evenly_strings.py` artık var olan çeviriyi ezmez.
 - **Gerçek cihazda:** 2 m'den okunurluk, açık ve koyu odada kontrast, izin akışı, kamera hatasından dönüş.
+
+## Aşama 4 · Antrenman sonuçları
+
+- **Durum:** Bitti.
+- **Tamamlanan:** Koç görseli kalktı; üstte İlerleme'deki çayır, bu haftanın sapına eklenen yaprakla durur. Hedef
+  dolunca ışık yanar ve "Hedef tamam" yazar. Süre, hareket, kalori kutusuz. Hafta bitince parçacıklar çayırın
+  üstünde açılır. Kısa seansta çayır, kutlama ve kalori notu yok; güvenlik sonucu olduğu gibi kaldı.
+- **Dosyalar:** `session_summary_screen.dart`, `progress_meadow.dart` (`MeadowGlimpse`), `coach_message_widgets.dart`.
+- **Karar:** Sayılar yalnız `BodyProgress`'ten okunur; devam edilen seans ikinci yaprak açmaz (testli).
+- **Test:** Sonuç testleri 15, duraklatma ve ücretsiz hak testleriyle birlikte geçti.
+- **Görseller:** `redesign_complete/04_results/`. Eksik görsel yok.
+- **Gerçek cihazda:** yaprağın büyüme hareketinin akıcılığı.

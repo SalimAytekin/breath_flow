@@ -3,7 +3,6 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../evenly/widgets/ev_coach.dart';
-import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
@@ -166,22 +165,17 @@ class CoachAfterSessionLine extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return EvCard(
-      padding: const EdgeInsets.all(14),
-      color: EvenlyColors.surfaceMove,
-      borderColor: EvenlyColors.move.withValues(alpha: 0.25),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          EvCoachAvatar(
-            size: 32,
-            pose: message.celebrate ? CoachPose.cheer : CoachPose.avatar,
-            fallback: Icon(message.celebrate ? Icons.emoji_events_outlined : Icons.chat_bubble_outline_rounded, color: EvenlyColors.move, size: 20),
-          ),
-          const SizedBox(width: 10),
-          Expanded(child: Text(coachMessageText(context, message), style: EvenlyText.body.copyWith(color: EvenlyColors.text))),
-        ],
-      ),
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(
+          message.celebrate ? Icons.emoji_events_outlined : Icons.chat_bubble_outline_rounded,
+          color: message.celebrate ? GlassColors.amber : GlassColors.mintText,
+          size: 22,
+        ),
+        const SizedBox(width: 12),
+        Expanded(child: Text(coachMessageText(context, message), style: message.celebrate ? GlassType.strong(17) : GlassType.body.copyWith(fontSize: 16))),
+      ],
     );
   }
 }

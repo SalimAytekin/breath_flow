@@ -1,3 +1,6 @@
+import 'package:breathe_flow/evenly/progress/progress_meadow.dart';
+import 'package:breathe_flow/evenly/widgets/ev_celebration.dart';
+import 'package:breathe_flow/evenly/widgets/ev_coach.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/application/session_resume.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
@@ -161,6 +164,58 @@ void main() {
       expect(find.byType(CoachAfterSessionLine), findsNothing);
       expect(find.textContaining('hafta tamam'), findsNothing);
       expect(find.text('Seansın bir kısmını yaptın'), findsOneWidget);
+    });
+  });
+
+  group('haftanın çayırı', () {
+    MeadowGlimpse meadow(WidgetTester t) => t.widget(find.byType(MeadowGlimpse));
+    int week(WidgetTester t) => meadow(t).progress.inWeek(DateTime.now()).length;
+
+    testWidgets('kayda geçen seans bu haftaya bir kez eklenir', (t) async {
+      final p = BodyProgress(persist: false);
+      await pump(t, SessionSummaryScreen(session: session(4), seconds: 600, workSeconds: 400, completedItems: 4), progress: p, profile: journeyProfile());
+      expect(week(t), 1);
+      expect(find.text('Bu hafta 1 / 3 antrenman'), findsOneWidget);
+      expect(find.text('Hedef tamam'), findsNothing);
+      await t.pump(const Duration(seconds: 5));
+      expect(week(t), 1);
+    });
+
+    testWidgets('devam edilen seans aynı kaydı günceller: ikinci yaprak yok', (t) async {
+      final at = DateTime.now().subtract(const Duration(minutes: 1));
+      final p = BodyProgress(persist: false);
+      await p.recordSession(SessionRecord(at: at, title: 'Deneme', seconds: 300, exercises: 2, full: false));
+      await pump(
+        t,
+        SessionSummaryScreen(session: session(4), seconds: 600, workSeconds: 400, completedItems: 4, mergeWith: at),
+        progress: p,
+        profile: journeyProfile(),
+      );
+      expect(week(t), 1);
+    });
+
+    testWidgets('hedef dolunca "Hedef tamam" yazar', (t) async {
+      final p = BodyProgress(persist: false);
+      for (var i = 0; i < 2; i++) {
+        await p.recordSession(SessionRecord(at: DateTime.now().subtract(Duration(minutes: i + 1)), title: 'x', seconds: 600, exercises: 4));
+      }
+      await pump(t, SessionSummaryScreen(session: session(4), seconds: 600, workSeconds: 400, completedItems: 4), progress: p, profile: journeyProfile());
+      expect(find.text('Bu hafta 3 / 3 antrenman'), findsOneWidget);
+      expect(find.text('Hedef tamam'), findsOneWidget);
+    });
+
+    testWidgets('kısa ve güvenlik nedeniyle duran seansta çayır, koç görseli ve kutlama yok', (t) async {
+      for (final safety in [false, true]) {
+        await pump(
+          t,
+          SessionSummaryScreen(key: ValueKey(safety), session: session(4), seconds: 30, workSeconds: 20, completedItems: 1, stoppedForSafety: safety),
+          progress: BodyProgress(persist: false),
+          profile: journeyProfile(),
+        );
+        expect(find.byType(MeadowGlimpse), findsNothing);
+        expect(find.byType(EvCoachAvatar), findsNothing);
+        expect(find.byType(EvCelebration), findsNothing);
+      }
     });
   });
 }
