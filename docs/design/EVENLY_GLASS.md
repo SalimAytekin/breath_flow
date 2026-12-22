@@ -39,8 +39,28 @@ Aynı cam, aynı yazı ve boşluklar; farkı ışık ve sahnedir (`mind_scene.da
 - Cam yalnız dokunulan küçük yüzeylerde ve karışım listesinde. Nefes, ses ve
   favoriler kutusuz fotoğraf; ihtiyaçlar küçük ışık küreleri.
 - Kişisel bölümler (son yapılanlar, favoriler, karışımlar) yalnız doluysa görünür.
+- Amber düğme seansı önerilen süre ve sesle doğrudan başlatır; altındaki küçük
+  cam düğme süre ve ses ayarını açar. İlk nefeste ve kilitli egzersizde düğme
+  hazırlık ekranına gider: güvenlik notu ve erişim kontrolü atlanmaz.
+- Seçili ihtiyaç ince amber halkalıdır ve öneriyi, sahneyi değiştirir.
+- Karışım silme ⋮ menüsündedir ve aynı satırda geri alınabilir (`withMixUndo`).
 - Sayfa, menünün altına inen bir gece sahnesiyle biter (uyku). Buradaki
   `ShaderMask` ekrandaki tek ek katmandır.
+
+## İlerleme'nin çayırı
+
+`progress_meadow.dart` ve `progress_growth.dart`. İstatistik kartı yoktur.
+
+- Her sap bir hafta, her yaprak çifti bir antrenman, kesik çizgi haftalık hedef,
+  uçtaki ışık tutturulan hafta. Nefesler toprağın altındaki amber halkalardır;
+  hedefe sayılmadıkları için sap uzatmazlar.
+- En az 8, en çok 26 hafta. Sayılar `BodyProgress.inWeek` / `mindInWeek` ile gelir;
+  ekran kendi hesabını yapmaz. Boş hafta boş görünür, uyarı rengi almaz.
+- Dokunma ve kaydırma haftanın sayılarını okur; ekran okuyucuda haftalar arasında
+  artır/azalt ile gezilir.
+- Hiç antrenman yokken silik saplar ne büyüyeceğini gösterir; sıfır yazılmaz.
+- Kontrol testi: başlangıç halkasından bugünün ışığına bir yol; dokununca bütün
+  ölçümler açılır. Gerileyen test de aynı açıklıkla gösterilir.
 
 ## Yapı taşları
 
