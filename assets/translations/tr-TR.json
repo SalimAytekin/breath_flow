@@ -1511,7 +1511,15 @@
       "makeActive": "Ücretsiz seansım yap",
       "makeActiveSub": "Haftada bir değiştirebilirsin",
       "freeNote1": "Ücretsiz sürümde 1 kendi seansın açık; daha fazlası Premium ile.",
-      "freeNote": "Ücretsiz sürümde {} kendi seansın açık; daha fazlası Premium ile."
+      "freeNote": "Ücretsiz sürümde {} kendi seansın açık; daha fazlası Premium ile.",
+      "setsLabel": "Set",
+      "repsLabel": "Tekrar",
+      "repsSide": "Her taraf",
+      "timeLabel": "Süre",
+      "timeSide": "Her taraf",
+      "emptySub": "Hareketleri seç; set, tekrar ve süreyi sonra ayarla.",
+      "moveUp": "Yukarı taşı",
+      "moveDown": "Aşağı taşı"
     },
     "lib": {
       "title": "Hareket kütüphanesi",
@@ -1522,7 +1530,13 @@
       "empty": "Bu filtrelerle hareket bulunamadı.",
       "allLevels": "Tüm seviyeler",
       "hiddenByFilters": "Filtreler {} sonucu gizliyor",
-      "clearFilters": "Filtreleri temizle"
+      "clearFilters": "Filtreleri temizle",
+      "filters": "Filtreler",
+      "filtersN": "Filtreler ({})",
+      "goal": "Hedef",
+      "gear": "Ekipman",
+      "level": "Seviye",
+      "show": "{} hareketi göster"
     },
     "ex": {
       "try": "Hareketi dene",
@@ -1538,7 +1552,11 @@
       "safety": "Ağrı, göğüs ağrısı, baş dönmesi ya da nefes darlığı hissedersen egzersizi bırak. Evenly tıbbi tavsiye vermez.",
       "draft": "Geliştirici notu: içerik taslak, fizyoterapist incelemesi bekliyor.",
       "muscles": "Çalışan bölgeler",
-      "history": "Kamera geçmişi"
+      "history": "Kamera geçmişi",
+      "does": "Ne çalıştırır",
+      "also": "Yardımcı: {}",
+      "watch": "Şunlara dikkat et",
+      "levels": "Kolaylaştır ya da zorlaştır"
     },
     "block": {
       "warmup": "Isınma",

@@ -13,8 +13,8 @@ Başka bir oturum buradan devam edebilir: aşamalar sırayla, "Sıradaki görev"
 | 2.1 · Oynatıcı kontrolü | Bitti (telefonda doğrulama bekliyor) |
 | 3 · Kamera koçu | Bitti (gerçek kamerayla doğrulama bekliyor) |
 | 4 · Antrenman sonuçları | Bitti |
-| 5 · Önizleme ve hareket değiştirme | Tamamlandı |
-| 6 · Body alt ekranları | Bekliyor |
+| 5 · Önizleme ve hareket değiştirme | Bitti |
+| 6 · Body alt ekranları | Bitti |
 | 7 · Mind alt ekranları | Bekliyor |
 | 8 · İlerleme alt ekranları | Bekliyor |
 | 9 · Profil, ayarlar, Premium | Bekliyor |
@@ -97,3 +97,17 @@ kalan çeviri anahtarı testi düşürür. Görüntüler test motorundandır, ge
 - **Test sonuçları:** `test/evenly` çalıştırıldı; bulunan 7 hata (çeviri haritası, pencere dışına dokunma) düzeltildi ve o dosyalar yeniden çalıştırılınca geçti.
 - **Görsel çıktılar:** `redesign_complete/05_preview/`.
 - **Gerçek cihazda doğrulanacaklar:** Değiştirme penceresinde kaydırma ve sürükleyip kapatma hissi.
+
+## Aşama 6 — Body alt ekranları
+
+- **Durum:** Tamamlandı.
+- **Tamamlanan işler:**
+  - Egzersiz detayı: hareket, oynatıcıdaki resim yöntemiyle baştan ayağa görünür ve zemine karışır. Sıra: ad ve doz, koçun ipucu, nasıl yapılır, nelere dikkat, ne çalıştırır, fizyoterapist notu, kolay/zor seçenek. Kutular kalktı.
+  - Kütüphane: dört süzgeç satırı yerine bölge, tür ve "Filtreler" penceresi (hedef, ekipman, seviye, kamera; canlı sonuç sayısı). "Filtreleri temizle" her süzgeçte görünür.
+  - Programlar ve program detayı: her programın kendi fotoğrafı, kısa açıklaması ve süresi; detayda dört istatistik kutusu yerine tek satır.
+  - Kendi seansın: büyük artı/eksi alanları, "Set / Tekrar / Süre" etiketleri; boşken tek ana düğme "Hareket ekle". Seans menüsü, silme, kaydetmeden çıkma, seansa ekleme ve kilo pencereleri ortak pencereye taşındı.
+- **Değiştirilen dosyalar:** `exercise_detail_screen.dart`, `library_screen.dart`, `programs_screen.dart`, `program_detail_screen.dart`, `custom_session_screen.dart`, `custom_session_widgets.dart`, `body_common.dart`, `evenly_widgets.dart` (`evFieldDecoration`).
+- **Klinik metin:** Hareket açıklamaları, uyarılar ve fizyoterapist notları aynen durur; yalnız sırası ve başlıkları değişti ("Sık yapılan hatalar" → "Şunlara dikkat et").
+- **Test sonuçları:** Yeni `body_subscreens_test.dart` (çıkış onayı, süzgeç, kırpılmayan görsel) ve ilgili gruplar (678 test) geçti.
+- **Görsel çıktılar:** `redesign_complete/06_body/`.
+- **Bilinen sorunlar:** Plank, yan plank ve duvar plank görsellerinin metinle uyumu ayrı görsel denetimin konusudur (`YAPILACAKLAR.md`).

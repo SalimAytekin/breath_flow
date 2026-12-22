@@ -2,7 +2,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../evenly/theme/evenly_theme.dart';
+import '../../../evenly/assets/evenly_assets.dart';
+import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../evenly/access/evenly_access.dart';
 import '../application/body_state.dart';
@@ -11,7 +12,7 @@ import '../domain/body_models.dart';
 import '../domain/session_builder.dart';
 import 'body_common.dart';
 import 'body_labels.dart';
-import 'package:breathe_flow/utils/locale_case.dart';
+import 'journey_v2_widgets.dart' show SessionNote;
 
 class ProgramDetailScreen extends StatelessWidget {
   final Program program;
@@ -41,8 +42,8 @@ class ProgramDetailScreen extends StatelessWidget {
             locked
                 ? 'ev.plan.unlock'.tr()
                 : (p.isPlan && !isActive)
-                    ? (progress.activeProgramId != null ? 'ev.plan.switchTo'.tr() : 'ev.plan.startPlan'.tr())
-                    : 'ev.plan.startSession'.tr(args: ['${next + 1}']),
+                ? (progress.activeProgramId != null ? 'ev.plan.switchTo'.tr() : 'ev.plan.startPlan'.tr())
+                : 'ev.plan.startSession'.tr(args: ['${next + 1}']),
             icon: locked ? Icons.lock_outline_rounded : Icons.play_arrow_rounded,
             onPressed: () async {
               if (locked) {
@@ -53,145 +54,115 @@ class ProgramDetailScreen extends StatelessWidget {
               if (context.mounted) openSession(context, p, next);
             },
           ),
-          if (p.isPlan && isActive)
-            EvButton('ev.plan.leave'.tr(), kind: EvButtonKind.ghost, onPressed: () => context.read<BodyProgress>().leaveProgram()),
+          if (p.isPlan && isActive) EvTextButton('ev.plan.leave'.tr(), onPressed: () => context.read<BodyProgress>().leaveProgram()),
         ],
       ),
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 4, EvenlySpace.page, 32),
-        children: [
-          Wrap(spacing: 8, runSpacing: 8, children: [for (final g in p.goals) EvTag(g.label, icon: g.icon)]),
-          const SizedBox(height: 12),
-          Text(p.name.of(lang), style: EvenlyText.display),
-          const SizedBox(height: 8),
-          Text(p.tagline.of(lang), style: EvenlyText.body.copyWith(color: EvenlyColors.text)),
-          const SizedBox(height: 18),
-          EvCard(
-            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
-            child: Row(
-              children: [
-                _Stat(value: p.isPlan ? '${p.weeks}' : '1', label: p.isPlan ? 'ev.plan.weeksLabel'.tr() : 'ev.plan.sessionLabel'.tr()),
-                _Stat(value: p.isPlan ? '${p.sessionsPerWeek}' : '–', label: 'ev.plan.perWeek'.tr()),
-                _Stat(value: '${first.totalMinutes}', label: 'ev.plan.minutes'.tr()),
-                _Stat(value: levelLabel(p.level), label: 'ev.plan.level'.tr(), small: true),
-              ],
-            ),
-          ),
-          const SizedBox(height: 18),
-          Text(p.description.of(lang), style: EvenlyText.body),
-          const SizedBox(height: 12),
-          EvMeta(Icons.people_outline_rounded, p.forWhom.of(lang), color: EvenlyColors.textBody),
-          if (gear.isNotEmpty) ...[
-            const SizedBox(height: 10),
-            EvMeta(
-              Icons.fitness_center_rounded,
-              missing.isEmpty
-                  ? 'ev.plan.gear'.tr(args: [gear.map((g) => g.label).join(', ')])
-                  : 'ev.plan.gearMissing'.tr(args: [missing.map((g) => g.label).join(', ')]),
-              color: missing.isEmpty ? EvenlyColors.textBody : EvenlyColors.breath,
-              maxLines: 3,
-            ),
-          ],
-          if (p.goals.contains(Goal.loseWeight)) ...[
-            const SizedBox(height: 10),
-            Text('ev.body.weightNote'.tr(), style: EvenlyText.small),
-          ],
-          if (p.isPlan && done > 0) ...[
-            const SizedBox(height: 18),
-            EvProgressBar(done / p.totalSessions),
-            const SizedBox(height: 6),
-            Text('ev.plan.sessionsDone'.tr(args: ['$done', '${p.totalSessions}']), style: EvenlyText.small),
-          ],
-          if (first.adaptedCount > 0 || first.removedCount > 0) ...[
-            const SizedBox(height: 16),
-            _AdaptNotice(session: first),
-          ],
-          const SizedBox(height: 22),
-          Text(p.isPlan ? 'ev.plan.nextSession'.tr(args: ['${next + 1}']) : 'ev.plan.content'.tr(), style: EvenlyText.heading),
-          const SizedBox(height: 4),
-          Text(first.title.of(lang), style: EvenlyText.caption),
-          const SizedBox(height: 8),
-          for (final k in BlockKind.values)
-            if (first.block(k).isNotEmpty) ...[
-              Padding(
-                padding: const EdgeInsets.only(top: 12, bottom: 2),
-                child: Text('ev.block.${k.name}'.tr().upperIn(context), style: EvenlyText.overline.copyWith(color: EvenlyColors.textFaint)),
+      behindBar: true,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final slot = EvenlyAssets.program(p.id);
+          final photo = (MediaQuery.sizeOf(context).height * 0.42).clamp(250.0, 390.0);
+          final facts = [
+            if (p.isPlan) 'ev.unit.weeks'.tr(args: ['${p.weeks}']),
+            if (p.isPlan) 'ev.plan.perWeekN'.tr(args: ['${p.sessionsPerWeek}']),
+            minutesLabel(first.totalMinutes),
+            levelLabel(p.level),
+          ];
+          return ListView(
+            padding: const EdgeInsets.only(bottom: 32),
+            children: [
+              Stack(
+                children: [
+                  EvScene(slot.path, height: photo, alignment: slot.focal),
+                  Padding(
+                    padding: EdgeInsets.fromLTRB(GlassSpace.page, photo * 0.64, GlassSpace.page, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(p.goals.map((g) => g.label).join(' · '), style: GlassType.strong(14).copyWith(color: GlassColors.mintText)),
+                        Text(p.name.of(lang), style: GlassType.hero),
+                        const SizedBox(height: 6),
+                        Text(facts.join(' · '), style: GlassType.strong(15)),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              for (final it in first.block(k))
-                ExerciseTile(
-                  exercise: it.exercise,
-                  note: it.adaptedFrom != null ? 'ev.plan.adaptedFrom'.tr(args: [it.adaptedFrom!.name.of(lang)]) : null,
-                  trailingText: it.sets > 1 ? '${it.sets} × ${dosageLabel(it.dosage)}' : dosageLabel(it.dosage),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: GlassSpace.page),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (p.isPlan && done > 0) ...[
+                      const SizedBox(height: 18),
+                      EvProgressBar(done / p.totalSessions),
+                      const SizedBox(height: 6),
+                      Text('ev.plan.sessionsDone'.tr(args: ['$done', '${p.totalSessions}']), style: GlassType.soft),
+                    ],
+                    const SizedBox(height: 16),
+                    Text(p.description.of(lang), style: GlassType.body.copyWith(fontSize: 16)),
+                    const SizedBox(height: 8),
+                    SessionNote(p.forWhom.of(lang), icon: Icons.people_outline_rounded),
+                    if (gear.isNotEmpty)
+                      SessionNote(
+                        missing.isEmpty
+                            ? 'ev.plan.gear'.tr(args: [gear.map((g) => g.label).join(', ')])
+                            : 'ev.plan.gearMissing'.tr(args: [missing.map((g) => g.label).join(', ')]),
+                        icon: Icons.fitness_center_rounded,
+                        color: missing.isEmpty ? GlassColors.mintText : GlassColors.amber,
+                      ),
+                    if (first.adaptedCount > 0 || first.removedCount > 0)
+                      SessionNote(
+                        [
+                          if (first.adaptedCount > 0) 'ev.plan.adaptedCount'.tr(args: ['${first.adaptedCount}']),
+                          if (first.removedCount > 0) 'ev.plan.removedCount'.tr(args: ['${first.removedCount}']),
+                        ].join(' '),
+                        icon: Icons.tune_rounded,
+                      ),
+                    const SizedBox(height: 26),
+                    Text(p.isPlan ? 'ev.plan.nextSession'.tr(args: ['${next + 1}']) : 'ev.plan.content'.tr(), style: GlassType.soft),
+                    Semantics(header: true, child: Text(first.title.of(lang), style: GlassType.section)),
+                    for (final k in BlockKind.values)
+                      if (first.block(k).isNotEmpty) ...[
+                        Padding(
+                          padding: const EdgeInsets.only(top: 16, bottom: 2),
+                          child: Text('ev.block.${k.name}'.tr(), style: GlassType.strong(15).copyWith(color: GlassColors.mintText)),
+                        ),
+                        for (final it in first.block(k))
+                          ExerciseTile(
+                            exercise: it.exercise,
+                            camera: false,
+                            note: it.adaptedFrom != null ? 'ev.plan.adaptedFrom'.tr(args: [it.adaptedFrom!.name.of(lang)]) : null,
+                            trailingText: it.sets > 1 ? '${it.sets} × ${dosageLabel(it.dosage)}' : dosageLabel(it.dosage),
+                          ),
+                      ],
+                    if (p.isPlan && p.sessions.length > 1) ...[
+                      const SizedBox(height: 26),
+                      Semantics(header: true, child: Text('ev.plan.rotation'.tr(), style: GlassType.section)),
+                      const SizedBox(height: 4),
+                      Text('ev.plan.rotationDesc'.tr(args: ['${p.sessions.length}']), style: GlassType.body),
+                      const SizedBox(height: 10),
+                      for (final (i, s) in p.sessions.indexed)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Row(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              SizedBox(width: 30, child: Text('${i + 1}', style: GlassType.strong(18).copyWith(color: GlassColors.mintText))),
+                              Expanded(child: Text(s.name.of(lang), style: GlassType.strong(16))),
+                            ],
+                          ),
+                        ),
+                    ],
+                    const SizedBox(height: 22),
+                    if (p.goals.contains(Goal.loseWeight)) ...[Text('ev.body.weightNote'.tr(), style: GlassType.soft), const SizedBox(height: 8)],
+                    Text('ev.ex.safety'.tr(), style: GlassType.soft),
+                  ],
                 ),
-            ],
-          if (p.isPlan && p.sessions.length > 1) ...[
-            const SizedBox(height: 22),
-            Text('ev.plan.rotation'.tr(), style: EvenlyText.heading),
-            const SizedBox(height: 6),
-            Text('ev.plan.rotationDesc'.tr(args: ['${p.sessions.length}']), style: EvenlyText.small),
-            const SizedBox(height: 8),
-            for (final s in p.sessions)
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: EvMeta(Icons.circle, s.name.of(lang), color: EvenlyColors.textBody),
               ),
-          ],
-          const SizedBox(height: 22),
-          Text('ev.ex.safety'.tr(), style: EvenlyText.small),
-        ],
-      ),
-    );
-  }
-}
-
-class _Stat extends StatelessWidget {
-  final String value;
-  final String label;
-  final bool small;
-  const _Stat({required this.value, required this.label, this.small = false});
-
-  @override
-  Widget build(BuildContext context) {
-    return Expanded(
-      child: Column(
-        children: [
-          FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(value, style: small ? EvenlyText.subheading : EvenlyText.number),
-          ),
-          const SizedBox(height: 2),
-          Text(label, style: EvenlyText.small, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
-        ],
-      ),
-    );
-  }
-}
-
-class _AdaptNotice extends StatelessWidget {
-  final BuiltSession session;
-  const _AdaptNotice({required this.session});
-
-  @override
-  Widget build(BuildContext context) {
-    return EvCard(
-      padding: const EdgeInsets.all(14),
-      radius: EvenlySpace.radiusTile,
-      color: EvenlyColors.surfaceMove,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(Icons.tune_rounded, color: EvenlyColors.move, size: 20),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Text(
-              [
-                if (session.adaptedCount > 0) 'ev.plan.adaptedCount'.tr(args: ['${session.adaptedCount}']),
-                if (session.removedCount > 0) 'ev.plan.removedCount'.tr(args: ['${session.removedCount}']),
-              ].join(' '),
-              style: EvenlyText.small.copyWith(color: EvenlyColors.textBody),
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }

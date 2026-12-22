@@ -3,14 +3,16 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
+import '../../../evenly/widgets/ev_sheet.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
 import '../data/body_content.dart';
 import '../domain/body_models.dart';
 import '../domain/custom_session.dart';
+import 'body_common.dart' show ExerciseThumb;
 import 'body_labels.dart';
-import 'exercise_media.dart';
 import 'library_screen.dart';
 import 'session_player_screen.dart';
 
@@ -50,17 +52,17 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
   }
 
   void _change(VoidCallback f) => setState(() {
-        f();
-        _dirty = true;
-      });
+    f();
+    _dirty = true;
+  });
 
   CustomSession _session() => CustomSession(
-        id: widget.initial?.id ?? 'c${DateTime.now().millisecondsSinceEpoch}',
-        name: _name.text.trim().isEmpty ? 'ev.custom.defaultName'.tr() : _name.text.trim(),
-        items: List.of(_items),
-        restSeconds: _rest,
-        updatedAt: DateTime.now(),
-      );
+    id: widget.initial?.id ?? 'c${DateTime.now().millisecondsSinceEpoch}',
+    name: _name.text.trim().isEmpty ? 'ev.custom.defaultName'.tr() : _name.text.trim(),
+    items: List.of(_items),
+    restSeconds: _rest,
+    updatedAt: DateTime.now(),
+  );
 
   Future<void> _add() async {
     final content = context.read<BodyContent>();
@@ -91,17 +93,13 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
 
   Future<bool> _confirmLeave() async {
     if (!_dirty || _items.isEmpty) return true;
-    final leave = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        backgroundColor: EvenlyColors.surfaceHigh,
-        title: Text('ev.custom.leaveTitle'.tr(), style: EvenlyText.subheading),
-        content: Text('ev.custom.leaveBody'.tr(), style: EvenlyText.body),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text('ev.custom.keepEditing'.tr())),
-          TextButton(onPressed: () => Navigator.pop(c, true), child: Text('ev.custom.discard'.tr(), style: const TextStyle(color: EvenlyColors.danger))),
-        ],
-      ),
+    final leave = await showEvConfirm(
+      context,
+      title: 'ev.custom.leaveTitle'.tr(),
+      body: 'ev.custom.leaveBody'.tr(),
+      action: 'ev.custom.discard'.tr(),
+      cancel: 'ev.custom.keepEditing'.tr(),
+      danger: true,
     );
     return leave ?? false;
   }
@@ -123,111 +121,110 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
         actions: [
           TextButton(
             onPressed: can ? () => _save() : null,
-            style: TextButton.styleFrom(foregroundColor: EvenlyColors.move),
-            child: Text('ev.custom.save'.tr(), style: EvenlyText.bodyStrong.copyWith(color: can ? EvenlyColors.move : EvenlyColors.textFaint)),
+            child: Text('ev.custom.save'.tr(), style: GlassType.strong(16).copyWith(color: can ? GlassColors.mintText : EvenlyColors.textFaint)),
           ),
           const SizedBox(width: 8),
         ],
-        bottom: EvButton('ev.custom.saveStart'.tr(), icon: Icons.play_arrow_rounded, onPressed: can ? () => _save(play: true) : null),
+        // Hareket yokken tek ana düğme "Hareket ekle"dir.
+        bottom: can ? EvButton('ev.custom.saveStart'.tr(), icon: Icons.play_arrow_rounded, onPressed: () => _save(play: true)) : null,
         child: CustomScrollView(
           slivers: [
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 0),
-              sliver: SliverList.list(children: [
-                TextField(
-                  controller: _name,
-                  onChanged: (_) => _dirty = true,
-                  maxLength: 40,
-                  textCapitalization: TextCapitalization.sentences,
-                  style: EvenlyText.subheading,
-                  cursorColor: EvenlyColors.move,
-                  decoration: InputDecoration(
-                    hintText: 'ev.custom.nameHint'.tr(),
-                    hintStyle: EvenlyText.subheading.copyWith(color: EvenlyColors.textFaint),
-                    counterText: '',
-                    filled: true,
-                    fillColor: EvenlyColors.surface,
-                    prefixIcon: const Icon(Icons.edit_outlined, color: EvenlyColors.textMuted, size: 20),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: EvenlyColors.line)),
-                    enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: EvenlyColors.line)),
-                    focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: EvenlyColors.move)),
+              sliver: SliverList.list(
+                children: [
+                  TextField(
+                    controller: _name,
+                    onChanged: (_) => _dirty = true,
+                    maxLength: 40,
+                    textCapitalization: TextCapitalization.sentences,
+                    style: GlassType.strong(18),
+                    cursorColor: EvenlyColors.move,
+                    decoration: evFieldDecoration(hint: 'ev.custom.nameHint'.tr(), icon: Icons.edit_outlined),
                   ),
-                ),
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    const Icon(Icons.timer_outlined, size: 18, color: EvenlyColors.move),
-                    const SizedBox(width: 6),
-                    Expanded(
+                  if (can)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 16, 4, 6),
                       child: Text(
-                      can ? 'ev.custom.summary'.tr(args: ['${built.items.length}', minutesLabel(built.totalMinutes)]) : 'ev.custom.empty'.tr(),
-                      style: EvenlyText.bodyStrong.copyWith(color: can ? EvenlyColors.move : EvenlyColors.textMuted),
+                        'ev.custom.summary'.tr(args: ['${built.items.length}', minutesLabel(built.totalMinutes)]),
+                        style: GlassType.strong(16).copyWith(color: GlassColors.mintText),
+                      ),
+                    )
+                  else
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(4, 26, 4, 18),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('ev.custom.empty'.tr(), style: GlassType.section),
+                          const SizedBox(height: 4),
+                          Text('ev.custom.emptySub'.tr(), style: GlassType.body.copyWith(fontSize: 16)),
+                        ],
+                      ),
                     ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-              ]),
+                ],
+              ),
             ),
             SliverPadding(
               padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
               sliver: SliverReorderableList(
                 itemCount: _items.length,
-                onReorder: (from, to) => _change(() {
-                  if (to > from) to--;
-                  _items.insert(to, _items.removeAt(from));
-                }),
+                onReorder:
+                    (from, to) => _change(() {
+                      if (to > from) to--;
+                      _items.insert(to, _items.removeAt(from));
+                    }),
                 itemBuilder: (_, i) {
                   final it = _items[i];
                   final e = content.exercise(it.exerciseId);
                   return Padding(
                     key: ValueKey(it.exerciseId),
-                    padding: const EdgeInsets.only(bottom: 10),
-                    child: e == null
-                        ? const SizedBox.shrink()
-                        : _ItemCard(
-                            index: i,
-                            exercise: e,
-                            item: it,
-                            onChanged: (v) => _change(() => _items[i] = v),
-                            onRemove: () => _change(() => _items.removeAt(i)),
-                          ),
+                    padding: const EdgeInsets.symmetric(vertical: 12),
+                    child:
+                        e == null
+                            ? const SizedBox.shrink()
+                            : _ItemCard(
+                              index: i,
+                              exercise: e,
+                              item: it,
+                              onChanged: (v) => _change(() => _items[i] = v),
+                              onRemove: () => _change(() => _items.removeAt(i)),
+                            ),
                   );
                 },
               ),
             ),
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 4, EvenlySpace.page, 0),
-              sliver: SliverList.list(children: [
-                if (_items.length < CustomSession.maxItems)
-                  OutlinedButton.icon(
-                    onPressed: _add,
-                    icon: const Icon(Icons.add_rounded),
-                    label: Text('ev.custom.addMoves'.tr()),
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: EvenlyColors.move,
-                      side: BorderSide(color: EvenlyColors.move.withValues(alpha: 0.5)),
-                      minimumSize: const Size.fromHeight(52),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(EvenlySpace.radiusTile)),
+              sliver: SliverList.list(
+                children: [
+                  if (_items.length < CustomSession.maxItems)
+                    EvButton(
+                      'ev.custom.addMoves'.tr(),
+                      icon: Icons.add_rounded,
+                      kind: can ? EvButtonKind.secondary : EvButtonKind.primary,
+                      onPressed: _add,
                     ),
-                  ),
-                const SizedBox(height: 24),
-                Text('ev.custom.rest'.tr(), style: EvenlyText.heading),
-                const SizedBox(height: 4),
-                Text('ev.custom.restSub'.tr(), style: EvenlyText.small),
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final r in CustomSession.restOptions)
-                      EvChip('ev.custom.seconds'.tr(args: ['$r']), selected: _rest == r, onTap: () => _change(() => _rest = r)),
+                  if (can) ...[
+                    const SizedBox(height: 26),
+                    Text('ev.custom.rest'.tr(), style: GlassType.section),
+                    const SizedBox(height: 2),
+                    Text('ev.custom.restSub'.tr(), style: GlassType.soft),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final r in CustomSession.restOptions)
+                          EvChip('ev.custom.seconds'.tr(args: ['$r']), selected: _rest == r, onTap: () => _change(() => _rest = r)),
+                      ],
+                    ),
                   ],
-                ),
-                const SizedBox(height: 20),
-                Text('ev.custom.safety'.tr(), style: EvenlyText.small),
-                const SizedBox(height: 32),
-              ]),
+                  const SizedBox(height: 20),
+                  Text('ev.custom.safety'.tr(), style: GlassType.soft),
+                  const SizedBox(height: 32),
+                ],
+              ),
             ),
           ],
         ),
@@ -236,6 +233,7 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
   }
 }
 
+/// Seanstaki bir hareket: görsel ve ad, altında set ile tekrar/süre ayarı.
 class _ItemCard extends StatelessWidget {
   final int index;
   final Exercise exercise;
@@ -249,93 +247,118 @@ class _ItemCard extends StatelessWidget {
     final d = exercise.dosage;
     final r = CustomItem.range(d);
     final timed = d.type == DosageType.time;
-    final unit = timed ? 'ev.custom.secShort'.tr(args: ['${item.amount}']) : 'ev.custom.reps'.tr(args: ['${item.amount}']);
-    return EvCard(
-      padding: const EdgeInsets.fromLTRB(10, 10, 6, 10),
-      radius: EvenlySpace.radiusTile,
-      child: Column(
-        children: [
-          Row(
-            children: [
-              ReorderableDragStartListener(
-                index: index,
-                child: const Padding(
-                  padding: EdgeInsets.symmetric(horizontal: 4, vertical: 12),
-                  child: Icon(Icons.drag_indicator_rounded, color: EvenlyColors.textFaint),
-                ),
+    return Column(
+      children: [
+        Row(
+          children: [
+            ExerciseThumb(exercise),
+            const SizedBox(width: 14),
+            Expanded(child: Text(exercise.name.of(evLang(context)), style: GlassType.strong(17).copyWith(height: 1.25))),
+            IconButton(tooltip: 'ev.custom.remove'.tr(), onPressed: onRemove, icon: const Icon(Icons.close_rounded, color: GlassColors.textSoft)),
+            ReorderableDragStartListener(
+              index: index,
+              child: const Padding(
+                padding: EdgeInsets.fromLTRB(4, 12, 0, 12),
+                child: Icon(Icons.drag_indicator_rounded, color: GlassColors.textSoft),
               ),
-              SizedBox(width: 52, height: 52, child: ExerciseMedia(exercise: exercise, height: 52, radius: 12, showLabel: false)),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(exercise.name.of(evLang(context)), style: EvenlyText.bodyStrong, maxLines: 2, overflow: TextOverflow.ellipsis),
-                    if (d.perSide) Text('ev.custom.perSide'.tr(), style: EvenlyText.small),
-                  ],
-                ),
-              ),
-              IconButton(
-                tooltip: 'ev.custom.remove'.tr(),
-                onPressed: onRemove,
-                icon: const Icon(Icons.close_rounded, color: EvenlyColors.textMuted),
-              ),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Row(
+            ),
+          ],
+        ),
+        const SizedBox(height: 10),
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Expanded(
                 child: _Stepper(
-                  label: 'ev.custom.sets'.tr(args: ['${item.sets}']),
+                  label: 'ev.custom.setsLabel'.tr(),
+                  value: '${item.sets}',
+                  spoken: 'ev.custom.sets'.tr(args: ['${item.sets}']),
                   onMinus: item.sets > CustomItem.minSets ? () => onChanged(item.copyWith(sets: item.sets - 1)) : null,
                   onPlus: item.sets < CustomItem.maxSets ? () => onChanged(item.copyWith(sets: item.sets + 1)) : null,
                 ),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               Expanded(
                 child: _Stepper(
-                  label: unit,
+                  label: 'ev.custom.${timed ? 'time' : 'reps'}${d.perSide ? 'Side' : 'Label'}'.tr(),
+                  value: timed ? 'ev.custom.secShort'.tr(args: ['${item.amount}']) : '${item.amount}',
+                  spoken: (timed ? 'ev.custom.secShort' : 'ev.custom.reps').tr(args: ['${item.amount}']),
                   onMinus: item.amount > r.min ? () => onChanged(item.copyWith(amount: (item.amount - r.step).clamp(r.min, r.max))) : null,
                   onPlus: item.amount < r.max ? () => onChanged(item.copyWith(amount: (item.amount + r.step).clamp(r.min, r.max))) : null,
                 ),
               ),
             ],
           ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 }
 
 class _Stepper extends StatelessWidget {
   final String label;
+  final String value;
+
+  /// Ekran okuyucunun okuduğu tam değer ("3 set").
+  final String spoken;
   final VoidCallback? onMinus;
   final VoidCallback? onPlus;
-  const _Stepper({required this.label, this.onMinus, this.onPlus});
+  const _Stepper({required this.label, required this.value, required this.spoken, this.onMinus, this.onPlus});
 
   @override
   Widget build(BuildContext context) {
-    Widget btn(IconData icon, VoidCallback? f) => IconButton(
-          visualDensity: VisualDensity.compact,
-          onPressed: f == null
-              ? null
-              : () {
-                  HapticFeedback.selectionClick();
-                  f();
-                },
-          icon: Icon(icon, size: 20),
-          color: EvenlyColors.move,
-          disabledColor: EvenlyColors.textFaint,
-        );
-    return Container(
-      decoration: BoxDecoration(color: EvenlyColors.surfaceHigh, borderRadius: BorderRadius.circular(14)),
-      child: Row(
-        children: [
-          btn(Icons.remove_rounded, onMinus),
-          Expanded(child: Text(label, textAlign: TextAlign.center, style: EvenlyText.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis)),
-          btn(Icons.add_rounded, onPlus),
-        ],
+    VoidCallback? tick(VoidCallback? f) =>
+        f == null
+            ? null
+            : () {
+              HapticFeedback.selectionClick();
+              f();
+            };
+    Widget btn(IconData icon, VoidCallback? f) => SizedBox(
+      width: 44,
+      child: IconButton(
+        padding: EdgeInsets.zero,
+        onPressed: tick(f),
+        icon: Icon(icon, size: 22),
+        color: GlassColors.mintText,
+        disabledColor: EvenlyColors.textFaint,
+      ),
+    );
+    return Semantics(
+      container: true,
+      explicitChildNodes: false,
+      excludeSemantics: true,
+      label: label,
+      value: spoken,
+      increasedValue: onPlus == null ? null : '+',
+      decreasedValue: onMinus == null ? null : '-',
+      onIncrease: tick(onPlus),
+      onDecrease: tick(onMinus),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: const Color(0x3D0A1410),
+          borderRadius: BorderRadius.circular(18),
+          border: Border.all(color: const Color(0x1FEDF5EF)),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 7),
+          child: Row(
+            children: [
+              btn(Icons.remove_rounded, onMinus),
+              Expanded(
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: GlassType.strong(19))),
+                    FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: GlassType.soft)),
+                  ],
+                ),
+              ),
+              btn(Icons.add_rounded, onPlus),
+            ],
+          ),
+        ),
       ),
     );
   }

@@ -4,10 +4,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import 'package:breathe_flow/utils/locale_case.dart';
 import '../../../evenly/mind/breath_setup_screen.dart';
 import '../../../evenly/mind/mind_catalog.dart';
 import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
+import '../../../evenly/widgets/ev_sheet.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../coach/application/coach_support.dart';
 import '../../coach/ui/coach_launcher.dart';
@@ -17,7 +19,9 @@ import '../domain/body_models.dart';
 import 'body_common.dart';
 import 'body_labels.dart';
 import 'custom_session_widgets.dart';
-import 'exercise_media.dart';
+import 'journey_v2_widgets.dart' show SessionNote;
+import 'player_picture.dart';
+import 'session_player_view.dart' show playerStudio;
 import 'session_player_screen.dart';
 
 class ExerciseDetailScreen extends StatelessWidget {
@@ -53,191 +57,177 @@ class ExerciseDetailScreen extends StatelessWidget {
           icon: GlassFavoriteIcon(on: fav, color: EvenlyColors.move),
         ),
       ],
-      bottom: Row(
+      bottom: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (canCoach) ...[
-            Expanded(
-              child: EvButton('ev.coach.tryShort'.tr(),
-                  kind: EvButtonKind.coach, icon: Icons.center_focus_strong_rounded, onPressed: () => CoachLauncher.start(context, e)),
-            ),
-            const SizedBox(width: 10),
-          ],
-          Expanded(
-            child: EvButton(
-              'ev.ex.try'.tr(),
-              icon: Icons.play_arrow_rounded,
-              kind: canCoach ? EvButtonKind.secondary : EvButtonKind.primary,
-              onPressed: () async {
-                // Nefes hareketi Mind'ın nefes ekranında açılır.
-                final mind = MindCatalog.forBodyExercise(e.id);
-                if (mind != null) {
-                  Navigator.of(context).push(EvPageRoute(builder: (_) => BreathSetupScreen(exercise: mind)));
-                  return;
-                }
-                final ctx = context.read<BodyProfile>().buildContext();
-                final s = content.builder.single(e, ctx);
-                final nav = Navigator.of(context);
-                await SessionPlayerScreen.beforeStart(context);
-                nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: s)));
-              },
-            ),
-          ),
+            EvButton('ev.coach.tryShort'.tr(), icon: Icons.videocam_rounded, onPressed: () => CoachLauncher.start(context, e)),
+            const SizedBox(height: 2),
+            EvTextButton('ev.player.noCamera'.tr(), onPressed: () => _try(context)),
+          ] else
+            EvButton('ev.ex.try'.tr(), icon: Icons.play_arrow_rounded, onPressed: () => _try(context)),
         ],
       ),
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 4, EvenlySpace.page, 32),
-        children: [
-          ExerciseMedia(exercise: e, height: 220, animate: true),
-          const SizedBox(height: 18),
-          Text(e.name.of(lang), style: EvenlyText.title),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
+      behindBar: true,
+      child: LayoutBuilder(
+        builder: (context, box) {
+          final width = box.maxWidth;
+          final top = MediaQuery.paddingOf(context).top + EvPage.barHeight - 14;
+          final picture = PlayerPicture.fullHeight(e.id, width).clamp(PlayerPicture.figureHeight(e.id, width).clamp(0.0, 330.0), 330.0);
+          final muscles = muscleLabels(e.primaryMuscles), helpers = muscleLabels(e.secondaryMuscles.where((m) => !e.primaryMuscles.contains(m)));
+          final gear = [for (final eq in e.equipment.where((x) => x != Equipment.none)) eq.label];
+          return ListView(
+            padding: const EdgeInsets.only(bottom: 32),
             children: [
-              EvTag(levelLabel(e.level), color: EvenlyColors.textBody),
-              EvTag(e.position.label, color: EvenlyColors.textBody),
-              EvTag(dosageLabel(e.dosage), color: EvenlyColors.move),
-              for (final eq in e.equipment.where((x) => x != Equipment.none)) EvTag(eq.label, color: EvenlyColors.textBody, icon: eq.icon),
-              if (e.highImpact) EvTag('ev.ex.highImpact'.tr(), color: EvenlyColors.breath),
-            ],
-          ),
-          // Kamera kartı yalnız bu cihazda kamera koçu açılabiliyorsa (F6):
-          // desteklemeyen cihazda "bu cihazda yok" kutusu gösterilmez.
-          if (coachSupportOf(e) == CoachSupport.available) ...[
-            const SizedBox(height: 16),
-            _CameraStatusCard(exercise: e),
-          ],
-          const SizedBox(height: 22),
-          Text('ev.ex.how'.tr(), style: EvenlyText.heading),
-          const SizedBox(height: 10),
-          for (var i = 0; i < steps.length; i++)
-            Padding(
-              padding: const EdgeInsets.only(bottom: 10),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 26,
-                    height: 26,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(color: EvenlyColors.move.withValues(alpha: 0.16), shape: BoxShape.circle),
-                    child: Text('${i + 1}', style: EvenlyText.small.copyWith(color: EvenlyColors.move, fontWeight: FontWeight.w800)),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(child: Text(steps[i], style: EvenlyText.body)),
-                ],
-              ),
-            ),
-          const SizedBox(height: 8),
-          _InfoBlock(icon: Icons.record_voice_over_outlined, title: 'ev.ex.cue'.tr(), text: e.cue.of(lang), color: EvenlyColors.move),
-          _InfoBlock(icon: Icons.touch_app_outlined, title: 'ev.ex.feel'.tr(), text: e.feel.of(lang), color: EvenlyColors.breath),
-          if (mistakes.isNotEmpty)
-            _InfoBlock(icon: Icons.error_outline_rounded, title: 'ev.ex.mistakes'.tr(), text: mistakes.join('\n'), color: EvenlyColors.danger),
-          if (!e.physioNote.isEmpty)
-            _InfoBlock(icon: Icons.medical_information_outlined, title: 'ev.ex.physio'.tr(), text: e.physioNote.of(lang), color: EvenlyColors.coach),
-          if (easier != null || harder != null) ...[
-            const SizedBox(height: 14),
-            Text('ev.ex.variations'.tr(), style: EvenlyText.heading),
-            const SizedBox(height: 6),
-            if (easier != null) ExerciseTile(exercise: easier, note: 'ev.ex.easier'.tr()),
-            if (harder != null) ExerciseTile(exercise: harder, note: 'ev.ex.harder'.tr()),
-          ],
-          const SizedBox(height: 18),
-          Text('ev.ex.safety'.tr(), style: EvenlyText.small),
-          if (kDebugMode && !e.reviewed) ...[
-            const SizedBox(height: 8),
-            Text('ev.ex.draft'.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.breath)),
-          ],
-        ],
-      ),
-    );
-  }
-}
-
-class _InfoBlock extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String text;
-  final Color color;
-  const _InfoBlock({required this.icon, required this.title, required this.text, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    if (text.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(top: 10),
-      child: EvCard(
-        padding: const EdgeInsets.all(14),
-        radius: EvenlySpace.radiusTile,
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Icon(icon, color: color, size: 20),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(title, style: EvenlyText.caption.copyWith(color: color, fontWeight: FontWeight.w800)),
-                  const SizedBox(height: 4),
-                  Text(text, style: EvenlyText.body),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _CameraStatusCard extends StatelessWidget {
-  final Exercise exercise;
-  const _CameraStatusCard({required this.exercise});
-
-  @override
-  Widget build(BuildContext context) {
-    final support = coachSupportOf(exercise);
-    final tag = coachTagOf(exercise);
-    final color = tag?.$2 ?? EvenlyColors.textMuted;
-    final measures = coachMeasureLabels(exercise);
-    final validated = exercise.camera.status == CameraStatus.validated;
-    return EvCard(
-      color: EvenlyColors.coach.withValues(alpha: 0.07),
-      borderColor: color.withValues(alpha: 0.35),
-      padding: const EdgeInsets.all(14),
-      radius: EvenlySpace.radiusTile,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Icon(Icons.center_focus_weak_rounded, color: color, size: 22),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text('ev.coach.name'.tr(), style: EvenlyText.caption.copyWith(color: EvenlyColors.coach, fontWeight: FontWeight.w800)),
-                if (tag != null) ...[
-                  const SizedBox(height: 4),
-                  EvTag(tag.$1, color: color),
-                ],
-                const SizedBox(height: 6),
-                Text(
-                  validated ? 'ev.camera.validatedDesc'.tr() : 'ev.coach.measuresTitle'.tr(),
-                  style: EvenlyText.small.copyWith(color: EvenlyColors.textBody),
-                ),
-                if (support == CoachSupport.available)
-                  for (final m in measures)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4),
-                      child: Text('• $m', style: EvenlyText.small.copyWith(color: EvenlyColors.textBody)),
+              // Hareket, oynatıcıdaki gibi: kişi baştan ayağa görünür, zemin ekrana karışır.
+              ShaderMask(
+                blendMode: BlendMode.dstIn,
+                shaderCallback:
+                    (r) => const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: [0.8, 1],
+                      colors: [Color(0xFF000000), Color(0x00000000)],
+                    ).createShader(r),
+                // Resmin zemini kutusunun dışına da boyanır: maskenin içinde kesilir ki kenar kalmasın.
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 1),
+                  child: ClipRect(
+                    child: ColoredBox(
+                      color: playerStudio,
+                      child: Padding(
+                        padding: EdgeInsets.only(top: top, bottom: 26),
+                        child: SizedBox(height: picture, child: PlayerPicture(exercise: e, tint: playerStudio)),
+                      ),
                     ),
-              ],
-            ),
-          ),
-        ],
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: GlassSpace.page),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(e.name.of(lang), style: GlassType.hero.copyWith(fontSize: 28)),
+                    const SizedBox(height: 4),
+                    Text(dosageLabel(e.dosage), style: GlassType.strong(16).copyWith(color: GlassColors.mintText)),
+                    const SizedBox(height: 2),
+                    Text(
+                      [levelLabel(e.level), e.position.label, ...gear, if (e.highImpact) 'ev.ex.highImpact'.tr()].join(' · '),
+                      style: GlassType.soft.copyWith(fontSize: 14),
+                    ),
+                    if (e.cue.of(lang).isNotEmpty) ...[
+                      const SizedBox(height: 18),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Icon(Icons.format_quote_rounded, color: GlassColors.amber, size: 26),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text('ev.ex.cue'.tr(), style: GlassType.soft),
+                                Text(e.cue.of(lang), style: GlassType.strong(17).copyWith(height: 1.3)),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                    // Kamera satırı yalnız bu cihazda kamera koçu açılabiliyorsa (F6).
+                    if (coachSupportOf(e) == CoachSupport.available) ...[const SizedBox(height: 6), _CameraLine(exercise: e)],
+                    _head('ev.ex.how'.tr()),
+                    for (final (i, step) in steps.indexed)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 12),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            SizedBox(
+                              width: 30,
+                              child: Text('${i + 1}', style: GlassType.strong(20).copyWith(color: GlassColors.mintText, height: 1.15)),
+                            ),
+                            Expanded(child: Text(step, style: GlassType.body.copyWith(fontSize: 16))),
+                          ],
+                        ),
+                      ),
+                    if (mistakes.isNotEmpty) ...[
+                      _head('ev.ex.watch'.tr()),
+                      for (final m in mistakes) SessionNote(m, icon: Icons.close_rounded, color: EvenlyColors.danger),
+                    ],
+                    if (muscles.isNotEmpty || e.feel.of(lang).isNotEmpty) ...[
+                      _head('ev.ex.does'.tr()),
+                      if (muscles.isNotEmpty) Text(_cap(context, muscles), style: GlassType.strong(16)),
+                      if (helpers.isNotEmpty) Text('ev.ex.also'.tr(args: [helpers]), style: GlassType.soft.copyWith(fontSize: 14)),
+                      if (e.feel.of(lang).isNotEmpty) ...[const SizedBox(height: 6), Text(e.feel.of(lang), style: GlassType.body)],
+                    ],
+                    if (!e.physioNote.isEmpty) ...[_head('ev.ex.physio'.tr()), Text(e.physioNote.of(lang), style: GlassType.body)],
+                    if (easier != null || harder != null) ...[
+                      _head('ev.ex.levels'.tr()),
+                      if (easier != null) ExerciseTile(exercise: easier, note: 'ev.ex.easier'.tr()),
+                      if (harder != null) ExerciseTile(exercise: harder, note: 'ev.ex.harder'.tr()),
+                    ],
+                    const SizedBox(height: 20),
+                    Text('ev.ex.safety'.tr(), style: GlassType.soft),
+                    if (kDebugMode && !e.reviewed) ...[
+                      const SizedBox(height: 8),
+                      Text('ev.ex.draft'.tr(), style: GlassType.soft.copyWith(color: GlassColors.amber)),
+                    ],
+                  ],
+                ),
+              ),
+            ],
+          );
+        },
       ),
+    );
+  }
+
+  Future<void> _try(BuildContext context) async {
+    // Nefes hareketi Mind'ın nefes ekranında açılır.
+    final mind = MindCatalog.forBodyExercise(exercise.id);
+    if (mind != null) {
+      Navigator.of(context).push(EvPageRoute(builder: (_) => BreathSetupScreen(exercise: mind)));
+      return;
+    }
+    final s = context.read<BodyContent>().builder.single(exercise, context.read<BodyProfile>().buildContext());
+    final nav = Navigator.of(context);
+    await SessionPlayerScreen.beforeStart(context);
+    nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: s)));
+  }
+
+  static String _cap(BuildContext context, String s) => '${s.characters.first.upperIn(context)}${s.characters.skip(1)}';
+
+  static Widget _head(String text) =>
+      Padding(padding: const EdgeInsets.only(top: 24, bottom: 10), child: Semantics(header: true, child: Text(text, style: GlassType.section)));
+}
+
+/// Kamera koçunun bu harekette ne ölçtüğü; ayrıntı dokununca açılır.
+class _CameraLine extends StatelessWidget {
+  final Exercise exercise;
+  const _CameraLine({required this.exercise});
+
+  @override
+  Widget build(BuildContext context) {
+    final tag = coachTagOf(exercise);
+    final validated = exercise.camera.status == CameraStatus.validated;
+    return EvSheetOption(
+      icon: Icons.videocam_outlined,
+      title: 'ev.coach.name'.tr(),
+      subtitle: tag?.$1,
+      trailing: const Icon(Icons.chevron_right_rounded, color: GlassColors.textSoft, size: 22),
+      onTap:
+          () => showEvSheet<void>(
+            context,
+            title: 'ev.coach.name'.tr(),
+            subtitle: validated ? 'ev.camera.validatedDesc'.tr() : 'ev.coach.measuresTitle'.tr(),
+            builder:
+                (_) => SingleChildScrollView(
+                  child: Column(children: [for (final m in coachMeasureLabels(exercise)) SessionNote(m, icon: Icons.check_rounded)]),
+                ),
+          ),
     );
   }
 }

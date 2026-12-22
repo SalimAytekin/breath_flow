@@ -330,17 +330,12 @@ class EvTag extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-      decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.16),
-        borderRadius: BorderRadius.circular(10),
-      ),
+      decoration: BoxDecoration(color: color.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(10)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[Icon(icon, size: 12, color: color), const SizedBox(width: 4)],
-          Flexible(
-            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: GlassType.strong(12).copyWith(color: color)),
-          ),
+          Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: GlassType.strong(12).copyWith(color: color))),
         ],
       ),
     );
@@ -528,25 +523,50 @@ class EvScene extends StatelessWidget {
               stops: [0.3, 0.52, 0.7, 0.86, 1],
               colors: [Color(0xFF000000), Color(0xC2000000), Color(0x66000000), Color(0x1F000000), Color(0x00000000)],
             ).createShader(r),
-        child: Stack(
-          fit: StackFit.expand,
-          children: [
-            SizedAssetImage(path, alignment: alignment, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                backgroundBlendMode: BlendMode.multiply,
-                gradient: LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
-                  stops: [0, 0.3, 0.6, 0.9],
-                  colors: [Color(0xFF6A766D), Color(0xFF98A399), Color(0xFF8E998F), Color(0xFF4F5E54)],
+        // 1 px pay: kesirli yükseklikte maskenin dışında ince çizgi kalmasın.
+        child: Padding(
+          padding: const EdgeInsets.only(bottom: 1),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              SizedAssetImage(path, alignment: alignment, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  backgroundBlendMode: BlendMode.multiply,
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: [0, 0.3, 0.6, 0.9],
+                    colors: [Color(0xFF6A766D), Color(0xFF98A399), Color(0xFF8E998F), Color(0xFF4F5E54)],
+                  ),
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     ),
+  );
+}
+
+/// Tüm metin alanlarının ortak görünümü: koyu cam zemin, ince kenar, odakta nane.
+InputDecoration evFieldDecoration({String? hint, IconData? icon, String? label, Widget? suffix}) {
+  OutlineInputBorder border(Color c, [double w = 1]) =>
+      OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: c, width: w));
+  return InputDecoration(
+    hintText: hint,
+    labelText: label,
+    hintStyle: GlassType.body.copyWith(fontSize: 16, color: GlassColors.textSoft),
+    labelStyle: GlassType.body.copyWith(color: GlassColors.textSoft),
+    prefixIcon: icon == null ? null : Icon(icon, color: GlassColors.textSoft, size: 22),
+    suffixIcon: suffix,
+    counterText: '',
+    filled: true,
+    fillColor: const Color(0x3D0A1410),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+    border: border(const Color(0x33EDF5EF)),
+    enabledBorder: border(const Color(0x33EDF5EF)),
+    focusedBorder: border(GlassColors.mint, 1.6),
   );
 }
 
@@ -631,9 +651,7 @@ class _EvFadeInState extends State<EvFadeIn> with SingleTickerProviderStateMixin
 /// Bir listenin öğelerini sırayla getirir (boşluklar sarılmaz).
 List<Widget> evStaggered(List<Widget> children, {int step = 60, int cap = 7}) {
   var n = 0;
-  return [
-    for (final c in children) c is SizedBox && c.child == null ? c : EvFadeIn(delay: EvFadeIn.stagger(n++, step: step, cap: cap), child: c),
-  ];
+  return [for (final c in children) c is SizedBox && c.child == null ? c : EvFadeIn(delay: EvFadeIn.stagger(n++, step: step, cap: cap), child: c)];
 }
 
 /// Basınca hafifçe küçülür (dokunma geri bildirimi). Kaydırma başlarsa ya da
@@ -664,7 +682,12 @@ class _EvPressableState extends State<EvPressable> {
       onTapDown: (_) => _set(true),
       onTapUp: (_) => _set(false),
       onTapCancel: () => _set(false),
-      child: AnimatedScale(scale: _down ? widget.scale : 1, duration: Duration(milliseconds: _down ? 90 : 160), curve: Curves.easeOut, child: widget.child),
+      child: AnimatedScale(
+        scale: _down ? widget.scale : 1,
+        duration: Duration(milliseconds: _down ? 90 : 160),
+        curve: Curves.easeOut,
+        child: widget.child,
+      ),
     );
   }
 }
@@ -714,7 +737,10 @@ class EvPageRoute<T> extends MaterialPageRoute<T> {
     final back = CurvedAnimation(parent: secondaryAnimation, curve: Curves.easeOutCubic);
     return ScaleTransition(
       scale: Tween(begin: 1.0, end: 0.96).animate(back),
-      child: FadeTransition(opacity: a, child: SlideTransition(position: Tween(begin: const Offset(0, 0.05), end: Offset.zero).animate(a), child: child)),
+      child: FadeTransition(
+        opacity: a,
+        child: SlideTransition(position: Tween(begin: const Offset(0, 0.05), end: Offset.zero).animate(a), child: child),
+      ),
     );
   }
 }

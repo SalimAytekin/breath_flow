@@ -1506,7 +1506,15 @@
       "makeActive": "Make this my free session",
       "makeActiveSub": "You can change it once a week",
       "freeNote1": "The free version includes 1 custom session; more with Premium.",
-      "freeNote": "The free version includes {} custom sessions; more with Premium."
+      "freeNote": "The free version includes {} custom sessions; more with Premium.",
+      "setsLabel": "Sets",
+      "repsLabel": "Reps",
+      "repsSide": "Per side",
+      "timeLabel": "Time",
+      "timeSide": "Per side",
+      "emptySub": "Pick your exercises, then set the sets, reps and time.",
+      "moveUp": "Move up",
+      "moveDown": "Move down"
     },
     "lib": {
       "title": "Movement library",
@@ -1517,7 +1525,13 @@
       "empty": "No moves match these filters.",
       "allLevels": "All levels",
       "hiddenByFilters": "Filters are hiding {} results",
-      "clearFilters": "Clear filters"
+      "clearFilters": "Clear filters",
+      "filters": "Filters",
+      "filtersN": "Filters ({})",
+      "goal": "Goal",
+      "gear": "Equipment",
+      "level": "Level",
+      "show": "Show {} exercises"
     },
     "ex": {
       "try": "Try this move",
@@ -1533,7 +1547,11 @@
       "safety": "Stop if you feel pain, chest pain, dizziness or shortness of breath. Evenly does not provide medical advice.",
       "draft": "Developer note: draft content awaiting physio review.",
       "muscles": "Areas worked",
-      "history": "Camera history"
+      "history": "Camera history",
+      "does": "What it works",
+      "also": "Also: {}",
+      "watch": "Watch out for",
+      "levels": "Make it easier or harder"
     },
     "block": {
       "warmup": "Warm-up",

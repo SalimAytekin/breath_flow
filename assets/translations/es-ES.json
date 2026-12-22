@@ -1493,7 +1493,15 @@
       "makeActive": "Usar como mi sesión gratuita",
       "makeActiveSub": "Puedes cambiarla una vez por semana",
       "freeNote1": "La versión gratuita incluye 1 sesión propia; más con Premium.",
-      "freeNote": "La versión gratuita incluye {} sesiones propias; más con Premium."
+      "freeNote": "La versión gratuita incluye {} sesiones propias; más con Premium.",
+      "setsLabel": "Series",
+      "repsLabel": "Reps",
+      "repsSide": "Por lado",
+      "timeLabel": "Tiempo",
+      "timeSide": "Por lado",
+      "emptySub": "Elige los ejercicios y ajusta después series, repeticiones y tiempo.",
+      "moveUp": "Subir",
+      "moveDown": "Bajar"
     },
     "lib": {
       "title": "Movement library",
@@ -1504,7 +1512,13 @@
       "empty": "No moves match these filters.",
       "allLevels": "Todos los niveles",
       "hiddenByFilters": "Los filtros ocultan {} resultados",
-      "clearFilters": "Quitar filtros"
+      "clearFilters": "Quitar filtros",
+      "filters": "Filtros",
+      "filtersN": "Filtros ({})",
+      "goal": "Objetivo",
+      "gear": "Equipamiento",
+      "level": "Nivel",
+      "show": "Ver {} ejercicios"
     },
     "ex": {
       "try": "Try this move",
@@ -1520,7 +1534,11 @@
       "safety": "Stop if you feel pain, chest pain, dizziness or shortness of breath. Evenly does not provide medical advice.",
       "draft": "Developer note: draft content awaiting physio review.",
       "muscles": "Areas worked",
-      "history": "Camera history"
+      "history": "Camera history",
+      "does": "Qué trabaja",
+      "also": "También: {}",
+      "watch": "Presta atención a",
+      "levels": "Más fácil o más difícil"
     },
     "block": {
       "warmup": "Warm-up",

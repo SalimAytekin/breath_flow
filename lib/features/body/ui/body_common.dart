@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
+import '../../../evenly/widgets/ev_sheet.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../evenly/access/evenly_access.dart';
 import '../../../evenly/access/free_tier.dart';
@@ -275,63 +276,59 @@ class ProgramCard extends StatelessWidget {
 Future<void> showWeightSheet(BuildContext context) {
   final profile = context.read<BodyProfile>();
   var kg = (profile.weightKg ?? EnergyEstimate.referenceKg).roundToDouble();
-  return showModalBottomSheet<void>(
-    context: context,
-    backgroundColor: EvenlyColors.surface,
-    showDragHandle: true,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(EvenlySpace.radiusCard))),
-    builder: (ctx) => StatefulBuilder(
-      builder: (ctx, setState) {
-        void step(double d) => setState(() => kg = (kg + d).clamp(35, 180));
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 0, EvenlySpace.page, 16),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text('ev.energy.sheetTitle'.tr(), style: EvenlyText.heading),
-                const SizedBox(height: 4),
-                Text('ev.energy.sheetBody'.tr(), style: EvenlyText.small),
-                const SizedBox(height: 18),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    IconButton.filledTonal(onPressed: () => step(-1), icon: const Icon(Icons.remove_rounded), tooltip: '-1 kg'),
-                    const SizedBox(width: 20),
-                    Text('${kg.round()} kg', style: EvenlyText.number.copyWith(fontSize: 32)),
-                    const SizedBox(width: 20),
-                    IconButton.filledTonal(onPressed: () => step(1), icon: const Icon(Icons.add_rounded), tooltip: '+1 kg'),
-                  ],
-                ),
-                Slider(
-                  value: kg,
-                  min: 35,
-                  max: 180,
-                  divisions: 145,
-                  activeColor: EvenlyColors.move,
-                  inactiveColor: EvenlyColors.line,
-                  label: '${kg.round()} kg',
-                  onChanged: (v) => setState(() => kg = v.roundToDouble()),
-                ),
-                const SizedBox(height: 8),
-                EvButton('ev.common.save'.tr(), onPressed: () {
-                  profile.setWeight(kg);
-                  Navigator.of(ctx).pop();
-                }),
-                if (profile.weightKg != null) ...[
-                  const SizedBox(height: 8),
-                  EvButton('ev.energy.remove'.tr(), kind: EvButtonKind.ghost, onPressed: () {
-                    profile.setWeight(null);
-                    Navigator.of(ctx).pop();
-                  }),
+  return showEvSheet<void>(
+    context,
+    title: 'ev.energy.sheetTitle'.tr(),
+    subtitle: 'ev.energy.sheetBody'.tr(),
+    builder:
+        (ctx) => StatefulBuilder(
+          builder: (ctx, setState) {
+            void step(double d) => setState(() => kg = (kg + d).clamp(35, 180));
+            return SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      GlassIconButton(icon: Icons.remove_rounded, onTap: () => step(-1), label: '-1 kg'),
+                      SizedBox(width: 150, child: Text('${kg.round()} kg', textAlign: TextAlign.center, style: GlassType.strong(34))),
+                      GlassIconButton(icon: Icons.add_rounded, onTap: () => step(1), label: '+1 kg'),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  Slider(
+                    value: kg,
+                    min: 35,
+                    max: 180,
+                    divisions: 145,
+                    activeColor: GlassColors.mint,
+                    inactiveColor: GlassColors.trackOff,
+                    label: '${kg.round()} kg',
+                    onChanged: (v) => setState(() => kg = v.roundToDouble()),
+                  ),
+                  const SizedBox(height: 10),
+                  EvButton(
+                    'ev.common.save'.tr(),
+                    onPressed: () {
+                      profile.setWeight(kg);
+                      Navigator.of(ctx).pop();
+                    },
+                  ),
+                  if (profile.weightKg != null)
+                    EvTextButton(
+                      'ev.energy.remove'.tr(),
+                      onPressed: () {
+                        profile.setWeight(null);
+                        Navigator.of(ctx).pop();
+                      },
+                    ),
                 ],
-              ],
-            ),
-          ),
-        );
-      },
-    ),
+              ),
+            );
+          },
+        ),
   );
 }
 

@@ -5,7 +5,9 @@ import 'package:provider/provider.dart';
 
 import '../../../evenly/assets/evenly_assets.dart';
 
+import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
+import '../../../evenly/widgets/ev_sheet.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
 import '../domain/body_models.dart';
@@ -54,6 +56,106 @@ class _LibraryScreenState extends State<LibraryScreen> {
     _cat = widget.category;
   }
 
+  LibraryFilter get _filter =>
+      LibraryFilter(category: _cat, goal: _goal, area: _area, noEquipment: _noEquipment, gear: _gear, cameraOnly: _cameraOnly, level: _level);
+
+  /// "Filtreler" penceresinde seçili olanların sayısı.
+  int get _extra => [_goal != null, _noEquipment || _gear != null, _cameraOnly, _level != null].where((on) => on).length;
+
+  void _clear() {
+    _cat = null;
+    _area = null;
+    _clearExtra();
+  }
+
+  void _clearExtra() {
+    _goal = null;
+    _noEquipment = false;
+    _gear = null;
+    _cameraOnly = false;
+    _level = null;
+  }
+
+  Future<void> _openFilters(List<Exercise> all, String lang, Set<String> favs) => showEvSheet<void>(
+    context,
+    title: 'ev.lib.filters'.tr(),
+    builder:
+        (c) => StatefulBuilder(
+          builder: (c, refresh) {
+            void set(VoidCallback f) {
+              setState(f);
+              refresh(() {});
+            }
+
+            Widget group(String title, List<Widget> chips) => Padding(
+              padding: const EdgeInsets.only(bottom: 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [Text(title, style: GlassType.strong(15)), const SizedBox(height: 8), Wrap(spacing: 8, runSpacing: 8, children: chips)],
+              ),
+            );
+            final count = searchLibrary(all, _filter, _q, lang, favorites: favs).length;
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        group('ev.lib.goal'.tr(), [
+                          for (final g in Goal.values) EvChip(g.label, selected: _goal == g, onTap: () => set(() => _goal = _goal == g ? null : g)),
+                        ]),
+                        group('ev.lib.gear'.tr(), [
+                          EvChip(
+                            'ev.lib.noEquipment'.tr(),
+                            icon: Icons.home_outlined,
+                            selected: _noEquipment,
+                            onTap:
+                                () => set(() {
+                                  _noEquipment = !_noEquipment;
+                                  if (_noEquipment) _gear = null;
+                                }),
+                          ),
+                          for (final g in const [Equipment.dumbbell, Equipment.barbell, Equipment.band])
+                            EvChip(
+                              g.label,
+                              icon: g.icon,
+                              selected: _gear == g,
+                              onTap:
+                                  () => set(() {
+                                    _gear = _gear == g ? null : g;
+                                    if (_gear != null) _noEquipment = false;
+                                  }),
+                            ),
+                        ]),
+                        group('ev.lib.level'.tr(), [
+                          for (final l in const [1, 2, 3])
+                            EvChip(levelLabel(l), selected: _level == l, onTap: () => set(() => _level = _level == l ? null : l)),
+                        ]),
+                        Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: EvChip(
+                            'ev.lib.cameraOnly'.tr(),
+                            icon: Icons.videocam_outlined,
+                            selected: _cameraOnly,
+                            onTap: () => set(() => _cameraOnly = !_cameraOnly),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 14),
+                EvButton('ev.lib.show'.tr(args: ['$count']), onPressed: () => Navigator.pop(c)),
+                if (_extra > 0) EvTextButton('ev.lib.clearFilters'.tr(), onPressed: () => set(_clearExtra)),
+              ],
+            );
+          },
+        ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final lang = evLang(context);
@@ -61,168 +163,122 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final favs = _picking ? context.watch<BodyProgress>().favorites.toSet() : const <String>{};
     return EvPage(
       title: _picking ? 'ev.custom.pickTitle'.tr() : (_cat?.label ?? 'ev.lib.title'.tr()),
-      bottom: !_picking
-          ? null
-          : EvButton(
-              _sel.isEmpty ? 'ev.custom.pickNone'.tr() : 'ev.custom.pickAdd'.tr(args: ['${_sel.length}']),
-              icon: Icons.add_rounded,
-              onPressed: _sel.isEmpty ? null : () => Navigator.of(context).pop(List.of(_sel)),
-            ),
-      child: ContentGate(builder: (content) {
-        final filter = LibraryFilter(
-          category: _cat,
-          goal: _goal,
-          area: _area,
-          noEquipment: _noEquipment,
-          gear: _gear,
-          cameraOnly: _cameraOnly,
-          level: _level,
-        );
-        final list = searchLibrary(content.exerciseList, filter, _q, lang, favorites: favs);
-        final hidden = hiddenByFilters(content.exerciseList, filter, _q, lang);
-        return CustomScrollView(
-          slivers: [
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 12),
-                child: TextField(
-                  autofocus: widget.autofocusSearch,
-                  onChanged: (v) => setState(() => _q = v),
-                  style: EvenlyText.body.copyWith(color: EvenlyColors.text),
-                  cursorColor: EvenlyColors.move,
-                  decoration: InputDecoration(
-                    hintText: 'ev.lib.search'.tr(),
-                    hintStyle: EvenlyText.body.copyWith(color: EvenlyColors.textFaint),
-                    prefixIcon: const Icon(Icons.search_rounded, color: EvenlyColors.textMuted),
-                    filled: true,
-                    fillColor: EvenlyColors.surface,
-                    contentPadding: const EdgeInsets.symmetric(vertical: 14),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: EvenlyColors.line)),
-                    enabledBorder:
-                        OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: EvenlyColors.line)),
-                    focusedBorder:
-                        OutlineInputBorder(borderRadius: BorderRadius.circular(16), borderSide: const BorderSide(color: EvenlyColors.move)),
+      bottom:
+          !_picking
+              ? null
+              : EvButton(
+                _sel.isEmpty ? 'ev.custom.pickNone'.tr() : 'ev.custom.pickAdd'.tr(args: ['${_sel.length}']),
+                icon: Icons.add_rounded,
+                onPressed: _sel.isEmpty ? null : () => Navigator.of(context).pop(List.of(_sel)),
+              ),
+      child: ContentGate(
+        builder: (content) {
+          final filter = _filter;
+          final list = searchLibrary(content.exerciseList, filter, _q, lang, favorites: favs);
+          final hidden = hiddenByFilters(content.exerciseList, filter, _q, lang);
+          return CustomScrollView(
+            slivers: [
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 14),
+                  child: TextField(
+                    autofocus: widget.autofocusSearch,
+                    onChanged: (v) => setState(() => _q = v),
+                    style: GlassType.body.copyWith(fontSize: 16, color: EvenlyColors.text),
+                    cursorColor: EvenlyColors.move,
+                    decoration: evFieldDecoration(hint: 'ev.lib.search'.tr(), icon: Icons.search_rounded),
                   ),
                 ),
               ),
-            ),
-            SliverToBoxAdapter(child: _areaRow(content.exerciseList)),
-            const SliverToBoxAdapter(child: SizedBox(height: 10)),
-            SliverToBoxAdapter(
-              child: _chipRow([
-                EvChip('ev.common.allCategories'.tr(), selected: _cat == null, onTap: () => setState(() => _cat = null)),
-                for (final c in ExerciseCategory.values.where((c) => c != ExerciseCategory.breathing))
-                  EvChip(c.label, icon: c.icon, accent: c.color, selected: _cat == c, onTap: () => setState(() => _cat = c)),
-              ]),
-            ),
-            const SliverToBoxAdapter(child: SizedBox(height: 8)),
-            SliverToBoxAdapter(
-              child: _chipRow([
-                EvChip('ev.common.allGoals'.tr(), selected: _goal == null, onTap: () => setState(() => _goal = null)),
-                for (final g in Goal.values) EvChip(g.label, selected: _goal == g, onTap: () => setState(() => _goal = g)),
-              ]),
-            ),
-            const SliverToBoxAdapter(child: SizedBox(height: 8)),
-            SliverToBoxAdapter(
-              child: _chipRow([
-                EvChip('ev.lib.noEquipment'.tr(),
-                    icon: Icons.home_outlined,
-                    selected: _noEquipment,
-                    onTap: () => setState(() {
-                          _noEquipment = !_noEquipment;
-                          if (_noEquipment) _gear = null;
-                        })),
-                for (final g in const [Equipment.dumbbell, Equipment.barbell, Equipment.band])
-                  EvChip(g.label,
-                      icon: g.icon,
-                      selected: _gear == g,
-                      onTap: () => setState(() {
-                            _gear = _gear == g ? null : g;
-                            if (_gear != null) _noEquipment = false;
-                          })),
-                EvChip('ev.lib.cameraOnly'.tr(),
-                    icon: Icons.center_focus_weak_rounded,
-                    accent: EvenlyColors.coach,
-                    selected: _cameraOnly,
-                    onTap: () => setState(() => _cameraOnly = !_cameraOnly)),
-              ]),
-            ),
-            const SliverToBoxAdapter(child: SizedBox(height: 8)),
-            SliverToBoxAdapter(
-              child: _chipRow([
-                EvChip('ev.lib.allLevels'.tr(), selected: _level == null, onTap: () => setState(() => _level = null)),
-                for (final l in const [1, 2, 3])
-                  EvChip(levelLabel(l), selected: _level == l, onTap: () => setState(() => _level = _level == l ? null : l)),
-              ]),
-            ),
-            SliverToBoxAdapter(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 16, EvenlySpace.page, 4),
-                child: Text('ev.lib.count'.tr(args: ['${list.length}']), style: EvenlyText.small),
+              SliverToBoxAdapter(child: _areaRow(content.exerciseList)),
+              const SliverToBoxAdapter(child: SizedBox(height: 12)),
+              // Sık kullanılan süzgeç: tür. Hedef, ekipman, seviye ve kamera "Filtreler"de.
+              SliverToBoxAdapter(
+                child: _chipRow([
+                  EvChip(
+                    _extra == 0 ? 'ev.lib.filters'.tr() : 'ev.lib.filtersN'.tr(args: ['$_extra']),
+                    icon: Icons.tune_rounded,
+                    selected: _extra > 0,
+                    onTap: () => _openFilters(content.exerciseList, lang, favs),
+                  ),
+                  EvChip('ev.common.all'.tr(), selected: _cat == null, onTap: () => setState(() => _cat = null)),
+                  for (final c in ExerciseCategory.values.where((c) => c != ExerciseCategory.breathing))
+                    EvChip(c.label, icon: c.icon, selected: _cat == c, onTap: () => setState(() => _cat = c)),
+                ]),
               ),
-            ),
-            if (hidden > 0)
               SliverToBoxAdapter(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 2, EvenlySpace.page, 4),
-                  child: Row(children: [
-                    Expanded(child: Text('ev.lib.hiddenByFilters'.tr(args: ['$hidden']), style: EvenlyText.small)),
-                    TextButton(
-                      onPressed: () => setState(() {
-                        _cat = null;
-                        _goal = null;
-                        _area = null;
-                        _noEquipment = false;
-                        _gear = null;
-                        _cameraOnly = false;
-                        _level = null;
-                      }),
-                      child: Text('ev.lib.clearFilters'.tr()),
+                  padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, 8, 0),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 44),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            [
+                              'ev.lib.count'.tr(args: ['${list.length}']),
+                              if (hidden > 0) 'ev.lib.hiddenByFilters'.tr(args: ['$hidden']),
+                            ].join(' · '),
+                            style: GlassType.soft,
+                          ),
+                        ),
+                        if (filter.any)
+                          TextButton(
+                            onPressed: () => setState(_clear),
+                            child: Text('ev.lib.clearFilters'.tr(), style: GlassType.strong(14).copyWith(color: GlassColors.mintText)),
+                          ),
+                      ],
                     ),
-                  ]),
+                  ),
                 ),
               ),
-            if (list.isEmpty)
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: const EdgeInsets.all(40),
-                  child: Text('ev.lib.empty'.tr(), style: EvenlyText.caption, textAlign: TextAlign.center),
+              if (list.isEmpty)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: const EdgeInsets.all(40),
+                    child: Text('ev.lib.empty'.tr(), style: EvenlyText.caption, textAlign: TextAlign.center),
+                  ),
+                ),
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+                sliver: SliverList.builder(
+                  itemCount: list.length,
+                  itemBuilder: (_, i) {
+                    final e = list[i];
+                    if (!_picking) return ExerciseTile(exercise: e);
+                    final inSession = widget.picked!.contains(e.id);
+                    final on = _sel.contains(e.id);
+                    return ExerciseTile(
+                      exercise: e,
+                      note: inSession ? 'ev.custom.inSession'.tr() : null,
+                      onTap:
+                          inSession
+                              ? null
+                              : () {
+                                if (!on && room <= 0) {
+                                  ScaffoldMessenger.of(
+                                    context,
+                                  ).showSnackBar(SnackBar(content: Text('ev.custom.maxItems'.tr(args: ['${widget.maxPick}']))));
+                                  return;
+                                }
+                                HapticFeedback.selectionClick();
+                                setState(() => on ? _sel.remove(e.id) : _sel.add(e.id));
+                              },
+                      trailing: Icon(
+                        inSession || on
+                            ? Icons.check_circle_rounded
+                            : (favs.contains(e.id) ? Icons.favorite_rounded : Icons.add_circle_outline_rounded),
+                        color: inSession ? EvenlyColors.textFaint : (on ? EvenlyColors.move : EvenlyColors.textMuted),
+                      ),
+                    );
+                  },
                 ),
               ),
-            SliverPadding(
-              padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
-              sliver: SliverList.builder(
-                itemCount: list.length,
-                itemBuilder: (_, i) {
-                  final e = list[i];
-                  if (!_picking) return ExerciseTile(exercise: e);
-                  final inSession = widget.picked!.contains(e.id);
-                  final on = _sel.contains(e.id);
-                  return ExerciseTile(
-                    exercise: e,
-                    note: inSession ? 'ev.custom.inSession'.tr() : null,
-                    onTap: inSession
-                        ? null
-                        : () {
-                            if (!on && room <= 0) {
-                              ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('ev.custom.maxItems'.tr(args: ['${widget.maxPick}']))));
-                              return;
-                            }
-                            HapticFeedback.selectionClick();
-                            setState(() => on ? _sel.remove(e.id) : _sel.add(e.id));
-                          },
-                    trailing: Icon(
-                      inSession || on ? Icons.check_circle_rounded : (favs.contains(e.id) ? Icons.favorite_rounded : Icons.add_circle_outline_rounded),
-                      color: inSession ? EvenlyColors.textFaint : (on ? EvenlyColors.move : EvenlyColors.textMuted),
-                    ),
-                  );
-                },
-              ),
-            ),
-            SliverToBoxAdapter(child: SizedBox(height: 24 + MediaQuery.of(context).padding.bottom)),
-          ],
-        );
-      }),
+              SliverToBoxAdapter(child: SizedBox(height: 24 + MediaQuery.of(context).padding.bottom)),
+            ],
+          );
+        },
+      ),
     );
   }
 
@@ -255,7 +311,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
               borderRadius: BorderRadius.circular(16),
               onTap: () => setState(() => _area = on ? null : a),
               child: SizedBox(
-                width: 72,
+                width: 72 * scale,
                 child: Column(
                   children: [
                     Container(
@@ -286,13 +342,13 @@ class _LibraryScreenState extends State<LibraryScreen> {
   }
 
   Widget _chipRow(List<Widget> chips) => SizedBox(
-        height: 42,
-        child: ListView.separated(
-          scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
-          itemCount: chips.length,
-          separatorBuilder: (_, __) => const SizedBox(width: 8),
-          itemBuilder: (_, i) => chips[i],
-        ),
-      );
+    height: 42,
+    child: ListView.separated(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+      itemCount: chips.length,
+      separatorBuilder: (_, __) => const SizedBox(width: 8),
+      itemBuilder: (_, i) => chips[i],
+    ),
+  );
 }

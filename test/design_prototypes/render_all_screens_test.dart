@@ -34,6 +34,7 @@ import 'package:breathe_flow/features/body/ui/custom_session_screen.dart';
 import 'package:breathe_flow/features/body/ui/exercise_detail_screen.dart';
 import 'package:breathe_flow/features/body/ui/gains_widgets.dart' show BadgesScreen;
 import 'package:breathe_flow/features/body/ui/journey_widgets.dart';
+import 'package:breathe_flow/features/body/ui/body_common.dart';
 import 'package:breathe_flow/features/body/ui/library_screen.dart';
 import 'package:breathe_flow/features/body/ui/program_detail_screen.dart';
 import 'package:breathe_flow/features/body/ui/programs_screen.dart';
@@ -336,6 +337,18 @@ final _cases = <String, _Case>{
   'body_exercise_squat': _Case(() => ExerciseDetailScreen(exercise: _ex('squat'))),
   'body_exercise_neck': _Case(() => ExerciseDetailScreen(exercise: _ex('neck_side_bend'))),
   'body_exercise_plank': _Case(() => ExerciseDetailScreen(exercise: _ex('plank'))),
+  'body_exercise_row': _Case(() => ExerciseDetailScreen(exercise: _ex('dumbbell_row'))),
+  'body_exercise_side': _Case(() => ExerciseDetailScreen(exercise: _ex('side_plank'))),
+  'body_filters': _Case(() => const LibraryScreen(), act: (t) => _icon(t, Icons.tune_rounded)),
+  'body_add_to_session': _Case(() => ExerciseDetailScreen(exercise: _ex('squat')), act: (t) => _icon(t, Icons.playlist_add_rounded)),
+  'body_custom_leave': _Case(
+    () => CustomSessionScreen(initial: _custom()),
+    act: (t) async {
+      await _icon(t, Icons.close_rounded);
+      await _icon(t, Icons.arrow_back_rounded);
+    },
+  ),
+  'body_weight': _Case(() => Builder(builder: (c) => Center(child: TextButton(onPressed: () => showWeightSheet(c), child: const Icon(Icons.scale)))), act: (t) => _icon(t, Icons.scale)),
   'body_programs': _Case(() => const ProgramsScreen()),
   'body_program': _Case(() => ProgramDetailScreen(program: uxContent.program('active_start')!)),
   'body_custom_new': _Case(() => const CustomSessionScreen()),

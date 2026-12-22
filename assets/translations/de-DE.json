@@ -1493,7 +1493,15 @@
       "makeActive": "Als meine kostenlose Einheit wählen",
       "makeActiveSub": "Du kannst sie einmal pro Woche ändern",
       "freeNote1": "Die kostenlose Version enthält 1 eigene Einheit; mehr mit Premium.",
-      "freeNote": "Die kostenlose Version enthält {} eigene Einheiten; mehr mit Premium."
+      "freeNote": "Die kostenlose Version enthält {} eigene Einheiten; mehr mit Premium.",
+      "setsLabel": "Sätze",
+      "repsLabel": "Wdh.",
+      "repsSide": "Je Seite",
+      "timeLabel": "Dauer",
+      "timeSide": "Je Seite",
+      "emptySub": "Wähle Übungen und stelle dann Sätze, Wiederholungen und Dauer ein.",
+      "moveUp": "Nach oben",
+      "moveDown": "Nach unten"
     },
     "lib": {
       "title": "Movement library",
@@ -1504,7 +1512,13 @@
       "empty": "No moves match these filters.",
       "allLevels": "Alle Stufen",
       "hiddenByFilters": "Filter blenden {} Ergebnisse aus",
-      "clearFilters": "Filter löschen"
+      "clearFilters": "Filter löschen",
+      "filters": "Filter",
+      "filtersN": "Filter ({})",
+      "goal": "Ziel",
+      "gear": "Ausrüstung",
+      "level": "Niveau",
+      "show": "{} Übungen anzeigen"
     },
     "ex": {
       "try": "Try this move",
@@ -1520,7 +1534,11 @@
       "safety": "Stop if you feel pain, chest pain, dizziness or shortness of breath. Evenly does not provide medical advice.",
       "draft": "Developer note: draft content awaiting physio review.",
       "muscles": "Areas worked",
-      "history": "Camera history"
+      "history": "Camera history",
+      "does": "Was es trainiert",
+      "also": "Zusätzlich: {}",
+      "watch": "Darauf achten",
+      "levels": "Leichter oder schwerer"
     },
     "block": {
       "warmup": "Warm-up",
