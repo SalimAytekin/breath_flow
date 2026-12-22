@@ -1,6 +1,7 @@
 import 'dart:io';
 import 'dart:ui' as ui;
 
+import 'package:breathe_flow/evenly/access/evenly_access.dart';
 import 'package:breathe_flow/evenly/assets/evenly_assets.dart';
 import 'package:breathe_flow/evenly/theme/evenly_theme.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
@@ -140,7 +141,7 @@ typedef ProtoData = (BodyProfile, BodyProgress) Function();
 const _boundary = ValueKey('proto-boundary');
 
 /// Ekranı telefon güvenli alanıyla çizer, görselleri çözer, animasyonları bitirir.
-Future<void> pumpProto(WidgetTester t, Widget screen, ProtoState state, {Size size = protoSize, ProtoData? data, Locale locale = const Locale('tr', 'TR')}) async {
+Future<void> pumpProto(WidgetTester t, Widget screen, ProtoState state, {Size size = protoSize, ProtoData? data, Locale locale = const Locale('tr', 'TR'), EvenlyAccess? access}) async {
   final d = data?.call();
   await pumpUx(
     t,
@@ -157,6 +158,7 @@ Future<void> pumpProto(WidgetTester t, Widget screen, ProtoState state, {Size si
     progress: d?.$2 ?? state.progress(),
     size: size,
     locale: locale,
+    access: access,
   );
   await settle(t);
 }

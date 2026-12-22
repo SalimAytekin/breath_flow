@@ -1,0 +1,436 @@
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:breathe_flow/evenly/access/evenly_access.dart';
+import 'package:breathe_flow/evenly/intro/ev_intro.dart';
+import 'package:breathe_flow/evenly/intro/ev_intros.dart';
+import 'package:breathe_flow/evenly/theme/evenly_theme.dart';
+import 'package:breathe_flow/evenly/widgets/evenly_widgets.dart';
+import 'package:breathe_flow/features/body/application/body_state.dart';
+import 'package:breathe_flow/features/body/application/session_resume.dart';
+import 'package:breathe_flow/features/body/domain/body_models.dart';
+import 'package:breathe_flow/features/body/domain/session_builder.dart';
+import 'package:breathe_flow/features/body/ui/session_player_screen.dart';
+import 'package:breathe_flow/features/body/ui/session_preview_screen.dart';
+import 'package:breathe_flow/features/body/ui/session_summary_screen.dart';
+import 'package:breathe_flow/features/coach/engine/movement_analyzer.dart';
+import 'package:breathe_flow/features/coach/engine/specs/specs.dart';
+import 'package:breathe_flow/features/coach/ui/coach_launcher.dart';
+import 'package:breathe_flow/features/coach/ui/coach_result_screen.dart';
+import 'package:breathe_flow/features/coach/ui/live_coach_screen.dart';
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../coach/synthetic_pose.dart';
+import '../evenly/today_fixtures.dart';
+import '../evenly/ux_harness.dart';
+import 'proto_harness.dart';
+
+/// Antrenman akışının BUGÜNKÜ ekranları: önizleme, kamera, oynatıcı, değiştirme,
+/// dinlenme, duraklatma ve sonuç. Yalnız görüntü üretir; ekranlara dokunmaz.
+/// `PROTO_WRITE=1 OUT=<klasör>`; `ONLY=player_reps,pause` ile daraltılır.
+///
+/// Kameranın kendi görüntüsü testte yoktur (native görünüm): o alan siyah çıkar.
+/// Kare verisi sentetik iskelettir, ekrandaki yönlendirme gerçek motordan gelir.
+const _seen = ['safety', 'camera'];
+
+void _phone({int permission = 1}) {
+  final m = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+  m.setMockMethodCallHandler(const MethodChannel('flutter.baseflow.com/permissions/methods'), (c) async {
+    return switch (c.method) {
+      'checkPermissionStatus' => permission,
+      'requestPermissions' => {1: permission},
+      _ => true,
+    };
+  });
+  m.setMockMethodCallHandler(SystemChannels.platform_views, (c) async => c.method == 'create' ? 1 : null);
+  m.setMockMethodCallHandler(
+    const MethodChannel('com.breathflow.app/evenly_pose'),
+    (c) async => c.method == 'start' ? {'textureId': 1, 'front': true} : null,
+  );
+  m.setMockMethodCallHandler(const MethodChannel('com.breathflow.app/evenly_pose_frames'), (c) async => null);
+  m.setMockMethodCallHandler(const MethodChannel('flutter_tts'), (c) async => c.method == 'getVoices' ? <Object>[] : 1);
+}
+
+int _t = 0;
+
+/// Sentetik kareler: ayakta duran (ya da çömelen) kişi.
+Future<void> _frames(WidgetTester t, List<(int, double)> keys, {double from = 178}) async {
+  final line = timeline(from, keys, t0: _t);
+  for (final (at, knee) in line) {
+    _t = at;
+    final Float64List data = sideBody(at, kneeInterior: knee).encode();
+    await t.binding.defaultBinaryMessenger.handlePlatformMessage(
+      'com.breathflow.app/evenly_pose_frames',
+      const StandardMethodCodec().encodeSuccessEnvelope(data),
+      (_) {},
+    );
+  }
+  await t.pump(const Duration(milliseconds: 400));
+}
+
+Future<void> _images(WidgetTester t) async {
+  await t.runAsync(() async {
+    for (final e in find.byType(Image).evaluate().toList()) {
+      try {
+        await precacheImage((e.widget as Image).image, e);
+      } catch (_) {}
+    }
+  });
+  await t.pump();
+}
+
+Future<void> _open(WidgetTester t, Widget screen, {TodayFixture? f, bool premium = false, Size size = protoSize}) async {
+  final d = f ?? todayFixture(TodayCase.planned);
+  // Bugün başlayan her yolculuk V2'dir (değiştirme, "Bugün" seçenekleri, ağrıda alternatif).
+  d.progress
+    ..journeyEngine = BodyProgress.engineV2
+    ..screening = 'clear';
+  await pumpProto(t, screen, ProtoState.first, data: () => (d.profile, d.progress), size: size, access: EvenlyAccess(premium: premium));
+}
+
+/// Yönlendirilen ekranlar da kapsam içinde kalsın diye kendi Navigator'ıyla açılır.
+class _Host extends StatelessWidget {
+  final void Function(BuildContext) go;
+  const _Host(this.go);
+  @override
+  Widget build(BuildContext context) => Navigator(onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => _Once(go)));
+}
+
+class _Once extends StatefulWidget {
+  final void Function(BuildContext) go;
+  const _Once(this.go);
+  @override
+  State<_Once> createState() => _OnceState();
+}
+
+class _OnceState extends State<_Once> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => widget.go(context));
+  }
+
+  @override
+  Widget build(BuildContext context) => const Scaffold(backgroundColor: EvenlyColors.background);
+}
+
+BuiltItem _it(String id, {BlockKind block = BlockKind.main, int sets = 3, int rest = 40}) {
+  final e = uxContent.exercise(id)!;
+  return BuiltItem(exercise: e, block: block, sets: sets, dosage: e.dosage, restSeconds: rest);
+}
+
+BuiltSession _session() => BuiltSession(
+  title: const LText({'tr': 'Alt vücut', 'en': 'Lower body'}),
+  items: [
+    _it('squat'),
+    _it('glute_bridge'),
+    _it('split_squat', sets: 2),
+    _it('plank', sets: 2),
+    _it('calf_raise', sets: 2),
+    _it('hamstring_stretch', block: BlockKind.cooldown, sets: 1),
+  ],
+);
+
+Future<void> _tick(WidgetTester t, int seconds) async {
+  for (var i = 0; i < seconds; i++) {
+    await t.pump(const Duration(seconds: 1));
+  }
+  await _images(t);
+  await t.pump(const Duration(milliseconds: 350));
+}
+
+Future<void> _tap(WidgetTester t, String key, {List<String>? args}) async {
+  await t.tap(find.text(key.tr(args: args)).last, warnIfMissed: false);
+  await t.pump();
+  await t.pump(const Duration(milliseconds: 500));
+  await t.pump(const Duration(milliseconds: 500));
+}
+
+/// Kök gezginde açılan pencereler (dialog) ekranın bütün katmanından çekilir.
+Future<void> _captureScreen(WidgetTester t, String name) async {
+  if (!protoWrite) return;
+  final view = t.binding.renderViews.first;
+  // ignore: invalid_use_of_protected_member
+  final layer = view.layer! as OffsetLayer;
+  await t.runAsync(() async {
+    final img = await layer.toImage(view.paintBounds, pixelRatio: protoPixelRatio / view.flutterView.devicePixelRatio);
+    final png = await img.toByteData(format: ui.ImageByteFormat.png);
+    outDir.createSync(recursive: true);
+    File('${outDir.path}/$name.png').writeAsBytesSync(png!.buffer.asUint8List());
+  });
+}
+
+/// Önizlemeden kamerasız başlar ve ana bölüme kadar ilerler (değiştirme yalnız orada).
+Future<void> _startJourney(WidgetTester t) async {
+  await _tap(t, 'ev.player.noCamera');
+  await _tick(t, 1);
+  final main = find.text('ev.block.main'.tr().toUpperCase());
+  for (var i = 0; i < 40 && main.evaluate().isEmpty; i++) {
+    final b = find.byType(EvButton).last;
+    await t.tap(b);
+    await t.pump(const Duration(milliseconds: 300));
+  }
+  await _tick(t, 5);
+}
+
+void main() {
+  final only = Platform.environment['ONLY']?.split(',');
+  setUpAll(() async {
+    await protoSetUpAll();
+    WidgetsApp.debugAllowBannerOverride = false;
+    final o = Platform.environment['OUT'];
+    if (o != null) outDir = Directory(o);
+  });
+
+  void shot(
+    String name,
+    Future<void> Function(WidgetTester t) body, {
+    int permission = 1,
+    Set<String> unseen = const {},
+    String? platform = 'android',
+    bool wholeScreen = false,
+  }) {
+    if (only != null && !only.contains(name)) return;
+    testWidgets(name, (t) async {
+      SharedPreferences.setMockInitialValues({
+        for (final id in _seen)
+          if (!unseen.contains(id)) EvIntro.key(id): true,
+      });
+      ResumeStore.instance.debugReset();
+      CoachLauncher.debugPlatform = platform;
+      _t = 0;
+      _phone(permission: permission);
+      await body(t);
+      final e = t.takeException();
+      if (e != null) stdout.writeln('TASMA/HATA $name: ${'$e'.split('\n').first}');
+      if (wholeScreen) {
+        await _captureScreen(t, name);
+      } else {
+        await capture(t, name);
+      }
+      CoachLauncher.debugPlatform = null;
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 1));
+    });
+  }
+
+  Future<void> long(WidgetTester t, Widget Function() screen, {TodayFixture Function()? f, bool premium = false, double height = 1400}) =>
+      _open(t, screen(), f: f?.call(), premium: premium, size: Size(protoSize.width, height));
+
+  Widget preview() => const SessionPreviewScreen.journey();
+  Widget player({bool coach = false}) => SessionPlayerScreen(session: _session(), coach: coach);
+
+  // 1. Önizleme
+  shot('1_preview', (t) => _open(t, preview(), premium: true));
+  shot('1_preview_long', (t) => long(t, preview, premium: true));
+  shot('1_preview_locked', (t) async {
+    final f = todayFixture(TodayCase.planned);
+    for (var i = 0; i < 2; i++) {
+      f.progress.history.add(
+        SessionRecord(
+          at: DateTime.now().subtract(Duration(days: 8 + i)),
+          title: 'Alt vücut',
+          programId: BodyProgress.journeyId,
+          sessionIndex: i,
+          seconds: 1000,
+          exercises: 7,
+        ),
+      );
+    }
+    await _open(t, preview(), f: f);
+  });
+  shot('1_preview_scrolled', (t) async {
+    await _open(t, preview(), premium: true);
+    await t.drag(find.byType(ListView).first, const Offset(0, -620));
+    await _tick(t, 1);
+  });
+
+  // 2. Kamera
+  for (final page in [1, 2]) {
+    shot('2_camera_intro_$page', unseen: {'camera'}, (t) async {
+      await _open(t, Builder(builder: (_) => EvIntroScreen(spec: EvTabIntros.camera())));
+      if (page == 2) {
+        await t.tap(find.byType(EvButton).last);
+        await t.pump();
+        await t.pump(const Duration(seconds: 1));
+      }
+      await _tick(t, 1);
+    });
+  }
+  shot('2_permission_denied', permission: 4, wholeScreen: true, (t) async {
+    await _open(t, _Host((c) => ensureCameraPermission(c)));
+  });
+  shot('2_beta_sheet', (t) => _open(t, _Host((c) => CoachLauncher.start(c, uxContent.exercise('squat')!))));
+  shot('2_camera_setup', (t) => _open(t, CoachSetupScreen(exercise: uxContent.exercise('squat')!, spec: CoachSpecs.squat)));
+  shot('2_camera_waiting', (t) async {
+    await _open(t, player(coach: true));
+    await _tick(t, 4);
+  });
+
+  // 3. Oynatıcı
+  shot('3_player_reps', (t) async {
+    await _open(t, player());
+    await _tick(t, 6);
+  });
+  shot('3_player_timed', (t) async {
+    await _open(t, SessionPlayerScreen(session: BuiltSession(title: _session().title, items: [_it('plank'), _it('squat')])));
+    await _tick(t, 6);
+  });
+  shot('3_player_breath', (t) async {
+    final breath = uxContent.exerciseList.firstWhere((e) => e.isBreathing).id;
+    await _open(t, SessionPlayerScreen(session: BuiltSession(title: _session().title, items: [_it(breath, sets: 1), _it('squat')])));
+    await _tick(t, 4);
+  });
+  shot('3_player_small', (t) async {
+    t.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await _open(t, player(), size: const Size(360, 640));
+    await _tick(t, 6);
+  });
+  shot('3_player_camera', (t) async {
+    await _open(t, player(coach: true));
+    await _frames(t, [(3500, 178)]);
+    await _tick(t, 1);
+    await _frames(t, [(700, 95), (300, 95), (700, 178), (700, 95), (300, 95), (700, 178), (500, 120)]);
+  });
+
+  // 4. Hareket değiştirme
+  for (final picked in [false, true]) {
+    shot(picked ? '4_swap_picked' : '4_swap', (t) async {
+      await _open(t, _Host((c) => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => preview()))), premium: true);
+      final icon = find.byIcon(Icons.swap_horiz_rounded);
+      await t.scrollUntilVisible(icon.first, 200, scrollable: find.byType(Scrollable).last);
+      await t.drag(find.byType(Scrollable).last, const Offset(0, -120));
+      await t.pump();
+      await t.tap(icon.first);
+      await _tick(t, 1);
+      if (picked) {
+        await t.tap(find.byIcon(Icons.radio_button_off_rounded).first);
+        await _tick(t, 1);
+      }
+    });
+  }
+
+  // 5. Dinlenme ve geçiş
+  shot('5_ready', (t) async {
+    await _open(t, _Host((_) {}));
+    t.state<NavigatorState>(find.byType(Navigator).last).push(MaterialPageRoute<void>(builder: (_) => player()));
+    await t.pump();
+    await _tick(t, 1);
+  });
+  shot('5_rest_set', (t) async {
+    await _open(t, player());
+    await _tap(t, 'ev.player.doneSet');
+    await _tick(t, 6);
+  });
+  shot('5_rest_next', (t) async {
+    await _open(t, player());
+    for (var i = 0; i < 3; i++) {
+      await _tap(t, 'ev.player.doneSet');
+      if (i < 2) await _tap(t, 'ev.player.startNow');
+    }
+    await _tick(t, 6);
+  });
+  shot('5_switch_side', (t) async {
+    await _open(t, SessionPlayerScreen(session: BuiltSession(title: _session().title, items: [_it('split_squat'), _it('squat')])));
+    await _tap(t, 'ev.player.doneSet');
+  });
+  shot('5_rest_camera', (t) async {
+    await _open(t, player(coach: true));
+    await _frames(t, [(3500, 178)]);
+    await _tick(t, 1);
+    for (var i = 0; i < 3; i++) {
+      await _tap(t, 'ev.player.doneSet');
+      if (i < 2) await _tap(t, 'ev.player.startNow');
+    }
+    await _frames(t, [(300, 178)]);
+    await _tick(t, 2);
+  });
+
+  // 6. Duraklatma, ağrı ve çıkış
+  for (final (name, size) in const [('6_pause', protoSize), ('6_pause_small', Size(360, 640))]) {
+    shot(name, (t) async {
+      await _open(t, _Host((c) => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => preview()))), size: size, premium: true);
+      await _startJourney(t);
+      await t.tap(find.byIcon(Icons.close_rounded));
+      await _tick(t, 1);
+      stdout.writeln('BITIR $name: dokunulabilir=${find.text('ev.player.end'.tr()).hitTestable().evaluate().isNotEmpty}');
+    });
+  }
+  // Daha kolay sürümü olan harekette bir seçenek daha çıkar.
+  for (final (name, size, scale) in const [
+    ('6_pause_easier', protoSize, 1.0),
+    ('6_pause_easier_360x800', Size(360, 800), 1.0),
+    ('6_pause_easier_text130', protoSize, 1.3),
+  ]) {
+    shot(name, (t) async {
+      t.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      await _open(t, _Host((c) => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => preview()))), premium: true, size: size);
+      await _startJourney(t);
+      for (var i = 0; i < 8; i++) {
+        await t.tap(find.byIcon(Icons.close_rounded));
+        await _tick(t, 1);
+        if (find.byIcon(Icons.south_rounded).evaluate().isNotEmpty) {
+          final end = find.text('ev.player.end'.tr());
+          stdout.writeln('BITIR $name: dokunulabilir=${end.hitTestable().evaluate().isNotEmpty} kutu=${t.getRect(end)}');
+          return;
+        }
+        await _tap(t, 'ev.player.skipExercise');
+        await _tap(t, 'ev.player.startNow');
+      }
+    });
+  }
+  shot('6_pain', (t) async {
+    await _open(t, _Host((c) => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => preview()))), premium: true);
+    await _startJourney(t);
+    await t.tap(find.byIcon(Icons.close_rounded));
+    await _tick(t, 1);
+    await _tap(t, 'ev.pain.button');
+    await _tick(t, 1);
+  });
+
+  // 7. Sonuç
+  BuiltSession journeySession() =>
+      BuiltSession(programId: BodyProgress.journeyId, sessionIndex: 14, title: _session().title, items: _session().items);
+  Widget summary({int done = 6, bool safety = false, int seconds = 1140}) => SessionSummaryScreen(
+    session: journeySession(),
+    seconds: seconds,
+    workSeconds: seconds * 6 ~/ 10,
+    completedItems: done,
+    stoppedForSafety: safety,
+  );
+  shot('7_summary', (t) => _open(t, summary(), premium: true));
+  shot('7_summary_free', (t) => _open(t, summary()));
+  shot('7_summary_partial', (t) => _open(t, summary(done: 3, seconds: 560), premium: true));
+  shot('7_summary_safety', (t) => _open(t, summary(done: 2, safety: true, seconds: 372), premium: true));
+  shot(
+    '7_camera_result',
+    (t) => _open(
+      t,
+      CoachResultScreen(
+        exercise: uxContent.exercise('squat')!,
+        spec: CoachSpecs.squat,
+        summary: const MovementSummary(
+          specId: 'squat',
+          reps: 8,
+          partialAttempts: 2,
+          durationMs: 64000,
+          activeMs: 60000,
+          trackingCoverage: 0.92,
+          repRecords: [],
+          faultCounts: {'chestUp': 3, 'heelsDown': 1},
+          lowConfidenceFaults: {'heelsDown'},
+          romMetric: 'knee',
+          romValues: [72, 80, 78],
+        ),
+      ),
+    ),
+  );
+}
