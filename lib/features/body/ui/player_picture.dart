@@ -8,6 +8,7 @@ import '../../../evenly/assets/evenly_assets.dart';
 import '../domain/body_models.dart';
 import 'exercise_media.dart';
 import 'player_picture_bounds.dart';
+import 'player_picture_frames.dart';
 
 /// Oynatıcıdaki hareket görseli.
 ///
@@ -17,6 +18,10 @@ import 'player_picture_bounds.dart';
 /// sırası aynen kalır. Maske yoksa fotoğraf olduğu gibi çizilir.
 ///
 /// Kişi hiçbir zaman kırpılmaz ([figureFraction]); yer darsa yalnız boş zemin kısalır.
+///
+/// Üretilmiş karelerde kişi kareden kareye farklı büyüklükte olabilir; her kare, hareketin
+/// ortak ölçeğine göre küçültülüp temas noktası (zemin, ayaklar) yerinde kalarak çizilir
+/// ([frameRect], tool/exercise_frame_scale.py). Oranlar korunur, esnetme ve kırpma yoktur.
 ///
 /// Pozlar [ExerciseMedia] ile aynı ritimde yer değiştirir; "Hareketi azalt" açıksa ya da
 /// [animate] kapalıysa ilk poz durur.
@@ -34,6 +39,21 @@ class PlayerPicture extends StatefulWidget {
   static Rect figureFraction(String id) {
     final (l, t, r, b) = playerPictureBounds[id] ?? (0, 0, 1000, 1000);
     return Rect.fromLTRB(l / 1000, t / 1000, r / 1000, b / 1000);
+  }
+
+  /// [photo] içinde [index]. karenin çizileceği yer.
+  static Rect frameRect(String id, int index, Rect photo) {
+    final t = playerPictureFrames[id];
+    if (t == null || index >= t.length) return photo;
+    final (s, ax, gy) = t[index];
+    if (s >= 1000) return photo;
+    final k = s / 1000, x = ax / 1000, y = gy / 1000;
+    return Rect.fromLTWH(photo.left + x * (1 - k) * photo.width, photo.top + y * (1 - k) * photo.height, photo.width * k, photo.height * k);
+  }
+
+  static bool _scaled(String id, int index) {
+    final t = playerPictureFrames[id];
+    return t != null && index < t.length && t[index].$1 < 1000;
   }
 
   static const _above = 0.012, _below = 0.035; // baş üstü ve ayak altı payı (fotoğraf genişliğine göre)
@@ -129,14 +149,15 @@ class PlayerPictureState extends State<PlayerPicture> with SingleTickerProviderS
     _want = key;
     _allReady = false;
     final paths = EvenlyAssets.exerciseFrames(widget.exercise.id);
-    for (final path in paths) {
+    for (final (index, path) in paths.indexed) {
       final slot = EvenlyAssets.exerciseMask(path);
       final (photo, mask) = await (_load(path, px), EvenlyAssets.has(slot) ? _load(slot.path, 720) : Future<ui.Image?>.value()).wait;
       if (photo == null) {
         mask?.dispose();
         break;
       }
-      final frame = await composePlayerFrame(photo, mask, widget.tint, sideFade: sideFade);
+      // Küçültülen karenin yan kenarları da erir: zeminde dikey çizgi kalmasın.
+      final frame = await composePlayerFrame(photo, mask, widget.tint, sideFade: sideFade || PlayerPicture._scaled(widget.exercise.id, index));
       photo.dispose();
       mask?.dispose();
       if (!mounted || _want != key) return frame.dispose();
@@ -218,7 +239,7 @@ class PlayerPictureState extends State<PlayerPicture> with SingleTickerProviderS
           child: RepaintBoundary(
             child: CustomPaint(
               painter: _StudioPainter(photo, widget.tint),
-              child: CustomPaint(key: const ValueKey('player-picture'), size: size, painter: _FramesPainter(_frames, _clock, photo)),
+              child: CustomPaint(key: const ValueKey('player-picture'), size: size, painter: _FramesPainter(_frames, _clock, photo, widget.exercise.id)),
             ),
           ),
         );
@@ -290,24 +311,33 @@ class _FramesPainter extends CustomPainter {
   final List<ui.Image> frames;
   final Animation<double> clock;
   final Rect photo;
-  _FramesPainter(this.frames, this.clock, this.photo) : super(repaint: clock);
+  final String id;
+  _FramesPainter(this.frames, this.clock, this.photo, this.id) : super(repaint: clock);
 
   @override
   void paint(Canvas canvas, Size size) {
     if (frames.isEmpty) return;
     final dst = photo;
-    void draw(ui.Image i, Paint p) =>
-        canvas.drawImageRect(i, Offset.zero & Size(i.width.toDouble(), i.height.toDouble()), dst, p..filterQuality = FilterQuality.medium);
-    if (frames.length < 2) return draw(frames.first, Paint());
+    void draw(int k, Paint p) {
+      final i = frames[k];
+      canvas.drawImageRect(
+        i,
+        Offset.zero & Size(i.width.toDouble(), i.height.toDouble()),
+        PlayerPicture.frameRect(id, k, dst),
+        p..filterQuality = FilterQuality.medium,
+      );
+    }
+
+    if (frames.length < 2) return draw(0, Paint());
     final x = (clock.value * frames.length) % frames.length;
     final i = x.floor() % frames.length;
     final f = PlayerPicture.poseMix(x - x.floor());
-    if (f == 0 || f == 1) return draw(frames[(i + f.toInt()) % frames.length], Paint());
+    if (f == 0 || f == 1) return draw((i + f.toInt()) % frames.length, Paint());
     // Saydam kenarlı kareler: toplamları hep tam görünür kalsın diye toplanarak karışır.
     canvas.saveLayer(dst, Paint());
-    draw(frames[i], Paint()..color = Color.fromRGBO(0, 0, 0, 1 - f));
+    draw(i, Paint()..color = Color.fromRGBO(0, 0, 0, 1 - f));
     draw(
-      frames[(i + 1) % frames.length],
+      (i + 1) % frames.length,
       Paint()
         ..color = Color.fromRGBO(0, 0, 0, f)
         ..blendMode = BlendMode.plus,
@@ -316,7 +346,7 @@ class _FramesPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_FramesPainter old) => old.frames != frames || old.clock != clock || old.photo != photo;
+  bool shouldRepaint(_FramesPainter old) => old.frames != frames || old.clock != clock || old.photo != photo || old.id != id;
 }
 
 /// Fotoğrafın eriyen kenarlarının arkasında aynı stüdyo sürer: duvar yukarıda söner,
@@ -341,15 +371,7 @@ class _StudioPainter extends CustomPainter {
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           stops: [0, a * 0.5, a, math.max(a, b), math.max(b, c), c + (1 - c) * 0.45, 1],
-          colors: [
-            wall.withValues(alpha: 0),
-            wall.withValues(alpha: 0.5),
-            wall,
-            wall,
-            floor,
-            floor.withValues(alpha: 0.42),
-            floor.withValues(alpha: 0),
-          ],
+          colors: [wall.withValues(alpha: 0), wall.withValues(alpha: 0.5), wall, wall, floor, floor.withValues(alpha: 0.42), floor.withValues(alpha: 0)],
         ).createShader(r),
     );
   }

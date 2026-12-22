@@ -9,6 +9,9 @@ Yeni bir hareket görseli eklenince çalıştırılır:
     pip install numpy opencv-python-headless onnxruntime
     python tool/exercise_masks.py <isnet-general-use.onnx yolu> [kare adı ...]
 
+Ardından tool/exercise_frame_scale.py çalıştırılır: kare ölçeklerini hesaplar ve
+player_picture_bounds.dart dosyasını ölçeklenmiş karelere göre yeniden yazar.
+
 Model (Apache-2.0, uygulamaya girmez):
 https://github.com/danielgatis/rembg/releases/download/v0.0.0/isnet-general-use.onnx
 """
