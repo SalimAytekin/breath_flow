@@ -492,6 +492,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   /// Oynatıcı ve kamera koçu birlikte durur: duraklatmada görülen hareket ne
   /// sayılır ne de devamda eklenir, koç konuşmaz. (Kamera açık kalır.)
   void _setPaused(bool v) {
+    debugPrint('[PAUSE-DBG] setPaused($v) faz=${_c.phase.name} kalan=${_c.remaining}');
     final coach = _coach;
     if (coach != null && coach.paused != v) coach.togglePause();
     if (!v && _recalibrate) {
@@ -517,6 +518,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
 
   Future<void> _openPause() async {
     if (_c.phase == PlayerPhase.done || _pauseOpen) return;
+    debugPrint('[PAUSE-DBG] akış açıldı, sürüm=sonucsuz-kapanis-1');
     _pauseOpen = true;
     _setPaused(true);
     _voice.stop();
@@ -546,6 +548,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
         canSwap: widget.journey != null && _c.item.block == BlockKind.main,
         endNote: _endNote(),
       );
+      debugPrint('[PAUSE-DBG] panel sonucu=$action mounted=$mounted');
       if (!mounted) return false;
       if (action != null && action != PauseAction.resume && action != PauseAction.pain) _log('workout_action', {'action': action.name});
       switch (action) {
@@ -606,6 +609,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   Future<bool> _swapCurrent() async {
     final from = _c.item.exercise;
     final c = await showSwapSheet(context, from: from, options: _alternatives(from.id));
+    debugPrint('[PAUSE-DBG] değiştirme sonucu=${c == null ? 'null' : 'skip=${c.skip} reset=${c.reset} option=${c.option?.exercise.id}'} mounted=$mounted');
     if (!mounted) return true;
     if (c == null) return false;
     final progress = context.read<BodyProgress>();
