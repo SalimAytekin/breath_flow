@@ -1551,6 +1551,10 @@
       "singleNote": "The best length for today, within safe limits"
     },
     "player": {
+      "step": "Step {} of {}",
+      "timeLeft": "{} left",
+      "breatheIn": "Breathe in",
+      "breatheOut": "Breathe out",
       "start": "Start session",
       "coachStart": "Do it with the camera coach",
       "noCamera": "Start without camera",

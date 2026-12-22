@@ -1538,6 +1538,10 @@
       "singleNote": "La duración adecuada para hoy, dentro de límites seguros"
     },
     "player": {
+      "step": "Paso {} de {}",
+      "timeLeft": "quedan {}",
+      "breatheIn": "Inhala",
+      "breatheOut": "Exhala",
       "start": "Start session",
       "coachStart": "Do it with the camera coach",
       "noCamera": "Empezar sin cámara",

@@ -1538,6 +1538,10 @@
       "singleNote": "Die passende Dauer für heute, in sicheren Grenzen"
     },
     "player": {
+      "step": "Schritt {} von {}",
+      "timeLeft": "noch {}",
+      "breatheIn": "Einatmen",
+      "breatheOut": "Ausatmen",
       "start": "Start session",
       "coachStart": "Do it with the camera coach",
       "noCamera": "Ohne Kamera starten",

@@ -1556,6 +1556,10 @@
       "singleNote": "Bugün için en uygun süre, güvenli sınırlar içinde"
     },
     "player": {
+      "step": "Adım {} / {}",
+      "timeLeft": "{} kaldı",
+      "breatheIn": "Nefes al",
+      "breatheOut": "Nefes ver",
       "start": "Seansı başlat",
       "coachStart": "Kamera koçuyla yap",
       "noCamera": "Kamerasız başla",

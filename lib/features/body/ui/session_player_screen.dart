@@ -37,11 +37,10 @@ import '../application/workout_interruptions.dart';
 import '../data/body_content.dart';
 import '../domain/session_builder.dart';
 import 'body_labels.dart';
-import 'exercise_media.dart';
 import 'session_coach_view.dart';
 import 'session_pause.dart';
+import 'session_player_view.dart';
 import 'session_summary_screen.dart';
-import 'package:breathe_flow/utils/locale_case.dart';
 
 class SessionPlayerScreen extends StatefulWidget {
   final BuiltSession session;
@@ -657,7 +656,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
           backgroundColor: EvenlyColors.background,
           body: ListenableBuilder(
             listenable: _c,
-            builder: (context, _) => SafeArea(child: _body(context)),
+            // Kamerasız görünümün zemini ekranın kenarlarına kadar uzanır.
+            builder: (context, _) => _coach != null ? SafeArea(child: _body(context)) : _body(context),
           ),
         ),
       ),
@@ -667,81 +667,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   Widget _body(BuildContext context) {
     final c = _c;
     if (c.items.isEmpty) return const SizedBox.shrink();
-    final it = c.item;
-    final ex = it.exercise;
-    final isWork = c.phase == PlayerPhase.work;
-    final isRest = c.phase == PlayerPhase.rest;
-    final accent = ex.isBreathing ? EvenlyColors.breath : EvenlyColors.move;
-    final h = MediaQuery.of(context).size.height;
-
-    final topBar = Padding(
-          padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-          child: Row(
-            children: [
-              IconButton(
-                tooltip: 'ev.player.pause'.tr(),
-                onPressed: _openPause,
-                icon: const Icon(Icons.close_rounded, color: EvenlyColors.text),
-              ),
-              Expanded(
-                child: Row(
-                  children: [
-                    for (var i = 0; i < c.items.length; i++)
-                      Expanded(
-                        child: Container(
-                          height: 4,
-                          margin: const EdgeInsets.symmetric(horizontal: 1.5),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(2),
-                            color: i < c.itemIndex
-                                ? accent
-                                : i == c.itemIndex
-                                    ? accent.withValues(alpha: 0.5)
-                                    : EvenlyColors.surfaceHigh,
-                          ),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-              IconButton(
-                tooltip: 'ev.player.voice'.tr(),
-                onPressed: _toggleVoice,
-                icon: Icon(_voice.enabled ? Icons.volume_up_rounded : Icons.volume_off_rounded, color: EvenlyColors.textBody),
-              ),
-              if (SessionPlayerScreen.coachAvailable(widget.session))
-                IconButton(
-                  tooltip: 'ev.player.coachToggle'.tr(),
-                  onPressed: _toggleCoach,
-                  icon: Icon(_coach != null ? Icons.videocam_rounded : Icons.videocam_off_rounded,
-                      color: _coach != null ? EvenlyColors.coach : EvenlyColors.textBody),
-                ),
-            ],
-          ),
-        );
-
-    final controls = Padding(
-      padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 0, EvenlySpace.page, 16),
-      child: Row(
-        children: [
-          if (isRest && !c.restIsSideSwitch) ...[
-            Expanded(child: EvButton('ev.player.plus15'.tr(), kind: EvButtonKind.secondary, onPressed: () => c.addRest(15))),
-            const SizedBox(width: 10),
-          ],
-          _RoundButton(icon: Icons.pause_rounded, onTap: _openPause, label: 'ev.player.pause'.tr()),
-          const SizedBox(width: 10),
-          Expanded(
-            flex: 2,
-            child: EvButton(
-              isWork ? (c.isReps ? 'ev.player.doneSet'.tr() : 'ev.player.skip'.tr()) : 'ev.player.startNow'.tr(),
-              icon: isWork ? Icons.check_rounded : Icons.play_arrow_rounded,
-              onPressed: c.skip,
-            ),
-          ),
-        ],
-      ),
-    );
-
+    final ex = c.item.exercise;
     final coach = _coach;
     if (coach != null) {
       // Kamera koçu: AI Koç'un canlı ekran tasarımı, tam ekran.
@@ -763,54 +689,14 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       );
     }
 
-    return Column(
-      children: [
-        topBar,
-        Expanded(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  isRest
-                      ? (c.restIsSideSwitch ? 'ev.player.switchSide'.tr() : 'ev.player.rest'.tr()).upperIn(context)
-                      : isWork
-                          ? 'ev.block.${it.block.name}'.tr().upperIn(context)
-                          : 'ev.player.getReady'.tr().upperIn(context),
-                  style: EvenlyText.overline.copyWith(color: isRest ? EvenlyColors.breath : accent),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 12),
-                if (isRest && !c.restIsSideSwitch)
-                  Text('ev.player.next'.tr(), style: EvenlyText.caption, textAlign: TextAlign.center),
-                Text(ex.name.of(_lang), style: EvenlyText.title, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis),
-                const SizedBox(height: 6),
-                Text(_setLine(c), style: EvenlyText.caption, textAlign: TextAlign.center),
-                const SizedBox(height: 16),
-                if (ex.isBreathing && MindCatalog.forBodyExercise(ex.id) != null)
-                  Center(child: _breathOrb(c, ex, (h * (isWork ? 0.36 : 0.24)).clamp(160.0, 320.0)))
-                else
-                  ExerciseMedia(exercise: ex, height: (h * (isWork ? 0.30 : 0.22)).clamp(140.0, 300.0), animate: true),
-                const SizedBox(height: 18),
-                _counter(c, accent),
-                const SizedBox(height: 10),
-                if (isWork)
-                  Text(ex.cue.of(_lang), style: EvenlyText.body.copyWith(color: EvenlyColors.text), textAlign: TextAlign.center)
-                else if (isRest && !c.restIsSideSwitch)
-                  Text(dosageLabel(it.dosage) + (it.sets > 1 ? ' · ${'ev.player.setOf'.tr(args: ['${c.setIndex + 1}', '${it.sets}'])}' : ''),
-                      style: EvenlyText.caption, textAlign: TextAlign.center),
-                if (it.adaptedFrom != null) ...[
-                  const SizedBox(height: 8),
-                  Text('ev.plan.adaptedFrom'.tr(args: [it.adaptedFrom!.name.of(_lang)]),
-                      style: EvenlyText.small, textAlign: TextAlign.center),
-                ],
-              ],
-            ),
-          ),
-        ),
-        controls,
-      ],
+    return SessionPlayerView(
+      player: c,
+      lang: _lang,
+      voiceOn: _voice.enabled,
+      coachAvailable: SessionPlayerScreen.coachAvailable(widget.session),
+      onPause: _openPause,
+      onVoice: _toggleVoice,
+      onCoach: _toggleCoach,
     );
   }
 
@@ -836,75 +722,5 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     if (it.dosage.perSide) parts.add('ev.player.side'.tr(args: ['${c.side + 1}']));
     if (parts.isEmpty) parts.add(dosageLabel(it.dosage));
     return parts.join(' · ');
-  }
-
-  Widget _counter(SessionPlayerController c, Color accent) {
-    final isWork = c.phase == PlayerPhase.work;
-    if (isWork && c.isReps) {
-      return Column(
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text('${c.reps}', style: EvenlyText.counter.copyWith(color: accent)),
-              Text(' / ${c.dosage.amount}', style: EvenlyText.title.copyWith(color: EvenlyColors.textMuted)),
-            ],
-          ),
-          const SizedBox(height: 6),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Icon(c.cameraReps ? Icons.videocam_rounded : Icons.speed_rounded, size: 14, color: c.cameraReps ? EvenlyColors.coach : EvenlyColors.textFaint),
-              const SizedBox(width: 4),
-              Flexible(
-                  child: Text(c.cameraReps ? 'ev.player.coachCounting'.tr() : 'ev.player.tempoNote'.tr(args: ['${c.dosage.secondsPerRep}']),
-                      style: EvenlyText.small)),
-            ],
-          ),
-          const SizedBox(height: 10),
-          EvProgressBar(c.workProgress, color: accent),
-        ],
-      );
-    }
-    final color = c.phase == PlayerPhase.rest ? EvenlyColors.breath : accent;
-    return Column(
-      children: [
-        Text(_fmt(c.remaining), style: EvenlyText.counter.copyWith(color: color), textAlign: TextAlign.center),
-        if (isWork) ...[const SizedBox(height: 10), EvProgressBar(c.workProgress, color: accent)],
-      ],
-    );
-  }
-
-  String _fmt(int s) {
-    if (s < 60) return '$s';
-    final m = s ~/ 60;
-    final r = s % 60;
-    return '$m:${r.toString().padLeft(2, '0')}';
-  }
-}
-
-class _RoundButton extends StatelessWidget {
-  final IconData icon;
-  final VoidCallback onTap;
-  final String label;
-  const _RoundButton({required this.icon, required this.onTap, required this.label});
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      label: label,
-      child: Material(
-        color: EvenlyColors.surfaceHigh,
-        shape: const CircleBorder(side: BorderSide(color: EvenlyColors.line)),
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          onTap: onTap,
-          child: const SizedBox(width: 56, height: 56, child: Icon(Icons.pause_rounded, color: EvenlyColors.text)),
-        ),
-      ),
-    );
   }
 }
