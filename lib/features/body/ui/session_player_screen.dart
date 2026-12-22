@@ -649,7 +649,12 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   /// false: seçim yapılmadan kapatıldı (geri tuşu, dışarı dokunma).
   Future<bool> _swapCurrent() async {
     final from = _c.item.exercise;
-    final c = await showSwapSheet(context, from: from, options: _alternatives(from.id));
+    final c = await showSwapSheet(
+      context,
+      from: from,
+      options: _alternatives(from.id),
+      currentDose: '${_c.item.sets} × ${dosageLabel(_c.dosage)}',
+    );
     debugPrint('[PAUSE-DBG] değiştirme sonucu=${c == null ? 'null' : 'skip=${c.skip} reset=${c.reset} option=${c.option?.exercise.id}'} mounted=$mounted');
     if (!mounted) return true;
     if (c == null) return false;

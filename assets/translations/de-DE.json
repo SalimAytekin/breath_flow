@@ -1327,7 +1327,7 @@
       "active": "Your active program",
       "finished": "You've completed the program. Well done!",
       "weekSession": "Week {} of {} · {}",
-      "weekSessionShort": "WEEK {} · SESSION {}",
+      "weekSessionShort": "Woche {} · Einheit {}",
       "sessionsDone": "{} of {} sessions done",
       "repeat": "Repeat last session",
       "startNext": "Start next session",
@@ -1582,7 +1582,8 @@
       "startWithCoach": "Mit KI-Coach starten",
       "coachMoves": "Die Kamera erfasst {} Übungen",
       "coachMoves1": "Die Kamera erfasst 1 Übung",
-      "cameraHelp": "Wie funktioniert die Kamera?"
+      "cameraHelp": "Wie funktioniert die Kamera?",
+      "cameraMoves": "Diese Übungen verfolgt die Kamera"
     },
     "voice": {
       "getReady": "Get ready. {}",
@@ -1725,7 +1726,8 @@
       "doneTitle": "Heutiges Training erledigt",
       "doneBody": "Heute {} Trainings · {}. Ruhe gehört auch zum Plan.",
       "extraProgram": "Zusatzprogramm: {} · {}/{} Einheiten",
-      "coachTag": "Mit KI-Coach"
+      "coachTag": "Mit KI-Coach",
+      "gear": "Mir fehlt etwas"
     },
     "progress": {
       "spanWeeks": "{} Wochen",
@@ -2529,7 +2531,12 @@
         "prefer": "Prefer this from now on",
         "moreOften": "Show this more often",
         "remove": "Remove the old one from programs"
-      }
+      },
+      "current": "Aktuelle Übung",
+      "muscles": "Beansprucht: {}",
+      "scopeTitle": "Wie lange soll das gelten?",
+      "prefs": "Gespeicherte Vorlieben",
+      "resetNote": "Löscht deine bisherigen dauerhaften Änderungen."
     },
     "pain": {
       "button": "Pain / discomfort",
@@ -2654,6 +2661,36 @@
       "warmupNote": "Da die Pause lang war, zuerst kurz aufwärmen, dann die Übung, bei der du aufgehört hast.",
       "continue": "Dort weitermachen ({}/{})",
       "restart": "Von vorn beginnen"
+    },
+    "muscle": {
+      "abs": "Bauch",
+      "adductors": "Beininnenseite",
+      "ankle_joint": "Fußgelenke",
+      "biceps": "Bizeps",
+      "breath": "Atemmuskulatur",
+      "calves": "Waden",
+      "chest": "Brust",
+      "forearms": "Unterarme",
+      "front_delts": "vordere Schultern",
+      "glute_med": "seitliches Gesäß",
+      "glutes": "Gesäß",
+      "hamstrings": "Beinrückseite",
+      "hip_flexors": "Hüftbeuger",
+      "hip_joint": "Hüften",
+      "lats": "breiter Rücken",
+      "lower_back": "unterer Rücken",
+      "lumbar": "Lendenwirbelsäule",
+      "neck": "Nacken",
+      "obliques": "seitlicher Bauch",
+      "quads": "Oberschenkelvorderseite",
+      "rear_delts": "hintere Schultern",
+      "shoulder_joint": "Schultergelenke",
+      "side_delts": "seitliche Schultern",
+      "spine": "Wirbelsäule",
+      "thoracic": "Brustwirbelsäule",
+      "triceps": "Trizeps",
+      "upper_back": "oberer Rücken",
+      "wrist_joint": "Handgelenke"
     }
   }
 }

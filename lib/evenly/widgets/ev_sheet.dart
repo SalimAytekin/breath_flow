@@ -31,42 +31,53 @@ class EvSheet extends StatelessWidget {
     final m = MediaQuery.of(context);
     return Theme(
       data: EvenlyTheme.dark,
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(10, m.padding.top + 24, 10, 10 + (m.viewInsets.bottom > 0 ? m.viewInsets.bottom : m.padding.bottom)),
-        child: Align(
-          alignment: Alignment.bottomCenter,
-          heightFactor: 1,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 520),
-            child: Material(
-              type: MaterialType.transparency,
-              child: DecoratedBox(
-                decoration: evPanelDecoration,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 36,
-                        height: 4,
-                        margin: const EdgeInsets.only(top: 10, bottom: 8),
-                        decoration: BoxDecoration(color: const Color(0x4DEDF5EF), borderRadius: BorderRadius.circular(2)),
-                      ),
-                    ),
-                    if (title != null)
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 6, 20, 10),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Semantics(header: true, namesRoute: true, child: Text(title!, style: GlassType.cardTitle)),
-                            if (subtitle != null) ...[const SizedBox(height: 4), Text(subtitle!, style: GlassType.soft)],
-                          ],
+      // Panelin çevresindeki boşluk da "dışarısı"dır: dokununca seçimsiz kapanır.
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        excludeFromSemantics: true,
+        onTap: () => Navigator.maybePop(context),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(10, m.padding.top + 24, 10, 10 + (m.viewInsets.bottom > 0 ? m.viewInsets.bottom : m.padding.bottom)),
+          child: Align(
+            alignment: Alignment.bottomCenter,
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 520),
+              child: Material(
+                type: MaterialType.transparency,
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  excludeFromSemantics: true,
+                  onTap: () {},
+                  child: DecoratedBox(
+                    decoration: evPanelDecoration,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Center(
+                          child: Container(
+                            width: 36,
+                            height: 4,
+                            margin: const EdgeInsets.only(top: 10, bottom: 8),
+                            decoration: BoxDecoration(color: const Color(0x4DEDF5EF), borderRadius: BorderRadius.circular(2)),
+                          ),
                         ),
-                      ),
-                    Flexible(child: Padding(padding: padding ?? const EdgeInsets.fromLTRB(20, 0, 20, 18), child: child)),
-                  ],
+                        if (title != null)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(20, 6, 20, 10),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Semantics(header: true, namesRoute: true, child: Text(title!, style: GlassType.cardTitle)),
+                                if (subtitle != null) ...[const SizedBox(height: 4), Text(subtitle!, style: GlassType.soft)],
+                              ],
+                            ),
+                          ),
+                        Flexible(child: Padding(padding: padding ?? const EdgeInsets.fromLTRB(20, 0, 20, 18), child: child)),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
@@ -130,10 +141,7 @@ class EvSheetOption extends StatelessWidget {
                   ],
                 ),
               ),
-              if (trailing != null)
-                trailing!
-              else if (selected)
-                const Icon(Icons.check_circle_rounded, color: GlassColors.mint, size: 24),
+              if (trailing != null) trailing! else if (selected) const Icon(Icons.check_circle_rounded, color: GlassColors.mint, size: 24),
             ],
           ),
         ),

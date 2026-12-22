@@ -13,7 +13,7 @@ Başka bir oturum buradan devam edebilir: aşamalar sırayla, "Sıradaki görev"
 | 2.1 · Oynatıcı kontrolü | Bitti (telefonda doğrulama bekliyor) |
 | 3 · Kamera koçu | Bitti (gerçek kamerayla doğrulama bekliyor) |
 | 4 · Antrenman sonuçları | Bitti |
-| 5 · Önizleme ve hareket değiştirme | Bekliyor |
+| 5 · Önizleme ve hareket değiştirme | Tamamlandı |
 | 6 · Body alt ekranları | Bekliyor |
 | 7 · Mind alt ekranları | Bekliyor |
 | 8 · İlerleme alt ekranları | Bekliyor |
@@ -86,3 +86,14 @@ kalan çeviri anahtarı testi düşürür. Görüntüler test motorundandır, ge
 - **Test:** Sonuç testleri 15, duraklatma ve ücretsiz hak testleriyle birlikte geçti.
 - **Görseller:** `redesign_complete/04_results/`. Eksik görsel yok.
 - **Gerçek cihazda:** yaprağın büyüme hareketinin akıcılığı.
+
+## Aşama 5 — Antrenman önizleme ve hareket değiştirme
+
+- **Durum:** Tamamlandı.
+- **Tamamlanan işler:** Önizleme, seansın kendi fotoğrafıyla açılır (yolculukta günün odağı, programda programın fotoğrafı). Ad, hafta ve aşama, hareket sayısı ve kalori tek satırda; süre seçimi üç düğme; ısınma, ana bölüm ve soğuma ayrı başlıklarda. Hareket görselleri kırpılmadan ve daha büyük; adlar tam okunur, doz adın altında. Kamera desteği satır satır tekrarlanmaz: "Kamera N hareketi takip eder" satırına dokununca liste açılır. Kalori ve güvenlik açıklaması listenin sonunda. Ekipman seçenekleri "Ekipmanım eksik" ile açılır. Değiştirme penceresinde şu anki hareket üstte kalır, seçilen hareket yerinde büyür (tam görsel, çalışan kaslar, ipucu); kapsam varsayılanı "Yalnız bugün"; "Bugün atla" ile kalıcı tercihleri sıfırlama ayrı yerlerdedir.
+- **Değiştirilen dosyalar:** `session_preview_screen.dart`, `journey_v2_widgets.dart`, `body_common.dart` (ExerciseTile, ExerciseThumb), `body_labels.dart` (muscleLabels), `evenly_widgets.dart` (EvScene saydama söner), `ev_sheet.dart` (pencerenin dışına dokununca kapanır).
+- **Davranış:** Öneri motoru, süre üretimi, kilit ve kamera hakkı kuralları aynıdır.
+- **Düzeltilen hata:** Yeni ortak pencerede kenar boşluğuna dokunmak pencereyi kapatmıyordu.
+- **Test sonuçları:** `test/evenly` çalıştırıldı; bulunan 7 hata (çeviri haritası, pencere dışına dokunma) düzeltildi ve o dosyalar yeniden çalıştırılınca geçti.
+- **Görsel çıktılar:** `redesign_complete/05_preview/`.
+- **Gerçek cihazda doğrulanacaklar:** Değiştirme penceresinde kaydırma ve sürükleyip kapatma hissi.

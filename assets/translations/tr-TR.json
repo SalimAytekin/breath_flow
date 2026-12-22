@@ -1345,7 +1345,7 @@
       "active": "Aktif programın",
       "finished": "Programı tamamladın. Tebrikler!",
       "weekSession": "Hafta {} / {} · {}",
-      "weekSessionShort": "HAFTA {} · SEANS {}",
+      "weekSessionShort": "Hafta {} · Seans {}",
       "sessionsDone": "{} / {} seans tamamlandı",
       "repeat": "Son seansı tekrarla",
       "startNext": "Sıradaki seansı başlat",
@@ -1600,7 +1600,8 @@
       "startWithCoach": "AI Koç ile başla",
       "coachMoves": "Kamera {} hareketi takip eder",
       "coachMoves1": "Kamera 1 hareketi takip eder",
-      "cameraHelp": "Kamera nasıl çalışır?"
+      "cameraHelp": "Kamera nasıl çalışır?",
+      "cameraMoves": "Kameranın takip ettikleri"
     },
     "voice": {
       "getReady": "Hazırlan. {}",
@@ -1743,7 +1744,8 @@
       "doneTitle": "Bugünkü antrenman tamam",
       "doneBody": "Bugün {} antrenman · {}. Dinlenmek de planın parçası.",
       "extraProgram": "Ek program: {} · {}/{} seans",
-      "coachTag": "AI Koç destekli"
+      "coachTag": "AI Koç destekli",
+      "gear": "Ekipmanım eksik"
     },
     "progress": {
       "spanWeeks": "{} hafta",
@@ -2547,7 +2549,12 @@
         "prefer": "Bundan sonra bunu tercih et",
         "moreOften": "Bunu daha sık göster",
         "remove": "Eskisini programlardan çıkar"
-      }
+      },
+      "current": "Şu anki hareket",
+      "muscles": "Çalışan kaslar: {}",
+      "scopeTitle": "Ne kadar geçerli olsun?",
+      "prefs": "Kalıcı tercihler",
+      "resetNote": "Daha önce kalıcı yaptığın değişiklikler silinir."
     },
     "pain": {
       "button": "Ağrı / rahatsızlık",
@@ -2672,6 +2679,36 @@
       "warmupNote": "Ara uzadığı için önce kısa bir ısınma, sonra kaldığın hareket.",
       "continue": "Kaldığın yerden devam et ({}/{})",
       "restart": "Baştan başla"
+    },
+    "muscle": {
+      "abs": "karın",
+      "adductors": "iç bacak",
+      "ankle_joint": "ayak bileği",
+      "biceps": "ön kol üstü (biceps)",
+      "breath": "nefes kasları",
+      "calves": "baldır",
+      "chest": "göğüs",
+      "forearms": "ön kol",
+      "front_delts": "ön omuz",
+      "glute_med": "yan kalça",
+      "glutes": "kalça",
+      "hamstrings": "arka bacak",
+      "hip_flexors": "kalça önü",
+      "hip_joint": "kalça eklemi",
+      "lats": "geniş sırt",
+      "lower_back": "bel",
+      "lumbar": "bel omurgası",
+      "neck": "boyun",
+      "obliques": "yan karın",
+      "quads": "ön bacak",
+      "rear_delts": "arka omuz",
+      "shoulder_joint": "omuz eklemi",
+      "side_delts": "yan omuz",
+      "spine": "omurga",
+      "thoracic": "üst sırt omurgası",
+      "triceps": "arka kol (triceps)",
+      "upper_back": "üst sırt",
+      "wrist_joint": "el bileği"
     }
   }
 }

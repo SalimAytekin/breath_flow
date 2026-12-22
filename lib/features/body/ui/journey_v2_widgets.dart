@@ -3,7 +3,9 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
+import '../../../evenly/widgets/ev_sheet.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../domain/body_models.dart';
 import '../domain/journey_v2/engine.dart';
@@ -13,23 +15,33 @@ import '../domain/journey_v2/swap.dart';
 import '../domain/journey_v2/volume.dart' show volumeGroups;
 import 'body_common.dart';
 import 'body_labels.dart';
-import 'package:breathe_flow/utils/locale_case.dart';
+import 'player_picture.dart';
+import 'session_player_view.dart' show playerStudio;
 
 /// Günün uyarlaması: enerji ve bugün eksik ekipman (K-34). Varsayılan seansı değiştirmez.
-class ReadinessRow extends StatelessWidget {
+class ReadinessRow extends StatefulWidget {
   final Readiness today;
   final Set<Equipment> gear;
   final ValueChanged<Readiness> onChanged;
   const ReadinessRow({super.key, required this.today, required this.gear, required this.onChanged});
 
   @override
+  State<ReadinessRow> createState() => _ReadinessRowState();
+}
+
+class _ReadinessRowState extends State<ReadinessRow> {
+  /// Ekipmanlar yalnız istenince açılır; biri eksikse açık kalır.
+  bool _gear = false;
+
+  @override
   Widget build(BuildContext context) {
+    final today = widget.today, gear = widget.gear, onChanged = widget.onChanged;
     final optional = gear.where((e) => e != Equipment.none && e != Equipment.wall).toList();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('ev.today.title'.tr().upperIn(context), style: EvenlyText.overline.copyWith(color: EvenlyColors.textFaint)),
-        const SizedBox(height: 8),
+        Text('ev.today.title'.tr(), style: GlassType.strong(15)),
+        const SizedBox(height: 10),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -40,17 +52,20 @@ class ReadinessRow extends StatelessWidget {
               selected: today.energy == Energy.low,
               onTap: () => onChanged(today.copyWith(energy: today.energy == Energy.low ? Energy.normal : Energy.low)),
             ),
-            for (final e in optional)
-              EvChip(
-                'ev.today.noGear'.tr(args: [e.label]),
-                icon: Icons.do_not_disturb_on_outlined,
-                selected: today.missing.contains(e),
-                onTap: () {
-                  final m = {...today.missing};
-                  m.contains(e) ? m.remove(e) : m.add(e);
-                  onChanged(today.copyWith(missing: m));
-                },
-              ),
+            if (optional.length > 1 && today.missing.isEmpty && !_gear)
+              EvChip('ev.today.gear'.tr(), icon: Icons.fitness_center_rounded, onTap: () => setState(() => _gear = true))
+            else
+              for (final e in optional)
+                EvChip(
+                  'ev.today.noGear'.tr(args: [e.label]),
+                  icon: Icons.do_not_disturb_on_outlined,
+                  selected: today.missing.contains(e),
+                  onTap: () {
+                    final m = {...today.missing};
+                    m.contains(e) ? m.remove(e) : m.add(e);
+                    onChanged(today.copyWith(missing: m));
+                  },
+                ),
           ],
         ),
       ],
@@ -65,10 +80,7 @@ class JourneyNotesCard extends StatelessWidget {
 
   static String text(JourneyNote n) {
     final args = [
-      for (final a in n.args)
-        Goal.values.any((g) => g.name == a)
-            ? 'ev.goal.$a'.tr()
-            : (volumeGroups.contains(a) ? 'ev.muscleGroup.$a'.tr() : a),
+      for (final a in n.args) Goal.values.any((g) => g.name == a) ? 'ev.goal.$a'.tr() : (volumeGroups.contains(a) ? 'ev.muscleGroup.$a'.tr() : a),
     ];
     return 'ev.${n.key}'.tr(args: [args.join(', ')]);
   }
@@ -76,31 +88,25 @@ class JourneyNotesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (notes.isEmpty) return const SizedBox.shrink();
-    return EvCard(
-      color: EvenlyColors.surfaceMove,
-      padding: const EdgeInsets.all(14),
-      radius: EvenlySpace.radiusTile,
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Icon(Icons.info_outline_rounded, color: EvenlyColors.move, size: 20),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                for (final n in notes)
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Text(text(n), style: EvenlyText.small.copyWith(color: EvenlyColors.textBody)),
-                  ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
+    return Column(children: [for (final n in notes) SessionNote(text(n))]);
   }
+}
+
+/// Seansın bir açıklaması: simge ve metin, kutusuz.
+class SessionNote extends StatelessWidget {
+  final String text;
+  final IconData icon;
+  final Color color;
+  const SessionNote(this.text, {super.key, this.icon = Icons.info_outline_rounded, this.color = GlassColors.mintText});
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 5),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [Icon(icon, color: color, size: 20), const SizedBox(width: 12), Expanded(child: Text(text, style: GlassType.body))],
+    ),
+  );
 }
 
 /// Değiştirme sayfasının sonucu.
@@ -117,21 +123,26 @@ class SwapChoice {
 }
 
 /// Hareket değiştirme: en uygun 3–5 seçenek, "Tüm uygun hareketleri gör", kapsam.
-Future<SwapChoice?> showSwapSheet(BuildContext context, {required Exercise from, required List<SwapOption> options, bool persist = true}) {
-  return showModalBottomSheet<SwapChoice>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: EvenlyColors.surface,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-    builder: (_) => _SwapSheet(from: from, options: options, persist: persist),
-  );
-}
+/// Seçilen hareket yerinde açılır: büyük görsel, çalışan kaslar ve ana ipucu.
+Future<SwapChoice?> showSwapSheet(
+  BuildContext context, {
+  required Exercise from,
+  required List<SwapOption> options,
+  bool persist = true,
+  String? currentDose,
+}) => showEvSheet<SwapChoice>(
+  context,
+  title: 'ev.swap.title'.tr(),
+  padding: EdgeInsets.zero,
+  builder: (_) => _SwapSheet(from: from, options: options, persist: persist, currentDose: currentDose),
+);
 
 class _SwapSheet extends StatefulWidget {
   final Exercise from;
   final List<SwapOption> options;
   final bool persist;
-  const _SwapSheet({required this.from, required this.options, required this.persist});
+  final String? currentDose;
+  const _SwapSheet({required this.from, required this.options, required this.persist, this.currentDose});
 
   @override
   State<_SwapSheet> createState() => _SwapSheetState();
@@ -145,74 +156,201 @@ class _SwapSheetState extends State<_SwapSheet> {
   @override
   Widget build(BuildContext context) {
     final lang = evLang(context);
-    final shown = _all ? widget.options : widget.options.take(swapTopCount).toList();
-    return SafeArea(
-      child: ConstrainedBox(
-        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.86),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('ev.swap.title'.tr(), style: EvenlyText.heading, textAlign: TextAlign.center),
-              const SizedBox(height: 4),
-              Text('ev.swap.sub'.tr(args: [widget.from.name.of(lang)]), style: EvenlyText.small, textAlign: TextAlign.center),
-              const SizedBox(height: 12),
-              if (widget.options.isEmpty)
+    final options = widget.options;
+    final shown = _all ? options : options.take(swapTopCount).toList();
+    const side = EdgeInsets.symmetric(horizontal: 20);
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Flexible(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Karşılaştırma için şu anki hareket en üstte durur.
                 Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Text('ev.swap.none'.tr(), style: EvenlyText.body, textAlign: TextAlign.center),
-                )
-              else
-                Flexible(
-                  child: ListView(
-                    shrinkWrap: true,
+                  padding: side,
+                  child: Row(
                     children: [
-                      for (final o in shown)
-                        ExerciseTile(
-                          exercise: o.exercise,
-                          note: [
-                            '${o.dose.sets} × ${dosageLabel(o.dose.dosageOf(o.exercise))}',
-                            if (o.reasons.contains('muscles')) 'ev.swap.why.muscles'.tr() else if (o.reasons.contains('pattern')) 'ev.swap.why.pattern'.tr(),
-                          ].join(' · '),
-                          onTap: () => setState(() => _picked = o),
-                          trailing: Icon(
-                            _picked == o ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-                            color: _picked == o ? EvenlyColors.move : EvenlyColors.textFaint,
-                          ),
+                      ExerciseThumb(widget.from, width: 76),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('ev.swap.current'.tr(), style: GlassType.soft),
+                            Text(widget.from.name.of(lang), style: GlassType.strong(16)),
+                            if (widget.currentDose != null) Text(widget.currentDose!, style: GlassType.soft),
+                          ],
                         ),
-                      if (!_all && widget.options.length > swapTopCount)
-                        TextButton(onPressed: () => setState(() => _all = true), child: Text('ev.swap.seeAll'.tr(args: ['${widget.options.length}']))),
+                      ),
                     ],
                   ),
                 ),
-              if (_picked != null && widget.persist) ...[
-                const SizedBox(height: 10),
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: [
-                    for (final sc in SwapScope.values)
-                      EvChip('ev.swap.scope.${sc.name}'.tr(), selected: _scope == sc, onTap: () => setState(() => _scope = sc)),
-                  ],
-                ),
+                const SizedBox(height: 14),
+                if (options.isEmpty)
+                  Padding(padding: side, child: Text('ev.swap.none'.tr(), style: GlassType.body.copyWith(fontSize: 16)))
+                else
+                  for (final o in shown)
+                    _SwapRow(option: o, from: widget.from, picked: _picked == o, onTap: () => setState(() => _picked = _picked == o ? null : o)),
+                if (!_all && options.length > swapTopCount)
+                  Padding(
+                    padding: side,
+                    child: EvTextButton('ev.swap.seeAll'.tr(args: ['${options.length}']), onPressed: () => setState(() => _all = true)),
+                  ),
+                if (widget.persist)
+                  // Kalıcı tercihleri silmek bugünkü seçimden ayrı durur.
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('ev.swap.prefs'.tr(), style: GlassType.strong(14)),
+                        Text('ev.swap.resetNote'.tr(), style: GlassType.soft),
+                        TextButton(
+                          style: TextButton.styleFrom(padding: EdgeInsets.zero, foregroundColor: GlassColors.mintText),
+                          onPressed: () => Navigator.pop(context, const SwapChoice(reset: true)),
+                          child: Text('ev.swap.reset'.tr(), style: GlassType.strong(14).copyWith(color: GlassColors.mintText)),
+                        ),
+                      ],
+                    ),
+                  ),
               ],
-              const SizedBox(height: 12),
-              EvButton(
-                'ev.swap.apply'.tr(),
-                icon: Icons.swap_horiz_rounded,
-                onPressed: _picked == null ? null : () => Navigator.pop(context, SwapChoice(option: _picked, scope: _scope)),
-              ),
-              const SizedBox(height: 8),
-              EvButton('ev.swap.skipToday'.tr(),
-                  kind: EvButtonKind.secondary, icon: Icons.skip_next_rounded, onPressed: () => Navigator.pop(context, const SwapChoice(skip: true))),
-              if (widget.persist)
-                TextButton(
-                  onPressed: () => Navigator.pop(context, const SwapChoice(reset: true)),
-                  child: Text('ev.swap.reset'.tr(), style: EvenlyText.small),
+            ),
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 10),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (_picked != null && widget.persist) ...[
+                _ScopeRow(scope: _scope, onChanged: (v) => setState(() => _scope = v)),
+                const SizedBox(height: 8),
+              ],
+              if (options.isNotEmpty)
+                EvButton(
+                  'ev.swap.apply'.tr(),
+                  icon: Icons.swap_horiz_rounded,
+                  onPressed: _picked == null ? null : () => Navigator.pop(context, SwapChoice(option: _picked, scope: _scope)),
                 ),
+              if (options.isEmpty)
+                EvButton(
+                  'ev.swap.skipToday'.tr(),
+                  icon: Icons.skip_next_rounded,
+                  onPressed: () => Navigator.pop(context, const SwapChoice(skip: true)),
+                )
+              else
+                EvTextButton('ev.swap.skipToday'.tr(), onPressed: () => Navigator.pop(context, const SwapChoice(skip: true))),
             ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+/// Kapsam: "Yalnız bugün" seçili başlar; dokununca kalıcı seçenekler açılır.
+class _ScopeRow extends StatelessWidget {
+  final SwapScope scope;
+  final ValueChanged<SwapScope> onChanged;
+  const _ScopeRow({required this.scope, required this.onChanged});
+
+  @override
+  Widget build(BuildContext context) => EvSheetOption(
+    icon: scope == SwapScope.today ? Icons.today_rounded : Icons.push_pin_outlined,
+    title: 'ev.swap.scope.${scope.name}'.tr(),
+    subtitle: 'ev.swap.scopeTitle'.tr(),
+    trailing: const Icon(Icons.unfold_more_rounded, color: GlassColors.textSoft),
+    onTap: () async {
+      final v = await showEvSheet<SwapScope>(
+        context,
+        title: 'ev.swap.scopeTitle'.tr(),
+        builder:
+            (c) => SingleChildScrollView(
+              child: Column(
+                children: [
+                  for (final s in SwapScope.values)
+                    EvSheetOption(title: 'ev.swap.scope.${s.name}'.tr(), selected: s == scope, onTap: () => Navigator.pop(c, s)),
+                ],
+              ),
+            ),
+      );
+      if (v != null) onChanged(v);
+    },
+  );
+}
+
+class _SwapRow extends StatelessWidget {
+  final SwapOption option;
+  final Exercise from;
+  final bool picked;
+  final VoidCallback onTap;
+  const _SwapRow({required this.option, required this.from, required this.picked, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    final lang = evLang(context);
+    final o = option, e = o.exercise;
+    final why = o.reasons.contains('muscles') ? 'muscles' : (o.reasons.contains('pattern') ? 'pattern' : null);
+    final info = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(e.name.of(lang), style: GlassType.strong(17).copyWith(height: 1.25)),
+        const SizedBox(height: 2),
+        Text('${o.dose.sets} × ${dosageLabel(o.dose.dosageOf(e))}', style: GlassType.strong(14).copyWith(color: GlassColors.mintText)),
+        Text([levelLabel(e.level), if (why != null) 'ev.swap.why.$why'.tr()].join(' · '), style: GlassType.soft),
+      ],
+    );
+    final mark = Icon(
+      picked ? Icons.check_circle_rounded : Icons.radio_button_off_rounded,
+      color: picked ? GlassColors.mint : GlassColors.textSoft,
+      size: 26,
+    );
+    return Semantics(
+      button: true,
+      selected: picked,
+      child: Material(
+        color: picked ? const Color(0x1F9EE1B9) : Colors.transparent,
+        child: InkWell(
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 9),
+            child: AnimatedSize(
+              duration: evReduceMotion(context) ? const Duration(milliseconds: 1) : const Duration(milliseconds: 240),
+              curve: Curves.easeOutCubic,
+              alignment: Alignment.topCenter,
+              child:
+                  picked
+                      ? Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          LayoutBuilder(
+                            builder:
+                                (context, c) => ClipRRect(
+                                  borderRadius: BorderRadius.circular(18),
+                                  child: SizedBox(
+                                    height: (PlayerPicture.fullHeight(e.id, c.maxWidth)).clamp(0.0, 230.0),
+                                    child: PlayerPicture(exercise: e, tint: playerStudio),
+                                  ),
+                                ),
+                          ),
+                          const SizedBox(height: 12),
+                          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: info), const SizedBox(width: 10), mark]),
+                          if (e.primaryMuscles.isNotEmpty) ...[
+                            const SizedBox(height: 8),
+                            Text('ev.swap.muscles'.tr(args: [muscleLabels(e.primaryMuscles)]), style: GlassType.body),
+                          ],
+                          const SizedBox(height: 4),
+                          Text(e.cue.of(lang), style: GlassType.body),
+                        ],
+                      )
+                      : Row(
+                        children: [ExerciseThumb(e, width: 108), const SizedBox(width: 14), Expanded(child: info), const SizedBox(width: 10), mark],
+                      ),
+            ),
           ),
         ),
       ),
@@ -242,28 +380,35 @@ class ScreeningQuestions extends StatelessWidget {
         for (final q in ScreeningQ.values)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Row(children: [
-              Expanded(child: Text('ev.screen.q.${q.name}'.tr(), style: EvenlyText.body.copyWith(color: EvenlyColors.text))),
-              const SizedBox(width: 8),
-              EvChip('ev.screen.yes'.tr(), selected: yes.contains(q), onTap: () => onToggle(q)),
-            ]),
+            child: Row(
+              children: [
+                Expanded(child: Text('ev.screen.q.${q.name}'.tr(), style: EvenlyText.body.copyWith(color: EvenlyColors.text))),
+                const SizedBox(width: 8),
+                EvChip('ev.screen.yes'.tr(), selected: yes.contains(q), onTap: () => onToggle(q)),
+              ],
+            ),
           ),
         if (r != ScreeningResult.clear) ...[
           const SizedBox(height: 10),
           EvCard(
             color: EvenlyColors.surfaceBreath,
             borderColor: EvenlyColors.breath.withValues(alpha: 0.35),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(r == ScreeningResult.needsClearance ? 'ev.screen.needsClearance'.tr() : 'ev.screen.conservative'.tr(),
-                  style: EvenlyText.body.copyWith(color: EvenlyColors.text)),
-              if (r == ScreeningResult.needsClearance)
-                CheckboxListTile(
-                  contentPadding: EdgeInsets.zero,
-                  value: cleared,
-                  onChanged: (v) => onCleared(v ?? false),
-                  title: Text('ev.screen.cleared'.tr(), style: EvenlyText.small),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  r == ScreeningResult.needsClearance ? 'ev.screen.needsClearance'.tr() : 'ev.screen.conservative'.tr(),
+                  style: EvenlyText.body.copyWith(color: EvenlyColors.text),
                 ),
-            ]),
+                if (r == ScreeningResult.needsClearance)
+                  CheckboxListTile(
+                    contentPadding: EdgeInsets.zero,
+                    value: cleared,
+                    onChanged: (v) => onCleared(v ?? false),
+                    title: Text('ev.screen.cleared'.tr(), style: EvenlyText.small),
+                  ),
+              ],
+            ),
           ),
         ],
       ],
@@ -281,31 +426,36 @@ Future<ScreeningResult?> showScreeningSheet(BuildContext context) {
     isScrollControlled: true,
     backgroundColor: EvenlyColors.surface,
     shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-    builder: (ctx) => StatefulBuilder(
-      builder: (ctx, set) => SafeArea(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.9),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                ScreeningQuestions(
-                  yes: yes,
-                  cleared: cleared,
-                  onToggle: (q) => set(() => yes.contains(q) ? yes.remove(q) : yes.add(q)),
-                  onCleared: (v) => set(() => cleared = v),
+    builder:
+        (ctx) => StatefulBuilder(
+          builder:
+              (ctx, set) => SafeArea(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.9),
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        ScreeningQuestions(
+                          yes: yes,
+                          cleared: cleared,
+                          onToggle: (q) => set(() => yes.contains(q) ? yes.remove(q) : yes.add(q)),
+                          onCleared: (v) => set(() => cleared = v),
+                        ),
+                        const SizedBox(height: 14),
+                        EvButton(
+                          'ev.common.save'.tr(),
+                          onPressed: () {
+                            final r = evaluateScreening(yes);
+                            Navigator.pop(ctx, r == ScreeningResult.needsClearance && cleared ? ScreeningResult.cleared : r);
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
-                const SizedBox(height: 14),
-                EvButton('ev.common.save'.tr(), onPressed: () {
-                  final r = evaluateScreening(yes);
-                  Navigator.pop(ctx, r == ScreeningResult.needsClearance && cleared ? ScreeningResult.cleared : r);
-                }),
-              ],
-            ),
-          ),
+              ),
         ),
-      ),
-    ),
   );
 }

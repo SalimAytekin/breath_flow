@@ -73,6 +73,9 @@ extension PositionUi on Position {
 
 String levelLabel(int level) => 'ev.level.$level'.tr();
 
+/// Çalışan kaslar, gündelik adlarıyla: "ön bacak, kalça".
+String muscleLabels(Iterable<String> ids) => ids.map((m) => 'ev.muscle.$m'.tr()).toSet().join(', ');
+
 String areaLabel(String area) {
   final key = 'ev.area.$area';
   final v = key.tr();

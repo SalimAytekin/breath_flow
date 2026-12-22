@@ -7,7 +7,10 @@ import '../../../evenly/access/free_tier.dart';
 import '../../../evenly/intro/ev_intros.dart';
 import '../../coach/application/coach_support.dart';
 import '../domain/session_options.dart';
+import '../../../evenly/assets/evenly_assets.dart';
+import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
+import '../../../evenly/widgets/ev_sheet.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
 import '../domain/energy.dart';
@@ -21,8 +24,8 @@ import '../domain/journey_v2/readiness.dart';
 import '../domain/journey_v2/screening.dart';
 import '../domain/journey_v2/swap.dart';
 import 'journey_v2_widgets.dart';
+import 'journey_widgets.dart' show dayFocusImage;
 import 'session_player_screen.dart';
-import 'package:breathe_flow/utils/locale_case.dart';
 
 /// Seans önizleme: süre seçimi (kısa / standart / uzun), uyarlama bilgisi ve
 /// hareket listesi. Süre etikete yazılmaz, kurulan seanstan hesaplanır.
@@ -32,9 +35,7 @@ class SessionPreviewScreen extends StatefulWidget {
   const SessionPreviewScreen({super.key, required Program this.program, required this.sessionIndex});
 
   /// Hedef Yolculuğu'nun sıradaki seansı.
-  const SessionPreviewScreen.journey({super.key})
-      : program = null,
-        sessionIndex = 0;
+  const SessionPreviewScreen.journey({super.key}) : program = null, sessionIndex = 0;
 
   bool get isJourney => program == null;
 
@@ -59,8 +60,15 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
 
   List<SwapOption> _alternatives(JourneySession s, String from, Readiness today, {bool afterDiscomfort = false}) {
     final progress = context.read<BodyProgress>();
-    return journeyEngineV2(context).alternatives(journeyUserOf(context.read<BodyProfile>()), progress.journeyHistory(), s, progress.journeyIndex, from,
-        today: today, afterDiscomfort: afterDiscomfort);
+    return journeyEngineV2(context).alternatives(
+      journeyUserOf(context.read<BodyProfile>()),
+      progress.journeyHistory(),
+      s,
+      progress.journeyIndex,
+      from,
+      today: today,
+      afterDiscomfort: afterDiscomfort,
+    );
   }
 
   String? _idAt(JourneySession s, String key) {
@@ -89,7 +97,7 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
   Future<void> _swap(JourneySession s, BuiltItem it) async {
     final progress = context.read<BodyProgress>();
     final options = _alternatives(s, it.exercise.id, _todayFor(_length));
-    final c = await showSwapSheet(context, from: it.exercise, options: options);
+    final c = await showSwapSheet(context, from: it.exercise, options: options, currentDose: _dose(it));
     if (c == null || !mounted) return;
     final key = s.infoFor(it.exercise.id)?.slot ?? it.exercise.id;
     if (c.reset) {
@@ -108,6 +116,18 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
     setState(() => _ops.add((key, o.exercise.id)));
   }
 
+  static String _dose(BuiltItem it) => it.sets > 1 ? '${it.sets} × ${dosageLabel(it.dosage)}' : dosageLabel(it.dosage);
+
+  Future<void> _start(BuiltSession s, JourneySession? js, {required bool camera}) async {
+    final nav = Navigator.of(context);
+    await SessionPlayerScreen.beforeStart(context);
+    if (!mounted) return;
+    final coach = camera && await SessionPlayerScreen.wantsCoach(context, s);
+    nav.pushReplacement(
+      EvPageRoute(builder: (_) => SessionPlayerScreen(session: s, coach: coach, journey: js, lowEnergy: js != null && _today.energy == Energy.low)),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final lang = evLang(context);
@@ -117,9 +137,10 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
     final v2Sessions = v2 ? {for (final l in SessionLength.values) l: _v2For(l)} : null;
     final sessions = {
       for (final l in SessionLength.values)
-        l: v2Sessions != null
-            ? v2Sessions[l]!.built
-            : (p == null ? buildJourneySession(context, length: l) : buildFor(context, p, widget.sessionIndex, length: l))
+        l:
+            v2Sessions != null
+                ? v2Sessions[l]!.built
+                : (p == null ? buildJourneySession(context, length: l) : buildFor(context, p, widget.sessionIndex, length: l)),
     };
     // Aynı içerik ve dozu veren uzunluklar tek seçenek olur; seçim ve oynatıcı
     // aynı seansı kullanır (UX V2 · D4).
@@ -139,253 +160,251 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
     final withCoach = s.items.isNotEmpty && SessionPlayerScreen.coachAvailable(s);
     final coachText = !premium && withCoach ? coachAllowanceText(context, context.watch<CoachAccess>(), false) : null;
     final levelChanges = js == null ? const <ItemInfo>[] : js.info.where((i) => i.levelChange != 0).toList();
+    final slot = p != null ? EvenlyAssets.program(p.id) : dayFocusImage(plan!.week[(js?.day ?? pos!.day).clamp(0, plan.week.length - 1)]);
+    final eyebrow =
+        p != null
+            ? (p.isPlan
+                ? 'ev.plan.weekSessionShort'.tr(args: ['${widget.sessionIndex ~/ p.sessionsPerWeek + 1}', '${widget.sessionIndex + 1}'])
+                : null)
+            : js != null
+            ? [
+              'ev.journey.weekN'.tr(args: ['${js.week + 1}']),
+              'ev.journey.phase.${plan!.phaseAt(js.week).phase.name}'.tr(),
+              if (js.deload) 'ev.journey.recovery'.tr(),
+            ].join(' · ')
+            : [
+              'ev.journey.weekN'.tr(args: ['${pos!.week + 1}']),
+              'ev.journey.phase.${plan!.phaseAt(pos.week).phase.name}'.tr(),
+              if (plan.isRecoveryWeek(pos.week)) 'ev.journey.recovery'.tr(),
+            ].join(' · ');
+    final open = !blocked;
+    final kcalShown = premium || progress.kcalFreeForNext;
+    final kcal = EnergyEstimate.display(EnergyEstimate.forItems(s.items, basis: context.watch<BodyProfile>().energyBasis));
+    final height = MediaQuery.sizeOf(context).height;
+    final photo = (height * 0.40).clamp(250.0, 380.0);
     return EvPage(
       title: p?.name.of(lang) ?? 'ev.journey.title'.tr(),
-      bottom: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (locked)
-          EvButton('ev.pay.unlockStart'.tr(), icon: Icons.lock_open_rounded, onPressed: s.items.isEmpty ? null : () => showEvenlyPremium(context, source: source))
-        else
-        EvButton(
-          withCoach ? 'ev.player.startWithCoach'.tr() : 'ev.player.start'.tr(),
-          icon: withCoach ? Icons.videocam_rounded : Icons.play_arrow_rounded,
-          kind: withCoach ? EvButtonKind.coach : EvButtonKind.primary,
-          onPressed: s.items.isEmpty
-              ? null
-              : () async {
-                  final nav = Navigator.of(context);
-                  await SessionPlayerScreen.beforeStart(context);
-                  if (!context.mounted) return;
-                  final coach = await SessionPlayerScreen.wantsCoach(context, s);
-                  nav.pushReplacement(EvPageRoute(
-                      builder: (_) => SessionPlayerScreen(session: s, coach: coach, journey: js, lowEnergy: js != null && _today.energy == Energy.low)));
-                },
-        ),
-        if (!locked && withCoach) ...[
-          const SizedBox(height: 6),
-          Text(
-            [
-              coachMovesLabel(coachMovesIn(s.items.map((i) => i.exercise))),
-              coachText ?? 'ev.player.coachBeta'.tr(),
-            ].join(' · '),
-            style: EvenlyText.small,
-            textAlign: TextAlign.center,
-          ),
-          const SizedBox(height: 4),
-          Row(children: [
-            Expanded(
-              child: EvButton(
-                'ev.player.noCamera'.tr(),
-                kind: EvButtonKind.ghost,
-                icon: Icons.play_arrow_rounded,
-                onPressed: () async {
-                  final nav = Navigator.of(context);
-                  await SessionPlayerScreen.beforeStart(context);
-                  nav.pushReplacement(EvPageRoute(
-                      builder: (_) => SessionPlayerScreen(session: s, journey: js, lowEnergy: js != null && _today.energy == Energy.low)));
-                },
-              ),
-            ),
-            IconButton(
-              tooltip: 'ev.player.cameraHelp'.tr(),
-              onPressed: () => EvTabIntros.showCameraHelp(context),
-              icon: const Icon(Icons.help_outline_rounded, color: EvenlyColors.textMuted),
-            ),
-          ]),
-        ],
-      ]),
-      child: ListView(
-        padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 4, EvenlySpace.page, 32),
+      behindBar: true,
+      bottom: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (p != null && p.isPlan)
-            Text('ev.plan.weekSessionShort'.tr(args: ['${widget.sessionIndex ~/ p.sessionsPerWeek + 1}', '${widget.sessionIndex + 1}']),
-                style: EvenlyText.overline),
-          if (js != null)
-            Text(
-                '${'ev.journey.weekN'.tr(args: ['${js.week + 1}'])} · ${'ev.journey.phase.${plan!.phaseAt(js.week).phase.name}'.tr()}'
-                        '${js.deload ? ' · ${'ev.journey.recovery'.tr()}' : ''}'
-                    .upperIn(context),
-                style: EvenlyText.overline)
-          else if (plan != null && pos != null)
-            Text(
-                '${'ev.journey.weekN'.tr(args: ['${pos.week + 1}'])} · ${'ev.journey.phase.${plan.phaseAt(pos.week).phase.name}'.tr()}'
-                        '${plan.isRecoveryWeek(pos.week) ? ' · ${'ev.journey.recovery'.tr()}' : ''}'
-                    .upperIn(context),
-                style: EvenlyText.overline),
-          const SizedBox(height: 6),
-          Text(s.title.of(lang), style: EvenlyText.title),
-          if (locked) ...[
-            const SizedBox(height: 14),
-            EvCard(
-              color: EvenlyColors.surfaceMove,
-              padding: const EdgeInsets.all(14),
-              radius: EvenlySpace.radiusTile,
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                const Icon(Icons.lock_outline_rounded, color: EvenlyColors.move, size: 20),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(p == null ? 'ev.journey.freeUsed'.tr(args: ['${FreeTier.journeySessions}']) : 'ev.plan.lockedPreview'.tr(),
-                      style: EvenlyText.small.copyWith(color: EvenlyColors.textBody)),
-                ),
-              ]),
-            ),
-          ],
-          if (!blocked) ...[
-          const SizedBox(height: 18),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              for (var k = 0; k < choices.length; k++) ...[
-                Expanded(
-                  child: _LengthOption(
-                    label: lengthChoiceLabel(choices[k], single: choices.length == 1),
-                    minutes: choices[k].session.totalMinutes,
-                    note: choices.length == 1 ? 'ev.length.singleNote'.tr() : switch (choices[k].sameMinutesDiff) {
-                      'sets' => 'ev.length.diffSets'.tr(),
-                      'moves' => 'ev.length.diffMoves'.tr(),
-                      'dosage' => 'ev.length.diffDosage'.tr(),
-                      _ => null,
-                    },
-                    selected: length == choices[k].rep,
-                    onTap: () => setState(() => _length = choices[k].rep),
-                  ),
-                ),
-                if (k != choices.length - 1) const SizedBox(width: 10),
-              ],
-            ],
-          ),
-          const SizedBox(height: 14),
-          Wrap(
-            spacing: 14,
-            runSpacing: 6,
-            children: [
-              EvMeta(Icons.format_list_numbered_rounded, sessionCountsLabel(counts)),
-              if (step != 0)
-                EvMeta(step > 0 ? Icons.trending_up_rounded : Icons.trending_down_rounded,
-                    'ev.player.intensity'.tr(args: ['${step > 0 ? '+' : ''}${step * 10}']),
-                    color: EvenlyColors.move),
-            ],
-          ),
-          const SizedBox(height: 6),
-          if (premium || progress.kcalFreeForNext)
-            EnergyNote(kcal: EnergyEstimate.display(EnergyEstimate.forItems(s.items, basis: context.watch<BodyProfile>().energyBasis)))
+          if (locked)
+            EvButton(
+              'ev.pay.unlockStart'.tr(),
+              icon: Icons.lock_open_rounded,
+              onPressed: s.items.isEmpty ? null : () => showEvenlyPremium(context, source: source),
+            )
           else
-            const KcalLockedNote(),
+            EvButton(
+              withCoach ? 'ev.player.startWithCoach'.tr() : 'ev.player.start'.tr(),
+              icon: withCoach ? Icons.videocam_rounded : Icons.play_arrow_rounded,
+              onPressed: s.items.isEmpty ? null : () => _start(s, js, camera: true),
+            ),
+          if (!locked && withCoach) ...[
+            const SizedBox(height: 2),
+            EvTextButton('ev.player.noCamera'.tr(), onPressed: () => _start(s, js, camera: false)),
           ],
-          if (js?.blockedReason == 'screeningMissing') ...[
-            const SizedBox(height: 14),
-            EvCard(
-              color: EvenlyColors.surfaceMove,
-              padding: const EdgeInsets.all(14),
-              radius: EvenlySpace.radiusTile,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text('ev.screen.missing'.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.textBody)),
-                const SizedBox(height: 10),
-                EvButton('ev.screen.start'.tr(), kind: EvButtonKind.secondary, onPressed: () async {
-                  final progress = context.read<BodyProgress>();
-                  final r = await showScreeningSheet(context);
-                  if (r != null) await progress.setScreening(r.name);
-                }),
-              ]),
-            ),
-          ] else if (blocked) ...[
-            const SizedBox(height: 14),
-            EvCard(
-              color: EvenlyColors.surfaceMove,
-              padding: const EdgeInsets.all(14),
-              radius: EvenlySpace.radiusTile,
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Text('ev.screen.blocked'.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.textBody)),
-                const SizedBox(height: 10),
-                EvButton('ev.screen.cleared'.tr(),
-                    kind: EvButtonKind.secondary, onPressed: () => context.read<BodyProgress>().setScreening(ScreeningResult.cleared.name)),
-              ]),
-            ),
-          ] else if (js != null) ...[
-            const SizedBox(height: 14),
-            ReadinessRow(
-              today: _today,
-              gear: context.watch<BodyProfile>().equipment,
-              onChanged: (r) => setState(() => _today = r),
-            ),
-            if (js.notes.isNotEmpty) ...[
-              const SizedBox(height: 14),
-              JourneyNotesCard(notes: js.notes),
-            ],
-            // Motor önceki seanslara göre gerçekten basamak değiştirdiyse (yalnız o zaman).
-            if (levelChanges.isNotEmpty) ...[
-              const SizedBox(height: 14),
-              EvCard(
-                color: EvenlyColors.surfaceMove,
-                padding: const EdgeInsets.all(14),
-                radius: EvenlySpace.radiusTile,
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  const Icon(Icons.auto_graph_rounded, color: EvenlyColors.move, size: 20),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text('ev.v2.adaptedSummary'.tr(args: ['${levelChanges.length}']),
-                        style: EvenlyText.small.copyWith(color: EvenlyColors.textBody)),
-                  ),
-                ]),
+        ],
+      ),
+      child: ListView(
+        padding: const EdgeInsets.only(bottom: 32),
+        children: [
+          Stack(
+            children: [
+              EvScene(slot.path, height: photo, alignment: slot.focal),
+              Padding(
+                padding: EdgeInsets.fromLTRB(GlassSpace.page, photo * 0.62, GlassSpace.page, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    if (eyebrow != null) Text(eyebrow, style: GlassType.strong(14).copyWith(color: GlassColors.mintText)),
+                    Text(s.title.of(lang), style: GlassType.hero.copyWith(fontSize: 29)),
+                    if (open) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        [
+                          sessionCountsLabel(counts),
+                          if (step != 0) 'ev.player.intensity'.tr(args: ['${step > 0 ? '+' : ''}${step * 10}']),
+                          if (kcalShown) 'ev.energy.kcal'.tr(args: ['$kcal']),
+                        ].join(' · '),
+                        style: GlassType.body,
+                      ),
+                    ],
+                  ],
+                ),
               ),
             ],
-          ],
-          if (s.adaptedCount > 0 || s.removedCount > 0) ...[
-            const SizedBox(height: 14),
-            EvCard(
-              color: EvenlyColors.surfaceMove,
-              padding: const EdgeInsets.all(14),
-              radius: EvenlySpace.radiusTile,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Icon(Icons.tune_rounded, color: EvenlyColors.move, size: 20),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(
-                      [
-                        if (s.adaptedCount > 0) 'ev.plan.adaptedCount'.tr(args: ['${s.adaptedCount}']),
-                        if (s.removedCount > 0) 'ev.plan.removedCount'.tr(args: ['${s.removedCount}']),
-                      ].join(' '),
-                      style: EvenlyText.small.copyWith(color: EvenlyColors.textBody),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: GlassSpace.page),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (locked) ...[
+                  const SizedBox(height: 12),
+                  SessionNote(
+                    p == null ? 'ev.journey.freeUsed'.tr(args: ['${FreeTier.journeySessions}']) : 'ev.plan.lockedPreview'.tr(),
+                    icon: Icons.lock_outline_rounded,
+                    color: GlassColors.amber,
+                  ),
+                ],
+                if (open) ...[
+                  const SizedBox(height: 18),
+                  IntrinsicHeight(
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (var k = 0; k < choices.length; k++) ...[
+                          Expanded(
+                            child: _LengthOption(
+                              label: lengthChoiceLabel(choices[k], single: choices.length == 1),
+                              minutes: choices[k].session.totalMinutes,
+                              note:
+                                  choices.length == 1
+                                      ? 'ev.length.singleNote'.tr()
+                                      : switch (choices[k].sameMinutesDiff) {
+                                        'sets' => 'ev.length.diffSets'.tr(),
+                                        'moves' => 'ev.length.diffMoves'.tr(),
+                                        'dosage' => 'ev.length.diffDosage'.tr(),
+                                        _ => null,
+                                      },
+                              selected: length == choices[k].rep,
+                              onTap: () => setState(() => _length = choices[k].rep),
+                            ),
+                          ),
+                          if (k != choices.length - 1) const SizedBox(width: 8),
+                        ],
+                      ],
                     ),
                   ),
                 ],
-              ),
+                if (js?.blockedReason == 'screeningMissing') ...[
+                  const SizedBox(height: 18),
+                  Text('ev.screen.missing'.tr(), style: GlassType.body.copyWith(fontSize: 16)),
+                  const SizedBox(height: 14),
+                  EvButton(
+                    'ev.screen.start'.tr(),
+                    kind: EvButtonKind.secondary,
+                    onPressed: () async {
+                      final progress = context.read<BodyProgress>();
+                      final r = await showScreeningSheet(context);
+                      if (r != null) await progress.setScreening(r.name);
+                    },
+                  ),
+                ] else if (blocked) ...[
+                  const SizedBox(height: 18),
+                  Text('ev.screen.blocked'.tr(), style: GlassType.body.copyWith(fontSize: 16)),
+                  const SizedBox(height: 14),
+                  EvButton(
+                    'ev.screen.cleared'.tr(),
+                    kind: EvButtonKind.secondary,
+                    onPressed: () => context.read<BodyProgress>().setScreening(ScreeningResult.cleared.name),
+                  ),
+                ] else if (js != null) ...[
+                  const SizedBox(height: 20),
+                  ReadinessRow(today: _today, gear: context.watch<BodyProfile>().equipment, onChanged: (r) => setState(() => _today = r)),
+                ],
+                if (!locked && withCoach) ...[const SizedBox(height: 12), _CameraLine(session: s, allowance: coachText)],
+                if (js != null && !blocked && js.notes.isNotEmpty) ...[const SizedBox(height: 10), JourneyNotesCard(notes: js.notes)],
+                // Motor önceki seanslara göre gerçekten basamak değiştirdiyse (yalnız o zaman).
+                if (!blocked && levelChanges.isNotEmpty)
+                  SessionNote('ev.v2.adaptedSummary'.tr(args: ['${levelChanges.length}']), icon: Icons.auto_graph_rounded),
+                if (s.adaptedCount > 0 || s.removedCount > 0)
+                  SessionNote(
+                    [
+                      if (s.adaptedCount > 0) 'ev.plan.adaptedCount'.tr(args: ['${s.adaptedCount}']),
+                      if (s.removedCount > 0) 'ev.plan.removedCount'.tr(args: ['${s.removedCount}']),
+                    ].join(' '),
+                    icon: Icons.tune_rounded,
+                  ),
+                for (final k in BlockKind.values)
+                  if (s.block(k).isNotEmpty) ...[
+                    Padding(
+                      padding: const EdgeInsets.only(top: 24, bottom: 4),
+                      child: Semantics(header: true, child: Text('ev.block.${k.name}'.tr(), style: GlassType.section)),
+                    ),
+                    for (final it in s.block(k))
+                      ExerciseTile(
+                        exercise: it.exercise,
+                        camera: false,
+                        note:
+                            it.adaptedFrom != null
+                                ? 'ev.plan.adaptedFrom'.tr(args: [it.adaptedFrom!.name.of(lang)])
+                                : switch (js?.infoFor(it.exercise.id)?.levelChange ?? 0) {
+                                  > 0 => 'ev.v2.levelUp'.tr(),
+                                  < 0 => 'ev.v2.levelDown'.tr(),
+                                  _ => null,
+                                },
+                        trailingText: _dose(it),
+                        trailing:
+                            js == null || k != BlockKind.main
+                                ? null
+                                : IconButton(
+                                  tooltip: 'ev.swap.title'.tr(),
+                                  icon: const Icon(Icons.swap_horiz_rounded, color: EvenlyColors.text, size: 26),
+                                  onPressed: () => _swap(js, it),
+                                ),
+                      ),
+                  ],
+                const SizedBox(height: 18),
+                Text('ev.ex.safety'.tr(), style: GlassType.soft),
+                if (open) ...[const SizedBox(height: 10), if (kcalShown) EnergyNote(kcal: kcal, showValue: false) else const KcalLockedNote()],
+              ],
             ),
-          ],
-          for (final k in BlockKind.values)
-            if (s.block(k).isNotEmpty) ...[
-              Padding(
-                padding: const EdgeInsets.only(top: 18, bottom: 2),
-                child: Text('ev.block.${k.name}'.tr().upperIn(context), style: EvenlyText.overline.copyWith(color: EvenlyColors.textFaint)),
-              ),
-              for (final it in s.block(k))
-                ExerciseTile(
-                  exercise: it.exercise,
-                  note: it.adaptedFrom != null
-                      ? 'ev.plan.adaptedFrom'.tr(args: [it.adaptedFrom!.name.of(lang)])
-                      : switch (js?.infoFor(it.exercise.id)?.levelChange ?? 0) {
-                          > 0 => 'ev.v2.levelUp'.tr(),
-                          < 0 => 'ev.v2.levelDown'.tr(),
-                          _ => null,
-                        },
-                  trailingText: it.sets > 1 ? '${it.sets} × ${dosageLabel(it.dosage)}' : dosageLabel(it.dosage),
-                  trailing: js == null || k != BlockKind.main
-                      ? null
-                      : Row(mainAxisSize: MainAxisSize.min, children: [
-                          Text(it.sets > 1 ? '${it.sets} × ${dosageLabel(it.dosage)}' : dosageLabel(it.dosage), style: EvenlyText.caption),
-                          IconButton(
-                            tooltip: 'ev.swap.title'.tr(),
-                            icon: const Icon(Icons.swap_horiz_rounded, color: EvenlyColors.textMuted),
-                            onPressed: () => _swap(js, it),
-                          ),
-                        ]),
-                ),
-            ],
-          const SizedBox(height: 18),
-          Text('ev.ex.safety'.tr(), style: EvenlyText.small),
+          ),
         ],
       ),
+    );
+  }
+}
+
+/// Kamera desteği bir kez, seansın tamamı için; hangi hareketler olduğu dokununca açılır.
+class _CameraLine extends StatelessWidget {
+  final BuiltSession session;
+  final String? allowance;
+  const _CameraLine({required this.session, this.allowance});
+
+  @override
+  Widget build(BuildContext context) {
+    final lang = evLang(context);
+    final seen = <String>{};
+    final moves = [
+      for (final i in session.items)
+        if (coachSupportOf(i.exercise) == CoachSupport.available && seen.add(i.exercise.id)) i.exercise,
+    ];
+    return EvSheetOption(
+      icon: Icons.videocam_outlined,
+      title: coachMovesLabel(moves.length),
+      subtitle: allowance,
+      trailing: const Icon(Icons.chevron_right_rounded, color: GlassColors.textSoft, size: 22),
+      onTap:
+          () => showEvSheet<void>(
+            context,
+            title: 'ev.player.cameraMoves'.tr(),
+            subtitle: 'ev.player.coachBeta'.tr(),
+            builder:
+                (c) => SingleChildScrollView(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (final e in moves)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 6),
+                          child: Row(
+                            children: [
+                              ExerciseThumb(e, width: 76),
+                              const SizedBox(width: 14),
+                              Expanded(child: Text(e.name.of(lang), style: GlassType.strong(16))),
+                            ],
+                          ),
+                        ),
+                      const SizedBox(height: 6),
+                      EvTextButton('ev.player.cameraHelp'.tr(), onPressed: () => EvTabIntros.showCameraHelp(c)),
+                    ],
+                  ),
+                ),
+          ),
     );
   }
 }
@@ -403,22 +422,24 @@ class _LengthOption extends StatelessWidget {
     return Semantics(
       selected: selected,
       button: true,
-      child: EvCard(
+      child: GlassPanel(
+        tone: selected ? GlassTone.mint : GlassTone.clear,
+        radius: 20,
+        shadow: false,
+        padding: EdgeInsets.zero,
         onTap: onTap,
-        radius: EvenlySpace.radiusTile,
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
-        color: selected ? EvenlyColors.move.withValues(alpha: 0.16) : EvenlyColors.surface,
-        borderColor: selected ? EvenlyColors.move : EvenlyColors.line,
-        child: Column(
-          children: [
-            FittedBox(fit: BoxFit.scaleDown, child: Text(minutesLabel(minutes), style: EvenlyText.subheading)),
-            const SizedBox(height: 2),
-            Text(label, style: EvenlyText.small, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
-            if (note != null) ...[
-              const SizedBox(height: 2),
-              Text(note!, style: EvenlyText.small.copyWith(color: EvenlyColors.move), maxLines: 2, textAlign: TextAlign.center),
+        child: Container(
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+          foregroundDecoration:
+              selected ? BoxDecoration(borderRadius: BorderRadius.circular(20), border: Border.all(color: GlassColors.mint, width: 1.6)) : null,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              FittedBox(fit: BoxFit.scaleDown, child: Text(minutesLabel(minutes), style: GlassType.strong(19))),
+              FittedBox(fit: BoxFit.scaleDown, child: Text(label, style: GlassType.soft.copyWith(color: selected ? GlassColors.mintText : null))),
+              if (note != null) ...[const SizedBox(height: 2), Text(note!, style: GlassType.soft, textAlign: TextAlign.center)],
             ],
-          ],
+          ),
         ),
       ),
     );

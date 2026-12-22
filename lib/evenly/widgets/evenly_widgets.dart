@@ -511,41 +511,40 @@ class EvScene extends StatelessWidget {
   final String path;
   final double height;
   final Alignment alignment;
-  final Color base;
-  const EvScene(this.path, {super.key, this.height = 380, this.alignment = Alignment.topCenter, this.base = const Color(0xFF141F18)});
+  const EvScene(this.path, {super.key, this.height = 380, this.alignment = Alignment.topCenter});
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: SizedBox(
       height: height,
-      child: Stack(
-        fit: StackFit.expand,
-        children: [
-          SizedAssetImage(path, alignment: alignment, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
-          const DecoratedBox(
-            decoration: BoxDecoration(
-              backgroundBlendMode: BlendMode.multiply,
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                stops: [0, 0.3, 0.6, 0.9],
-                colors: [Color(0xFF6A766D), Color(0xFF98A399), Color(0xFF8E998F), Color(0xFF4F5E54)],
+      width: double.infinity,
+      // Fotoğraf saydama söner: altındaki zemin ne olursa olsun kenar görünmez.
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback:
+            (r) => const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              stops: [0.3, 0.52, 0.7, 0.86, 1],
+              colors: [Color(0xFF000000), Color(0xC2000000), Color(0x66000000), Color(0x1F000000), Color(0x00000000)],
+            ).createShader(r),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            SizedAssetImage(path, alignment: alignment, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+            const DecoratedBox(
+              decoration: BoxDecoration(
+                backgroundBlendMode: BlendMode.multiply,
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  stops: [0, 0.3, 0.6, 0.9],
+                  colors: [Color(0xFF6A766D), Color(0xFF98A399), Color(0xFF8E998F), Color(0xFF4F5E54)],
+                ),
               ),
             ),
-          ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                stops: const [0.3, 0.5, 0.68, 0.84, 1],
-                colors: [
-                  for (final a in const [0.0, 0.24, 0.62, 0.9, 1.0]) base.withValues(alpha: a),
-                ],
-              ),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     ),
   );

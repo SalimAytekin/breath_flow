@@ -5,6 +5,7 @@ import '../../../evenly/premium/evenly_paywall.dart';
 import 'package:provider/provider.dart';
 
 import '../../../evenly/assets/evenly_assets.dart';
+import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../evenly/access/evenly_access.dart';
@@ -415,63 +416,77 @@ class EnergyNote extends StatelessWidget {
 /// Hareket satırı (kütüphane ve program detayında).
 class ExerciseTile extends StatelessWidget {
   final Exercise exercise;
+
+  /// Doz ("3 × 11 tekrar"); adın hemen altında yazar.
   final String? trailingText;
   final String? note;
 
   /// Verilirse dokunma hareket detayı yerine bunu yapar (ör. seçme).
   final VoidCallback? onTap;
   final Widget? trailing;
-  const ExerciseTile({super.key, required this.exercise, this.trailingText, this.note, this.onTap, this.trailing});
+
+  /// Kamera simgesi: tek tek hareket aranan listelerde. Seansta bir kez özetlenir.
+  final bool camera;
+  const ExerciseTile({super.key, required this.exercise, this.trailingText, this.note, this.onTap, this.trailing, this.camera = true});
 
   @override
   Widget build(BuildContext context) {
     final lang = evLang(context);
-    return InkWell(
-      onTap: onTap ?? () => openExercise(context, exercise),
+    final dose = trailingText;
+    final info = note ?? (dose == null ? '${exercise.category.label} · ${levelLabel(exercise.level)}' : null);
+    return GlassTouch(
       borderRadius: BorderRadius.circular(EvenlySpace.radiusTile),
+      onTap: onTap ?? () => openExercise(context, exercise),
       child: Padding(
         padding: const EdgeInsets.symmetric(vertical: 8),
         child: Row(
           children: [
-            SizedBox(width: 64, height: 64, child: ExerciseMedia(exercise: exercise, height: 64, radius: 16, showLabel: false)),
+            // Fotoğrafın kendi oranı: baş ve ayak kesilmez.
+            ExerciseThumb(exercise),
             const SizedBox(width: 14),
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(exercise.name.of(lang), style: EvenlyText.bodyStrong, maxLines: 2, overflow: TextOverflow.ellipsis),
-                  const SizedBox(height: 3),
-                  Row(children: [
-                    Flexible(
-                      child: Text(
-                        note ?? '${exercise.category.label} · ${levelLabel(exercise.level)}',
-                        style: EvenlyText.small,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
+                  Text(exercise.name.of(lang), style: GlassType.strong(16).copyWith(height: 1.25)),
+                  if (dose != null) ...[
+                    const SizedBox(height: 2),
+                    Text(dose, style: GlassType.strong(14).copyWith(color: GlassColors.mintText)),
+                  ],
+                  if (info != null || (camera && coachTagOf(exercise) != null)) ...[
+                    const SizedBox(height: 3),
+                    Row(
+                      children: [
+                        if (info != null) Flexible(child: Text(info, style: GlassType.soft)),
+                        // Kamera koçu bu cihazda açılabiliyorsa metinsiz küçük ikon (F6).
+                        if (camera && coachTagOf(exercise) != null) ...[const SizedBox(width: 8), CoachCameraBadge(exercise: exercise)],
+                      ],
                     ),
-                    // Kamera koçu bu cihazda açılabiliyorsa metinsiz küçük ikon (F6).
-                    if (coachTagOf(exercise) != null) ...[
-                      const SizedBox(width: 8),
-                      CoachCameraBadge(exercise: exercise),
-                    ],
-                  ]),
+                  ],
                 ],
               ),
             ),
-            if (trailing != null) ...[
-              const SizedBox(width: 8),
-              trailing!,
-            ] else if (trailingText != null) ...[
-              const SizedBox(width: 8),
-              Text(trailingText!, style: EvenlyText.caption),
-            ] else
-              const Icon(Icons.chevron_right_rounded, color: EvenlyColors.textFaint),
+            const SizedBox(width: 8),
+            trailing ?? const Icon(Icons.chevron_right_rounded, color: GlassColors.textSoft, size: 22),
           ],
         ),
       ),
     );
   }
+}
+
+/// Hareketin küçük görseli: 4:3, kırpılmadan.
+class ExerciseThumb extends StatelessWidget {
+  final Exercise exercise;
+  final double width;
+  const ExerciseThumb(this.exercise, {super.key, this.width = 92});
+
+  @override
+  Widget build(BuildContext context) => SizedBox(
+    width: width,
+    height: width * 3 / 4,
+    child: ExerciseMedia(exercise: exercise, height: width * 3 / 4, radius: 14, showLabel: false),
+  );
 }
 
 /// İçerik yüklenmediyse gösterilen durum.

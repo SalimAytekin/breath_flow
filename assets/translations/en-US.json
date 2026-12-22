@@ -1340,7 +1340,7 @@
       "active": "Your active program",
       "finished": "You've completed the program. Well done!",
       "weekSession": "Week {} of {} · {}",
-      "weekSessionShort": "WEEK {} · SESSION {}",
+      "weekSessionShort": "Week {} · Session {}",
       "sessionsDone": "{} of {} sessions done",
       "repeat": "Repeat last session",
       "startNext": "Start next session",
@@ -1595,7 +1595,8 @@
       "startWithCoach": "Start with AI Coach",
       "coachMoves": "The camera tracks {} moves",
       "coachMoves1": "The camera tracks 1 move",
-      "cameraHelp": "How does the camera work?"
+      "cameraHelp": "How does the camera work?",
+      "cameraMoves": "Moves the camera tracks"
     },
     "voice": {
       "getReady": "Get ready. {}",
@@ -1738,7 +1739,8 @@
       "doneTitle": "Today's workout is done",
       "doneBody": "{} workouts today · {}. Rest is part of the plan too.",
       "extraProgram": "Extra program: {} · {}/{} sessions",
-      "coachTag": "AI Coach available"
+      "coachTag": "AI Coach available",
+      "gear": "Missing equipment"
     },
     "progress": {
       "spanWeeks": "{} weeks",
@@ -2542,7 +2544,12 @@
         "prefer": "Prefer this from now on",
         "moreOften": "Show this more often",
         "remove": "Remove the old one from programs"
-      }
+      },
+      "current": "Current move",
+      "muscles": "Works: {}",
+      "scopeTitle": "How long should this apply?",
+      "prefs": "Saved preferences",
+      "resetNote": "Removes the lasting changes you made before."
     },
     "pain": {
       "button": "Pain / discomfort",
@@ -2667,6 +2674,36 @@
       "warmupNote": "Since the break was long, a short warm-up first, then the move you stopped at.",
       "continue": "Continue where you left off ({}/{})",
       "restart": "Start over"
+    },
+    "muscle": {
+      "abs": "abs",
+      "adductors": "inner thighs",
+      "ankle_joint": "ankles",
+      "biceps": "biceps",
+      "breath": "breathing muscles",
+      "calves": "calves",
+      "chest": "chest",
+      "forearms": "forearms",
+      "front_delts": "front shoulders",
+      "glute_med": "side glutes",
+      "glutes": "glutes",
+      "hamstrings": "hamstrings",
+      "hip_flexors": "hip flexors",
+      "hip_joint": "hips",
+      "lats": "lats",
+      "lower_back": "lower back",
+      "lumbar": "lower spine",
+      "neck": "neck",
+      "obliques": "obliques",
+      "quads": "quads",
+      "rear_delts": "rear shoulders",
+      "shoulder_joint": "shoulders",
+      "side_delts": "side shoulders",
+      "spine": "spine",
+      "thoracic": "upper spine",
+      "triceps": "triceps",
+      "upper_back": "upper back",
+      "wrist_joint": "wrists"
     }
   }
 }

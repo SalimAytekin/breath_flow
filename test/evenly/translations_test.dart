@@ -86,7 +86,12 @@ Set<String> _usedKeys() {
     'ev.swap.scope.': SwapScope.values.map((e) => e.name).toList(),
     'ev.screen.q.': ScreeningQ.values.map((e) => e.name).toList(),
     'ev.load.': ['same', 'heavier', 'lighter'],
+    'ev.swap.why.': ['muscles', 'pattern'],
     'ev.muscleGroup.': volumeGroups,
+    'ev.muscle.': {
+      for (final e in jsonDecode(File('assets/content/body/exercises.json').readAsStringSync()) as List)
+        for (final v in ((e as Map)['muscles'] as Map? ?? const {}).values) ...(v as List).cast<String>(),
+    }.toList(),
     // V2 motorunun not anahtarları (JourneyNote.key)
     'ev.': [
       for (final k in ['conservative', 'deload', 'adaptiveDeload', 'comeback', 'lowEnergy', 'slotSkipped', 'goalsTrimmed', 'shortened', 'limitedTime', 'short', 'screeningBlocked', 'volumeLimited', 'volumeLimitedDays', 'screeningMissing'])

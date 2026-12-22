@@ -1327,7 +1327,7 @@
       "active": "Your active program",
       "finished": "You've completed the program. Well done!",
       "weekSession": "Week {} of {} · {}",
-      "weekSessionShort": "WEEK {} · SESSION {}",
+      "weekSessionShort": "Semana {} · Sesión {}",
       "sessionsDone": "{} of {} sessions done",
       "repeat": "Repeat last session",
       "startNext": "Start next session",
@@ -1582,7 +1582,8 @@
       "startWithCoach": "Empezar con el coach IA",
       "coachMoves": "La cámara sigue {} ejercicios",
       "coachMoves1": "La cámara sigue 1 ejercicio",
-      "cameraHelp": "¿Cómo funciona la cámara?"
+      "cameraHelp": "¿Cómo funciona la cámara?",
+      "cameraMoves": "Ejercicios que sigue la cámara"
     },
     "voice": {
       "getReady": "Get ready. {}",
@@ -1725,7 +1726,8 @@
       "doneTitle": "Entrenamiento de hoy hecho",
       "doneBody": "{} entrenamientos hoy · {}. Descansar también es parte del plan.",
       "extraProgram": "Programa extra: {} · {}/{} sesiones",
-      "coachTag": "Con entrenador IA"
+      "coachTag": "Con entrenador IA",
+      "gear": "Me falta equipo"
     },
     "progress": {
       "spanWeeks": "{} semanas",
@@ -2529,7 +2531,12 @@
         "prefer": "Prefer this from now on",
         "moreOften": "Show this more often",
         "remove": "Remove the old one from programs"
-      }
+      },
+      "current": "Ejercicio actual",
+      "muscles": "Trabaja: {}",
+      "scopeTitle": "¿Durante cuánto tiempo?",
+      "prefs": "Preferencias guardadas",
+      "resetNote": "Borra los cambios permanentes que hiciste antes."
     },
     "pain": {
       "button": "Pain / discomfort",
@@ -2654,6 +2661,36 @@
       "warmupNote": "Como la pausa fue larga, primero un calentamiento corto y luego el ejercicio donde te quedaste.",
       "continue": "Continuar donde lo dejaste ({}/{})",
       "restart": "Empezar de nuevo"
+    },
+    "muscle": {
+      "abs": "abdomen",
+      "adductors": "cara interna del muslo",
+      "ankle_joint": "tobillos",
+      "biceps": "bíceps",
+      "breath": "músculos respiratorios",
+      "calves": "pantorrillas",
+      "chest": "pecho",
+      "forearms": "antebrazos",
+      "front_delts": "hombros (parte delantera)",
+      "glute_med": "glúteos laterales",
+      "glutes": "glúteos",
+      "hamstrings": "isquiotibiales",
+      "hip_flexors": "flexores de la cadera",
+      "hip_joint": "caderas",
+      "lats": "dorsales",
+      "lower_back": "zona lumbar",
+      "lumbar": "columna lumbar",
+      "neck": "cuello",
+      "obliques": "oblicuos",
+      "quads": "cuádriceps",
+      "rear_delts": "hombros (parte trasera)",
+      "shoulder_joint": "hombros",
+      "side_delts": "hombros (parte lateral)",
+      "spine": "columna",
+      "thoracic": "columna dorsal",
+      "triceps": "tríceps",
+      "upper_back": "espalda alta",
+      "wrist_joint": "muñecas"
     }
   }
 }

@@ -42,6 +42,7 @@ import 'package:breathe_flow/features/body/ui/session_summary_screen.dart';
 import 'package:breathe_flow/features/coach/engine/movement_analyzer.dart';
 import 'package:breathe_flow/features/coach/engine/specs/specs.dart';
 import 'package:breathe_flow/features/coach/platform/pose_stream.dart';
+import 'package:breathe_flow/features/coach/ui/coach_launcher.dart';
 import 'package:breathe_flow/features/coach/ui/coach_result_screen.dart';
 import 'package:breathe_flow/features/coach/ui/live_coach_screen.dart';
 import 'package:breathe_flow/models/journal_entry.dart';
@@ -235,9 +236,9 @@ Widget _summary({int? sessionIndex = 14, int seconds = 1140, int? done, bool saf
 
 class _Case {
   final Widget Function() build;
-  final bool premium, signedIn, veteran, fresh;
+  final bool premium, signedIn, veteran, fresh, v2;
   final Future<void> Function(WidgetTester)? act;
-  const _Case(this.build, {this.premium = false, this.signedIn = true, this.veteran = false, this.fresh = false, this.act});
+  const _Case(this.build, {this.premium = false, this.signedIn = true, this.veteran = false, this.fresh = false, this.v2 = false, this.act});
 }
 
 /// Bir düğmeyle açılan pencere/sayfa: arkada boş sayfa, önünde gerçek pencere.
@@ -311,6 +312,22 @@ final _cases = <String, _Case>{
   'result_rated': _Case(() => _summary(sessionIndex: 13), premium: true, veteran: true, act: (t) => _icon(t, Icons.thumb_up_alt_outlined)),
   // Aşama 5
   'preview_journey': _Case(() => const SessionPreviewScreen.journey()),
+  'preview_v2': _Case(() => const SessionPreviewScreen.journey(), premium: true, v2: true),
+  'preview_v2_low': _Case(() => const SessionPreviewScreen.journey(), premium: true, v2: true, act: (t) => _icon(t, Icons.battery_2_bar_rounded)),
+  'preview_locked': _Case(() => SessionPreviewScreen(program: uxContent.program('lower_body')!, sessionIndex: 3)),
+  'preview_cameras': _Case(() => const SessionPreviewScreen.journey(), premium: true, v2: true, act: (t) => _icon(t, Icons.videocam_outlined)),
+  'swap_open': _Case(() => const SessionPreviewScreen.journey(), premium: true, v2: true, act: (t) => _icon(t, Icons.swap_horiz_rounded)),
+  'swap_picked': _Case(
+    () => const SessionPreviewScreen.journey(),
+    premium: true,
+    v2: true,
+    act: (t) async {
+      await _icon(t, Icons.swap_horiz_rounded);
+      await t.tap(find.byIcon(Icons.radio_button_off_rounded).first);
+      await settle(t);
+      await settle(t);
+    },
+  ),
   'preview_program': _Case(() => SessionPreviewScreen(program: uxContent.program('upright_easy')!, sessionIndex: 0)),
   // Aşama 6
   'body_library': _Case(() => const LibraryScreen()),
@@ -393,6 +410,7 @@ void main() {
       'dev.flutter.pigeon.in_app_purchase_android.InAppPurchaseApi.startConnection',
       (_) => Completer<ByteData?>().future,
     );
+    CoachLauncher.debugPlatform = 'android';
     if (_env['OUT'] != null) outDir = Directory(_env['OUT']!);
     await protoSetUpAll();
   });
@@ -434,6 +452,13 @@ void main() {
                     fillWeeks(p, const [2, 3, 3, 2, 3, 1, 3, 2], mind: const [1, 2, 1, 0, 1]);
                     return (journeyProfile(), p);
                   }
+                  : c.v2
+                  ? () => (
+                    journeyProfile()..equipment = {Equipment.none, Equipment.mat, Equipment.chair, Equipment.dumbbell, Equipment.band},
+                    journeyProgress()
+                      ..journeyEngine = BodyProgress.engineV2
+                      ..screening = 'clear',
+                  )
                   : null,
           size: s,
           locale: locale,
