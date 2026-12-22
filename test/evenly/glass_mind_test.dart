@@ -17,7 +17,6 @@ import 'package:breathe_flow/evenly/mind/mind_cards.dart';
 import 'package:breathe_flow/evenly/mind/mind_catalog.dart';
 import 'package:breathe_flow/evenly/mind/mind_favorites.dart';
 import 'package:breathe_flow/evenly/mind/mind_scene.dart';
-import 'package:breathe_flow/evenly/mind/mind_tab.dart';
 import 'package:breathe_flow/evenly/mind/sleep/sleep_center_screen.dart';
 import 'package:breathe_flow/evenly/mind/sounds/mind_audio.dart';
 import 'package:breathe_flow/evenly/mind/sounds/now_playing_bar.dart';

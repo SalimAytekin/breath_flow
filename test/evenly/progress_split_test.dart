@@ -118,6 +118,7 @@ void main() {
     final p = BodyProgress(persist: false)..history.add(_mind(DateTime.now(), 300));
     await pumpUx(tester, const Scaffold(body: ProgressTab()), progress: p);
     expect(find.text('nefes seansı'), findsOneWidget);
+    expect(find.textContaining('0 antrenman'), findsNothing);
     expect(find.text('Gelişimin burada birikecek'), findsOneWidget);
     expect(find.text('Son seanslar'), findsOneWidget);
   });

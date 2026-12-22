@@ -190,56 +190,6 @@ List<MilestoneState> milestonesOf(BuildContext context, {bool listen = true}) {
   return (last, next);
 }
 
-/// Progress'te kısa rozet özeti: son kazanılan + sıradaki + "Tümünü gör".
-class BadgeSummaryCard extends StatelessWidget {
-  const BadgeSummaryCard({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    final all = milestonesOf(context);
-    final (last, next) = badgeHighlights(all);
-    final done = all.where((m) => m.done).length;
-    return EvCard(
-      padding: const EdgeInsets.fromLTRB(12, 12, 12, 6),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (last != null) Expanded(child: _BadgeSlot(title: 'ev.badge.lastEarned'.tr(), state: last)),
-              if (last != null && next != null) const SizedBox(width: 10),
-              if (next != null) Expanded(child: _BadgeSlot(title: 'ev.badge.next'.tr(), state: next)),
-            ],
-          ),
-          Align(
-            alignment: Alignment.centerRight,
-            child: TextButton(
-              onPressed: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const BadgesScreen())),
-              child: Text('ev.badge.seeAll'.tr(args: ['$done', '${all.length}'])),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _BadgeSlot extends StatelessWidget {
-  final String title;
-  final MilestoneState state;
-  const _BadgeSlot({required this.title, required this.state});
-
-  @override
-  Widget build(BuildContext context) => Column(
-        children: [
-          Text(title, style: EvenlyText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
-          const SizedBox(height: 8),
-          BadgeTile(state: state),
-        ],
-      );
-}
-
 /// Tüm rozetler.
 class BadgesScreen extends StatelessWidget {
   const BadgesScreen({super.key});

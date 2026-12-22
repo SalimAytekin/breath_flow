@@ -6,7 +6,6 @@ import '../../features/body/application/body_state.dart';
 import '../../features/body/domain/body_models.dart';
 import '../../features/body/ui/body_common.dart';
 import '../../features/body/ui/body_labels.dart';
-import '../../features/body/ui/body_tab.dart' show openBodyOnboarding;
 import '../../features/body/ui/checkpoint_screen.dart';
 import '../../features/body/ui/coach_message_widgets.dart';
 import '../../features/body/ui/journey_widgets.dart';
@@ -144,7 +143,7 @@ class _TodayTabState extends State<TodayTab> {
       case TodayMain.completed:
         return _CompletedToday(nextJourney: context.read<BodyProgress>().onJourney, program: active);
       case TodayMain.partial when resume != null:
-        return ResumeTodayCard(run: resume, glass: true);
+        return ResumeTodayCard(run: resume);
       case TodayMain.partial:
         return TodayStateCard(
           icon: Icons.replay_rounded,
@@ -193,9 +192,7 @@ class _TodayTabState extends State<TodayTab> {
 /// Yarım kalan seansa devam kartı (Bugün ve Progress aynı kartı kullanır).
 class ResumeTodayCard extends StatelessWidget {
   final ResumeRun run;
-  /// Cam görünüm (Bugün). Progress kendi ekranı yenilenene kadar eski kartı kullanır.
-  final bool glass;
-  const ResumeTodayCard({super.key, required this.run, this.glass = false});
+  const ResumeTodayCard({super.key, required this.run});
 
   /// "Baştan başla": devam kaydı silinir, AYNI seans ilk adımdan başlar.
   /// Yarım kayıt geçmişte yarım olarak kalır (gerçekten yapıldı).
@@ -215,23 +212,12 @@ class ResumeTodayCard extends StatelessWidget {
         '${(run.hasWarmup ? 'ev.resume.warmupNote' : 'ev.resume.directNote').tr()}';
     final go = 'ev.resume.continue'.tr(args: ['${p.itemIndex + 1}', '${p.total}']);
     final again = 'ev.resume.restart'.tr();
-    if (glass) {
-      return TodayStateCard(
-        icon: Icons.replay_rounded,
-        title: title,
-        body: body,
-        primary: GlassButton(go, icon: Icons.play_arrow_rounded, onPressed: () => SessionPlayerScreen.openResume(context, run)),
-        secondary: [GlassButton(again, kind: GlassButtonKind.quiet, onPressed: () => restart(context, p))],
-      );
-    }
-    return _StateCard(
+    return TodayStateCard(
       icon: Icons.replay_rounded,
       title: title,
       body: body,
-      action: go,
-      onAction: () => SessionPlayerScreen.openResume(context, run),
-      secondary: again,
-      onSecondary: () => restart(context, p),
+      primary: GlassButton(go, icon: Icons.play_arrow_rounded, onPressed: () => SessionPlayerScreen.openResume(context, run)),
+      secondary: [GlassButton(again, kind: GlassButtonKind.quiet, onPressed: () => restart(context, p))],
     );
   }
 }
@@ -294,100 +280,6 @@ class _CompletedToday extends StatelessWidget {
         if (nextJourney || program != null)
           GlassButton('ev.today.restNext'.tr(), kind: GlassButtonKind.quiet, onPressed: () => _TodayTabState._openNext(context, program)),
       ],
-    );
-  }
-}
-
-/// Progress'teki devam kartı: simge, başlık, açıklama, birincil ve ikincil eylem.
-class _StateCard extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String body;
-  final String? action;
-  final VoidCallback? onAction;
-  final String? secondary;
-  final VoidCallback? onSecondary;
-  const _StateCard({required this.icon, required this.title, required this.body, this.action, this.onAction, this.secondary, this.onSecondary});
-
-  @override
-  Widget build(BuildContext context) => EvCard(
-        color: EvenlyColors.surfaceMove,
-        borderColor: EvenlyColors.move.withValues(alpha: 0.25),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Row(children: [
-              Icon(icon, color: EvenlyColors.move, size: 30),
-              const SizedBox(width: 12),
-              Expanded(child: Text(title, style: EvenlyText.heading)),
-            ]),
-            const SizedBox(height: 8),
-            Text(body, style: EvenlyText.body),
-            if (action != null) ...[
-              const SizedBox(height: 14),
-              EvButton(action!, icon: Icons.play_arrow_rounded, onPressed: onAction),
-            ],
-            if (secondary != null) ...[
-              const SizedBox(height: 6),
-              EvButton(secondary!, kind: EvButtonKind.ghost, onPressed: onSecondary),
-            ],
-          ],
-        ),
-      );
-}
-
-/// Haftanın günleri, seans yapılan günler işaretli (Progress). Bugün [TodayWeek] kullanır.
-class WeekStrip extends StatelessWidget {
-  final BodyProgress progress;
-  final int goal;
-  const WeekStrip({super.key, required this.progress, required this.goal});
-
-  @override
-  Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final start = BodyProgress.weekStart(now);
-    final days = progress.weekDays(now);
-    final count = progress.inWeek(now).length;
-    final locale = context.locale.toString();
-    return EvCard(
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
-      child: Column(
-        children: [
-          Row(
-            children: [
-              for (var i = 0; i < 7; i++)
-                Expanded(
-                  child: Column(
-                    children: [
-                      Text(
-                        DateFormat('E', locale).format(start.add(Duration(days: i))).characters.take(2).toString(),
-                        style: EvenlyText.small.copyWith(color: i == now.weekday - 1 ? EvenlyColors.text : EvenlyColors.textFaint),
-                      ),
-                      const SizedBox(height: 6),
-                      Container(
-                        width: 30,
-                        height: 30,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: days[i] ? EvenlyColors.move : Colors.transparent,
-                          border: Border.all(color: i == now.weekday - 1 ? EvenlyColors.move : EvenlyColors.line, width: i == now.weekday - 1 ? 2 : 1),
-                        ),
-                        child: days[i] ? const Icon(Icons.check_rounded, size: 16, color: EvenlyColors.onMove) : null,
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            children: [
-              Expanded(child: Text('ev.today.weekGoal'.tr(args: ['$count', '$goal']), style: EvenlyText.caption)),
-              if (count >= goal && goal > 0) EvTag('ev.today.goalMet'.tr()),
-            ],
-          ),
-        ],
-      ),
     );
   }
 }

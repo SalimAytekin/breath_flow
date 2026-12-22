@@ -147,7 +147,7 @@ class HistoryRow extends StatelessWidget {
             height: 40,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: r.isMind ? EvenlyColors.breath.withValues(alpha: 0.16) : EvenlyColors.surfaceHigh,
+              color: (r.isMind ? EvenlyColors.breath : EvenlyColors.move).withValues(alpha: 0.16),
               borderRadius: BorderRadius.circular(12),
             ),
             child: Icon(r.isMind ? Icons.spa_rounded : Icons.fitness_center_rounded, color: r.isMind ? EvenlyColors.breath : EvenlyColors.move, size: 20),

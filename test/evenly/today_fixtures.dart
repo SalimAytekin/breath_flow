@@ -105,3 +105,72 @@ TodayFixture todayFixture(TodayCase c) {
   if (c != TodayCase.missed && d > 1) p.history.add(_session(1));
   return TodayFixture(profile, p, c == TodayCase.resume ? resumePoint() : null);
 }
+
+/// İlerleme ekranının kullanıcı durumları.
+enum ProgressCase { fresh, breathOnly, regular, veteran }
+
+/// Hafta hafta kayıtlar: [body] ve [mind], bugünden geriye haftalık seans sayısı
+/// (ilk değer bu hafta). Bu haftanın kayıtları yalnız bugüne kadar olan günlere
+/// yazılır; çalıştırıldığı güne göre haftaya sığmayan kayıt atlanmaz, aynı güne
+/// düşer.
+void fillWeeks(BodyProgress p, List<int> body, {List<int> mind = const []}) {
+  final now = DateTime.now();
+  const days = [0, 2, 4, 1, 5, 3, 6];
+  const titles = ['Alt vücut', 'Üst vücut', 'Tüm vücut'];
+  for (var w = 0; w < body.length; w++) {
+    DateTime day(int i, int hour) {
+      final d = w == 0 ? days[i].clamp(0, now.weekday - 1) : days[i];
+      final at = DateTime(now.year, now.month, now.day - now.weekday + 1 - 7 * w + d, hour, 10 * i);
+      return at.isAfter(now) ? now.subtract(Duration(minutes: 5 + i)) : at;
+    }
+
+    for (var i = 0; i < body[w]; i++) {
+      p.history.add(SessionRecord(at: day(i, 18), title: titles[i % 3], programId: BodyProgress.journeyId, sessionIndex: 0, seconds: (16 + (w * 3 + i * 5) % 9) * 60, exercises: 7, kcal: 80));
+    }
+    for (var i = 0; i < (w < mind.length ? mind[w] : 0); i++) {
+      p.history.add(SessionRecord(at: day(i, 21), title: 'Uzunca Nefes Ver', programId: 'mind', kind: SessionRecord.kindMind, seconds: 180, exercises: 0));
+    }
+  }
+  p.history.sort((a, b) => b.at.compareTo(a.at));
+}
+
+TodayFixture progressFixture(ProgressCase c) {
+  final now = DateTime.now();
+  final f = todayFixture(switch (c) {
+    ProgressCase.fresh || ProgressCase.breathOnly => TodayCase.baseline,
+    _ => TodayCase.planned,
+  });
+  final p = f.progress;
+  p.history.clear();
+  void weights(List<double> kg, int step) {
+    for (final (i, v) in kg.indexed) {
+      BodyProfile.addWeightEntry(f.profile.weightLog, WeightEntry(now.subtract(Duration(days: (kg.length - 1 - i) * step)), v));
+    }
+  }
+
+  switch (c) {
+    case ProgressCase.fresh:
+      break;
+    case ProgressCase.breathOnly:
+      fillWeeks(p, [0, 0], mind: [2, 1]);
+    case ProgressCase.regular:
+      fillWeeks(p, [2, 3, 3, 1, 2], mind: [1, 2, 0, 1, 0]);
+      weights([84, 83.6, 83.1, 82.4, 81.8], 7);
+    case ProgressCase.veteran:
+      fillWeeks(
+        p,
+        [2, 3, 4, 3, 3, 3, 1, 3, 3, 4, 3, 2, 3, 3, 0, 0, 2, 3, 3, 3, 2, 3, 1, 2, 3, 2, 2, 1, 2, 3, 1, 2],
+        mind: [2, 1, 3, 0, 1, 2, 1, 0, 2, 1, 1, 0, 3, 1, 0, 1, 2, 0, 1, 1, 0, 2, 0, 1, 0, 0, 1],
+      );
+      weights([86.2, 85.4, 84.9, 84.1, 83.8, 83.9, 82.7, 82.1, 81.6, 81.2], 23);
+      p.journeyAt = now.subtract(const Duration(days: 7 * 31));
+      p.completed[BodyProgress.journeyId] = 52;
+      p.checkpoints
+        ..clear()
+        ..addAll([
+          for (final (i, v) in const [(18, 17, 90), (16, 16, 74), (14, 15, 75), (13, 13, 58), (11, 12, 45), (8, 9, 30)].indexed)
+            _check(20 - i * 4, 3 + i * 38, v.$1, v.$2, v.$3),
+        ]);
+  }
+  return f;
+}

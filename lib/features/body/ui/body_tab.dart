@@ -2,7 +2,6 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/shell/evenly_shell.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
@@ -15,7 +14,6 @@ import 'body_labels.dart';
 import 'body_onboarding_screen.dart';
 import 'custom_session_widgets.dart';
 import 'library_screen.dart';
-import 'package:breathe_flow/utils/locale_case.dart';
 
 /// Body sekmesi: yolculuk, yolculuğa ek programlar, favori hareketler ve
 /// hareket kütüphanesi. Kısa molalar Bugün sekmesinde (saate göre).
@@ -114,62 +112,3 @@ class _BodyTabState extends State<BodyTab> {
 final bodyCategories = ExerciseCategory.values.where((c) => c != ExerciseCategory.breathing).toList(growable: false);
 
 void openBodyOnboarding(BuildContext context) => Navigator.of(context).push(EvPageRoute(builder: (_) => const BodyOnboardingScreen()));
-
-/// Aktif plan kartı (Progress): ilerleme ve sıradaki seans. Body [BodyActiveProgram] kullanır.
-class ActivePlanCard extends StatelessWidget {
-  final Program program;
-  const ActivePlanCard({super.key, required this.program});
-
-  @override
-  Widget build(BuildContext context) {
-    final lang = evLang(context);
-    final progress = context.watch<BodyProgress>();
-    final done = progress.completedFor(program.id);
-    final finished = program.isPlan && done >= program.totalSessions;
-    final next = finished ? program.totalSessions - 1 : done;
-    final session = buildFor(context, program, next);
-    final week = program.isPlan ? next ~/ program.sessionsPerWeek + 1 : 1;
-    return EvPhotoCard(
-      slot: EvenlyAssets.program(program.id),
-      imageHeight: 140,
-      color: EvenlyColors.surfaceMove,
-      borderColor: EvenlyColors.move.withValues(alpha: 0.25),
-      padding: const EdgeInsets.fromLTRB(18, 4, 18, 18),
-      onTap: () => openProgram(context, program),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('ev.plan.active'.tr().upperIn(context), style: EvenlyText.overline),
-          const SizedBox(height: 6),
-          Text(program.name.of(lang), style: EvenlyText.heading),
-          const SizedBox(height: 4),
-          Text(
-            finished ? 'ev.plan.finished'.tr() : 'ev.plan.weekSession'.tr(args: ['$week', '${program.weeks}', session.title.of(lang)]),
-            style: EvenlyText.caption,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-          ),
-          if (!finished) CoachAvailableTag(exercises: session.items.map((i) => i.exercise)),
-          const SizedBox(height: 12),
-          EvProgressBar(program.totalSessions == 0 ? 0 : done / program.totalSessions),
-          const SizedBox(height: 6),
-          Text('ev.plan.sessionsDone'.tr(args: ['$done', '${program.totalSessions}']), style: EvenlyText.small),
-          const SizedBox(height: 14),
-          Row(
-            children: [
-              Expanded(
-                child: EvButton(
-                  finished ? 'ev.plan.repeat'.tr() : 'ev.common.previewStart'.tr(),
-                  icon: Icons.play_arrow_rounded,
-                  onPressed: () => openSession(context, program, next),
-                ),
-              ),
-              const SizedBox(width: 12),
-              EvMeta(Icons.schedule_rounded, minutesLabel(session.totalMinutes), color: EvenlyColors.textBody),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}

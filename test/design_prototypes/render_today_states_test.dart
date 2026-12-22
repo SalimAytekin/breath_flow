@@ -256,6 +256,51 @@ void main() {
       expect(t.takeException(), isNull);
     });
   }
+  // İlerleme'nin durumları: yeni, yalnız nefes yapmış, düzenli, uzun süredir kullanan.
+  for (final (name, c, locale, size, scale) in [
+    ('progress_new', ProgressCase.fresh, const Locale('tr', 'TR'), null, 1.0),
+    ('progress_breath', ProgressCase.breathOnly, const Locale('tr', 'TR'), null, 1.0),
+    ('progress_regular', ProgressCase.regular, const Locale('tr', 'TR'), null, 1.0),
+    ('progress_veteran', ProgressCase.veteran, const Locale('tr', 'TR'), null, 1.0),
+    ('progress_stress_de', ProgressCase.veteran, const Locale('de', 'DE'), const Size(320, 915), 1.4),
+    ('progress_stress_es', ProgressCase.fresh, const Locale('es', 'ES'), const Size(320, 915), 1.4),
+  ]) {
+    if (only != null && !only.contains(name)) continue;
+    testWidgets(name, (t) async {
+      t.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      SharedPreferences.setMockInitialValues({});
+      ResumeStore.instance.debugReset();
+      await captureBoth(
+        t,
+        () => _shell(const ProgressTab(), EvenlyTabs.progress),
+        ProtoState.first,
+        name,
+        locale: locale,
+        size: size,
+        data: () {
+          final f = progressFixture(c);
+          return (f.profile, f.progress);
+        },
+      );
+      expect(t.takeException(), isNull);
+    });
+  }
+  if (only == null || only.contains('progress_open')) {
+    testWidgets('progress_open', (t) async {
+      SharedPreferences.setMockInitialValues({});
+      ResumeStore.instance.debugReset();
+      final f = progressFixture(ProgressCase.veteran);
+      await pumpProto(t, _shell(const ProgressTab(), EvenlyTabs.progress), ProtoState.first, data: () => (f.profile, f.progress));
+      await t.drag(find.byType(ListView).first, const Offset(0, -560));
+      await t.pump(const Duration(seconds: 1));
+      await t.tap(find.text('30 sn sandalyeden kalkma'));
+      await t.pump();
+      await t.pump(const Duration(seconds: 2));
+      await capture(t, 'progress_open');
+      expect(t.takeException(), isNull);
+    });
+  }
   for (final (name, tab, w) in [
     ('tab_body', EvenlyTabs.body, const BodyTab()),
     ('tab_mind', EvenlyTabs.mind, const MindTab()),

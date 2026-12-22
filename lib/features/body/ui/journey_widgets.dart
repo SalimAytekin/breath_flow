@@ -336,44 +336,6 @@ class _JourneyFoot extends StatelessWidget {
   }
 }
 
-/// İlerleme sekmesi: fazlar ve bu haftanın durumu, haritaya bağlantı.
-class JourneyProgressCard extends StatelessWidget {
-  const JourneyProgressCard({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    context.watch<BodyProgress>();
-    context.watch<BodyProfile>();
-    final plan = journeyPlan(context);
-    final pos = journeyPosition(context, plan);
-    final phase = plan.phaseAt(pos.week).phase;
-    return EvCard(
-      onTap: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const JourneyMapScreen())),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '${'ev.journey.weekN'.tr(args: ['${pos.week + 1}'])} · ${phaseLabel(phase)}',
-                  style: EvenlyText.subheading.copyWith(color: phaseColor(phase)),
-                ),
-              ),
-              Text('ev.journey.mapShort'.tr(), style: EvenlyText.caption.copyWith(color: EvenlyColors.move)),
-              const Icon(Icons.chevron_right_rounded, color: EvenlyColors.move, size: 20),
-            ],
-          ),
-          const SizedBox(height: 14),
-          PhaseBar(plan: plan, currentWeek: pos.week),
-          const SizedBox(height: 12),
-          Text('ev.journey.thisWeek'.tr(args: ['${pos.day}', '${plan.week.length}']), style: EvenlyText.caption.copyWith(color: EvenlyColors.textBody)),
-        ],
-      ),
-    );
-  }
-}
-
 /// Yolculuk haritası: fazlar ve haftalar dikey bir yol üzerinde.
 class JourneyMapScreen extends StatefulWidget {
   const JourneyMapScreen({super.key});
