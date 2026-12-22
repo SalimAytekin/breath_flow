@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
@@ -50,90 +51,69 @@ Future<void> playCustomSession(BuildContext context, CustomSession s) async {
   nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: built, coach: coach)));
 }
 
-/// Body'deki "Seanslarım" satırı: önce "oluştur" kartı, sonra kayıtlı seanslar.
-class CustomSessionRow extends StatelessWidget {
+/// Body'deki "Seanslarım": kayıtlı seanslar ve "oluştur" aynı cam yüzeyde.
+/// Çok seans varsa ilk üçü görünür, kalanı "Tümü" ile açılır.
+class CustomSessionRow extends StatefulWidget {
   const CustomSessionRow({super.key});
+  static const collapsed = 3;
+
+  @override
+  State<CustomSessionRow> createState() => _CustomSessionRowState();
+}
+
+class _CustomSessionRowState extends State<CustomSessionRow> {
+  bool _all = false;
 
   @override
   Widget build(BuildContext context) {
     final sessions = context.watch<BodyProgress>().customSessions;
     final premium = context.watch<EvenlyAccess>().isPremium;
-    final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
-    final h = 116 * scale;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        SizedBox(
-          height: h,
-          child: ListView.separated(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
-            itemCount: sessions.length + 1,
-            separatorBuilder: (_, __) => const SizedBox(width: 10),
-            itemBuilder: (_, i) => i == 0 ? _CreateCard(wide: sessions.isEmpty) : _SessionCard(session: sessions[i - 1]),
+    final more = !_all && sessions.length > CustomSessionRow.collapsed + 1;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: GlassSpace.page),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          GlassGroup(
+            children: [
+              for (final s in more ? sessions.take(CustomSessionRow.collapsed) : sessions) _SessionRow(session: s),
+              if (more)
+                Align(
+                  child: GlassLink('ev.body.allExercises'.tr(args: ['${sessions.length}']), icon: Icons.expand_more_rounded, onTap: () => setState(() => _all = true)),
+                ),
+              GlassRow(
+                leading: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: GlassColors.mint.withValues(alpha: 0.16),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: GlassColors.mint.withValues(alpha: 0.4)),
+                  ),
+                  child: const Icon(Icons.add_rounded, color: GlassColors.mintText),
+                ),
+                title: 'ev.custom.create'.tr(),
+                subtitle: 'ev.custom.createSub'.tr(),
+                onTap: () => openCustomSessionEditor(context),
+              ),
+            ],
           ),
-        ),
-        // Değer ve ücret koşulu önceden söylenir (sayı ücretsiz katman kuralından gelir).
-        if (!premium)
-          Padding(
-            padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 0),
-            child: Text(
-              FreeTier.customSessions == 1 ? 'ev.custom.freeNote1'.tr() : 'ev.custom.freeNote'.tr(args: ['${FreeTier.customSessions}']),
-              style: EvenlyText.small,
-            ),
-          ),
-      ],
-    );
-  }
-}
-
-class _CreateCard extends StatelessWidget {
-  final bool wide;
-  const _CreateCard({required this.wide});
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: wide ? MediaQuery.sizeOf(context).width - EvenlySpace.page * 2 : 150,
-      child: EvCard(
-        onTap: () => openCustomSessionEditor(context),
-        color: EvenlyColors.surfaceMove,
-        borderColor: EvenlyColors.move.withValues(alpha: 0.35),
-        radius: EvenlySpace.radiusTile,
-        padding: const EdgeInsets.all(14),
-        child: Flex(
-          direction: wide ? Axis.horizontal : Axis.vertical,
-          crossAxisAlignment: wide ? CrossAxisAlignment.center : CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 36,
-              height: 36,
-              decoration: BoxDecoration(color: EvenlyColors.move.withValues(alpha: 0.2), shape: BoxShape.circle),
-              child: const Icon(Icons.add_rounded, color: EvenlyColors.move),
-            ),
-            if (wide) const SizedBox(width: 12) else const Spacer(),
-            Flexible(
-              flex: wide ? 1 : 0,
-              fit: wide ? FlexFit.tight : FlexFit.loose,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text('ev.custom.create'.tr(), style: EvenlyText.bodyStrong, maxLines: 2, overflow: TextOverflow.ellipsis),
-                  if (wide) Text('ev.custom.createSub'.tr(), style: EvenlyText.small, maxLines: 2, overflow: TextOverflow.ellipsis),
-                ],
+          // Değer ve ücret koşulu önceden söylenir (sayı ücretsiz katman kuralından gelir).
+          if (!premium)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
+              child: Text(
+                FreeTier.customSessions == 1 ? 'ev.custom.freeNote1'.tr() : 'ev.custom.freeNote'.tr(args: ['${FreeTier.customSessions}']),
+                style: GlassType.soft.copyWith(fontSize: 12),
               ),
             ),
-          ],
-        ),
+        ],
       ),
     );
   }
 }
 
-class _SessionCard extends StatelessWidget {
+class _SessionRow extends StatelessWidget {
   final CustomSession session;
-  const _SessionCard({required this.session});
+  const _SessionRow({required this.session});
 
   @override
   Widget build(BuildContext context) {
@@ -142,39 +122,15 @@ class _SessionCard extends StatelessWidget {
     final open = customSessionOpen(context, session);
     final built = session.build(content.exercise);
     final first = built.items.isEmpty ? null : built.items.first.exercise;
-    return SizedBox(
-      width: 190,
-      child: EvCard(
-        onTap: () => _actions(context),
-        radius: EvenlySpace.radiusTile,
-        padding: const EdgeInsets.all(10),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (first != null) ...[
-              SizedBox(width: 54, height: 54, child: ExerciseMedia(exercise: first, height: 54, radius: 12, showLabel: false)),
-              const SizedBox(width: 10),
-            ],
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(session.name, style: EvenlyText.bodyStrong, maxLines: 2, overflow: TextOverflow.ellipsis),
-                  const Spacer(),
-                  Text(
-                    'ev.custom.summary'.tr(args: ['${built.items.length}', minutesLabel(built.totalMinutes)]),
-                    style: EvenlyText.small,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 2),
-                  Icon(open ? Icons.play_circle_fill_rounded : Icons.lock_outline_rounded, color: open ? EvenlyColors.move : EvenlyColors.textFaint, size: 24),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
+    return GlassRow(
+      leading:
+          first == null
+              ? const Icon(Icons.fitness_center_rounded, color: GlassColors.textSoft)
+              : GlassThumb(child: ExerciseMedia(exercise: first, height: 52, radius: 0, showLabel: false)),
+      title: session.name,
+      subtitle: 'ev.custom.summary'.tr(args: ['${built.items.length}', minutesLabel(built.totalMinutes)]),
+      trailing: Icon(open ? Icons.play_circle_fill_rounded : Icons.lock_outline_rounded, color: open ? GlassColors.mint : GlassColors.textSoft, size: open ? 34 : 24),
+      onTap: () => _actions(context),
     );
   }
 
