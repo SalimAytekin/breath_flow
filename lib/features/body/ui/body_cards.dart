@@ -196,7 +196,7 @@ class _ProgramTile extends StatelessWidget {
     // ücretsiz olduğundan kilit ancak denendikten sonra görünür.
     final locked = program.premium && !premium && done > 0;
     final tag = locked ? 'ev.tag.premium'.tr() : (!program.premium ? 'ev.tag.free'.tr() : null);
-    return _PhotoTile(
+    return GlassPhotoTile(
       width: BodyProgramStrip.width,
       photoHeight: BodyProgramStrip.photo,
       radius: GlassSpace.radiusCard,
@@ -264,7 +264,7 @@ class BodyFavoriteStrip extends StatelessWidget {
         separatorBuilder: (_, __) => const SizedBox(width: 12),
         itemBuilder: (_, i) {
           final e = exercises[i], name = e.name.of(lang);
-          return _PhotoTile(
+          return GlassPhotoTile(
             width: _w,
             photoHeight: _photo,
             radius: GlassSpace.radiusTile,
@@ -277,59 +277,6 @@ class BodyFavoriteStrip extends StatelessWidget {
       ),
     );
   }
-}
-
-class _PhotoTile extends StatelessWidget {
-  final double width;
-  final double photoHeight;
-  final double radius;
-  final String semanticsLabel;
-  final VoidCallback onTap;
-  final Widget photo;
-  final Widget? badge;
-  final List<Widget> caption;
-  const _PhotoTile({
-    required this.width,
-    required this.photoHeight,
-    required this.radius,
-    required this.semanticsLabel,
-    required this.onTap,
-    required this.photo,
-    this.badge,
-    required this.caption,
-  });
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: semanticsLabel,
-    excludeSemantics: true,
-    onTap: onTap,
-    child: SizedBox(
-      width: width,
-      child: EvPressable(
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(
-                height: photoHeight,
-                width: double.infinity,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [GlassThumb(radius: radius, child: photo), if (badge != null) Positioned(top: 12, left: 12, child: badge!)],
-                ),
-              ),
-              const SizedBox(height: 10),
-              ...caption,
-            ],
-          ),
-        ),
-      ),
-    ),
-  );
 }
 
 /// Kütüphane: bütün kategoriler tek cam yüzeyde, iki sütun; dar ekranda ya da

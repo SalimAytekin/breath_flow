@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../widgets/evenly_widgets.dart' show evReduceMotion;
+import '../widgets/evenly_widgets.dart' show EvPressable, evReduceMotion;
 import 'glass_motion.dart';
 import 'glass_photo.dart';
 import 'glass_quality.dart';
@@ -111,6 +111,66 @@ class GlassThumb extends StatelessWidget {
     final br = BorderRadius.circular(radius);
     return Stack(fit: StackFit.expand, children: [ClipRRect(borderRadius: br, child: child), GlassPhotoEdge(radius: br)]);
   }
+}
+
+/// Kutusuz öğe: temiz fotoğraf, altında ad ve bilgi.
+class GlassPhotoTile extends StatelessWidget {
+  final double width;
+  final double photoHeight;
+  final double radius;
+  final String semanticsLabel;
+  final VoidCallback onTap;
+  final Widget photo;
+  final Widget? badge;
+  final Alignment badgeAt;
+  final List<Widget> caption;
+  const GlassPhotoTile({
+    super.key,
+    required this.width,
+    required this.photoHeight,
+    required this.radius,
+    required this.semanticsLabel,
+    required this.onTap,
+    required this.photo,
+    this.badge,
+    this.badgeAt = Alignment.topLeft,
+    required this.caption,
+  });
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    label: semanticsLabel,
+    excludeSemantics: true,
+    onTap: onTap,
+    child: SizedBox(
+      width: width,
+      child: EvPressable(
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(
+                height: photoHeight,
+                width: double.infinity,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    GlassThumb(radius: radius, child: photo),
+                    if (badge != null) Padding(padding: const EdgeInsets.all(12), child: Align(alignment: badgeAt, child: badge)),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+              ...caption,
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Kaydırılabilir seçim şeridi: seçenekler tek cam ray üzerinde, seçim alt
@@ -313,4 +373,19 @@ double glassTextHeight(BuildContext context, Iterable<(String, TextStyle)> texts
     p.dispose();
   }
   return h.ceilToDouble();
+}
+
+/// Metinlerdeki en uzun kelimenin genişliği: öğe bundan dar olursa kelime bölünür.
+double glassWordWidth(BuildContext context, Iterable<String> texts, TextStyle style) {
+  var w = 0.0;
+  for (final word in {for (final t in texts) ...t.split(' ')}) {
+    final p = TextPainter(
+      text: TextSpan(text: word, style: DefaultTextStyle.of(context).style.merge(style)),
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    )..layout();
+    if (p.width > w) w = p.width;
+    p.dispose();
+  }
+  return w.ceilToDouble() + 1;
 }
