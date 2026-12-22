@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../../evenly/mind/breath_setup_screen.dart';
 import '../../../evenly/mind/mind_catalog.dart';
+import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../coach/application/coach_support.dart';
@@ -49,7 +50,7 @@ class ExerciseDetailScreen extends StatelessWidget {
             HapticFeedback.selectionClick();
             progress.toggleFavorite(e.id);
           },
-          icon: Icon(fav ? Icons.favorite_rounded : Icons.favorite_border_rounded, color: fav ? EvenlyColors.move : EvenlyColors.text),
+          icon: GlassFavoriteIcon(on: fav, color: EvenlyColors.move),
         ),
       ],
       bottom: Row(

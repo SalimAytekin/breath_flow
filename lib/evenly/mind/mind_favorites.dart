@@ -7,6 +7,7 @@ import '../../models/breathing_exercise.dart';
 import '../../models/sound_item.dart';
 import '../../providers/user_preferences_provider.dart';
 import '../access/evenly_access.dart';
+import '../glass/evenly_glass.dart';
 import '../theme/evenly_theme.dart';
 import '../widgets/evenly_widgets.dart';
 import 'breath_setup_screen.dart';
@@ -60,8 +61,11 @@ class FavoriteButton extends StatelessWidget {
     final on = e != null ? p.isFavoriteExercise(e.type.name) : p.isFavoriteSound(s!.id);
     return IconButton(
       tooltip: on ? 'ev.fav.remove'.tr() : 'ev.fav.add'.tr(),
-      onPressed: () => e != null ? p.toggleFavoriteExercise(e.type.name) : p.toggleFavoriteSound(s!.id),
-      icon: Icon(on ? Icons.favorite_rounded : Icons.favorite_border_rounded, color: on ? EvenlyColors.breath : EvenlyColors.text),
+      onPressed: () {
+        GlassHaptics.selection();
+        e != null ? p.toggleFavoriteExercise(e.type.name) : p.toggleFavoriteSound(s!.id);
+      },
+      icon: GlassFavoriteIcon(on: on, color: EvenlyColors.breath),
     );
   }
 }
