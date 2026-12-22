@@ -46,6 +46,7 @@ kullanılmaz. Diz ağrısı yüzünden bırakan biri ilk sırada yine dizi yükl
 ### Somut sonuçlar
 1. **Aynı harekete geri dönme:** sabit lunge'da ağrı → Squat seçilir → squat'ta da ağrı → ilk öneri
    yeniden **Sabit lunge** (4,8 puan). Motor bu seansta ağrıttığını bilmez.
+   **Yüksek öncelikli: `../YAPILACAKLAR.md` Y1.**
 2. İlerleyen haftalarda diz hassasiyeti seçili kişiye de ilk öneri squat olur. Son 14 günde
    dizi ilgilendiren bir bildirim varsa squat yeniden çıkar.
 3. Squat ailesinde 14 günde iki bildirim: squat türleri çıkar, quad set ve kısa ark kalır.
