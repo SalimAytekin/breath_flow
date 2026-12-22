@@ -473,8 +473,10 @@ final _cases = <String, _Case>{
   }),
   'acc_paywall': _Case(() => const EvenlyPaywall()),
   // Aşama 10
-  'onb_splash': _Case(() => const BeautifulSplashScreen(), fresh: true),
+  'onb_splash': _Case(() => const DefaultTextStyle(style: TextStyle(decoration: TextDecoration.none), child: BeautifulSplashScreen()), fresh: true),
   'onb_start': _Case(() => const BodyOnboardingScreen(root: true), fresh: true),
+  for (var n = 1; n <= 7; n++)
+    'onb_step$n': _Case(() => const BodyOnboardingScreen(root: true), fresh: true, act: (t) => _onbStep(t, n)),
   'onb_intro_today': _Case(() => Builder(builder: (_) => EvIntroScreen(spec: EvTabIntros.forTab(EvenlyTabs.today)!)), fresh: true),
   'onb_intro_body': _Case(() => Builder(builder: (_) => EvIntroScreen(spec: EvTabIntros.forTab(EvenlyTabs.body)!)), fresh: true),
   'onb_intro_mind': _Case(() => Builder(builder: (_) => EvIntroScreen(spec: EvTabIntros.forTab(EvenlyTabs.mind)!)), fresh: true),
@@ -570,6 +572,34 @@ void main() {
       t.takeException();
     });
   }
+}
+
+Future<void> _onbStep(WidgetTester t, int n) async {
+  for (var i = 0; i < n; i++) {
+    if (i == 1) {
+      for (final g in ['buildMuscle', 'loseWeight']) {
+        await t.ensureVisible(find.text('ev.goal.$g'.tr()));
+        await t.pump();
+        await t.tap(find.text('ev.goal.$g'.tr()));
+        await t.pump();
+      }
+    }
+    if (i == 5) {
+      await t.tap(find.text('ev.sex.female'.tr()));
+      await t.pump();
+      final w = find.text('ev.onb.targetWeight'.tr());
+      await t.scrollUntilVisible(w, 150, scrollable: find.byType(Scrollable).last);
+      await t.ensureVisible(w);
+      await t.pump();
+      await t.tap(find.byTooltip('-1').last);
+      await t.pump();
+    }
+    await t.tap(find.byType(EvButton).last);
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 500));
+    await t.pump(const Duration(milliseconds: 100));
+  }
+  await settle(t);
 }
 
 /// Sağlayıcılar sayfadan itilen ekranlarda ve pencerelerde de görünsün diye

@@ -373,16 +373,16 @@ class ScreeningQuestions extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('ev.screen.title'.tr(), style: EvenlyText.subheading),
+        Semantics(header: true, child: Text('ev.screen.title'.tr(), style: GlassType.section)),
         const SizedBox(height: 4),
-        Text('ev.screen.sub'.tr(), style: EvenlyText.small),
+        Text('ev.screen.sub'.tr(), style: GlassType.soft),
         const SizedBox(height: 8),
         for (final q in ScreeningQ.values)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Row(
               children: [
-                Expanded(child: Text('ev.screen.q.${q.name}'.tr(), style: EvenlyText.body.copyWith(color: EvenlyColors.text))),
+                Expanded(child: Text('ev.screen.q.${q.name}'.tr(), style: GlassType.body.copyWith(color: EvenlyColors.text))),
                 const SizedBox(width: 8),
                 EvChip('ev.screen.yes'.tr(), selected: yes.contains(q), onTap: () => onToggle(q)),
               ],
@@ -390,22 +390,22 @@ class ScreeningQuestions extends StatelessWidget {
           ),
         if (r != ScreeningResult.clear) ...[
           const SizedBox(height: 10),
-          EvCard(
-            color: EvenlyColors.surfaceBreath,
-            borderColor: EvenlyColors.breath.withValues(alpha: 0.35),
+          GlassPanel(
+            tone: GlassTone.amber,
+            shadow: false,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
                   r == ScreeningResult.needsClearance ? 'ev.screen.needsClearance'.tr() : 'ev.screen.conservative'.tr(),
-                  style: EvenlyText.body.copyWith(color: EvenlyColors.text),
+                  style: GlassType.body.copyWith(color: EvenlyColors.text),
                 ),
                 if (r == ScreeningResult.needsClearance)
                   CheckboxListTile(
                     contentPadding: EdgeInsets.zero,
                     value: cleared,
                     onChanged: (v) => onCleared(v ?? false),
-                    title: Text('ev.screen.cleared'.tr(), style: EvenlyText.small),
+                    title: Text('ev.screen.cleared'.tr(), style: GlassType.strong(14.5)),
                   ),
               ],
             ),

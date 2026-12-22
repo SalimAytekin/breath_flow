@@ -18,7 +18,7 @@ Başka bir oturum buradan devam edebilir: aşamalar sırayla, "Sıradaki görev"
 | 7 · Mind alt ekranları | Bitti |
 | 8 · İlerleme alt ekranları | Bitti |
 | 9 · Profil, ayarlar, Premium | Bitti |
-| 10 · İlk açılış ve tanıtımlar | Bekliyor |
+| 10 · İlk açılış ve tanıtımlar | Bitti |
 | 11 · Metinler ve dört dil | Bekliyor |
 | 12 · Kalite denetimi | Bekliyor |
 
@@ -161,3 +161,23 @@ kalan çeviri anahtarı testi düşürür. Görüntüler test motorundandır, ge
 - **Görsel çıktılar:** `redesign_complete/09_account_premium/` (fiyatlar örnektir).
 - **Bilinen sorunlar / karar:** Ödeme ve silme metinleri yalnız "Google Play" diyor; iOS yayınından önce App Store ifadesi gerekir (yasal metin olduğu için değiştirilmedi).
 - **Gerçek cihazda doğrulanacaklar:** Gerçek fiyatlarla ödeme ekranı, klavye açıkken hesap ekranı.
+
+## Aşama 10 — İlk açılış ve tanışma
+
+- **Durum:** Tamamlandı.
+- **Tamamlanan işler:**
+  - Karşılama: tam genişlikte fotoğraf, tek cümlelik vaat ve üç gerçek avantaj (kişisel plan, desteklenen hareketlerde kamera, nefes ve uyku).
+  - Hedefler fotoğraflı iki sütun; seçim sırası numarayla görünür. Deneyim, süre, ekipman, tercih ve vücut bilgisi adımlarında kutular kalktı.
+  - Üstteki geri oku ve sistem geri tuşu bir önceki adıma döner. **Düzeltilen hata:** ilk açılışta sistem geri tuşu uygulamadan çıkarıyor, cevaplar kayboluyordu; plan özeti adımından da geri dönülemiyordu.
+  - **Düzeltilen hata:** 320 dp genişlikte gün düğmeleri ekrandan 14 dp taşıyordu.
+  - "Yolculuğa başla" düğmesi artık hep ekranda; saat seçimi ortak tekerlek penceresinde. Hareketi azalt açıkken adımlar kaymadan değişir.
+- **Değiştirilen dosyalar:** `body_onboarding_screen.dart`, `journey_v2_widgets.dart` (sağlık soruları, yalnız görünüm), çeviri dosyaları.
+- **Davranış:** Sorular, sağlık kontrolü, zorunlu alanlar, adım sırası, izin ve hesap gereksinimi değişmedi.
+- **Test sonuçları:** Yeni `onboarding_flow_test.dart` ve ilgili gruplar geçti.
+- **Görsel çıktılar:** `redesign_complete/10_onboarding/`
+- **Eksik görseller:** Test pozları ve isteğe bağlı Premium görseli (`VISUAL_ASSET_REQUESTS.md` G05–G08).
+- **Akış önerileri (uygulanmadı, karar senin):**
+  1. Hesap ekranını ilk seanstan sonraya almak: kullanıcı değeri önce görür.
+  2. Güvenlik notu ile sağlık sorularını iki ayrı adıma bölmek: küçük ekranda bu adım uzun.
+  3. Vücut bilgilerini (boy, kilo) kilo hedefi olmayanlarda atlanabilir yapmak.
+- **Gerçek cihazda doğrulanacaklar:** Android geri hareketi, bildirim izni penceresi, açılış ekranından karşılama ekranına geçiş.
