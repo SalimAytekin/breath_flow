@@ -9,7 +9,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'proto_harness.dart';
 import 'today_v2.dart';
 
-/// Bugün: mevcut ekran ve geliştirilmiş prototip, aynı veri ve aynı saatte.
+/// Bugün: geliştirilmiş prototip. `current_*` görüntüleri cam tasarımdan önceki
+/// ekrandır ve yeniden üretilmez (bkz. render_today_states_test.dart).
 /// Görüntüler `docs/review/today_redesign/` altına yazılır.
 Widget _shell(Widget child) => EvenlyShellScope(
   currentTab: EvenlyTabs.today,
@@ -58,7 +59,7 @@ void main() {
   });
 
   for (final state in ProtoState.values) {
-    for (final (name, screen) in [('current', const TodayTab()), ('new', const TodayV2())]) {
+    for (final (name, screen) in [('new', const TodayV2())]) {
       testWidgets('$name today ${state.file}', (t) async {
         await captureBoth(t, () => _shell(screen), state, '${name}_${state.file}', data: state == ProtoState.journey ? _week5 : null);
         expect(t.takeException(), isNull);
