@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:breathe_flow/evenly/access/free_tier.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -31,6 +33,7 @@ import '../application/body_state.dart';
 import '../application/evenly_voice.dart';
 import '../application/session_player_controller.dart';
 import '../application/session_resume.dart';
+import '../application/workout_interruptions.dart';
 import '../data/body_content.dart';
 import '../domain/session_builder.dart';
 import 'body_labels.dart';
@@ -92,11 +95,27 @@ class SessionPlayerScreen extends StatefulWidget {
   State<SessionPlayerScreen> createState() => _SessionPlayerScreenState();
 }
 
-class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsBindingObserver {
+class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   late final SessionPlayerController _c;
   late final EvenlyVoice _voice;
   String _lang = 'tr';
   bool _navigated = false;
+
+  // ── kesinti ve duraklatma ──
+  late final _interruptions = WorkoutInterruptions(onBackground: _onBackground, onForeground: _onForeground, onInterrupted: _onInterrupted);
+
+  /// Duraklatma akışı (duraklatma, onay, ağrı, değiştirme) açık: ikincisi açılmaz.
+  bool _pauseOpen = false;
+
+  /// Kamera izni soruluyor: antrenman zaten duruyor, pencere üst üste binmez.
+  bool _askingPermission = false;
+
+  /// Kesintiden dönüldü: devamda kamera kişiyi yeniden görüp kalibre etmeden sayım yok.
+  bool _recalibrate = false;
+
+  /// Kesintiden önceki son kamera sonucu: yeni kare gelene dek "görüyor" sayılmaz.
+  AnalyzerOutput? _stale;
+  Timer? _cameraLost;
 
   // ── kamera koçu ──
   LiveCoachController? _coach;
@@ -130,7 +149,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
       onEvent: _onEvent,
     )..addListener(_onChange);
     WakelockPlus.enable().catchError((_) {});
-    WidgetsBinding.instance.addObserver(this);
+    _interruptions.start();
     if (widget.coach && SessionPlayerScreen.coachAvailable(widget.session)) _enableCoach();
     AnalyticsService.instance.logScreenView('workout');
     _log('workout_start', {'items': widget.session.items.length, if (widget.resume != null) 'resumed': 1});
@@ -138,7 +157,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
       _lang = evLang(context);
       await _voice.init(_lang);
       if (!mounted) return;
-      _voice.say('ev.voice.getReady'.tr(args: [_c.item.exercise.name.of(_lang)]));
+      if (!_c.paused) _voice.say('ev.voice.getReady'.tr(args: [_c.item.exercise.name.of(_lang)]));
       _c.start();
     });
   }
@@ -181,12 +200,21 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
       ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(coachNextFreeText(context, access.nextFreeAt))));
       return;
     }
-    _c.setPaused(true);
+    _setPaused(true);
+    _askingPermission = true;
     final ok = await ensureCameraPermission(context);
-    _c.setPaused(false);
-    if (!ok || !mounted) return;
-    setState(_enableCoach);
-    _log('coach_toggle', {'on': 1});
+    _askingPermission = false;
+    if (!mounted) return;
+    if (ok) {
+      setState(_enableCoach);
+      _log('coach_toggle', {'on': 1});
+    }
+    // İzin sorulurken uygulamadan çıkıldıysa (ayarlar, arama) kendiliğinden sürmez.
+    if (_recalibrate) {
+      await _openPause();
+    } else {
+      _setPaused(false);
+    }
   }
 
   /// Kameradaki hareketi oynatıcının şu anki hareketiyle eşler. Hareket
@@ -213,14 +241,14 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
   }
 
   /// Koç kişiyi görüp kalibre oldu mu? Kamerasız harekette beklenmez.
-  bool _coachSeesYou() => !_tracked || _coach?.output?.state == CoachState.active;
+  bool _coachSeesYou() => !_tracked || (_coach?.output?.state == CoachState.active && !identical(_coach?.output, _stale));
 
   /// Süreli sette süre işlesin mi: tutuşta pozisyondayken, kardiyoda hareket
   /// sürerken, diğerlerinde kişi takip edilirken.
   bool _coachInPosition() {
     if (!_tracked) return true;
     final out = _coach?.output;
-    if (out == null || out.state != CoachState.active) return false;
+    if (out == null || identical(out, _stale) || out.state != CoachState.active) return false;
     final sinceRep = _lastRepAt == null ? null : DateTime.now().difference(_lastRepAt!);
     return switch (_coach!.spec.pattern) {
       HoldPattern() => out.phase == 'holding',
@@ -241,6 +269,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
   }
 
   void _onCoachChange() {
+    _watchCamera();
     final out = _coach?.output;
     if (out == null || !_tracked) return;
     // Kamera gerçekten kullanıldı (ilk sayılan tekrar ya da yeterli tutuş):
@@ -254,17 +283,50 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
     _c.setCameraReps(out.reps - _repBase);
   }
 
-  @override
-  void didChangeAppLifecycleState(AppLifecycleState s) {
-    // Telefon geldi, uygulamadan çıkıldı: kalınan yer cihaza yazılır.
-    if (s == AppLifecycleState.paused) _saveResume();
+  /// Arka plan: kalınan yer yazılır, antrenman durur, kamera serbest bırakılır.
+  void _onBackground() {
+    _saveResume();
+    _autoPause();
+    _coach?.suspend();
+  }
+
+  /// Dönüş: kamera yeniden açılır ama antrenman, kullanıcı "Devam et" diyene dek durur.
+  void _onForeground() {
     final coach = _coach;
-    if (coach == null) return;
-    if (s == AppLifecycleState.paused && coach.running) {
-      coach.source.stop();
-    } else if (s == AppLifecycleState.resumed && coach.phase == LiveCoachPhase.running) {
-      coach.phase = LiveCoachPhase.idle;
-      coach.start(front: _front);
+    if (coach != null && coach.suspended) _afterStart(coach, coach.resumeFromBackground(front: _front));
+  }
+
+  /// Uygulama önde kesildi (iOS). İzin penceresi de böyle görünür; antrenman orada zaten durur.
+  void _onInterrupted() {
+    if (!_askingPermission) _autoPause();
+  }
+
+  /// Kesinti: antrenmanı durdurur ve duraklatma pencerelerinden biri açık değilse açar.
+  /// Açıksa (ağrı dahil) olduğu gibi bırakır.
+  void _autoPause() {
+    if (_c.phase == PlayerPhase.done) return;
+    _recalibrate = true;
+    _setPaused(true);
+    _voice.stop();
+    if (!_pauseOpen && !_askingPermission) _openPause();
+  }
+
+  /// Kamera açılırken uygulama arka plana geçmiş olabilir: açılınca yine bırakılır.
+  Future<void> _afterStart(LiveCoachController coach, Future<void> started) async {
+    await started;
+    if (mounted && identical(coach, _coach) && _interruptions.inBackground) await coach.suspend();
+  }
+
+  /// Sistem kamerayı kesti (iOS: görüntülü arama, çoklu görev). Anlık hatalar
+  /// kendiliğinden toparlandığı için kısa süre beklenir.
+  void _watchCamera() {
+    if (_coach?.cameraInterrupted ?? false) {
+      _cameraLost ??= Timer(const Duration(seconds: 1), () {
+        if (mounted && (_coach?.cameraInterrupted ?? false)) _autoPause();
+      });
+    } else {
+      _cameraLost?.cancel();
+      _cameraLost = null;
     }
   }
 
@@ -274,7 +336,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
     _front = !_front;
     await coach.source.stop();
     coach.phase = LiveCoachPhase.idle;
-    await coach.start(front: _front);
+    await _afterStart(coach, coach.start(front: _front));
   }
 
   void _onEvent(PlayerEvent e, SessionPlayerController c) {
@@ -417,7 +479,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
         'completed': _c.completedItems,
       });
     }
-    WidgetsBinding.instance.removeObserver(this);
+    _interruptions.dispose();
+    _cameraLost?.cancel();
     _coach?.removeListener(_onCoachChange);
     _coach?.dispose();
     _c.removeListener(_onChange);
@@ -432,6 +495,14 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
   void _setPaused(bool v) {
     final coach = _coach;
     if (coach != null && coach.paused != v) coach.togglePause();
+    if (!v && _recalibrate) {
+      _recalibrate = false;
+      if (coach != null) {
+        // Sayılmış tekrarlar kalır; eski kare "pozisyonda" sayılmaz.
+        coach.recalibrate();
+        _stale = coach.output;
+      }
+    }
     _c.setPaused(v);
   }
 
@@ -446,9 +517,22 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
   }
 
   Future<void> _openPause() async {
-    if (_c.phase == PlayerPhase.done) return;
+    if (_c.phase == PlayerPhase.done || _pauseOpen) return;
+    _pauseOpen = true;
     _setPaused(true);
     _voice.stop();
+    try {
+      await _pauseFlow();
+    } finally {
+      _pauseOpen = false;
+    }
+    if (!mounted || _c.phase == PlayerPhase.done) return;
+    // Seçim işlenirken arka plana geçildiyse antrenman sürmez.
+    if (_interruptions.inBackground) return _openPause();
+    _setPaused(false);
+  }
+
+  Future<void> _pauseFlow() async {
     while (true) {
       if (!mounted) return;
       final action = await showPausePanel(
@@ -479,7 +563,6 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
       }
       break;
     }
-    if (mounted && _c.phase != PlayerPhase.done) _setPaused(false);
   }
 
   bool _stoppedForSafety = false;
@@ -671,7 +754,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
           lang: _lang,
           voiceOn: _voice.enabled,
           breath: ex.isBreathing && MindCatalog.forBodyExercise(ex.id) != null ? _breathOrb(c, ex, 240) : null,
-          onCameraCreated: () => coach.start(front: _front),
+          onCameraCreated: () => _afterStart(coach, coach.start(front: _front)),
           onSwitchCamera: _switchCamera,
           onPause: _openPause,
           onVoice: _toggleVoice,

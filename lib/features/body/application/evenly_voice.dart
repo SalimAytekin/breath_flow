@@ -156,15 +156,21 @@ class EvenlyVoice {
   static Future<String?> savedChoice(String languageCode) async =>
       (await SharedPreferences.getInstance()).getString(prefKey(languageCode));
 
+  /// [stop] çağrılınca, söylenmek üzere bekleyen cümle de düşer.
+  int _turn = 0;
+
   Future<void> say(String text, {bool interrupt = true}) async {
     if (!enabled || !_ready || text.isEmpty) return;
+    final turn = _turn;
     try {
       if (interrupt) await _tts.stop();
+      if (turn != _turn) return;
       await _tts.speak(text);
     } catch (_) {}
   }
 
   Future<void> stop() async {
+    _turn++;
     try {
       await _tts.stop();
     } catch (_) {}

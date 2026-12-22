@@ -1,11 +1,13 @@
-import 'dart:typed_data';
+import 'dart:async';
 
+import 'package:audio_session/audio_session.dart';
 import 'package:breathe_flow/evenly/access/evenly_access.dart';
 import 'package:breathe_flow/evenly/intro/ev_intro.dart';
 import 'package:breathe_flow/evenly/widgets/ev_celebration.dart';
 import 'package:breathe_flow/evenly/widgets/ev_coach.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/application/session_resume.dart';
+import 'package:breathe_flow/features/body/application/workout_interruptions.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
 import 'package:breathe_flow/features/body/ui/body_common.dart';
@@ -13,6 +15,7 @@ import 'package:breathe_flow/features/body/ui/session_player_screen.dart';
 import 'package:breathe_flow/features/body/ui/session_summary_screen.dart';
 import 'package:breathe_flow/features/coach/ui/coach_launcher.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -302,20 +305,247 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
-  // Bulgu kaydı: duraklatmadan arka plana geçilince antrenman kendiliğinden durmuyor.
-  // Ürün kararı beklediği için bugünkü davranış burada yalnız belgelenir.
-  testWidgets('BUGÜNKÜ DAVRANIŞ: duraklatmadan arka plana geçince tempo sayacı sürer', (t) async {
+  // ── Otomatik duraklatma ──
+  // Pencerenin kendi içindeki ağrı satırı: "Duraklatıldı" kamera ekranında ayrıca yazar.
+  late final panel = find.text('ev.pain.button'.tr());
+  void life(WidgetTester t, List<AppLifecycleState> states) {
+    for (final s in states) {
+      t.binding.handleAppLifecycleStateChanged(s);
+    }
+  }
+
+  const away = [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused];
+  const back = [AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed];
+  List<String?> numbers(WidgetTester t) => [
+    for (final w in t.widgetList<Text>(find.byType(Text)))
+      if (int.tryParse(w.data ?? '') != null) w.data,
+  ];
+
+  for (final os in const [TargetPlatform.android, TargetPlatform.iOS]) {
+    testWidgets('${os.name}: arka plana geçince durur; dönünce pencere açık, kendiliğinden başlamaz', (t) async {
+      debugDefaultTargetPlatformOverride = os;
+      await _open(t);
+      await _wait(t, 10);
+      final before = numbers(t);
+      _spoken.clear();
+      life(t, away);
+      await _wait(t, 120);
+      expect(_spoken, isEmpty);
+      final saved = ResumeStore.instance.runFor(uxContent.exercises, DateTime.now())!;
+      life(t, back);
+      await _wait(t, 20);
+      expect(panel, findsOneWidget);
+      expect(numbers(t), before);
+      expect(_spoken, isEmpty);
+      // Arka planda geçen süre eklenmez.
+      life(t, away);
+      final again = ResumeStore.instance.runFor(uxContent.exercises, DateTime.now())!;
+      expect((again.point.seconds, again.point.workSeconds), (saved.point.seconds, saved.point.workSeconds));
+      life(t, back);
+      await t.pump(const Duration(milliseconds: 600));
+      await _tap(t, 'ev.player.resume'.tr());
+      expect(panel, findsNothing, reason: 'tek pencere vardı');
+      await _wait(t, 4);
+      expect(_spoken, isNotEmpty);
+      await t.pumpWidget(const SizedBox());
+      debugDefaultTargetPlatformOverride = null;
+    });
+  }
+
+  testWidgets('dinlenmede ve hazırlıkta da durur; otomatik geçiş olmaz', (t) async {
     await _open(t);
-    await _wait(t, 6);
-    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
-    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
-    _spoken.clear();
-    await _wait(t, 9);
-    expect(_spoken, isNotEmpty);
-    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
-    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
-    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await _wait(t, 1);
+    life(t, away);
+    await _wait(t, 30);
+    life(t, back);
+    await t.pump(const Duration(milliseconds: 600));
+    expect(_spoken.where((s) => s.contains('ev.voice.goReps')), isEmpty);
+    await _tap(t, 'ev.player.resume'.tr());
+    await _wait(t, 3);
+    await t.tap(find.text('ev.player.doneSet'.tr()));
+    await _wait(t, 2); // set arası dinlenme
+    final before = numbers(t);
+    life(t, away);
+    await _wait(t, 90);
+    life(t, back);
+    await t.pump(const Duration(milliseconds: 600));
+    expect(numbers(t), before);
+    expect(find.text('ev.player.startNow'.tr()), findsOneWidget, reason: 'hâlâ dinlenmede');
     await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('üst üste olaylar: tek pencere, tek kamera durdurma ve başlatma, sayaç hızlanmaz', (t) async {
+    await _open(t, coach: true);
+    await _frames(t, [(3500, 178)]);
+    await _wait(t, 4);
+    _camera.clear();
+    life(t, [...away, AppLifecycleState.hidden, AppLifecycleState.paused]);
+    await t.pump(const Duration(seconds: 1));
+    life(t, [...back, AppLifecycleState.inactive, AppLifecycleState.resumed]);
+    await t.pump(const Duration(seconds: 1));
+    expect(_camera, ['stop', 'start']);
+    expect(panel, findsOneWidget);
+    for (var i = 0; i < 3; i++) {
+      life(t, [...away, ...back]);
+    }
+    await t.pump(const Duration(seconds: 1));
+    expect(_camera.length.isEven, isTrue);
+    expect(_camera.last, 'start');
+    expect(panel, findsOneWidget);
+    await _tap(t, 'ev.player.resume'.tr());
+    expect(panel, findsNothing);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('üst üste kesintiden sonra sayaç saniyede bir ilerler', (t) async {
+    await _open(t, session: _session(const ['plank', 'squat', 'calf_raise']));
+    await _wait(t, 6);
+    for (var i = 0; i < 3; i++) {
+      life(t, [...away, ...back]);
+    }
+    await t.pump(const Duration(milliseconds: 600));
+    await _tap(t, 'ev.player.resume'.tr());
+    final a = numbers(t).map((s) => int.parse(s!)).reduce((x, y) => x > y ? x : y);
+    await _wait(t, 5);
+    final b = numbers(t).map((s) => int.parse(s!)).reduce((x, y) => x > y ? x : y);
+    expect(a - b, 5);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('kamera: dönüşte sayılanlar korunur, kişi yeniden görülüp kalibre olmadan sayım başlamaz', (t) async {
+    await _open(t, coach: true);
+    await _frames(t, [(3500, 178)]);
+    await _wait(t, 4);
+    await _frames(t, [..._squat, (300, 178)]);
+    await _frames(t, [..._squat, (300, 178)]);
+    expect(_count(2), findsWidgets);
+    life(t, away);
+    await t.pump(const Duration(seconds: 1));
+    life(t, back);
+    await t.pump(const Duration(seconds: 1));
+    await _frames(t, [..._squat, (300, 178)]);
+    await _tap(t, 'ev.player.resume'.tr());
+    // Devam'dan hemen sonra, daha yerine geçmeden yapılan hareket sayılmaz.
+    await _frames(t, [..._squat]);
+    expect(_count(2), findsWidgets);
+    expect(_count(3), findsNothing);
+    await _frames(t, [(4000, 178)]); // yerine geçti
+    await _frames(t, [..._squat, (300, 178)]);
+    expect(_count(3), findsWidgets);
+    expect(_count(4), findsNothing);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('kamera: dinlenmede kesinti, dönüşte hemen "şimdi başla": önceki setin tekrarları yeni sete yazılmaz', (t) async {
+    await _open(t, coach: true);
+    await _frames(t, [(3500, 178)]);
+    await _wait(t, 4);
+    await _frames(t, [..._squat, (300, 178)]);
+    await _frames(t, [..._squat, (300, 178)]);
+    await t.tap(find.text('ev.player.doneSet'.tr()).last);
+    await t.pump(const Duration(milliseconds: 300));
+    life(t, [...away, ...back]);
+    await t.pump(const Duration(seconds: 1));
+    await _tap(t, 'ev.player.resume'.tr());
+    _spoken.clear();
+    await t.tap(find.text('ev.player.startNow'.tr()).last);
+    await t.pump(const Duration(milliseconds: 300));
+    await _frames(t, [(4000, 178)]);
+    expect(_spoken, isNot(contains('2')), reason: 'eski tekrarlar yeni sete eklenmemeli');
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('ağrı penceresi açıkken arka plan: pencere aynen kalır, üstüne ikincisi açılmaz', (t) async {
+    await _open(t);
+    await _wait(t, 95);
+    await toPain(t);
+    life(t, [...away, ...back]);
+    await t.pump(const Duration(milliseconds: 600));
+    expect(find.text('ev.pain.redFlags'.tr()).hitTestable(), findsOneWidget);
+    expect(panel, findsNothing);
+    await t.tap(find.text('ev.pain.severe'.tr()));
+    await _wait(t, 3);
+    expect(find.text('ev.pain.safetyMessage'.tr()), findsOneWidget);
+    life(t, [...away, ...back]);
+    await t.pump(const Duration(seconds: 1));
+    expect(panel, findsNothing, reason: 'biten seansta pencere açılmaz');
+    final p = Provider.of<BodyProgress>(t.element(find.byType(SessionSummaryScreen)), listen: false);
+    expect(p.history, hasLength(1));
+    expect(p.exerciseLog.where((l) => l.discomfort), hasLength(1));
+    expect(ResumeStore.instance.runFor(uxContent.exercises, DateTime.now()), isNull);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('Android: yalnız odak kaybı (bildirim paneli) duraklatmaz', (t) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.android;
+    await _open(t);
+    await _wait(t, 5);
+    life(t, const [AppLifecycleState.inactive]);
+    await _wait(t, 20);
+    expect(panel, findsNothing);
+    life(t, const [AppLifecycleState.resumed]);
+    await t.pumpWidget(const SizedBox());
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('iOS: kısa denetim merkezi duraklatmaz, süren kesinti (çalan arama) duraklatır', (t) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    await _open(t);
+    await _wait(t, 5);
+    life(t, const [AppLifecycleState.inactive]);
+    await _wait(t, 3);
+    life(t, const [AppLifecycleState.resumed]);
+    await _wait(t, 8);
+    expect(panel, findsNothing);
+    life(t, const [AppLifecycleState.inactive]);
+    await _wait(t, 6);
+    expect(panel, findsOneWidget);
+    life(t, const [AppLifecycleState.resumed]);
+    await _wait(t, 5);
+    expect(panel, findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('iOS: uygulamadan çıkmadan yanıtlanan arama duraklatır; yol tarifi gibi kısa ses (duck) duraklatmaz', (t) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    final audio = StreamController<AudioInterruptionEvent>.broadcast();
+    WorkoutInterruptions.debugAudio = audio.stream;
+    await _open(t);
+    await _wait(t, 5);
+    audio.add(AudioInterruptionEvent(true, AudioInterruptionType.duck));
+    await _wait(t, 2);
+    expect(panel, findsNothing);
+    audio.add(AudioInterruptionEvent(true, AudioInterruptionType.pause));
+    await _wait(t, 2);
+    expect(panel, findsOneWidget);
+    audio.add(AudioInterruptionEvent(false, AudioInterruptionType.pause));
+    await _wait(t, 5);
+    expect(panel, findsOneWidget, reason: 'arama bitince kendiliğinden sürmez');
+    await t.pumpWidget(const SizedBox());
+    WorkoutInterruptions.debugAudio = null;
+    debugDefaultTargetPlatformOverride = null;
+  });
+
+  testWidgets('iOS: sistem kamerayı keserse duraklatır; anlık kesinti duraklatmaz', (t) async {
+    debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+    Future<void> camera(String state) => t.binding.defaultBinaryMessenger.handlePlatformMessage(
+      'com.breathflow.app/evenly_pose_frames',
+      const StandardMethodCodec().encodeSuccessEnvelope({'type': 'camera', 'state': state, 'reason': 'inUseByAnotherClient'}),
+      (_) {},
+    );
+    await _open(t, coach: true);
+    await _frames(t, [(3500, 178)]);
+    await _wait(t, 4);
+    await camera('interrupted');
+    await t.pump(const Duration(milliseconds: 300));
+    await camera('resumed');
+    await _wait(t, 3);
+    expect(panel, findsNothing);
+    await camera('interrupted');
+    await _wait(t, 3);
+    expect(panel, findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    debugDefaultTargetPlatformOverride = null;
   });
 }
