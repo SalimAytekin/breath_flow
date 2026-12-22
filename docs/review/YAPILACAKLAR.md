@@ -48,6 +48,6 @@ bitiş görseli, açıklama metni. Henüz başlamadı, hiçbir görsel değişti
 - Ayrıntı: `alt_ekranlar/ASAMA_1.md`.
 
 ## Bekleyen tasarım
-- Kamerasız oynatıcı ve dinlenme: A, B, C önerilerinden **seçim yapılmadı**. Kullanıcı görsel
-  referans gönderecek. O zamana kadar oynatıcının görünümü değişmez, başka ekrana geçilmez.
+- Kamerasız oynatıcı: kullanıcının görsel referanslarına göre yapıldı, **onay bekliyor**
+  (`alt_ekranlar/ASAMA_2.md`). Kameralı oynatıcı, kamera kurulumu, önizleme ve sonuç sırada değil.
 - Almanca ve İspanyolcada ağrı ve güvenlik metinleri İngilizce; çeviri klinik onay ister.
