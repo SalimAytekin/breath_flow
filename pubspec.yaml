@@ -191,6 +191,7 @@ flutter:
     - assets/evenly/categories/
     - assets/evenly/regions/
     - assets/evenly/exercises/
+    - assets/evenly/exercise_masks/
     # assets/videos/ - ARTIK KULLANILMIYOR (video yerine statik resim)
     - google_fonts/
   

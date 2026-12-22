@@ -101,6 +101,10 @@ abstract final class EvenlyAssets {
     return out;
   }
 
+  /// Karenin kişi ve ekipman maskesi (oynatıcıda zemini boyamak için; tool/exercise_masks.py).
+  static AssetSlot exerciseMask(String frame) =>
+      AssetSlot('mask_$frame', frame.replaceFirst('/exercises/', '/exercise_masks/'), aspect: 4 / 3);
+
   static Set<String>? _available;
 
   /// Uygulama açılışında bir kez çağrılır. Hata olursa tüm görseller yer
