@@ -367,6 +367,8 @@ void main() {
   for (final (name, size, scale) in const [
     ('6_pause_easier', protoSize, 1.0),
     ('6_pause_easier_360x800', Size(360, 800), 1.0),
+    ('6_pause_easier_360x640', Size(360, 640), 1.0),
+    ('6_pause_easier_320x640', Size(320, 640), 1.3),
     ('6_pause_easier_text130', protoSize, 1.3),
   ]) {
     shot(name, (t) async {
@@ -387,12 +389,43 @@ void main() {
       }
     });
   }
-  shot('6_pain', (t) async {
-    await _open(t, _Host((c) => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => preview()))), premium: true);
-    await _startJourney(t);
-    await t.tap(find.byIcon(Icons.close_rounded));
+  for (final (name, size, scale) in const [
+    ('6_pain', protoSize, 1.0),
+    ('6_pain_360x640', Size(360, 640), 1.0),
+    ('6_pain_320x640', Size(320, 640), 1.3),
+  ]) {
+    shot(name, (t) async {
+      t.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      await _open(t, _Host((c) => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => preview()))), premium: true, size: size);
+      await _startJourney(t);
+      await t.tap(find.byIcon(Icons.close_rounded));
+      await _tick(t, 1);
+      await _tap(t, 'ev.pain.button');
+      await _tick(t, 1);
+    });
+  }
+  // Bitirme onayı (yalnız yeni tasarımda var).
+  for (final (name, seconds, size) in const [
+    ('6_confirm', 95, protoSize),
+    ('6_confirm_short', 6, protoSize),
+    ('6_confirm_360x640', 95, Size(360, 640)),
+  ]) {
+    shot(name, (t) async {
+      await _open(t, _Host((c) => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => player()))), size: size);
+      await _tick(t, seconds);
+      await t.tap(find.byIcon(Icons.close_rounded));
+      await _tick(t, 1);
+      await _tap(t, 'ev.player.end');
+    });
+  }
+  shot('6_pause_camera', (t) async {
+    await _open(t, _Host((c) => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => player(coach: true)))));
     await _tick(t, 1);
-    await _tap(t, 'ev.pain.button');
+    await _frames(t, [(3500, 178)]);
+    await _tick(t, 1);
+    await _frames(t, [(700, 95), (300, 95), (700, 178)]);
+    await t.tap(find.byIcon(Icons.close_rounded));
     await _tick(t, 1);
   });
 
@@ -410,6 +443,12 @@ void main() {
   shot('7_summary_free', (t) => _open(t, summary()));
   shot('7_summary_partial', (t) => _open(t, summary(done: 3, seconds: 560), premium: true));
   shot('7_summary_safety', (t) => _open(t, summary(done: 2, safety: true, seconds: 372), premium: true));
+  shot('7_summary_safety_short', (t) => _open(t, summary(done: 0, safety: true, seconds: 38), premium: true));
+  shot('7_summary_safety_320x640', (t) async {
+    t.platformDispatcher.textScaleFactorTestValue = 1.3;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await _open(t, summary(done: 2, safety: true, seconds: 372), premium: true, size: const Size(320, 640));
+  });
   shot(
     '7_camera_result',
     (t) => _open(
