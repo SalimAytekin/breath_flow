@@ -551,7 +551,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
         case PauseAction.skipItem:
           _c.skipItem();
         case PauseAction.swap:
-          await _swapCurrent();
+          // Seçim yapılmadan kapatıldı: duraklatmaya dönülür.
+          if (!await _swapCurrent()) continue;
         case PauseAction.pain:
           // Seçim yapılmadan kapatıldı: antrenman başlamaz, duraklatmaya dönülür.
           if (!await _pain()) continue;
@@ -595,18 +596,20 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   }
 
   /// Seans içi değiştirme (önizlemedeki sayfanın aynısı).
-  Future<void> _swapCurrent() async {
+  /// false: seçim yapılmadan kapatıldı (geri tuşu, dışarı dokunma).
+  Future<bool> _swapCurrent() async {
     final from = _c.item.exercise;
     final c = await showSwapSheet(context, from: from, options: _alternatives(from.id));
-    if (c == null || !mounted) return;
+    if (!mounted) return true;
+    if (c == null) return false;
     final progress = context.read<BodyProgress>();
     if (c.reset) {
       await progress.setExercisePrefs(resetPrefs(DateTime.now()));
-      return;
+      return true;
     }
     if (c.skip) {
       _c.skipItem();
-      return;
+      return true;
     }
     final o = c.option!;
     if (c.scope != SwapScope.today) {
@@ -614,6 +617,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     }
     _c.replaceCurrent(_itemOf(o));
     _voice.say('ev.voice.getReady'.tr(args: [o.exercise.name.of(_lang)]));
+    return true;
   }
 
   /// Ağrı/rahatsızlık: hareket durur. Ciddi belirtide seans güvenlik mesajıyla biter;

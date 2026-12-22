@@ -103,7 +103,8 @@ class _BreathPlayerScreenState extends State<BreathPlayerScreen> {
     if (!mounted) return;
     if (finish == true) {
       _quit();
-    } else if (!wasPaused && _p.isPaused) {
+    } else if (finish == false && !wasPaused && _p.isPaused) {
+      // Yalnız açık "Devam et" sürdürür; dışarı dokunma/geri tuşu duraklatılmış bırakır.
       _p.resume();
     }
   }

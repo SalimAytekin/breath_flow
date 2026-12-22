@@ -11,6 +11,7 @@ import '../../../evenly/widgets/evenly_widgets.dart' show evReduceMotion;
 ///
 /// Duraklatma: üstte "Devam et", altta ağrı ve bitir hep görünür; yalnız aradaki
 /// seçenekler (sığmazsa) kayar. Bitirmek aynı pencerede kısa bir onay ister.
+/// Geri tuşu ve dışarı dokunma antrenmanı sürdürmez; yalnız "Devam et" sürdürür.
 /// Ağrı: cam yok, düz koyu zemin; hiçbir seçenek devam etmeye çağırmaz.
 enum PauseAction { resume, easier, swap, skipItem, pain, end }
 
@@ -31,18 +32,20 @@ Future<PauseAction?> showPausePanel(
   required String endNote,
   String? easier,
   bool canSwap = false,
-}) => _showPanel(context, (_) => _PausePanel(exercise: exercise, detail: detail, endNote: endNote, easier: easier, canSwap: canSwap));
+}) => _showPanel(context, (_) => _PausePanel(exercise: exercise, detail: detail, endNote: endNote, easier: easier, canSwap: canSwap),
+    // Antrenman yalnız açık "Devam et" ile sürer: dışarı dokunmak paneli kapatmaz.
+    dismissible: false);
 
 /// Sonuç: `severe`, `remove`, `resume`, `alt:<id>`; null = duraklatmaya geri dön.
 Future<String?> showPainPanel(BuildContext context, {required List<({String id, String name})> alternatives}) =>
     _showPanel(context, (_) => _PainPanel(alternatives: alternatives));
 
-Future<T?> _showPanel<T>(BuildContext context, WidgetBuilder builder) {
+Future<T?> _showPanel<T>(BuildContext context, WidgetBuilder builder, {bool dismissible = true}) {
   final still = evReduceMotion(context);
   return showGeneralDialog<T>(
     context: context,
     useRootNavigator: false,
-    barrierDismissible: true,
+    barrierDismissible: dismissible,
     barrierLabel: MaterialLocalizations.of(context).modalBarrierDismissLabel,
     barrierColor: const Color(0xB8060A08),
     transitionDuration: still ? Duration.zero : const Duration(milliseconds: 240),
@@ -110,8 +113,8 @@ class _PausePanelState extends State<_PausePanel> {
   Widget build(BuildContext context) {
     final body = _confirm ? _confirmBody(context) : _options(context);
     return PopScope(
-      // Onaydayken geri tuşu ve dışarı dokunma seçeneklere döner.
-      canPop: !_confirm,
+      // Geri tuşu antrenmanı başlatmaz: onaydayken seçeneklere döner, yoksa panel açık kalır.
+      canPop: false,
       onPopInvokedWithResult: (didPop, _) {
         if (!didPop) setState(() => _confirm = false);
       },

@@ -9,6 +9,7 @@ import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/application/session_resume.dart';
 import 'package:breathe_flow/features/body/application/workout_interruptions.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
+import 'package:breathe_flow/features/body/domain/journey_v2/engine.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
 import 'package:breathe_flow/features/body/ui/body_common.dart';
 import 'package:breathe_flow/features/body/ui/session_player_screen.dart';
@@ -77,8 +78,10 @@ BuiltSession _session([List<String> ids = const ['squat', 'glute_bridge', 'calf_
   items: [for (final id in ids) _it(id)],
 );
 
-Future<void> _open(WidgetTester t, {bool coach = false, BuiltSession? session}) async {
-  await pumpUx(t, SessionPlayerScreen(session: session ?? _session(), coach: coach), access: EvenlyAccess(premium: true));
+Future<void> _open(WidgetTester t, {bool coach = false, BuiltSession? session, bool journey = false}) async {
+  final s = session ?? _session();
+  final js = journey ? JourneySession(built: s, week: 1, day: 1, title: s.title) : null;
+  await pumpUx(t, SessionPlayerScreen(session: s, coach: coach, journey: js), access: EvenlyAccess(premium: true));
   await t.pump(const Duration(milliseconds: 50));
   await t.pump(const Duration(milliseconds: 50));
 }
@@ -173,6 +176,55 @@ void main() {
     expect(_spoken, isEmpty);
     await t.pumpWidget(const SizedBox());
   });
+
+  /// Ekrandaki sayılar (sayaç, tempo): duraklatmada değişmemeli.
+  List<String?> shown(WidgetTester t) =>
+      t.widgetList<Text>(find.byType(Text)).map((w) => w.data).where((d) => d != null && int.tryParse(d) != null).toList();
+
+  testWidgets('duraklatma paneli dışarı dokunma ve geri tuşuyla antrenmanı başlatmaz', (t) async {
+    await _open(t);
+    await _wait(t, 8);
+    await _pause(t);
+    _spoken.clear();
+    final before = shown(t);
+    await t.tapAt(const Offset(200, 20));
+    await t.pump(const Duration(milliseconds: 600));
+    expect(find.text('ev.player.paused'.tr()), findsOneWidget);
+    await t.binding.handlePopRoute();
+    await t.pump(const Duration(milliseconds: 600));
+    expect(find.text('ev.player.paused'.tr()), findsOneWidget);
+    await _wait(t, 10);
+    expect(shown(t), before);
+    expect(_spoken, isEmpty);
+    await _tap(t, 'ev.player.resume'.tr());
+    await _wait(t, 4);
+    expect(find.text('ev.player.paused'.tr()), findsNothing);
+    expect(_spoken, isNotEmpty, reason: 'açık "Devam et" antrenmanı sürdürür');
+    await t.pumpWidget(const SizedBox());
+  });
+
+  for (final how in ['dışarı dokunma', 'geri tuşu']) {
+    testWidgets('hareketi değiştir penceresi seçimsiz kapanırsa ($how) duraklatmaya dönülür', (t) async {
+      await _open(t, journey: true);
+      await _wait(t, 8);
+      await _pause(t);
+      await _tap(t, 'ev.swap.title'.tr());
+      expect(find.text('ev.player.paused'.tr()), findsNothing, reason: 'değiştirme penceresi açık');
+      _spoken.clear();
+      final before = shown(t);
+      if (how == 'geri tuşu') {
+        await t.binding.handlePopRoute();
+      } else {
+        await t.tapAt(const Offset(200, 20));
+      }
+      await t.pump(const Duration(milliseconds: 600));
+      expect(find.text('ev.player.paused'.tr()), findsOneWidget);
+      await _wait(t, 10);
+      expect(shown(t), before, reason: 'sayaç ilerlememeli');
+      expect(_spoken, isEmpty, reason: 'ses başlamamalı');
+      await t.pumpWidget(const SizedBox());
+    });
+  }
 
   Future<void> toPain(WidgetTester t) async {
     await _pause(t);
