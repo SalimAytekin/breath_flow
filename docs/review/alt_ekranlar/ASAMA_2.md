@@ -24,7 +24,7 @@ yerine dinlenme görseli iki kez geldi; tekrarlı ekran plank referansı ve yaz�
 - Referanstaki kişi yeniden ışıklandırılmış ve açık yeşil giyimlidir; bizim fotoğraflarda ışık
   daha düz, giysi koyu gri-yeşildir. Bu, zemin boyamayla giderilemez, yeni görsel ister.
 - Nefes zemini Mind'ın 1024 px'lik orman çizimidir; referanstaki fotoğraf kadar net değildir.
-- Pozlar eskisi gibi yumuşak geçişle değişir; geçiş anında iki poz kısa süre üst üste görünür.
+- Poz geçişinde iki beden 170 ms boyunca üst üste görünür.
 - `plank` görselinin ikinci pozu dizler yerde; görsel denetimi listesindedir.
 - Gerçek telefonda denenmedi.
 
@@ -41,15 +41,18 @@ yerine dinlenme görseli iki kez geldi; tekrarlı ekran plank referansı ve yaz�
   hareket sürerken uyarlama notu kalktı (not hazırlıkta ve dinlenmede görünür).
 - **Dikey gösterge:** yalnız hareket sürerken.
 
-## Poz geçişi değerlendirmesi (yöntem değiştirilmedi)
-Bugün: her poz 1,5 sn; bunun 0,6 saniyesi çapraz geçiş. Orta kareler: `poz_gecisi_orta_kare.webp`.
+## Poz geçişi
+**Karar: B uygulandı** (170 ms). Pozlar yine 1,5 saniyede bir ve aynı anda değişir; sayaç, tekrar
+süresi ve ses ayrı saatle işler, değişmedi. "Hareketi azalt" açıksa ilk poz durur.
+
+Değerlendirme sırasında: her poz 1,5 sn; bunun 0,6 saniyesi çapraz geçiş. Orta kareler: `poz_gecisi_orta_kare.webp`.
 
 | Seçenek | Görünüm | Maliyet |
 |---|---|---|
-| A. Bugünkü, 600 ms çapraz | İki beden belirgin üst üste | Karede iki resim çizimi; bellekte yalnız pozlar |
+| A. Önceki, 600 ms çapraz | İki beden belirgin üst üste | Karede iki resim çizimi; bellekte yalnız pozlar |
 | B. Kısa çapraz, ~170 ms | Üst üste görünme yaklaşık 5 kareye iner, göz "adım" gibi okur | A ile aynı, geçiş süresi daha az |
 | C. Sönüp belirme | İki beden hiç karışmaz, ama kişi her 1,5 saniyede kaybolur, ekran yanıp söner | A ile aynı |
 | D. Optik akışla ara kare | Kol, bel ve ayakta bozulma; anatomi yanlış görünür | Hazır üretilirse uygulama boyutu ve bellek poz sayısı kadar katlanır |
 | E. Gerçek ara pozlar (yeni görsel) | En doğal | Hareket başına 2–4 yeni görsel; boyut ve bellek aynı oranda artar |
 
-Öneri: şimdilik B; uzun vadede en çok kullanılan hareketlerde E. D önerilmez.
+E ileride değerlendirilecek (`YAPILACAKLAR.md`). D önerilmez.

@@ -47,7 +47,16 @@ bitiş görseli, açıklama metni. Henüz başlamadı, hiçbir görsel değişti
   kol; ikinci kare düz duruş), `side_plank` (metin dizler bükülü, görsel bacaklar düz).
 - Ayrıntı: `alt_ekranlar/ASAMA_1.md`.
 
+## İleride değerlendirilecek: gerçek ara pozlarla hareket animasyonu
+Bugün hareketlerde çoğunlukla iki poz var ve 170 ms'de yer değiştiriyorlar. Araya gerçek pozlar
+eklenirse hareket daha doğal akar. Karar verilmedi, görsel üretilmedi.
+- Hareket başına 2–4 yeni görsel gerekir; en çok kullanılan birkaç hareketle denenebilir.
+- Ara pozların anatomisi ve sırası fizyoterapist gözüyle onaylanmalı; görsel denetiminden sonra yapılmalı.
+- Uygulama boyutu ve bellek kare sayısıyla artar; gerçek telefonda ölçülmeli.
+- Tempo, tekrar süresi, ses ve "Hareketi azalt" davranışı aynı kalmalı.
+- Optik akışla yapay ara kare denendi, bedeni bozduğu için önerilmiyor (`alt_ekranlar/ASAMA_2.md`).
+
 ## Bekleyen tasarım
-- Kamerasız oynatıcı: genel yön onaylandı, revizyon yapıldı, **son onay ve poz geçişi kararı bekliyor**
+- Kamerasız oynatıcı: genel yön onaylandı, revizyon yapıldı, poz geçişi 170 ms oldu; **revizyonun son onayı bekliyor**
   (`alt_ekranlar/ASAMA_2.md`). Kameralı oynatıcı, kamera kurulumu, önizleme ve sonuç sırada değil.
 - Almanca ve İspanyolcada ağrı ve güvenlik metinleri İngilizce; çeviri klinik onay ister.
