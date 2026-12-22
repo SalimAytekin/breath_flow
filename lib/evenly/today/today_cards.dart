@@ -8,50 +8,11 @@ import '../../features/body/ui/body_common.dart';
 import '../../features/body/ui/body_labels.dart';
 import '../assets/evenly_assets.dart';
 import '../glass/evenly_glass.dart';
-import '../premium/premium_button.dart';
 import '../theme/evenly_theme.dart';
 import '../widgets/evenly_widgets.dart';
 
 /// Bugün ekranının cam kartları. Hangi kartın gösterileceğine `today_state.dart`
 /// karar verir; burada yalnız görünüm vardır.
-
-class TodayHeader extends StatelessWidget {
-  final String date;
-  final String greeting;
-  final VoidCallback? onProfile;
-  const TodayHeader({super.key, required this.date, required this.greeting, this.onProfile});
-
-  @override
-  Widget build(BuildContext context) {
-    final titles = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [Text(date, style: GlassType.soft), const SizedBox(height: 2), Text(greeting, style: GlassType.greeting)],
-    );
-    final actions = Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        const EvPremiumButton(glass: true),
-        if (onProfile != null) ...[
-          const SizedBox(width: 8),
-          GlassIconButton(icon: Icons.person_outline_rounded, label: 'ev.nav.profile'.tr(), onTap: onProfile!),
-        ],
-      ],
-    );
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(GlassSpace.page, 12, GlassSpace.page, 0),
-      child: LayoutBuilder(
-        builder:
-            (context, c) =>
-                glassRoomy(context, c.maxWidth, 330)
-                    ? Row(children: [Expanded(child: titles), actions])
-                    : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [Align(alignment: Alignment.centerRight, child: actions), const SizedBox(height: 8), titles],
-                    ),
-      ),
-    );
-  }
-}
 
 /// Hafta: tek satır. Dolu ve onaylı = yapıldı, halka = bugün, ince halka =
 /// planlı gün, yalın = boş gün.
@@ -504,21 +465,6 @@ class TodayExtraProgram extends StatelessWidget {
       ),
     );
   }
-}
-
-class TodaySection extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  const TodaySection(this.title, this.subtitle, {super.key});
-
-  @override
-  Widget build(BuildContext context) => Padding(
-    padding: const EdgeInsets.fromLTRB(GlassSpace.page, GlassSpace.section, GlassSpace.page, 12),
-    child: Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [Semantics(header: true, child: Text(title, style: GlassType.section)), Text(subtitle, style: GlassType.soft)],
-    ),
-  );
 }
 
 /// Kısa mola: hareket görünen temiz fotoğraf, adı ve süresi altında.

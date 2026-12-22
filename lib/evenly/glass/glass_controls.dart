@@ -92,9 +92,9 @@ class _FilledPainter extends CustomPainter {
     final rr = RRect.fromRectAndRadius(rect, Radius.circular(size.height / 2));
     if (shadow) {
       canvas.drawRRect(
-        rr.shift(const Offset(0, 4)),
+        rr.shift(const Offset(0, 5)).deflate(2),
         Paint()
-          ..color = const Color(0x33050B08)
+          ..color = const Color(0x4D050B08)
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6),
       );
     }
@@ -115,14 +115,44 @@ class _FilledPainter extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          stops: [0, 0.5],
-          colors: [Color(0x59FFFFFF), Color(0x00FFFFFF)],
+          stops: [0, 0.42, 0.62, 1],
+          colors: [Color(0x73FFFFFF), Color(0x0AFFFFFF), Color(0x0AFFFFFF), Color(0x47FFFFFF)],
         ).createShader(rect),
     );
   }
 
   @override
   bool shouldRepaint(_FilledPainter old) => old.amber != amber || old.shadow != shadow;
+}
+
+/// Metin bağlantısı: "Tümü (120) ›". Dokunma alanı en az 44 dp.
+class GlassLink extends StatelessWidget {
+  final String label;
+  final VoidCallback onTap;
+  final IconData icon;
+  const GlassLink(this.label, {super.key, required this.onTap, this.icon = Icons.chevron_right_rounded});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: GlassTouch(
+      borderRadius: BorderRadius.circular(14),
+      onTap: onTap,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: GlassSpace.touch),
+        child: Padding(
+          padding: const EdgeInsets.only(left: 10),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(label, style: GlassType.strong(14).copyWith(color: GlassColors.mintText)),
+              Icon(icon, size: 20, color: GlassColors.mintText),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 /// Yuvarlak cam simge düğmesi (profil).

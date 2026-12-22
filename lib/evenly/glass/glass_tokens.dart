@@ -5,16 +5,20 @@ import '../theme/evenly_theme.dart';
 /// Cam yüzeylerin renkleri. Metin ve marka renkleri [EvenlyColors]'ta kalır.
 abstract final class GlassColors {
   // Atmosfer: yukarıdan gelen yumuşak yeşil ışık, aşağıda koyu orman yeşili.
-  static const baseTop = Color(0xFF21372C);
-  static const baseMid = Color(0xFF192B23);
-  static const baseBottom = Color(0xFF121E19);
+  static const baseTop = Color(0xFF1A2E24);
+  static const baseMid = Color(0xFF14241C);
+  static const baseBottom = Color(0xFF0F1A15);
   static const glow = Color(0xFF4A7560);
 
   /// Sol üstteki en güçlü ışık; üstündeki tarih metninin kontrastını belirler.
-  static const glowPeak = 0.48;
+  static const glowPeak = 0.60;
+
+  /// Daha derindeki ışıkların ve aralarındaki gölgenin rengi.
+  static const glowDeep = Color(0xFF2A5540);
+  static const shade = Color(0xFF0B1511);
 
   /// Fotoğraflı kartın gövdesi; fotoğraf bu renge erir.
-  static const photoBody = Color(0xFF1D3027);
+  static const photoBody = Color(0xFF192A22);
 
   /// Bulanıklık olmadan kullanılan, neredeyse opak cam (düşük güç / kontrast).
   static const solid = Color(0xFF1B2B24);

@@ -16,6 +16,7 @@ import '../../features/body/domain/coach_messages.dart' show CoachMessages;
 import '../mind/mind_tab.dart' show MindSuggestionCard;
 import '../shell/evenly_shell.dart';
 import '../widgets/evenly_widgets.dart';
+import '../widgets/glass_header.dart';
 import 'quick_breaks.dart';
 import 'today_cards.dart';
 import 'today_state.dart';
@@ -98,7 +99,7 @@ class _TodayTabState extends State<TodayTab> {
                 // Yüzen menünün altında kalan son öğe olmasın.
                 padding: EdgeInsets.only(bottom: 24 + glassBottomInset(context)),
                 children: evStaggered([
-                  TodayHeader(date: date, greeting: _greeting(), onProfile: scope?.openProfile),
+                  GlassHeader(overline: date, title: _greeting(), onProfile: scope?.openProfile),
                   // Plan yokken boş bir hafta yerine marka cümlesi.
                   if (onboarding)
                     page(Text('ev.brand.tagline'.tr(), style: GlassType.body), top: 8)
@@ -108,7 +109,7 @@ class _TodayTabState extends State<TodayTab> {
                   if (progress.onJourney && !onboarding) page(_CoachLine(main: main)),
                   // Ek program yolculukla birlikteyse ikinci büyük kart değil, kısa satır.
                   if (progress.onJourney && active != null) page(TodayExtraProgram(program: active), top: GlassSpace.block),
-                  TodaySection('ev.today.quick'.tr(), pick.reasonKey.tr()),
+                  GlassSection('ev.today.quick'.tr(), subtitle: pick.reasonKey.tr()),
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
                     clipBehavior: Clip.none,
@@ -120,7 +121,7 @@ class _TodayTabState extends State<TodayTab> {
                       ],
                     ),
                   ),
-                  TodaySection('ev.today.mindFor'.tr(), 'ev.mind.suggestNow'.tr()),
+                  GlassSection('ev.today.mindFor'.tr(), subtitle: 'ev.mind.suggestNow'.tr()),
                   page(const MindSuggestionCard(glass: true)),
                 ]),
               );

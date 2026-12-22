@@ -54,7 +54,7 @@ class GlassPhotoCard extends StatelessWidget {
             builder:
                 (context, q) => CustomPaint(
                   painter: _CardShadow(br, q == GlassQuality.full),
-                  foregroundPainter: _CardEdge(br, q == GlassQuality.solid),
+                  foregroundPainter: _CardEdge(br, q == GlassQuality.solid, body: true),
                   child: ClipRRect(
                     borderRadius: br,
                     child: DecoratedBox(
@@ -63,7 +63,7 @@ class GlassPhotoCard extends StatelessWidget {
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
                           stops: [0.55, 1],
-                          colors: [GlassColors.photoBody, Color(0xFF22362C)],
+                          colors: [GlassColors.photoBody, Color(0xFF1E3329)],
                         ),
                       ),
                       child: Stack(
@@ -143,12 +143,7 @@ class _CardShadow extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     if (!on) return;
-    canvas.drawRRect(
-      r.toRRect(Offset.zero & size).shift(const Offset(0, 10)),
-      Paint()
-        ..color = const Color(0x4D050B08)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
-    );
+    GlassPainter.paintShadow(canvas, r.toRRect(Offset.zero & size), lift: 1.2);
   }
 
   @override
@@ -158,11 +153,16 @@ class _CardShadow extends CustomPainter {
 class _CardEdge extends CustomPainter {
   final BorderRadius r;
   final bool strong;
-  const _CardEdge(this.r, this.strong);
+
+  /// Altı cam gövde mi (ana kart), yoksa yalnız fotoğraf mı.
+  final bool body;
+  const _CardEdge(this.r, this.strong, {this.body = false});
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    GlassPainter.paintEdge(canvas, r.toRRect(rect), rect, strong: strong);
+    final rr = r.toRRect(rect);
+    if (!strong) GlassPainter.paintRim(canvas, rr, rect, k: body ? 0.8 : 0.5);
+    GlassPainter.paintEdge(canvas, rr, rect, strong: strong, k: 1.15);
   }
 
   @override

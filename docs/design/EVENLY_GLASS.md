@@ -1,8 +1,8 @@
 # Evenly Cam — tasarım sistemi
 
-Kod: `lib/evenly/glass/` (tek giriş: `evenly_glass.dart`). Bugün ekranı ve alt
-menü bunu kullanır; diğer ekranlar sırayla geçecek. Karşılaştırmalar:
-`docs/review/liquid_glass/`.
+Kod: `lib/evenly/glass/` (tek giriş: `evenly_glass.dart`). Bugün, Body ve alt
+menü bunu kullanır; diğer ekranlar sırayla geçecek. Güncel görüntüler:
+`docs/review/liquid_glass_v2/`.
 
 ## İlkeler
 
@@ -10,6 +10,22 @@ menü bunu kullanır; diğer ekranlar sırayla geçecek. Karşılaştırmalar:
 2. **Tek ana eylem mint.** Kehribar yalnız Premium ve testler içindir.
 3. **Cam sessizdir.** Neon, dış parlama, hareketli yansıma yok.
 4. **Hareket bir şey anlatır ve biter.** Bugün'de sürekli çalışan animasyon yok.
+
+## Cam nasıl çiziliyor
+
+Camın gövdesi boyanmış bir renk değil, arkasındaki zemindir. Onu cam yapan:
+
+1. **Kenar (`paintEdge`)**: tek piksellik, yönlü yansıma. Sol üst köşede en güçlü,
+   sağ altta (ışığın çıktığı yer) ikinci, diğer iki köşede en zayıf.
+2. **İç ışık (`paintRim`)**: kenarın içinde yumuşayan bant, camın kalınlığı. Ortası saydam kalır.
+3. **Işık düşüşü (`sheenOf`)**: sol üstten giren hafif ton; mint ve kehribar kartların rengi buradan gelir.
+4. **İki katmanlı gölge (`paintShadow`)**: dar temas gölgesi ve yumuşak uzak gölge.
+5. **Zemin**: koyu yeşil üzerinde odak dışı ışık kümeleri; aralarında koyu alan kalır.
+
+Hiçbiri bulanıklık değildir, hepsi durağan degradedir. Alt menü ek olarak
+arkasını bulanıklaştırır, rengini korur ve parlaklığını bastırır. Seçili sekme
+yeşil camdır; ışık alt kenarında toplanır. Gerçek kırılma (lens bükülmesi)
+yoktur: özel gölgelendirici ister ve Android'de Impeller kapalıyken çalışmaz.
 
 ## Yapı taşları
 
@@ -21,6 +37,9 @@ menü bunu kullanır; diğer ekranlar sırayla geçecek. Karşılaştırmalar:
 | `GlassButton` | `primary` (mint), `amber`, `quiet` (cam) |
 | `GlassIconButton`, `GlassPlayBadge`, `GlassFavoriteIcon` | Yuvarlak düğme, oynat rozeti, favori |
 | `GlassTrack`, `GlassMeta` | İlerleme çizgisi, "17 dk · …" satırı |
+| `GlassGroup`, `GlassRow`, `GlassThumb` | Aynı türden öğeler tek yüzeyde satır satır; her birine kart açılmaz |
+| `GlassChoiceRail` | Kaydırılan seçim şeridi; seçim alt menüdeki gibi kayar |
+| `GlassLink`, `GlassHeader`, `GlassSection` | Metin bağlantısı, sekme başlığı, bölüm başlığı |
 | `GlassReveal`, `GlassCheckPainter` | Bir kez oynayan değer animasyonu, çizilen onay işareti |
 | `EvenlyNavBar` | Yüzen alt menü |
 
@@ -62,6 +81,7 @@ geçirilmeli.
 
 ## Erişilebilirlik
 
-- Metin kontrastı en açık zeminde de en az 4,5:1 (`glass_today_test.dart` hesaplar).
+- Metin kontrastı en az 4,5:1. Testler bunu tahmini renkle değil, çizilmiş ekranın
+  piksellerinden ölçer (`glass_contrast.dart`); menü bembeyaz içerik üstünde de sınanır.
 - Dokunma hedefleri menüde en az 48 dp.
 - 320 dp genişlik ve 1,4 yazı ölçeğinde dört dilde metin kesilmez, kelime bölünmez.
