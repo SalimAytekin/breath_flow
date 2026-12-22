@@ -402,6 +402,17 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
+  test('poz geçişi 170 ms sürer, ortası eski anındadır; poz ritmi aynı kalır', () {
+    expect(PlayerPicture.cycle, const Duration(milliseconds: 3000), reason: 'iki poz 3 sn');
+    const slice = 1500.0;
+    expect(PlayerPicture.poseMix(0), 0);
+    expect(PlayerPicture.poseMix(0.8), closeTo(0.5, 1e-3));
+    expect(PlayerPicture.poseMix(0.8 - 86 / slice), 0);
+    expect(PlayerPicture.poseMix(0.8 - 80 / slice), greaterThan(0));
+    expect(PlayerPicture.poseMix(0.8 + 80 / slice), lessThan(1));
+    expect(PlayerPicture.poseMix(0.8 + 86 / slice), 1);
+  });
+
   test('her karenin maskesi ve her hareketin kişi alanı var', () {
     for (final e in uxContent.exerciseList) {
       final frames = EvenlyAssets.exerciseFrames(e.id);

@@ -75,6 +75,16 @@ class PlayerPicture extends StatefulWidget {
 
   static const cycle = Duration(milliseconds: 3000);
 
+  /// Pozlar arası geçiş: iki bedenin üst üste göründüğü an kısa kalsın.
+  static const poseFade = Duration(milliseconds: 170);
+
+  /// Bir pozun diliminde ([local] 0–1) sonraki pozun görünürlüğü. Geçiş kısadır ama ortası
+  /// [ExerciseMedia]'dakiyle aynı andadır (0,8): hareketin temposu değişmez.
+  static double poseMix(double local) {
+    final part = poseFade.inMicroseconds / (cycle.inMicroseconds / 2);
+    return Curves.easeInOut.transform(((local - 0.8) / part + 0.5).clamp(0.0, 1.0));
+  }
+
   @override
   State<PlayerPicture> createState() => PlayerPictureState();
 }
@@ -157,7 +167,7 @@ class PlayerPictureState extends State<PlayerPicture> with SingleTickerProviderS
 
   /// Bir poz tam görünüyor (geçiş anı değil).
   @visibleForTesting
-  bool get settled => _frames.length < 2 || (_clock.value * _frames.length) % 1 < 0.55;
+  bool get settled => _frames.length < 2 || (_clock.value * _frames.length) % 1 < 0.7;
 
   @visibleForTesting
   bool get ready => !_hasPhoto || _allReady;
@@ -289,11 +299,10 @@ class _FramesPainter extends CustomPainter {
     void draw(ui.Image i, Paint p) =>
         canvas.drawImageRect(i, Offset.zero & Size(i.width.toDouble(), i.height.toDouble()), dst, p..filterQuality = FilterQuality.medium);
     if (frames.length < 2) return draw(frames.first, Paint());
-    // ExerciseMedia ile aynı ritim: dilimin %60'ında poz bekler, kalanında geçer.
     final x = (clock.value * frames.length) % frames.length;
     final i = x.floor() % frames.length;
-    final f = Curves.easeInOut.transform(((x - x.floor() - 0.6) / 0.4).clamp(0.0, 1.0));
-    if (f == 0) return draw(frames[i], Paint());
+    final f = PlayerPicture.poseMix(x - x.floor());
+    if (f == 0 || f == 1) return draw(frames[(i + f.toInt()) % frames.length], Paint());
     // Saydam kenarlı kareler: toplamları hep tam görünür kalsın diye toplanarak karışır.
     canvas.saveLayer(dst, Paint());
     draw(frames[i], Paint()..color = Color.fromRGBO(0, 0, 0, 1 - f));
