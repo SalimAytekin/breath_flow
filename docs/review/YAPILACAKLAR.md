@@ -60,3 +60,10 @@ eklenirse hareket daha doğal akar. Karar verilmedi, görsel üretilmedi.
 - Kamerasız oynatıcı: genel yön onaylandı, revizyon yapıldı, poz geçişi 170 ms oldu; **revizyonun son onayı bekliyor**
   (`alt_ekranlar/ASAMA_2.md`). Kameralı oynatıcı, kamera kurulumu, önizleme ve sonuç sırada değil.
 - Almanca ve İspanyolcada ağrı ve güvenlik metinleri İngilizce; çeviri klinik onay ister.
+
+## Kameralı antrenman (Aşama 3 sonrası)
+
+- [ ] Yeni kameralı oynatıcıyı gerçek telefonda dene (`docs/review/stage3_camera/UYGULAMA.md` sonundaki liste).
+- [ ] Kamera izni, kurulum ve sonuç ekranlarını aynı dile getir.
+- [ ] Yatay telefon desteği.
+- [ ] Form uyarılarını 2-3 sözcüğe indir (metinler fizyoterapist onayıyla).
