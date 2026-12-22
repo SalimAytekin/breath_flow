@@ -7,6 +7,7 @@ import '../../features/body/application/body_state.dart';
 import '../../features/body/ui/body_labels.dart' show minutesLabel;
 import '../glass/evenly_glass.dart';
 import '../widgets/evenly_widgets.dart' show evReduceMotion;
+import 'meadow_guide.dart';
 
 /// Bir haftanın çayırdaki karşılığı. Sayılar [BodyProgress]'in kendi haftalık
 /// hesabından gelir; burada yeni bir kural yok.
@@ -78,6 +79,8 @@ class _MeadowExplorerState extends State<MeadowExplorer> {
   Widget build(BuildContext context) {
     final spans = MeadowWeek.spans(widget.progress, widget.now);
     final span = spans.contains(_span) ? _span : spans.first;
+    final guide = MeadowGuide.of(context);
+    final marks = guide.open ? const Padding(padding: EdgeInsets.only(top: 6), child: MeadowLegend.marks()) : const SizedBox(width: double.infinity);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -93,8 +96,33 @@ class _MeadowExplorerState extends State<MeadowExplorer> {
             ),
           ),
         // Aralık değişince çayır yeni saplarla yeniden büyür, bu haftayı seçer.
-        ProgressMeadow(key: ValueKey(span), weeks: MeadowWeek.of(widget.progress, widget.now, span: span), goal: widget.goal),
-        Padding(padding: const EdgeInsets.fromLTRB(GlassSpace.page, 14, GlassSpace.page, 0), child: MeadowLegend(goal: widget.goal)),
+        ProgressMeadow(
+          key: ValueKey(span),
+          weeks: MeadowWeek.of(widget.progress, widget.now, span: span),
+          goal: widget.goal,
+          onExplore: guide.explored,
+          info: const MeadowGuideButton(),
+        ),
+        // Hedef her zaman yazar; işaretlerin anlamı bilgi simgesiyle açılır.
+        Padding(
+          padding: const EdgeInsets.fromLTRB(GlassSpace.page, 10, GlassSpace.page, 0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              ExcludeSemantics(child: MeadowLegend.goalLine(widget.goal)),
+              // Açılıştaki karar anında uygulanır (1 ms); yalnız kullanıcının dokunuşu hareketlidir.
+              if (evReduceMotion(context))
+                marks
+              else
+                AnimatedSize(
+                  duration: Duration(milliseconds: guide.animate ? 260 : 1),
+                  curve: Curves.easeOutCubic,
+                  alignment: Alignment.topLeft,
+                  child: marks,
+                ),
+            ],
+          ),
+        ),
       ],
     );
   }
@@ -109,7 +137,13 @@ class _MeadowExplorerState extends State<MeadowExplorer> {
 class ProgressMeadow extends StatefulWidget {
   final List<MeadowWeek> weeks;
   final int goal;
-  const ProgressMeadow({super.key, required this.weeks, required this.goal});
+
+  /// Bir haftaya dokunulduğunda ya da çayır sürüklendiğinde.
+  final VoidCallback? onExplore;
+
+  /// Seçili haftanın tarih satırının sağ ucu.
+  final Widget? info;
+  const ProgressMeadow({super.key, required this.weeks, required this.goal, this.onExplore, this.info});
 
   static const height = 208.0;
 
@@ -126,6 +160,7 @@ class _ProgressMeadowState extends State<ProgressMeadow> {
   int get _index => (_now - _back).clamp(0, _now);
 
   void _select(int i) {
+    widget.onExplore?.call();
     final back = _now - i.clamp(0, _now);
     if (back == _back) return;
     GlassHaptics.selection();
@@ -227,26 +262,34 @@ class _ProgressMeadowState extends State<ProgressMeadow> {
             },
           ),
         ),
-        const SizedBox(height: 10),
-        ExcludeSemantics(
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: GlassSpace.page),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Wrap(
-                  spacing: 12,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    Text(_range(context, w), style: GlassType.strong(17)),
-                    if (met) MeadowLegend.entry(MeadowMark.light, 'ev.today.goalMet'.tr(), GlassType.strong(13)),
-                  ],
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: ExcludeSemantics(
+                child: Padding(
+                  padding: const EdgeInsets.only(left: GlassSpace.page, top: 10),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 12,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(_range(context, w), style: GlassType.strong(17)),
+                          if (met) MeadowLegend.entry(MeadowMark.light, 'ev.today.goalMet'.tr(), GlassType.strong(13)),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Wrap(spacing: 18, runSpacing: 2, children: [for (final (m, text) in _facts(w)) MeadowLegend.entry(m, text, GlassType.body)]),
+                    ],
+                  ),
                 ),
-                const SizedBox(height: 4),
-                Wrap(spacing: 18, runSpacing: 2, children: [for (final (m, text) in _facts(w)) MeadowLegend.entry(m, text, GlassType.body)]),
-              ],
+              ),
             ),
-          ),
+            // Simgenin kendisi sayfa kenarına hizalanır, dokunma alanı taşar.
+            Padding(padding: const EdgeInsets.only(right: GlassSpace.page - 14), child: widget.info),
+          ],
         ),
       ],
     );
@@ -574,24 +617,34 @@ class _MeadowPainter extends CustomPainter {
 
 /// İşaretlerin anlamı: sap bir hafta, yaprak çifti bir antrenman, halka bir nefes.
 class MeadowLegend extends StatelessWidget {
-  final int goal;
-  const MeadowLegend({super.key, required this.goal});
+  final int? goal;
+  const MeadowLegend({super.key, required int this.goal});
+
+  /// Yalnız işaretlerin anlamı; hedef satırı ayrı yazılır ([goalLine]).
+  const MeadowLegend.marks({super.key}) : goal = null;
+
+  static TextStyle get _style => GlassType.soft.copyWith(fontSize: 12);
+
+  static Widget goalLine(int goal) => entry(MeadowMark.goal, 'ev.progress.weeklyGoal'.tr(args: ['$goal']), _style);
 
   @override
   Widget build(BuildContext context) {
-    final style = GlassType.soft.copyWith(fontSize: 12);
-    return ExcludeSemantics(
-      child: Wrap(
-        spacing: 16,
-        runSpacing: 6,
-        children: [
-          entry(MeadowMark.stem, 'ev.progress.keyWeek'.tr(), style),
-          entry(MeadowMark.leaf, 'ev.progress.keyWorkout'.tr(), style),
-          entry(MeadowMark.ring, 'ev.progress.keyBreath'.tr(), style),
-          entry(MeadowMark.goal, 'ev.progress.weeklyGoal'.tr(args: ['$goal']), style),
-        ],
-      ),
+    final n = goal;
+    final marks = Wrap(
+      spacing: 16,
+      runSpacing: 6,
+      children: [
+        for (final (m, text) in [
+          (MeadowMark.stem, 'ev.progress.keyWeek'.tr()),
+          (MeadowMark.leaf, 'ev.progress.keyWorkout'.tr()),
+          (MeadowMark.ring, 'ev.progress.keyBreath'.tr()),
+        ])
+          Semantics(container: true, child: entry(m, text, _style)),
+        if (n != null) goalLine(n),
+      ],
     );
+    // Filizin yanında süstür; çayırda bilgi simgesiyle açılan metin okunur.
+    return n == null ? marks : ExcludeSemantics(child: marks);
   }
 
   static Widget entry(MeadowMark m, String text, TextStyle style) =>

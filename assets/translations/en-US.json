@@ -1732,6 +1732,7 @@
     },
     "progress": {
       "spanWeeks": "{} weeks",
+      "chartHelp": "Chart guide",
       "keyWeek": "Each stem is one week",
       "keyWorkout": "Each pair of leaves is one workout",
       "keyBreath": "Each ring is one breathing session",

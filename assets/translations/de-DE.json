@@ -1719,6 +1719,7 @@
     },
     "progress": {
       "spanWeeks": "{} Wochen",
+      "chartHelp": "Diagrammerklärung",
       "keyWeek": "Jeder Stiel ist eine Woche",
       "keyWorkout": "Jedes Blattpaar ist ein Training",
       "keyBreath": "Jeder Ring ist eine Atemeinheit",

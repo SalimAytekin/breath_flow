@@ -1737,6 +1737,7 @@
     },
     "progress": {
       "spanWeeks": "{} hafta",
+      "chartHelp": "Grafik açıklaması",
       "keyWeek": "Her sap bir hafta",
       "keyWorkout": "Her yaprak çifti bir antrenman",
       "keyBreath": "Her halka bir nefes seansı",

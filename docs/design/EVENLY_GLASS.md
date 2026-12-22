@@ -61,6 +61,10 @@ Aynı cam, aynı yazı ve boşluklar; farkı ışık ve sahnedir (`mind_scene.da
   saplar geri çekilir. Ekran okuyucuda haftalar artır/azalt ile gezilir.
 - Yeni antrenmanda bu haftanın sapı kaldığı boydan uzar (1,5 sn, bir kez).
   "Hareketi azalt" açıksa son hâl doğrudan gelir.
+- İşaretlerin anlamı ilk iki açılışta açıktır; çayıra bir kez dokunan kullanıcıda bir
+  sonraki açılıştan, dokunmayanda üçüncü açılıştan itibaren tarih satırının ucundaki
+  bilgi simgesine (`MeadowGuide`) geçer. Karar yalnız sekme açılırken verilir: ekrana
+  bakarken kapanmaz. Haftalık hedef satırı her zaman yazar.
 - Hiç antrenman yokken çayır yerine tek filiz (`ProgressSprout`) çizilir.
 - Takvim haftası (bütün antrenmanlar) ile yolculuk haftası (yalnız plan seansları,
   takvimden bağımsız) farklı sayılardır; ikisine birden "bu hafta" denmez.

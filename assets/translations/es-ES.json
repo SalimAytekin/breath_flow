@@ -1719,6 +1719,7 @@
     },
     "progress": {
       "spanWeeks": "{} semanas",
+      "chartHelp": "Explicación del gráfico",
       "keyWeek": "Cada tallo es una semana",
       "keyWorkout": "Cada par de hojas es un entrenamiento",
       "keyBreath": "Cada anillo es una sesión de respiración",

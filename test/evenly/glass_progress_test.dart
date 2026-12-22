@@ -3,9 +3,10 @@ import 'dart:io';
 import 'package:breathe_flow/evenly/access/evenly_access.dart';
 import 'package:breathe_flow/evenly/glass/evenly_glass.dart';
 import 'package:breathe_flow/evenly/progress/history_screen.dart';
+import 'package:breathe_flow/evenly/progress/meadow_guide.dart';
 import 'package:breathe_flow/evenly/progress/progress_growth.dart';
 import 'package:breathe_flow/evenly/progress/progress_meadow.dart';
-import 'package:breathe_flow/evenly/progress/progress_tab.dart';
+import 'package:breathe_flow/evenly/shell/evenly_shell.dart';
 import 'package:breathe_flow/evenly/widgets/ev_trend_chart.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/application/session_resume.dart';
@@ -39,15 +40,7 @@ Future<TodayFixture> _pump(
   final f = progressFixture(c);
   edit?.call(f);
   final tab = RepaintBoundary(key: _boundary, child: const Scaffold(body: ProgressTab()));
-  await pumpUx(
-    t,
-    tab,
-    profile: f.profile,
-    progress: f.progress,
-    access: EvenlyAccess(premium: premium),
-    size: size,
-    locale: locale,
-  );
+  await pumpUx(t, tab, profile: f.profile, progress: f.progress, access: EvenlyAccess(premium: premium), size: size, locale: locale);
   await t.pump(const Duration(seconds: 3));
   await t.pump();
   return f;
@@ -94,7 +87,12 @@ void main() {
     }
   }
 
-  for (final (c, premium) in [(ProgressCase.fresh, false), (ProgressCase.breathOnly, false), (ProgressCase.regular, true), (ProgressCase.veteran, false)]) {
+  for (final (c, premium) in [
+    (ProgressCase.fresh, false),
+    (ProgressCase.breathOnly, false),
+    (ProgressCase.regular, true),
+    (ProgressCase.veteran, false),
+  ]) {
     testWidgets('her metin çizilmiş zemin üstünde AA (4.5): ${c.name}', (t) async {
       await _pump(t, c, premium: premium);
       final found = await measureTextContrast(t, _boundary, find.byType(ProgressTab));
@@ -425,5 +423,119 @@ void main() {
     );
     expect(t.hasRunningAnimations, isFalse);
     expect(find.byType(GlassPanel), findsWidgets);
+  });
+
+  // ── Grafik açıklamaları: bilgi simgesi ──
+
+  const mark = 'Her sap bir hafta', goal = 'Haftalık hedefin: 3 antrenman';
+  final info = find.byType(MeadowGuideButton);
+
+  /// Sekme kabuğu: [tab] değişince sekmeden çıkılmış ya da geri dönülmüş olur.
+  Future<ValueNotifier<int>> shell(WidgetTester t, {ProgressCase c = ProgressCase.regular, bool still = false}) async {
+    SharedPreferences.setMockInitialValues({});
+    ResumeStore.instance.debugReset();
+    final f = progressFixture(c);
+    final tab = ValueNotifier(EvenlyTabs.progress);
+    addTearDown(tab.dispose);
+    await pumpUx(
+      t,
+      Builder(
+        builder:
+            (c) => MediaQuery(
+              data: MediaQuery.of(c).copyWith(disableAnimations: still),
+              child: ValueListenableBuilder(
+                valueListenable: tab,
+                builder: (_, i, _) => EvenlyShellScope(currentTab: i, goTab: (_) {}, openProfile: () {}, child: const Scaffold(body: ProgressTab())),
+              ),
+            ),
+      ),
+      profile: f.profile,
+      progress: f.progress,
+    );
+    await t.pump(const Duration(seconds: 3));
+    return tab;
+  }
+
+  Future<void> reopen(WidgetTester t, ValueNotifier<int> tab) async {
+    tab.value = EvenlyTabs.today;
+    await _settle(t);
+    tab.value = EvenlyTabs.progress;
+    await _settle(t);
+  }
+
+  testWidgets('hiç dokunulmazsa açıklamalar iki açılış durur, üçüncüde kapalı gelir', (t) async {
+    final tab = await shell(t);
+    expect(find.text(mark), findsOneWidget);
+    await reopen(t, tab);
+    expect(find.text(mark), findsOneWidget);
+    await reopen(t, tab);
+    expect(find.text(mark), findsNothing);
+    expect(find.text(goal), findsOneWidget);
+    expect(info, findsOneWidget);
+  });
+
+  testWidgets('çayıra dokununca açıklamalar bakarken kapanmaz, sonraki açılışta kapalı gelir', (t) async {
+    final tab = await shell(t);
+    await t.tapAt(t.getTopLeft(find.byType(ProgressMeadow)) + const Offset(40, 100));
+    await t.pump(const Duration(seconds: 30));
+    expect(find.text(mark), findsOneWidget);
+    await reopen(t, tab);
+    expect(find.text(mark), findsNothing);
+  });
+
+  testWidgets('sayfayı kaydırıp dönmek yeni açılış sayılmaz', (t) async {
+    await shell(t);
+    for (var i = 0; i < 3; i++) {
+      await t.drag(find.byType(Scrollable).first, const Offset(0, -2500));
+      await _settle(t);
+      await t.drag(find.byType(Scrollable).first, const Offset(0, 2500));
+      await _settle(t);
+    }
+    expect(find.text(mark), findsOneWidget);
+    expect((await SharedPreferences.getInstance()).getInt(MeadowGuide.openingsKey), 1);
+  });
+
+  testWidgets('bilgi simgesi yerinde açıp kapatır; durumu ve metni ekran okuyucuda', (t) async {
+    final semantics = t.ensureSemantics();
+    final tab = await shell(t);
+    await reopen(t, tab);
+    await reopen(t, tab);
+    expect(t.getSize(find.byType(MeadowGuideButton)), const Size(48, 48));
+    expect(
+      t.getSemantics(info),
+      containsSemantics(label: 'Grafik açıklaması', isButton: true, hasTapAction: true, hasExpandedState: true, isExpanded: false),
+    );
+    final chart = t.getRect(find.byType(ProgressMeadow));
+    await t.tap(find.byType(MeadowGuideButton));
+    await _settle(t);
+    expect(t.getSemantics(info), containsSemantics(hasExpandedState: true, isExpanded: true));
+    for (final s in const [mark, 'Her yaprak çifti bir antrenman', 'Her halka bir nefes seansı']) {
+      expect(find.bySemanticsLabel(s), findsOneWidget);
+    }
+    expect(find.text(goal), findsOneWidget);
+    expect(t.getRect(find.byType(ProgressMeadow)), chart, reason: 'grafik yerinde kalır');
+    await t.tap(find.byType(MeadowGuideButton));
+    await _settle(t);
+    expect(find.text(mark), findsNothing);
+    semantics.dispose();
+  });
+
+  testWidgets('hareket azaltmada açıklamalar bir anda açılır', (t) async {
+    await shell(t, still: true);
+    await t.tap(find.byType(MeadowGuideButton));
+    await t.pump();
+    await t.pump();
+    expect(t.hasRunningAnimations, isFalse);
+    expect(find.text(mark), findsNothing);
+  });
+
+  testWidgets('yeni kullanıcının filiz ekranı değişmez ve açılış saymaz', (t) async {
+    final tab = await shell(t, c: ProgressCase.fresh);
+    await reopen(t, tab);
+    await reopen(t, tab);
+    expect(find.text(mark), findsOneWidget);
+    expect(find.text(goal), findsOneWidget);
+    expect(info, findsNothing);
+    expect((await SharedPreferences.getInstance()).getInt(MeadowGuide.openingsKey), isNull);
   });
 }

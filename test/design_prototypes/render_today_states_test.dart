@@ -1,3 +1,4 @@
+import 'package:breathe_flow/evenly/progress/meadow_guide.dart';
 import 'package:breathe_flow/evenly/progress/progress_meadow.dart';
 import 'dart:convert';
 import 'dart:io';
@@ -301,6 +302,23 @@ void main() {
       await t.tapAt(Offset(box.left + box.width * 0.62, box.top + 100));
       await t.pump(const Duration(seconds: 1));
       await capture(t, 'progress_26');
+      expect(t.takeException(), isNull);
+    });
+  }
+  // Açıklamaları görmüş kullanıcının sonraki açılışı: işaretler bilgi simgesinde.
+  for (final (name, tap) in const [('progress_later', false), ('progress_later_open', true)]) {
+    if (only != null && !only.contains(name)) continue;
+    testWidgets(name, (t) async {
+      SharedPreferences.setMockInitialValues({MeadowGuide.exploredKey: true});
+      ResumeStore.instance.debugReset();
+      final f = progressFixture(ProgressCase.veteran);
+      await pumpProto(t, _shell(const ProgressTab(), EvenlyTabs.progress), ProtoState.first, data: () => (f.profile, f.progress));
+      if (tap) {
+        await t.tap(find.byType(MeadowGuideButton));
+        await t.pump();
+        await t.pump(const Duration(seconds: 1));
+      }
+      await capture(t, name);
       expect(t.takeException(), isNull);
     });
   }

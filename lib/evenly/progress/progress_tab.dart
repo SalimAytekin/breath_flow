@@ -18,6 +18,7 @@ import '../today/today_cards.dart' show TodayWeek;
 import '../widgets/evenly_widgets.dart';
 import '../widgets/glass_header.dart';
 import 'history_screen.dart';
+import 'meadow_guide.dart';
 import 'progress_growth.dart';
 import 'progress_meadow.dart';
 
@@ -56,61 +57,64 @@ class ProgressTab extends StatelessWidget {
     return EvTabEntrance(
       tab: EvenlyTabs.progress,
       child: GlassAtmosphere(
-        child: SafeArea(
-          bottom: false,
-          child: ListView(
-            padding: EdgeInsets.only(bottom: 32 + glassBottomInset(context)),
-            children: evStaggered([
-              GlassHeader(overline: 'ev.nav.progress'.tr(), title: 'ev.progress.title'.tr(), onProfile: scope?.openProfile),
-              if (!hasBody) ...[
-                ProgressSprout(breaths: progress.mindSessions),
-                page(ProgressFirstStep(due: due), top: 4),
-                if (hasMind) ...[GlassSection('ev.progress.breathTitle'.tr()), page(ProgressTotals(progress: progress))],
-              ] else ...[
-                page(_Headline(streak: streak, sessions: progress.bodySessions), top: 18),
-                const SizedBox(height: 10),
-                MeadowExplorer(progress: progress, goal: profile.daysPerWeek, now: now),
-                page(TodayWeek(progress: progress, planned: profile.weekdays, goal: profile.daysPerWeek), top: 18),
-                // Nefes ayrı yazılır: haftalık antrenman hedefine sayılmaz.
-                if (breathsThisWeek > 0) page(Text('ev.progress.weekBreaths'.tr(args: ['$breathsThisWeek']), style: GlassType.soft), top: 10),
-                // Yarım kalan seans: Bugün'deki aynı devam kartı.
-                ListenableBuilder(
-                  listenable: ResumeStore.instance,
-                  builder: (context, _) {
-                    if (!ResumeStore.instance.loaded) ResumeStore.instance.load();
-                    final run = ResumeStore.instance.runFor(content.exercises, now);
-                    return run == null ? const SizedBox.shrink() : page(ResumeTodayCard(run: run), top: GlassSpace.block);
-                  },
-                ),
-                page(ProgressTotals(progress: progress), top: GlassSpace.section - 8),
-                GlassSection('ev.progress.tests'.tr(), subtitle: ProgressTests.summary(progress.checkpoints)),
-                page(ProgressTests(results: progress.checkpoints, due: due)),
-                ..._badges(context),
-                if (progress.onJourney) ...[GlassSection('ev.journey.title'.tr()), page(const ProgressJourney())],
-                if (active != null) ...[GlassSection('ev.plan.active'.tr()), page(BodyActiveProgram(program: active))],
-                if (weightRelevant(profile)) ...[GlassSection('ev.progress.weight'.tr()), page(const ProgressWeight())],
-                if (hasKcal) page(_Energy(kcal: premium ? progress.kcalInWeek(now) : null), top: GlassSpace.section),
-              ],
-              if (progress.history.isNotEmpty) ...[
-                GlassSection(
-                  'ev.progress.recent'.tr(),
-                  action: 'ev.progress.allHistory'.tr(),
-                  onAction: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const HistoryScreen())),
-                ),
-                page(
-                  GlassGroup(
-                    dividerInset: 68,
-                    children: [
-                      for (final r in progress.history.take(recentCount))
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                          child: HistoryRow(record: r, locale: locale, showKcal: premium || progress.kcalFreeFor(r)),
-                        ),
-                    ],
+        child: MeadowGuide(
+          shown: hasBody,
+          child: SafeArea(
+            bottom: false,
+            child: ListView(
+              padding: EdgeInsets.only(bottom: 32 + glassBottomInset(context)),
+              children: evStaggered([
+                GlassHeader(overline: 'ev.nav.progress'.tr(), title: 'ev.progress.title'.tr(), onProfile: scope?.openProfile),
+                if (!hasBody) ...[
+                  ProgressSprout(breaths: progress.mindSessions),
+                  page(ProgressFirstStep(due: due), top: 4),
+                  if (hasMind) ...[GlassSection('ev.progress.breathTitle'.tr()), page(ProgressTotals(progress: progress))],
+                ] else ...[
+                  page(_Headline(streak: streak, sessions: progress.bodySessions), top: 18),
+                  const SizedBox(height: 10),
+                  MeadowExplorer(progress: progress, goal: profile.daysPerWeek, now: now),
+                  page(TodayWeek(progress: progress, planned: profile.weekdays, goal: profile.daysPerWeek), top: 18),
+                  // Nefes ayrı yazılır: haftalık antrenman hedefine sayılmaz.
+                  if (breathsThisWeek > 0) page(Text('ev.progress.weekBreaths'.tr(args: ['$breathsThisWeek']), style: GlassType.soft), top: 10),
+                  // Yarım kalan seans: Bugün'deki aynı devam kartı.
+                  ListenableBuilder(
+                    listenable: ResumeStore.instance,
+                    builder: (context, _) {
+                      if (!ResumeStore.instance.loaded) ResumeStore.instance.load();
+                      final run = ResumeStore.instance.runFor(content.exercises, now);
+                      return run == null ? const SizedBox.shrink() : page(ResumeTodayCard(run: run), top: GlassSpace.block);
+                    },
                   ),
-                ),
-              ],
-            ]),
+                  page(ProgressTotals(progress: progress), top: GlassSpace.section - 8),
+                  GlassSection('ev.progress.tests'.tr(), subtitle: ProgressTests.summary(progress.checkpoints)),
+                  page(ProgressTests(results: progress.checkpoints, due: due)),
+                  ..._badges(context),
+                  if (progress.onJourney) ...[GlassSection('ev.journey.title'.tr()), page(const ProgressJourney())],
+                  if (active != null) ...[GlassSection('ev.plan.active'.tr()), page(BodyActiveProgram(program: active))],
+                  if (weightRelevant(profile)) ...[GlassSection('ev.progress.weight'.tr()), page(const ProgressWeight())],
+                  if (hasKcal) page(_Energy(kcal: premium ? progress.kcalInWeek(now) : null), top: GlassSpace.section),
+                ],
+                if (progress.history.isNotEmpty) ...[
+                  GlassSection(
+                    'ev.progress.recent'.tr(),
+                    action: 'ev.progress.allHistory'.tr(),
+                    onAction: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const HistoryScreen())),
+                  ),
+                  page(
+                    GlassGroup(
+                      dividerInset: 68,
+                      children: [
+                        for (final r in progress.history.take(recentCount))
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            child: HistoryRow(record: r, locale: locale, showKcal: premium || progress.kcalFreeFor(r)),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
+              ]),
+            ),
           ),
         ),
       ),
