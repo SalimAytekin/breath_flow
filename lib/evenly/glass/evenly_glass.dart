@@ -2,6 +2,7 @@
 /// Kurallar ve gerekçeler: docs/design/EVENLY_GLASS.md
 library;
 
+export 'glass_bar.dart';
 export 'glass_controls.dart';
 export 'glass_list.dart';
 export 'glass_motion.dart';
