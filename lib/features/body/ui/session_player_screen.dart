@@ -520,20 +520,24 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     _pauseOpen = true;
     _setPaused(true);
     _voice.stop();
+    var chosen = false;
     try {
-      await _pauseFlow();
+      chosen = await _pauseFlow();
     } finally {
       _pauseOpen = false;
     }
-    if (!mounted || _c.phase == PlayerPhase.done) return;
+    if (!chosen || !mounted || _c.phase == PlayerPhase.done) return;
     // Seçim işlenirken arka plana geçildiyse antrenman sürmez.
     if (_interruptions.inBackground) return _openPause();
     _setPaused(false);
   }
 
-  Future<void> _pauseFlow() async {
+  /// true: kullanıcı bir seçim yaptı, antrenman sürebilir. Sonuçsuz kapanan hiçbir pencere
+  /// antrenmanı başlatmaz.
+  Future<bool> _pauseFlow() async {
     while (true) {
-      if (!mounted) return;
+      // Oynatıcının kendisi kapatılıyorsa yeni pencere açılmaz.
+      if (!mounted || !(ModalRoute.of(context)?.isActive ?? true)) return false;
       final action = await showPausePanel(
         context,
         exercise: _c.item.exercise.name.of(_lang),
@@ -542,7 +546,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
         canSwap: widget.journey != null && _c.item.block == BlockKind.main,
         endNote: _endNote(),
       );
-      if (!mounted) return;
+      if (!mounted) return false;
       if (action != null && action != PauseAction.resume && action != PauseAction.pain) _log('workout_action', {'action': action.name});
       switch (action) {
         case PauseAction.easier:
@@ -558,10 +562,12 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
           if (!await _pain()) continue;
         case PauseAction.end:
           _c.finishNow();
-        case PauseAction.resume || null:
+        case PauseAction.resume:
           break;
+        case null:
+          continue;
       }
-      break;
+      return true;
     }
   }
 

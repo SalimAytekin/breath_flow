@@ -246,6 +246,32 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
+  testWidgets('duraklatma paneli sonuçsuz kapanırsa antrenman başlamaz; oynatıcı kapanırsa panel yeniden açılmaz', (t) async {
+    await _open(t, journey: true);
+    await _wait(t, 8);
+    await _pause(t);
+    await _tap(t, 'ev.swap.title'.tr());
+    await t.tapAt(const Offset(200, 20));
+    await t.pump(const Duration(milliseconds: 600));
+    _spoken.clear();
+    final before = shown(t);
+    final nav = Navigator.of(t.element(find.text('ev.player.paused'.tr())));
+    nav.pop(); // seçim olmadan
+    await t.pump();
+    await t.pump(const Duration(milliseconds: 600));
+    expect(find.text('ev.player.paused'.tr()), findsOneWidget);
+    await _wait(t, 10);
+    expect(shown(t), before);
+    expect(_spoken, isEmpty);
+    nav.pushAndRemoveUntil(MaterialPageRoute<void>(builder: (_) => const Text('başka ekran')), (_) => false);
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('ev.player.paused'.tr()), findsNothing);
+    expect(find.text('başka ekran'), findsOneWidget);
+    expect(_spoken, isEmpty);
+    await t.pumpWidget(const SizedBox());
+  });
+
   Future<void> toPain(WidgetTester t) async {
     await _pause(t);
     await _tap(t, 'ev.pain.button'.tr());
