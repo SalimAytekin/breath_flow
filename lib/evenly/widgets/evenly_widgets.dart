@@ -1,29 +1,85 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../assets/evenly_assets.dart' show SizedAssetImage;
+import '../glass/evenly_glass.dart';
 import '../premium/premium_button.dart';
+import 'glass_header.dart';
 import '../theme/evenly_theme.dart';
 import 'package:breathe_flow/utils/locale_case.dart';
 
 /// Evenly'nin ortak yapı taşları. Tüm yeni ekranlar bunları kullanır; renk ve
 /// ölçüler yalnızca [EvenlyColors] / [EvenlySpace] üzerinden gelir.
 
-/// Sıcak koyu zemin ve çok hafif bir ışık. Arka plan görseli yok, hızlı çizilir.
+/// Sayfa zemininin havası. Hepsi aynı koyu orman ailesinden: [forest] hareket
+/// ve hesap ekranları, [ember] nefes ve sesler (alçak amber ışık), [night] uyku.
+enum EvMood { forest, ember, night }
+
+/// Durağan zemin: bir kez çizilir, görsel dosyası ve bulanıklık yok.
 class EvBackground extends StatelessWidget {
   final Widget child;
-  final Color glow;
-  const EvBackground({super.key, required this.child, this.glow = EvenlyColors.move});
+  final EvMood mood;
+  const EvBackground({super.key, required this.child, this.mood = EvMood.forest});
 
   @override
-  Widget build(BuildContext context) {
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        color: EvenlyColors.background,
-        gradient: RadialGradient(center: const Alignment(-0.9, -1.1), radius: 1.3, colors: [glow.withValues(alpha: 0.10), EvenlyColors.background]),
-      ),
-      child: child,
+  Widget build(BuildContext context) =>
+      mood == EvMood.forest
+          ? GlassAtmosphere(child: child)
+          : Stack(fit: StackFit.expand, children: [RepaintBoundary(child: CustomPaint(painter: _MoodPainter(mood), isComplex: true)), child]);
+}
+
+class _MoodPainter extends CustomPainter {
+  final EvMood mood;
+  const _MoodPainter(this.mood);
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final r = Offset.zero & size;
+    final night = mood == EvMood.night;
+    canvas.clipRect(r);
+    canvas.drawRect(
+      r,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          stops: const [0, 0.4, 1],
+          colors:
+              night
+                  ? const [Color(0xFF182536), Color(0xFF111C24), Color(0xFF0C1518)]
+                  : const [Color(0xFF1F2A1F), Color(0xFF141F18), Color(0xFF0F1914)],
+        ).createShader(r),
     );
+    void light(double x, double y, double rx, double ry, double turn, Color c, double alpha) {
+      final radius = size.width * rx;
+      canvas.save();
+      canvas.translate(size.width * x, size.height * y);
+      canvas.rotate(turn);
+      canvas.scale(1, ry / rx);
+      canvas.drawCircle(
+        Offset.zero,
+        radius,
+        Paint()
+          ..shader = RadialGradient(
+            colors: [
+              for (final k in const [1.0, 0.78, 0.38, 0.1, 0.0]) c.withValues(alpha: alpha * k),
+            ],
+            stops: const [0, 0.25, 0.55, 0.8, 1],
+          ).createShader(Rect.fromCircle(center: Offset.zero, radius: radius)),
+      );
+      canvas.restore();
+    }
+
+    final warm = night ? const Color(0xFF3C5578) : const Color(0xFF7A5630);
+    final deep = night ? const Color(0xFF243B52) : GlassColors.glowDeep;
+    light(0.05, 0.0, 0.95, 0.55, 0.4, warm, night ? 0.55 : 0.50);
+    light(1.0, 0.30, 0.6, 0.5, 0.3, deep, 0.5);
+    light(-0.02, 0.55, 0.55, 0.5, 0.8, deep, 0.42);
+    light(0.95, 0.88, 0.7, 0.42, -0.3, warm, night ? 0.28 : 0.30);
   }
+
+  @override
+  bool shouldRepaint(_MoodPainter old) => old.mood != mood;
 }
 
 /// Sekme üst çubuğu: başlık (ve isteğe bağlı alt başlık) + profil düğmesi.
@@ -86,6 +142,9 @@ class EvProfileButton extends StatelessWidget {
   }
 }
 
+/// Bir bilgi grubunun yüzeyi. Yalnız gruplama gerektiğinde kullanılır; kart
+/// içine kart konmaz. Ton [color]'dan gelir: [EvenlyColors.surfaceBreath] amber,
+/// [EvenlyColors.surfaceMove] nane, ötekiler yalın cam.
 class EvCard extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry padding;
@@ -93,7 +152,6 @@ class EvCard extends StatelessWidget {
   final Color? borderColor;
   final VoidCallback? onTap;
   final double radius;
-  final Gradient? gradient;
   const EvCard({
     super.key,
     required this.child,
@@ -102,25 +160,22 @@ class EvCard extends StatelessWidget {
     this.borderColor,
     this.onTap,
     this.radius = EvenlySpace.radiusCard,
-    this.gradient,
   });
 
   @override
   Widget build(BuildContext context) {
-    final br = BorderRadius.circular(radius);
-    final card = Material(
-      color: Colors.transparent,
-      child: Ink(
-        decoration: BoxDecoration(
-          color: gradient == null ? color : null,
-          gradient: gradient,
-          borderRadius: br,
-          border: Border.all(color: borderColor ?? EvenlyColors.lineSoft),
-        ),
-        child: InkWell(onTap: onTap, borderRadius: br, child: Padding(padding: padding, child: child)),
-      ),
+    final tone = switch (color) {
+      EvenlyColors.surfaceBreath => GlassTone.amber,
+      EvenlyColors.surfaceMove => GlassTone.mint,
+      _ => GlassTone.clear,
+    };
+    final panel = GlassPanel(padding: padding, radius: radius, tone: tone, shadow: false, onTap: onTap, child: child);
+    if (borderColor == null) return panel;
+    return DecoratedBox(
+      position: DecorationPosition.foreground,
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(radius), border: Border.all(color: borderColor!)),
+      child: panel,
     );
-    return onTap == null ? card : EvPressable(child: card);
   }
 }
 
@@ -136,36 +191,52 @@ class EvButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final (bg, fg, border) = switch (kind) {
-      EvButtonKind.primary => (EvenlyColors.move, EvenlyColors.onMove, Colors.transparent),
-      EvButtonKind.coach => (EvenlyColors.coach, const Color(0xFF111A26), Colors.transparent),
-      EvButtonKind.breath => (EvenlyColors.breath, const Color(0xFF261A0E), Colors.transparent),
-      EvButtonKind.secondary => (EvenlyColors.surfaceHigh, EvenlyColors.text, EvenlyColors.line),
-      EvButtonKind.ghost => (Colors.transparent, EvenlyColors.textBody, Colors.transparent),
-    };
-    final disabled = onPressed == null;
-    final child = Row(
-      mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        if (icon != null) ...[Icon(icon, size: 20, color: fg), const SizedBox(width: 8)],
-        Flexible(child: Text(label, style: EvenlyText.button.copyWith(color: fg), maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center)),
-      ],
+    if (kind == EvButtonKind.ghost) return EvTextButton(label, icon: icon, onPressed: onPressed);
+    return GlassButton(
+      label,
+      icon: icon,
+      onPressed: onPressed,
+      expand: expand,
+      kind: switch (kind) {
+        EvButtonKind.breath => GlassButtonKind.amber,
+        EvButtonKind.secondary => GlassButtonKind.quiet,
+        _ => GlassButtonKind.primary,
+      },
     );
-    return EvPressable(
-      enabled: !disabled,
-      scale: 0.96,
+  }
+}
+
+/// Zeminsiz metin düğmesi: ikincil ve vazgeçme eylemleri. En az 48 dp.
+class EvTextButton extends StatelessWidget {
+  final String label;
+  final IconData? icon;
+  final VoidCallback? onPressed;
+  final Color color;
+  const EvTextButton(this.label, {super.key, this.icon, this.onPressed, this.color = EvenlyColors.textBody});
+
+  @override
+  Widget build(BuildContext context) {
+    final off = onPressed == null;
+    return Semantics(
+      button: true,
+      enabled: !off,
       child: Opacity(
-        opacity: disabled ? 0.45 : 1,
-        child: Material(
-          color: bg,
-          shape: StadiumBorder(side: BorderSide(color: border)),
-          child: InkWell(
-            customBorder: const StadiumBorder(),
-            onTap: onPressed,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: EvenlySpace.buttonHeight),
-              child: Padding(padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12), child: Center(widthFactor: 1, heightFactor: 1, child: child)),
+        opacity: off ? 0.45 : 1,
+        child: GlassTouch(
+          borderRadius: BorderRadius.circular(24),
+          onTap: onPressed,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 48),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[Icon(icon, size: 20, color: color), const SizedBox(width: 8)],
+                  Flexible(child: Text(label, textAlign: TextAlign.center, style: EvenlyText.bodyStrong.copyWith(color: color))),
+                ],
+              ),
             ),
           ),
         ),
@@ -174,6 +245,7 @@ class EvButton extends StatelessWidget {
   }
 }
 
+/// Seçim hapı: seçili olan nane (ya da [accent]) ışıkla, ötekiler çizgisiz.
 class EvChip extends StatelessWidget {
   final String label;
   final bool selected;
@@ -184,30 +256,37 @@ class EvChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const br = BorderRadius.all(Radius.circular(21));
     return Semantics(
       selected: selected,
       button: onTap != null,
-      child: Material(
-        color: selected ? accent.withValues(alpha: 0.18) : EvenlyColors.surface,
-        shape: StadiumBorder(side: BorderSide(color: selected ? accent : EvenlyColors.line)),
-        child: InkWell(
-          customBorder: const StadiumBorder(),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: br,
+          color: selected ? accent.withValues(alpha: 0.22) : const Color(0x12EDF5EF),
+          border: Border.all(color: selected ? accent.withValues(alpha: 0.85) : const Color(0x14EDF5EF)),
+        ),
+        child: GlassTouch(
+          borderRadius: br,
           onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (icon != null) ...[Icon(icon, size: 16, color: selected ? accent : EvenlyColors.textMuted), const SizedBox(width: 6)],
-                Flexible(
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: EvenlyText.caption.copyWith(color: selected ? EvenlyColors.text : EvenlyColors.textBody),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(minHeight: 42),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 8),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (icon != null) ...[Icon(icon, size: 17, color: selected ? accent : EvenlyColors.textMuted), const SizedBox(width: 7)],
+                  Flexible(
+                    child: Text(
+                      label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: GlassType.strong(13.5).copyWith(color: selected ? EvenlyColors.text : EvenlyColors.textBody),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -234,7 +313,7 @@ class EvPill extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[Icon(icon, size: 12, color: onColor), const SizedBox(width: 4)],
-          Text(label, maxLines: 1, style: EvenlyText.small.copyWith(color: onColor, fontWeight: FontWeight.w800)),
+          Text(label, maxLines: 1, style: GlassType.strong(12).copyWith(color: onColor)),
         ],
       ),
     );
@@ -252,16 +331,15 @@ class EvTag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withValues(alpha: 0.35)),
+        color: color.withValues(alpha: 0.16),
+        borderRadius: BorderRadius.circular(10),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[Icon(icon, size: 12, color: color), const SizedBox(width: 4)],
           Flexible(
-            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: EvenlyText.small.copyWith(color: color, fontWeight: FontWeight.w800)),
+            child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: GlassType.strong(12).copyWith(color: color)),
           ),
         ],
       ),
@@ -277,33 +355,7 @@ class EvSectionHeader extends StatelessWidget {
   const EvSectionHeader(this.title, {super.key, this.action, this.onAction, this.subtitle});
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(EvenlySpace.page, EvenlySpace.section, EvenlySpace.page, 12),
-      child: Row(
-        children: [
-          Expanded(
-            child: subtitle == null
-                ? Text(title, style: EvenlyText.heading, maxLines: 1, overflow: TextOverflow.ellipsis)
-                : Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(title, style: EvenlyText.heading, maxLines: 1, overflow: TextOverflow.ellipsis),
-                      const SizedBox(height: 2),
-                      Text(subtitle!, style: EvenlyText.small, maxLines: 1, overflow: TextOverflow.ellipsis),
-                    ],
-                  ),
-          ),
-          if (action != null)
-            TextButton(
-              onPressed: onAction,
-              style: TextButton.styleFrom(foregroundColor: EvenlyColors.move, padding: const EdgeInsets.symmetric(horizontal: 8)),
-              child: Text(action!, style: EvenlyText.caption.copyWith(color: EvenlyColors.move)),
-            ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) => GlassSection(title, subtitle: subtitle, action: action, onAction: onAction);
 }
 
 /// Bilgi satırı: ikon + metin. Seans özetleri ve kartlarda.
@@ -339,68 +391,166 @@ class EvProgressBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return ClipRRect(
       borderRadius: BorderRadius.circular(height),
-      child: LinearProgressIndicator(value: value.clamp(0, 1), minHeight: height, color: color, backgroundColor: EvenlyColors.surfaceHigh),
+      child: LinearProgressIndicator(value: value.clamp(0, 1), minHeight: height, color: color, backgroundColor: GlassColors.trackOff),
     );
   }
 }
 
-/// İtilen ekranlar için geri düğmeli basit iskelet.
+/// İtilen ekranların iskeleti: geri düğmesi, başlık, içerik ve altta sabit eylem.
+///
+/// Alt eylemin kutusu ve çizgisi yok; içerik ona doğru yumuşakça söner.
+/// [scene]: üstte zemine eriyen isteğe bağlı fotoğraf (içerik onun üstünden kayar).
 class EvPage extends StatelessWidget {
   final String? title;
   final Widget child;
   final Widget? bottom;
   final Color glow;
+  final EvMood? mood;
+  final Widget? scene;
   final List<Widget>? actions;
 
   /// Geri oku; uygulamanın ilk ekranında (dönülecek sayfa yokken) gizlenir.
   final bool showBack;
-  const EvPage({super.key, this.title, required this.child, this.bottom, this.glow = EvenlyColors.move, this.actions, this.showBack = true});
+  const EvPage({
+    super.key,
+    this.title,
+    required this.child,
+    this.bottom,
+    this.glow = EvenlyColors.move,
+    this.mood,
+    this.scene,
+    this.actions,
+    this.showBack = true,
+  });
 
   @override
   Widget build(BuildContext context) {
-    return Theme(
-      data: EvenlyTheme.dark,
-      child: Scaffold(
-        backgroundColor: EvenlyColors.background,
-        body: EvBackground(
-          glow: glow,
-          child: SafeArea(
-            bottom: false,
-            child: Column(
+    final m = mood ?? (glow == EvenlyColors.breath ? EvMood.ember : EvMood.forest);
+    final base = m == EvMood.night ? const Color(0xFF0C1518) : const Color(0xFF0F1A15);
+    final body = SafeArea(
+      bottom: false,
+      child: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 6, 12, 2),
+            child: Row(
               children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 4, 8, 0),
-                  child: Row(
-                    children: [
-                      if (showBack)
-                        IconButton(
-                          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-                          onPressed: () => Navigator.of(context).maybePop(),
-                          icon: const Icon(Icons.arrow_back_rounded, color: EvenlyColors.text),
-                        )
-                      else
-                        const SizedBox(width: 48, height: 48),
-                      Expanded(child: Text(title ?? '', style: EvenlyText.subheading, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                      ...?actions,
-                    ],
+                if (showBack)
+                  IconButton(
+                    tooltip: MaterialLocalizations.of(context).backButtonTooltip,
+                    onPressed: () => Navigator.of(context).maybePop(),
+                    icon: const Icon(Icons.arrow_back_rounded, color: EvenlyColors.text),
+                  )
+                else
+                  const SizedBox(width: 8, height: 48),
+                const SizedBox(width: 2),
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(title ?? '', style: GlassType.strong(17), maxLines: 1, overflow: TextOverflow.ellipsis),
                   ),
                 ),
-                Expanded(child: child),
+                ...?actions,
               ],
             ),
           ),
+          Expanded(
+            child:
+                bottom == null
+                    ? child
+                    : Stack(
+                      children: [
+                        Positioned.fill(child: child),
+                        Positioned(
+                          left: 0,
+                          right: 0,
+                          bottom: 0,
+                          height: 28,
+                          child: IgnorePointer(
+                            child: DecoratedBox(
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [base.withValues(alpha: 0), base.withValues(alpha: 0.9)],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+          ),
+        ],
+      ),
+    );
+    return Theme(
+      data: EvenlyTheme.dark,
+      child: EvBackground(
+        mood: m,
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: scene == null ? body : Stack(fit: StackFit.expand, children: [Positioned(top: 0, left: 0, right: 0, child: scene!), body]),
+          bottomNavigationBar:
+              bottom == null
+                  ? null
+                  : ColoredBox(
+                    color: base.withValues(alpha: 0.9),
+                    child: Padding(
+                      padding: EdgeInsets.fromLTRB(EvenlySpace.page, 6, EvenlySpace.page, 12 + MediaQuery.of(context).padding.bottom),
+                      child: bottom,
+                    ),
+                  ),
         ),
-        bottomNavigationBar:
-            bottom == null
-                ? null
-                : Container(
-                  decoration: const BoxDecoration(color: EvenlyColors.background, border: Border(top: BorderSide(color: EvenlyColors.lineSoft))),
-                  padding: EdgeInsets.fromLTRB(EvenlySpace.page, 12, EvenlySpace.page, 12 + MediaQuery.of(context).padding.bottom),
-                  child: bottom,
-                ),
       ),
     );
   }
+}
+
+/// Ekranın üstünden zemine eriyen doğa fotoğrafı (dekoratif). Çarpma tonuyla
+/// yeşile bağlanır, altı [base] rengine karışır; ek katman açılmaz.
+class EvScene extends StatelessWidget {
+  final String path;
+  final double height;
+  final Alignment alignment;
+  final Color base;
+  const EvScene(this.path, {super.key, this.height = 380, this.alignment = Alignment.topCenter, this.base = const Color(0xFF141F18)});
+
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(
+    child: SizedBox(
+      height: height,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          SizedAssetImage(path, alignment: alignment, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+          const DecoratedBox(
+            decoration: BoxDecoration(
+              backgroundBlendMode: BlendMode.multiply,
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: [0, 0.3, 0.6, 0.9],
+                colors: [Color(0xFF6A766D), Color(0xFF98A399), Color(0xFF8E998F), Color(0xFF4F5E54)],
+              ),
+            ),
+          ),
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                stops: const [0.3, 0.5, 0.68, 0.84, 1],
+                colors: [
+                  for (final a in const [0.0, 0.24, 0.62, 0.9, 1.0]) base.withValues(alpha: a),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 String evLang(BuildContext context) => context.locale.languageCode;

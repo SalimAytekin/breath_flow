@@ -15,7 +15,10 @@ class GlassButton extends StatelessWidget {
   final IconData? icon;
   final VoidCallback? onPressed;
   final GlassButtonKind kind;
-  const GlassButton(this.label, {super.key, this.icon, this.onPressed, this.kind = GlassButtonKind.primary});
+
+  /// false: düğme yazısı kadar geniş.
+  final bool expand;
+  const GlassButton(this.label, {super.key, this.icon, this.onPressed, this.kind = GlassButtonKind.primary, this.expand = true});
 
   @override
   Widget build(BuildContext context) {
@@ -57,6 +60,7 @@ class GlassButton extends StatelessWidget {
                       child: Padding(
                         padding: EdgeInsets.symmetric(horizontal: quiet ? 14 : 20, vertical: 10),
                         child: Row(
+                          mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             if (icon != null) ...[Icon(icon, size: 22, color: fg), const SizedBox(width: 8)],

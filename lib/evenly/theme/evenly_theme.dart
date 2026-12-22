@@ -1,22 +1,22 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Evenly tasarım sistemi: sıcak koyu zemin, hareket için adaçayı yeşili,
-/// nefes için amber, Manrope yazı tipi.
+/// Evenly tasarım sistemi: koyu orman zemini, hareket için nane yeşili,
+/// nefes için amber, güvenlik için mercan; Manrope yazı tipi.
 ///
-/// Yeni Evenly ekranları (Bugün, Body, AI Koç, İlerleme) yalnızca buradaki
-/// token'ları kullanır. Mind ekranları kendi mevcut stillerini korur.
+/// Cam yüzeylerin ayrıntısı `evenly/glass/` altındadır; ortak yapı taşları
+/// (sayfa, kart, düğme, pencere) `widgets/evenly_widgets.dart` içindedir.
 class EvenlyColors {
   EvenlyColors._();
 
   // Zemin ve yüzeyler
-  static const Color background = Color(0xFF171513);
-  static const Color surface = Color(0xFF24201C);
-  static const Color surfaceHigh = Color(0xFF2C2824);
-  static const Color surfaceBreath = Color(0xFF2A2219);
-  static const Color surfaceMove = Color(0xFF1E2A23);
-  static const Color line = Color(0xFF3A3530);
-  static const Color lineSoft = Color(0xFF2C2824);
+  static const Color background = Color(0xFF101B16);
+  static const Color surface = Color(0xFF1B2A22);
+  static const Color surfaceHigh = Color(0xFF25372D);
+  static const Color surfaceBreath = Color(0xFF2E2A1D);
+  static const Color surfaceMove = Color(0xFF1F3A2C);
+  static const Color line = Color(0xFF3F5448);
+  static const Color lineSoft = Color(0xFF2A3B32);
 
   // Vurgular
   static const Color move = Color(0xFF8FC1A1); // adaçayı yeşili
@@ -24,13 +24,13 @@ class EvenlyColors {
   static const Color onMove = Color(0xFF12201A);
   static const Color breath = Color(0xFFD9A66C); // amber
   static const Color breathSoft = Color(0xFFE8B98A);
-  static const Color coach = Color(0xFF9DB8E0); // AI koç: soğuk mavi, yeşil/amberden parlaklıkla da ayrılır
+  static const Color coach = Color(0xFFA3D6CB); // kamera koçu: naneye yakın soğuk ton
 
   // Metin
   static const Color text = Color(0xFFF2EBE0);
   static const Color textBody = Color(0xFFD8CFC2);
-  static const Color textMuted = Color(0xFFB5AC9F);
-  static const Color textFaint = Color(0xFF8A8176);
+  static const Color textMuted = Color(0xFFBFC8BD);
+  static const Color textFaint = Color(0xFF93A297);
 
   static const Color danger = Color(0xFFE59A84);
 }
@@ -72,6 +72,9 @@ class EvenlyText {
 class EvenlyTheme {
   EvenlyTheme._();
 
+  static OutlineInputBorder _field(Color c, [double w = 1]) =>
+      OutlineInputBorder(borderRadius: BorderRadius.circular(18), borderSide: BorderSide(color: c, width: w));
+
   /// Evenly ekranlarını saran tema. Mind ekranlarına uygulanmaz.
   static ThemeData get dark {
     final base = ThemeData.dark(useMaterial3: true);
@@ -94,6 +97,30 @@ class EvenlyTheme {
       bottomSheetTheme: const BottomSheetThemeData(
         backgroundColor: EvenlyColors.surface,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+      ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: EvenlyColors.surface,
+        surfaceTintColor: Colors.transparent,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28), side: const BorderSide(color: EvenlyColors.line)),
+        titleTextStyle: EvenlyText.heading,
+        contentTextStyle: EvenlyText.body,
+      ),
+      textButtonTheme: TextButtonThemeData(style: TextButton.styleFrom(foregroundColor: EvenlyColors.moveStrong, textStyle: EvenlyText.bodyStrong, minimumSize: const Size(48, 48))),
+      switchTheme: SwitchThemeData(
+        thumbColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? EvenlyColors.onMove : EvenlyColors.textBody),
+        trackColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? EvenlyColors.move : EvenlyColors.surfaceHigh),
+        trackOutlineColor: WidgetStateProperty.resolveWith((s) => s.contains(WidgetState.selected) ? Colors.transparent : EvenlyColors.line),
+      ),
+      inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: const Color(0x0FEDF5EF),
+        hintStyle: EvenlyText.body.copyWith(color: EvenlyColors.textFaint),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+        border: _field(EvenlyColors.line),
+        enabledBorder: _field(EvenlyColors.line),
+        focusedBorder: _field(EvenlyColors.move, 1.5),
+        errorBorder: _field(EvenlyColors.danger),
+        focusedErrorBorder: _field(EvenlyColors.danger, 1.5),
       ),
       snackBarTheme: SnackBarThemeData(
         backgroundColor: EvenlyColors.surfaceHigh,

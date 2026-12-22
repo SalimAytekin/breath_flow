@@ -143,7 +143,7 @@ class _BreathPlayerScreenState extends State<BreathPlayerScreen> {
       child: Scaffold(
         backgroundColor: EvenlyColors.background,
         body: EvBackground(
-          glow: EvenlyColors.breath,
+          mood: EvMood.ember,
           child: SafeArea(
             child: ListenableBuilder(
               listenable: _p,

@@ -1,0 +1,419 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:breathe_flow/evenly/access/evenly_access.dart';
+import 'package:breathe_flow/evenly/account/account_gate_screen.dart';
+import 'package:breathe_flow/evenly/intro/ev_intro.dart';
+import 'package:breathe_flow/evenly/intro/ev_intros.dart';
+import 'package:breathe_flow/evenly/mind/breath_player_screen.dart';
+import 'package:breathe_flow/evenly/mind/breath_setup_screen.dart';
+import 'package:breathe_flow/evenly/mind/mind_catalog.dart';
+import 'package:breathe_flow/evenly/mind/mind_favorites.dart';
+import 'package:breathe_flow/evenly/mind/mind_summary_screen.dart';
+import 'package:breathe_flow/evenly/mind/sleep/dream_journal_screen.dart';
+import 'package:breathe_flow/evenly/mind/sleep/sleep_center_screen.dart';
+import 'package:breathe_flow/evenly/mind/sleep/sleep_insights_screen.dart';
+import 'package:breathe_flow/evenly/mind/sleep/sleep_log_screen.dart';
+import 'package:breathe_flow/evenly/mind/sounds/mixer_sheet.dart';
+import 'package:breathe_flow/evenly/mind/sounds/sound_library_screen.dart';
+import 'package:breathe_flow/evenly/mind/sounds/sound_player_screen.dart';
+import 'package:breathe_flow/evenly/premium/evenly_paywall.dart';
+import 'package:breathe_flow/evenly/profile/evenly_profile_screen.dart';
+import 'package:breathe_flow/evenly/progress/history_screen.dart';
+import 'package:breathe_flow/evenly/settings/coach_voice_screen.dart';
+import 'package:breathe_flow/evenly/shell/evenly_shell.dart';
+import 'package:breathe_flow/evenly/widgets/evenly_widgets.dart';
+import 'package:breathe_flow/features/body/application/body_state.dart';
+import 'package:breathe_flow/features/body/domain/body_models.dart';
+import 'package:breathe_flow/features/body/domain/custom_session.dart';
+import 'package:breathe_flow/features/body/domain/session_builder.dart';
+import 'package:breathe_flow/features/body/ui/body_onboarding_screen.dart';
+import 'package:breathe_flow/features/body/ui/body_tab.dart' show bodyCategories;
+import 'package:breathe_flow/features/body/ui/checkpoint_screen.dart';
+import 'package:breathe_flow/features/body/ui/custom_session_screen.dart';
+import 'package:breathe_flow/features/body/ui/exercise_detail_screen.dart';
+import 'package:breathe_flow/features/body/ui/gains_widgets.dart' show BadgesScreen;
+import 'package:breathe_flow/features/body/ui/journey_widgets.dart';
+import 'package:breathe_flow/features/body/ui/library_screen.dart';
+import 'package:breathe_flow/features/body/ui/program_detail_screen.dart';
+import 'package:breathe_flow/features/body/ui/programs_screen.dart';
+import 'package:breathe_flow/features/body/ui/session_preview_screen.dart';
+import 'package:breathe_flow/features/body/ui/session_summary_screen.dart';
+import 'package:breathe_flow/features/coach/engine/movement_analyzer.dart';
+import 'package:breathe_flow/features/coach/engine/specs/specs.dart';
+import 'package:breathe_flow/features/coach/platform/pose_stream.dart';
+import 'package:breathe_flow/features/coach/ui/coach_result_screen.dart';
+import 'package:breathe_flow/features/coach/ui/live_coach_screen.dart';
+import 'package:breathe_flow/models/journal_entry.dart';
+import 'package:breathe_flow/models/sleep_entry.dart';
+import 'package:breathe_flow/models/sound_item.dart';
+import 'package:breathe_flow/models/user.dart';
+import 'package:breathe_flow/providers/audio_provider.dart';
+import 'package:breathe_flow/providers/auth_provider.dart';
+import 'package:breathe_flow/providers/breathing_provider.dart';
+import 'package:breathe_flow/providers/premium_provider.dart';
+import 'package:breathe_flow/main.dart' show BeautifulSplashScreen;
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+
+import '../evenly/today_fixtures.dart';
+import '../evenly/ux_harness.dart';
+import 'proto_harness.dart';
+
+/// Uygulamanın TÜM alt ekranlarını gerçek yazı tipi ve görsellerle çizer
+/// (önce/sonra incelemesi). Dosyaya yalnız `PROTO_WRITE=1` ile yazar.
+///
+///     PROTO_WRITE=1 OUT=/tmp/x ONLY=mind_,body_ LOC=de SIZE=320x640 TS=1.3 \
+///       flutter test test/design_prototypes/render_all_screens_test.dart
+///
+/// Her ekran iki kez çekilir: telefon yüksekliği ve (kaydırılıyorsa) tüm sayfa.
+/// Kontrol: taşma/istisna ve ekranda görünen çeviri anahtarı testi düşürür.
+final _env = Platform.environment;
+
+class _Audio extends ChangeNotifier implements AudioProvider {
+  final List<SoundItem> sounds;
+  _Audio(this.sounds);
+  @override
+  List<SoundItem> get mixerSounds => sounds;
+  @override
+  double getVolume(String soundId) => soundId.length.isEven ? 0.7 : 0.35;
+  @override
+  bool get isTimerActive => true;
+  @override
+  int get remainingSeconds => 1805;
+  @override
+  int get timerDuration => 30;
+  @override
+  dynamic noSuchMethod(Invocation i) => null;
+}
+
+class _Auth extends ChangeNotifier implements AuthProvider {
+  final bool signedIn;
+  _Auth(this.signedIn);
+  @override
+  AppUser? get user =>
+      signedIn
+          ? AppUser(uid: 'u', email: 'deniz@example.com', displayName: 'Deniz', createdAt: DateTime(2026), lastLoginAt: DateTime(2026))
+          : null;
+  @override
+  bool get isAuthenticated => signedIn;
+  @override
+  bool get isSignedIn => signedIn;
+  @override
+  bool get authResolved => true;
+  @override
+  bool get isLoading => false;
+  @override
+  String? get errorMessage => null;
+  @override
+  bool get isGoogleOnly => false;
+  @override
+  dynamic noSuchMethod(Invocation i) => null;
+}
+
+class _Prem extends ChangeNotifier implements PremiumProvider {
+  final bool on;
+  _Prem(this.on);
+  @override
+  bool get isPremiumUser => on;
+  @override
+  bool get isTestMode => false;
+  @override
+  bool get justPurchased => false;
+  @override
+  dynamic noSuchMethod(Invocation i) => null;
+}
+
+class _Quiet implements PoseSource {
+  @override
+  Stream<PoseStreamEvent> get events => const Stream.empty();
+  @override
+  Future<PoseStreamStart> start({bool front = true, PoseModel model = PoseModel.mlkitBase}) async => const PoseStreamStart(1, true);
+  @override
+  Future<void> stop() async {}
+}
+
+List<SleepEntry> _sleep() {
+  final n = DateTime.now();
+  SleepEntry night(int ago, int bh, int bm, int wh, int wm) {
+    final d = DateTime(n.year, n.month, n.day - ago);
+    return SleepEntry(date: d, bedTime: DateTime(d.year, d.month, d.day, bh, bm), wakeTime: DateTime(d.year, d.month, d.day, wh, wm));
+  }
+
+  return [night(0, 23, 10, 6, 45), night(1, 0, 30, 5, 20), night(2, 22, 0, 8, 40), night(4, 23, 45, 7, 0), night(9, 23, 0, 7, 0)];
+}
+
+List<JournalEntry> _journal() => [
+  JournalEntry(
+    date: DateTime.now(),
+    mood: 'great',
+    dream: 'Uzun bir deniz kıyısında yürüyordum; dalgalar çok yavaştı ve gökyüzü turuncuydu. Sonra bir trene bindim.',
+    note: 'Akşam kahve içmedim.',
+  ),
+  JournalEntry(date: DateTime.now().subtract(const Duration(days: 2)), mood: 'tired', dream: '', note: 'Geç yattım, sık uyandım.'),
+];
+
+MovementSummary _camera({int reps = 8, double coverage = 0.92}) => MovementSummary(
+  specId: 'squat',
+  reps: reps,
+  partialAttempts: 2,
+  durationMs: 64000,
+  activeMs: 60000,
+  trackingCoverage: coverage,
+  repRecords: const [],
+  faultCounts: reps == 0 ? const {} : const {'chestUp': 3, 'heelsDown': 1},
+  lowConfidenceFaults: const {'heelsDown'},
+  romMetric: 'knee',
+  romValues: reps == 0 ? const [] : const [72, 80, 78],
+);
+
+CustomSession _custom() => CustomSession(
+  id: 'c1',
+  name: 'Sabah kuvvet seansı',
+  items: const [
+    CustomItem(exerciseId: 'squat', sets: 3, amount: 12),
+    CustomItem(exerciseId: 'bird_dog', sets: 2, amount: 8),
+    CustomItem(exerciseId: 'plank', sets: 2, amount: 30),
+  ],
+  updatedAt: DateTime(2026),
+);
+
+Exercise _ex(String id) => uxContent.exercise(id)!;
+
+Widget _summary({int? sessionIndex = 14, int seconds = 1140, int done = 6, bool safety = false}) {
+  final s = uxContent.builder.build(uxContent.program('upright_easy')!, 0, const BuildContextData());
+  return SessionSummaryScreen(
+    session: BuiltSession(programId: BodyProgress.journeyId, sessionIndex: sessionIndex ?? 14, title: s.title, items: s.items, removedCount: 0),
+    seconds: seconds,
+    workSeconds: seconds * 6 ~/ 10,
+    completedItems: done,
+    stoppedForSafety: safety,
+  );
+}
+
+class _Case {
+  final Widget Function() build;
+  final bool premium, signedIn, veteran, fresh;
+  final Future<void> Function(WidgetTester)? act;
+  const _Case(this.build, {this.premium = false, this.signedIn = true, this.veteran = false, this.fresh = false, this.act});
+}
+
+/// Bir düğmeyle açılan pencere/sayfa: arkada boş sayfa, önünde gerçek pencere.
+Widget _host(void Function(BuildContext) open) => _Host(open);
+
+class _Host extends StatefulWidget {
+  final void Function(BuildContext) open;
+  const _Host(this.open);
+  @override
+  State<_Host> createState() => _HostState();
+}
+
+class _HostState extends State<_Host> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) => widget.open(context));
+  }
+
+  @override
+  Widget build(BuildContext context) => const EvPage(child: SizedBox.expand());
+}
+
+Future<void> _icon(WidgetTester t, IconData i) async {
+  await t.scrollUntilVisible(find.byIcon(i), 200, scrollable: find.byType(Scrollable).first);
+  await t.ensureVisible(find.byIcon(i).last);
+  await settle(t);
+  await t.tap(find.byIcon(i).last, warnIfMissed: false);
+  await settle(t);
+}
+
+final _cases = <String, _Case>{
+  // Bugün/Body/Mind/İlerleme: onaylı; yalnız istemeden değişmediğini görmek için.
+  'tab_today': _Case(() => const TodayTab()),
+  'tab_body': _Case(() => const BodyTab()),
+  'tab_mind': _Case(() => const MindTab()),
+  'tab_progress': _Case(() => const ProgressTab(), veteran: true),
+  // Aşama 3
+  'cam_setup': _Case(() => CoachSetupScreen(exercise: _ex('squat'), spec: CoachSpecs.squat)),
+  'cam_live': _Case(() => LiveCoachScreen(exercise: _ex('squat'), spec: CoachSpecs.squat, source: _Quiet())),
+  'cam_intro': _Case(() => Builder(builder: (_) => EvIntroScreen(spec: EvTabIntros.camera()))),
+  'cam_result': _Case(() => CoachResultScreen(exercise: _ex('squat'), spec: CoachSpecs.squat, summary: _camera())),
+  'cam_result_none': _Case(() => CoachResultScreen(exercise: _ex('squat'), spec: CoachSpecs.squat, summary: _camera(reps: 0, coverage: 0.2))),
+  // Aşama 4
+  'result_full': _Case(() => _summary(), premium: true),
+  'result_partial': _Case(() => _summary(done: 3, seconds: 560), premium: true),
+  'result_short': _Case(() => _summary(done: 1, seconds: 45), premium: true),
+  'result_safety': _Case(() => _summary(done: 2, seconds: 372, safety: true), premium: true),
+  'result_free': _Case(() => _summary()),
+  // Aşama 5
+  'preview_journey': _Case(() => const SessionPreviewScreen.journey()),
+  'preview_program': _Case(() => SessionPreviewScreen(program: uxContent.program('upright_easy')!, sessionIndex: 0)),
+  // Aşama 6
+  'body_library': _Case(() => const LibraryScreen()),
+  'body_library_cat': _Case(() => LibraryScreen(category: bodyCategories.first)),
+  'body_library_pick': _Case(() => const LibraryScreen(picked: {'squat', 'plank'})),
+  'body_exercise_squat': _Case(() => ExerciseDetailScreen(exercise: _ex('squat'))),
+  'body_exercise_neck': _Case(() => ExerciseDetailScreen(exercise: _ex('neck_side_bend'))),
+  'body_exercise_plank': _Case(() => ExerciseDetailScreen(exercise: _ex('plank'))),
+  'body_programs': _Case(() => const ProgramsScreen()),
+  'body_program': _Case(() => ProgramDetailScreen(program: uxContent.program('active_start')!)),
+  'body_custom_new': _Case(() => const CustomSessionScreen()),
+  'body_custom_edit': _Case(() => CustomSessionScreen(initial: _custom())),
+  // Aşama 7
+  'mind_setup': _Case(() => BreathSetupScreen(exercise: MindCatalog.exercises().first)),
+  'mind_setup_mood': _Case(() => BreathSetupScreen(exercise: MindCatalog.moods.first.exercise!, mood: MindCatalog.moods.first)),
+  'mind_player': _Case(
+    () => BreathPlayerScreen(exercise: MindCatalog.exercises().first, minutes: 3),
+    act: (t) async {
+      for (var i = 0; i < 6; i++) {
+        await t.pump(const Duration(seconds: 1));
+      }
+    },
+  ),
+  'mind_summary': _Case(() => MindSummaryScreen(exercise: MindCatalog.exercises().first, seconds: 180, cycles: 11)),
+  'mind_favorites': _Case(
+    () => MindFavoritesScreen(
+      exerciseIds: MindCatalog.exercises().take(3).map((e) => e.type.name).toList(),
+      soundIds: MindCatalog.sounds().reversed.take(3).map((s) => s.id).toList(),
+    ),
+  ),
+  'mind_favorites_empty': _Case(() => const MindFavoritesScreen()),
+  'mind_sounds': _Case(() => const SoundLibraryScreen()),
+  'mind_sound_player': _Case(() => SoundPlayerScreen(sound: MindCatalog.sounds().first)),
+  'mind_mixer': _Case(
+    () => _host(
+      (c) => showModalBottomSheet<void>(
+        context: c,
+        isScrollControlled: true,
+        backgroundColor: Colors.transparent,
+        builder:
+            (_) => ChangeNotifierProvider<AudioProvider>.value(value: _Audio(MindCatalog.sounds().take(3).toList()), child: const MixerSheet()),
+      ),
+    ),
+  ),
+  'mind_sleep': _Case(() => const SleepCenterScreen()),
+  'mind_sleep_log': _Case(() => const SleepLogScreen()),
+  'mind_sleep_insights': _Case(() => const SleepInsightsScreen(), premium: true),
+  'mind_dreams': _Case(() => const DreamJournalScreen()),
+  // Aşama 8
+  'prog_map': _Case(() => const JourneyMapScreen()),
+  'prog_checkpoint': _Case(() => const CheckpointScreen(week: 8)),
+  'prog_badges': _Case(() => const BadgesScreen(), veteran: true),
+  'prog_history': _Case(() => const HistoryScreen(), veteran: true),
+  'prog_history_empty': _Case(() => const HistoryScreen(), fresh: true),
+  // Aşama 9
+  'acc_profile': _Case(() => const EvenlyProfileScreen()),
+  'acc_profile_premium': _Case(() => const EvenlyProfileScreen(), premium: true),
+  'acc_language': _Case(() => const EvenlyProfileScreen(), act: (t) => _icon(t, Icons.translate_rounded)),
+  'acc_contact': _Case(() => const EvenlyProfileScreen(), act: (t) => _icon(t, Icons.mail_outline_rounded)),
+  'acc_about': _Case(() => const EvenlyProfileScreen(), act: (t) => _icon(t, Icons.info_outline_rounded)),
+  'acc_safety': _Case(() => const EvenlyProfileScreen(), act: (t) => _icon(t, Icons.health_and_safety_outlined)),
+  'acc_logout': _Case(() => const EvenlyProfileScreen(), act: (t) => _icon(t, Icons.logout_rounded)),
+  'acc_delete': _Case(() => const EvenlyProfileScreen(), act: (t) => _icon(t, Icons.delete_outline_rounded)),
+  'acc_voice': _Case(() => const CoachVoiceScreen()),
+  'acc_gate': _Case(() => const AccountGateScreen(), signedIn: false, fresh: true),
+  'acc_paywall': _Case(() => const EvenlyPaywall()),
+  // Aşama 10
+  'onb_splash': _Case(() => const BeautifulSplashScreen(), fresh: true),
+  'onb_start': _Case(() => const BodyOnboardingScreen(root: true), fresh: true),
+  'onb_intro_today': _Case(() => Builder(builder: (_) => EvIntroScreen(spec: EvTabIntros.forTab(EvenlyTabs.today)!)), fresh: true),
+  'onb_intro_body': _Case(() => Builder(builder: (_) => EvIntroScreen(spec: EvTabIntros.forTab(EvenlyTabs.body)!)), fresh: true),
+  'onb_intro_mind': _Case(() => Builder(builder: (_) => EvIntroScreen(spec: EvTabIntros.forTab(EvenlyTabs.mind)!)), fresh: true),
+};
+
+void main() {
+  setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    // Mağaza eklentisi testte yok: bağlantı isteği sessizce yanıtsız kalır.
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMessageHandler(
+      'dev.flutter.pigeon.in_app_purchase_android.InAppPurchaseApi.startConnection',
+      (_) => Completer<ByteData?>().future,
+    );
+    if (_env['OUT'] != null) outDir = Directory(_env['OUT']!);
+    await protoSetUpAll();
+  });
+
+  final only = _env['ONLY']?.split(',');
+  final lang = _env['LOC'] ?? 'tr';
+  final locale = Locale(lang, const {'tr': 'TR', 'en': 'US', 'de': 'DE', 'es': 'ES'}[lang]);
+  final wh = (_env['SIZE'] ?? '412x915').split('x').map(double.parse).toList();
+  final size = Size(wh[0], wh[1]);
+  final scale = double.parse(_env['TS'] ?? '1');
+  final long = _env['LONG'] != '0';
+
+  for (final e in _cases.entries) {
+    if (only != null && !only.any((o) => e.key.startsWith(o))) continue;
+    testWidgets(e.key, (t) async {
+      t.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      final c = e.value;
+      Future<void> draw(Size s) async {
+        // Aynı widget türünde eski durum kalmasın (kaydırma, açık pencere).
+        await t.pumpWidget(const SizedBox());
+        await pumpProto(
+          t,
+          MultiProvider(
+            providers: [
+              ChangeNotifierProvider<AuthProvider>(create: (_) => _Auth(c.signedIn)),
+              ChangeNotifierProvider<PremiumProvider>(create: (_) => _Prem(c.premium)),
+              ChangeNotifierProvider(create: (_) => BreathingProvider()),
+              Provider<List<SleepEntry>>.value(value: _sleep()),
+              Provider<List<JournalEntry>>.value(value: _journal()),
+            ],
+            child: _Nested(child: Builder(builder: (_) => c.build())),
+          ),
+          c.fresh ? ProtoState.first : ProtoState.journey,
+          data:
+              c.veteran
+                  ? () {
+                    final p = journeyProgress();
+                    fillWeeks(p, const [2, 3, 3, 2, 3, 1, 3, 2], mind: const [1, 2, 1, 0, 1]);
+                    return (journeyProfile(), p);
+                  }
+                  : null,
+          size: s,
+          locale: locale,
+          access: EvenlyAccess(premium: c.premium),
+        );
+        await c.act?.call(t);
+      }
+
+      await draw(size);
+      // Mağaza bağlantısı testte yok; fiyat sorgusunun hatası görünümle ilgili değil.
+      final ex = t.takeException();
+      if (ex != null && !'$ex'.contains('channel')) fail('$ex');
+      expect(find.textContaining(RegExp(r'\bev\.[a-z]|^[a-z]+(_[a-z0-9]+){2,}$')), findsNothing, reason: 'çeviri anahtarı ekranda');
+      await capture(t, e.key);
+      if (long) {
+        var h = size.height;
+        for (var i = 0; i < 4; i++) {
+          final more = t
+              .stateList<ScrollableState>(find.byType(Scrollable))
+              .where((s) => s.position.axis == Axis.vertical && s.position.hasContentDimensions)
+              .fold(0.0, (m, s) => s.position.maxScrollExtent > m ? s.position.maxScrollExtent : m);
+          if (more < 1) break;
+          h += more;
+          await draw(Size(size.width, h.ceilToDouble()));
+        }
+        if (h > size.height) await capture(t, '${e.key}__long');
+      }
+      await t.binding.setSurfaceSize(protoSize);
+      await t.pumpWidget(const SizedBox());
+      await t.pump(const Duration(seconds: 2));
+      t.takeException();
+    });
+  }
+}
+
+/// Sağlayıcılar sayfadan itilen ekranlarda ve pencerelerde de görünsün diye
+/// ekran kendi Navigator'ında açılır (uygulamada sağlayıcılar en üsttedir).
+class _Nested extends StatelessWidget {
+  final Widget child;
+  const _Nested({required this.child});
+  @override
+  Widget build(BuildContext context) => HeroControllerScope.none(
+    child: Navigator(onGenerateRoute: (_) => MaterialPageRoute<void>(builder: (_) => Material(type: MaterialType.transparency, child: child))),
+  );
+}
