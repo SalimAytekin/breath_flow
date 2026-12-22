@@ -226,6 +226,26 @@ void main() {
     });
   }
 
+  testWidgets('dinlenmede, alternatifler varken değiştirme penceresi geri tuşuyla kapanırsa duraklatmaya dönülür', (t) async {
+    await _open(t, journey: true);
+    for (var i = 0; i < 150 && find.text('ev.player.rest'.tr()).evaluate().isEmpty; i++) {
+      await t.pump(const Duration(seconds: 1));
+    }
+    expect(find.text('ev.player.rest'.tr()), findsWidgets);
+    await _pause(t);
+    await _tap(t, 'ev.swap.title'.tr());
+    expect(find.text('ev.swap.apply'.tr()), findsOneWidget);
+    _spoken.clear();
+    final before = shown(t);
+    await t.binding.handlePopRoute();
+    await t.pump(const Duration(milliseconds: 600));
+    await _wait(t, 5);
+    expect(find.text('ev.player.paused'.tr()), findsOneWidget);
+    expect(shown(t), before);
+    expect(_spoken, isEmpty);
+    await t.pumpWidget(const SizedBox());
+  });
+
   Future<void> toPain(WidgetTester t) async {
     await _pause(t);
     await _tap(t, 'ev.pain.button'.tr());
