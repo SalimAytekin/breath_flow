@@ -226,6 +226,13 @@ void main() {
         await t.pump(const Duration(seconds: 1));
         list.position.jumpTo(list.position.maxScrollExtent);
         await t.pump();
+        if (type == MindTab) {
+          // Kapanış sahnesinin fotoğrafı bilerek menünün altına iner; yazısı inmez.
+          final last = t.getRect(find.descendant(of: find.byType(MindTab), matching: find.text('Yatakta geçen süre, haftalık özet ve rüya günlüğü')));
+          final bar = find.descendant(of: find.byType(EvenlyNavBar), matching: find.text('Mind'));
+          expect(last.bottom, lessThan(t.getRect(bar).top - 24), reason: label);
+          continue;
+        }
         const need = EvenlyNavBar.height + 24 + 6 + 8;
         final spacer = box.evaluate().map((e) => (e.widget as SizedBox).height ?? 0);
         expect([...pad, ...spacer].any((h) => h == 32 + need), isTrue, reason: label);

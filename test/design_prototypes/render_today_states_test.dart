@@ -2,6 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:breathe_flow/evenly/glass/evenly_glass.dart';
+import 'package:breathe_flow/evenly/mind/mind_catalog.dart';
+import 'package:breathe_flow/evenly/mind/sounds/mind_audio.dart';
+import 'package:breathe_flow/evenly/mind/sounds/now_playing_bar.dart';
+import 'package:breathe_flow/evenly/mind/sounds/saved_mixes.dart';
 import 'package:breathe_flow/evenly/shell/evenly_shell.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/domain/custom_session.dart';
@@ -171,6 +175,78 @@ void main() {
             for (final (i, n) in ['Sabah açılışı', 'Ofis molası', 'Akşam kuvvet ve esneme', 'Bacak günü', 'Hafif gün'].indexed) {
               f.progress.customSessions.add(
                 CustomSession(id: '$i', name: n, items: const [CustomItem(exerciseId: 'squat', sets: 3, amount: 12)], updatedAt: DateTime(2026)),
+              );
+            }
+          }
+          return (f.profile, f.progress);
+        },
+      );
+      expect(t.takeException(), isNull);
+    });
+  }
+  // Mind'ın durumları: yeni, düzenli, favorili + karışımlı, ses çalarken.
+  for (final (name, locale, size, scale) in [
+    ('mind_new', const Locale('tr', 'TR'), null, 1.0),
+    ('mind_regular', const Locale('tr', 'TR'), null, 1.0),
+    ('mind_rich', const Locale('tr', 'TR'), null, 1.0),
+    ('mind_playing', const Locale('tr', 'TR'), null, 1.0),
+    ('mind_river', const Locale('tr', 'TR'), null, 1.0),
+    ('mind_ocean', const Locale('tr', 'TR'), null, 1.0),
+    ('mind_stress_de', const Locale('de', 'DE'), const Size(320, 915), 1.4),
+    ('mind_stress_es', const Locale('es', 'ES'), const Size(320, 915), 1.4),
+  ]) {
+    if (only != null && !only.contains(name)) continue;
+    testWidgets(name, (t) async {
+      t.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      final rich = name == 'mind_rich' || name.contains('stress');
+      SharedPreferences.setMockInitialValues({});
+      final store = SavedMixStore.instance;
+      await t.runAsync(() async {
+        await store.load();
+        if (rich) {
+          await store.save('Hafif esinti', {'river': 0.5, 'piano': 0.3});
+          await store.save('Kamp gecesi', {'campfire': 0.6, 'night_crickets': 0.4});
+          await store.save('Yağmurlu akşam', {'light_rain': 0.7, 'campfire': 0.3, 'piano': 0.2});
+        }
+      });
+      final hour = switch (name) { 'mind_river' => 9, 'mind_ocean' => 23, _ => 20 };
+      Widget tab() => _shell(
+        Stack(
+          children: [
+            MindTab(
+              hour: hour,
+              favoriteExerciseIds: rich ? const ['boxBreathing', 'extendedExhale'] : null,
+              favoriteSoundIds: rich ? const ['forest', 'ocean', 'light_rain'] : null,
+            ),
+            if (name == 'mind_playing')
+              Builder(
+                builder:
+                    (c) => Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: glassBottomInset(c),
+                      child: NowPlayingBar(state: NowPlaying(single: MindCatalog.soundById('forest')), onOpen: () {}, onToggle: () {}, onStop: () {}),
+                    ),
+              ),
+          ],
+        ),
+        EvenlyTabs.mind,
+      );
+      await captureBoth(
+        t,
+        tab,
+        ProtoState.first,
+        name,
+        locale: locale,
+        size: size,
+        data: () {
+          final f = todayFixture(name == 'mind_new' ? TodayCase.onboarding : TodayCase.planned);
+          if (name == 'mind_regular' || rich) {
+            for (final type in ['extendedExhale', 'boxBreathing', 'diaphragmaticBreathing']) {
+              final e = MindCatalog.exercises().firstWhere((x) => x.type.name == type);
+              f.progress.history.add(
+                SessionRecord(at: DateTime.now().subtract(const Duration(days: 1)), title: e.name, programId: 'mind', kind: SessionRecord.kindMind, sessionIndex: 0, seconds: 180, exercises: 0),
               );
             }
           }
