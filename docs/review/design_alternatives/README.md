@@ -29,7 +29,7 @@ Her görüntünün iki sürümü var: ekran yüksekliği (`*.png`) ve kaydırman
 Yöntem: Görüntüler `RepaintBoundary.toImage` ile alındı. Gerçek fontlar `FontLoader` ile yüklendi (`google_fonts/` içindeki Manrope ve SDK'daki MaterialIcons). `setUpAll` içinde `EvenlyAssets.init()` çağrıldı ve görsellerin önbelleğe alınması `runAsync` ile beklendi. Yeniden üretmek için:
 
 ```bash
-flutter test test/design_prototypes
+PROTO_WRITE=1 flutter test test/design_prototypes
 ```
 
 Karşılaştırma tabloları, PNG'lerden ayrı bir Python/PIL betiğiyle birleştirildi. Bu betik repoda yok; tabloları yeniden üretmek gerekirse istenebilir.

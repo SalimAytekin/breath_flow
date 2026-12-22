@@ -24,7 +24,10 @@ import '../evenly/ux_harness.dart';
 /// - Yakalama: `RepaintBoundary.toImage(pixelRatio: 2)`, 412×915 dp.
 const protoSize = Size(412, 915);
 const protoPixelRatio = 2.0;
-final outDir = Directory('docs/review/design_alternatives');
+Directory outDir = Directory('docs/review/design_alternatives');
+
+/// Görüntüler yalnız `PROTO_WRITE=1` ile dosyaya yazılır.
+final protoWrite = Platform.environment['PROTO_WRITE'] == '1';
 
 /// Telefonun sistem çubukları (tüm varyantlarda aynı).
 const protoSafeArea = EdgeInsets.only(top: 28, bottom: 16);
@@ -33,7 +36,6 @@ Future<void> protoSetUpAll() async {
   await uxSetUpAll();
   await _loadFonts();
   await EvenlyAssets.init();
-  outDir.createSync(recursive: true);
 }
 
 Future<void> _loadFonts() async {
@@ -131,10 +133,14 @@ extension ProtoStateX on ProtoState {
 
 // ── Çizim ve yakalama ──
 
+/// Hazır durumların yerine geçen kullanıcı verisi (her çizimde yeniden kurulur).
+typedef ProtoData = (BodyProfile, BodyProgress) Function();
+
 const _boundary = ValueKey('proto-boundary');
 
 /// Ekranı telefon güvenli alanıyla çizer, görselleri çözer, animasyonları bitirir.
-Future<void> pumpProto(WidgetTester t, Widget screen, ProtoState state, {Size size = protoSize}) async {
+Future<void> pumpProto(WidgetTester t, Widget screen, ProtoState state, {Size size = protoSize, ProtoData? data, Locale locale = const Locale('tr', 'TR')}) async {
+  final d = data?.call();
   await pumpUx(
     t,
     RepaintBoundary(
@@ -146,9 +152,10 @@ Future<void> pumpProto(WidgetTester t, Widget screen, ProtoState state, {Size si
         ),
       ),
     ),
-    profile: state.profile(),
-    progress: state.progress(),
+    profile: d?.$1 ?? state.profile(),
+    progress: d?.$2 ?? state.progress(),
     size: size,
+    locale: locale,
   );
   await settle(t);
 }
@@ -179,7 +186,12 @@ Future<File> capture(WidgetTester t, String name) async {
     img.dispose();
     return data!.buffer.asUint8List();
   });
-  final f = File('${outDir.path}/$name.png')..writeAsBytesSync(bytes!);
+  final f = File('${outDir.path}/$name.png');
+  // Tam test çalıştırması repodaki görüntüleri değiştirmesin: yazma isteğe bağlı.
+  if (protoWrite) {
+    outDir.createSync(recursive: true);
+    f.writeAsBytesSync(bytes!);
+  }
   return f;
 }
 
@@ -196,15 +208,15 @@ double _remainingScroll(WidgetTester t) {
 }
 
 /// Ekran yüksekliği ve tüm kaydırma görüntüsü.
-Future<void> captureBoth(WidgetTester t, Widget Function() screen, ProtoState state, String name) async {
-  await pumpProto(t, screen(), state);
+Future<void> captureBoth(WidgetTester t, Widget Function() screen, ProtoState state, String name, {ProtoData? data}) async {
+  await pumpProto(t, screen(), state, data: data);
   await capture(t, name);
   var h = protoSize.height;
   for (var i = 0; i < 5; i++) {
     final more = _remainingScroll(t);
     if (more < 1) break;
     h += more;
-    await pumpProto(t, screen(), state, size: Size(protoSize.width, h.ceilToDouble()));
+    await pumpProto(t, screen(), state, size: Size(protoSize.width, h.ceilToDouble()), data: data);
   }
   await capture(t, '${name}_long');
   await t.binding.setSurfaceSize(protoSize);
