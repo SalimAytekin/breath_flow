@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../evenly/assets/evenly_assets.dart';
+import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
@@ -231,71 +232,105 @@ class JourneyOverview extends StatelessWidget {
   }
 }
 
-/// Bugün / Body / İlerleme: sıradaki yolculuk seansı.
+/// Bugün: sıradaki yolculuk seansı.
 class JourneyNextCard extends StatelessWidget {
-  final bool compact;
-  const JourneyNextCard({super.key, this.compact = false});
+  const JourneyNextCard({super.key});
 
   @override
   Widget build(BuildContext context) {
     context.watch<BodyProgress>();
     context.watch<BodyProfile>();
-    final lang = evLang(context);
     final plan = journeyPlan(context);
     final pos = journeyPosition(context, plan);
-    final focus = plan.week[pos.day];
     final s = buildJourneySession(context);
-    final phase = plan.phaseAt(pos.week).phase;
-    final weeks = plan.totalWeeks;
-    final over = [
-      'ev.journey.weekN'.tr(args: ['${pos.week + 1}']),
-      phaseLabel(phase),
-      if (plan.isRecoveryWeek(pos.week)) 'ev.journey.recovery'.tr(),
-    ].join(' · ');
-    return EvOverlayCard(
-      slot: dayFocusImage(focus),
-      topSpace: compact ? 110 : 150,
+    final full = plan.dayTitle(pos.day).of(evLang(context));
+    // "Üst vücut (göğüs, sırt ve kollar)" → başlık + açıklama; metin aynı kalır.
+    final p = RegExp(r'^(.*?)\s*\((.*)\)$').firstMatch(full);
+    final detail = p?.group(2);
+    return GlassPhotoCard(
+      slot: dayFocusImage(plan.week[pos.day]),
       onTap: () => openJourneySession(context),
-      padding: const EdgeInsets.fromLTRB(18, 0, 18, 18),
-      semanticsLabel: '$over. ${'ev.journey.next'.tr()}: ${plan.dayTitle(pos.day).of(lang)}',
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      semanticsLabel: '${'ev.journey.next'.tr()}: $full',
+      text: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(over.upperIn(context), style: EvenlyText.overline.copyWith(color: phaseColor(phase))),
-          const SizedBox(height: 6),
-          Text(plan.dayTitle(pos.day).of(lang), style: EvenlyText.title),
-          const SizedBox(height: 4),
-          Text(
-            '${minutesLabel(s.totalMinutes)} · ${sessionCountsLabel(sessionCounts(s))}',
-            style: EvenlyText.caption.copyWith(color: EvenlyColors.textBody),
-          ),
-          CoachAvailableTag(exercises: s.items.map((i) => i.exercise)),
-          const SizedBox(height: 12),
-          if (pos.week < weeks) ...[
-            EvProgressBar(pos.index / (weeks * plan.week.length)),
-            const SizedBox(height: 6),
-            Text('ev.journey.weekProgress'.tr(args: ['${pos.week + 1}', '$weeks']), style: EvenlyText.small),
-            const SizedBox(height: 14),
+          ExcludeSemantics(child: Text(p?.group(1) ?? full, style: GlassType.hero)),
+          if (detail != null) ...[
+            const SizedBox(height: 2),
+            ExcludeSemantics(child: Text('${detail.characters.first.upperIn(context)}${detail.characters.skip(1)}', style: GlassType.body)),
           ],
-          Row(
-            children: [
-              Expanded(child: EvButton('ev.common.previewStart'.tr(), icon: Icons.play_arrow_rounded, onPressed: () => openJourneySession(context))),
-              const SizedBox(width: 10),
-              // Dar ekranda ve büyük yazıda taşmasın diye yalnızca simge.
-              SizedBox(
-                width: EvenlySpace.buttonHeight,
-                height: EvenlySpace.buttonHeight,
-                child: IconButton.outlined(
-                  tooltip: 'ev.journey.map'.tr(),
-                  style: IconButton.styleFrom(backgroundColor: EvenlyColors.surfaceHigh, side: const BorderSide(color: EvenlyColors.line)),
-                  icon: const Icon(Icons.map_outlined, color: EvenlyColors.text),
-                  onPressed: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const JourneyMapScreen())),
-                ),
-              ),
-            ],
-          ),
+          const SizedBox(height: 8),
+          GlassMeta(strong: minutesLabel(s.totalMinutes), rest: sessionCountsLabel(sessionCounts(s))),
+          CoachAvailableTag(exercises: s.items.map((i) => i.exercise)),
+          const SizedBox(height: 16),
         ],
+      ),
+      actions: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          GlassButton('ev.common.previewStart'.tr(), icon: Icons.play_arrow_rounded, onPressed: () => openJourneySession(context)),
+          const SizedBox(height: 6),
+          _JourneyFoot(plan: plan, week: pos.week, index: pos.index),
+        ],
+      ),
+    );
+  }
+}
+
+/// Yolculuğun yeri: fazlara bölünmüş haftalık şerit ve adıyla harita bağlantısı.
+class _JourneyFoot extends StatelessWidget {
+  final JourneyPlan plan;
+  final int week;
+  final int index;
+  const _JourneyFoot({required this.plan, required this.week, required this.index});
+
+  @override
+  Widget build(BuildContext context) {
+    final weeks = plan.totalWeeks;
+    final running = week < weeks;
+    final where = [
+      running ? 'ev.journey.weekProgress'.tr(args: ['${week + 1}', '$weeks']) : 'ev.journey.weekN'.tr(args: ['${week + 1}']),
+      phaseLabel(plan.phaseAt(week).phase),
+      if (plan.isRecoveryWeek(week)) 'ev.journey.recovery'.tr(),
+    ].join(' · ');
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        child: GlassTouch(
+            borderRadius: BorderRadius.circular(14),
+            strength: 0.12,
+            onTap: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const JourneyMapScreen())),
+            child: Padding(
+              padding: const EdgeInsets.only(top: 12, bottom: 18),
+              child: Column(
+                children: [
+                  if (running) ...[
+                    GlassTrack(value: index / (weeks * plan.week.length), groups: [for (var w = 0; w < weeks; w++) plan.phaseAt(w).phase], current: week),
+                    const SizedBox(height: 11),
+                  ],
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      spacing: 12,
+                      runSpacing: 6,
+                      children: [
+                        Text(where, style: GlassType.soft),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Text('ev.journey.map'.tr(), style: GlassType.soft.copyWith(color: GlassColors.mintText)),
+                            const SizedBox(width: 5),
+                            const Align(widthFactor: 0.5, heightFactor: 1, child: Icon(Icons.chevron_right_rounded, size: 18, color: GlassColors.mintText)),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
       ),
     );
   }

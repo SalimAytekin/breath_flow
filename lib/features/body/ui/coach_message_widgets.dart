@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../../evenly/widgets/ev_coach.dart';
 import '../../../evenly/assets/evenly_assets.dart';
+import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../services/notification_service.dart';
@@ -15,7 +16,6 @@ import '../domain/journey.dart';
 import 'body_common.dart';
 import 'checkpoint_screen.dart';
 import 'journey_widgets.dart';
-import 'package:breathe_flow/utils/locale_case.dart';
 
 /// Kural tabanlı koç mesajlarının arayüzü: metne çevirme, Bugün kartı, seans özeti satırı.
 
@@ -62,7 +62,8 @@ JourneyCoachState coachStateOf(BuildContext context, {DateTime? now}) {
   );
 }
 
-/// Bugün sekmesinin en üstündeki koç mesajı.
+/// Bugün sekmesindeki koç mesajı: ilk cümle güçlü, devamı sakin. Mesaj bir
+/// ölçüm artışıysa yanında aynı iki değer gerçek oranlarıyla sütun olur.
 class CoachMessageCard extends StatelessWidget {
   const CoachMessageCard({super.key});
 
@@ -72,64 +73,81 @@ class CoachMessageCard extends StatelessWidget {
     context.watch<BodyProfile>();
     final msg = CoachMessages.today(coachStateOf(context));
     final text = coachMessageText(context, msg);
+    // Cümle sonu: nokta + boşluk + büyük harf ("8 Wdh. → 12" kısaltması bölünmez).
+    final end = RegExp(r'\.\s+(?=\p{Lu})', unicode: true).firstMatch(text);
+    final head = end == null ? text : text.substring(0, end.start);
+    final rest = end == null ? null : text.substring(end.end);
+    final gain = msg.id == CoachMsg.improved || msg.id == CoachMsg.improvedNoPct ? msg.args.whereType<TestValueArg>().toList() : const <TestValueArg>[];
     return Semantics(
       container: true,
       label: '${'ev.coachMsg.label'.tr()}: $text',
       excludeSemantics: true,
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           // Uygulamanın yüzü: koç görseli varsa o, yoksa Evenly işareti.
           EvCoachAvatar(
-            size: 56,
-            ring: EvenlyColors.move.withValues(alpha: 0.6),
+            size: 48,
+            ring: GlassColors.mint.withValues(alpha: 0.5),
             fallback: Container(
-              width: 56,
-              height: 56,
-              padding: const EdgeInsets.all(11),
-              decoration: BoxDecoration(
-                color: EvenlyColors.surfaceMove,
-                shape: BoxShape.circle,
-                border: Border.all(color: EvenlyColors.move.withValues(alpha: 0.6), width: 2),
-              ),
+              width: 48,
+              height: 48,
+              padding: const EdgeInsets.all(9),
+              decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: GlassColors.mint.withValues(alpha: 0.5), width: 2)),
               child: Image.asset('assets/evenly/brand/mark.png', excludeFromSemantics: true),
             ),
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(left: 4, top: 2, bottom: 6),
-                  child: Text('ev.coachMsg.label'.tr().upperIn(context), style: EvenlyText.overline.copyWith(color: EvenlyColors.move)),
-                ),
-                // Konuşma balonu: sol üst köşe sivri, koçtan çıkıyormuş gibi.
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
-                  decoration: BoxDecoration(
-                    color: EvenlyColors.surfaceMove,
-                    borderRadius: const BorderRadius.only(
-                      topLeft: Radius.circular(4),
-                      topRight: Radius.circular(18),
-                      bottomLeft: Radius.circular(18),
-                      bottomRight: Radius.circular(18),
+            // Konuşma balonu: koça bakan köşe sivri.
+            child: GlassPanel(
+              borderRadius: const BorderRadius.only(
+                topLeft: Radius.circular(20),
+                topRight: Radius.circular(20),
+                bottomRight: Radius.circular(20),
+                bottomLeft: Radius.circular(5),
+              ),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+              shadow: false,
+              child: AnimatedSwitcher(
+                duration: evReduceMotion(context) ? Duration.zero : const Duration(milliseconds: 300),
+                child: Row(
+                  key: ValueKey(text),
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [Text(head, style: GlassType.strong(15)), if (rest != null) Text(rest, style: GlassType.soft)],
+                      ),
                     ),
-                    border: Border.all(color: EvenlyColors.move.withValues(alpha: 0.25)),
-                  ),
-                  child: AnimatedSwitcher(
-                    duration: MediaQuery.of(context).disableAnimations ? Duration.zero : const Duration(milliseconds: 300),
-                    child: Text(text, key: ValueKey(text), style: EvenlyText.body.copyWith(color: EvenlyColors.text)),
-                  ),
+                    if (gain.length == 2 && gain[1].value > gain[0].value) ...[const SizedBox(width: 12), _GainBars(gain[0].value / gain[1].value)],
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
         ],
       ),
     );
   }
+}
+
+/// İlk ve son ölçüm; [ratio] ilk değerin son değere oranı.
+class _GainBars extends StatelessWidget {
+  final double ratio;
+  const _GainBars(this.ratio);
+
+  @override
+  Widget build(BuildContext context) => GlassReveal(
+    value: 1,
+    from: ratio,
+    builder: (context, v) {
+      Widget bar(double h, Color c) => Container(width: 10, height: h, decoration: BoxDecoration(color: c, borderRadius: BorderRadius.circular(3)));
+      return SizedBox(
+        height: 36,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [bar(36 * ratio, GlassColors.trackNow), const SizedBox(width: 4), bar(36 * v, GlassColors.mint)]),
+      );
+    },
+  );
 }
 
 /// Seans özeti: yolculuk seansından sonra koçun tek satırı.
