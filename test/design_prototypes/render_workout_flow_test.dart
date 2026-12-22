@@ -8,10 +8,12 @@ import 'package:breathe_flow/evenly/intro/ev_intros.dart';
 import 'package:breathe_flow/evenly/theme/evenly_theme.dart';
 import 'package:breathe_flow/evenly/widgets/evenly_widgets.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
+import 'package:breathe_flow/features/body/application/session_player_controller.dart';
 import 'package:breathe_flow/features/body/application/session_resume.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
 import 'package:breathe_flow/features/body/ui/session_player_screen.dart';
+import 'package:breathe_flow/features/body/ui/session_player_view.dart';
 import 'package:breathe_flow/features/body/ui/session_preview_screen.dart';
 import 'package:breathe_flow/features/body/ui/session_summary_screen.dart';
 import 'package:breathe_flow/features/coach/engine/movement_analyzer.dart';
@@ -170,10 +172,10 @@ Future<void> _captureScreen(WidgetTester t, String name) async {
 Future<void> _startJourney(WidgetTester t) async {
   await _tap(t, 'ev.player.noCamera');
   await _tick(t, 1);
-  final main = find.text('ev.block.main'.tr().toUpperCase());
-  for (var i = 0; i < 40 && main.evaluate().isEmpty; i++) {
-    final b = find.byType(EvButton).last;
-    await t.tap(b);
+  SessionPlayerController player() => t.widget<SessionPlayerView>(find.byType(SessionPlayerView)).player;
+  for (var i = 0; i < 40 && !(player().phase == PlayerPhase.work && player().item.block == BlockKind.main); i++) {
+    final key = player().phase != PlayerPhase.work ? 'startNow' : (player().isReps ? 'doneSet' : 'skip');
+    await t.tap(find.text('ev.player.$key'.tr()));
     await t.pump(const Duration(milliseconds: 300));
   }
   await _tick(t, 5);
@@ -286,6 +288,42 @@ void main() {
     final breath = uxContent.exerciseList.firstWhere((e) => e.isBreathing).id;
     await _open(t, SessionPlayerScreen(session: BuiltSession(title: _session().title, items: [_it(breath, sets: 1), _it('squat')])));
     await _tick(t, 4);
+  });
+  // Kamerasız oynatıcının dört görünümü, zor durumlar ve boyutlar.
+  Future<void> run(WidgetTester t, List<BuiltItem> items, {int wait = 0, bool start = true, Size size = protoSize, double text = 1}) async {
+    t.platformDispatcher.textScaleFactorTestValue = text;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await _open(t, SessionPlayerScreen(session: BuiltSession(title: _session().title, items: items)), size: size);
+    if (start && find.text('ev.player.startNow'.tr()).evaluate().isNotEmpty) await _tap(t, 'ev.player.startNow');
+    await _tick(t, wait);
+  }
+
+  for (final (tag, size, text) in const [
+    ('412x915', protoSize, 1.0),
+    ('360x800', Size(360, 800), 1.0),
+    ('360x640', Size(360, 640), 1.0),
+    ('320x640', Size(320, 640), 1.0),
+    ('320x640_yazi130', Size(320, 640), 1.3),
+  ]) {
+    shot('7_tekrar_$tag', (t) => run(t, [_it('squat'), _it('plank')], wait: 13, size: size, text: text));
+    shot('7_sure_$tag', (t) => run(t, [_it('plank'), _it('squat')], wait: 9, size: size, text: text));
+    shot('7_nefes_$tag', (t) => run(t, [_it('box_breathing', sets: 1), _it('squat')], wait: 2, size: size, text: text));
+    shot('7_dinlenme_$tag', (t) async {
+      await run(t, [_it('squat', sets: 1), _it('glute_bridge')], size: size, text: text);
+      await _tap(t, 'ev.player.doneSet');
+      await _tick(t, 7);
+    });
+  }
+  shot('7_uzun_ad', (t) => run(t, [_it('dumbbell_single_leg_rdl'), _it('squat')], wait: 4));
+  shot('7_nefes_al', (t) => run(t, [_it('box_breathing', sets: 1), _it('squat')], wait: 14));
+  shot('7_nefes_tut', (t) => run(t, [_it('box_breathing', sets: 1), _it('squat')], wait: 5));
+  shot('7_nefes_ver', (t) => run(t, [_it('box_breathing', sets: 1), _it('squat')], wait: 9));
+  shot('7_cok_tekrar', (t) {
+    final e = uxContent.exercise('jumping_jack')!;
+    return run(t, [
+      BuiltItem(exercise: e, block: BlockKind.main, sets: 2, dosage: Dosage(type: DosageType.reps, amount: 60, perSide: false, secondsPerRep: 1), restSeconds: 40),
+      _it('squat'),
+    ], wait: 23);
   });
   shot('3_player_small', (t) async {
     t.platformDispatcher.textScaleFactorTestValue = 1.3;

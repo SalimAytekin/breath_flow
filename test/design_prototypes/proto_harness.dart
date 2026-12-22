@@ -8,6 +8,8 @@ import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
 import 'package:breathe_flow/features/body/domain/checkpoint.dart';
 import 'package:breathe_flow/features/body/domain/custom_session.dart';
+import 'package:breathe_flow/features/body/ui/player_picture.dart';
+import 'package:breathe_flow/features/body/ui/session_player_view.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -181,7 +183,25 @@ Future<void> settle(WidgetTester t) async {
   }
 }
 
+/// Oynatıcının boyanmış pozları adım adım çözülür; hazır olana kadar bekler.
+Future<void> settlePictures(WidgetTester t) async {
+  bool ready() => t.stateList<PlayerPictureState>(find.byType(PlayerPicture)).every((s) => s.ready);
+  for (var i = 0; i < 80 && !ready(); i++) {
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 15)));
+    await t.pump();
+  }
+  expect(ready(), isTrue, reason: 'hareket görseli hazırlanamadı');
+}
+
 Future<File> capture(WidgetTester t, String name) async {
+  await settlePictures(t);
+  // Ekran görüntüsü iki pozun ya da iki sayının geçiş anına denk gelmesin.
+  bool still() =>
+      t.stateList<PlayerPictureState>(find.byType(PlayerPicture)).every((s) => s.settled) &&
+      t.widgetList<Opacity>(find.descendant(of: find.byType(SessionPlayerView), matching: find.byType(Opacity))).every((o) => o.opacity > 0.98);
+  for (var i = 0; i < 50 && !still(); i++) {
+    await t.pump(const Duration(milliseconds: 60));
+  }
   final boundary = t.renderObject<RenderRepaintBoundary>(find.byKey(_boundary));
   final bytes = await t.runAsync(() async {
     final ui.Image img = await boundary.toImage(pixelRatio: protoPixelRatio);
