@@ -23,7 +23,8 @@ import '../evenly/ux_harness.dart';
 ///   ile çözülen `precacheImage`; aksi hâlde yer tutucular görünür.
 /// - Yakalama: `RepaintBoundary.toImage(pixelRatio: 2)`, 412×915 dp.
 const protoSize = Size(412, 915);
-const protoPixelRatio = 2.0;
+/// `SCALE=3` ile telefon çözünürlüğünde (1236×2745) çizer.
+final double protoPixelRatio = double.parse(Platform.environment['SCALE'] ?? '2');
 Directory outDir = Directory('docs/review/design_alternatives');
 
 /// Görüntüler yalnız `PROTO_WRITE=1` ile dosyaya yazılır.
@@ -208,15 +209,16 @@ double _remainingScroll(WidgetTester t) {
 }
 
 /// Ekran yüksekliği ve tüm kaydırma görüntüsü.
-Future<void> captureBoth(WidgetTester t, Widget Function() screen, ProtoState state, String name, {ProtoData? data}) async {
-  await pumpProto(t, screen(), state, data: data);
+Future<void> captureBoth(WidgetTester t, Widget Function() screen, ProtoState state, String name, {ProtoData? data, Size? size, Locale locale = const Locale('tr', 'TR')}) async {
+  final base = size ?? protoSize;
+  await pumpProto(t, screen(), state, data: data, size: base, locale: locale);
   await capture(t, name);
-  var h = protoSize.height;
+  var h = base.height;
   for (var i = 0; i < 5; i++) {
     final more = _remainingScroll(t);
     if (more < 1) break;
     h += more;
-    await pumpProto(t, screen(), state, size: Size(protoSize.width, h.ceilToDouble()), data: data);
+    await pumpProto(t, screen(), state, size: Size(base.width, h.ceilToDouble()), data: data, locale: locale);
   }
   await capture(t, '${name}_long');
   await t.binding.setSurfaceSize(protoSize);

@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:breathe_flow/evenly/glass/evenly_glass.dart';
 import 'package:breathe_flow/evenly/shell/evenly_shell.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
+import 'package:breathe_flow/features/body/domain/custom_session.dart';
 import 'package:breathe_flow/features/body/application/session_resume.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -143,6 +144,40 @@ void main() {
         await t.pump(Duration(milliseconds: ms));
         await capture(t, 'move_day_$i');
       }
+    });
+  }
+  // Body'nin durumları: ilk kullanım, aktif program + çok sayıda kayıtlı seans.
+  for (final (name, c, locale, size, scale) in [
+    ('body_first', TodayCase.onboarding, const Locale('tr', 'TR'), null, 1.0),
+    ('body_active', TodayCase.program, const Locale('tr', 'TR'), null, 1.0),
+    ('body_stress_de', TodayCase.program, const Locale('de', 'DE'), const Size(320, 915), 1.4),
+    ('body_stress_es', TodayCase.planned, const Locale('es', 'ES'), const Size(320, 915), 1.4),
+  ]) {
+    if (only != null && !only.contains(name)) continue;
+    testWidgets(name, (t) async {
+      t.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      await captureBoth(
+        t,
+        () => _shell(const BodyTab(), EvenlyTabs.body),
+        ProtoState.first,
+        name,
+        locale: locale,
+        size: size,
+        data: () {
+          final f = todayFixture(c);
+          if (c != TodayCase.onboarding) {
+            f.progress.favorites.addAll(['plank', 'squat', 'neck_side_bend']);
+            for (final (i, n) in ['Sabah açılışı', 'Ofis molası', 'Akşam kuvvet ve esneme', 'Bacak günü', 'Hafif gün'].indexed) {
+              f.progress.customSessions.add(
+                CustomSession(id: '$i', name: n, items: const [CustomItem(exerciseId: 'squat', sets: 3, amount: 12)], updatedAt: DateTime(2026)),
+              );
+            }
+          }
+          return (f.profile, f.progress);
+        },
+      );
+      expect(t.takeException(), isNull);
     });
   }
   for (final (name, tab, w) in [

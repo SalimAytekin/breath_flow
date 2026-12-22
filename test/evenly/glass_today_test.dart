@@ -16,6 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'glass_contrast.dart';
 import 'today_fixtures.dart';
 import 'ux_harness.dart';
 
@@ -27,6 +28,8 @@ Future<void> _loadManrope() async {
     await (FontLoader('Manrope_${e.key}')..addFont(Future.value(ByteData.sublistView(bytes)))).load();
   }
 }
+
+final _boundary = GlobalKey();
 
 class _Shell extends StatefulWidget {
   const _Shell();
@@ -68,7 +71,7 @@ Future<TodayFixture> _pump(
       builder:
           (c) => MediaQuery(
             data: MediaQuery.of(c).copyWith(padding: safe, viewPadding: safe, disableAnimations: still, highContrast: contrast),
-            child: const _Shell(),
+            child: RepaintBoundary(key: _boundary, child: const _Shell()),
           ),
     ),
     profile: f.profile,
@@ -235,10 +238,7 @@ void main() {
       await _pump(t, TodayCase.onboarding);
       Finder item(String s) => find.descendant(of: find.byType(EvenlyNavBar), matching: find.text(s));
       Rect pill() => t.getRect(
-        find.descendant(
-          of: find.byType(EvenlyNavBar),
-          matching: find.byWidgetPredicate((w) => w is CustomPaint && '${w.painter.runtimeType}' == '_PillPainter'),
-        ),
+        find.descendant(of: find.byType(EvenlyNavBar), matching: find.byWidgetPredicate((w) => w is CustomPaint && w.painter is GlassPillPainter)),
       );
       final a = pill();
       await t.tap(item('Bugün'));
@@ -258,10 +258,7 @@ void main() {
       await t.tap(find.descendant(of: find.byType(EvenlyNavBar), matching: find.text('Body')));
       await t.pump();
       final p = t.getRect(
-        find.descendant(
-          of: find.byType(EvenlyNavBar),
-          matching: find.byWidgetPredicate((w) => w is CustomPaint && '${w.painter.runtimeType}' == '_PillPainter'),
-        ),
+        find.descendant(of: find.byType(EvenlyNavBar), matching: find.byWidgetPredicate((w) => w is CustomPaint && w.painter is GlassPillPainter)),
       );
       expect(p.center.dx, closeTo(t.getCenter(find.descendant(of: find.byType(EvenlyNavBar), matching: find.text('Body'))).dx, 1));
     });
@@ -315,23 +312,70 @@ void main() {
       expect(run(j, 2000, 7), isFalse);
     });
 
+    for (final c in [TodayCase.resume, TodayCase.checkpoint, TodayCase.completed, TodayCase.planned, TodayCase.onboarding]) {
+      testWidgets('her metin çizilmiş zemin üstünde AA (4.5): ${c.name}', (t) async {
+        await _pump(t, c, size: const Size(412, 1400));
+        final found = await measureTextContrast(t, _boundary, find.byType(TodayTab));
+        expect(found.length, greaterThan(8));
+        for (final (text, k) in found) {
+          expect(k, greaterThan(4.5), reason: text);
+        }
+      });
+    }
+
     test('metin kontrastı en açık zeminde de AA (4.5)', () {
-      // En açık bölge: üst ton + iki ışık + camın en açık köşesi.
+      // En açık bölge: üst ton + sol üstteki ana ışık + yanındaki ikinci ışık.
       var bg = Color.alphaBlend(GlassColors.glow.withValues(alpha: GlassColors.glowPeak), GlassColors.baseTop);
-      bg = Color.alphaBlend(GlassColors.glow.withValues(alpha: 0.18), bg);
+      bg = Color.alphaBlend(GlassColors.glow.withValues(alpha: 0.12), bg);
       expect(_contrast(GlassColors.textSoft, bg), greaterThan(4.5), reason: 'tarih, zemin üstünde');
-      for (final tone in [GlassTone.clear, GlassTone.mint, GlassTone.amber]) {
-        // Kartlar üst ışığın dışında, en fazla yarı güçte bir zeminde durur.
-        final under = Color.alphaBlend(GlassColors.glow.withValues(alpha: 0.35), GlassColors.baseTop);
-        final glass = Color.alphaBlend(GlassPainter.fillOf(tone).$1, under);
-        expect(_contrast(GlassColors.textSoft, glass), greaterThan(4.5), reason: '$tone ikincil ${_contrast(GlassColors.textSoft, glass)}');
-        expect(_contrast(GlassColors.textBody, glass), greaterThan(4.5), reason: '$tone gövde ${_contrast(GlassColors.textBody, glass)}');
-      }
       expect(_contrast(GlassColors.onMint, GlassColors.mintBottom), greaterThan(7));
       expect(_contrast(GlassColors.onAmber, GlassColors.amberBottom), greaterThan(7));
       expect(_contrast(GlassColors.mintText, GlassColors.photoBody), greaterThan(7));
     });
   });
+
+  // En kötü durum: menünün altından bembeyaz içerik geçiyor. Gerçek pikseller.
+  for (final lite in [false, true]) {
+    testWidgets('menü etiketleri beyaz içerik üstünde okunur (${lite ? 'sade' : 'tam'})', (t) async {
+      GlassPerformance.instance.value = lite;
+      final key = GlobalKey();
+      await pumpUx(
+        t,
+        RepaintBoundary(
+          key: key,
+          child: Scaffold(
+            extendBody: true,
+            body: const ColoredBox(color: Colors.white),
+            bottomNavigationBar: EvenlyNavBar(currentIndex: 0, onTap: (_) {}),
+          ),
+        ),
+        profile: BodyProfile(),
+        progress: BodyProgress(persist: false),
+        size: const Size(412, 300),
+      );
+      await t.pump(const Duration(seconds: 1));
+      final label = t.getRect(find.text('Mind')), icon = t.getRect(find.byIcon(Icons.spa_outlined));
+      final data = await t.runAsync(() async {
+        final img = await (key.currentContext!.findRenderObject()! as RenderRepaintBoundary).toImage();
+        return (await img.toByteData())!;
+      });
+      Color at(Offset o) {
+        final p = (o.dy.round() * 412 + o.dx.round()) * 4;
+        return Color.fromARGB(255, data!.getUint8(p), data.getUint8(p + 1), data.getUint8(p + 2));
+      }
+
+      expect(
+        _contrast(GlassColors.textSoft, at(label.centerLeft - const Offset(5, 0))),
+        greaterThan(4.5),
+        reason: 'etiket ${at(label.centerLeft - const Offset(5, 0))}',
+      );
+      expect(
+        _contrast(GlassColors.textSoft, at(icon.centerLeft - const Offset(5, 0))),
+        greaterThan(3),
+        reason: 'simge ${at(icon.centerLeft - const Offset(5, 0))}',
+      );
+    });
+  }
 
   group('yapı taşları', () {
     Widget host(Widget w, {bool ticker = true, bool still = false}) => MediaQuery(
