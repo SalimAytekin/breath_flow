@@ -45,6 +45,12 @@ List<SoundItem> favoriteSounds(Iterable<String> ids) {
   ];
 }
 
+/// Mind ana ekranındaki favoriler (nefes, ses); değişince ekran yenilenir.
+(List<BreathingExercise>, List<SoundItem>) mindFavorites(BuildContext context, {List<String>? exerciseIds, List<String>? soundIds}) {
+  final p = _prefs(context, listen: true);
+  return (favoriteExercises(exerciseIds ?? p?.favoriteExerciseIds ?? const []), favoriteSounds(soundIds ?? p?.favoriteSoundIds ?? const []));
+}
+
 /// Kalp düğmesi: nefes egzersizi ya da ses için. Sağlayıcı yoksa görünmez.
 class FavoriteButton extends StatelessWidget {
   final BreathingExercise? exercise;

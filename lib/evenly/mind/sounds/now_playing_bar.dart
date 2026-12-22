@@ -1,6 +1,8 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../assets/evenly_assets.dart';
+import '../../glass/evenly_glass.dart';
 import '../../theme/evenly_theme.dart';
 import '../../widgets/evenly_widgets.dart' show EvPageRoute;
 import 'mind_audio.dart';
@@ -10,9 +12,7 @@ import 'sound_player_screen.dart';
 /// Mind sayfalarının altındaki "şu an çalıyor" çubuğu. Ses yoksa hiç yer kaplamaz.
 /// Dokununca tek ses için oynatıcı, karışım için karıştırıcı açılır.
 class MindNowPlayingBar extends StatelessWidget {
-  /// Altında yüzen menü varken (Mind sekmesi) çubuk onun üstünde durur.
-  final double bottomInset;
-  const MindNowPlayingBar({super.key, this.bottomInset = 0});
+  const MindNowPlayingBar({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -20,7 +20,7 @@ class MindNowPlayingBar extends StatelessWidget {
     if (audio == null) return const SizedBox.shrink();
     final np = NowPlaying.of(audio);
     if (!np.isActive) return const SizedBox.shrink();
-    final bar = NowPlayingBar(
+    return NowPlayingBar(
       state: np,
       onOpen: () {
         final s = np.single;
@@ -36,7 +36,6 @@ class MindNowPlayingBar extends StatelessWidget {
         audio.stopAllSounds();
       },
     );
-    return bottomInset == 0 ? bar : Padding(padding: EdgeInsets.only(bottom: bottomInset), child: bar);
   }
 }
 
@@ -57,71 +56,63 @@ class NowPlayingBar extends StatelessWidget {
             : s.isMix
             ? 'ev.sound.mixCount'.tr(args: ['${s.mix.length}'])
             : (s.paused ? 'ev.sound.paused'.tr() : 'ev.sound.nowPlaying'.tr());
+    const br = BorderRadius.all(Radius.circular(GlassSpace.radiusCard));
     return Padding(
       padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
-      child: Material(
-        color: EvenlyColors.surfaceHigh,
-        borderRadius: BorderRadius.circular(EvenlySpace.radiusTile),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onOpen,
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(EvenlySpace.radiusTile),
-              border: Border.all(color: EvenlyColors.breath.withValues(alpha: 0.35)),
-            ),
-            padding: const EdgeInsets.fromLTRB(8, 8, 4, 8),
-            child: Row(
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(EvenlySpace.radiusSmall),
-                  child: SizedBox(
-                    width: 44,
-                    height: 44,
-                    child:
-                        s.imagePath.isEmpty
-                            ? const ColoredBox(
-                              color: EvenlyColors.surfaceBreath,
-                              child: Icon(Icons.graphic_eq_rounded, color: EvenlyColors.breath),
-                            )
-                            : Image.asset(
-                              s.imagePath,
-                              fit: BoxFit.cover,
-                              errorBuilder:
-                                  (_, __, ___) => const ColoredBox(
-                                    color: EvenlyColors.surfaceBreath,
-                                    child: Icon(Icons.graphic_eq_rounded, color: EvenlyColors.breath),
-                                  ),
+      child: GlassQualityBuilder(
+        builder:
+            (context, q) => DecoratedBox(
+              // Altından içerik geçer: bulanıklık yerine opak koyu taban.
+              decoration: const BoxDecoration(borderRadius: br, color: Color(0xFF202B24)),
+              child: CustomPaint(
+                painter: GlassPainter(radius: br, quality: q, tone: GlassTone.amber),
+                child: GlassTouch(
+                  borderRadius: br,
+                  onTap: onOpen,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 8, 4, 8),
+                    child: Row(
+                      children: [
+                        ExcludeSemantics(
+                          child: SizedBox.square(
+                            dimension: 44,
+                            child: GlassThumb(
+                              radius: 14,
+                              child: s.imagePath.isEmpty ? _noArt : SizedAssetImage(s.imagePath, errorBuilder: (_, __, ___) => _noArt),
                             ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Text(s.title, style: GlassType.strong(15), maxLines: 1, overflow: TextOverflow.ellipsis),
+                              Text(sub, style: GlassType.soft.copyWith(color: GlassColors.amber), maxLines: 1, overflow: TextOverflow.ellipsis),
+                            ],
+                          ),
+                        ),
+                        if (onToggle != null)
+                          IconButton(
+                            tooltip: s.paused ? 'ev.sound.play'.tr() : 'ev.sound.pause'.tr(),
+                            onPressed: onToggle,
+                            icon: Icon(s.paused ? Icons.play_arrow_rounded : Icons.pause_rounded, color: EvenlyColors.text),
+                          ),
+                        IconButton(
+                          tooltip: 'ev.sound.stop'.tr(),
+                          onPressed: onStop,
+                          icon: const Icon(Icons.stop_rounded, color: GlassColors.textSoft),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(s.title, style: EvenlyText.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis),
-                      Text(sub, style: EvenlyText.small.copyWith(color: EvenlyColors.breath), maxLines: 1, overflow: TextOverflow.ellipsis),
-                    ],
-                  ),
-                ),
-                if (onToggle != null)
-                  IconButton(
-                    tooltip: s.paused ? 'ev.sound.play'.tr() : 'ev.sound.pause'.tr(),
-                    onPressed: onToggle,
-                    icon: Icon(s.paused ? Icons.play_arrow_rounded : Icons.pause_rounded, color: EvenlyColors.text),
-                  ),
-                IconButton(
-                  tooltip: 'ev.sound.stop'.tr(),
-                  onPressed: onStop,
-                  icon: const Icon(Icons.stop_rounded, color: EvenlyColors.textMuted),
-                ),
-              ],
+              ),
             ),
-          ),
-        ),
       ),
     );
   }
+
+  static const _noArt = ColoredBox(color: EvenlyColors.surfaceBreath, child: Icon(Icons.graphic_eq_rounded, color: EvenlyColors.breath));
 }

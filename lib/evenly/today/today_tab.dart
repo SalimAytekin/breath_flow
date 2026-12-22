@@ -13,7 +13,6 @@ import '../../features/body/ui/journey_widgets.dart';
 import '../glass/evenly_glass.dart';
 import '../../features/body/domain/checkpoint.dart' show testsFor;
 import '../../features/body/domain/coach_messages.dart' show CoachMessages;
-import '../mind/mind_tab.dart' show MindSuggestionCard;
 import '../shell/evenly_shell.dart';
 import '../widgets/evenly_widgets.dart';
 import '../widgets/glass_header.dart';
@@ -122,7 +121,7 @@ class _TodayTabState extends State<TodayTab> {
                     ),
                   ),
                   GlassSection('ev.today.mindFor'.tr(), subtitle: 'ev.mind.suggestNow'.tr()),
-                  page(const MindSuggestionCard(glass: true)),
+                  page(const MindSuggestionCard()),
                 ]),
               );
             },

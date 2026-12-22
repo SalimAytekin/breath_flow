@@ -1,7 +1,7 @@
 # Evenly Cam — tasarım sistemi
 
-Kod: `lib/evenly/glass/` (tek giriş: `evenly_glass.dart`). Bugün, Body ve alt
-menü bunu kullanır; diğer ekranlar sırayla geçecek. Güncel görüntüler:
+Kod: `lib/evenly/glass/` (tek giriş: `evenly_glass.dart`). Bugün, Body, Mind
+ve alt menü bunu kullanır; diğer ekranlar sırayla geçecek. Güncel görüntüler:
 `docs/review/liquid_glass_v2/`.
 
 ## İlkeler
@@ -26,6 +26,21 @@ Hiçbiri bulanıklık değildir, hepsi durağan degradedir. Alt menü ek olarak
 arkasını bulanıklaştırır, rengini korur ve parlaklığını bastırır. Seçili sekme
 yeşil camdır; ışık alt kenarında toplanır. Gerçek kırılma (lens bükülmesi)
 yoktur: özel gölgelendirici ister ve Android'de Impeller kapalıyken çalışmaz.
+
+## Mind'ın atmosferi
+
+Aynı cam, aynı yazı ve boşluklar; farkı ışık ve sahnedir (`mind_scene.dart`).
+
+- Üstte kartsız, kenardan kenara doğa fotoğrafı (`MindAtmosphere`). Fotoğraf düz
+  zemin rengine erir, ışıklar ikisinin üstüne çizilir: ek yeri ve ek katman yok.
+- Sahne önerilen ihtiyaca göre değişir (`MindScenes`): orman, dere, okyanus.
+- Tek büyük eylem amberdir ve o nefesin ritminde açılıp kapanır (`BreathOrb`);
+  bir dakika sonra durulur, "hareketi azalt" açıksa hiç oynamaz.
+- Cam yalnız dokunulan küçük yüzeylerde ve karışım listesinde. Nefes, ses ve
+  favoriler kutusuz fotoğraf; ihtiyaçlar küçük ışık küreleri.
+- Kişisel bölümler (son yapılanlar, favoriler, karışımlar) yalnız doluysa görünür.
+- Sayfa, menünün altına inen bir gece sahnesiyle biter (uyku). Buradaki
+  `ShaderMask` ekrandaki tek ek katmandır.
 
 ## Yapı taşları
 

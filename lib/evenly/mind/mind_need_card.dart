@@ -1,8 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../assets/evenly_assets.dart';
-import '../theme/evenly_theme.dart';
+import '../glass/evenly_glass.dart';
 import '../widgets/evenly_widgets.dart';
 import 'breath_setup_screen.dart';
 import 'mind_catalog.dart';
@@ -14,19 +16,43 @@ void openMindNeed(BuildContext context, MindMood m) {
   Navigator.of(context).push(EvPageRoute(builder: (_) => BreathSetupScreen(exercise: e, mood: m, initialMinutes: MindCatalog.moodMinutes)));
 }
 
-/// Bir ihtiyaç kartı: kendi renginde yumuşak degrade ve o nefesin ritminde
-/// büyüyüp küçülen bir daire. Simge yerine nefesin kendisi görünür.
-class MindNeedCard extends StatefulWidget {
-  final MindMood need;
-  final double width;
-  final double height;
-  const MindNeedCard({super.key, required this.need, this.width = 156, this.height = 210});
+/// İhtiyaçlar: kart değil, küçük ışık küreleri. Telefonda beşi birden görünür;
+/// dar ekranda ya da büyük yazıda yatay kayar.
+class MindNeedRow extends StatelessWidget {
+  final List<MindMood> needs;
+  const MindNeedRow({super.key, required this.needs});
+
+  static const _orb = 60.0, _side = 10.0;
+  static TextStyle get _style => GlassType.strong(12).copyWith(height: 1.25, letterSpacing: 0);
 
   @override
-  State<MindNeedCard> createState() => _MindNeedCardState();
+  Widget build(BuildContext context) {
+    return LayoutBuilder(
+      builder: (context, c) {
+        // En uzun kelime sığmalı; yer varsa öğeler eşit dağılır.
+        final word = math.max(_orb + 8, glassWordWidth(context, [for (final n in needs) n.labelKey.tr()], _style));
+        final even = (c.maxWidth - _side * 2) / needs.length;
+        final width = even >= word ? even : word + 6;
+        final row = Padding(
+          padding: const EdgeInsets.symmetric(horizontal: _side),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [for (final n in needs) SizedBox(width: width, child: _NeedOrb(need: n, size: _orb, style: _style))],
+          ),
+        );
+        return even >= word ? row : SingleChildScrollView(scrollDirection: Axis.horizontal, clipBehavior: Clip.none, child: row);
+      },
+    );
+  }
 }
 
-class _MindNeedCardState extends State<MindNeedCard> with SingleTickerProviderStateMixin {
+class _NeedOrb extends StatelessWidget {
+  final MindMood need;
+  final double size;
+  final TextStyle style;
+  const _NeedOrb({required this.need, required this.size, required this.style});
+
+  /// Özel ihtiyaç görseli; yoksa o nefesin görseli.
   static AssetSlot _slot(MindMood n) {
     final own = EvenlyAssets.need(n.id);
     if (EvenlyAssets.has(own)) return own;
@@ -34,147 +60,47 @@ class _MindNeedCardState extends State<MindNeedCard> with SingleTickerProviderSt
     return e == null ? own : EvenlyAssets.breath(e.imagePath);
   }
 
-  late final AnimationController _c;
-
-  @override
-  void initState() {
-    super.initState();
-    final steps = widget.need.exercise?.steps;
-    final inhale = (steps == null || steps.isEmpty ? 4 : steps.first.duration).clamp(3, 6);
-    _c = AnimationController(vsync: this, duration: Duration(seconds: inhale));
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (MediaQuery.of(context).disableAnimations) {
-      _c
-        ..stop()
-        ..value = 0.6;
-    } else if (!_c.isAnimating) {
-      _c.repeat(reverse: true);
-    }
-  }
-
-  @override
-  void dispose() {
-    _c.dispose();
-    super.dispose();
-  }
-
   @override
   Widget build(BuildContext context) {
-    final n = widget.need;
-    final label = n.labelKey.tr();
-    final sub = n.subtitleKey.tr();
+    final br = BorderRadius.circular(size / 2);
+    void tap() => openMindNeed(context, need);
     return Semantics(
       button: true,
-      label: '$label. $sub',
+      label: '${need.labelKey.tr()}. ${need.subtitleKey.tr()}',
       excludeSemantics: true,
-      child: SizedBox(
-        width: widget.width,
-        height: widget.height,
-        child: Material(
-          color: Colors.transparent,
-          child: Ink(
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(EvenlySpace.radiusTile),
-              border: Border.all(color: n.tint.withValues(alpha: 0.3)),
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [n.tint.withValues(alpha: 0.26), EvenlyColors.surface],
-              ),
-            ),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(EvenlySpace.radiusTile),
-              onTap: () => openMindNeed(context, n),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  // Görsel: özel ihtiyaç görseli ya da nefesin kendi görseli;
-                  // üstünde nefes ritminde büyüyüp küçülen halka.
-                  Expanded(
-                    child: Stack(
-                      fit: StackFit.expand,
-                      children: [
-                        ClipRRect(
-                          borderRadius: const BorderRadius.vertical(top: Radius.circular(EvenlySpace.radiusTile - 1)),
-                          child: EvArt(_slot(n), fallback: n.tint, fallbackIcon: n.icon),
-                        ),
-                        DecoratedBox(
-                          decoration: BoxDecoration(
-                            gradient: LinearGradient(
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                              colors: [Colors.transparent, n.tint.withValues(alpha: 0.10), EvenlyColors.surface.withValues(alpha: 0.85)],
-                              stops: const [0.4, 0.75, 1],
-                            ),
-                          ),
-                        ),
-                        Positioned(
-                          right: 8,
-                          top: 8,
-                          width: 34,
-                          height: 34,
-                          child: AnimatedBuilder(
-                            animation: _c,
-                            builder: (_, __) {
-                              final t = Curves.easeInOut.transform(_c.value);
-                              return Center(
-                                child: Container(
-                                  width: 16 + 18 * t,
-                                  height: 16 + 18 * t,
-                                  decoration: BoxDecoration(
-                                    shape: BoxShape.circle,
-                                    color: n.tint.withValues(alpha: 0.25 + 0.25 * t),
-                                    border: Border.all(color: Colors.white.withValues(alpha: 0.85), width: 1.5),
-                                  ),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ],
+      onTap: tap,
+      child: EvPressable(
+        scale: 0.95,
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: tap,
+          child: Column(
+            children: [
+              SizedBox.square(
+                dimension: size,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    ClipOval(
+                      // Işığın kendisi küreyi doldursun: görselin boş kenarları dışarıda kalır.
+                      child: Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          Transform.scale(scale: 1.35, child: EvArt(_slot(need), fallback: need.tint, fallbackIcon: need.icon)),
+                          // Farklı renkli ışıkları aynı sıcak tona yaklaştırır.
+                          const DecoratedBox(decoration: BoxDecoration(color: Color(0xFFE6D6BE), backgroundBlendMode: BlendMode.multiply)),
+                        ],
+                      ),
                     ),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(label, style: EvenlyText.subheading, maxLines: 1, overflow: TextOverflow.ellipsis),
-                        const SizedBox(height: 2),
-                        Text(sub, style: EvenlyText.small, maxLines: 2, overflow: TextOverflow.ellipsis),
-                      ],
-                    ),
-                  ),
-                ],
+                    GlassPhotoEdge(radius: br),
+                  ],
+                ),
               ),
-            ),
+              const SizedBox(height: 8),
+              Padding(padding: const EdgeInsets.symmetric(horizontal: 2), child: Text(need.labelKey.tr(), style: style, textAlign: TextAlign.center)),
+            ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Yatay kaydırılan ihtiyaç kartları.
-class MindNeedRow extends StatelessWidget {
-  final List<MindMood> needs;
-  const MindNeedRow({super.key, required this.needs});
-
-  @override
-  Widget build(BuildContext context) {
-    final h = 160 + MediaQuery.textScalerOf(context).scale(14) * 3.6;
-    return SizedBox(
-      height: h,
-      child: ListView.separated(
-        scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
-        itemCount: needs.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 10),
-        itemBuilder: (_, i) => MindNeedCard(need: needs[i], height: h),
       ),
     );
   }
