@@ -23,6 +23,7 @@ import 'body_common.dart';
 import 'body_labels.dart' show elapsedLabel;
 import 'coach_message_widgets.dart';
 import 'gains_widgets.dart';
+import 'safety_stop_view.dart';
 
 /// Seans özeti. "Nasıl geçti?" cevabı V1 yolculukta bir sonraki seansın yoğunluğunu
 /// ±%10 ayarlar; V2'de hareket bazında kayda yazılır (isteğe bağlı hareket bazında
@@ -114,9 +115,8 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
   /// sonradan kilitlenmez).
   late final bool _kcalShown = context.read<EvenlyAccess>().isPremium || context.read<BodyProgress>().kcalFreeForNext;
 
-  /// Başlık: tam seans, yarım seans, güvenlik durdurması ve kayda girmeyen kısa seans ayrı.
+  /// Başlık: tam seans, yarım seans ve kayda girmeyen kısa seans ayrı (güvenlik durdurması: [SafetyStopView]).
   String get _titleKey {
-    if (widget.stoppedForSafety) return 'ev.summary.safetyTitle';
     if (!_counts) return 'ev.summary.shortTitle';
     return _full ? 'ev.summary.title' : 'ev.summary.partialTitle';
   }
@@ -275,6 +275,15 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Kayıt (initState) değişmez; yalnız gösterilen ekran ayrıdır.
+    if (widget.stoppedForSafety) {
+      return SafetyStopView(
+        session: widget.session.title.of(evLang(context)),
+        facts: '${elapsedLabel(widget.seconds)} · ${widget.completedItems} ${(widget.completedItems == 1 ? 'ev.summary.move1' : 'ev.summary.moves').tr()}',
+        note: _counts ? null : 'ev.summary.notRecorded'.tr(),
+        onDone: _done,
+      );
+    }
     final kcal = _kcal(context.watch<BodyProfile>().energyBasis);
     final hasProgram = widget.session.programId != null;
     return EvPage(
@@ -341,15 +350,6 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
               padding: const EdgeInsets.only(top: 4),
               child: Text('ev.summary.easierNote'.tr(args: ['${widget.easierSwaps}']), style: EvenlyText.small),
             ),
-          if (widget.stoppedForSafety) ...[
-            const SizedBox(height: 16),
-            EvCard(
-              color: EvenlyColors.surfaceMove,
-              padding: const EdgeInsets.all(14),
-              radius: EvenlySpace.radiusTile,
-              child: Text('ev.pain.safetyMessage'.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.textBody)),
-            ),
-          ],
           if (_counts && hasProgram) ...[
             const SizedBox(height: 26),
             Text('ev.summary.how'.tr(), style: EvenlyText.heading, textAlign: TextAlign.center),
@@ -404,7 +404,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
           ],
           // Yarım seans: geçmişe ne yazıldı, cihazda ne saklandı (açıkça). "Kaldığın
           // yer saklanıyor" yalnız devam kaydı gerçekten varsa yazılır.
-          if (!_full && !widget.stoppedForSafety && widget.session.items.length >= ResumePoint.minItems)
+          if (!_full && widget.session.items.length >= ResumePoint.minItems)
             ListenableBuilder(
               listenable: ResumeStore.instance,
               builder: (context, _) {

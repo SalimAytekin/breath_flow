@@ -36,6 +36,7 @@ import '../domain/session_builder.dart';
 import 'body_labels.dart';
 import 'exercise_media.dart';
 import 'session_coach_view.dart';
+import 'session_pause.dart';
 import 'session_summary_screen.dart';
 import 'package:breathe_flow/utils/locale_case.dart';
 
@@ -277,6 +278,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
   }
 
   void _onEvent(PlayerEvent e, SessionPlayerController c) {
+    // Güvenlik durdurması: ne "sıradaki hareket" ne de "harika iş" söylenir.
+    if (_stoppedForSafety) return;
     final name = c.item.exercise.name.of(_lang);
     if (e == PlayerEvent.restStarted || e == PlayerEvent.sideSwitch || e == PlayerEvent.workStarted) _syncCoach();
     switch (e) {
@@ -360,15 +363,21 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
 
   String get _resumeKey => widget.resume?.point.key ?? ResumePoint.keyOf(widget.session);
 
-  /// Kalınan yeri cihaza yazar (tek hareket denemeleri ve kısa molalar hariç).
+  /// Kalınan yeri cihaza yazar.
   void _saveResume() {
-    if (_stoppedForSafety || widget.session.items.length < ResumePoint.minItems || _c.items.isEmpty) return;
+    final p = _resumePoint();
+    if (p != null) ResumeStore.instance.save(p);
+  }
+
+  /// Şu an bırakılırsa saklanacak nokta (tek hareket denemeleri ve kısa molalar için null).
+  ResumePoint? _resumePoint() {
+    if (_stoppedForSafety || widget.session.items.length < ResumePoint.minItems || _c.items.isEmpty) return null;
     final run = widget.resume;
     final idx = run == null ? _c.itemIndex : run.sourceItem(_c.itemIndex);
     // Devamda başa eklenen ısınma asıl seansa sayılmaz.
     final items = run == null ? List<BuiltItem>.of(_c.items) : _mergedItems(run);
-    if (idx >= items.length) return;
-    ResumeStore.instance.save(ResumePoint(
+    if (idx >= items.length) return null;
+    return ResumePoint(
       key: _resumeKey,
       programId: widget.session.programId,
       sessionIndex: widget.session.sessionIndex,
@@ -383,7 +392,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
       lowEnergy: widget.lowEnergy,
       savedAt: DateTime.now(),
       recordAt: run?.point.recordAt,
-    ));
+    );
   }
 
   /// Devam oturumundaki değişiklikler (kolaylaştırma, değiştirme) asıl listeye yansır.
@@ -418,66 +427,59 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
     super.dispose();
   }
 
+  /// Oynatıcı ve kamera koçu birlikte durur: duraklatmada görülen hareket ne
+  /// sayılır ne de devamda eklenir, koç konuşmaz. (Kamera açık kalır.)
+  void _setPaused(bool v) {
+    final coach = _coach;
+    if (coach != null && coach.paused != v) coach.togglePause();
+    _c.setPaused(v);
+  }
+
+  /// Onayda gösterilen açıklama: şu an bitirilirse gerçekten ne kaydedilir.
+  String _endNote() {
+    final work = (widget.resume?.point.workSeconds ?? 0) + _c.workSeconds;
+    final point = _resumePoint();
+    return [
+      (work >= SessionSummaryScreen.minRecordSeconds ? 'ev.player.endSaved' : 'ev.player.endShort').tr(),
+      if (point != null && ResumeRun.build(point, DateTime.now()) != null) 'ev.player.endKept'.tr(),
+    ].join(' ');
+  }
+
   Future<void> _openPause() async {
     if (_c.phase == PlayerPhase.done) return;
-    _c.setPaused(true);
+    _setPaused(true);
     _voice.stop();
-    final easier = _c.easierOption;
-    final action = await showModalBottomSheet<String>(
-      context: context,
-      backgroundColor: EvenlyColors.surface,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('ev.player.paused'.tr(), style: EvenlyText.heading, textAlign: TextAlign.center),
-              const SizedBox(height: 18),
-              EvButton('ev.player.resume'.tr(), icon: Icons.play_arrow_rounded, onPressed: () => Navigator.pop(ctx, 'resume')),
-              if (easier != null) ...[
-                const SizedBox(height: 10),
-                EvButton('ev.player.easier'.tr(args: [easier.name.of(_lang)]),
-                    kind: EvButtonKind.secondary, icon: Icons.south_rounded, onPressed: () => Navigator.pop(ctx, 'easier')),
-              ],
-              if (widget.journey != null && _c.item.block == BlockKind.main) ...[
-                const SizedBox(height: 10),
-                EvButton('ev.swap.title'.tr(),
-                    kind: EvButtonKind.secondary, icon: Icons.swap_horiz_rounded, onPressed: () => Navigator.pop(ctx, 'swap')),
-              ],
-              const SizedBox(height: 10),
-              EvButton('ev.player.skipExercise'.tr(),
-                  kind: EvButtonKind.secondary, icon: Icons.skip_next_rounded, onPressed: () => Navigator.pop(ctx, 'skipItem')),
-              const SizedBox(height: 10),
-              EvButton('ev.pain.button'.tr(),
-                  kind: EvButtonKind.secondary, icon: Icons.healing_outlined, onPressed: () => Navigator.pop(ctx, 'pain')),
-              const SizedBox(height: 10),
-              EvButton('ev.player.end'.tr(), kind: EvButtonKind.ghost, onPressed: () => Navigator.pop(ctx, 'end')),
-              const SizedBox(height: 6),
-              Text('ev.player.stopIfPain'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (!mounted) return;
-    if (action != null && action != 'resume' && action != 'pain') _log('workout_action', {'action': action});
-    switch (action) {
-      case 'easier':
-        _c.makeEasier();
-        _voice.say('ev.voice.getReady'.tr(args: [_c.item.exercise.name.of(_lang)]));
-      case 'skipItem':
-        _c.skipItem();
-      case 'swap':
-        await _swapCurrent();
-      case 'pain':
-        await _pain();
-      case 'end':
-        _c.finishNow();
+    while (true) {
+      if (!mounted) return;
+      final action = await showPausePanel(
+        context,
+        exercise: _c.item.exercise.name.of(_lang),
+        detail: _setLine(_c),
+        easier: _c.easierOption?.name.of(_lang),
+        canSwap: widget.journey != null && _c.item.block == BlockKind.main,
+        endNote: _endNote(),
+      );
+      if (!mounted) return;
+      if (action != null && action != PauseAction.resume && action != PauseAction.pain) _log('workout_action', {'action': action.name});
+      switch (action) {
+        case PauseAction.easier:
+          _c.makeEasier();
+          _voice.say('ev.voice.getReady'.tr(args: [_c.item.exercise.name.of(_lang)]));
+        case PauseAction.skipItem:
+          _c.skipItem();
+        case PauseAction.swap:
+          await _swapCurrent();
+        case PauseAction.pain:
+          // Seçim yapılmadan kapatıldı: antrenman başlamaz, duraklatmaya dönülür.
+          if (!await _pain()) continue;
+        case PauseAction.end:
+          _c.finishNow();
+        case PauseAction.resume || null:
+          break;
+      }
+      break;
     }
-    if (mounted) _c.setPaused(false);
+    if (mounted && _c.phase != PlayerPhase.done) _setPaused(false);
   }
 
   bool _stoppedForSafety = false;
@@ -534,58 +536,29 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> with WidgetsB
 
   /// Ağrı/rahatsızlık: hareket durur. Ciddi belirtide seans güvenlik mesajıyla biter;
   /// olağan zorlanmada ağrısız bir alternatif (varsa) önerilir, yoksa hareket çıkarılır.
-  Future<void> _pain() async {
+  /// false: seçim yapılmadan kapatıldı.
+  Future<bool> _pain() async {
     final from = _c.item.exercise;
     final alt = _alternatives(from.id, afterDiscomfort: true).take(3).toList();
-    final choice = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: EvenlyColors.surface,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
-      builder: (ctx) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Text('ev.pain.title'.tr(), style: EvenlyText.heading, textAlign: TextAlign.center),
-              const SizedBox(height: 8),
-              Text('ev.pain.fatigue'.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.textMuted), textAlign: TextAlign.center),
-              const SizedBox(height: 8),
-              Text('ev.pain.redFlags'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
-              const SizedBox(height: 10),
-              EvButton('ev.pain.severe'.tr(), kind: EvButtonKind.secondary, icon: Icons.emergency_outlined, onPressed: () => Navigator.pop(ctx, 'severe')),
-              const SizedBox(height: 16),
-              Text('ev.pain.mild'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
-              const SizedBox(height: 8),
-              for (final o in alt) ...[
-                EvButton('ev.pain.tryInstead'.tr(args: [o.exercise.name.of(_lang)]),
-                    kind: EvButtonKind.secondary, icon: Icons.swap_horiz_rounded, onPressed: () => Navigator.pop(ctx, 'alt:${o.exercise.id}')),
-                const SizedBox(height: 8),
-              ],
-              EvButton('ev.pain.remove'.tr(), kind: EvButtonKind.secondary, icon: Icons.remove_circle_outline_rounded, onPressed: () => Navigator.pop(ctx, 'remove')),
-              const SizedBox(height: 4),
-              EvButton('ev.player.resume'.tr(), kind: EvButtonKind.ghost, onPressed: () => Navigator.pop(ctx)),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (choice == null || !mounted) return;
-    if (choice == 'severe') {
-      _c.reportDiscomfort();
-      _stoppedForSafety = true;
-      _c.finishNow();
-      return;
+    final choice = await showPainPanel(context, alternatives: [for (final o in alt) (id: o.exercise.id, name: o.exercise.name.of(_lang))]);
+    if (choice == null || !mounted) return false;
+    switch (choice) {
+      case 'resume':
+        break;
+      case 'severe':
+        // Önce işaretlenir: son harekette rahatsızlık kaydı seansı hemen bitirir.
+        _stoppedForSafety = true;
+        _voice.stop();
+        _c.reportDiscomfort();
+        _c.finishNow();
+      case 'remove':
+        _c.reportDiscomfort();
+      default:
+        final o = alt.firstWhere((x) => 'alt:${x.exercise.id}' == choice);
+        _c.reportDiscomfort(replacement: _itemOf(o));
+        _voice.say('ev.voice.getReady'.tr(args: [o.exercise.name.of(_lang)]));
     }
-    if (choice == 'remove') {
-      _c.reportDiscomfort();
-      return;
-    }
-    final o = alt.firstWhere((x) => 'alt:${x.exercise.id}' == choice);
-    _c.reportDiscomfort(replacement: _itemOf(o));
-    _voice.say('ev.voice.getReady'.tr(args: [o.exercise.name.of(_lang)]));
+    return true;
   }
 
   @override
