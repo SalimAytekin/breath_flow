@@ -17,7 +17,7 @@ Başka bir oturum buradan devam edebilir: aşamalar sırayla, "Sıradaki görev"
 | 6 · Body alt ekranları | Bitti |
 | 7 · Mind alt ekranları | Bitti |
 | 8 · İlerleme alt ekranları | Bitti |
-| 9 · Profil, ayarlar, Premium | Bekliyor |
+| 9 · Profil, ayarlar, Premium | Bitti |
 | 10 · İlk açılış ve tanıtımlar | Bekliyor |
 | 11 · Metinler ve dört dil | Bekliyor |
 | 12 · Kalite denetimi | Bekliyor |
@@ -144,3 +144,20 @@ kalan çeviri anahtarı testi düşürür. Görüntüler test motorundandır, ge
 - **Görsel çıktılar:** `redesign_complete/08_progress/`.
 - **Eksik görseller:** Tek ayak duruş, Y-T-W ve otur-uzan test pozları.
 - **Gerçek cihazda doğrulanacaklar:** Test sayacının titreşimi, uzun haritada kaydırma akıcılığı.
+
+## Aşama 9 — Profil, hesap ve Premium
+
+- **Durum:** Tamamlandı.
+- **Tamamlanan işler:**
+  - Profil: kutusuz kimlik alanı, dört mantıklı grup; "Hesabı sil" diğer satırlardan ayrı. Dil, iletişim, hakkında, çıkış ve silme pencereleri ortak pencere dilinde.
+  - Hesap ekranı: fotoğraflı üst alan, ortak metin alanları; onay kutularının sırası ve zorunluluğu aynı.
+  - Premium: önce fayda, sonra plan seçimi; ödenecek tutar satın alma düğmesinin üstünde hep yazar, yenileme koşulu planların hemen altında. Fiyatlar yalnız mağazadan gelir.
+  - Premium bitti ve Premium açıldı pencereleri; kutlama listesi ödeme ekranındaki gerçek faydalarla aynı.
+  - Koç sesi, güvenli kullanım ve yasal metin sayfalarının düzeni. Sağlık kontrolü penceresi ortak pencereye taşındı.
+  - Onay pencerelerinde uzun metin kayar, düğmeler hep ekranda kalır.
+- **Değiştirilen dosyalar:** `evenly_profile_screen.dart`, `account_gate_screen.dart`, `evenly_paywall.dart`, `premium_celebration.dart` (yeni), `coach_voice_screen.dart`, `legal_dialogs.dart`, `main_navigation_screen.dart`, `ev_sheet.dart`.
+- **Davranış:** Fiyat, ürün kimliği, deneme, ücretsiz haklar, satın alma ve geri yükleme kodu, yasal metinlerin içeriği değişmedi.
+- **Test sonuçları:** Yeni `account_premium_test.dart`, ödeme testleri ve ilgili gruplar geçti.
+- **Görsel çıktılar:** `redesign_complete/09_account_premium/` (fiyatlar örnektir).
+- **Bilinen sorunlar / karar:** Ödeme ve silme metinleri yalnız "Google Play" diyor; iOS yayınından önce App Store ifadesi gerekir (yasal metin olduğu için değiştirilmedi).
+- **Gerçek cihazda doğrulanacaklar:** Gerçek fiyatlarla ödeme ekranı, klavye açıkken hesap ekranı.

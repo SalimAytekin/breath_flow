@@ -200,15 +200,22 @@ class EvDialog extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 420),
         child: DecoratedBox(
           decoration: evPanelDecoration,
-          child: SingleChildScrollView(
+          // Uzun metin kayar, düğmeler hep görünür.
+          child: Padding(
             padding: const EdgeInsets.fromLTRB(22, 22, 22, 14),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(title, style: GlassType.cardTitle),
-                if (body != null) ...[const SizedBox(height: 10), body!],
-                const SizedBox(height: 20),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [Text(title, style: GlassType.cardTitle), if (body != null) ...[const SizedBox(height: 10), body!]],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
                 for (final (i, a) in actions.indexed) ...[if (i > 0) const SizedBox(height: 4), a],
               ],
             ),

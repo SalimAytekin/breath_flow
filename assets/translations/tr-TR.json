@@ -2154,7 +2154,10 @@
       "cmpMind": "Nefes ve sesler",
       "trustPhysio": "Fizyoterapist tarafından tasarlandı",
       "trustCancel": "İstediğin zaman iptal et",
-      "trustPrivacy": "Kamera görüntün cihazından çıkmaz"
+      "trustPrivacy": "Kamera görüntün cihazından çıkmaz",
+      "celebrateTitle": "Premium açıldı",
+      "celebrateBody": "Teşekkürler. Artık bunların hepsi sınırsız:",
+      "celebrateGo": "Devam et"
     },
     "sleep": {
       "title": "Uyku",

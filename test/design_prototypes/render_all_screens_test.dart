@@ -18,6 +18,7 @@ import 'package:breathe_flow/evenly/mind/sounds/mixer_sheet.dart';
 import 'package:breathe_flow/evenly/mind/sounds/sound_library_screen.dart';
 import 'package:breathe_flow/evenly/mind/sounds/sound_player_screen.dart';
 import 'package:breathe_flow/evenly/premium/evenly_paywall.dart';
+import 'package:breathe_flow/evenly/premium/premium_celebration.dart';
 import 'package:breathe_flow/evenly/profile/evenly_profile_screen.dart';
 import 'package:breathe_flow/evenly/progress/history_screen.dart';
 import 'package:breathe_flow/evenly/settings/coach_voice_screen.dart';
@@ -60,7 +61,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:in_app_purchase/in_app_purchase.dart' show ProductDetails;
 import 'package:provider/provider.dart';
+import 'package:breathe_flow/services/payment_service.dart';
 
 import '../coach/synthetic_pose.dart';
 import '../evenly/today_fixtures.dart';
@@ -449,9 +452,25 @@ final _cases = <String, _Case>{
   'acc_about': _Case(() => const EvenlyProfileScreen(), act: (t) => _icon(t, Icons.info_outline_rounded)),
   'acc_safety': _Case(() => const EvenlyProfileScreen(), act: (t) => _icon(t, Icons.health_and_safety_outlined)),
   'acc_logout': _Case(() => const EvenlyProfileScreen(), act: (t) => _icon(t, Icons.logout_rounded)),
-  'acc_delete': _Case(() => const EvenlyProfileScreen(), act: (t) => _icon(t, Icons.delete_outline_rounded)),
+  'acc_delete': _Case(() => const EvenlyProfileScreen(), act: (t) => _text(t, 'ev.profile.delete')),
   'acc_voice': _Case(() => const CoachVoiceScreen()),
   'acc_gate': _Case(() => const AccountGateScreen(), signedIn: false, fresh: true),
+  'acc_legal': _Case(() => const EvenlyProfileScreen(), act: (t) => _icon(t, Icons.description_outlined)),
+  'acc_login': _Case(() => const AccountGateScreen(), signedIn: false, fresh: true, act: (t) => _text(t, 'ev.account.loginTab')),
+  'acc_celebrate': _Case(() => _host(showPremiumCelebration)),
+  'acc_expired': _Case(
+    () => _host(
+      (c) => showEvConfirm(c, title: tr('ev.pay.expiredTitle'), body: tr('ev.pay.expiredBody'), action: tr('ev.pay.renew'), cancel: tr('ev.common.later')),
+    ),
+  ),
+  // Örnek fiyatlar: gerçek fiyat mağazadan gelir.
+  'acc_paywall_prices': _Case(() {
+    ProductDetails p(String id, String price, double raw) =>
+        ProductDetails(id: id, title: id, description: '', price: price, rawPrice: raw, currencyCode: 'TRY', currencySymbol: '₺');
+    PaymentService.instance.debugSetProducts([p('premium_yearly', '₺1.199,99', 1199.99), p('premium_monthly', '₺199,99', 199.99)]);
+    addTearDown(() => PaymentService.instance.debugSetProducts([], available: false));
+    return const EvenlyPaywall(source: 'coach');
+  }),
   'acc_paywall': _Case(() => const EvenlyPaywall()),
   // Aşama 10
   'onb_splash': _Case(() => const BeautifulSplashScreen(), fresh: true),

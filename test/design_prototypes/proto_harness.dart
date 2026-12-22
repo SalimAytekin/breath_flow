@@ -37,6 +37,7 @@ final protoWrite = Platform.environment['PROTO_WRITE'] == '1';
 const protoSafeArea = EdgeInsets.only(top: 28, bottom: 16);
 
 Future<void> protoSetUpAll() async {
+  WidgetsApp.debugAllowBannerOverride = false;
   await uxSetUpAll();
   await _loadFonts();
   await EvenlyAssets.init();
@@ -203,8 +204,15 @@ Future<File> capture(WidgetTester t, String name) async {
     await t.pump(const Duration(milliseconds: 60));
   }
   final boundary = t.renderObject<RenderRepaintBoundary>(find.byKey(_boundary));
+  // Kök gezgindeki pencere (onay, kutlama) çerçevenin dışında çizilir: o zaman bütün ekran alınır.
+  final outside = find.byType(Dialog).evaluate().length > find.descendant(of: find.byKey(_boundary), matching: find.byType(Dialog)).evaluate().length;
+  final view = t.binding.renderViews.first;
   final bytes = await t.runAsync(() async {
-    final ui.Image img = await boundary.toImage(pixelRatio: protoPixelRatio);
+    final ui.Image img =
+        outside
+            // ignore: invalid_use_of_protected_member
+            ? await (view.debugLayer! as OffsetLayer).toImage(view.paintBounds, pixelRatio: protoPixelRatio / view.flutterView.devicePixelRatio)
+            : await boundary.toImage(pixelRatio: protoPixelRatio);
     final data = await img.toByteData(format: ui.ImageByteFormat.png);
     img.dispose();
     return data!.buffer.asUint8List();

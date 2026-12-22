@@ -12,6 +12,7 @@ import '../../services/payment_service.dart';
 import '../../widgets/legal_dialogs.dart';
 import '../access/free_tier.dart';
 import '../assets/evenly_assets.dart';
+import '../glass/evenly_glass.dart';
 import '../theme/evenly_theme.dart';
 import '../widgets/evenly_widgets.dart';
 
@@ -25,13 +26,13 @@ class EvenlyPaywall extends StatefulWidget {
 
   /// Kilitli bir özelliğe dokunarak gelindiyse o özellik öne çıkar.
   static int? featureFor(String source) => switch (source) {
-        'coach' => 0,
-        'journey' => 1,
-        'kcal' || 'progress' => 2,
-        'program' || 'custom_session' => 3,
-        'breath' || 'sounds' || 'mind' || 'sleep_insights' || 'journal' => 4,
-        _ => null,
-      };
+    'coach' => 0,
+    'journey' => 1,
+    'kcal' || 'progress' => 2,
+    'program' || 'custom_session' => 3,
+    'breath' || 'sounds' || 'mind' || 'sleep_insights' || 'journal' => 4,
+    _ => null,
+  };
 
   static Future<void> open(BuildContext context, {String source = 'other'}) =>
       Navigator.of(context).push(EvPageRoute(builder: (_) => EvenlyPaywall(source: source)));
@@ -124,13 +125,13 @@ class _EvenlyPaywallState extends State<EvenlyPaywall> {
 
   /// Ücretsiz ve Premium karşılaştırması. Sayılar [FreeTier]'dan gelir.
   static List<(String, String, String)> _compare() => [
-        ('ev.pay.cmpJourney'.tr(), 'ev.pay.cmpJourneyFree'.tr(args: ['${FreeTier.journeySessions}']), 'ev.pay.cmpUnlimited'.tr()),
-        ('ev.pay.cmpCoach'.tr(), 'ev.pay.cmpCoachFree'.tr(args: ['${FreeTier.coachInitialSessions}']), 'ev.pay.cmpUnlimited'.tr()),
-        ('ev.pay.cmpPrograms'.tr(), 'ev.pay.cmpSome'.tr(), 'ev.pay.cmpAll'.tr()),
-        ('ev.pay.cmpCustom'.tr(), 'ev.pay.cmpCustomFree'.tr(args: ['${FreeTier.customSessions}']), 'ev.pay.cmpUnlimited'.tr()),
-        ('ev.pay.cmpKcal'.tr(), 'ev.pay.cmpKcalFree'.tr(args: ['${FreeTier.kcalFreeSessions}']), 'ev.pay.cmpAll'.tr()),
-        ('ev.pay.cmpMind'.tr(), 'ev.pay.cmpSome'.tr(), 'ev.pay.cmpAll'.tr()),
-      ];
+    ('ev.pay.cmpJourney'.tr(), 'ev.pay.cmpJourneyFree'.tr(args: ['${FreeTier.journeySessions}']), 'ev.pay.cmpUnlimited'.tr()),
+    ('ev.pay.cmpCoach'.tr(), 'ev.pay.cmpCoachFree'.tr(args: ['${FreeTier.coachInitialSessions}']), 'ev.pay.cmpUnlimited'.tr()),
+    ('ev.pay.cmpPrograms'.tr(), 'ev.pay.cmpSome'.tr(), 'ev.pay.cmpAll'.tr()),
+    ('ev.pay.cmpCustom'.tr(), 'ev.pay.cmpCustomFree'.tr(args: ['${FreeTier.customSessions}']), 'ev.pay.cmpUnlimited'.tr()),
+    ('ev.pay.cmpKcal'.tr(), 'ev.pay.cmpKcalFree'.tr(args: ['${FreeTier.kcalFreeSessions}']), 'ev.pay.cmpAll'.tr()),
+    ('ev.pay.cmpMind'.tr(), 'ev.pay.cmpSome'.tr(), 'ev.pay.cmpAll'.tr()),
+  ];
 
   /// Kullanıcının ilk (en önemli) hedefi; onboarding yapılmadıysa null.
   Goal? _goal(BuildContext context) {
@@ -148,7 +149,11 @@ class _EvenlyPaywallState extends State<EvenlyPaywall> {
   List<(IconData, String, String)> _ordered() {
     final h = _highlight;
     if (h == null) return _features;
-    return [_features[h], for (var i = 0; i < _features.length; i++) if (i != h) _features[i]];
+    return [
+      _features[h],
+      for (var i = 0; i < _features.length; i++)
+        if (i != h) _features[i],
+    ];
   }
 
   String _price(_Plan p) {
@@ -158,10 +163,7 @@ class _EvenlyPaywallState extends State<EvenlyPaywall> {
 
   void _snack(String key, {bool error = false}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-      content: Text(key.tr()),
-      backgroundColor: error ? EvenlyColors.danger : null,
-    ));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(key.tr()), backgroundColor: error ? EvenlyColors.danger : null));
   }
 
   Future<void> _buy() async {
@@ -209,86 +211,107 @@ class _EvenlyPaywallState extends State<EvenlyPaywall> {
   Widget build(BuildContext context) {
     final signedIn = context.watch<AuthProvider>().isAuthenticated;
     final already = context.watch<PremiumProvider>().isPremiumUser;
+    final goal = _goal(context);
+    final trial = _trialDays(_plans[_sel]);
     return EvPage(
       title: '',
-      glow: EvenlyColors.breath,
+      behindBar: true,
       bottom: Column(
         mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (!already && !_pricesReady) ...[
-            Text('ev.pay.pricesFailed'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
-            const SizedBox(height: 6),
+            Text('ev.pay.pricesFailed'.tr(), style: GlassType.soft, textAlign: TextAlign.center),
+            const SizedBox(height: 8),
             EvButton('ev.pay.retry'.tr(), kind: EvButtonKind.secondary, icon: Icons.refresh_rounded, onPressed: _reloading ? null : _reload),
-          ] else
+          ] else ...[
+            // Düğmeye basmadan önce ne ödeneceği hep görünür.
+            if (!already) ...[
+              Text(
+                trial != null
+                    ? 'ev.pay.trialLine'.tr(args: ['$trial', _price(_plans[_sel])])
+                    : '${_plans[_sel].nameKey.tr()} · ${_price(_plans[_sel])} · ${_plans[_sel].periodKey.tr()}',
+                style: GlassType.strong(14),
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+            ],
             EvButton(
-              already
-                  ? 'ev.pay.already'.tr()
-                  : (_trialDays(_plans[_sel]) != null ? 'ev.pay.ctaTrial'.tr(args: ['${_trialDays(_plans[_sel])}']) : 'ev.pay.cta'.tr()),
+              already ? 'ev.pay.already'.tr() : (trial != null ? 'ev.pay.ctaTrial'.tr(args: ['$trial']) : 'ev.pay.cta'.tr()),
               kind: EvButtonKind.breath,
               onPressed: already || !signedIn || _busy ? null : _buy,
             ),
-          if (!signedIn) ...[
-            const SizedBox(height: 6),
-            Text('ev.pay.signIn'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
           ],
+          if (!signedIn) ...[const SizedBox(height: 6), Text('ev.pay.signIn'.tr(), style: GlassType.soft, textAlign: TextAlign.center)],
           // Kapatıp ücretsiz devam etmek her zaman açıkça görünür.
-          if (!already)
-            TextButton(
-              onPressed: () => Navigator.of(context).maybePop(),
-              child: Text('ev.pay.continueFree'.tr(), style: EvenlyText.bodyStrong.copyWith(color: EvenlyColors.textBody)),
-            ),
+          if (!already) EvTextButton('ev.pay.continueFree'.tr(), onPressed: () => Navigator.of(context).maybePop()),
         ],
       ),
       child: ListView(
-        padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 0, EvenlySpace.page, 24),
+        padding: const EdgeInsets.only(bottom: 24),
         children: [
-          _Hero(goal: _goal(context)),
-          const SizedBox(height: 22),
-          Text('ev.pay.whyTitle'.tr(), style: EvenlyText.heading),
-          const SizedBox(height: 14),
-          for (final (i, (icon, title, sub)) in _ordered().indexed)
-            _Benefit(icon: icon, title: title.tr(), sub: sub.tr(), highlighted: i == 0 && _highlight != null),
-          const SizedBox(height: 10),
-          _CompareTable(rows: _compare()),
-          const SizedBox(height: 18),
-          const _TrustRow(),
-          const SizedBox(height: 22),
-          Text('ev.pay.choosePlan'.tr(), style: EvenlyText.heading),
-          const SizedBox(height: 10),
-          for (var i = 0; i < _plans.length; i++) ...[
-            _PlanCard(
-              name: _plans[i].nameKey.tr(),
-              price: _price(_plans[i]),
-              was: _yearlyCompare(_plans[i])?.was,
-              saveText: _yearlyCompare(_plans[i]) == null ? null : 'ev.pay.save'.tr(args: ['${_yearlyCompare(_plans[i])!.percent}']),
-              period: [
-                _trialDays(_plans[i]) != null
-                    ? 'ev.pay.trialLine'.tr(args: ['${_trialDays(_plans[i])}', _price(_plans[i])])
-                    : _plans[i].periodKey.tr(),
-                if (_yearlyTotal(_plans[i]) != null) _yearlyTotal(_plans[i])!,
-              ].join('\n'),
-              best: _plans[i].best,
-              selected: _sel == i,
-              onTap: () => setState(() => _sel = i),
+          EvSceneHeader(
+            (goal == null ? EvenlyAssets.onboardingHero : EvenlyAssets.goal(goal.name)).path,
+            height: EvSceneHeader.fit(context),
+            alignment: goal == null ? const Alignment(0, -0.8) : Alignment.center,
+            textFrom: 0.6,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('ev.pay.title'.tr(), style: GlassType.strong(16).copyWith(color: GlassColors.amber)),
+                const SizedBox(height: 4),
+                Text(goal == null ? 'ev.pay.heroDefault'.tr() : 'ev.pay.hero.${goal.name}'.tr(), style: GlassType.hero),
+                const SizedBox(height: 8),
+                Text('ev.pay.heroSub'.tr(), style: GlassType.body.copyWith(fontSize: 16)),
+              ],
             ),
-            const SizedBox(height: 10),
-          ],
-          const SizedBox(height: 6),
-          Text('ev.pay.resultsVary'.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
-          const SizedBox(height: 6),
-          Text(
-            _trialDays(_plans[_sel]) != null ? 'ev.pay.legalTrial'.tr(args: ['${_trialDays(_plans[_sel])}']) : 'ev.pay.legal'.tr(),
-            style: EvenlyText.small,
-            textAlign: TextAlign.center,
           ),
-          const SizedBox(height: 8),
-          Wrap(
-            alignment: WrapAlignment.center,
-            children: [
-              TextButton(onPressed: _busy || !signedIn ? null : _restore, child: Text('ev.pay.restore'.tr())),
-              TextButton(onPressed: () => showTermsOfUseDialog(context), child: Text('ev.profile.terms'.tr())),
-              TextButton(onPressed: () => showPrivacyPolicyDialog(context), child: Text('ev.profile.privacy'.tr())),
-            ],
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const SizedBox(height: 26),
+                Text('ev.pay.whyTitle'.tr(), style: GlassType.section),
+                const SizedBox(height: 14),
+                for (final (i, (icon, title, sub)) in _ordered().indexed)
+                  _Benefit(icon: icon, title: title.tr(), sub: sub.tr(), highlighted: i == 0 && _highlight != null),
+                const SizedBox(height: 14),
+                Text('ev.pay.choosePlan'.tr(), style: GlassType.section),
+                const SizedBox(height: 12),
+                for (var i = 0; i < _plans.length; i++) ...[
+                  _PlanCard(
+                    name: _plans[i].nameKey.tr(),
+                    price: _price(_plans[i]),
+                    was: _yearlyCompare(_plans[i])?.was,
+                    saveText: _yearlyCompare(_plans[i]) == null ? null : 'ev.pay.save'.tr(args: ['${_yearlyCompare(_plans[i])!.percent}']),
+                    period: [
+                      _trialDays(_plans[i]) != null
+                          ? 'ev.pay.trialLine'.tr(args: ['${_trialDays(_plans[i])}', _price(_plans[i])])
+                          : (_yearlyTotal(_plans[i]) == null ? _plans[i].periodKey.tr() : null),
+                      if (_yearlyTotal(_plans[i]) != null) _yearlyTotal(_plans[i])!,
+                    ].whereType<String>().join('\n'),
+                    best: _plans[i].best,
+                    selected: _sel == i,
+                    onTap: () => setState(() => _sel = i),
+                  ),
+                  const SizedBox(height: 10),
+                ],
+                const SizedBox(height: 6),
+                // Yenileme koşulu planların hemen altında.
+                Text(trial != null ? 'ev.pay.legalTrial'.tr(args: ['$trial']) : 'ev.pay.legal'.tr(), style: GlassType.body),
+                const SizedBox(height: 26),
+                _CompareTable(rows: _compare()),
+                const SizedBox(height: 22),
+                const _TrustList(),
+                const SizedBox(height: 14),
+                Text('ev.pay.resultsVary'.tr(), style: GlassType.soft),
+                const SizedBox(height: 14),
+                EvTextButton('ev.pay.restore'.tr(), onPressed: _busy || !signedIn ? null : _restore),
+                EvTextButton('ev.profile.terms'.tr(), onPressed: () => showTermsOfUseDialog(context)),
+                EvTextButton('ev.profile.privacy'.tr(), onPressed: () => showPrivacyPolicyDialog(context)),
+              ],
+            ),
           ),
         ],
       ),
@@ -305,108 +328,71 @@ class _PlanCard extends StatelessWidget {
   final bool best;
   final bool selected;
   final VoidCallback onTap;
-  const _PlanCard({required this.name, required this.price, this.was, this.saveText, required this.period, required this.best, required this.selected, required this.onTap});
+  const _PlanCard({
+    required this.name,
+    required this.price,
+    this.was,
+    this.saveText,
+    required this.period,
+    required this.best,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Semantics(
       selected: selected,
       button: true,
-      child: EvCard(
+      child: GlassTouch(
+        borderRadius: BorderRadius.circular(24),
         onTap: onTap,
-        radius: EvenlySpace.radiusTile,
-        color: selected ? EvenlyColors.surfaceBreath : EvenlyColors.surface,
-        borderColor: selected ? EvenlyColors.breath : EvenlyColors.line,
-        padding: const EdgeInsets.fromLTRB(14, 14, 16, 14),
-        child: Row(
-          children: [
-            Icon(selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-                color: selected ? EvenlyColors.breath : EvenlyColors.textFaint),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      Flexible(child: Text(name, style: EvenlyText.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                      if (best) ...[const SizedBox(width: 8), Flexible(child: EvTag(saveText ?? 'ev.pay.best'.tr(), color: EvenlyColors.breath))],
-                    ],
-                  ),
-                  Text(period, style: EvenlyText.small),
-                ],
-              ),
-            ),
-            const SizedBox(width: 8),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.end,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (was != null)
-                  Text(was!, style: EvenlyText.small.copyWith(decoration: TextDecoration.lineThrough, color: EvenlyColors.textFaint)),
-                Text(price, style: EvenlyText.subheading),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Üst bölüm: hedefe göre görsel ve başlık.
-class _Hero extends StatelessWidget {
-  final Goal? goal;
-  const _Hero({required this.goal});
-
-  @override
-  Widget build(BuildContext context) {
-    final g = goal;
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(EvenlySpace.radiusCard),
-      child: SizedBox(
-        height: 230,
-        child: Stack(fit: StackFit.expand, children: [
-          if (g != null)
-            EvArt(EvenlyAssets.goal(g.name), fallback: EvenlyColors.breath)
-          else
-            const DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topRight,
-                  end: Alignment.bottomLeft,
-                  colors: [EvenlyColors.surfaceBreath, EvenlyColors.surface],
-                ),
-              ),
-            ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.bottomCenter,
-                end: Alignment.topCenter,
-                colors: [EvenlyColors.background.withValues(alpha: 0.95), EvenlyColors.background.withValues(alpha: 0.15)],
-              ),
-            ),
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(24),
+            color: selected ? const Color(0x2EEBB67E) : const Color(0x12EDF7F0),
+            border: Border.all(color: selected ? GlassColors.amber : const Color(0x24EDF7F0), width: selected ? 2 : 1),
           ),
-          Padding(
+          child: Padding(
             padding: const EdgeInsets.all(18),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.end,
+            child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(children: [
-                  const Icon(Icons.workspace_premium_rounded, size: 18, color: EvenlyColors.breath),
-                  const SizedBox(width: 6),
-                  Text('EVENLY PREMIUM', style: EvenlyText.overline.copyWith(color: EvenlyColors.breath)),
-                ]),
-                const SizedBox(height: 8),
-                Text(g == null ? 'ev.pay.heroDefault'.tr() : 'ev.pay.hero.${g.name}'.tr(), style: EvenlyText.title),
-                const SizedBox(height: 6),
-                Text('ev.pay.heroSub'.tr(), style: EvenlyText.body.copyWith(color: EvenlyColors.text)),
+                Icon(
+                  selected ? Icons.check_circle_rounded : Icons.circle_outlined,
+                  color: selected ? GlassColors.amber : GlassColors.textSoft,
+                  size: 24,
+                ),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Wrap(
+                        spacing: 10,
+                        children: [
+                          Text(name, style: GlassType.strong(16)),
+                          if (best) Text(saveText ?? 'ev.pay.best'.tr(), style: GlassType.strong(14).copyWith(color: GlassColors.amber)),
+                        ],
+                      ),
+                      const SizedBox(height: 4),
+                      Wrap(
+                        spacing: 10,
+                        crossAxisAlignment: WrapCrossAlignment.center,
+                        children: [
+                          Text(price, style: GlassType.strong(24)),
+                          if (was != null) Text(was!, style: GlassType.soft.copyWith(decoration: TextDecoration.lineThrough)),
+                        ],
+                      ),
+                      const SizedBox(height: 2),
+                      Text(period, style: GlassType.soft),
+                    ],
+                  ),
+                ),
               ],
             ),
           ),
-        ]),
+        ),
       ),
     );
   }
@@ -416,107 +402,95 @@ class _Benefit extends StatelessWidget {
   final IconData icon;
   final String title;
   final String sub;
+
+  /// Kullanıcının kilidine dokunduğu özellik: en başta ve amber.
   final bool highlighted;
   const _Benefit({required this.icon, required this.title, required this.sub, this.highlighted = false});
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: highlighted ? EvenlyColors.surfaceBreath : EvenlyColors.surface,
-        borderRadius: BorderRadius.circular(EvenlySpace.radiusTile),
-        border: Border.all(color: highlighted ? EvenlyColors.breath.withValues(alpha: 0.6) : EvenlyColors.lineSoft),
-      ),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(color: EvenlyColors.breath.withValues(alpha: 0.16), shape: BoxShape.circle),
-            child: Icon(icon, size: 20, color: EvenlyColors.breath),
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: 18),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 26, color: GlassColors.amber),
+        const SizedBox(width: 16),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(title, style: GlassType.strong(17).copyWith(color: highlighted ? GlassColors.amber : null)),
+              const SizedBox(height: 2),
+              Text(sub, style: GlassType.body),
+            ],
           ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(title, style: EvenlyText.bodyStrong),
-                const SizedBox(height: 2),
-                Text(sub, style: EvenlyText.small),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+        ),
+      ],
+    ),
+  );
 }
 
-/// Ücretsiz / Premium karşılaştırma tablosu.
+/// Ücretsiz / Premium karşılaştırması: her satırda önce ücretsiz hak, sonra Premium.
 class _CompareTable extends StatelessWidget {
   final List<(String, String, String)> rows;
   const _CompareTable({required this.rows});
 
   @override
   Widget build(BuildContext context) {
-    Widget head(String t, {Color? color}) =>
-        Text(t, style: EvenlyText.overline.copyWith(color: color ?? EvenlyColors.textMuted), textAlign: TextAlign.center);
-    return Container(
-      padding: const EdgeInsets.fromLTRB(14, 12, 14, 6),
-      decoration: BoxDecoration(
-        color: EvenlyColors.surface,
-        borderRadius: BorderRadius.circular(EvenlySpace.radiusTile),
-        border: Border.all(color: EvenlyColors.lineSoft),
+    Widget row(Widget a, Widget b, Widget c) => Padding(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      child: Row(
+        children: [
+          Expanded(flex: 5, child: a),
+          const SizedBox(width: 8),
+          Expanded(flex: 4, child: b),
+          const SizedBox(width: 8),
+          Expanded(flex: 4, child: c),
+        ],
       ),
-      child: Column(children: [
-        Row(children: [
-          const Expanded(flex: 5, child: SizedBox()),
-          Expanded(flex: 4, child: head('ev.pay.cmpFree'.tr())),
-          Expanded(flex: 4, child: head('Premium', color: EvenlyColors.breath)),
-        ]),
-        const SizedBox(height: 6),
-        for (final (label, free, premium) in rows)
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 9),
-            decoration: const BoxDecoration(border: Border(top: BorderSide(color: EvenlyColors.lineSoft))),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
-              Expanded(flex: 5, child: Text(label, style: EvenlyText.caption.copyWith(color: EvenlyColors.text))),
-              Expanded(flex: 4, child: Text(free, style: EvenlyText.small, textAlign: TextAlign.center)),
-              Expanded(
-                flex: 4,
-                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  const Icon(Icons.check_circle_rounded, size: 16, color: EvenlyColors.breath),
-                  const SizedBox(width: 4),
-                  Flexible(child: Text(premium, style: EvenlyText.small.copyWith(color: EvenlyColors.breath, fontWeight: FontWeight.w800))),
-                ]),
-              ),
-            ]),
+    );
+    return Column(
+      children: [
+        row(
+          const SizedBox(),
+          Text('ev.pay.cmpFree'.tr(), style: GlassType.strong(14).copyWith(color: GlassColors.textSoft)),
+          Text('ev.profile.premium'.tr(), style: GlassType.strong(14).copyWith(color: GlassColors.amber)),
+        ),
+        for (final (label, free, premium) in rows) ...[
+          const Divider(height: 1, color: Color(0x1FEDF7F0)),
+          row(
+            Text(label, style: GlassType.strong(14)),
+            Text(free, style: GlassType.soft),
+            Text(premium, style: GlassType.strong(14).copyWith(color: GlassColors.amber)),
           ),
-      ]),
+        ],
+      ],
     );
   }
 }
 
-/// Güven satırı: gerçek bilgiler (uydurma yorum veya kullanıcı sayısı yok).
-class _TrustRow extends StatelessWidget {
-  const _TrustRow();
+/// Gerçek bilgiler (uydurma yorum veya kullanıcı sayısı yok).
+class _TrustList extends StatelessWidget {
+  const _TrustList();
 
   @override
-  Widget build(BuildContext context) {
-    Widget item(IconData icon, String key) => Expanded(
-          child: Column(children: [
-            Icon(icon, size: 20, color: EvenlyColors.move),
-            const SizedBox(height: 4),
-            Text(key.tr(), style: EvenlyText.small, textAlign: TextAlign.center),
-          ]),
-        );
-    return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-      item(Icons.medical_services_outlined, 'ev.pay.trustPhysio'),
-      item(Icons.event_busy_rounded, 'ev.pay.trustCancel'),
-      item(Icons.lock_outline_rounded, 'ev.pay.trustPrivacy'),
-    ]);
-  }
+  Widget build(BuildContext context) => Column(
+    children: [
+      for (final (icon, key) in const [
+        (Icons.medical_services_outlined, 'ev.pay.trustPhysio'),
+        (Icons.event_available_rounded, 'ev.pay.trustCancel'),
+        (Icons.lock_outline_rounded, 'ev.pay.trustPrivacy'),
+      ])
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 7),
+          child: Row(
+            children: [
+              Icon(icon, size: 22, color: GlassColors.mint),
+              const SizedBox(width: 14),
+              Expanded(child: Text(key.tr(), style: GlassType.strong(15))),
+            ],
+          ),
+        ),
+    ],
+  );
 }

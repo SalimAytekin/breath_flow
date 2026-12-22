@@ -2136,7 +2136,10 @@
       "cmpMind": "Atmung und Klänge",
       "trustPhysio": "Physiotherapeutisch entwickelt",
       "trustCancel": "Jederzeit kündbar",
-      "trustPrivacy": "Kamerabilder verlassen dein Gerät nicht"
+      "trustPrivacy": "Kamerabilder verlassen dein Gerät nicht",
+      "celebrateTitle": "Premium ist aktiv",
+      "celebrateBody": "Danke dir. Das alles steht dir jetzt unbegrenzt offen:",
+      "celebrateGo": "Weiter"
     },
     "sleep": {
       "title": "Sleep",

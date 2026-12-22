@@ -421,39 +421,30 @@ class ScreeningQuestions extends StatelessWidget {
 Future<ScreeningResult?> showScreeningSheet(BuildContext context) {
   final yes = <ScreeningQ>{};
   var cleared = false;
-  return showModalBottomSheet<ScreeningResult>(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: EvenlyColors.surface,
-    shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(28))),
+  return showEvSheet<ScreeningResult>(
+    context,
     builder:
         (ctx) => StatefulBuilder(
           builder:
-              (ctx, set) => SafeArea(
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(ctx).height * 0.9),
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        ScreeningQuestions(
-                          yes: yes,
-                          cleared: cleared,
-                          onToggle: (q) => set(() => yes.contains(q) ? yes.remove(q) : yes.add(q)),
-                          onCleared: (v) => set(() => cleared = v),
-                        ),
-                        const SizedBox(height: 14),
-                        EvButton(
-                          'ev.common.save'.tr(),
-                          onPressed: () {
-                            final r = evaluateScreening(yes);
-                            Navigator.pop(ctx, r == ScreeningResult.needsClearance && cleared ? ScreeningResult.cleared : r);
-                          },
-                        ),
-                      ],
+              (ctx, set) => SingleChildScrollView(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    ScreeningQuestions(
+                      yes: yes,
+                      cleared: cleared,
+                      onToggle: (q) => set(() => yes.contains(q) ? yes.remove(q) : yes.add(q)),
+                      onCleared: (v) => set(() => cleared = v),
                     ),
-                  ),
+                    const SizedBox(height: 14),
+                    EvButton(
+                      'ev.common.save'.tr(),
+                      onPressed: () {
+                        final r = evaluateScreening(yes);
+                        Navigator.pop(ctx, r == ScreeningResult.needsClearance && cleared ? ScreeningResult.cleared : r);
+                      },
+                    ),
+                  ],
                 ),
               ),
         ),

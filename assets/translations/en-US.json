@@ -2149,7 +2149,10 @@
       "cmpMind": "Breathing and sounds",
       "trustPhysio": "Designed by a physiotherapist",
       "trustCancel": "Cancel anytime",
-      "trustPrivacy": "Camera images never leave your device"
+      "trustPrivacy": "Camera images never leave your device",
+      "celebrateTitle": "Premium is on",
+      "celebrateBody": "Thank you. All of this is now yours without limits:",
+      "celebrateGo": "Continue"
     },
     "sleep": {
       "title": "Sleep",

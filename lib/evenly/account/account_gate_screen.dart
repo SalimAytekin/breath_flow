@@ -10,6 +10,7 @@ import '../../core/analytics/analytics_service.dart';
 import '../../providers/auth_provider.dart';
 import '../../widgets/legal_dialogs.dart';
 import '../assets/evenly_assets.dart';
+import '../glass/evenly_glass.dart';
 import '../theme/evenly_theme.dart';
 import '../widgets/evenly_widgets.dart';
 
@@ -33,6 +34,7 @@ class _AccountGateScreenState extends State<AccountGateScreen> {
   final _password = TextEditingController();
   bool _signup = true;
   bool _consent = false;
+
   /// Vücut bilgilerinin hesapta saklanmasına açık rıza: isteğe bağlı, boş başlar.
   bool _metricsConsent = false;
   bool _obscure = true;
@@ -60,13 +62,14 @@ class _AccountGateScreenState extends State<AccountGateScreen> {
     final pass = _password.text;
     setState(() {
       _info = null;
-      _localError = !_emailRe.hasMatch(email)
-          ? 'ev.account.invalidEmail'.tr()
-          : pass.length < 6
+      _localError =
+          !_emailRe.hasMatch(email)
+              ? 'ev.account.invalidEmail'.tr()
+              : pass.length < 6
               ? 'ev.account.shortPassword'.tr()
               : (_signup && !_consent)
-                  ? 'ev.account.consentNeeded'.tr()
-                  : null;
+              ? 'ev.account.consentNeeded'.tr()
+              : null;
     });
     if (_localError != null) return;
     FocusScope.of(context).unfocus();
@@ -114,43 +117,53 @@ class _AccountGateScreenState extends State<AccountGateScreen> {
   }
 
   void _mode(bool signup) => setState(() {
-        _signup = signup;
-        _localError = null;
-        _info = null;
-      });
+    _signup = signup;
+    _localError = null;
+    _info = null;
+  });
 
   @override
   Widget build(BuildContext context) {
     final auth = context.watch<AuthProvider>();
     final error = _localError ?? auth.errorMessage;
-    final link = EvenlyText.small.copyWith(color: EvenlyColors.move, fontWeight: FontWeight.w800, decoration: TextDecoration.underline);
-    return Theme(
-      data: EvenlyTheme.dark,
-      child: Scaffold(
-        backgroundColor: EvenlyColors.background,
-        body: EvBackground(
-          child: SafeArea(
-            child: AutofillGroup(
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 16, EvenlySpace.page, 24),
+    final link = GlassType.strong(14).copyWith(color: GlassColors.mintText, decoration: TextDecoration.underline);
+    return EvPage(
+      title: '',
+      showBack: false,
+      behindBar: true,
+      child: AutofillGroup(
+        child: ListView(
+          padding: const EdgeInsets.only(bottom: 28),
+          keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+          children: [
+            EvSceneHeader(
+              EvenlyAssets.onboardingHero.path,
+              height: EvSceneHeader.fit(context, share: 0.36, max: 330),
+              alignment: const Alignment(0, -0.8),
+              textFrom: 0.68,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(
-                    height: 170,
-                    child: EvArt(EvenlyAssets.onboardingHero,
-                        fallbackIcon: Icons.person_rounded, radius: BorderRadius.circular(EvenlySpace.radiusCard)),
-                  ),
-                  const SizedBox(height: 22),
-                  Text(_signup ? 'ev.account.title'.tr() : 'ev.account.loginTitle'.tr(), style: EvenlyText.title),
-                  const SizedBox(height: 8),
-                  Text('ev.account.sub'.tr(), style: EvenlyText.body),
+                  Text(_signup ? 'ev.account.title'.tr() : 'ev.account.loginTitle'.tr(), style: GlassType.hero),
+                  const SizedBox(height: 6),
+                  Text('ev.account.sub'.tr(), style: GlassType.body.copyWith(fontSize: 16)),
                   const SizedBox(height: 18),
-                  Row(
+                  Wrap(
+                    spacing: 8,
+                    runSpacing: 8,
                     children: [
                       EvChip('ev.account.signupTab'.tr(), selected: _signup, onTap: () => _mode(true)),
-                      const SizedBox(width: 8),
                       EvChip('ev.account.loginTab'.tr(), selected: !_signup, onTap: () => _mode(false)),
                     ],
                   ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
                   const SizedBox(height: 16),
                   TextField(
                     controller: _email,
@@ -158,7 +171,7 @@ class _AccountGateScreenState extends State<AccountGateScreen> {
                     autofillHints: const [AutofillHints.email],
                     textInputAction: TextInputAction.next,
                     autocorrect: false,
-                    style: EvenlyText.body.copyWith(color: EvenlyColors.text),
+                    style: GlassType.body.copyWith(fontSize: 16, color: EvenlyColors.text),
                     decoration: _field('ev.account.email'.tr(), Icons.mail_outline_rounded),
                   ),
                   const SizedBox(height: 12),
@@ -168,14 +181,14 @@ class _AccountGateScreenState extends State<AccountGateScreen> {
                     autofillHints: [_signup ? AutofillHints.newPassword : AutofillHints.password],
                     textInputAction: TextInputAction.done,
                     onSubmitted: (_) => _submit(),
-                    style: EvenlyText.body.copyWith(color: EvenlyColors.text),
+                    style: GlassType.body.copyWith(fontSize: 16, color: EvenlyColors.text),
                     decoration: _field(
                       'ev.account.password'.tr(),
                       Icons.lock_outline_rounded,
                       hint: _signup ? 'ev.account.passwordHint'.tr() : null,
                       suffix: IconButton(
                         onPressed: () => setState(() => _obscure = !_obscure),
-                        icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined, color: EvenlyColors.textMuted),
+                        icon: Icon(_obscure ? Icons.visibility_outlined : Icons.visibility_off_outlined, color: GlassColors.textSoft),
                         tooltip: 'ev.account.showPassword'.tr(),
                       ),
                     ),
@@ -185,7 +198,7 @@ class _AccountGateScreenState extends State<AccountGateScreen> {
                       alignment: Alignment.centerRight,
                       child: TextButton(
                         onPressed: auth.isLoading ? null : _forgot,
-                        child: Text('ev.account.forgot'.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.move)),
+                        child: Text('ev.account.forgot'.tr(), style: GlassType.strong(14).copyWith(color: GlassColors.mintText)),
                       ),
                     ),
                   if (_signup) ...[
@@ -200,27 +213,32 @@ class _AccountGateScreenState extends State<AccountGateScreen> {
                           children: [
                             Checkbox(
                               value: _consent,
-                              activeColor: EvenlyColors.move,
-                              checkColor: EvenlyColors.onMove,
+                              activeColor: GlassColors.mint,
+                              checkColor: GlassColors.onMint,
                               onChanged: (v) => setState(() => _consent = v ?? false),
                             ),
                             Expanded(
                               child: Padding(
-                                padding: const EdgeInsets.only(top: 12),
+                                padding: const EdgeInsets.only(top: 13),
                                 child: Text.rich(
-                                  TextSpan(style: EvenlyText.small.copyWith(color: EvenlyColors.textBody), children: [
-                                    TextSpan(text: 'ev.account.consent1'.tr()),
-                                    TextSpan(
+                                  TextSpan(
+                                    style: GlassType.body.copyWith(fontSize: 14),
+                                    children: [
+                                      TextSpan(text: 'ev.account.consent1'.tr()),
+                                      TextSpan(
                                         text: 'ev.account.terms'.tr(),
                                         style: link,
-                                        recognizer: TapGestureRecognizer()..onTap = () => showTermsOfUseDialog(context)),
-                                    TextSpan(text: 'ev.account.consent2'.tr()),
-                                    TextSpan(
+                                        recognizer: TapGestureRecognizer()..onTap = () => showTermsOfUseDialog(context),
+                                      ),
+                                      TextSpan(text: 'ev.account.consent2'.tr()),
+                                      TextSpan(
                                         text: 'ev.account.privacy'.tr(),
                                         style: link,
-                                        recognizer: TapGestureRecognizer()..onTap = () => showPrivacyPolicyDialog(context)),
-                                    TextSpan(text: 'ev.account.consent3'.tr()),
-                                  ]),
+                                        recognizer: TapGestureRecognizer()..onTap = () => showPrivacyPolicyDialog(context),
+                                      ),
+                                      TextSpan(text: 'ev.account.consent3'.tr()),
+                                    ],
+                                  ),
                                 ),
                               ),
                             ),
@@ -240,42 +258,32 @@ class _AccountGateScreenState extends State<AccountGateScreen> {
                         children: [
                           Checkbox(
                             value: _metricsConsent,
-                            activeColor: EvenlyColors.move,
-                            checkColor: EvenlyColors.onMove,
+                            activeColor: GlassColors.mint,
+                            checkColor: GlassColors.onMint,
                             onChanged: (v) => setState(() => _metricsConsent = v ?? false),
                           ),
                           Expanded(
                             child: Padding(
-                              padding: const EdgeInsets.only(top: 12),
-                              child: Text('ev.account.metricsConsent'.tr(), style: EvenlyText.small.copyWith(color: EvenlyColors.textBody)),
+                              padding: const EdgeInsets.only(top: 13),
+                              child: Text('ev.account.metricsConsent'.tr(), style: GlassType.body.copyWith(fontSize: 14)),
                             ),
                           ),
                         ],
                       ),
                     ),
                   ),
-                  if (error != null) ...[
-                    const SizedBox(height: 10),
-                    Text(error, style: EvenlyText.small.copyWith(color: EvenlyColors.danger)),
-                  ],
-                  if (_info != null) ...[
-                    const SizedBox(height: 10),
-                    Text(_info!, style: EvenlyText.small.copyWith(color: EvenlyColors.move)),
-                  ],
+                  if (error != null) ...[const SizedBox(height: 10), Text(error, style: GlassType.strong(14).copyWith(color: EvenlyColors.danger))],
+                  if (_info != null) ...[const SizedBox(height: 10), Text(_info!, style: GlassType.strong(14).copyWith(color: GlassColors.mintText))],
                   const SizedBox(height: 18),
-                  EvButton(
-                    _signup ? 'ev.account.submitSignup'.tr() : 'ev.account.submitLogin'.tr(),
-                    onPressed: auth.isLoading ? null : _submit,
-                  ),
+                  EvButton(_signup ? 'ev.account.submitSignup'.tr() : 'ev.account.submitLogin'.tr(), onPressed: auth.isLoading ? null : _submit),
                   const SizedBox(height: 16),
-                  Row(children: [
-                    const Expanded(child: Divider(color: EvenlyColors.line)),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: Text('ev.account.or'.tr(), style: EvenlyText.small),
-                    ),
-                    const Expanded(child: Divider(color: EvenlyColors.line)),
-                  ]),
+                  Row(
+                    children: [
+                      const Expanded(child: Divider(color: Color(0x33EDF5EF))),
+                      Padding(padding: const EdgeInsets.symmetric(horizontal: 12), child: Text('ev.account.or'.tr(), style: GlassType.soft)),
+                      const Expanded(child: Divider(color: Color(0x33EDF5EF))),
+                    ],
+                  ),
                   const SizedBox(height: 16),
                   _GoogleButton(onPressed: auth.isLoading ? null : _google),
                   if (auth.isLoading) ...[
@@ -289,27 +297,14 @@ class _AccountGateScreenState extends State<AccountGateScreen> {
                 ],
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
   }
 
-  InputDecoration _field(String label, IconData icon, {String? hint, Widget? suffix}) => InputDecoration(
-        labelText: label,
-        hintText: hint,
-        prefixIcon: Icon(icon, color: EvenlyColors.textMuted),
-        suffixIcon: suffix,
-        filled: true,
-        fillColor: EvenlyColors.surface,
-        labelStyle: EvenlyText.caption,
-        hintStyle: EvenlyText.small,
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(EvenlySpace.radiusTile), borderSide: BorderSide.none),
-        enabledBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(EvenlySpace.radiusTile), borderSide: const BorderSide(color: EvenlyColors.line)),
-        focusedBorder: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(EvenlySpace.radiusTile), borderSide: const BorderSide(color: EvenlyColors.move)),
-      );
+  InputDecoration _field(String label, IconData icon, {String? hint, Widget? suffix}) =>
+      evFieldDecoration(label: label, icon: icon, hint: hint, suffix: suffix);
 }
 
 /// "Google ile devam et": Google marka yönergelerine yakın açık düğme.
@@ -334,7 +329,7 @@ class _GoogleButton extends StatelessWidget {
           children: [
             Image.asset('assets/evenly/brand/google_g.png', width: 20, height: 20),
             const SizedBox(width: 12),
-            Text('ev.account.google'.tr(), style: EvenlyText.bodyStrong.copyWith(color: const Color(0xFF1F1F1F))),
+            Flexible(child: Text('ev.account.google'.tr(), style: GlassType.strong(16).copyWith(color: const Color(0xFF1F1F1F), height: 1.2), textAlign: TextAlign.center)),
           ],
         ),
       ),

@@ -442,7 +442,7 @@ class EvPage extends StatelessWidget {
             const SizedBox(width: 8, height: 48),
           const SizedBox(width: 2),
           Expanded(
-            child: Semantics(header: true, child: Text(title ?? '', style: GlassType.strong(17), maxLines: 1, overflow: TextOverflow.ellipsis)),
+            child: Semantics(header: true, child: Text(title ?? '', style: GlassType.strong(17).copyWith(height: 1.2), maxLines: 2, overflow: TextOverflow.ellipsis)),
           ),
           ...?actions,
         ],

@@ -2136,7 +2136,10 @@
       "cmpMind": "Respiración y sonidos",
       "trustPhysio": "Diseñado por fisioterapeuta",
       "trustCancel": "Cancela cuando quieras",
-      "trustPrivacy": "Las imágenes de la cámara no salen de tu dispositivo"
+      "trustPrivacy": "Las imágenes de la cámara no salen de tu dispositivo",
+      "celebrateTitle": "Premium está activo",
+      "celebrateBody": "Gracias. Ahora tienes todo esto sin límites:",
+      "celebrateGo": "Continuar"
     },
     "sleep": {
       "title": "Sleep",

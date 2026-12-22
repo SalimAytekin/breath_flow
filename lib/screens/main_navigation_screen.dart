@@ -13,7 +13,8 @@ import '../core/analytics/analytics_service.dart';
 import '../providers/audio_provider.dart';
 import '../providers/premium_provider.dart';
 import '../services/payment_service.dart';
-import '../widgets/smart_premium_dialog.dart';
+import '../evenly/premium/premium_celebration.dart';
+import '../evenly/widgets/ev_sheet.dart';
 import '../evenly/glass/evenly_glass.dart';
 import '../evenly/shell/evenly_shell.dart';
 import '../evenly/intro/ev_intros.dart';
@@ -131,28 +132,16 @@ with TickerProviderStateMixin {
   }
   
   /// Premium süresi doldu dialog’u
-  void _showPremiumExpiredDialog() {
-    showDialog(
-      context: context,
-      builder: (c) => AlertDialog(
-        backgroundColor: EvenlyColors.surfaceHigh,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(EvenlySpace.radiusCard)),
-        title: Text('ev.pay.expiredTitle'.tr(), style: EvenlyText.subheading),
-        content: Text('ev.pay.expiredBody'.tr(), style: EvenlyText.body),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c), child: Text('ev.common.later'.tr())),
-          TextButton(
-            onPressed: () {
-              Navigator.pop(c);
-              EvenlyPaywall.open(context, source: 'expired');
-            },
-            child: Text('ev.pay.renew'.tr(), style: const TextStyle(color: EvenlyColors.breath, fontWeight: FontWeight.w700)),
-          ),
-        ],
-      ),
+  Future<void> _showPremiumExpiredDialog() async {
+    final renew = await showEvConfirm(
+      context,
+      title: 'ev.pay.expiredTitle'.tr(),
+      body: 'ev.pay.expiredBody'.tr(),
+      action: 'ev.pay.renew'.tr(),
+      cancel: 'ev.common.later'.tr(),
     );
+    if (renew == true && mounted) EvenlyPaywall.open(context, source: 'expired');
   }
-
 
   @override
   void didChangeDependencies() {
@@ -218,7 +207,7 @@ Widget build(BuildContext context) {
       if (premiumProvider.justPurchased) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
           if (mounted) {
-            PremiumCelebrationDialog.show(context);
+            showPremiumCelebration(context);
             // Bildirimi temizle
             premiumProvider.clearPurchaseNotification();
           }

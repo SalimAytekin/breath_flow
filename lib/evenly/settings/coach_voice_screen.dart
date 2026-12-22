@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../features/body/application/evenly_voice.dart';
-import '../theme/evenly_theme.dart';
+import '../glass/evenly_glass.dart';
 import '../widgets/evenly_widgets.dart';
 
 /// "Koç sesi": telefondaki seslerden birini dinleyip seçme. Seçim dil başına saklanır.
@@ -63,40 +63,33 @@ class _CoachVoiceScreenState extends State<CoachVoiceScreen> {
     final opts = _options;
     return EvPage(
       title: 'ev.voice.title'.tr(),
-      glow: EvenlyColors.coach,
-      child: opts == null
-          ? const Center(child: CircularProgressIndicator())
-          : ListView(
-              padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
-              children: [
-                Text('ev.voice.intro'.tr(), style: EvenlyText.body),
-                const SizedBox(height: 16),
-                _VoiceTile(
-                  label: 'ev.voice.default'.tr(),
-                  detail: 'ev.voice.defaultDetail'.tr(),
-                  selected: _selected == null,
-                  onTap: () => _choose(null),
-                ),
-                for (var i = 0; i < opts.length; i++) ...[
-                  const SizedBox(height: 10),
-                  _VoiceTile(
-                    label: 'ev.voice.n'.tr(args: ['${i + 1}']),
-                    // Google seslerinin insan adı yok (yalnız "tr-tr-x-cfs" gibi kodlar);
-                    // ürün sahibi teknik "internetsiz" notunu istemedi, yalnız uyarı gerekeni gösterilir.
-                    detail: [
-                      if (_isRecommended(opts[i])) 'ev.voice.recommended'.tr(),
-                      if (opts[i].online) 'ev.voice.online'.tr(),
-                    ].join(' · '),
-                    selected: _selected == opts[i].name,
-                    onTap: () => _choose(opts[i]),
-                  ),
-                ],
-                if (opts.isEmpty) ...[
+      child:
+          opts == null
+              ? const Center(child: CircularProgressIndicator())
+              : ListView(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 32),
+                children: [
+                  Text('ev.voice.intro'.tr(), style: GlassType.body),
                   const SizedBox(height: 16),
-                  Text('ev.voice.none'.tr(), style: EvenlyText.caption),
+                  _VoiceTile(
+                    label: 'ev.voice.default'.tr(),
+                    detail: 'ev.voice.defaultDetail'.tr(),
+                    selected: _selected == null,
+                    onTap: () => _choose(null),
+                  ),
+                  for (var i = 0; i < opts.length; i++) ...[
+                    _VoiceTile(
+                      label: 'ev.voice.n'.tr(args: ['${i + 1}']),
+                      // Google seslerinin insan adı yok (yalnız "tr-tr-x-cfs" gibi kodlar);
+                      // ürün sahibi teknik "internetsiz" notunu istemedi, yalnız uyarı gerekeni gösterilir.
+                      detail: [if (_isRecommended(opts[i])) 'ev.voice.recommended'.tr(), if (opts[i].online) 'ev.voice.online'.tr()].join(' · '),
+                      selected: _selected == opts[i].name,
+                      onTap: () => _choose(opts[i]),
+                    ),
+                  ],
+                  if (opts.isEmpty) ...[const SizedBox(height: 16), Text('ev.voice.none'.tr(), style: GlassType.soft)],
                 ],
-              ],
-            ),
+              ),
     );
   }
 }
@@ -113,27 +106,24 @@ class _VoiceTile extends StatelessWidget {
     return Semantics(
       selected: selected,
       button: true,
-      child: EvCard(
+      child: GlassTouch(
+        borderRadius: BorderRadius.circular(18),
         onTap: onTap,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        borderColor: selected ? EvenlyColors.coach : null,
-        child: Row(
-          children: [
-            Icon(selected ? Icons.radio_button_checked_rounded : Icons.radio_button_off_rounded,
-                color: selected ? EvenlyColors.coach : EvenlyColors.textMuted),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(label, style: EvenlyText.subheading),
-                  if (detail.isNotEmpty) const SizedBox(height: 2),
-                  if (detail.isNotEmpty) Text(detail, style: EvenlyText.caption),
-                ],
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          child: Row(
+            children: [
+              Icon(Icons.play_circle_outline_rounded, color: selected ? GlassColors.mint : GlassColors.textSoft, size: 32),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [Text(label, style: GlassType.strong(16)), if (detail.isNotEmpty) Text(detail, style: GlassType.soft)],
+                ),
               ),
-            ),
-            const Icon(Icons.play_circle_outline_rounded, color: EvenlyColors.textMuted),
-          ],
+              if (selected) const Icon(Icons.check_circle_rounded, color: GlassColors.mint, size: 24),
+            ],
+          ),
         ),
       ),
     );
