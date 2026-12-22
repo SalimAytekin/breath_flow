@@ -84,7 +84,7 @@ class _MindTabState extends State<MindTab> {
                   GlassSection('ev.mind.howNow'.tr()),
                   MindNeedRow(needs: MindCatalog.moods, selected: need.id, onPick: _pick),
                   // Kullanıcının kendi içeriği: yalnız doluysa çizilir.
-                  const MindRecents(),
+                  MindRecents(favoriteExercises: favs.$1, favoriteSounds: favs.$2),
                   if (hasFavs) ...[
                     GlassSection('ev.mind.favorites'.tr(), action: 'ev.mind.all'.tr(), onAction: () => open(const MindFavoritesScreen())),
                     MindFavoriteStrip(exercises: favs.$1, sounds: favs.$2),

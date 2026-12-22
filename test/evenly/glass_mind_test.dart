@@ -231,6 +231,18 @@ void main() {
     expect(find.byType(BreathSetupScreen), findsOneWidget);
   });
 
+  testWidgets('son yapılanlar yalnız favorilerle tamamen aynıysa gizlenir', (t) async {
+    // rich: aynı iki nefes favori ama yanında iki ses var → ikisi de görünür.
+    await _pump(t, _User.rich);
+    expect(find.text('Son yaptıkların'), findsOneWidget);
+    expect(find.descendant(of: find.byType(MindRecents), matching: find.text('Kutu Nefesi')), findsOneWidget);
+    final all = MindCatalog.exercises(), a = all[0], b = all[1], c = all[2];
+    expect(MindRecents.same([a, b], [b, a], const []), isTrue);
+    expect(MindRecents.same([a, b], [a, b, c], const []), isFalse);
+    expect(MindRecents.same([a, b, c], [a, b], const []), isFalse);
+    expect(MindRecents.same([a, b], [a, b], [MindCatalog.sounds().first]), isFalse);
+  });
+
   testWidgets('favoriler ve karışımlar yukarıda; favori düğmesi tekrar etmez', (t) async {
     await _pump(t, _User.rich);
     final strip = find.byType(MindFavoriteStrip);

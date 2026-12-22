@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -178,9 +179,16 @@ class MindFavoriteStrip extends StatelessWidget {
   );
 }
 
-/// Son yapılan nefesler (geçmişten, farklı olanlar, en çok 3). Yoksa çizilmez.
+/// Son yapılan nefesler (geçmişten, farklı olanlar, en çok 3). Favoriler
+/// çıkarılmaz; yalnız iki bölümün içeriği tamamen aynıysa bu bölüm çizilmez.
 class MindRecents extends StatelessWidget {
-  const MindRecents({super.key});
+  final List<BreathingExercise> favoriteExercises;
+  final List<SoundItem> favoriteSounds;
+  const MindRecents({super.key, this.favoriteExercises = const [], this.favoriteSounds = const []});
+
+  /// Sıra farkı sayılmaz.
+  static bool same(List<BreathingExercise> recent, List<BreathingExercise> exercises, List<SoundItem> sounds) =>
+      sounds.isEmpty && setEquals({for (final e in recent) e.type}, {for (final e in exercises) e.type});
 
   static List<BreathingExercise> recent(Iterable<SessionRecord> history, List<BreathingExercise> all) {
     final out = <BreathingExercise>[];
@@ -202,7 +210,7 @@ class MindRecents extends StatelessWidget {
       history = const [];
     }
     final items = recent(history, MindCatalog.exercises());
-    if (items.isEmpty) return const SizedBox.shrink();
+    if (items.isEmpty || same(items, favoriteExercises, favoriteSounds)) return const SizedBox.shrink();
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
