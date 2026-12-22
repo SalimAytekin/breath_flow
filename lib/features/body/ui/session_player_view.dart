@@ -173,6 +173,12 @@ String _setLine(SessionPlayerController c) => [
 /// İkincil bilgi (set, taraf, birim).
 TextStyle _info(double size) => EvenlyText.body.copyWith(fontSize: size, color: GlassColors.textSoft, height: 1.25);
 
+/// Set ve taraf: uzaktan okunur, ama sayaçtan ve hareket adından küçük kalır.
+TextStyle _setStyle(double height) => GlassType.strong(height < 520 ? 17 : (height < 660 ? 19 : 21)).copyWith(color: EvenlyColors.text, height: 1.2);
+
+/// Tekrarın nasıl sayıldığı (tempo ya da kamera).
+double _paceSize(double height) => height < 520 ? 15 : (height < 660 ? 17 : 18);
+
 /// Hareket ipucu: uzaktan okunur, sayaçtan sonra ikinci sırada. En çok iki satırdır;
 /// tek sözcük alta düşecekse ya da sığmayacaksa kesilmez, biraz küçülür.
 class _Cue extends StatelessWidget {
@@ -379,7 +385,10 @@ class _Move extends StatelessWidget {
                     SizedBox(height: gap * 0.4),
                   ],
                   _Name(name, _nameSize(name, h)),
-                  if (set.isNotEmpty) ...[SizedBox(height: gap * 0.4), Text(set, style: _info(17), textAlign: TextAlign.center)],
+                  if (set.isNotEmpty) ...[
+                    SizedBox(height: gap * 0.4),
+                    FittedBox(fit: BoxFit.scaleDown, child: Text(set, style: _setStyle(h), textAlign: TextAlign.center, maxLines: 1)),
+                  ],
                   SizedBox(height: gap),
                   if (reps)
                     _Number('${c.reps}', big, unit: '/ ${c.dosage.amount}')
@@ -388,7 +397,7 @@ class _Move extends StatelessWidget {
                   if (reps)
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(c.cameraReps ? 'ev.player.coachCounting'.tr() : 'ev.player.paced'.tr(), style: _info(h < 520 ? 14 : 16)),
+                      child: Text(c.cameraReps ? 'ev.player.coachCounting'.tr() : 'ev.player.paced'.tr(), style: _info(_paceSize(h)), maxLines: 1),
                     ),
                   SizedBox(height: gap),
                   _Cue(ex.cue.of(lang), h),
@@ -503,8 +512,9 @@ class _Rest extends StatelessWidget {
                       dosageLabel(it.dosage),
                       if (it.sets > 1) 'ev.player.setOf'.tr(args: ['${c.setIndex + 1}', '${it.sets}']),
                     ].join(' · '),
-                    style: _info(17),
+                    style: _info(small ? 17 : 18),
                     textAlign: TextAlign.center,
+                    maxLines: 2,
                   ),
                   if (it.adaptedFrom != null)
                     Text('ev.plan.adaptedFrom'.tr(args: [it.adaptedFrom!.name.of(lang)]), style: _info(13), textAlign: TextAlign.center),
@@ -542,7 +552,7 @@ class _Breath extends StatelessWidget {
               SizedBox(height: h * 0.012),
               _Name(name, math.min(34, _nameSize(name, h))),
               if (it.sets > 1 || it.dosage.perSide)
-                Text(_setLine(c), style: EvenlyText.body.copyWith(fontSize: 16, color: EvenlyColors.text), textAlign: TextAlign.center),
+                FittedBox(fit: BoxFit.scaleDown, child: Text(_setLine(c), style: _setStyle(h), textAlign: TextAlign.center, maxLines: 1)),
               Expanded(
                 child: LayoutBuilder(
                   builder:
