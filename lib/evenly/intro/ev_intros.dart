@@ -17,10 +17,9 @@ import 'ev_intro.dart';
 /// Görseller uygulamanın mevcut fotoğraflarıdır (çizim değil).
 abstract final class EvTabIntros {
   static EvIntroSpec? forTab(int tab) => switch (tab) {
-        EvenlyTabs.today => _today(),
-        EvenlyTabs.body => _body(),
         EvenlyTabs.mind => _mind(),
-        // Progress tanıtımı kaldırıldı: boş Progress zaten ne yapılacağını anlatıyor.
+        // Bugün ve Body tanıtımı kaldırıldı: tanışmanın "Planın hazır" ekranı aynı
+        // şeyi kullanıcının kendi planıyla anlatıyor. Boş Progress kendini açıklıyor.
         _ => null,
       };
 
@@ -66,43 +65,7 @@ abstract final class EvTabIntros {
         ],
       );
 
-  static EvIntroSpec _today() => EvIntroSpec(
-        id: 'today',
-        accent: EvenlyColors.move,
-        pages: [
-          EvIntroPage(
-            art: EvenlyAssets.todayHero,
-            overline: _t('today.o1'),
-            title: _t('today.t1'),
-            body: _t('today.b1'),
-            points: [
-              (Icons.play_circle_outline_rounded, _t('today.p1a')),
-              (Icons.flag_outlined, _t('today.p1b')),
-              (Icons.timer_outlined, _t('today.p2a')),
-            ],
-          ),
-        ],
-      );
-
-  static EvIntroSpec _body() => EvIntroSpec(
-        id: 'body',
-        accent: EvenlyColors.move,
-        pages: [
-          EvIntroPage(
-            art: EvenlyAssets.program('morning_opener'),
-            overline: _t('body.o1'),
-            title: _t('body.t1'),
-            body: _t('body.b1'),
-            points: [
-              (Icons.track_changes_rounded, _t('body.p1a')),
-              (Icons.accessibility_new_rounded, _t('body.p1b')),
-              (Icons.menu_book_rounded, _t('body.p2a')),
-            ],
-          ),
-        ],
-      );
-
-  /// Ağrı / rahatsızlık bilgisi: Body tanıtımından çıkarıldı, ilk antrenman
+  /// Ağrı / rahatsızlık bilgisi: ilk antrenman
   /// başlarken (ilk kullanım anında) bir kez gösterilir. Uyarı kaybolmaz.
   static EvIntroSpec safety() => EvIntroSpec(
         id: 'safety',

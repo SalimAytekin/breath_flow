@@ -13,6 +13,8 @@ import '../core/analytics/analytics_service.dart';
 import '../providers/audio_provider.dart';
 import '../providers/premium_provider.dart';
 import '../services/payment_service.dart';
+import '../features/body/application/first_session.dart';
+import '../features/body/ui/body_common.dart' show openJourneySession;
 import '../evenly/premium/premium_celebration.dart';
 import '../evenly/widgets/ev_sheet.dart';
 import '../evenly/glass/evenly_glass.dart';
@@ -63,6 +65,13 @@ with TickerProviderStateMixin {
     
     // 🔔 Premium süresi doldu kontrolü (uygulama açılışında)
     _checkPremiumExpired();
+
+    // "İlk antrenmanıma başla": tanışmadan doğrudan ilk antrenmanın önizlemesine.
+    if (FirstSession.take()) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) openJourneySession(context);
+      });
+    }
 
     // Kayıttan sonra ilk açılışta premium penceresi bir kez gösterilir.
     _maybeShowIntroPaywall().whenComplete(() => _maybeShowTabIntro(_selectedIndex));

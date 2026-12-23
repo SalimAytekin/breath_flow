@@ -541,10 +541,8 @@ final _cases = <String, _Case>{
   // Aşama 10
   'onb_splash': _Case(() => const DefaultTextStyle(style: TextStyle(decoration: TextDecoration.none), child: BeautifulSplashScreen()), fresh: true),
   'onb_start': _Case(() => const BodyOnboardingScreen(root: true), fresh: true),
-  for (var n = 1; n <= 7; n++)
+  for (var n = 1; n <= 6; n++)
     'onb_step$n': _Case(() => const BodyOnboardingScreen(root: true), fresh: true, act: (t) => _onbStep(t, n)),
-  'onb_intro_today': _Case(() => Builder(builder: (_) => EvIntroScreen(spec: EvTabIntros.forTab(EvenlyTabs.today)!)), fresh: true),
-  'onb_intro_body': _Case(() => Builder(builder: (_) => EvIntroScreen(spec: EvTabIntros.forTab(EvenlyTabs.body)!)), fresh: true),
   'onb_intro_mind': _Case(() => Builder(builder: (_) => EvIntroScreen(spec: EvTabIntros.forTab(EvenlyTabs.mind)!)), fresh: true),
 };
 
@@ -657,15 +655,23 @@ Future<void> _onbStep(WidgetTester t, int n) async {
         await t.pump();
       }
     }
+    if (i == 2) {
+      for (final k in ['ev.exp.newcomer', 'ev.onb.active0']) {
+        await t.ensureVisible(find.text(k.tr()));
+        await t.pump();
+        await t.tap(find.text(k.tr()));
+        await t.pump();
+      }
+    }
+    if (i == 4) {
+      await t.tap(find.text('ev.eq.dumbbell'.tr()));
+      await t.pump();
+    }
     if (i == 5) {
-      await t.tap(find.text('ev.sex.female'.tr()));
-      await t.pump();
-      final w = find.text('ev.onb.targetWeight'.tr());
-      await t.scrollUntilVisible(w, 150, scrollable: find.byType(Scrollable).last);
-      await t.ensureVisible(w);
-      await t.pump();
-      await t.tap(find.byTooltip('-1').last);
-      await t.pump();
+      for (var k = 0; k < 6; k++) {
+        await t.drag(find.byType(Scrollable).last, const Offset(0, -600));
+        await t.pump(const Duration(milliseconds: 300));
+      }
     }
     await t.tap(find.byType(EvButton).last);
     await t.pump();

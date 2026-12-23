@@ -6,28 +6,28 @@ import 'package:provider/provider.dart';
 
 import '../../../evenly/account/account_gate_screen.dart';
 import '../../../evenly/assets/evenly_assets.dart';
+import '../../../evenly/onboarding/welcome_media.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/glass/evenly_glass.dart';
-import '../../../evenly/widgets/ev_sheet.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../providers/user_preferences_provider.dart';
 import '../application/body_state.dart';
-import '../application/journey_reminder.dart';
+import '../application/first_session.dart';
 import '../domain/body_models.dart';
 import '../domain/journey.dart';
 import '../domain/journey_v2/engine.dart' show JourneyUser;
 import '../domain/journey_v2/screening.dart';
 import 'body_common.dart';
-import 'gains_widgets.dart';
 import 'journey_v2_widgets.dart' show ScreeningQuestions, SeenToEnd, screeningConfirmLabel;
 import '../../../core/analytics/analytics_service.dart';
 import 'journey_widgets.dart';
 import 'body_labels.dart';
-import 'coach_message_widgets.dart' show applyJourneyReminder;
+import 'plan_ready_view.dart';
 import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
-/// "Koçunla tanış": sağlık anketi değil, kişiselleştirme. Tıbbi soru yok;
-/// kısa bir genel güvenlik bilgisi var. Sonunda ilk seansa yönlendirir.
+/// Tanışma: karşılama, hedef, deneyim, süre ve gün, ekipman ve tercihler,
+/// sağlık kontrolü, hazır plan. Boy, kilo, yaş ve cinsiyet burada sorulmaz
+/// ([BodyInfoScreen], isteğe bağlı); hatırlatma izni ilk antrenmandan sonra istenir.
 class BodyOnboardingScreen extends StatefulWidget {
   /// Uygulamanın ilk ekranı olarak açıldıysa (geri dönülecek sayfa yok):
   /// bitince sayfa kapatılmaz, uygulama girişi hesap ekranına geçer.
@@ -42,14 +42,16 @@ class BodyOnboardingScreen extends StatefulWidget {
 }
 
 class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
-  static const _steps = 8;
-  static const _safetyStepIndex = 6;
+  /// Adımların Analytics adları; yalnız ekranın adı, cevap değil.
+  static const _stepIds = ['welcome', 'goal', 'experience', 'schedule', 'equipment', 'safety_check', 'plan'];
+  static final _steps = _stepIds.length;
+  static const _safetyStepIndex = 5;
   final _page = PageController();
   int _i = 0;
 
   final List<Goal> _goals = [];
-  Experience _exp = Experience.newcomer;
-  int _active = 0;
+  Experience? _exp;
+  int? _active;
   int _minutes = 20;
 
   /// Seçilen antrenman günleri (1 = Pazartesi), sıralı.
@@ -66,29 +68,23 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   /// Sağlık sorularının tamamı ekrana geldi; gelmeden onaylanamaz.
   bool _screenSeen = false;
 
-  /// Kullanıcının gerçekten girdiği ölçüler; dokunulmayan varsayılan kaydedilmez.
-  final Set<String> _entered = {};
-
   ScreeningResult get _screening {
     final r = evaluateScreening(_screenYes);
     return r == ScreeningResult.needsClearance && _cleared ? ScreeningResult.cleared : r;
   }
 
-  Sex? _sex;
-  int _age = 30;
-  int _height = 168;
-  int _weight = 70;
-  int? _target;
-  bool _remind = true;
-  TimeOfDay _remindAt = const TimeOfDay(hour: 19, minute: 0);
+  /// Mevcut planı düzenleme: üçüncü hedef ve günlerin tek tek seçimi burada.
+  late final bool _editing;
+  int get _maxGoals => _editing ? 3 : 2;
 
-  bool get _losing => _goals.contains(Goal.loseWeight);
+  PlanReadyData? _ready;
 
   @override
   void initState() {
     super.initState();
-    if (widget.root) AnalyticsService.instance.logEvent('onboarding_step', {'step': 1, 'of': _steps});
+    _log(0);
     final p = context.read<BodyProfile>();
+    _editing = p.onboardingDone;
     if (p.onboardingDone) {
       _goals.addAll(p.goals);
       _exp = p.experience;
@@ -101,11 +97,6 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
         ..addAll(p.equipment);
       _prefs.addAll(p.preferences);
     }
-    _sex = p.sex;
-    if (p.age != null) _age = p.age!.clamp(16, 100);
-    if (p.heightCm != null) _height = p.heightCm!;
-    if (p.weightKg != null) _weight = p.weightKg!.round();
-    if (p.targetWeightKg != null) _target = p.targetWeightKg!.round();
   }
 
   @override
@@ -116,6 +107,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
 
   bool get _canNext => switch (_i) {
     1 => _goals.isNotEmpty,
+    2 => _exp != null && _active != null,
     _safetyStepIndex => _screenSeen,
     3 => _days >= 2 && _days <= 6,
     _ => true,
@@ -124,9 +116,11 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   void _go(int i) {
     // Kas hedefinde varsayılan 4 gün (kullanıcı seçmediyse).
     if (!_daysTouched && _goals.contains(Goal.buildMuscle) && _days == 3) _weekdays = List.of(JourneyPlanner.defaultWeekdays(4));
+    final back = i < _i;
+    if (i == _steps - 1) _ready = PlanReadyData.of(context, user: _user, screening: _screening, weekdays: List.of(_weekdays));
     setState(() => _i = i);
-    // Tanıtım hunisi: yalnız adım numarası (cevaplar gönderilmez).
-    if (widget.root) AnalyticsService.instance.logEvent('onboarding_step', {'step': i + 1, 'of': _steps});
+    _log(i, back: back);
+    if (i == _steps - 1) _event('onboarding_plan_ready');
     if (evReduceMotion(context)) {
       _page.jumpToPage(i);
     } else {
@@ -134,22 +128,23 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     }
   }
 
+  /// Tanışma hunisi: yalnız adım ve yön. Cevaplar, sağlık sonucu ve planın
+  /// içeriği hiçbir olayda gönderilmez.
+  void _log(int i, {bool back = false}) =>
+      _event('onboarding_step', {'step': i + 1, 'of': _steps, 'step_id': _stepIds[i], 'dir': back ? 'back' : 'forward'});
+
+  void _event(String name, [Map<String, Object>? params]) {
+    if (widget.root) AnalyticsService.instance.logEvent(name, params ?? const {});
+  }
+
   Future<void> _finish({required bool startNow}) async {
-    if (widget.root) AnalyticsService.instance.logEvent('onboarding_complete', {'start_now': startNow ? 1 : 0});
-    // İzin penceresi onboarding açıkken çıksın: profil kaydedilince bu ekran
-    // kapanır (ilk açılışta uygulama girişi hesap ekranına geçer).
-    await applyJourneyReminder(
-      context,
-      JourneyReminderPrefs(on: _remind, weekdays: _weekdays, hour: _remindAt.hour, minute: _remindAt.minute),
-      minutes: _minutes,
-    );
-    if (!mounted) return;
+    _event('onboarding_complete', {'start_now': startNow ? 1 : 0});
     final profile = context.read<BodyProfile>();
     final progress = context.read<BodyProgress>();
     profile
       ..goals = List.of(_goals)
-      ..experience = _exp
-      ..activeDays = _active
+      ..experience = _exp!
+      ..activeDays = _active!
       ..minutes = _minutes
       ..daysPerWeek = _days
       ..trainingDays = List.of(_weekdays)
@@ -157,20 +152,13 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
       ..preferences = Set.of(_prefs)
       ..onboardingDone = true;
     await profile.save();
-    if (_sex != null || _entered.isNotEmpty || _target != null) {
-      await profile.setMetrics(
-        weightKg: _entered.contains('weight') ? _weight.toDouble() : null,
-        heightCm: _entered.contains('height') ? _height : null,
-        age: _entered.contains('age') ? _age : null,
-        sex: _sex,
-        targetWeightKg: _losing && _target != null ? _targetKg.toDouble() : null,
-      );
-    }
     // Herkes kişisel yolculuğuyla başlar; hazır programlar kütüphanede kalır.
     await progress.startJourney();
     await progress.setScreening(_screening.name);
     if (!mounted) return;
     if (widget.root) {
+      // Ana ekran açılınca ilk antrenmanın önizlemesi gelir.
+      FirstSession.openOnHome = startNow;
       await context.read<UserPreferencesProvider>().setIsFirstLaunch(false);
       return;
     }
@@ -193,7 +181,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
         behindBar: true,
         showBack: !widget.root || _i > 0,
         actions: [
-          if (_i > 0)
+          if (_i > 0 && !last)
             Padding(padding: const EdgeInsets.only(right: 12), child: Text('ev.onb.step'.tr(args: ['$_i', '${_steps - 1}']), style: GlassType.soft)),
         ],
         bottom: last ? _finishButtons() : _nextButton(),
@@ -204,7 +192,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
               curve: Curves.easeOutCubic,
               alignment: Alignment.topCenter,
               child:
-                  _i == 0
+                  _i == 0 || last
                       ? const SizedBox(width: double.infinity)
                       : Padding(
                         padding: EdgeInsets.fromLTRB(EvenlySpace.page, MediaQuery.paddingOf(context).top + EvPage.barHeight, EvenlySpace.page, 0),
@@ -212,7 +200,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             GlassTrack(value: _i / (_steps - 1)),
-                            if (_i >= 2 && !last) _PlanPreview(goals: _goals, days: _days, minutes: _minutes, equipment: _eq),
+                            if (_i >= 3) _PlanPreview(goals: _goals, days: _days, minutes: _minutes, equipment: _eq),
                           ],
                         ),
                       ),
@@ -221,7 +209,15 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
               child: PageView(
                 controller: _page,
                 physics: const NeverScrollableScrollPhysics(),
-                children: [_intro(), _goalsStep(), _experienceStep(), _timeStep(), _gearStep(), _aboutYouStep(), _safetyStep(), _readyStep()],
+                children: [
+                  _intro(),
+                  _goalsStep(),
+                  _experienceStep(),
+                  _timeStep(),
+                  _gearStep(),
+                  _safetyStep(),
+                  _ready == null ? const SizedBox.shrink() : PlanReadyView(data: _ready!),
+                ],
               ),
             ),
           ],
@@ -230,38 +226,50 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     );
   }
 
-  Widget _nextButton() => widget.root && _i == 0 && !widget.signedIn
-      ? Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            _forwardButton(),
-            const SizedBox(height: 4),
-            EvTextButton('ev.onb.haveAccount'.tr(), onPressed: _login),
-          ],
-        )
-      : _forwardButton();
+  Widget _nextButton() =>
+      widget.root && _i == 0 && !widget.signedIn
+          ? Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [_forwardButton(), const SizedBox(height: 4), EvTextButton('ev.onb.haveAccount'.tr(), onPressed: _login)],
+          )
+          : _forwardButton();
 
   /// Mevcut hesap: tanışma soruları doldurulmadan giriş. Plan hesaptan gelir.
-  void _login() => Navigator.of(context).push(EvPageRoute(builder: (_) => const AccountGateScreen(login: true)));
+  void _login() {
+    _event('onboarding_existing_account');
+    Navigator.of(context).push(EvPageRoute(builder: (_) => const AccountGateScreen(login: true)));
+  }
 
   Widget _forwardButton() => EvButton(
-    _i == 0 ? 'ev.onb.start'.tr() : (_i == _safetyStepIndex ? screeningConfirmLabel(_screenYes) : 'ev.common.continue'.tr()),
+    _i == 0 ? 'ev.onb.makePlan'.tr() : (_i == _safetyStepIndex ? screeningConfirmLabel(_screenYes) : 'ev.common.continue'.tr()),
     onPressed: _canNext ? () => _go(_i + 1) : null,
   );
 
-  Widget _finishButtons() =>
-      widget.root
-          // İlk açılış: sıradaki adım hesap ekranı.
-          ? EvButton('ev.journey.begin'.tr(), onPressed: () => _finish(startNow: false))
-          : Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              EvButton('ev.onb.firstSession'.tr(), icon: Icons.play_arrow_rounded, onPressed: () => _finish(startNow: true)),
-              const SizedBox(height: 4),
-              EvButton('ev.onb.later'.tr(), kind: EvButtonKind.ghost, onPressed: () => _finish(startNow: false)),
-            ],
-          );
+  Widget _finishButtons() {
+    final blocked = _ready?.blocked ?? _screening.blocksSessions;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Güvenlik kontrolü engelliyorsa antrenman düğmesi hiç çıkmaz.
+        if (blocked)
+          EvButton('ev.plan.open'.tr(), onPressed: () => _finish(startNow: false))
+        else
+          EvButton('ev.plan.start'.tr(), icon: Icons.play_arrow_rounded, onPressed: () => _finish(startNow: true)),
+        const SizedBox(height: 4),
+        EvTextButton('ev.plan.full'.tr(), onPressed: _openFullPlan),
+        if (!widget.root && !blocked) EvTextButton('ev.onb.later'.tr(), onPressed: () => _finish(startNow: false)),
+      ],
+    );
+  }
+
+  void _openFullPlan() {
+    final d = _ready;
+    if (d == null) return;
+    _event('onboarding_plan_full');
+    Navigator.of(context).push(EvPageRoute(builder: (_) => FullPlanScreen(data: d)));
+  }
 
   Widget _frame({required String title, String? sub, required List<Widget> children}) => ListView(
     padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 22, EvenlySpace.page, 32),
@@ -310,52 +318,48 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     ),
   );
 
-  Widget _intro() => ListView(
-    padding: const EdgeInsets.only(bottom: 24),
-    children: [
-      EvSceneHeader(
-        EvenlyAssets.onboardingHero.path,
-        height: EvSceneHeader.fit(context, share: 0.68, max: 640),
-        textFrom: 0.63,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Image.asset('assets/evenly/brand/mark.png', width: 26, height: 26, excludeFromSemantics: true),
-                const SizedBox(width: 8),
-                Text('Evenly', style: GlassType.strong(17)),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Semantics(header: true, child: Text('ev.onb.hello'.tr(), style: GlassType.hero)),
-            const SizedBox(height: 8),
-            Text('ev.onb.helloSub'.tr(), style: GlassType.body),
-            const SizedBox(height: 20),
-            for (final (icon, k) in const [
-              (Icons.route_rounded, 'ev.onb.point1'),
-              (Icons.center_focus_strong_rounded, 'ev.onb.point2'),
-              (Icons.air_rounded, 'ev.onb.point3'),
-            ])
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Row(
-                  children: [
-                    Icon(icon, color: GlassColors.mint, size: 22),
-                    const SizedBox(width: 12),
-                    Expanded(child: Text(k.tr(), style: GlassType.strong(15.5))),
-                  ],
+  Widget _intro() {
+    final h = EvSceneHeader.fit(context, share: 0.78, max: 760);
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        Positioned(top: 0, left: 0, right: 0, child: WelcomeMedia(height: h)),
+        // Metin düğmelerin hemen üstünde durur; sığmazsa kaydırılır.
+        LayoutBuilder(
+          builder:
+              (context, c) => SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: c.maxHeight),
+                  child: Padding(
+                    padding: EdgeInsets.fromLTRB(EvenlySpace.page, MediaQuery.paddingOf(context).top + h * 0.3, EvenlySpace.page, 24),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Image.asset('assets/evenly/brand/mark.png', width: 26, height: 26, excludeFromSemantics: true),
+                            const SizedBox(width: 8),
+                            Text('Evenly', style: GlassType.strong(17)),
+                          ],
+                        ),
+                        const SizedBox(height: 12),
+                        Semantics(header: true, child: WordText('ev.onb.hello'.tr(), style: GlassType.hero.copyWith(fontSize: 36, height: 1.1))),
+                        const SizedBox(height: 12),
+                        Text('ev.onb.helloSub'.tr(), style: GlassType.body.copyWith(fontSize: 17, color: EvenlyColors.text)),
+                      ],
+                    ),
+                  ),
                 ),
               ),
-          ],
         ),
-      ),
-    ],
-  );
+      ],
+    );
+  }
 
   Widget _goalsStep() => _frame(
     title: 'ev.onb.goalsTitle'.tr(),
-    sub: 'ev.onb.goalsSub'.tr(),
+    sub: (_editing ? 'ev.onb.goalsSubEdit' : 'ev.onb.goalsSub').tr(),
     children: [
       for (var r = 0; r < Goal.values.length; r += 2)
         Padding(
@@ -382,7 +386,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
         setState(() {
           if (at >= 0) {
             _goals.remove(g);
-          } else if (_goals.length < 3) {
+          } else if (_goals.length < _maxGoals) {
             _goals.add(g);
           }
         });
@@ -419,24 +423,47 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
         ],
       ),
       const SizedBox(height: 28),
-      Text('ev.onb.daysTitle'.tr(), style: GlassType.section),
+      Text((_editing ? 'ev.onb.daysTitle' : 'ev.onb.daysCount').tr(), style: GlassType.section),
       const SizedBox(height: 12),
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          for (var d = 1; d <= 7; d++)
-            Expanded(child: Center(child: _DayToggle(label: weekdayShort(context, d), selected: _weekdays.contains(d), onTap: () => _toggleDay(d)))),
-        ],
-      ),
-      const SizedBox(height: 12),
-      Text(
-        _days < 2
-            ? 'ev.onb.daysMin'.tr()
-            : _days > 6
-            ? 'ev.onb.daysMax'.tr()
-            : 'ev.onb.daysPicked'.tr(args: ['$_days']),
-        style: GlassType.strong(16).copyWith(color: _days < 2 || _days > 6 ? GlassColors.amber : GlassColors.mintText),
-      ),
+      if (_editing) ...[
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            for (var d = 1; d <= 7; d++)
+              Expanded(
+                child: Center(child: _DayToggle(label: weekdayShort(context, d), selected: _weekdays.contains(d), onTap: () => _toggleDay(d))),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text(
+          _days < 2
+              ? 'ev.onb.daysMin'.tr()
+              : _days > 6
+              ? 'ev.onb.daysMax'.tr()
+              : 'ev.onb.daysPicked'.tr(args: ['$_days']),
+          style: GlassType.strong(16).copyWith(color: _days < 2 || _days > 6 ? GlassColors.amber : GlassColors.mintText),
+        ),
+      ] else ...[
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            for (var n = 2; n <= 6; n++)
+              EvChip(
+                'ev.onb.daysN'.tr(args: ['$n']),
+                selected: _days == n,
+                onTap:
+                    () => setState(() {
+                      _daysTouched = true;
+                      _weekdays = List.of(JourneyPlanner.defaultWeekdays(n));
+                    }),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        Text('ev.onb.daysSuggest'.tr(args: [_weekdays.map((d) => weekdayShort(context, d)).join(', ')]), style: GlassType.body),
+      ],
       const SizedBox(height: 8),
       Text((_goals.contains(Goal.buildMuscle) ? 'ev.onb.daysHintMuscle' : 'ev.onb.daysHint').tr(), style: GlassType.soft),
     ],
@@ -489,85 +516,35 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     ],
   );
 
-  /// Kalori tahmini için vücut bilgileri; kaydırıcılarla, klavyesiz.
-  Widget _aboutYouStep() => _frame(
-    title: 'ev.onb.aboutTitle'.tr(),
-    sub: 'ev.onb.aboutSub'.tr(),
-    children: [
-      Text('ev.onb.sex'.tr(), style: GlassType.strong(16.5)),
-      const SizedBox(height: 10),
-      Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: [for (final x in Sex.values) EvChip('ev.sex.${x.name}'.tr(), selected: _sex == x, onTap: () => setState(() => _sex = x))],
-      ),
-      const SizedBox(height: 22),
-      _MetricField(label: 'ev.onb.age'.tr(), value: _age, unit: 'ev.onb.ageUnit'.tr(), min: 16, max: 100, onChanged: (v) => _enter('age', () => _age = v)),
-      _MetricField(label: 'ev.onb.height'.tr(), value: _height, unit: 'cm', min: 120, max: 230, onChanged: (v) => _enter('height', () => _height = v)),
-      _MetricField(label: 'ev.onb.weight'.tr(), value: _weight, unit: 'kg', min: 35, max: 180, onChanged: (v) => _enter('weight', () => _weight = v)),
-      if (_losing)
-        _MetricField(
-          label: 'ev.onb.targetWeight'.tr(),
-          value: _targetKg,
-          unit: 'kg',
-          min: _targetMin,
-          max: _weight,
-          onChanged: (v) => setState(() => _target = v),
-        ),
-      if (_losing)
-        // Seçimden sonra da yer kaplar: kaybolup sayfayı kaydırmasın.
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: AnimatedOpacity(
-            opacity: _target == null ? 1 : 0,
-            duration: const Duration(milliseconds: 250),
-            child: Text('ev.onb.targetHint'.tr(), style: GlassType.soft.copyWith(color: GlassColors.amber)),
-          ),
-        ),
-    ],
-  );
-
   Widget _safetyStep() => SeenToEnd(
     onEnd: () {
       if (mounted && !_screenSeen) setState(() => _screenSeen = true);
     },
     child: _frame(
-    title: 'ev.onb.safetyTitle'.tr(),
-    children: [
-      for (final k in ['ev.onb.safety1', 'ev.onb.safety2', 'ev.onb.safety3'])
-        Padding(
-          padding: const EdgeInsets.only(bottom: 14),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Padding(padding: EdgeInsets.only(top: 1), child: Icon(Icons.info_outline_rounded, color: GlassColors.amber, size: 21)),
-              const SizedBox(width: 12),
-              Expanded(child: Text(k.tr(), style: GlassType.body.copyWith(color: EvenlyColors.text))),
-            ],
+      title: 'ev.onb.safetyTitle'.tr(),
+      children: [
+        for (final k in ['ev.onb.safety1', 'ev.onb.safety2', 'ev.onb.safety3'])
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(padding: EdgeInsets.only(top: 1), child: Icon(Icons.info_outline_rounded, color: GlassColors.amber, size: 21)),
+                const SizedBox(width: 12),
+                Expanded(child: Text(k.tr(), style: GlassType.body.copyWith(color: EvenlyColors.text))),
+              ],
+            ),
           ),
+        const SizedBox(height: 14),
+        ScreeningQuestions(
+          yes: _screenYes,
+          cleared: _cleared,
+          onToggle: (q) => setState(() => _screenYes.contains(q) ? _screenYes.remove(q) : _screenYes.add(q)),
+          onCleared: (v) => setState(() => _cleared = v),
         ),
-      const SizedBox(height: 14),
-      ScreeningQuestions(
-        yes: _screenYes,
-        cleared: _cleared,
-        onToggle: (q) => setState(() => _screenYes.contains(q) ? _screenYes.remove(q) : _screenYes.add(q)),
-        onCleared: (v) => setState(() => _cleared = v),
-      ),
-    ],
-  ),
+      ],
+    ),
   );
-
-  /// Girilen ya da daha önce kaydedilmiş kilo; yoksa null (varsayım kullanılmaz).
-  double? get _knownWeight => _entered.contains('weight') ? _weight.toDouble() : context.read<BodyProfile>().weightKg;
-
-  void _enter(String field, VoidCallback set) => setState(() {
-    _entered.add(field);
-    set();
-  });
-
-  /// Hedef kilo: varsayılan, mevcut kilonun %5'i kadar altı (sağlıklı ilk hedef).
-  int get _targetKg => (_target ?? (_weight * 0.95).round()).clamp(_targetMin, _weight);
-  int get _targetMin => (_weight * 0.7).round().clamp(35, _weight);
 
   void _toggleDay(int d) => setState(() {
     _daysTouched = true;
@@ -575,97 +552,19 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     _weekdays.sort();
   });
 
-  /// Yeni yolculuklar V2 ile kurulur: özet ekranı V2 planını gösterir.
-  JourneyPlan get _plan => journeyEngineV2(context).planView(
-    JourneyUser(
-      goals: _goals,
-      experience: _exp,
-      activeDays: _active,
+  /// Motorun göreceği kullanıcı. Kilo ve hedef kilo yalnız daha önce kaydedildiyse vardır.
+  JourneyUser get _user {
+    final p = context.read<BodyProfile>();
+    return JourneyUser(
+      goals: List.of(_goals),
+      experience: _exp!,
+      activeDays: _active!,
       minutes: _minutes,
       daysPerWeek: _days,
       equipment: Set.of(_eq),
       preferences: Set.of(_prefs),
-      weightKg: _knownWeight,
-      targetWeightKg: _losing && _target != null && _knownWeight != null ? _targetKg.toDouble() : null,
-    ),
-    screening: _screening.name,
-  );
-
-  /// Antrenman günlerinde hatırlatma: varsayılan açık; izin "Yolculuğa başla"da istenir.
-  Widget _reminderRow() {
-    final days = _weekdays.map((d) => weekdayShort(context, d)).join(', ');
-    final time = MaterialLocalizations.of(context).formatTimeOfDay(_remindAt, alwaysUse24HourFormat: true);
-    return GlassTouch(
-      borderRadius: BorderRadius.circular(18),
-      onTap:
-          _remind
-              ? () async {
-                final t = await showEvTimePicker(context, title: 'ev.reminder.tile'.tr(), initial: _remindAt, action: 'ev.sleep.pick'.tr());
-                if (t != null && mounted) setState(() => _remindAt = t);
-              }
-              : null,
-      child: Row(
-        children: [
-          const Icon(Icons.notifications_none_rounded, color: GlassColors.mint),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                WordText('ev.reminder.ask'.tr(), style: GlassType.strong(16)),
-                Text(_remind ? 'ev.reminder.askSub'.tr(args: [days, time]) : 'ev.reminder.off'.tr(), style: GlassType.soft),
-              ],
-            ),
-          ),
-          const SizedBox(width: 8),
-          Switch(value: _remind, activeColor: GlassColors.mint, onChanged: (v) => setState(() => _remind = v)),
-        ],
-      ),
-    );
-  }
-
-  Widget _readyStep() {
-    final plan = _plan;
-    final lang = evLang(context);
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 22, EvenlySpace.page, 32),
-      children: [
-        EvFadeIn(child: Semantics(header: true, child: Text('ev.journey.readyTitle'.tr(), style: GlassType.greeting))),
-        const SizedBox(height: 8),
-        EvFadeIn(delay: 80, child: Text('ev.journey.readySub'.tr(), style: GlassType.body)),
-        if (_screening.blocksSessions) ...[
-          const SizedBox(height: 18),
-          GlassPanel(
-            tone: GlassTone.amber,
-            shadow: false,
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(Icons.health_and_safety_outlined, color: GlassColors.amber, size: 24),
-                const SizedBox(width: 12),
-                Expanded(child: Text('ev.screen.blocked'.tr(), style: GlassType.body.copyWith(color: EvenlyColors.text))),
-              ],
-            ),
-          ),
-        ],
-        const SizedBox(height: 24),
-        EvFadeIn(delay: 160, child: JourneyOverview(plan: plan, weekdays: _weekdays)),
-        const SizedBox(height: 16),
-        EvFadeIn(
-          delay: 240,
-          child: Text('${'ev.journey.firstStep'.tr()}: ${'ev.check.firstStep'.tr(args: [plan.dayTitle(0).of(lang)])}', style: GlassType.body),
-        ),
-        if (_prefs.isNotEmpty || !_eq.contains(Equipment.none) || _eq.length > 1) ...[
-          const SizedBox(height: 6),
-          Text('ev.onb.adaptsNote'.tr(), style: GlassType.soft),
-        ],
-        const SizedBox(height: 28),
-        EvFadeIn(delay: 280, child: _reminderRow()),
-        const SizedBox(height: 28),
-        EvFadeIn(delay: 300, child: Text('ev.gain.titleAhead'.tr(), style: GlassType.section)),
-        const SizedBox(height: 10),
-        EvFadeIn(delay: 320, child: GainsTimelineCard(goals: List.of(_goals), showImprovement: false)),
-      ],
+      weightKg: p.weightKg,
+      targetWeightKg: p.targetWeightKg,
     );
   }
 }
@@ -777,63 +676,6 @@ class _DayToggle extends StatelessWidget {
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _MetricField extends StatelessWidget {
-  final String label;
-  final int value;
-  final String unit;
-  final int min;
-  final int max;
-  final ValueChanged<int> onChanged;
-  const _MetricField({required this.label, required this.value, required this.unit, required this.min, required this.max, required this.onChanged});
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(child: WordText(label, style: GlassType.strong(16.5))),
-              IconButton(
-                onPressed: value > min ? () => onChanged(value - 1) : null,
-                icon: const Icon(Icons.remove_circle_outline_rounded),
-                color: GlassColors.mint,
-                tooltip: '-1',
-              ),
-              ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 72),
-                child: Text('$value $unit', textAlign: TextAlign.center, style: GlassType.strong(19)),
-              ),
-              IconButton(
-                onPressed: value < max ? () => onChanged(value + 1) : null,
-                icon: const Icon(Icons.add_circle_outline_rounded),
-                color: GlassColors.mint,
-                tooltip: '+1',
-              ),
-            ],
-          ),
-          SliderTheme(
-            data: SliderTheme.of(context).copyWith(tickMarkShape: SliderTickMarkShape.noTickMark),
-            child: Slider(
-              value: value.toDouble(),
-              min: min.toDouble(),
-              max: max.toDouble(),
-              divisions: max - min,
-              activeColor: EvenlyColors.move,
-              inactiveColor: EvenlyColors.line,
-              label: '$value $unit',
-              semanticFormatterCallback: (v) => '${v.round()} $unit',
-              onChanged: (v) => onChanged(v.round()),
-            ),
-          ),
-        ],
       ),
     );
   }

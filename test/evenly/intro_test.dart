@@ -100,9 +100,9 @@ void main() {
     expect(find.text('İkinci'), findsNothing);
   });
 
-  test('Today ve Body tek sayfa, Mind etkileşimli kalır, Progress tanıtımı yok; kamera ayrı', () {
-    expect(EvTabIntros.forTab(EvenlyTabs.today)!.pages.length, 1);
-    expect(EvTabIntros.forTab(EvenlyTabs.body)!.pages.length, 1);
+  test('Bugün ve Body tanıtımı yok (tanışma zaten anlatır), Mind kalır; kamera ayrı', () {
+    expect(EvTabIntros.forTab(EvenlyTabs.today), isNull);
+    expect(EvTabIntros.forTab(EvenlyTabs.body), isNull);
     expect(EvTabIntros.forTab(EvenlyTabs.mind), isNotNull);
     expect(EvTabIntros.forTab(EvenlyTabs.progress), isNull);
     expect(EvTabIntros.forTab(4), isNull);
@@ -111,7 +111,7 @@ void main() {
     expect(EvTabIntros.camera().id, 'camera');
   });
 
-  test('Body tanıtımı kısa; ağrı bilgisi ilk antrenman anında ayrı ve kaybolmaz', () {
+  test('ağrı bilgisi ilk antrenman anında ayrı ve kaybolmaz', () {
     final safety = EvTabIntros.safety();
     expect(safety.id, 'safety');
     expect(safety.pages.single.points.length, 2);

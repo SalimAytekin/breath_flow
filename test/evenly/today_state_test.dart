@@ -22,10 +22,12 @@ void main() {
     bool missed = false,
     bool active = false,
     bool rec = false,
+    bool started = false,
   }) =>
       TodayInputs(
         onboardingDone: onboardingDone,
         onJourney: onJourney,
+        started: started,
         dueCheckpoint: due,
         checkpointPostponed: postponed,
         fullToday: full,
@@ -41,9 +43,14 @@ void main() {
     test('profil yoksa her şeyin önünde onboarding', () {
       expect(resolveToday(w(onboardingDone: false, due: 0, full: true)), TodayMain.onboarding);
     });
-    test('ilk gün: başlangıç testi birincil', () {
+    test('henüz antrenman yokken ilk antrenman kartı (test altında)', () {
       expect(resolveToday(w(due: 0)), TodayMain.baseline);
       expect(resolveToday(w(due: 0, rest: true, missed: true)), TodayMain.baseline);
+    });
+    test('ilk antrenmandan sonra bekleyen başlangıç testi günün sırasını bozmaz', () {
+      expect(resolveToday(w(due: 0, started: true, full: true)), TodayMain.completed);
+      expect(resolveToday(w(due: 0, started: true, rest: true)), TodayMain.rest);
+      expect(resolveToday(w(due: 0, started: true)), TodayMain.planned);
     });
     test('ertelenen başlangıç testi yeniden zorlanmaz', () {
       expect(resolveToday(w(due: 0, postponed: true)), TodayMain.planned);

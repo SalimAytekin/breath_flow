@@ -30,6 +30,7 @@ import 'package:breathe_flow/features/body/domain/checkpoint.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
 import 'package:breathe_flow/features/body/ui/checkpoint_screen.dart';
 import 'package:breathe_flow/features/body/ui/journey_widgets.dart';
+import 'package:breathe_flow/features/body/ui/body_info_screen.dart';
 import 'package:breathe_flow/features/body/ui/body_onboarding_screen.dart';
 import 'package:breathe_flow/features/body/ui/exercise_detail_screen.dart';
 import 'package:breathe_flow/features/body/ui/library_screen.dart';
@@ -320,6 +321,8 @@ void main() {
     'exerciseNeck': () => ExerciseDetailScreen(exercise: content.exercise('neck_side_bend')!),
     'preview': () => SessionPreviewScreen(program: content.program('upright_easy')!, sessionIndex: 0),
     'onboarding': () => const BodyOnboardingScreen(),
+    'onboardingRoot': () => const BodyOnboardingScreen(root: true),
+    'bodyInfo': () => const BodyInfoScreen(),
     'coachSetup': () => CoachSetupScreen(exercise: content.exercise('squat')!, spec: CoachSpecs.squat),
     'coachLive': () => LiveCoachScreen(exercise: content.exercise('squat')!, spec: CoachSpecs.squat, source: _QuietSource()),
     'coachResult': () => CoachResultScreen(exercise: content.exercise('squat')!, spec: CoachSpecs.squat, summary: _sampleSummary()),
@@ -332,7 +335,7 @@ void main() {
         completedItems: 6,
       ));
     },
-    for (final tab in [EvenlyTabs.today, EvenlyTabs.body, EvenlyTabs.mind])
+    for (final tab in [EvenlyTabs.mind])
       'intro$tab': () => Builder(builder: (_) => EvIntroScreen(spec: EvTabIntros.forTab(tab)!)),
     'introCamera': () => Builder(builder: (_) => EvIntroScreen(spec: EvTabIntros.camera())),
     'summary': () => SessionSummaryScreen(

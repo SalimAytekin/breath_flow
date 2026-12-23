@@ -7,6 +7,7 @@ import 'package:breathe_flow/evenly/shell/evenly_shell.dart';
 import 'package:breathe_flow/evenly/today/today_cards.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/application/session_resume.dart';
+import 'package:breathe_flow/features/body/ui/checkpoint_screen.dart';
 import 'package:breathe_flow/features/body/ui/journey_widgets.dart';
 import 'package:breathe_flow/features/body/ui/session_preview_screen.dart';
 import 'package:flutter/material.dart';
@@ -153,13 +154,18 @@ void main() {
       expect(find.byType(SessionPreviewScreen), findsOneWidget);
     });
 
-    testWidgets('başlangıç testi: sonra yap ertelenir, antrenman kartı gelir', (t) async {
+    testWidgets('ilk gün: antrenman önde, başlangıç testi altında isteğe bağlı', (t) async {
       await _pump(t, TodayCase.baseline);
-      expect(find.text('Teste başla'), findsOneWidget);
-      await t.tap(find.text('Sonra yap'));
-      await t.pump(const Duration(milliseconds: 700));
-      expect(find.text('Teste başla'), findsNothing);
+      final test = find.textContaining('Başlangıç testi');
       expect(find.byType(JourneyNextCard), findsOneWidget);
+      expect(test, findsOneWidget);
+      expect(t.getTopLeft(test).dy, greaterThan(t.getTopLeft(find.byType(JourneyNextCard)).dy));
+      await t.ensureVisible(test);
+      await t.pump();
+      await t.tap(test);
+      await t.pump();
+      await t.pump(const Duration(seconds: 1));
+      expect(find.byType(CheckpointScreen), findsOneWidget);
     });
 
     testWidgets('gün tamamlanınca onay işareti ve tek titreşim', (t) async {

@@ -558,7 +558,10 @@ class EvScene extends StatelessWidget {
   final String path;
   final double height;
   final Alignment alignment;
-  const EvScene(this.path, {super.key, this.height = 380, this.alignment = Alignment.topCenter});
+
+  /// Fotoğrafın üstüne, aynı ton ve sönme maskesiyle çizilen içerik (ör. sessiz video).
+  final Widget? overlay;
+  const EvScene(this.path, {super.key, this.height = 380, this.alignment = Alignment.topCenter, this.overlay});
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
@@ -582,6 +585,7 @@ class EvScene extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               SizedAssetImage(path, alignment: alignment, errorBuilder: (_, __, ___) => const SizedBox.shrink()),
+              if (overlay != null) overlay!,
               const DecoratedBox(
                 decoration: BoxDecoration(
                   backgroundBlendMode: BlendMode.multiply,

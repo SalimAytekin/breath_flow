@@ -59,8 +59,13 @@ class AnalyticsService {
     return true;
   }
 
+  /// Testler gerçekten gönderilecek (temizlenmiş) olayı buradan görür.
+  @visibleForTesting
+  static void Function(String event, Map<String, String> params)? debugSink;
+
   /// Event gönderme - Ana metod
   Future<void> logEvent(String eventName, Map<String, dynamic> parameters) async {
+    debugSink?.call(eventName, AnalyticsPrivacy.sanitize(parameters));
     if (_deferIfNotReady(() => logEvent(eventName, parameters))) return;
 
     try {

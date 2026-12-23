@@ -61,12 +61,12 @@ void main() {
 
   testWidgets('başlangıç testi beklerken de devam kartı görünür; test ikincil kalır', (tester) async {
     await pumpWith(tester, null, progress: await firstDay(tester));
-    expect(find.text('Başlangıç testi'), findsOneWidget, reason: 'devam kaydı yokken ilk gün testle başlar');
+    expect(find.textContaining('Başlangıç testi'), findsOneWidget, reason: 'ilk gün test isteğe bağlı durur');
 
     await pumpWith(tester, point(DateTime.now().subtract(const Duration(minutes: 3))), progress: await firstDay(tester));
     expect(find.text('Kaldığın yerden devam et (4/6)'), findsOneWidget);
     expect(find.text('Teste başla'), findsOneWidget);
-    expect(find.text('Başlangıç testi'), findsNothing);
+    expect(find.textContaining('Başlangıç testi'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 }

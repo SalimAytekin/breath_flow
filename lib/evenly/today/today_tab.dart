@@ -74,6 +74,7 @@ class _TodayTabState extends State<TodayTab> {
               final main = resolveToday(TodayInputs(
                 onboardingDone: profile.onboardingDone,
                 onJourney: progress.onJourney,
+                started: progress.journeyIndex > 0,
                 dueCheckpoint: due,
                 checkpointPostponed: CheckpointPostpone.instance.postponed(due),
                 fullToday: fullToday(progress, now),
@@ -105,6 +106,12 @@ class _TodayTabState extends State<TodayTab> {
                   else
                     page(TodayWeek(progress: progress, planned: profile.weekdays, goal: profile.daysPerWeek), top: 16),
                   page(_mainCard(context, main, due: due, active: active, rec: rec, quick: quick, resume: resume), top: onboarding ? 18 : GlassSpace.block),
+                  // Başlangıç testi isteğe bağlı: antrenmanın önüne geçmez, yapılana kadar burada durur.
+                  if (due == 0 && !onboarding && resume == null)
+                    page(
+                      GlassButton('ev.check.baselineShort'.tr(), kind: GlassButtonKind.quiet, icon: Icons.flag_rounded, onPressed: () => openCheckpoint(context, 0)),
+                      top: 10,
+                    ),
                   if (progress.onJourney && !onboarding) page(_CoachLine(main: main)),
                   // Ek program yolculukla birlikteyse ikinci büyük kart değil, kısa satır.
                   if (progress.onJourney && active != null) page(TodayExtraProgram(program: active), top: GlassSpace.block),
@@ -138,7 +145,7 @@ class _TodayTabState extends State<TodayTab> {
       case TodayMain.onboarding:
         return TodayMeetCard(onTap: () => openBodyOnboarding(context));
       case TodayMain.baseline:
-        return _CheckpointMain(week: 0);
+        return const JourneyNextCard();
       case TodayMain.checkpoint:
         return _CheckpointMain(week: due!);
       case TodayMain.completed:
@@ -246,7 +253,7 @@ class _CoachLine extends StatelessWidget {
   }
 }
 
-/// Başlangıç / kontrol testi ana görev: test birincil; "sonra" ve doğrudan
+/// Kontrol testi ana görev: test birincil; "sonra" ve doğrudan
 /// antrenman ikincil. Ertelenince test erişimi Progress ve yolculuk haritasında kalır.
 class _CheckpointMain extends StatelessWidget {
   final int week;
@@ -259,7 +266,7 @@ class _CheckpointMain extends StatelessWidget {
     return TodayStateCard(
       icon: Icons.flag_rounded,
       amber: true,
-      title: week == 0 ? 'ev.check.baselineTitle'.tr() : 'ev.check.dueTitle'.tr(),
+      title: 'ev.check.dueTitle'.tr(),
       body: 'ev.check.dueBody'.tr(args: ['$n']),
       primary: GlassButton('ev.check.begin'.tr(), kind: GlassButtonKind.amber, icon: Icons.flag_rounded, onPressed: () => openCheckpoint(context, week)),
       secondary: [

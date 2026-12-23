@@ -294,3 +294,92 @@ class _JourneyReminderTileState extends State<JourneyReminderTile> {
     );
   }
 }
+
+/// İlk antrenmanın sonucunda, bir kez: antrenman günlerinde hatırlatma.
+/// Bildirim izni yalnız "Hatırlat"a basınca istenir. Ayrı ekran ya da pencere
+/// değildir; cevaplanmadan da geçilebilir, bir sonraki sonuçta yeniden sorulur.
+class ReminderOffer extends StatefulWidget {
+  const ReminderOffer({super.key});
+
+  @override
+  State<ReminderOffer> createState() => _ReminderOfferState();
+}
+
+class _ReminderOfferState extends State<ReminderOffer> {
+  bool _show = false;
+  bool _busy = false;
+  String? _result;
+  TimeOfDay _at = const TimeOfDay(hour: 19, minute: 0);
+
+  @override
+  void initState() {
+    super.initState();
+    if (context.read<BodyProfile>().onboardingDone) {
+      JourneyReminderPrefs.asked().then((asked) {
+        if (mounted && !asked) setState(() => _show = true);
+      });
+    }
+  }
+
+  Future<void> _yes() async {
+    setState(() => _busy = true);
+    final next = JourneyReminderPrefs(on: true, weekdays: context.read<BodyProfile>().weekdays, hour: _at.hour, minute: _at.minute);
+    final p = await applyJourneyReminder(context, next);
+    if (mounted) setState(() => _result = (p.on ? 'ev.reminder.set' : 'ev.reminder.failed').tr());
+  }
+
+  Future<void> _no() async {
+    await const JourneyReminderPrefs().save();
+    if (mounted) setState(() => _show = false);
+  }
+
+  Future<void> _pick() async {
+    final t = await showEvTimePicker(context, title: 'ev.reminder.tile'.tr(), initial: _at, action: 'ev.sleep.pick'.tr());
+    if (t != null && mounted) setState(() => _at = t);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (!_show) return const SizedBox.shrink();
+    final days = context.read<BodyProfile>().weekdays.map((d) => weekdayShort(context, d)).join(', ');
+    final time = MaterialLocalizations.of(context).formatTimeOfDay(_at, alwaysUse24HourFormat: true);
+    return Padding(
+      padding: const EdgeInsets.only(top: 28),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Padding(padding: EdgeInsets.only(top: 2), child: Icon(Icons.notifications_none_rounded, color: GlassColors.mint, size: 24)),
+          const SizedBox(width: 14),
+          Expanded(
+            child:
+                _result != null
+                    ? Semantics(liveRegion: true, child: Text(_result!, style: GlassType.strong(16)))
+                    : Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        WordText('ev.reminder.ask'.tr(), style: GlassType.strong(16.5)),
+                        GlassTouch(
+                          borderRadius: BorderRadius.circular(12),
+                          onTap: _busy ? null : _pick,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 6),
+                            child: Text('ev.reminder.askSub'.tr(args: [days, time]), style: GlassType.body),
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Wrap(
+                          spacing: 8,
+                          runSpacing: 8,
+                          children: [
+                            EvChip('ev.reminder.yes'.tr(), selected: true, onTap: _busy ? () {} : _yes),
+                            EvChip('ev.reminder.later'.tr(), selected: false, onTap: _busy ? () {} : _no),
+                          ],
+                        ),
+                      ],
+                    ),
+          ),
+        ],
+      ),
+    );
+  }
+}

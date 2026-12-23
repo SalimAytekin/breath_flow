@@ -1343,7 +1343,7 @@
       "sessionLabel": "sesión",
       "perWeek": "por semana",
       "perWeekN": "{}× por semana",
-      "minutes": "minutos",
+      "minutes": "{} por sesión",
       "level": "nivel",
       "freeWeeks": "Primeras {} semanas gratis",
       "nextSession": "Sesión {}",
@@ -1360,7 +1360,28 @@
       "firstFree": "Primera sesión gratis",
       "firstUseFree": "Primer uso gratis",
       "lockedPreview": "La primera sesión de este programa era gratis. Puedes ver las sesiones; para continuar necesitas Premium.",
-      "viewProgram": "Ver programa"
+      "viewProgram": "Ver programa",
+      "first": "Tu primer entrenamiento",
+      "start": "Empezar mi primer entrenamiento",
+      "full": "Mi plan completo",
+      "open": "Ir a la app",
+      "moves": "Los ejercicios que te esperan",
+      "why": "Así dieron forma tus respuestas al plan",
+      "measure": "Tu primera medición: {}",
+      "measureIn": "en {} semanas",
+      "measureBody": "Unas pruebas cortas te muestran cuánto has avanzado. Para comparar, puedes hacer la prueba inicial desde la pantalla Hoy cuando quieras; no la necesitas para entrenar.",
+      "why_goal": "Tu semana se centra en: {}",
+      "why_time": "Tu primer entrenamiento dura {}",
+      "why_exp": "Las primeras {} semanas son la base; después la carga sube paso a paso",
+      "why_careful": "Un comienzo prudente: la carga sube más despacio",
+      "health": "Tus respuestas de salud",
+      "why_noGear": "Tu primer entrenamiento no necesita material",
+      "why_gear": "Lo usarás en {} ejercicios de tu primer entrenamiento",
+      "why_gear1": "Lo usarás en 1 ejercicio de tu primer entrenamiento",
+      "why_pref": "Cambió {} ejercicios de tu primer entrenamiento",
+      "why_pref1": "Cambió 1 ejercicio de tu primer entrenamiento",
+      "why_prefOk": "Todos los ejercicios de tu primer entrenamiento lo respetan",
+      "movesN": "{} ejercicios"
     },
     "pref": {
       "noJumping": "Sin saltos",
@@ -1663,13 +1684,10 @@
       "meetSub": "Personaliza tu plan en 2 minutos",
       "start": "Empecemos",
       "understood": "Entendido",
-      "hello": "Un plan de movimiento a tu medida",
-      "helloSub": "Sesiones diseñadas por un fisioterapeuta, en casa y a tu ritmo.",
-      "point1": "Un plan personal que avanza semana a semana",
-      "point2": "La cámara cuenta repeticiones en ejercicios compatibles",
-      "point3": "Respiración, sueño y sonidos relajantes",
+      "hello": "Tu entrenador personal de ejercicio",
+      "helloSub": "Ejercicios diseñados por un fisioterapeuta, tu plan de entrenamiento personal y un entrenador con cámara, todo en un solo lugar.",
       "goalsTitle": "¿Qué te trae por aquí?",
-      "goalsSub": "Elige hasta 3 objetivos. El primero será tu prioridad.",
+      "goalsSub": "Elige tu prioridad. Si quieres, añade un segundo objetivo.",
       "expTitle": "¿Qué experiencia tienes con el ejercicio?",
       "activeTitle": "¿Cuántos días por semana haces ejercicio ahora?",
       "active0": "Casi nunca",
@@ -1698,8 +1716,6 @@
       "readyTitle": "Tu plan está listo",
       "readySub": "Esta es nuestra propuesta según tus respuestas. Puedes cambiarla cuando quieras.",
       "recommended": "Recomendado para ti",
-      "adaptsNote": "Los ejercicios se adaptarán a tu equipamiento y preferencias.",
-      "firstSession": "Empezar mi primera sesión",
       "later": "Primero quiero mirar",
       "targetWeight": "Peso objetivo",
       "targetHint": "Fija tu objetivo con el control o +/−; la duración del plan depende de él.",
@@ -1711,7 +1727,11 @@
       "height": "Altura",
       "weight": "Peso",
       "step": "{} / {}",
-      "haveAccount": "Ya tengo cuenta"
+      "haveAccount": "Ya tengo cuenta",
+      "makePlan": "Crear mi plan",
+      "goalsSubEdit": "Elige hasta 3 objetivos. El primero será tu prioridad.",
+      "daysCount": "¿Cuántos días a la semana quieres entrenar?",
+      "daysSuggest": "Días sugeridos: {}. Puedes cambiarlos después."
     },
     "today": {
       "morning": "Buenos días",
@@ -2406,10 +2426,6 @@
       "rateNote": "Unos {} kg por semana, {} kg en total. Un ritmo sano y sostenible.",
       "weightDisclaimer": "Perder peso depende sobre todo de la alimentación; el ejercicio ayuda y protege el músculo.",
       "yourWeek": "Así será tu semana",
-      "readyTitle": "Tu recorrido está listo",
-      "readySub": "Con tus respuestas hemos trazado un camino a tu medida. Se adapta contigo cada semana.",
-      "firstStep": "Primer paso",
-      "begin": "Empezar el recorrido",
       "next": "Siguiente",
       "start": "Empezar",
       "weekProgress": "Semana {} de {}",
@@ -2429,7 +2445,6 @@
       "weekTitle": "Control de la semana {}",
       "dueTitle": "Esta semana toca control",
       "dueBody": "{} pruebas cortas, unos 5 min. La forma más clara de ver tu progreso.",
-      "firstStep": "prueba inicial (unos 5 min) y luego {}",
       "intro": "{} pruebas cortas, unos 5 minutos. Mide sin forzar dónde estás hoy; solo te comparamos contigo.",
       "why": "Las repetimos cada 4 semanas para que veas tu progreso en números.",
       "safety": "Detén la prueba si sientes dolor, mareo o falta de aire. Para cuando pierdas la técnica.",
@@ -2493,7 +2508,8 @@
       "weightPrompt": "También puedes registrar tu peso. Se queda solo en este dispositivo y se añade a tu gráfico.",
       "fromTo": "{} → {}",
       "compareNote": "Valor inicial → hoy",
-      "resultsTitle": "Tus resultados"
+      "resultsTitle": "Tus resultados",
+      "baselineShort": "Prueba inicial · unos 5 min"
     },
     "coachMsg": {
       "label": "Tu coach",
@@ -2532,7 +2548,10 @@
       "ask": "¿Te aviso en tus días de entrenamiento?",
       "askSub": "{} · {}. Toca para cambiar la hora.",
       "channel": "Recordatorios del recorrido",
-      "failed": "No se pudo activar el recordatorio sin permiso de notificaciones."
+      "failed": "No se pudo activar el recordatorio sin permiso de notificaciones.",
+      "later": "Ahora no",
+      "yes": "Recuérdamelo",
+      "set": "Recordatorio activado"
     },
     "sex": {
       "female": "Mujer",
@@ -2640,21 +2659,7 @@
       "next": "Siguiente",
       "start": "Empecemos",
       "later": "Ahora no",
-      "today": {
-        "o1": "Hoy",
-        "t1": "Un plan listo para cada día",
-        "b1": "No tienes que pensar qué hacer. Tu sesión del día te espera aquí, adaptada a tu objetivo y a tu tiempo.",
-        "p1a": "Empieza la sesión de hoy con un toque",
-        "p1b": "Sigue aquí tu objetivo semanal",
-        "p2a": "Pausas de 2–5 minutos"
-      },
       "body": {
-        "o1": "Body",
-        "t1": "Programas según tu objetivo",
-        "b1": "Espalda, cuello, cadera, fuerza o equilibrio: programas que avanzan paso a paso semana tras semana.",
-        "p1a": "Elige un objetivo y el programa crece contigo",
-        "p1b": "Sesiones cortas por zona del cuerpo",
-        "p2a": "Guía paso a paso con imágenes",
         "o3": "Con seguridad",
         "t3": "Dinos si te duele",
         "b3": "Pausa la sesión y avisa si sientes dolor o molestias. Facilitamos el ejercicio, lo cambiamos o paramos con seguridad.",
@@ -2759,6 +2764,11 @@
       "failTitle": "No pudimos acceder a tu cuenta",
       "failBody": "Revisa tu conexión a internet e inténtalo de nuevo. El plan y el historial de tu cuenta siguen igual.",
       "retry": "Reintentar"
+    },
+    "bodyInfo": {
+      "title": "Tus datos corporales",
+      "sub": "Opcional. Se usa para estimar las calorías y para tu objetivo de peso; lo que no indiques no se guarda.",
+      "empty": "Sin indicar"
     }
   },
   "authEmailAlreadyInUse": "Este correo ya está en uso.",

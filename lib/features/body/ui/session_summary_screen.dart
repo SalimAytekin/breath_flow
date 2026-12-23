@@ -347,6 +347,8 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
                 _saved(context),
                 for (final b in _newBadges.take(3)) _Pop(child: _NewBadge(b)),
                 if (_counts && hasProgram) ..._feeling(context),
+                // Bildirim izni ilk antrenmandan sonra, bir kez sorulur.
+                if (_counts) const ReminderOffer(),
                 if (_counts) ...[const SizedBox(height: 22), if (_kcalShown) EnergyNote(kcal: kcal, showValue: false) else const KcalLockedNote()],
               ],
             ),

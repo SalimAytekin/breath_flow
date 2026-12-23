@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import '../../constants/app_strings.dart';
 import '../../features/body/application/body_state.dart';
 import '../../features/body/ui/body_labels.dart';
+import '../../features/body/ui/body_info_screen.dart';
 import '../../features/body/ui/body_tab.dart' show openBodyOnboarding;
 import '../../features/body/ui/coach_message_widgets.dart' show JourneyReminderTile;
 import '../../features/body/ui/journey_widgets.dart' show weekdayShort;
@@ -48,6 +49,12 @@ class EvenlyProfileScreen extends StatelessWidget {
             dividerInset: 52,
             children: [
               _PlanRow(profile: profile),
+              _Row(
+                icon: Icons.accessibility_new_rounded,
+                title: 'ev.bodyInfo.title'.tr(),
+                subtitle: profile.weightKg == null ? 'ev.bodyInfo.empty'.tr() : '${profile.weightKg!.round()} kg',
+                onTap: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const BodyInfoScreen())),
+              ),
               const Padding(padding: EdgeInsets.fromLTRB(16, 8, 8, 8), child: JourneyReminderTile()),
               Padding(
                 padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),

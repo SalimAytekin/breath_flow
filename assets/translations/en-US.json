@@ -1356,7 +1356,7 @@
       "sessionLabel": "session",
       "perWeek": "per week",
       "perWeekN": "{}× a week",
-      "minutes": "minutes",
+      "minutes": "{} per session",
       "level": "level",
       "freeWeeks": "First {} weeks free",
       "nextSession": "Session {}",
@@ -1373,7 +1373,28 @@
       "firstFree": "First session free",
       "firstUseFree": "First use free",
       "lockedPreview": "The first session of this program was free. You can look through the sessions; continuing needs Premium.",
-      "viewProgram": "View program"
+      "viewProgram": "View program",
+      "first": "Your first workout",
+      "start": "Start my first workout",
+      "full": "My full plan",
+      "open": "Go to the app",
+      "moves": "The moves ahead of you",
+      "why": "How your answers shaped your plan",
+      "measure": "Your first check-in: {}",
+      "measureIn": "in {} weeks",
+      "measureBody": "Short tests show how far you have come. To compare, you can take the starting test from the Today screen whenever you like; you don't need it to train.",
+      "why_goal": "Your week focuses on: {}",
+      "why_time": "Your first workout takes {}",
+      "why_exp": "The first {} weeks build the basics; the load then grows step by step",
+      "why_careful": "A careful start: the load grows more slowly",
+      "health": "Your health answers",
+      "why_noGear": "Your first workout needs no equipment",
+      "why_gear": "Used in {} moves of your first workout",
+      "why_gear1": "Used in 1 move of your first workout",
+      "why_pref": "It changed {} moves in your first workout",
+      "why_pref1": "It changed 1 move in your first workout",
+      "why_prefOk": "Every move in your first workout respects this",
+      "movesN": "{} moves"
     },
     "pref": {
       "noJumping": "No jumping",
@@ -1676,13 +1697,10 @@
       "meetSub": "Personalize your plan in 2 minutes",
       "start": "Let's start",
       "understood": "Got it",
-      "hello": "A movement plan made for you",
-      "helloSub": "Sessions designed by a physiotherapist, at home and at your pace.",
-      "point1": "A personal plan that grows week by week",
-      "point2": "Camera rep counting for supported exercises",
-      "point3": "Breathing, sleep and calming sounds",
+      "hello": "Your personal exercise coach",
+      "helloSub": "Exercises designed by a physiotherapist, your personal workout plan and a camera-assisted coach, all in one place.",
       "goalsTitle": "What brings you here?",
-      "goalsSub": "Pick up to 3 goals. The first one is your priority.",
+      "goalsSub": "Choose your priority. Add a second goal if you like.",
       "expTitle": "How's your exercise experience?",
       "activeTitle": "How many days a week do you exercise regularly now?",
       "active0": "Rarely",
@@ -1711,8 +1729,6 @@
       "readyTitle": "Your plan is ready",
       "readySub": "Here's our suggestion based on your answers. Change it anytime.",
       "recommended": "Recommended for you",
-      "adaptsNote": "Moves will be adapted to your equipment and preferences.",
-      "firstSession": "Start my first session",
       "later": "Let me browse first",
       "targetWeight": "Target weight",
       "targetHint": "Set your target with the slider or +/−; your plan length depends on it.",
@@ -1724,7 +1740,11 @@
       "height": "Height",
       "weight": "Weight",
       "step": "{} / {}",
-      "haveAccount": "I have an account"
+      "haveAccount": "I have an account",
+      "makePlan": "Create my plan",
+      "goalsSubEdit": "Pick up to 3 goals. The first one is your priority.",
+      "daysCount": "How many days a week would you like to train?",
+      "daysSuggest": "Suggested days: {}. You can change them later."
     },
     "today": {
       "morning": "Good morning",
@@ -2419,10 +2439,6 @@
       "rateNote": "About {} kg a week, {} kg in total. A healthy, sustainable pace.",
       "weightDisclaimer": "Weight loss depends mostly on nutrition; exercise supports it and protects muscle.",
       "yourWeek": "Here's what your week looks like",
-      "readyTitle": "Your journey is ready",
-      "readySub": "We mapped a path just for you from your answers. It adapts with you every week.",
-      "firstStep": "First step",
-      "begin": "Start the journey",
       "next": "Up next",
       "start": "Start",
       "weekProgress": "Week {} of {}",
@@ -2442,7 +2458,6 @@
       "weekTitle": "Week {} check-in",
       "dueTitle": "Check-in this week",
       "dueBody": "{} short tests, about 5 min. The clearest way to see your progress.",
-      "firstStep": "starting test (~5 min), then {}",
       "intro": "{} short tests, about 5 minutes. Measure where you are today without forcing it; we only compare you with yourself.",
       "why": "We repeat them every 4 weeks so your progress shows up in numbers.",
       "safety": "Stop the test if you feel pain, dizziness or shortness of breath. Stop when your form breaks.",
@@ -2506,7 +2521,8 @@
       "weightPrompt": "You can also log your weight. It stays on this device only and is added to your chart.",
       "fromTo": "{} → {}",
       "compareNote": "Starting value → today",
-      "resultsTitle": "Your results"
+      "resultsTitle": "Your results",
+      "baselineShort": "Starting test · about 5 min"
     },
     "coachMsg": {
       "label": "Your coach",
@@ -2545,7 +2561,10 @@
       "ask": "Remind me on my workout days?",
       "askSub": "{} · {}. Tap to change the time.",
       "channel": "Journey reminders",
-      "failed": "The reminder couldn't be set without notification permission."
+      "failed": "The reminder couldn't be set without notification permission.",
+      "later": "Not now",
+      "yes": "Remind me",
+      "set": "Reminder set"
     },
     "sex": {
       "female": "Female",
@@ -2653,21 +2672,7 @@
       "next": "Next",
       "start": "Let’s go",
       "later": "Not now",
-      "today": {
-        "o1": "Today",
-        "t1": "A ready plan for every day",
-        "b1": "No need to decide what to do. Your session for the day is waiting here, matched to your goal and your time.",
-        "p1a": "Start today’s session with one tap",
-        "p1b": "Track your weekly goal here",
-        "p2a": "2–5 minute breaks"
-      },
       "body": {
-        "o1": "Body",
-        "t1": "Programs for your goal",
-        "b1": "Back, neck, hips, strength or balance: programs that progress step by step over the weeks.",
-        "p1a": "Pick a goal, the program grows with you",
-        "p1b": "Short sessions by body area",
-        "p2a": "Step-by-step guidance and images",
         "o3": "Safely",
         "t3": "Tell us if it hurts",
         "b3": "Pause during a session and tap “Pain / discomfort”. We’ll make the move easier, swap it, or stop safely.",
@@ -2772,6 +2777,11 @@
       "failTitle": "We could not reach your account",
       "failBody": "Check your internet connection and try again. The plan and history in your account are unchanged.",
       "retry": "Try again"
+    },
+    "bodyInfo": {
+      "title": "Your body info",
+      "sub": "Optional. Used for the calorie estimate and your weight goal; anything you leave out is not saved.",
+      "empty": "Not added"
     }
   },
   "historyLockedDesc": "The free plan shows the last 3 days. Your full history opens with Premium.",

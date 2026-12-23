@@ -40,6 +40,9 @@ class JourneyReminderPrefs {
         minute: ((j['minute'] as num?)?.toInt() ?? 0).clamp(0, 59),
       );
 
+  /// Kullanıcıya hatırlatma soruldu mu (evet ya da hayır, ayar kaydedildi).
+  static Future<bool> asked() async => (await SharedPreferences.getInstance()).containsKey(key);
+
   static Future<JourneyReminderPrefs> load() async {
     try {
       final raw = (await SharedPreferences.getInstance()).getString(key);

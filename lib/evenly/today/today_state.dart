@@ -12,8 +12,9 @@ import '../../features/body/domain/coach_messages.dart';
 ///  1b. [partial]    — bugün kaydedilmiş bir devam yeri var ([TodayInputs.resumable]). Seans
 ///                     bitirilirken "Bugün ekranından devam edebilirsin" denir; bu söz her
 ///                     durumda tutulur. Bekleyen test kaybolmaz, devam kartında ikincil kalır.
-///  2. [baseline]    — yolculuğun ilk günü, başlangıç testi bekliyor ve ertelenmedi.
-///                     Test birincil; "sonra" ve doğrudan antrenman ikincil.
+///  2. [baseline]    — yolculukta henüz antrenman yok, başlangıç testi bekliyor: gün ne olursa
+///                     olsun ilk antrenman birincil. Test, yapılana kadar kartın altında
+///                     isteğe bağlı durur; ilk antrenmandan sonra olağan sıra işler.
 ///  3. [completed]   — bugün tam bir antrenman yapıldı: önce özet; sıradaki isteğe bağlı.
 ///  4. [checkpoint]  — kontrol haftası, test bekliyor ve ertelenmedi: değerlendirme öne çıkar.
 ///  5. [partial]     — bugün yarım kalmış bir antrenman var. Hareket konumu
@@ -34,6 +35,9 @@ class TodayInputs {
   final bool onboardingDone;
   final bool onJourney;
 
+  /// Bu yolculukta en az bir antrenman tamamlandı.
+  final bool started;
+
   /// Bekleyen kontrol testi haftası (0 = başlangıç testi), yoksa null.
   final int? dueCheckpoint;
   final bool checkpointPostponed;
@@ -50,6 +54,7 @@ class TodayInputs {
   const TodayInputs({
     required this.onboardingDone,
     required this.onJourney,
+    this.started = false,
     this.dueCheckpoint,
     this.checkpointPostponed = false,
     this.fullToday = false,
@@ -66,7 +71,7 @@ TodayMain resolveToday(TodayInputs i) {
   if (!i.onboardingDone) return TodayMain.onboarding;
   if (i.resumable) return TodayMain.partial;
   final due = i.onJourney ? i.dueCheckpoint : null;
-  if (due == 0 && !i.checkpointPostponed) return TodayMain.baseline;
+  if (due == 0 && !i.started && !i.checkpointPostponed) return TodayMain.baseline;
   if (i.fullToday) return TodayMain.completed;
   if (due != null && due > 0 && !i.checkpointPostponed) return TodayMain.checkpoint;
   if (i.partialToday) return TodayMain.partial;
