@@ -2294,7 +2294,8 @@
       "setupPhoneSub": "En vertical y estable",
       "setupLight": "Con la luz de frente",
       "setupLightSub": "Sin una ventana brillante detrás",
-      "setupSafety": "Para si sientes dolor."
+      "setupSafety": "Para si sientes dolor.",
+      "setupPhoneFloor": "Coloca el teléfono cerca del suelo"
     },
     "fault": {
       "bodyLine": "Se pierde la línea del cuerpo",

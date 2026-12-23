@@ -52,6 +52,12 @@ abstract final class EvenlyAssets {
   static const todayHero = AssetSlot('today_hero', '$root/cards/today_hero.webp', aspect: 4 / 5, focal: Alignment.topRight);
   static const dailySession = AssetSlot('daily_session', '$root/cards/daily_session.webp', aspect: 16 / 9);
   static const coachHero = AssetSlot('coach_hero', '$root/cards/coach_hero.webp', aspect: 4 / 5, focal: Alignment.topCenter);
+  static const welcomeHero = AssetSlot('welcome_hero', '$root/cards/welcome_hero.webp', aspect: 941 / 1672, focal: Alignment.topCenter);
+
+  // Kamera kurulumu: telefonun yeri ve kişinin açısı (metinle birlikte okunur).
+  static const cameraSetupFront = AssetSlot('camera_setup_front', '$root/cards/camera_setup_front.webp', aspect: 1122 / 1402, focal: Alignment.topCenter);
+  static const cameraSetupSide = AssetSlot('camera_setup_side', '$root/cards/camera_setup_side.webp', aspect: 1122 / 1402, focal: Alignment.topCenter);
+  static const cameraSetupFloor = AssetSlot('camera_setup_floor', '$root/cards/camera_setup_floor.webp', aspect: 1448 / 1086, focal: Alignment.topCenter);
   static const coachTeaser = AssetSlot('coach_teaser', '$root/cards/coach_teaser.webp', aspect: 16 / 9);
   static const mindCard = AssetSlot('mind_card', '$root/cards/mind_card.webp', aspect: 16 / 9);
 

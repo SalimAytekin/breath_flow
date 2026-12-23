@@ -327,6 +327,9 @@ final _cases = <String, _Case>{
   'tab_progress': _Case(() => const ProgressTab(), veteran: true),
   // Aşama 3
   'cam_setup': _Case(() => CoachSetupScreen(exercise: _ex('squat'), spec: CoachSpecs.squat)),
+  'cam_setup_front': _Case(() => CoachSetupScreen(exercise: _ex('jumping_jack'), spec: CoachSpecs.byAnalyzerKey('jumping_jack')!)),
+  'cam_setup_floor': _Case(() => CoachSetupScreen(exercise: _ex('glute_bridge'), spec: CoachSpecs.byAnalyzerKey('glute_bridge')!)),
+  'cam_intro_floor': _Case(() => Builder(builder: (_) => EvIntroScreen(spec: EvTabIntros.camera(_ex('glute_bridge'))))),
   'cam_live': _Case(_live),
   'cam_live_active': _Case(_live, act: (t) => _squat(t, _reps)),
   'cam_live_lost': _Case(

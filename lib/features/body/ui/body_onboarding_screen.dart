@@ -319,11 +319,13 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   );
 
   Widget _intro() {
-    final h = EvSceneHeader.fit(context, share: 0.78, max: 760);
+    // Altta az yer kalan ekranda metin fotoğrafın koyu alanına sığsın diye küçülür.
+    final short = MediaQuery.sizeOf(context).height - WelcomeMedia.textFrom(context) < 490;
+    final tiny = MediaQuery.sizeOf(context).height < 700;
     return Stack(
       fit: StackFit.expand,
       children: [
-        Positioned(top: 0, left: 0, right: 0, child: WelcomeMedia(height: h)),
+        const Positioned(top: 0, left: 0, right: 0, child: WelcomeMedia()),
         // Metin düğmelerin hemen üstünde durur; sığmazsa kaydırılır.
         LayoutBuilder(
           builder:
@@ -331,7 +333,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
                 child: ConstrainedBox(
                   constraints: BoxConstraints(minHeight: c.maxHeight),
                   child: Padding(
-                    padding: EdgeInsets.fromLTRB(EvenlySpace.page, MediaQuery.paddingOf(context).top + h * 0.3, EvenlySpace.page, 24),
+                    padding: EdgeInsets.fromLTRB(EvenlySpace.page, WelcomeMedia.textFrom(context), EvenlySpace.page, tiny ? 10 : 24),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.end,
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -343,10 +345,10 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
                             Text('Evenly', style: GlassType.strong(17)),
                           ],
                         ),
-                        const SizedBox(height: 12),
-                        Semantics(header: true, child: WordText('ev.onb.hello'.tr(), style: GlassType.hero.copyWith(fontSize: 36, height: 1.1))),
-                        const SizedBox(height: 12),
-                        Text('ev.onb.helloSub'.tr(), style: GlassType.body.copyWith(fontSize: 17, color: EvenlyColors.text)),
+                        SizedBox(height: short ? 6 : 12),
+                        Semantics(header: true, child: WordText('ev.onb.hello'.tr(), style: GlassType.hero.copyWith(fontSize: short ? 27 : 36, height: 1.1))),
+                        SizedBox(height: short ? 6 : 12),
+                        Text('ev.onb.helloSub'.tr(), style: GlassType.body.copyWith(fontSize: tiny ? 14 : (short ? 15 : 17), color: EvenlyColors.text)),
                       ],
                     ),
                   ),

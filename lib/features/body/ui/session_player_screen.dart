@@ -94,7 +94,7 @@ class SessionPlayerScreen extends StatefulWidget {
       return false;
     }
     // İlk kamera kullanımında kısa kurulum ve gizlilik (bir kez).
-    await EvTabIntros.maybeShowCamera(context);
+    await EvTabIntros.maybeShowCamera(context, s.items.map((it) => it.exercise).firstWhere(CoachLauncher.isAvailable));
     if (!context.mounted) return false;
     // İzin reddinde seans kamerasız açılır (alternatif her zaman var).
     return ensureCameraPermission(context);

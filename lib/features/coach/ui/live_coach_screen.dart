@@ -14,7 +14,6 @@ import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/ev_sheet.dart' show evPanelDecoration;
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../body/ui/body_common.dart' show coachMovesText;
-import '../../body/ui/player_picture.dart';
 import '../../body/ui/session_player_view.dart';
 import '../../body/application/evenly_voice.dart';
 import '../../body/domain/body_models.dart';
@@ -31,6 +30,7 @@ import '../application/coach_speech.dart';
 import '../application/live_coach_controller.dart';
 import '../application/coach_telemetry.dart';
 import '../engine/pose_recording.dart';
+import 'camera_setup_scene.dart';
 import 'coach_debug_panel.dart';
 import '../engine/cue_manager.dart';
 import '../engine/movement_analyzer.dart';
@@ -186,14 +186,16 @@ class CoachSetupScreen extends StatelessWidget {
       bottom: EvButton('ev.live.setupStart'.tr(), icon: Icons.videocam_rounded, onPressed: () => _open(context)),
       child: LayoutBuilder(
         builder: (context, box) {
-          final w = box.maxWidth;
           final short = box.maxHeight < 620;
-          final top = MediaQuery.paddingOf(context).top + EvPage.barHeight - 8;
-          final h = math.min(PlayerPicture.fullHeight(exercise.id, w), box.maxHeight * (short ? 0.34 : 0.38));
+          final setup = CameraSetup.of(exercise);
+          final top = MediaQuery.paddingOf(context).top + EvPage.barHeight;
           return ListView(
             padding: EdgeInsets.only(top: top, bottom: 28),
             children: [
-              SizedBox(height: h, child: PlayerPicture(exercise: exercise, tint: playerStudio)),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: GlassSpace.page),
+                child: CameraSetupScene(setup, maxHeight: box.maxHeight * 0.46),
+              ),
               Padding(
                 padding: EdgeInsets.fromLTRB(GlassSpace.page, short ? 10 : 16, GlassSpace.page, 0),
                 child: Column(
@@ -206,7 +208,7 @@ class CoachSetupScreen extends StatelessWidget {
                     Text('ev.cue.${spec.startCue}'.tr(), style: GlassType.body),
                     SizedBox(height: short ? 14 : 22),
                     _SetupStep(Icons.straighten_rounded, 'ev.live.setupDistance'.tr(), 'ev.live.setupDistanceSub'.tr()),
-                    _SetupStep(Icons.stay_current_portrait_rounded, 'ev.live.setupPhone'.tr(), 'ev.live.setupPhoneSub'.tr()),
+                    _SetupStep(Icons.stay_current_portrait_rounded, (setup == CameraSetup.floor ? 'ev.live.setupPhoneFloor' : 'ev.live.setupPhone').tr(), 'ev.live.setupPhoneSub'.tr()),
                     _SetupStep(Icons.wb_sunny_outlined, 'ev.live.setupLight'.tr(), 'ev.live.setupLightSub'.tr()),
                     const SizedBox(height: 8),
                     // Kameranın bu harekette gerçekte ölçtükleri (abartmadan).

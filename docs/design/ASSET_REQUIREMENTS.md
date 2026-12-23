@@ -46,6 +46,46 @@
 
 **Prompt:** An adult rolling out a mat in a calm living room, morning light. Composition: subject placed in the right half, generous negative space for overlaid text. Aspect ratio 16:9. Editorial fitness photography, warm and calm. Warm charcoal and stone tones (#171513–#2C2824) with soft sage green (#8FC1A1) and muted amber (#D9A66C) accents. Natural window light, soft shadows, subtle film grain, shallow depth of field. Real, diverse adults of varied ages and body types in plain, comfortable activewear without logos. Uncluttered home or studio interior. No text, no logos, no watermarks, no brand names, no medical equipment, no exaggerated muscles, no sweat glamour. Negative: text, letters, logos, watermark, extra limbs, distorted hands, gym machines, neon, harsh flash, sexualized pose.
 
+### `welcome_hero`
+| Alan | Değer |
+|---|---|
+| Dosya | `assets/evenly/cards/welcome_hero.webp` |
+| Kaynak | G09 (2026-12-23) |
+| Ekran | Yeni kullanıcı karşılaması |
+| Çözünürlük / oran | 941×1672 / 9:16 (WebP, ≤150 KB) |
+| Tür | Dekoratif |
+| Yerleşim | Kişi ve telefon üst %55; alt alan koyu, başlık ve düğmeler için. Karartılmaz, enine kırpılmaz |
+
+### `camera_setup_front`
+| Alan | Değer |
+|---|---|
+| Dosya | `assets/evenly/cards/camera_setup_front.webp` |
+| Kaynak | G01 (2026-12-23) |
+| Ekran | Kamera kurulumu ve tanıtımı: kameraya yüzü dönük hareketler |
+| Çözünürlük / oran | 1122×1402 / 4:5 (WebP, ≤150 KB) |
+| Tür | Dekoratif |
+| Yerleşim | Kişi ve telefon üst %80; yalnız alttaki zemin kısalabilir |
+
+### `camera_setup_side`
+| Alan | Değer |
+|---|---|
+| Dosya | `assets/evenly/cards/camera_setup_side.webp` |
+| Kaynak | G02 (2026-12-23) |
+| Ekran | Kamera kurulumu ve tanıtımı: kameraya yan hareketler |
+| Çözünürlük / oran | 1122×1402 / 4:5 (WebP, ≤150 KB) |
+| Tür | Dekoratif |
+| Yerleşim | Kişi ve telefon üst %80; yalnız alttaki zemin kısalabilir |
+
+### `camera_setup_floor`
+| Alan | Değer |
+|---|---|
+| Dosya | `assets/evenly/cards/camera_setup_floor.webp` |
+| Kaynak | G03 (2026-12-23) |
+| Ekran | Kamera kurulumu ve tanıtımı: yer hareketleri |
+| Çözünürlük / oran | 1448×1086 / 4:3 (WebP, ≤150 KB) |
+| Tür | Dekoratif |
+| Yerleşim | Kişi ve telefon üst %93; yalnız alttaki zemin kısalabilir |
+
 ### `coach_hero`
 | Alan | Değer |
 |---|---|

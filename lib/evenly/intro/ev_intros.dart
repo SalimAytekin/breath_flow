@@ -4,6 +4,8 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
 import '../../models/breathing_exercise.dart';
+import '../../features/body/domain/body_models.dart' show Exercise;
+import '../../features/coach/ui/camera_setup_scene.dart';
 import '../assets/evenly_assets.dart';
 import '../mind/breath_setup_screen.dart';
 import '../mind/breath_visual.dart';
@@ -30,19 +32,21 @@ abstract final class EvTabIntros {
 
   /// İlk kamera kullanımında: kısa kurulum ve gizlilik (bir kez). Seans ve tek
   /// hareket akışları kamera iznini istemeden önce çağırır.
-  static Future<void> maybeShowCamera(BuildContext context) => EvIntro.maybeShow(context, camera());
+  static Future<void> maybeShowCamera(BuildContext context, [Exercise? exercise]) => EvIntro.maybeShow(context, camera(exercise));
 
   /// Kamera yardımı: her zaman yeniden açılabilir.
-  static Future<void> showCameraHelp(BuildContext context) => EvIntro.show(context, camera());
+  static Future<void> showCameraHelp(BuildContext context, [Exercise? exercise]) => EvIntro.show(context, camera(exercise));
 
   static String _t(String k) => 'ev.intro.$k'.tr();
 
-  static EvIntroSpec camera() => EvIntroSpec(
+  /// Kurulum görseli [exercise]'in kamera açısına göredir (seansta ilk izlenen hareket).
+  static EvIntroSpec camera([Exercise? exercise]) => EvIntroSpec(
         id: 'camera',
         accent: EvenlyColors.coach,
         pages: [
           EvIntroPage(
-            art: EvenlyAssets.coachHero,
+            visual: (_) => IntroSetupPhoto(CameraSetup.of(exercise)),
+            visualHeight: (screen, top) => IntroSetupPhoto.heightFor(CameraSetup.of(exercise), screen, top),
             overline: _t('camera.o1'),
             title: _t('camera.t1'),
             body: _t('camera.b1'),

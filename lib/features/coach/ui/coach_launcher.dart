@@ -66,7 +66,7 @@ abstract final class CoachLauncher {
     await CoachDevSettings.instance.load();
     if (!context.mounted) return;
     // İlk kamera kullanımında kısa kurulum ve gizlilik (bir kez).
-    await EvTabIntros.maybeShowCamera(context);
+    await EvTabIntros.maybeShowCamera(context, e);
     if (!context.mounted) return;
     await Navigator.of(context)
         .push(MaterialPageRoute(builder: (_) => CoachSetupScreen(exercise: e, spec: spec, beta: beta, creditSessionId: newCoachSessionId())));

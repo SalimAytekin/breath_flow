@@ -2294,7 +2294,8 @@
       "setupPhoneSub": "Aufrecht und stabil",
       "setupLight": "Licht von vorn",
       "setupLightSub": "Kein helles Fenster hinter dir",
-      "setupSafety": "Hör auf, wenn etwas wehtut."
+      "setupSafety": "Hör auf, wenn etwas wehtut.",
+      "setupPhoneFloor": "Stell das Handy nah am Boden auf"
     },
     "fault": {
       "bodyLine": "Körperlinie bricht ein",

@@ -2312,7 +2312,8 @@
       "setupPhoneSub": "Dik dursun, kıpırdamasın",
       "setupLight": "Işığı karşına al",
       "setupLightSub": "Arkanda parlak pencere olmasın",
-      "setupSafety": "Ağrı olursa dur."
+      "setupSafety": "Ağrı olursa dur.",
+      "setupPhoneFloor": "Telefonu yere yakın sabitle"
     },
     "fault": {
       "bodyLine": "Vücut hattının bozulması",

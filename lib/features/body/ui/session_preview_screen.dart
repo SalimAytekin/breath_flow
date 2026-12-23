@@ -400,7 +400,7 @@ class _CameraLine extends StatelessWidget {
                           ),
                         ),
                       const SizedBox(height: 6),
-                      EvTextButton('ev.player.cameraHelp'.tr(), onPressed: () => EvTabIntros.showCameraHelp(c)),
+                      EvTextButton('ev.player.cameraHelp'.tr(), onPressed: () => EvTabIntros.showCameraHelp(c, moves.firstOrNull)),
                     ],
                   ),
                 ),

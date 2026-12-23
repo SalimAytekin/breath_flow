@@ -15,12 +15,16 @@ import '../widgets/evenly_widgets.dart';
 class EvIntroPage {
   final AssetSlot? art;
   final WidgetBuilder? visual;
+
+  /// Verilirse [visual] ekrana ve üst boşluğa göre bu yükseklikte ve karartılmadan çizilir;
+  /// metin görselin altında başlar (kurulum fotoğrafı: kişi ve telefon bütün kalır).
+  final double Function(Size screen, double top)? visualHeight;
   final String overline;
   final String title;
   final String body;
   final List<(IconData, String)> points;
 
-  const EvIntroPage({this.art, this.visual, required this.overline, required this.title, required this.body, this.points = const []})
+  const EvIntroPage({this.art, this.visual, this.visualHeight, required this.overline, required this.title, required this.body, this.points = const []})
       : assert(art != null || visual != null);
 }
 
@@ -232,7 +236,8 @@ class _IntroPageView extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, c) {
         // Fotoğraf zemine erir; metin onun söndüğü yerde başlar, düğmelere yaklaşmaz.
-        final artH = (c.maxHeight * (page.points.length >= 3 ? 0.52 : 0.58)).clamp(220.0, 620.0);
+        final clear = page.visualHeight?.call(c.biggest, MediaQuery.paddingOf(context).top);
+        final artH = clear ?? (c.maxHeight * (page.points.length >= 3 ? 0.52 : 0.58)).clamp(220.0, 620.0);
         final foot = 134 + MediaQuery.paddingOf(context).bottom;
         const base = EvenlyColors.background;
         return Stack(
@@ -248,7 +253,8 @@ class _IntroPageView extends StatelessWidget {
                   page.visual != null
                       ? page.visual!(context)
                       : ClipRect(child: _KenBurns(active: active, focal: page.art!.focal, child: EvArt(page.art!, fallback: accent))),
-                  Positioned.fill(
+                  // Kurulum fotoğrafı karartılmaz.
+                  if (clear == null) Positioned.fill(
                     bottom: -1,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
@@ -269,11 +275,11 @@ class _IntroPageView extends StatelessWidget {
             Positioned.fill(
               bottom: foot,
               child: SingleChildScrollView(
-                padding: EdgeInsets.fromLTRB(GlassSpace.page + 4, artH * 0.84, GlassSpace.page + 4, 12),
+                padding: EdgeInsets.fromLTRB(GlassSpace.page + 4, clear == null ? artH * 0.84 : artH + 4, GlassSpace.page + 4, 12),
                 child: _Reveal(
                   active: active,
                   children: [
-                    Text(page.title, style: GlassType.hero.copyWith(fontSize: 30)),
+                    Text(page.title, style: GlassType.hero.copyWith(fontSize: clear != null && c.maxHeight < 700 ? 24 : 30)),
                     const SizedBox(height: 10),
                     Text(page.body, style: GlassType.body.copyWith(fontSize: 16)),
                     if (page.points.isNotEmpty) const SizedBox(height: 18),

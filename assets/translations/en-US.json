@@ -2307,7 +2307,8 @@
       "setupPhoneSub": "Upright and steady",
       "setupLight": "Face the light",
       "setupLightSub": "No bright window behind you",
-      "setupSafety": "Stop if you feel pain."
+      "setupSafety": "Stop if you feel pain.",
+      "setupPhoneFloor": "Fix the phone close to the floor"
     },
     "fault": {
       "bodyLine": "Body line breaking",
