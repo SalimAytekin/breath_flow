@@ -1628,14 +1628,12 @@
       "pause": "Duraklat",
       "paused": "Duraklatıldı",
       "resume": "Devam et",
-      "easier": "Kolaylaştır: {}",
       "skipExercise": "Bu hareketi atla",
       "end": "Seansı bitir",
       "endTitle": "Seansı bitirmek istiyor musun?",
       "endSaved": "Yaptığın kısım geçmişine yarım seans olarak kaydedilir.",
       "endShort": "Henüz çok kısa olduğu için geçmişine kaydedilmez.",
       "endKept": "Kaldığın yer yalnız bu cihazda, bugün için saklanır; Bugün ekranından devam edebilirsin.",
-      "stopIfPain": "Ağrı ya da baş dönmesi hissedersen dur.",
       "plus15": "+15 sn",
       "doneSet": "Bitti",
       "skip": "Atla",
@@ -1645,7 +1643,8 @@
       "coachMoves": "Kamera {} hareketi takip eder",
       "coachMoves1": "Kamera 1 hareketi takip eder",
       "cameraHelp": "Kamera nasıl çalışır?",
-      "cameraMoves": "Kameranın takip ettikleri"
+      "cameraMoves": "Kameranın takip ettikleri",
+      "tooHard": "Hareket zor geldi"
     },
     "voice": {
       "getReady": "Hazırlan. {}",
@@ -2630,15 +2629,14 @@
       "resetNote": "Daha önce kalıcı yaptığın değişiklikler silinir."
     },
     "pain": {
-      "button": "Ağrı / rahatsızlık",
+      "button": "Ağrı hissediyorum",
       "title": "Hareketi durdurduk",
       "redFlags": "Göğüs ağrısı, nefes darlığı, baş dönmesi, çarpıntı, keskin ya da yayılan ağrı varsa seansı bitir.",
       "severe": "Bu belirtilerden biri var: seansı bitir",
-      "mild": "Olağan zorlanma ya da hafif rahatsızlık:",
-      "tryInstead": "Bunun yerine: {}",
-      "remove": "Bu hareketi bugün çıkar",
+      "remove": "Bu hareketi bırak",
       "safetyMessage": "Seansı güvenliğin için durdurduk. Belirtiler geçmezse ya da şiddetliyse bir sağlık profesyoneline başvur; acil durumda 112'yi ara.",
-      "fatigue": "Kaslarda yanma, yorgunluk ve nefes nefese kalmak normaldir; bu ağrı değildir. Zorlandıysan \"Daha kolay\" ya da \"Atla\" yeter; bu seçimler sağlık kaydı oluşturmaz."
+      "notPain": "Ağrı değil, sadece zorlandım",
+      "instead": "Ya da başka bir hareketle devam et"
     },
     "load": {
       "same": "Geçen seferki ağırlıkla devam",
@@ -2688,7 +2686,7 @@
       "body": {
         "o3": "Güvenle",
         "t3": "Ağrı olursa söyle",
-        "b3": "Seans sırasında duraklat ve “Ağrı / rahatsızlık” düğmesine dokun. Hareketi kolaylaştırır, değiştirir ya da güvenle durdururuz.",
+        "b3": "Seans sırasında duraklat ve “Ağrı hissediyorum”a dokun. Hareketi hemen durdururuz; sonra başka bir hareketle sürdürebilir ya da seansı bitirebilirsin.",
         "p3a": "Bir fizyoterapist tarafından tasarlandı",
         "p3b": "Zor gelirse tek dokunuşla kolaylaştır"
       },

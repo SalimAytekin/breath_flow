@@ -213,7 +213,7 @@ class ResumeTodayCard extends StatelessWidget {
     final nav = Navigator.of(context);
     if (!await SessionPlayerScreen.beforeStart(context, p.session)) return;
     await ResumeStore.instance.clear(key: p.key);
-    nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: p.session, lowEnergy: p.lowEnergy)));
+    nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: p.session, lowEnergy: p.lowEnergy, reported: p.discomfortIds)));
   }
 
   @override

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../domain/body_models.dart';
+import '../domain/same_movement.dart';
 import '../domain/session_builder.dart';
 
 enum PlayerPhase { ready, work, rest, done }
@@ -27,8 +28,38 @@ class SessionPlayerController extends ChangeNotifier {
   final Map<String, Exercise> library;
   final void Function(PlayerEvent event, SessionPlayerController c)? onEvent;
 
-  SessionPlayerController({required List<BuiltItem> items, this.library = const {}, this.onEvent})
-      : items = List.of(items);
+  /// Bu seansta ağrı bildirilen hareketler (yarım seansa devamda öncekiler dahil).
+  /// Yalnız bu seans boyunca, bellekte: hiçbiri yeniden gelmez ve önerilmez.
+  final Set<String> reportedIds;
+
+  /// Kolay sürümü kişinin ekipmanına ve tercihlerine göre çözer; yoksa null.
+  final Exercise? Function(Exercise easier)? fitEasier;
+
+  SessionPlayerController({
+    required List<BuiltItem> items,
+    this.library = const {},
+    this.onEvent,
+    Set<String> reported = const {},
+    this.fitEasier,
+  }) : items = List.of(items),
+       reportedIds = {...reported} {
+    final first = _nextAllowed(0);
+    if (first > 0 && first < this.items.length) {
+      removedAt.addAll([for (var i = 0; i < first; i++) i]);
+      itemIndex = first;
+    }
+  }
+
+  /// Bu seansta ağrı bildirildi mi (aynı hareketin başka kimliği de sayılır).
+  bool isReported(Exercise e) => SameMovement.isIn(e, reportedIds);
+
+  int _nextAllowed(int from) {
+    var i = from;
+    while (i < items.length && isReported(items[i].exercise)) {
+      i++;
+    }
+    return i;
+  }
 
   PlayerPhase phase = PlayerPhase.ready;
   int itemIndex = 0;
@@ -87,7 +118,7 @@ class SessionPlayerController extends ChangeNotifier {
   BuiltItem get item => items[itemIndex];
   Dosage get dosage => item.dosage;
   bool get isReps => dosage.type == DosageType.reps;
-  bool get isLastItem => itemIndex >= items.length - 1;
+  bool get isLastItem => _nextAllowed(itemIndex + 1) >= items.length;
 
   /// Dinlenmede sıradaki hareket (aynı hareketin sonraki seti dahil).
   BuiltItem get upcoming => item;
@@ -190,12 +221,17 @@ class SessionPlayerController extends ChangeNotifier {
   }
 
   void _nextItem() {
-    if (isLastItem) {
+    // Ağrı bildirilen hareket seansın ilerisinde yeniden varsa çıkarılır.
+    final next = _nextAllowed(itemIndex + 1);
+    for (var i = itemIndex + 1; i < next; i++) {
+      removedAt.add(i);
+    }
+    if (next >= items.length) {
       _finish();
       return;
     }
     final rest = item.restSeconds + SessionBuilder.transitionSeconds;
-    itemIndex++;
+    itemIndex = next;
     setIndex = 0;
     side = 0;
     _rest(rest);
@@ -257,7 +293,9 @@ class SessionPlayerController extends ChangeNotifier {
   /// Daha kolay versiyon var mı?
   Exercise? get easierOption {
     final id = item.exercise.easier;
-    return id == null ? null : library[id];
+    final e = id == null ? null : library[id];
+    final fit = e == null || fitEasier == null ? e : fitEasier!(e);
+    return fit == null || fit.id == item.exercise.id || isReported(fit) ? null : fit;
   }
 
   /// Şu anki hareketi kolay versiyonuyla değiştirir ve seti baştan başlatır.
@@ -294,6 +332,7 @@ class SessionPlayerController extends ChangeNotifier {
   void reportDiscomfort({BuiltItem? replacement}) {
     if (phase == PlayerPhase.done) return;
     stoppedForDiscomfort.add((item, setsDoneAt[itemIndex] ?? 0));
+    reportedIds.add(item.exercise.id);
     if (replacement != null) {
       replaceCurrent(replacement);
       return;

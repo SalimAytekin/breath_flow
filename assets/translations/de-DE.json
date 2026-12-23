@@ -1610,14 +1610,12 @@
       "pause": "Pause",
       "paused": "Pausiert",
       "resume": "Fortsetzen",
-      "easier": "Leichter machen: {}",
       "skipExercise": "Übung überspringen",
       "end": "Einheit beenden",
       "endTitle": "Einheit beenden?",
       "endSaved": "Dein bisheriger Teil wird als unvollständige Einheit in deinem Verlauf gespeichert.",
       "endShort": "Die Einheit ist noch zu kurz, um im Verlauf gespeichert zu werden.",
       "endKept": "Wo du aufhörst, wird nur auf diesem Gerät und nur für heute gespeichert; du kannst über „Heute“ weitermachen.",
-      "stopIfPain": "Hör auf, wenn du Schmerzen oder Schwindel spürst.",
       "plus15": "+15 Sek.",
       "doneSet": "Fertig",
       "skip": "Auslassen",
@@ -1627,7 +1625,8 @@
       "coachMoves": "Die Kamera erfasst {} Übungen",
       "coachMoves1": "Die Kamera erfasst 1 Übung",
       "cameraHelp": "Wie funktioniert die Kamera?",
-      "cameraMoves": "Diese Übungen verfolgt die Kamera"
+      "cameraMoves": "Diese Übungen verfolgt die Kamera",
+      "tooHard": "Übung ist zu schwer"
     },
     "voice": {
       "getReady": "Mach dich bereit. {}",
@@ -2612,15 +2611,14 @@
       "resetNote": "Löscht deine bisherigen dauerhaften Änderungen."
     },
     "pain": {
-      "button": "Schmerz / Beschwerden",
+      "button": "Ich habe Schmerzen",
       "title": "Übung gestoppt",
       "redFlags": "Beende die Einheit bei Brustschmerzen, Atemnot, Schwindel, Herzrasen oder stechenden bzw. ausstrahlenden Schmerzen.",
       "severe": "Trifft zu: Einheit beenden",
-      "mild": "Normale Anstrengung oder leichtes Unbehagen:",
-      "tryInstead": "Probier stattdessen: {}",
-      "remove": "Diese Übung heute weglassen",
+      "remove": "Diese Übung weglassen",
       "safetyMessage": "Wir haben zu deiner Sicherheit gestoppt. Halten die Beschwerden an oder sind sie stark, wende dich an medizinisches Fachpersonal; im Notfall ruf den Notruf.",
-      "fatigue": "Muskelbrennen, Müdigkeit und Außer-Atem-Sein sind normal; das ist kein Schmerz. Ist es nur anstrengend, reicht „Leichter“ oder „Auslassen“; das erzeugt keinen Gesundheitseintrag."
+      "notPain": "Kein Schmerz, nur anstrengend",
+      "instead": "Oder mach mit einer anderen Übung weiter"
     },
     "load": {
       "same": "Bleib beim Gewicht vom letzten Mal",
@@ -2670,7 +2668,7 @@
       "body": {
         "o3": "Sicher",
         "t3": "Sag uns, wenn es schmerzt",
-        "b3": "Pausiere während der Einheit und melde Schmerzen oder Beschwerden. Wir erleichtern die Übung, tauschen sie oder beenden sicher.",
+        "b3": "Pausiere während der Einheit und tippe auf „Ich habe Schmerzen“. Wir stoppen die Übung sofort; danach machst du mit einer anderen weiter oder beendest die Einheit.",
         "p3a": "Von einer Physiotherapeutin bzw. einem Physiotherapeuten entwickelt",
         "p3b": "Zu schwer? Mit einem Tipp leichter machen"
       },

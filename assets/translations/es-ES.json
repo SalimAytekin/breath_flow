@@ -1610,14 +1610,12 @@
       "pause": "Pausa",
       "paused": "En pausa",
       "resume": "Reanudar",
-      "easier": "Hacerlo más fácil: {}",
       "skipExercise": "Omitir ejercicio",
       "end": "Terminar sesión",
       "endTitle": "¿Terminar la sesión?",
       "endSaved": "Lo que has hecho se guardará en tu historial como sesión parcial.",
       "endShort": "Todavía es demasiado corta para guardarse en tu historial.",
       "endKept": "Dónde lo dejas se guarda solo en este dispositivo y solo por hoy; puedes continuar desde la pantalla Hoy.",
-      "stopIfPain": "Para si sientes dolor o mareo.",
       "plus15": "+15 s",
       "doneSet": "Hecho",
       "skip": "Omitir",
@@ -1627,7 +1625,8 @@
       "coachMoves": "La cámara sigue {} ejercicios",
       "coachMoves1": "La cámara sigue 1 ejercicio",
       "cameraHelp": "¿Cómo funciona la cámara?",
-      "cameraMoves": "Ejercicios que sigue la cámara"
+      "cameraMoves": "Ejercicios que sigue la cámara",
+      "tooHard": "Me cuesta demasiado"
     },
     "voice": {
       "getReady": "Prepárate. {}",
@@ -2612,15 +2611,14 @@
       "resetNote": "Borra los cambios permanentes que hiciste antes."
     },
     "pain": {
-      "button": "Dolor / molestia",
+      "button": "Siento dolor",
       "title": "Hemos detenido el ejercicio",
       "redFlags": "Si tienes dolor en el pecho, falta de aire, mareo, palpitaciones o un dolor agudo o que se extiende, termina la sesión.",
       "severe": "Tengo alguno de estos: terminar la sesión",
-      "mild": "Esfuerzo normal o molestia leve:",
-      "tryInstead": "Prueba en su lugar: {}",
-      "remove": "Quitar este ejercicio hoy",
+      "remove": "Dejar este ejercicio",
       "safetyMessage": "Hemos detenido la sesión por tu seguridad. Si los síntomas continúan o son intensos, consulta a un profesional sanitario; en una emergencia, llama al número local de emergencias.",
-      "fatigue": "El ardor muscular, el cansancio y respirar más fuerte son normales; eso no es dolor. Si solo cuesta, basta con «Más fácil» u «Omitir»; no crean un registro de salud."
+      "notPain": "No es dolor, solo me costó",
+      "instead": "O sigue con otro ejercicio"
     },
     "load": {
       "same": "Mantén el peso de la última vez",
@@ -2670,7 +2668,7 @@
       "body": {
         "o3": "Con seguridad",
         "t3": "Dinos si te duele",
-        "b3": "Pausa la sesión y avisa si sientes dolor o molestias. Facilitamos el ejercicio, lo cambiamos o paramos con seguridad.",
+        "b3": "Pausa la sesión y toca «Siento dolor». Paramos el ejercicio al momento; después puedes seguir con otro o terminar la sesión.",
         "p3a": "Diseñado por un fisioterapeuta",
         "p3b": "¿Muy difícil? Hazlo más fácil con un toque"
       },

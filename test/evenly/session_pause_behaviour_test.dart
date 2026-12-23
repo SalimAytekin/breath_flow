@@ -273,7 +273,7 @@ void main() {
       expect(find.text('ev.player.rest'.tr()), findsWidgets);
     },
     'taraf değişimi': (t) async {
-      await _open(t, journey: true, session: _session(const ['side_plank', 'squat']));
+      await _open(t, journey: true, session: _session(const ['split_squat', 'push_up']));
       for (var i = 0; i < 150 && find.text('ev.player.switchSide'.tr()).evaluate().isEmpty; i++) {
         await t.pump(const Duration(seconds: 1));
       }
@@ -380,6 +380,62 @@ void main() {
     await t.binding.handlePopRoute(); // geri tuşu
     await t.pump(const Duration(milliseconds: 600));
     expect(find.text('ev.player.paused'.tr()), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('"Ağrı değil, sadece zorlandım": bildirim oluşmaz, duraklatmaya dönülür', (t) async {
+    await _open(t);
+    await _wait(t, 8);
+    await toPain(t);
+    await _tap(t, 'ev.pain.notPain'.tr());
+    expect(find.text('ev.player.tooHard'.tr()), findsOneWidget);
+    await _tap(t, 'ev.player.tooHard'.tr());
+    expect(find.textContaining('Squat yerine'), findsOneWidget, reason: 'kolay sürüm geldi');
+    await t.pumpWidget(const SizedBox());
+  });
+
+  String nameOf(String id) => uxContent.exercise(id)!.name.of('tr');
+
+  testWidgets('kişisel antrenman: ağrı bildirilen hareket ikinci ağrıda ve normal değiştirmede geri önerilmez', (t) async {
+    await _open(t, journey: true, session: _session(const ['split_squat', 'push_up', 'dead_bug']));
+    await _wait(t, 8);
+    await toPain(t);
+    final alt = nameOf('squat');
+    expect(find.text(alt), findsOneWidget);
+    await _tap(t, alt);
+    await _wait(t, 5);
+    // Normal değiştirme: tam listede yok.
+    await _pause(t);
+    await _tap(t, 'ev.swap.title'.tr());
+    final all = find.textContaining('ev.swap.seeAll'.tr(args: ['']).trim().split(' ').first);
+    if (all.evaluate().isNotEmpty) await t.tap(all.last, warnIfMissed: false);
+    await t.pump(const Duration(milliseconds: 600));
+    expect(find.text(nameOf('split_squat'), skipOffstage: false), findsNothing);
+    expect(find.text(nameOf('dumbbell_split_squat'), skipOffstage: false), findsNothing);
+    await t.binding.handlePopRoute();
+    await t.pump(const Duration(milliseconds: 600));
+    // İkinci ağrı.
+    await _tap(t, 'ev.pain.button'.tr());
+    expect(find.text('ev.pain.remove'.tr()), findsOneWidget);
+    for (final id in ['split_squat', 'dumbbell_split_squat', 'goblet_squat', 'tempo_squat']) {
+      expect(find.text(nameOf(id)), findsNothing, reason: id);
+    }
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('hazır program ve özel seans: ağrılı hareket durur, ilerideki tekrarı da gelmez, kalıcı sağlık kaydı oluşmaz', (t) async {
+    final s = BuiltSession(title: const LText({'tr': 'Özel'}), items: [_it('squat'), _it('push_up'), _it('goblet_squat')]);
+    await _open(t, session: s);
+    await _wait(t, 8);
+    await toPain(t);
+    await _tap(t, 'ev.pain.remove'.tr());
+    expect(find.bySemanticsLabel(RegExp(nameOf('push_up'))), findsWidgets);
+    final progress = Provider.of<BodyProgress>(t.element(find.byType(SessionPlayerScreen)), listen: false);
+    await _pause(t);
+    await _tap(t, 'ev.player.skipExercise'.tr());
+    await t.pump(const Duration(seconds: 1));
+    expect(find.byType(SessionSummaryScreen), findsOneWidget, reason: 'goblet squat aynı hareket: seans biter');
+    expect(progress.exerciseLog.where((l) => l.discomfort), isEmpty);
     await t.pumpWidget(const SizedBox());
   });
 

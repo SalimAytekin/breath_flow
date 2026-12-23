@@ -1623,14 +1623,12 @@
       "pause": "Pause",
       "paused": "Paused",
       "resume": "Resume",
-      "easier": "Make it easier: {}",
       "skipExercise": "Skip this move",
       "end": "End session",
       "endTitle": "End this session?",
       "endSaved": "What you've done will be saved to your history as a partial session.",
       "endShort": "It's still too short to be saved to your history.",
       "endKept": "Where you stopped is kept only on this device, for today; you can continue from the Today screen.",
-      "stopIfPain": "Stop if you feel pain or dizziness.",
       "plus15": "+15 sec",
       "doneSet": "Done",
       "skip": "Skip",
@@ -1640,7 +1638,8 @@
       "coachMoves": "The camera tracks {} moves",
       "coachMoves1": "The camera tracks 1 move",
       "cameraHelp": "How does the camera work?",
-      "cameraMoves": "Moves the camera tracks"
+      "cameraMoves": "Moves the camera tracks",
+      "tooHard": "This move is too hard"
     },
     "voice": {
       "getReady": "Get ready. {}",
@@ -2625,15 +2624,14 @@
       "resetNote": "Removes the lasting changes you made before."
     },
     "pain": {
-      "button": "Pain / discomfort",
+      "button": "I feel pain",
       "title": "We stopped the exercise",
       "redFlags": "If you have chest pain, shortness of breath, dizziness, palpitations, or sharp or spreading pain, end the session.",
       "severe": "I have one of these: end the session",
-      "mild": "Ordinary effort or mild discomfort:",
-      "tryInstead": "Try instead: {}",
-      "remove": "Remove this move today",
+      "remove": "Leave this move out",
       "safetyMessage": "We stopped the session for your safety. If symptoms persist or are severe, see a health professional; in an emergency call your local emergency number.",
-      "fatigue": "Muscle burn, fatigue and being out of breath are normal; that is not pain. If it's just hard, \"Easier\" or \"Skip\" is enough; those don't create a health record."
+      "notPain": "Not pain, it was just hard",
+      "instead": "Or go on with another move"
     },
     "load": {
       "same": "Stay with last time's weight",
@@ -2683,7 +2681,7 @@
       "body": {
         "o3": "Safely",
         "t3": "Tell us if it hurts",
-        "b3": "Pause during a session and tap “Pain / discomfort”. We’ll make the move easier, swap it, or stop safely.",
+        "b3": "Pause during a session and tap “I feel pain”. We stop the move right away; then you can go on with another move or end the session.",
         "p3a": "Designed by a physiotherapist",
         "p3b": "Too hard? Make it easier with one tap"
       },

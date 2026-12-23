@@ -12,7 +12,7 @@ import '../../../core/analytics/analytics_service.dart';
 import '../../../core/storage/local_owner.dart';
 import '../../../evenly/account/guest_mode.dart';
 import '../../../evenly/intro/ev_intros.dart';
-import '../domain/body_models.dart' show Exercise;
+import '../domain/body_models.dart' show Equipment, Exercise;
 import '../domain/journey_v2/engine.dart';
 import '../domain/journey_v2/readiness.dart';
 import '../domain/journey_v2/swap.dart';
@@ -36,6 +36,7 @@ import '../application/session_resume.dart';
 import '../application/first_workout.dart';
 import '../application/workout_interruptions.dart';
 import '../data/body_content.dart';
+import '../domain/same_movement.dart';
 import '../domain/session_builder.dart';
 import 'body_labels.dart';
 import 'session_coach_view.dart';
@@ -59,10 +60,13 @@ class SessionPlayerScreen extends StatefulWidget {
   /// oynatılan adımlar [resume]'dan gelir.
   final ResumeRun? resume;
 
+  /// Bu seansın önceki bölümünde ağrı bildirilen hareketler ("Baştan başla").
+  final Set<String> reported;
+
   /// Kişi bu kadar süre görünmezse antrenman kendini duraklatır.
   static const lostGrace = Duration(seconds: 6);
 
-  const SessionPlayerScreen({super.key, required this.session, this.coach = false, this.journey, this.lowEnergy = false, this.resume});
+  const SessionPlayerScreen({super.key, required this.session, this.coach = false, this.journey, this.lowEnergy = false, this.resume, this.reported = const {}});
 
   /// Bugün kartından devam: kamera koçu açılmaz (yeni kamera hakkı harcamasın).
   static Future<void> openResume(BuildContext context, ResumeRun run) async {
@@ -109,6 +113,19 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   late final SessionPlayerController _c;
   late final EvenlyVoice _voice;
   String _lang = 'tr';
+
+  /// Kolay sürüm kişide olmayan bir aleti ya da istemediği bir duruşu
+  /// gerektiriyorsa kütüphanenin uyarlama zinciri izlenir. Sandalye ve seansta
+  /// zaten kullanılan alet var sayılır.
+  Exercise? _fitEasier(Exercise e) {
+    final ctx = context.read<BodyProfile>().buildContext();
+    final r = SessionBuilder(_c.library).resolve(
+      e,
+      BuildContextData(preferences: ctx.preferences, equipment: {...ctx.equipment, Equipment.chair, ..._c.item.exercise.equipment}),
+    );
+    return r == null || r.level > _c.item.exercise.level ? null : r;
+  }
+
   bool _navigated = false;
 
   // Kapanırken (dispose) bağlam okunamaz; başta alınır.
@@ -170,6 +187,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       items: widget.resume?.items ?? widget.session.items,
       library: context.read<BodyContent>().exercises,
       onEvent: _onEvent,
+      reported: widget.resume?.point.discomfortIds ?? widget.reported,
+      fitEasier: _fitEasier,
     )..addListener(_onChange);
     WakelockPlus.enable().catchError((_) {});
     _interruptions.start();
@@ -514,7 +533,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       workSeconds: (run?.point.workSeconds ?? 0) + _c.workSeconds,
       completedItems: run == null ? _c.completedItems : run.point.completedItems + run.completedOfSession(_c),
       easierSwaps: (run?.point.easierSwaps ?? 0) + _c.easierSwaps,
-      discomfortIds: {...?run?.point.discomfortIds, for (final d in _c.stoppedForDiscomfort) d.$1.exercise.id},
+      discomfortIds: {..._c.reportedIds},
       lowEnergy: widget.lowEnergy,
       savedAt: DateTime.now(),
       recordAt: run?.point.recordAt,
@@ -613,8 +632,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
         context,
         exercise: _c.item.exercise.name.of(_lang),
         detail: _setLine(_c),
-        easier: _c.easierOption?.name.of(_lang),
-        canSwap: widget.journey != null && _c.item.block == BlockKind.main,
+        canEase: _c.easierOption != null,
+        canSwap: _c.item.block == BlockKind.main && _alternatives(_c.item.exercise.id).isNotEmpty,
         endNote: _endNote(),
         note: _pauseNote,
       );
@@ -658,8 +677,14 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       info: js.info,
       deload: js.deload,
     );
-    return journeyEngineV2(context).alternatives(journeyUserOf(context.read<BodyProfile>()), progress.journeyHistory(), s, progress.journeyIndex, id,
+    final all = journeyEngineV2(context).alternatives(journeyUserOf(context.read<BodyProfile>()), progress.journeyHistory(), s, progress.journeyIndex, id,
         today: Readiness(energy: widget.lowEnergy ? Energy.low : Energy.normal), afterDiscomfort: afterDiscomfort);
+    // Bu seansta ağrı bildirilen hareket hiçbir listeden geri gelmez; ağrıda
+    // bildirilmek üzere olan hareketin başka kimlikleri de önerilmez.
+    return [
+      for (final o in all)
+        if (!_c.isReported(o.exercise) && !(afterDiscomfort && SameMovement.isIn(o.exercise, [id]))) o,
+    ];
   }
 
   BuiltItem _itemOf(SwapOption o) {
@@ -706,17 +731,15 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     return true;
   }
 
-  /// Ağrı/rahatsızlık: hareket durur. Ciddi belirtide seans güvenlik mesajıyla biter;
-  /// olağan zorlanmada ağrısız bir alternatif (varsa) önerilir, yoksa hareket çıkarılır.
-  /// false: seçim yapılmadan kapatıldı.
+  /// Ağrı: hareket durur ve bu seansta geri gelmez. Ciddi belirtide seans güvenlik
+  /// mesajıyla biter; değilse alternatif (varsa) seçilir ya da hareket bırakılır.
+  /// false: ağrı bildirilmedi (kapatıldı ya da "sadece zorlandım"): duraklatmaya dönülür.
   Future<bool> _pain() async {
     final from = _c.item.exercise;
     final alt = _alternatives(from.id, afterDiscomfort: true).take(3).toList();
     final choice = await showPainPanel(context, alternatives: [for (final o in alt) (id: o.exercise.id, name: o.exercise.name.of(_lang))]);
     if (choice == null || !mounted) return false;
     switch (choice) {
-      case 'resume':
-        break;
       case 'severe':
         // Önce işaretlenir: son harekette rahatsızlık kaydı seansı hemen bitirir.
         _stoppedForSafety = true;

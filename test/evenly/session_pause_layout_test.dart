@@ -82,7 +82,7 @@ void main() {
               c,
               exercise: name,
               detail: 'Set 2 / 3',
-              easier: name,
+              canEase: true,
               canSwap: true,
               endNote: '${'ev.player.endSaved'.tr()} ${'ev.player.endKept'.tr()}',
             ),
@@ -99,7 +99,7 @@ void main() {
           }
           // Öbür seçenekler: gerekirse kaydırınca, ve doğru sonuçla.
           for (final (label, action) in [
-            ('ev.player.easier'.tr(args: [name]), PauseAction.easier),
+            ('ev.player.tooHard'.tr(), PauseAction.easier),
             ('ev.swap.title'.tr(), PauseAction.swap),
             ('ev.player.skipExercise'.tr(), PauseAction.skipItem),
             ('ev.pain.button'.tr(), PauseAction.pain),
@@ -147,9 +147,9 @@ void main() {
           expect(find.byType(GlassPanel), findsNothing);
           for (final (label, value) in [
             ('ev.pain.severe'.tr(), 'severe'),
-            for (final a in alt) ('ev.pain.tryInstead'.tr(args: [a.name]), 'alt:${a.id}'),
+            for (final a in alt) (a.name, 'alt:${a.id}'),
             ('ev.pain.remove'.tr(), 'remove'),
-            ('ev.player.resume'.tr(), 'resume'),
+            ('ev.pain.notPain'.tr(), null),
           ]) {
             await t.ensureVisible(find.ancestor(of: find.text(label), matching: find.byType(InkWell)).first);
             await t.pumpAndSettle();
@@ -200,13 +200,34 @@ void main() {
     });
   }
 
+  testWidgets('duraklatma: istenen sıra; uygun seçenek yoksa düğmesi de yok', (t) async {
+    double y(String k) => t.getTopLeft(find.text(k.tr())).dy;
+    Future<void> open(bool all) => _open(
+      t,
+      (c) => showPausePanel(c, exercise: 'Squat', detail: 'Set 1 / 3', canEase: all, canSwap: all, endNote: ''),
+      const Size(412, 915),
+      const Locale('tr', 'TR'),
+      1,
+    );
+    await open(true);
+    final order = [for (final k in ['ev.player.resume', 'ev.player.tooHard', 'ev.swap.title', 'ev.player.skipExercise', 'ev.pain.button', 'ev.player.end']) y(k)];
+    expect(order, [...order]..sort());
+    await t.pumpWidget(const SizedBox());
+    await open(false);
+    expect(find.text('ev.player.tooHard'.tr()), findsNothing);
+    expect(find.text('ev.swap.title'.tr()), findsNothing);
+    expect(find.text('ev.player.skipExercise'.tr()), findsOneWidget);
+    expect(find.text('ev.pain.button'.tr()), findsOneWidget);
+  });
+
   test('güvenlik yüzeylerinde kontrast en az 7:1', () {
     double l(Color c) => c.computeLuminance();
     double ratio(Color a, Color b) => l(a) > l(b) ? (l(a) + 0.05) / (l(b) + 0.05) : (l(b) + 0.05) / (l(a) + 0.05);
     expect(ratio(SafetyColors.text, SafetyColors.surface), greaterThan(7));
     expect(ratio(SafetyColors.text, SafetyColors.sheet), greaterThan(7));
-    expect(ratio(SafetyColors.onAccent, SafetyColors.accent), greaterThan(7));
-    for (final c in [SafetyColors.surface, SafetyColors.sheet, SafetyColors.accent]) {
+    expect(ratio(SafetyColors.accent, SafetyColors.quiet), greaterThan(7), reason: 'seansı bitir düğmesi');
+    expect(ratio(SafetyColors.accent, const Color(0xFF2B4A3A)), greaterThan(4.5), reason: 'duraklatmadaki ağrı satırı');
+    for (final c in [SafetyColors.surface, SafetyColors.sheet, SafetyColors.quiet]) {
       expect(c.a, 1, reason: 'opak');
     }
   });

@@ -7,6 +7,7 @@ import '../../../core/storage/device_only_store.dart';
 import '../../../core/storage/local_owner.dart';
 
 import '../domain/body_models.dart';
+import '../domain/same_movement.dart';
 import '../domain/session_builder.dart';
 import 'session_player_controller.dart';
 
@@ -213,7 +214,7 @@ class ResumeRun {
     final src = <int>[];
     for (var i = p.itemIndex; i < p.items.length; i++) {
       final it = p.items[i];
-      if (p.discomfortIds.contains(it.exercise.id)) continue; // ağrı işaretlenen hareket tekrar gelmez
+      if (SameMovement.isIn(it.exercise, p.discomfortIds)) continue; // ağrı işaretlenen hareket tekrar gelmez
       rest.add(it);
       src.add(i);
     }
@@ -223,7 +224,7 @@ class ResumeRun {
     if (mode == ResumeMode.warmup && p.items[p.itemIndex].block != BlockKind.warmup) {
       for (final it in p.items) {
         if (warm.length >= ResumePoint.warmupItems) break;
-        if (it.block != BlockKind.warmup || p.discomfortIds.contains(it.exercise.id)) continue;
+        if (it.block != BlockKind.warmup || SameMovement.isIn(it.exercise, p.discomfortIds)) continue;
         warm.add(BuiltItem(exercise: it.exercise, block: BlockKind.warmup, sets: 1, dosage: it.dosage, restSeconds: it.restSeconds, adaptedFrom: it.adaptedFrom));
       }
     }

@@ -9,10 +9,11 @@ import '../../../evenly/widgets/evenly_widgets.dart' show evReduceMotion;
 
 /// Duraklatma ve ağrı pencereleri.
 ///
-/// Duraklatma: üstte "Devam et", altta ağrı ve bitir hep görünür; yalnız aradaki
-/// seçenekler (sığmazsa) kayar. Bitirmek aynı pencerede kısa bir onay ister.
+/// Duraklatma: üstte "Devam et", altta "Ağrı hissediyorum" ve bitir hep görünür;
+/// yalnız aradaki seçenekler (sığmazsa) kayar. Bitirmek aynı pencerede kısa bir onay ister.
 /// Geri tuşu ve dışarı dokunma antrenmanı sürdürmez; yalnız "Devam et" sürdürür.
-/// Ağrı: cam yok, düz koyu zemin; hiçbir seçenek devam etmeye çağırmaz.
+/// Ağrı: hareket durmuştur, hiçbir seçenek ona devam ettirmez. Ciddi belirtiler
+/// üstte ve hep görünür; acil yönlendirme yalnız o seçilince (SafetyStopView) gelir.
 enum PauseAction { resume, easier, swap, skipItem, pain, end }
 
 /// Güvenlik eylemlerinin yüzeyi: opak, camdan ve öbür seçeneklerden ayrı.
@@ -20,7 +21,7 @@ abstract final class SafetyColors {
   static const surface = Color(0xFF2E1C17);
   static const edge = Color(0xFF8A5747);
   static const accent = Color(0xFFF0AC97);
-  static const onAccent = Color(0xFF2A120B);
+  static const quiet = Color(0xFF15231B);
   static const sheet = Color(0xFF121614);
   static const text = EvenlyColors.text;
 }
@@ -30,17 +31,17 @@ Future<PauseAction?> showPausePanel(
   required String exercise,
   required String detail,
   required String endNote,
-  String? easier,
+  bool canEase = false,
   bool canSwap = false,
   String? note,
 }) => _showPanel(
   context,
-  (_) => _PausePanel(exercise: exercise, detail: detail, endNote: endNote, easier: easier, canSwap: canSwap, note: note),
+  (_) => _PausePanel(exercise: exercise, detail: detail, endNote: endNote, canEase: canEase, canSwap: canSwap, note: note),
   // Antrenman yalnız açık "Devam et" ile sürer: dışarı dokunmak paneli kapatmaz.
   dismissible: false,
 );
 
-/// Sonuç: `severe`, `remove`, `resume`, `alt:<id>`; null = duraklatmaya geri dön.
+/// Sonuç: `severe`, `remove`, `alt:<id>`; null = ağrı bildirilmedi, duraklatmaya geri dön.
 Future<String?> showPainPanel(BuildContext context, {required List<({String id, String name})> alternatives}) =>
     _showPanel(context, (_) => _PainPanel(alternatives: alternatives));
 
@@ -76,16 +77,24 @@ Future<T?> _showPanel<T>(BuildContext context, WidgetBuilder builder, {bool dism
 
 const _radius = BorderRadius.all(Radius.circular(30));
 
+/// İki pencerenin ortak zemini: opak, alttaki antrenman yazıların arkasından görünmez.
+const _panelFill = LinearGradient(
+  begin: Alignment.topLeft,
+  end: Alignment.bottomRight,
+  stops: [0, 0.5, 1],
+  colors: [Color(0xFF2B4A3A), Color(0xFF1A2F25), Color(0xFF14241C)],
+);
+
 class _PausePanel extends StatefulWidget {
   final String exercise;
   final String detail;
   final String endNote;
-  final String? easier;
+  final bool canEase;
   final bool canSwap;
 
   /// Antrenman neden durdu (kendiliğinden durduysa).
   final String? note;
-  const _PausePanel({required this.exercise, required this.detail, required this.endNote, this.easier, required this.canSwap, this.note});
+  const _PausePanel({required this.exercise, required this.detail, required this.endNote, required this.canEase, required this.canSwap, this.note});
 
   @override
   State<_PausePanel> createState() => _PausePanelState();
@@ -135,7 +144,7 @@ class _PausePanelState extends State<_PausePanel> {
               (context, q) => DecoratedBox(
                 decoration: const BoxDecoration(
                   borderRadius: _radius,
-                  gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, stops: [0, 0.5, 1], colors: _glass),
+                  gradient: _panelFill,
                 ),
                 child: CustomPaint(
                   painter: GlassPainter(radius: _radius, quality: q),
@@ -158,12 +167,9 @@ class _PausePanelState extends State<_PausePanel> {
     );
   }
 
-  /// Alttaki antrenman ekranı yazıların arkasından görünmesin: gövde neredeyse opak.
-  static const _glass = [Color(0xFF2B4A3A), Color(0xFF1A2F25), Color(0xFF14241C)];
-
   Widget _options(BuildContext context) {
     final rows = [
-      if (widget.easier != null) (Icons.south_rounded, 'ev.player.easier'.tr(args: [widget.easier!]), PauseAction.easier),
+      if (widget.canEase) (Icons.south_rounded, 'ev.player.tooHard'.tr(), PauseAction.easier),
       if (widget.canSwap) (Icons.swap_horiz_rounded, 'ev.swap.title'.tr(), PauseAction.swap),
       (Icons.skip_next_rounded, 'ev.player.skipExercise'.tr(), PauseAction.skipItem),
     ];
@@ -190,8 +196,8 @@ class _PausePanelState extends State<_PausePanel> {
         GlassButton('ev.player.resume'.tr(), icon: Icons.play_arrow_rounded, onPressed: () => _pick(PauseAction.resume)),
         const SizedBox(height: 6),
         Flexible(child: _Scroll(child: _Rows([for (final (icon, label, a) in rows) _Row(icon: icon, label: label, onTap: () => _pick(a))]))),
-        const SizedBox(height: 6),
-        _PainButton(onTap: () => _pick(PauseAction.pain)),
+        const _Line(),
+        _Row(icon: Icons.healing_outlined, label: 'ev.pain.button'.tr(), tint: SafetyColors.accent, onTap: () => _pick(PauseAction.pain)),
         const SizedBox(height: 2),
         _TextAction('ev.player.end'.tr(), onTap: _askEnd),
       ],
@@ -225,8 +231,8 @@ class _PausePanelState extends State<_PausePanel> {
   );
 }
 
-/// Ağrı: üstte belirtiler ve seansı bitiren eylem, altta olağan zorlanma.
-/// Metinler klinik içeriktir; yalnız yerleşimi buradadır.
+/// Ağrı: üstte ciddi belirtiler ve seansı bitiren eylem, altta hareketin yerine
+/// ne yapılacağı. Belirti listesi klinik içeriktir; yalnız yerleşimi buradadır.
 class _PainPanel extends StatelessWidget {
   final List<({String id, String name})> alternatives;
   const _PainPanel({required this.alternatives});
@@ -240,7 +246,7 @@ class _PainPanel extends StatelessWidget {
       explicitChildNodes: true,
       label: 'ev.pain.title'.tr(),
       child: DecoratedBox(
-        decoration: BoxDecoration(color: SafetyColors.sheet, borderRadius: _radius, border: Border.all(color: const Color(0xFF47514B))),
+        decoration: const BoxDecoration(borderRadius: _radius, gradient: _panelFill),
         child: Padding(
           padding: const EdgeInsets.fromLTRB(18, 20, 18, 8),
           child: _Scroll(
@@ -254,36 +260,27 @@ class _PainPanel extends StatelessWidget {
                     children: [
                       Text('ev.pain.title'.tr(), style: GlassType.greeting.copyWith(fontSize: 22)),
                       const SizedBox(height: 8),
-                      Text('ev.pain.redFlags'.tr(), style: GlassType.strong(17).copyWith(height: 1.4)),
+                      Text('ev.pain.redFlags'.tr(), style: GlassType.body.copyWith(fontSize: 16, height: 1.4)),
                     ],
                   ),
                 ),
                 const SizedBox(height: 14),
                 _SevereButton('ev.pain.severe'.tr(), onTap: () => pick('severe')),
-                const SizedBox(height: 20),
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('ev.pain.mild'.tr(), style: GlassType.strong(16)),
-                      const SizedBox(height: 4),
-                      Text('ev.pain.fatigue'.tr(), style: EvenlyText.body.copyWith(color: SafetyColors.text)),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 6),
+                if (alternatives.isNotEmpty)
+                  Padding(padding: const EdgeInsets.fromLTRB(4, 18, 4, 0), child: Text('ev.pain.instead'.tr(), style: GlassType.soft))
+                else
+                  const SizedBox(height: 8),
                 _Rows([
                   for (final o in alternatives)
                     _Row(
                       icon: Icons.swap_horiz_rounded,
-                      label: 'ev.pain.tryInstead'.tr(args: [o.name]),
-                      plain: true,
+                      label: o.name,
                       onTap: () => pick('alt:${o.id}'),
                     ),
-                  _Row(icon: Icons.remove_circle_outline_rounded, label: 'ev.pain.remove'.tr(), plain: true, onTap: () => pick('remove')),
-                  _Row(icon: Icons.play_arrow_rounded, label: 'ev.player.resume'.tr(), plain: true, onTap: () => pick('resume')),
+                  _Row(icon: Icons.skip_next_rounded, label: 'ev.pain.remove'.tr(), onTap: () => pick('remove')),
                 ]),
+                const SizedBox(height: 2),
+                _TextAction('ev.pain.notPain'.tr(), onTap: () => Navigator.pop(context)),
               ],
             ),
           ),
@@ -334,20 +331,29 @@ class _Rows extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       for (final (i, c) in children.indexed) ...[
-        if (i > 0)
-          const Padding(padding: EdgeInsetsDirectional.only(start: 40), child: SizedBox(height: 1, child: ColoredBox(color: Color(0x24EDF5EF)))),
+        if (i > 0) const _Line(),
         c,
       ],
     ],
   );
 }
 
+class _Line extends StatelessWidget {
+  const _Line();
+
+  @override
+  Widget build(BuildContext context) =>
+      const Padding(padding: EdgeInsetsDirectional.only(start: 40), child: SizedBox(height: 1, child: ColoredBox(color: Color(0x24EDF5EF))));
+}
+
 class _Row extends StatelessWidget {
   final IconData icon;
   final String label;
-  final bool plain;
+
+  /// Simge ve yazının yumuşak vurgusu (ağrı).
+  final Color? tint;
   final VoidCallback onTap;
-  const _Row({required this.icon, required this.label, this.plain = false, required this.onTap});
+  const _Row({required this.icon, required this.label, this.tint, required this.onTap});
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -362,50 +368,10 @@ class _Row extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
           child: Row(
             children: [
-              Icon(icon, size: 24, color: plain ? GlassColors.textSoft : GlassColors.mintText),
+              Icon(icon, size: 24, color: tint ?? GlassColors.mintText),
               const SizedBox(width: 12),
-              Expanded(child: Text(label, style: GlassType.strong(16).copyWith(height: 1.3))),
+              Expanded(child: Text(label, style: GlassType.strong(16).copyWith(height: 1.3, color: tint))),
             ],
-          ),
-        ),
-      ),
-    ),
-  );
-}
-
-/// Duraklatmadaki ağrı satırı: opak, sıcak tonda; altında ne zaman durulacağı yazar.
-class _PainButton extends StatelessWidget {
-  final VoidCallback onTap;
-  const _PainButton({required this.onTap});
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    child: DecoratedBox(
-      decoration: BoxDecoration(color: SafetyColors.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: SafetyColors.edge)),
-      child: GlassTouch(
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 64),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Row(
-              children: [
-                const Icon(Icons.healing_outlined, size: 26, color: SafetyColors.accent),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text('ev.pain.button'.tr(), style: GlassType.strong(16).copyWith(height: 1.3)),
-                      Text('ev.player.stopIfPain'.tr(), style: EvenlyText.caption.copyWith(color: SafetyColors.text)),
-                    ],
-                  ),
-                ),
-              ],
-            ),
           ),
         ),
       ),
@@ -422,7 +388,7 @@ class _SevereButton extends StatelessWidget {
   Widget build(BuildContext context) => Semantics(
     button: true,
     child: DecoratedBox(
-      decoration: BoxDecoration(color: SafetyColors.accent, borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: SafetyColors.quiet, borderRadius: BorderRadius.circular(20)),
       child: GlassTouch(
         borderRadius: BorderRadius.circular(20),
         onTap: onTap,
@@ -432,9 +398,9 @@ class _SevereButton extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(
               children: [
-                const Icon(Icons.emergency_outlined, size: 26, color: SafetyColors.onAccent),
+                const Icon(Icons.stop_circle_outlined, size: 24, color: SafetyColors.accent),
                 const SizedBox(width: 12),
-                Expanded(child: Text(label, style: EvenlyText.button.copyWith(fontSize: 17, color: SafetyColors.onAccent, height: 1.25))),
+                Expanded(child: Text(label, style: GlassType.strong(16).copyWith(color: SafetyColors.accent, height: 1.3))),
               ],
             ),
           ),
