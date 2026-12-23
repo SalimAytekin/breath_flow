@@ -109,7 +109,7 @@ with TickerProviderStateMixin {
     // Raporları premium / ücretsiz diye ayırabilmek için.
     AnalyticsService.instance.setUserProperty('is_premium', premium ? 'yes' : 'no');
     if (premium) return;
-    await IntroPaywall.maybeShow(context);
+    await IntroPaywall.maybeShow(context, atLaunch: true);
   }
 
   /// Premium süresi dolmuş mu kontrol et ve dialog göster

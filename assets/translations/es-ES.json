@@ -2394,7 +2394,14 @@
       "shortPassword": "La contraseña debe tener al menos 6 caracteres.",
       "submitSignup": "Crear cuenta",
       "submitLogin": "Iniciar sesión",
-      "debugSkip": "Desarrollador: omitir por ahora"
+      "debugSkip": "Desarrollador: omitir por ahora",
+      "saveTitle": "Guarda tu progreso",
+      "saveSub": "Tu primer entrenamiento está guardado en este teléfono. Con una cuenta, tu plan y tu progreso te acompañan aunque cambies de teléfono.",
+      "nextTitle": "Crea tu cuenta para continuar",
+      "nextSub": "Hiciste tu primer entrenamiento sin cuenta. Para los siguientes necesitas una cuenta gratuita; tu plan y tu historial se quedan como están.",
+      "later": "Ahora no",
+      "guestTitle": "Usas Evenly sin cuenta",
+      "guestSub": "Tus datos están solo en este teléfono. Se pierden si borras la app."
     },
     "journey": {
       "title": "Tu recorrido",

@@ -121,8 +121,7 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
 
   Future<void> _start(BuiltSession s, JourneySession? js, {required bool camera}) async {
     final nav = Navigator.of(context);
-    await SessionPlayerScreen.beforeStart(context);
-    if (!mounted) return;
+    if (!await SessionPlayerScreen.beforeStart(context, s) || !mounted) return;
     final coach = camera && await SessionPlayerScreen.wantsCoach(context, s);
     nav.pushReplacement(
       EvPageRoute(builder: (_) => SessionPlayerScreen(session: s, coach: coach, journey: js, lowEnergy: js != null && _today.energy == Energy.low)),

@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../access/evenly_access.dart';
+import '../account/guest_mode.dart';
 import 'evenly_paywall.dart';
 
 /// Tanıtım premium ekranı (UX V2 §4): kullanıcı İLK BAŞARILI TAM antrenman
@@ -22,6 +23,9 @@ abstract final class IntroPaywall {
   /// Eski sürümde plan önizlemesi görülünce yazılırdı; artık tetiklemez (okunmaz).
   static const planSeenKey = 'evenly_plan_seen_v1';
 
+  /// Bu çalışmada hesap ekranı açıldı (yalnız bellekte).
+  static bool accountStepSeen = false;
+
   /// İlk başarılı tam antrenman sonucu görüldü.
   static const firstResultKey = 'evenly_first_full_result_v1';
 
@@ -36,7 +40,12 @@ abstract final class IntroPaywall {
   }
 
   /// İlk tam sonuç görüldüyse ve henüz gösterilmediyse açar (Premium değilse).
-  static Future<void> maybeShow(BuildContext context) async {
+  ///
+  /// Misafire açılmaz (satın alma hesap ister). [atLaunch]: ana ekran açılışı;
+  /// bu çalışmada hesap adımı görüldüyse ([accountStepSeen]) teklif bir sonraki
+  /// açılışa ya da antrenman sonucuna kalır: iki zorunlu ekran üst üste binmez.
+  static Future<void> maybeShow(BuildContext context, {bool atLaunch = false}) async {
+    if (GuestMode.isGuest(context) || (atLaunch && accountStepSeen)) return;
     final p = await SharedPreferences.getInstance();
     if (p.getBool(firstResultKey) != true || p.getBool(shownKey) == true) return;
     if (!context.mounted || context.read<EvenlyAccess>().isPremium) return;

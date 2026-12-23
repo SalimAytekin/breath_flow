@@ -2407,7 +2407,14 @@
       "shortPassword": "Password must be at least 6 characters.",
       "submitSignup": "Create account",
       "submitLogin": "Sign in",
-      "debugSkip": "Developer: skip for now"
+      "debugSkip": "Developer: skip for now",
+      "saveTitle": "Save your progress",
+      "saveSub": "Your first workout is saved on this phone. With an account, your plan and progress stay with you even if you change phones.",
+      "nextTitle": "Create your account to continue",
+      "nextSub": "You did your first workout without an account. The next ones need a free account; your plan and history stay as they are.",
+      "later": "Not now",
+      "guestTitle": "You are using Evenly without an account",
+      "guestSub": "Your data is only on this phone. It is lost if you delete the app."
     },
     "journey": {
       "title": "Your journey",

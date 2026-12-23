@@ -211,9 +211,8 @@ class ResumeTodayCard extends StatelessWidget {
   /// Yarım kayıt geçmişte yarım olarak kalır (gerçekten yapıldı).
   static Future<void> restart(BuildContext context, ResumePoint p) async {
     final nav = Navigator.of(context);
+    if (!await SessionPlayerScreen.beforeStart(context, p.session)) return;
     await ResumeStore.instance.clear(key: p.key);
-    if (!context.mounted) return;
-    await SessionPlayerScreen.beforeStart(context);
     nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: p.session, lowEnergy: p.lowEnergy)));
   }
 

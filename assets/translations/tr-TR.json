@@ -2412,7 +2412,14 @@
       "shortPassword": "Şifre en az 6 karakter olmalı.",
       "submitSignup": "Hesabı oluştur",
       "submitLogin": "Giriş yap",
-      "debugSkip": "Geliştirici: şimdilik atla"
+      "debugSkip": "Geliştirici: şimdilik atla",
+      "saveTitle": "İlerlemeni kaydet",
+      "saveSub": "İlk antrenmanın bu telefonda kayıtlı. Hesap oluşturursan planın ve ilerlemen telefon değiştirsen de kaybolmaz.",
+      "nextTitle": "Devam etmek için hesabını oluştur",
+      "nextSub": "İlk antrenmanını hesapsız yaptın. Sıradakiler için ücretsiz bir hesap gerekiyor; planın ve geçmişin olduğu gibi kalır.",
+      "later": "Şimdi değil",
+      "guestTitle": "Hesapsız kullanıyorsun",
+      "guestSub": "Kayıtların yalnız bu telefonda. Uygulama silinirse kaybolur."
     },
     "journey": {
       "title": "Yolculuğun",

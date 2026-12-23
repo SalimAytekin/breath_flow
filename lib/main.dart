@@ -201,7 +201,12 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => BodyProgress()),
         ChangeNotifierProxyProvider<BodyProgress, CoachAccess>(
           // Sunucu doğrulaması açıksa kamera hakkı sunucu saatiyle de kaydedilir.
-          create: (_) => CoachAccess(remote: PurchaseVerifier.instance?.claimCoachSession),
+          // Misafirde (bağlı hesap yok) sunucuya gidilmez.
+          create: (_) => CoachAccess(
+            remote: PurchaseVerifier.instance == null
+                ? null
+                : (id) async => UserDataSyncService.claimedUid == null ? null : await PurchaseVerifier.instance?.claimCoachSession(id),
+          ),
           update: (_, progress, access) => (access ?? CoachAccess())..bind(progress),
         ),
         ChangeNotifierProvider(create: (_) => CoachHistory()),
@@ -419,8 +424,8 @@ class _AppInitializerState extends State<AppInitializer> {
       return const BeautifulSplashScreen();
     }
 
-    // Evenly girişi: önce "Koçunla tanış" (hedef, süre, vücut bilgileri),
-    // sonra zorunlu hesap, sonra ana ekran.
+    // Evenly girişi: tanışma ve plan, sonra ana ekran. Hesap ilk antrenmanın
+    // sonucunda önerilir.
     final userPrefs = Provider.of<UserPreferencesProvider>(context);
     final body = Provider.of<BodyProfile>(context);
     final auth = Provider.of<AuthProvider>(context);
@@ -441,9 +446,8 @@ class _AppInitializerState extends State<AppInitializer> {
     if (!body.onboardingDone) {
       return Theme(data: EvenlyTheme.dark, child: BodyOnboardingScreen(root: true, signedIn: auth.isSignedIn));
     }
-    if (!auth.isSignedIn && !_debugSkipAccount) {
-      return AccountGateScreen(onDebugSkip: kDebugMode ? () => setState(() => _debugSkipAccount = true) : null);
-    }
+    // Hesapsız: ilk antrenman, Mind ve kütüphane açık; sonraki antrenman hesap
+    // ister (GuestMode). Kayıtlar yalnız cihazda, anonim hesap açılmaz.
     return const MainNavigationScreen();
   }
 }

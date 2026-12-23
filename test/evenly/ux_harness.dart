@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:provider/provider.dart';
+import 'package:provider/single_child_widget.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// UX V2 widget testleri için ortak kurulum (TR, karanlık tema, sağlayıcılar).
@@ -37,6 +38,7 @@ Future<void> pumpUx(
   EvenlyAccess? access,
   Locale locale = const Locale('tr', 'TR'),
   Size size = const Size(412, 915),
+  List<SingleChildWidget> extra = const [],
 }) async {
   await tester.binding.setSurfaceSize(size);
   await tester.runAsync(() async {
@@ -55,6 +57,7 @@ Future<void> pumpUx(
           ChangeNotifierProvider(create: (_) => CoachAccess()),
           ChangeNotifierProvider(create: (_) => CoachHistory(persist: false)),
           ChangeNotifierProvider(create: (_) => access ?? EvenlyAccess()),
+          ...extra,
         ],
         child: Builder(
           builder: (c) => MaterialApp(

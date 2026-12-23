@@ -254,6 +254,31 @@ void main() {
       expect(raw.contains('70.5'), isFalse);
     });
 
+    test('hesap açılırken bağlantı koparsa ilk antrenman kaybolmaz ve iki kez yazılmaz', () async {
+      final cloud = GatedCloud();
+      final b = Phone(cloud);
+      await b.open();
+      await b.onboard();
+      await b.workout(0);
+      expect(cloud.data, isEmpty, reason: 'misafirken hesaba hiçbir şey yazılmaz');
+      cloud.online = false;
+      await b.login('yeni', isNew: true);
+      expect(b.progress.history.length, 1);
+      await b.restart(); // oturum açık, uygulama yeniden başladı
+      expect(b.progress.history.length, 1);
+      cloud.online = true;
+      await b.login('yeni');
+      await b.login('yeni');
+      expect(b.progress.history.length, 1);
+      expect(b.progress.journeyIndex, 1);
+      await b.leave();
+      final c = Phone(cloud);
+      await c.open();
+      await c.login('yeni');
+      expect(c.progress.history.length, 1, reason: 'öbür telefonda da tek kayıt');
+      expect(c.progress.journeyIndex, 1);
+    });
+
     test('kullanılmış hesap: sormadan ne yazılır ne silinir', () async {
       final (cloud, _) = await oldAccount();
       final before = jsonEncode(cloud.data);

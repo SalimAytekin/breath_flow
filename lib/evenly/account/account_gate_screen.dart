@@ -11,16 +11,29 @@ import '../../providers/auth_provider.dart';
 import '../../widgets/legal_dialogs.dart';
 import '../assets/evenly_assets.dart';
 import '../glass/evenly_glass.dart';
+import '../premium/intro_paywall.dart';
 import '../theme/evenly_theme.dart';
 import '../widgets/evenly_widgets.dart';
 import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
-/// Onboarding'den sonra gelen zorunlu hesap ekranı. Hesap oluşturmak için
-/// Kullanım Koşulları ve Gizlilik Politikası onayı şarttır. Oturum açılınca
-/// uygulama girişi (AppInitializer) ana ekrana geçer.
-///
-/// Şimdilik yalnızca e-posta; Google ve Apple ile giriş Firebase konsolunda
-/// sağlayıcılar açılınca eklenecek (docs/backend/ACCOUNT_FLOW.md).
+/// Hesap ekranının misafire neden açıldığı; başlık ve olaydaki kaynak buna göre.
+enum AccountPrompt {
+  /// İlk antrenmanın sonucunda öneri; ertelenebilir.
+  firstResult('first_result'),
+
+  /// Sonraki antrenmanı başlatırken; ertelenirse antrenman başlamaz.
+  nextWorkout('next_workout'),
+  paywall('paywall'),
+  profile('profile');
+
+  final String id;
+  const AccountPrompt(this.id);
+}
+
+/// Hesap oluşturma ve giriş. Hesap oluşturmak için Kullanım Koşulları ve
+/// Gizlilik Politikası onayı şarttır. Oturum açılınca uygulama girişi
+/// (AppInitializer) cihazdaki kaydı hesaba bağlar (AccountSync).
+/// Akış: docs/backend/ACCOUNT_FLOW.md.
 class AccountGateScreen extends StatefulWidget {
   /// Yalnızca debug derlemede: geliştirme sırasında hesapsız devam etmek için.
   final VoidCallback? onDebugSkip;
@@ -30,7 +43,10 @@ class AccountGateScreen extends StatefulWidget {
 
   /// Kök ekranken geri ok: çıkıştan sonra baştan başlamak.
   final VoidCallback? onBack;
-  const AccountGateScreen({super.key, this.onDebugSkip, this.login = false, this.onBack});
+
+  /// Misafire öneri: nedenine göre başlık ve "Şimdi değil".
+  final AccountPrompt? prompt;
+  const AccountGateScreen({super.key, this.prompt, this.onDebugSkip, this.login = false, this.onBack});
 
   @override
   State<AccountGateScreen> createState() => _AccountGateScreenState();
@@ -52,7 +68,23 @@ class _AccountGateScreenState extends State<AccountGateScreen> {
   void initState() {
     super.initState();
     AnalyticsService.instance.logScreenView('account_gate');
+    IntroPaywall.accountStepSeen = true;
+    if (widget.prompt case final p?) AnalyticsService.instance.logEvent('account_prompt_shown', {'source': p.id});
   }
+
+  bool _signedIn = false;
+
+  /// "Şimdi değil", geri oku ya da sistem geri: hesap ertelendi.
+  void _postponed() {
+    if (_signedIn) return;
+    if (widget.prompt case final p?) AnalyticsService.instance.logEvent('account_prompt_postponed', {'source': p.id});
+  }
+
+  (String, String) get _texts => switch (widget.prompt) {
+    AccountPrompt.firstResult when _signup => ('ev.account.saveTitle', 'ev.account.saveSub'),
+    AccountPrompt.nextWorkout when _signup => ('ev.account.nextTitle', 'ev.account.nextSub'),
+    _ => (_signup ? 'ev.account.title' : 'ev.account.loginTitle', 'ev.account.sub'),
+  };
 
   @override
   void dispose() {
@@ -82,14 +114,19 @@ class _AccountGateScreenState extends State<AccountGateScreen> {
     FocusScope.of(context).unfocus();
     _passConsent();
     final ok = _signup ? await auth.signUpWithEmail(email, pass) : await auth.signInWithEmail(email, pass);
-    _done('email', ok, auth.lastErrorCode);
+    _done('email', ok, auth.lastErrorCode, created: _signup);
   }
 
   /// Kayıt hunisi: başarılı kayıt/giriş ya da hata kodu (kişisel veri yok).
-  void _logAuth(String method, bool ok, String? code) {
+  void _logAuth(String method, bool ok, String? code, {required bool created}) {
     final a = AnalyticsService.instance;
     if (ok) {
-      _signup ? a.logSignUp(method) : a.logLogin(method);
+      if (created) {
+        a.logSignUp(method);
+        a.logEvent('account_created', {'method': method, 'source': widget.prompt?.id ?? 'direct'});
+      } else {
+        a.logLogin(method);
+      }
     } else {
       a.logEvent('auth_failed', {'method': method, 'mode': _signup ? 'signup' : 'login', 'code': code ?? 'unknown'});
     }
@@ -107,16 +144,17 @@ class _AccountGateScreenState extends State<AccountGateScreen> {
     _passConsent();
     final auth = context.read<AuthProvider>();
     final ok = await auth.signInWithGoogle();
-    // Google'da kayıt/giriş ayrımı yok: ekranın o anki sekmesine göre sayılır.
-    _done('google', ok, auth.lastErrorCode);
+    // Google'da kayıt/giriş ayrımı ekranda yok: hesabın şimdi açılıp açılmadığına bakılır.
+    _done('google', ok, auth.lastErrorCode, created: ok && auth.isNewAccount);
   }
 
   /// İşaretlenen rıza, hesap belli olunca uygulanır. İşaretlenmemesi geri alma
   /// değildir: hesapta daha önce verilmiş rıza ve ölçüler olduğu gibi kalır.
   void _passConsent() => context.read<BodyProfile>().pendingMetricsConsent = _metricsConsent;
 
-  void _done(String method, bool ok, String? code) {
-    _logAuth(method, ok, code);
+  void _done(String method, bool ok, String? code, {required bool created}) {
+    if (ok) _signedIn = true;
+    _logAuth(method, ok, code, created: created);
     // Başka bir ekranın üstünde açıldıysa kapanır; açılış ekranı devam ettirir.
     if (ok && mounted && Navigator.of(context).canPop()) Navigator.of(context).popUntil((r) => r.isFirst);
   }
@@ -145,7 +183,7 @@ class _AccountGateScreenState extends State<AccountGateScreen> {
     return PopScope(
       canPop: widget.onBack == null,
       onPopInvokedWithResult: (popped, _) {
-        if (!popped) widget.onBack?.call();
+        popped ? _postponed() : widget.onBack?.call();
       },
       child: EvPage(
         title: '',
@@ -164,9 +202,9 @@ class _AccountGateScreenState extends State<AccountGateScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(_signup ? 'ev.account.title'.tr() : 'ev.account.loginTitle'.tr(), style: GlassType.hero),
+                    WordText(_texts.$1.tr(), style: GlassType.hero),
                     const SizedBox(height: 6),
-                    Text('ev.account.sub'.tr(), style: GlassType.body.copyWith(fontSize: 16)),
+                    Text(_texts.$2.tr(), style: GlassType.body.copyWith(fontSize: 16)),
                     const SizedBox(height: 18),
                     Wrap(
                       spacing: 8,
@@ -312,6 +350,10 @@ class _AccountGateScreenState extends State<AccountGateScreen> {
                     if (auth.isLoading) ...[
                       const SizedBox(height: 14),
                       const Center(child: SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4))),
+                    ],
+                    if (widget.prompt != null) ...[
+                      const SizedBox(height: 8),
+                      EvTextButton('ev.account.later'.tr(), onPressed: () => Navigator.of(context).maybePop()),
                     ],
                     if (kDebugMode && widget.onDebugSkip != null) ...[
                       const SizedBox(height: 10),

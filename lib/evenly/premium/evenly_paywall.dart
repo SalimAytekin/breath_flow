@@ -12,6 +12,8 @@ import '../../services/billing_analytics.dart';
 import '../../services/payment_service.dart';
 import '../../widgets/legal_dialogs.dart';
 import '../access/free_tier.dart';
+import '../account/account_gate_screen.dart' show AccountPrompt;
+import '../account/guest_mode.dart';
 import '../assets/evenly_assets.dart';
 import '../glass/evenly_glass.dart';
 import '../theme/evenly_theme.dart';
@@ -212,6 +214,7 @@ class _EvenlyPaywallState extends State<EvenlyPaywall> {
   @override
   Widget build(BuildContext context) {
     final signedIn = context.watch<AuthProvider>().isAuthenticated;
+    final guest = !context.watch<AuthProvider>().isSignedIn;
     final already = context.watch<PremiumProvider>().isPremiumUser;
     final goal = _goal(context);
     final trial = _trialDays(_plans[_sel]);
@@ -222,7 +225,10 @@ class _EvenlyPaywallState extends State<EvenlyPaywall> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (!already && !_pricesReady) ...[
+          if (!already && guest)
+            // Misafir: satın alma hesap ister; önce hesap adımı.
+            EvButton('ev.account.title'.tr(), onPressed: () => GuestMode.openGate(context, AccountPrompt.paywall))
+          else if (!already && !_pricesReady) ...[
             Text('ev.pay.pricesFailed'.tr(), style: GlassType.soft, textAlign: TextAlign.center),
             const SizedBox(height: 8),
             EvButton('ev.pay.retry'.tr(), kind: EvButtonKind.secondary, icon: Icons.refresh_rounded, onPressed: _reloading ? null : _reload),

@@ -16,6 +16,8 @@ import '../../features/body/ui/journey_widgets.dart' show weekdayShort;
 import '../../providers/auth_provider.dart';
 import '../../providers/premium_provider.dart';
 import '../../widgets/legal_dialogs.dart';
+import '../account/account_gate_screen.dart';
+import '../account/guest_mode.dart';
 import '../mind/mind_favorites.dart';
 import '../premium/evenly_paywall.dart';
 import '../settings/coach_voice_screen.dart';
@@ -37,12 +39,13 @@ class EvenlyProfileScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final premium = context.watch<PremiumProvider>().isPremiumUser;
     final profile = context.watch<BodyProfile>();
+    final guest = !context.watch<AuthProvider>().isSignedIn;
     return EvPage(
       title: 'ev.profile.title'.tr(),
       child: ListView(
         padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 40),
         children: [
-          _AccountHeader(premium: premium),
+          guest ? const _GuestHeader() : _AccountHeader(premium: premium),
           if (!premium) ...[const SizedBox(height: 18), const _PremiumCard()],
           _Section('ev.profile.plan'.tr()),
           GlassGroup(
@@ -56,26 +59,28 @@ class EvenlyProfileScreen extends StatelessWidget {
                 onTap: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const BodyInfoScreen())),
               ),
               const Padding(padding: EdgeInsets.fromLTRB(16, 8, 8, 8), child: JourneyReminderTile()),
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
-                child: Row(
-                  children: [
-                    const Icon(Icons.cloud_outlined, size: 22, color: GlassColors.textSoft),
-                    const SizedBox(width: 14),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text('ev.progress.weightBackup'.tr(), style: GlassType.strong(16)),
-                          Text((profile.metricsConsent ? 'ev.progress.weightBackupOn' : 'ev.progress.weightPrivate').tr(), style: GlassType.soft),
-                        ],
+              // Hesapta saklama izni; misafirin hesabı yok.
+              if (!guest)
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 8, 8),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.cloud_outlined, size: 22, color: GlassColors.textSoft),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('ev.progress.weightBackup'.tr(), style: GlassType.strong(16)),
+                            Text((profile.metricsConsent ? 'ev.progress.weightBackupOn' : 'ev.progress.weightPrivate').tr(), style: GlassType.soft),
+                          ],
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    Switch(value: profile.metricsConsent, activeColor: GlassColors.mint, onChanged: profile.setMetricsConsent),
-                  ],
+                      const SizedBox(width: 8),
+                      Switch(value: profile.metricsConsent, activeColor: GlassColors.mint, onChanged: profile.setMetricsConsent),
+                    ],
+                  ),
                 ),
-              ),
             ],
           ),
           _Section('ev.profile.prefs'.tr()),
@@ -126,12 +131,14 @@ class EvenlyProfileScreen extends StatelessWidget {
             dividerInset: 52,
             children: [
               _Row(icon: Icons.restore_rounded, title: 'ev.pay.restore'.tr(), onTap: () => _restore(context)),
-              _Row(icon: Icons.logout_rounded, title: 'ev.profile.logout'.tr(), onTap: () => _logout(context)),
+              if (!guest) _Row(icon: Icons.logout_rounded, title: 'ev.profile.logout'.tr(), onTap: () => _logout(context)),
             ],
           ),
           // Geri alınamayan eylem diğer satırlardan ayrı durur.
-          const SizedBox(height: 20),
-          Center(child: EvTextButton('ev.profile.delete'.tr(), color: EvenlyColors.danger, onPressed: () => _delete(context))),
+          if (!guest) ...[
+            const SizedBox(height: 20),
+            Center(child: EvTextButton('ev.profile.delete'.tr(), color: EvenlyColors.danger, onPressed: () => _delete(context))),
+          ],
         ],
       ),
     );
@@ -345,6 +352,28 @@ class EvenlyProfileScreen extends StatelessWidget {
 
 // ── parçalar ──
 
+/// Misafir: kayıtların nerede olduğu ve hesap adımı.
+class _GuestHeader extends StatelessWidget {
+  const _GuestHeader();
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      WordText('ev.account.guestTitle'.tr(), style: GlassType.cardTitle),
+      const SizedBox(height: 4),
+      Text('ev.account.guestSub'.tr(), style: GlassType.body),
+      const SizedBox(height: 14),
+      EvButton('ev.account.title'.tr(), onPressed: () => GuestMode.openGate(context, AccountPrompt.profile)),
+      const SizedBox(height: 4),
+      EvTextButton(
+        'ev.onb.haveAccount'.tr(),
+        onPressed: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const AccountGateScreen(login: true))),
+      ),
+    ],
+  );
+}
+
 class _AccountHeader extends StatelessWidget {
   final bool premium;
   const _AccountHeader({required this.premium});
@@ -480,7 +509,11 @@ class _Row extends StatelessWidget {
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [WordText(title, style: GlassType.strong(16)), if (subtitle != null) WordText(subtitle!, style: GlassType.soft), if (below) WordText(value!, style: GlassType.soft)],
+                  children: [
+                    WordText(title, style: GlassType.strong(16)),
+                    if (subtitle != null) WordText(subtitle!, style: GlassType.soft),
+                    if (below) WordText(value!, style: GlassType.soft),
+                  ],
                 ),
               ),
               if (value != null && !below) ...[const SizedBox(width: 8), Text(value!, style: GlassType.soft)],

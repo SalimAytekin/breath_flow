@@ -2,6 +2,9 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../evenly/account/account_gate_screen.dart' show AccountPrompt;
+import '../../../evenly/account/guest_mode.dart';
+import '../application/first_workout.dart';
 import '../../../evenly/access/evenly_access.dart';
 import '../../../evenly/premium/intro_paywall.dart';
 import '../../../evenly/glass/evenly_glass.dart';
@@ -140,14 +143,19 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
   bool get _paywallEligible =>
       IntroPaywall.qualifies(full: _full, counts: _counts, safetyStop: widget.stoppedForSafety, items: widget.session.items.length);
 
+  /// Misafirin tamamladığı antrenman (hesap önerilir, hakkı sayılır).
+  late final bool _guestWorkout = _paywallEligible && GuestMode.isGuest(context) && GuestMode.isWorkout(context, widget.session);
+
   void _done() {
     final nav = Navigator.of(context);
     nav.pop();
-    if (_paywallEligible) {
-      Future.microtask(() {
-        if (nav.mounted) IntroPaywall.maybeShow(nav.context);
-      });
-    }
+    if (!_paywallEligible) return;
+    final offer = _guestWorkout;
+    Future.microtask(() {
+      if (!nav.mounted) return;
+      // Misafire yalnız hesap önerilir (ertelenebilir); Premium teklifi aynı anda çıkmaz.
+      offer ? GuestMode.openGate(nav.context, AccountPrompt.firstResult) : IntroPaywall.maybeShow(nav.context);
+    });
   }
 
   @override
@@ -155,6 +163,11 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
     super.initState();
     _kcalShown; // kayıttan ÖNCE hesaplanır
     if (_paywallEligible) IntroPaywall.markFirstFullResult();
+    if (GuestMode.isWorkout(context, widget.session)) {
+      // Seans geçmişe yazılmadan önce: "ilk" olup olmadığı geçmişten anlaşılır.
+      FirstWorkout.ended(context.read<BodyProgress>(), full: _full && _counts, seconds: widget.seconds, guest: GuestMode.isGuest(context));
+    }
+    if (_guestWorkout) GuestMode.record();
     if (_counts) {
       final coach = CoachAfterSessionLine.forSession(context, widget.session.programId, widget.session.sessionIndex);
       // "N. hafta tamam" gibi kutlamalar yalnız tam seansta: yarım seans haftayı kutlatmaz.

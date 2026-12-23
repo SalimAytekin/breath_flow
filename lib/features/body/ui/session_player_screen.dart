@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../../core/analytics/analytics_service.dart';
+import '../../../evenly/account/guest_mode.dart';
 import '../../../evenly/intro/ev_intros.dart';
 import '../domain/body_models.dart' show Exercise;
 import '../domain/journey_v2/engine.dart';
@@ -31,6 +32,7 @@ import '../application/body_state.dart';
 import '../application/evenly_voice.dart';
 import '../application/session_player_controller.dart';
 import '../application/session_resume.dart';
+import '../application/first_workout.dart';
 import '../application/workout_interruptions.dart';
 import '../data/body_content.dart';
 import '../domain/session_builder.dart';
@@ -64,7 +66,7 @@ class SessionPlayerScreen extends StatefulWidget {
   /// Bugün kartından devam: kamera koçu açılmaz (yeni kamera hakkı harcamasın).
   static Future<void> openResume(BuildContext context, ResumeRun run) async {
     final nav = Navigator.of(context);
-    await beforeStart(context);
+    if (!await beforeStart(context, run.point.session)) return;
     nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: run.point.session, resume: run, lowEnergy: run.point.lowEnergy)));
   }
 
@@ -72,12 +74,18 @@ class SessionPlayerScreen extends StatefulWidget {
   static bool coachAvailable(BuiltSession s) =>
       !kIsWeb && s.items.any((it) => CoachLauncher.isAvailable(it.exercise));
 
+  /// Her antrenman başlamadan önce: misafirin hakkı ([GuestMode]) ve ilk kullanımda
+  /// ağrı / rahatsızlık bilgisi (bir kez). false ise seans başlatılmaz.
+  static Future<bool> beforeStart(BuildContext context, BuiltSession s) async {
+    if (!await GuestMode.mayStart(context, s)) return false;
+    if (!context.mounted) return false;
+    await EvTabIntros.maybeShowSafety(context);
+    return true;
+  }
+
   /// Kamera koçu varsayılandır: uygunsa izni ister; izin yoksa seans kamerasız açılır.
   /// Ücretsiz kamera hakkı yoksa seans yine başlar, kamerasız (kamerasız
   /// egzersiz hak gerektirmez); sıradaki ücretsiz hak bildirilir.
-  /// Her antrenman başlamadan önce: ilk kullanımda ağrı / rahatsızlık bilgisi (bir kez).
-  static Future<void> beforeStart(BuildContext context) => EvTabIntros.maybeShowSafety(context);
-
   static Future<bool> wantsCoach(BuildContext context, BuiltSession s) async {
     if (!coachAvailable(s)) return false;
     final access = context.read<CoachAccess>();
@@ -101,6 +109,11 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   late final EvenlyVoice _voice;
   String _lang = 'tr';
   bool _navigated = false;
+
+  // Kapanırken (dispose) bağlam okunamaz; başta alınır.
+  late final BodyProgress _progress;
+  late final bool _guest;
+  late final bool _isWorkout;
 
   // ── kesinti ve duraklatma ──
   late final _interruptions = WorkoutInterruptions(onBackground: _onBackground, onForeground: _onForeground, onInterrupted: _onInterrupted);
@@ -146,6 +159,9 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   @override
   void initState() {
     super.initState();
+    _progress = context.read<BodyProgress>();
+    _guest = GuestMode.isGuest(context);
+    _isWorkout = GuestMode.isWorkout(context, widget.session);
     final profile = context.read<BodyProfile>();
     _voice = EvenlyVoice(enabled: profile.voiceGuide);
     _c = SessionPlayerController(
@@ -157,6 +173,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     _interruptions.start();
     if (widget.coach && SessionPlayerScreen.coachAvailable(widget.session)) _enableCoach();
     AnalyticsService.instance.logScreenView('workout');
+    if (widget.resume == null && _isWorkout) FirstWorkout.started(_progress, guest: _guest);
     _log('workout_start', {'items': widget.session.items.length, if (widget.resume != null) 'resumed': 1});
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       _lang = evLang(context);
@@ -508,6 +525,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   void dispose() {
     if (!_navigated) {
       _saveResume();
+      if (_isWorkout) FirstWorkout.ended(_progress, full: false, seconds: _c.totalSeconds, guest: _guest);
       // Seans bitmeden çıkıldı (geri tuşu ya da "bitir" değil).
       _log('workout_exit', {
         'at_item': _c.itemIndex,

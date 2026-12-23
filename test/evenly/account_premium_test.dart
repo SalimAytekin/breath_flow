@@ -20,6 +20,8 @@ class _Auth extends ChangeNotifier implements AuthProvider {
   @override
   bool get isAuthenticated => true;
   @override
+  bool get isSignedIn => true;
+  @override
   dynamic noSuchMethod(Invocation i) => null;
 }
 

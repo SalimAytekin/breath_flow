@@ -195,7 +195,7 @@ class ExerciseDetailScreen extends StatelessWidget {
     }
     final s = context.read<BodyContent>().builder.single(exercise, context.read<BodyProfile>().buildContext());
     final nav = Navigator.of(context);
-    await SessionPlayerScreen.beforeStart(context);
+    if (!await SessionPlayerScreen.beforeStart(context, s)) return;
     nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: s)));
   }
 

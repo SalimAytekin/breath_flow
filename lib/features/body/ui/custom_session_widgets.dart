@@ -45,8 +45,7 @@ Future<void> playCustomSession(BuildContext context, CustomSession s) async {
   final built = s.build(context.read<BodyContent>().exercise);
   if (built.items.isEmpty) return;
   final nav = Navigator.of(context);
-  await SessionPlayerScreen.beforeStart(context);
-  if (!context.mounted) return;
+  if (!await SessionPlayerScreen.beforeStart(context, built) || !context.mounted) return;
   final coach = await SessionPlayerScreen.wantsCoach(context, built);
   nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: built, coach: coach)));
 }
