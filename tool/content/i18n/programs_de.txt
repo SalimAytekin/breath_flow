@@ -19,6 +19,6 @@
 18|Sichere Schritte|Dein Gleichgewicht einen Schritt weiter|Ein aufbauender Plan mit einbeinigen Übungen und dynamischem Gleichgewicht.|Alle mit gutem Grundgleichgewicht|S|Dynamisches Gleichgewicht
 19|Guter Morgen|Mit Bewegung und Atmung in den Tag|Fünf Minuten, die mit dem Atem beginnen und die Wirbelsäule wecken.|Alle|S|Morgen
 20|Schreibtischpause|Vier Minuten, ohne aufzustehen|Übungen im Sitzen für Nacken, Schultern und Rücken.|Alle mit Schreibtischjob|S|Pause
-21|Pause für Nacken und Schultern|In drei Minuten erfrischt|Eine kurze Mobilitätspause für Nacken und Schultern.|Alle|S|Nacken und Schultern
-22|Pause für unteren Rücken und Hüfte|Im Stehen, vier Minuten|Bring Hüfte und unteren Rücken nach langem Sitzen in Bewegung.|Alle|S|Unterer Rücken und Hüfte
+21|Nacken & Schultern|In drei Minuten erfrischt|Eine kurze Mobilitätspause für Nacken und Schultern.|Alle|S|Nacken und Schultern
+22|Rücken & Hüfte|Im Stehen, vier Minuten|Bring Hüfte und unteren Rücken nach langem Sitzen in Bewegung.|Alle|S|Unterer Rücken und Hüfte
 23|Atempause|Drei Minuten, nur Atmen|Eine kurze, beruhigende Pause mit Bauchatmung und langem Ausatmen.|Alle|S|Atmung

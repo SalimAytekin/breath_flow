@@ -144,6 +144,9 @@ typedef ProtoData = (BodyProfile, BodyProgress) Function();
 const _boundary = ValueKey('proto-boundary');
 
 /// Ekranı telefon güvenli alanıyla çizer, görselleri çözer, animasyonları bitirir.
+/// Açık klavyenin yüksekliği (yazı alanlı ekranların taşma denetimi).
+double protoKeyboard = 0;
+
 Future<void> pumpProto(WidgetTester t, Widget screen, ProtoState state, {Size size = protoSize, ProtoData? data, Locale locale = const Locale('tr', 'TR'), EvenlyAccess? access}) async {
   final d = data?.call();
   await pumpUx(
@@ -152,7 +155,12 @@ Future<void> pumpProto(WidgetTester t, Widget screen, ProtoState state, {Size si
       key: _boundary,
       child: Builder(
         builder: (c) => MediaQuery(
-          data: MediaQuery.of(c).copyWith(size: size, padding: protoSafeArea, viewPadding: protoSafeArea),
+          data: MediaQuery.of(c).copyWith(
+            size: size,
+            padding: protoKeyboard > 0 ? protoSafeArea.copyWith(bottom: 0) : protoSafeArea,
+            viewPadding: protoSafeArea,
+            viewInsets: EdgeInsets.only(bottom: protoKeyboard),
+          ),
           child: screen,
         ),
       ),

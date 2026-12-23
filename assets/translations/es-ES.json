@@ -1835,12 +1835,12 @@
       "headStraight": "Mantén la cabeza recta y mira al frente",
       "guide": {
         "tilt": {
-          "right": "Inclina despacio la oreja derecha hacia el hombro derecho",
-          "left": "Ahora inclina la oreja izquierda hacia el hombro izquierdo"
+          "right": "Oreja derecha despacio al hombro derecho",
+          "left": "Ahora oreja izquierda al hombro izquierdo"
         },
         "other": {
-          "right": "Este lado está listo, ahora inclina a la derecha",
-          "left": "Este lado está listo, ahora inclina a la izquierda"
+          "right": "Lado listo, ahora inclina a la derecha",
+          "left": "Lado listo, ahora inclina a la izquierda"
         },
         "hold": "Mantén ahí",
         "center": "Vuelve despacio con la cabeza al centro",
@@ -1848,9 +1848,9 @@
         "down": "Baja despacio",
         "up": "Ahora sube",
         "hint": {
-          "neck_side_bend": "No gires la cabeza, la nariz mira al frente. Mantén los hombros abajo.",
+          "neck_side_bend": "No gires la cabeza, nariz al frente. Hombros abajo.",
           "squat": "Talones en el suelo y pecho arriba.",
-          "sit_to_stand": "Levántate sin usar las manos, hasta quedar bien erguido."
+          "sit_to_stand": "Levántate sin manos, hasta quedar erguido."
         },
         "alternate": "Alterna: derecha y luego izquierda",
         "armsUp": "Brazos arriba",
@@ -1886,11 +1886,11 @@
       "heelsDown": "Mantén los talones en el suelo",
       "standTallHips": "Extiende la cadera del todo arriba",
       "armsStraight": "Empieza con los brazos estirados",
-      "lieBridge": "Túmbate boca arriba, rodillas dobladas y pies en el suelo",
+      "lieBridge": "Boca arriba, rodillas dobladas, pies en el suelo",
       "plankStart": "Colócate en plancha, cuerpo recto",
-      "bodyLine": "Línea recta de la cabeza a los talones; no dejes caer la cadera",
+      "bodyLine": "Línea recta de cabeza a talones, sin bajar la cadera",
       "elbowsStill": "Mantén los codos quietos junto al cuerpo",
-      "hipsBack": "No dobles tanto las rodillas, lleva la cadera atrás",
+      "hipsBack": "Dobla menos las rodillas, cadera atrás",
       "noHigher": "No subas por encima de los hombros",
       "noLean": "No te inclines, mantente erguido",
       "stayHinged": "Sigue inclinado, con la espalda recta",
@@ -1905,9 +1905,9 @@
         "notStill": "No te muevas",
         "notInStartPosition": "Colócate en la posición inicial"
       },
-      "repTooSlow": "Esta repetición tardó demasiado y no se contó",
-      "repBodyMoved": "Te moviste de tu sitio; esta repetición no se contó",
-      "personChanged": "Puede que el seguimiento haya pasado a otra persona. Vuelve a la posición inicial y recalibraré"
+      "repTooSlow": "Demasiado lenta, esta repetición no cuenta",
+      "repBodyMoved": "Te moviste, esta repetición no cuenta",
+      "personChanged": "Quizá veo a otra persona. Vuelve a la posición inicial y mediré de nuevo"
     },
     "need": {
       "calm": "Calmarme",

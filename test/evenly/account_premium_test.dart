@@ -65,7 +65,7 @@ void main() {
     expect(find.textContaining('₺1.200 · ${'ev.pay.perYear'.tr()}'), findsOneWidget);
     final monthly = find.text('ev.pay.monthly'.tr());
     await t.scrollUntilVisible(monthly, 200, scrollable: find.byType(Scrollable).first);
-    await t.ensureVisible(monthly);
+    await Scrollable.ensureVisible(t.element(monthly), alignment: 0.5); // üst çubuğun altında kalmasın
     await t.pump();
     await t.tap(monthly);
     await t.pump(const Duration(milliseconds: 300));

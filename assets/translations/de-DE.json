@@ -1599,8 +1599,8 @@
       "stopIfPain": "Hör auf, wenn du Schmerzen oder Schwindel spürst.",
       "plus15": "+15 Sek.",
       "doneSet": "Fertig",
-      "skip": "Überspringen",
-      "startNow": "Jetzt starten",
+      "skip": "Auslassen",
+      "startNow": "Jetzt los",
       "voice": "Sprachansagen",
       "startWithCoach": "Mit KI-Coach starten",
       "coachMoves": "Die Kamera erfasst {} Übungen",
@@ -1835,22 +1835,22 @@
       "headStraight": "Halte den Kopf gerade, Blick nach vorn",
       "guide": {
         "tilt": {
-          "right": "Neige das rechte Ohr langsam zur rechten Schulter",
-          "left": "Neige jetzt das linke Ohr zur linken Schulter"
+          "right": "Rechtes Ohr langsam zur rechten Schulter",
+          "left": "Jetzt linkes Ohr zur linken Schulter"
         },
         "other": {
-          "right": "Diese Seite ist fertig, jetzt nach rechts neigen",
-          "left": "Diese Seite ist fertig, jetzt nach links neigen"
+          "right": "Seite fertig, jetzt nach rechts neigen",
+          "left": "Seite fertig, jetzt nach links neigen"
         },
         "hold": "Dort halten",
         "center": "Führe den Kopf langsam zurück zur Mitte",
-        "centerDone": "Zurück in der Mitte, eine Wiederholung geschafft",
+        "centerDone": "Zurück in der Mitte, eins geschafft",
         "down": "Langsam absenken",
         "up": "Jetzt wieder hoch",
         "hint": {
-          "neck_side_bend": "Dreh den Kopf nicht, die Nase zeigt nach vorn. Schultern bleiben unten.",
+          "neck_side_bend": "Kopf nicht drehen, Nase nach vorn. Schultern bleiben unten.",
           "squat": "Fersen am Boden, Brust aufrecht.",
-          "sit_to_stand": "Steh ohne Hände auf, bis du ganz aufrecht bist."
+          "sit_to_stand": "Ohne Hände aufstehen, bis ganz oben."
         },
         "alternate": "Im Wechsel: rechts, dann links",
         "armsUp": "Arme hoch",
@@ -1860,8 +1860,8 @@
         "chinIn": "Zieh das Kinn sanft nach hinten",
         "curlUp": "Oberkörper einrollen",
         "getInPos": "Geh in Position",
-        "hingeDown": "Schieb die Hüfte nach hinten und beug dich vor",
-        "hingeUp": "Schieb die Hüfte nach vorn und richte dich auf",
+        "hingeDown": "Hüfte nach hinten und vorbeugen",
+        "hingeUp": "Hüfte nach vorn und aufrichten",
         "hipsUp": "Hüfte anheben",
         "hipsDown": "Langsam absenken",
         "holdPos": "Bleib so und atme weiter",
@@ -1886,11 +1886,11 @@
       "heelsDown": "Fersen am Boden lassen",
       "standTallHips": "Streck oben die Hüfte ganz",
       "armsStraight": "Beginn mit gestreckten Armen",
-      "lieBridge": "Leg dich auf den Rücken, Knie gebeugt, Füße am Boden",
+      "lieBridge": "Rückenlage, Knie gebeugt, Füße am Boden",
       "plankStart": "Geh in die Plank, Körper gerade",
-      "bodyLine": "Vom Kopf bis zu den Fersen eine Linie; die Hüfte nicht durchhängen lassen",
+      "bodyLine": "Kopf bis Fersen in einer Linie, Hüfte nicht absenken",
       "elbowsStill": "Ellbogen ruhig am Körper halten",
-      "hipsBack": "Beug die Knie weniger, schieb die Hüfte nach hinten",
+      "hipsBack": "Knie weniger beugen, Hüfte nach hinten",
       "noHigher": "Nicht über Schulterhöhe heben",
       "noLean": "Nicht zur Seite lehnen, bleib aufrecht",
       "stayHinged": "Bleib vorgebeugt, Rücken gerade",
@@ -1905,9 +1905,9 @@
         "notStill": "Halte still",
         "notInStartPosition": "Geh in die Startposition"
       },
-      "repTooSlow": "Diese Wiederholung hat zu lange gedauert und wurde nicht gezählt",
-      "repBodyMoved": "Du hast dich vom Platz bewegt, diese Wiederholung zählt nicht",
-      "personChanged": "Die Verfolgung ist vielleicht zu einer anderen Person gewechselt. Geh in die Startposition, ich kalibriere neu"
+      "repTooSlow": "Zu langsam, diese Wiederholung zählt nicht",
+      "repBodyMoved": "Du bist verrutscht, diese Wiederholung zählt nicht",
+      "personChanged": "Ich sehe vielleicht jemand anderen. Geh in die Startposition, ich messe neu"
     },
     "need": {
       "calm": "Zur Ruhe kommen",
@@ -2582,14 +2582,14 @@
     },
     "pain": {
       "button": "Schmerz / Beschwerden",
-      "title": "Wir haben die Übung gestoppt",
+      "title": "Übung gestoppt",
       "redFlags": "Beende die Einheit bei Brustschmerzen, Atemnot, Schwindel, Herzrasen oder stechenden bzw. ausstrahlenden Schmerzen.",
-      "severe": "Eines davon trifft zu: Einheit beenden",
+      "severe": "Trifft zu: Einheit beenden",
       "mild": "Normale Anstrengung oder leichtes Unbehagen:",
       "tryInstead": "Probier stattdessen: {}",
       "remove": "Diese Übung heute weglassen",
-      "safetyMessage": "Zu deiner Sicherheit haben wir die Einheit beendet. Wenn die Beschwerden anhalten oder stark sind, wende dich an eine medizinische Fachkraft; im Notfall ruf den örtlichen Notruf.",
-      "fatigue": "Muskelbrennen, Müdigkeit und Außer-Atem-Sein sind normal; das ist kein Schmerz. Ist es nur anstrengend, reicht „Leichter“ oder „Überspringen“; das erzeugt keinen Gesundheitseintrag."
+      "safetyMessage": "Wir haben zu deiner Sicherheit gestoppt. Halten die Beschwerden an oder sind sie stark, wende dich an medizinisches Fachpersonal; im Notfall ruf den Notruf.",
+      "fatigue": "Muskelbrennen, Müdigkeit und Außer-Atem-Sein sind normal; das ist kein Schmerz. Ist es nur anstrengend, reicht „Leichter“ oder „Auslassen“; das erzeugt keinen Gesundheitseintrag."
     },
     "load": {
       "same": "Bleib beim Gewicht vom letzten Mal",

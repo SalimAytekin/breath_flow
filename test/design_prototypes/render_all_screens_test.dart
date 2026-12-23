@@ -507,6 +507,7 @@ void main() {
   final size = Size(wh[0], wh[1]);
   final scale = double.parse(_env['TS'] ?? '1');
   final long = _env['LONG'] != '0';
+  protoKeyboard = double.parse(_env['KB'] ?? '0');
 
   for (final e in _cases.entries) {
     if (only != null && !only.any((o) => e.key.startsWith(o))) continue;

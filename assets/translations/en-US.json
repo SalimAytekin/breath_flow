@@ -1920,7 +1920,7 @@
       },
       "repTooSlow": "That rep took too long and was not counted",
       "repBodyMoved": "You moved away, so that rep was not counted",
-      "personChanged": "Tracking may have switched to someone else. Return to the start position and I will recalibrate"
+      "personChanged": "I may be seeing someone else. Return to the start position, I'll measure again"
     },
     "need": {
       "calm": "Calm down",
