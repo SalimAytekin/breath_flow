@@ -72,6 +72,16 @@ class ImagePrecachingService {
   }
 }
 
+/// Koyu zeminli Evenly ekranlarının sistem çubukları: şeffaf, açık simgeler
+/// (iOS'ta `statusBarBrightness: dark` aynı anlama gelir).
+const evenlySystemBars = SystemUiOverlayStyle(
+  statusBarColor: Colors.transparent,
+  statusBarIconBrightness: Brightness.light,
+  statusBarBrightness: Brightness.dark,
+  systemNavigationBarColor: Colors.transparent,
+  systemNavigationBarIconBrightness: Brightness.light,
+);
+
 void main() async {
   // 🚨 Crashlytics Global Error Handler - Debug modda sadece local log
   FlutterError.onError = (errorDetails) {
@@ -116,14 +126,7 @@ void main() async {
     await AppCheckSetup.activate();
     
     // System UI overlay style
-    SystemChrome.setSystemUIOverlayStyle(
-      const SystemUiOverlayStyle(
-        statusBarColor: Colors.transparent,
-        statusBarIconBrightness: Brightness.light,
-        systemNavigationBarColor: Colors.transparent,
-        systemNavigationBarIconBrightness: Brightness.light,
-      ),
-    );
+    SystemChrome.setSystemUIOverlayStyle(evenlySystemBars);
 
     // 🌐 HEMEN UYGULAMAYI BAŞLAT - Splash screen göster
     // Splash screen'de diğer servisler yüklenecek
@@ -287,7 +290,10 @@ class MyApp extends StatelessWidget {
                 ),
                 // Debug FPS göstergesi kapatıldı: sağ üstteki profil/favori düğmelerini
                 // kapatıp dokunuşları yutuyordu (cihaz/emülatör testi 2026-12-06/07).
-                child: child!,
+                // Evenly ekranları koyu zeminli: sistem simgeleri (saat, Wi-Fi, pil)
+                // açık renk. Android'in açık teması bunları siyaha çeviriyordu.
+                // Kendi AppBar'ı olan açık zeminli ekranlar kendi ayarını kullanır.
+                child: AnnotatedRegion<SystemUiOverlayStyle>(value: evenlySystemBars, child: child!),
               );
             },
             // 🌍 Çoklu dil desteği - easy_localization
