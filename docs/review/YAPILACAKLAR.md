@@ -8,7 +8,7 @@ Tek liste budur; öncelik sırasıyla. Son güncelleme: 23 Aralık 2026, dal `fe
 
 | # | İş | Kimde | Ayrıntı |
 |---|---|---|---|
-| 1 | **Hesap verisi kararları.** Dördüncü hesapta kayıp (D1–D4), geçişteki silmeler (G1, G2), uyku ve günlüğün telefon yedeğine girmesi (Y5) | Senin kararın | `docs/backend/HESAPSIZ_VERI_DENETIMI.md` |
+| 1 | **Hesap verisi kararları** (V-1 … V-6, aşağıda) | Senin kararın | `docs/backend/HESAPSIZ_VERI_DENETIMI.md` |
 | 2 | **Sağlık kontrolü karar tablosu.** Sekiz soru, dokuz genel karar; ardından bütün girişlere tek ortak kontrol noktası | Fizyoterapist kararı | `docs/review/SAGLIK_KONTROLU_KARAR_TABLOSU.md` |
 | 3 | **Ağrı sonrası önerilen alternatiflerin klinik uygunluğu** (A3–A9) ve 12 "aynı hareket" grubunun onayı | Fizyoterapist kararı | `SAGLIK_KONTROLU_KARAR_TABLOSU.md` bölüm 4 |
 | 4 | **Tekrarlanan güvenlik uyarıları.** U5–U10 için sadeleştirme onayı | Senin kararın | `docs/review/GUVENLIK_UYARILARI.md` |
@@ -41,6 +41,44 @@ Tek liste budur; öncelik sırasıyla. Son güncelleme: 23 Aralık 2026, dal `fe
 | 21 | Yatay telefon desteği |
 | 22 | Gerçek ara pozlarla hareket animasyonu; 6'dan sonra. Yapay ara kare denendi, önerilmiyor |
 
+## Karar bekleyen konular
+
+Hiçbiri uygulanmadı.
+
+### Veri
+
+| # | Konu | Bugün | Seçenek ya da öneri |
+|---|---|---|---|
+| V-1 | Dördüncü hesapta düşen ağrı işaretleri, sağlık sonucu, yarım seans ve ayarlar | Sessizce düşer (hesaba gitmemiş kayıtlar artık düşmez) | D1 uyarı · D3 sınırı kaldır · D4 dördüncüye söyle (şimdilik uygulanmayacak) |
+| V-2 | Telefonda bekleyen verinin süresi | Süresiz | Süre konsun mu |
+| V-3 | Güncellemede silinen sahibi belirsiz yarım seans ve test ertelemesi (G1, G2) | Silinir | Silmek yerine gizli dosyaya kaldır |
+| V-4 | Uyku ve günlüğün telefonun kendi yedeğine girebilmesi (Y5) | Girebilir | Ölçüler gibi yedeksiz depoya taşı |
+| V-5 | Favoriler ve eski tercihler internetsiz değiştirilip çıkılırsa (Y6) | Kaybolabilir | Uyku ve günlükteki çözüm |
+| V-6 | Premium teklifinin "gösterildi" bilgisi telefon başına (Y3) | İkinci kişi teklifi görmeyebilir | Premium kuralı; senin kararın |
+
+### Klinik (fizyoterapist)
+
+| # | Konu | Bugün |
+|---|---|---|
+| K-1 | Sekiz soru: kişisel antrenman, diğer antrenmanlar ve hangi hareketler | Yalnız kişisel antrenmanı etkiler |
+| K-2 | S1–S9 genel kararları (beyan, süre, sonucu değiştirme, testler, nefes, molalar…) | Tabloda |
+| K-3 | Kural soru bazında mı, tek genel sonuçla mı (soru bazındaysa cevaplar saklanır, hukuki metin değişir) | Tek genel sonuç |
+| K-4 | Bütün girişlere tek kontrol noktası (`WorkoutGate`) | Öneri; K-1'den sonra |
+| K-5 | 12 "aynı hareket" grubunun onayı | Uygulanıyor, onay bekliyor |
+| K-6 | Ağrı sonrası öneri listesi aynı aileyi göstermiyor (motor kuralı) | Değiştirilmedi |
+| K-7 | A3 ikinci ağrı bildirimi · A4 bölge sorusu · A5 bölge bilinmiyorken öneri | Öneri sürer; bölge sorulmaz |
+| K-8 | A6 ısınma ve soğumadaki ağrı · A7 program, özel seans, kütüphanedeki ağrı | Kalıcı kaydedilmez, planı etkilemez |
+| K-9 | A8 ciddi belirtiden sonra · A9 kamera koçu tek harekette ağrı düğmesi | Aynı gün yeni antrenman açılabilir; düğme yok |
+
+### Güvenlik uyarıları
+
+| # | Konu | Öneri |
+|---|---|---|
+| U5–U7 | Önizleme, program ve hareket ayrıntısında aynı uzun metin | Kısalt; programda kaldırılabilir |
+| U8 | Özel seans oluşturma | Yalnız ısınma bilgisi kalsın |
+| U9–U10 | Önizlemedeki ve bilgi penceresindeki kamera açıklaması | Ağrı cümlesi çıkabilir |
+| U-Ek | Duraklatmadan kalkan "Ağrı ya da baş dönmesi hissedersen dur." | Baş dönmesi ağrı penceresinde yazılı; geri istenirse eklenir |
+
 ## Gerçek telefonda doğrulanacaklar
 
 | # | Nerede | Dene | Beklenen |
@@ -62,10 +100,12 @@ Tek liste budur; öncelik sırasıyla. Son güncelleme: 23 Aralık 2026, dal `fe
 | O8 | İkisi | Hatırlatma kur → çıkış → aynı hesap; ayrıca başka hesap | Çıkışta bildirim kesilir; yalnız sahibi dönünce yeniden kurulur |
 | O9 | İkisi | Uçak modunda uyku ve günlük yaz → çıkış → internet açık, aynı hesap | Kayıtlar döner, öbür telefonda da görünür |
 | O10 | İkisi | Güncellemeden önce girilmiş kilo ve boy, güncellemeden sonra | Aynı değerler durur |
+| O11 | İkisi | Uçak modunda günlük yaz → çıkış → dört başka hesapla gir ve çık → ilk hesap | Günlük geri gelir |
 
 ## Tamamlananlar
 
 **23 Aralık 2026**
+- [x] Hesaba gitmemiş kayıtlar üç hesap sınırı nedeniyle silinmez (D2)
 - [x] Sade duraklatma menüsü ve ağrı penceresi; ağrı bildirilen hareket bu seansta geri gelmez
 - [x] İnternetsiz uyku ve günlük kaydı çıkışta korunur; kilo ve boy telefon yedeğine girmez
 - [x] Hesaplar arası veri izolasyonu: yarım seans, ağrı işaretleri, hatırlatma, karışım ve diğer kişisel ayarlar; regresyon testleri

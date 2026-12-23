@@ -39,7 +39,7 @@ Kod: `lib/evenly/sync/personal_prefs.dart`, `account_sync.dart`, `lib/core/stora
 | G3 | Eski karışım, hatırlatma, nefes görseli ve koç sesi çalışmaya devam eder, ama **ilk hesap değişiminde kenara kaldırılır**; aynı kişi dönse de geri gelmez. Değiştirilen ya da yeni eklenen kayıt sahibine yazılır | Eski karışımlar ve hatırlatma | Kimin olduğu bilinmiyor; telefonda `unowned_v1` dosyasında durur, kimseye gösterilmez |
 | G4 | Misafir mevcut hesaba girince yarım seansı, test ertelemesi ve sağlık sonucu geçmez | Yarım seansın devamı | Misafirin planına bağlı; hesabın planını ilerletmemeli |
 | G5 | Ölçü ve ağrı sorusuna "Hayır" | Misafirin ölçüleri ve ağrı işaretleri | Düğmede "bu telefondan sil" yazıyor |
-| G6 | Telefonda en çok 3 hesabın kasası durur | Dördüncü hesapta en eski hesabın ağrı işaretleri, ayarları ve rızasız ölçüleri | Mevcut sınır; başkalarının sağlık verisi sınırsız birikmesin |
+| G6 | Telefonda en çok 3 hesabın kasası durur | Dördüncü hesapta en eski hesabın ağrı işaretleri ve ayarları (hesaba gitmemiş kayıtlar düşmez) | Mevcut sınır; başkalarının sağlık verisi sınırsız birikmesin |
 | G7 | Hesap silinince sahipsiz kayıtlar da silinir | G3'te kenara kaldırılanlar | Silinen kişiye ait olabilir |
 
 Güncellemeden **önce** başka birinin geçmişine yazılmış bir seans varsa sonradan ayırt edilemez.
@@ -48,8 +48,12 @@ Güncellemeden **önce** başka birinin geçmişine yazılmış bir seans varsa 
 
 ## Dördüncü hesap: sessiz kaybı önleme seçenekleri
 
-Sınır değişmedi (3). Dördüncü hesap çıkınca en eski hesabın kasası sorulmadan düşer: ağrı işaretleri, sağlık sonucu, kişisel
-ayarlar, rızasız ölçüler ve **artık hesaba gitmemiş uyku, günlük ve antrenman kayıtları da**.
+**Karar: yalnız D2 uygulandı; D4 uygulanmadı.** Sınır 3 olarak duruyor.
+- Sınır nedeniyle düşmeyenler: hesaba gitmemiş uyku, günlük, antrenman ve plan kayıtları; hesapta saklama izni olmadığı için
+  yalnız telefonda duran ölçüler. Kasadan yalnız sahibi dönünce ya da hesabını silince çıkar.
+- Dördüncü hesapta en eski hesapta hâlâ sessizce düşenler: ağrı işaretleri, sağlık sonucu, yarım seans ve kişisel ayarlar
+  (hatırlatma, ses karışımları, koç sesi, nefes görseli).
+- Sonucu: bir daha dönmeyen kişinin bekleyen kaydı telefonda süresiz durur.
 
 | Seçenek | Artısı | Eksisi |
 |---|---|---|
@@ -57,8 +61,6 @@ ayarlar, rızasız ölçüler ve **artık hesaba gitmemiş uyku, günlük ve ant
 | D2. Hesaba gitmemiş kayıtları sınıra sayma; yalnız ayarlar ve ağrı işaretleri düşsün | Yeri doldurulamayan kayıt kaybolmaz | Telefonda bekleyen kayıt birikebilir |
 | D3. Sınırı kaldır | Kayıp yok | Başkalarının sağlık verisi süresiz birikir |
 | D4. Dördüncü hesabın kasası hiç yazılmasın, çıkan kişiye söylensin | Uyarıyı doğru kişi görür | Çıkan kişi ağrı işaretlerini kaybeder |
-
-**Öneri: D2 + D4.** Yazılmamış kayıt hiçbir zaman düşmez; kalanlar için karar, verisi etkilenen kişinin önünde verilir.
 
 ## Güncelleme geçişindeki silmeler (değerlendirme)
 
