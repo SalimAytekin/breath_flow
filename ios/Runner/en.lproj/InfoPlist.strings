@@ -1,0 +1,5 @@
+/* iOS izin pencerelerindeki açıklamalar */
+"NSCameraUsageDescription" = "Evenly's camera coach uses the camera to analyse your movement on your device during exercise, count your reps and give form tips. Video is not recorded and never leaves your device.";
+"NSMicrophoneUsageDescription" = "Evenly does not use your microphone or record audio. This permission is only declared by the photo picker the app uses.";
+"NSPhotoLibraryAddUsageDescription" = "Evenly asks for permission to add images you choose to save to your photo library.";
+"NSPhotoLibraryUsageDescription" = "Evenly uses your photo library so you can choose a profile photo.";

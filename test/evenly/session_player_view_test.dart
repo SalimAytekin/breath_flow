@@ -94,7 +94,7 @@ void _check(WidgetTester t, String where, Size size) {
   final top = size.height - 16 - 6 - (size.height < 700 ? 76 : 84);
 
   final texts = <(String, Rect)>[];
-  for (final e in find.descendant(of: view, matching: find.byType(RichText)).evaluate()) {
+  for (final e in find.descendant(of: view, matching: find.bySubtype<RichText>()).evaluate()) {
     final p = e.renderObject! as RenderParagraph;
     final s = p.text.toPlainText();
     if (s.trim().isEmpty || s.runes.every((r) => r >= 0xE000 && r <= 0xF8FF)) continue;

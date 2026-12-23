@@ -10,6 +10,7 @@ import '../../widgets/ev_sheet.dart';
 import '../../widgets/evenly_widgets.dart';
 import 'sleep_common.dart';
 import 'sleep_logic.dart';
+import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 /// Uyku kaydı girişi/düzenleme: tarih, yatış ve kalkış saati, süre ve kısa yorum.
 /// Eski `lib/screens/sleep_input_screen.dart` yerine; kayıt aynen
@@ -173,7 +174,7 @@ class _Clock extends StatelessWidget {
         children: [
           Icon(icon, color: GlassColors.amber, size: 24),
           const SizedBox(height: 14),
-          Text(label, style: GlassType.soft),
+          WordText(label, style: GlassType.soft),
           FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: GlassType.strong(34))),
         ],
       ),

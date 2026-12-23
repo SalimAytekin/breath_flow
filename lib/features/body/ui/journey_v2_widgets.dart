@@ -17,6 +17,7 @@ import 'body_common.dart';
 import 'body_labels.dart';
 import 'player_picture.dart';
 import 'session_player_view.dart' show playerStudio;
+import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 /// Günün uyarlaması: enerji ve bugün eksik ekipman (K-34). Varsayılan seansı değiştirmez.
 class ReadinessRow extends StatefulWidget {
@@ -298,10 +299,10 @@ class _SwapRow extends StatelessWidget {
     final info = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(e.name.of(lang), style: GlassType.strong(17).copyWith(height: 1.25)),
+        WordText(e.name.of(lang), style: GlassType.strong(17).copyWith(height: 1.25)),
         const SizedBox(height: 2),
         Text('${o.dose.sets} × ${dosageLabel(o.dose.dosageOf(e))}', style: GlassType.strong(14).copyWith(color: GlassColors.mintText)),
-        Text([levelLabel(e.level), if (why != null) 'ev.swap.why.$why'.tr()].join(' · '), style: GlassType.soft),
+        WordText([levelLabel(e.level), if (why != null) 'ev.swap.why.$why'.tr()].join(' · '), style: GlassType.soft),
       ],
     );
     final mark = Icon(
@@ -341,7 +342,7 @@ class _SwapRow extends StatelessWidget {
                           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: info), const SizedBox(width: 10), mark]),
                           if (e.primaryMuscles.isNotEmpty) ...[
                             const SizedBox(height: 8),
-                            Text('ev.swap.muscles'.tr(args: [muscleLabels(e.primaryMuscles)]), style: GlassType.body),
+                            WordText('ev.swap.muscles'.tr(args: [muscleLabels(e.primaryMuscles)]), style: GlassType.body),
                           ],
                           const SizedBox(height: 4),
                           Text(e.cue.of(lang), style: GlassType.body),
@@ -373,7 +374,7 @@ class ScreeningQuestions extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(header: true, child: Text('ev.screen.title'.tr(), style: GlassType.section)),
+        Semantics(header: true, child: WordText('ev.screen.title'.tr(), style: GlassType.section)),
         const SizedBox(height: 4),
         Text('ev.screen.sub'.tr(), style: GlassType.soft),
         const SizedBox(height: 8),

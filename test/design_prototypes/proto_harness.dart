@@ -264,3 +264,34 @@ Future<void> captureBoth(WidgetTester t, Widget Function() screen, ProtoState st
 
 /// Prototiplerde ortak koyu zemin (yalnız çizim; uygulama temasını değiştirmez).
 ThemeData protoTheme() => EvenlyTheme.dark;
+
+/// Ortasından bölünen kelimeler: yatayda sığmadığı için harfinden kırılan metinler.
+/// Taşma hatası vermezler; büyük yazıda ve uzun Almanca kelimelerde ortaya çıkarlar.
+List<String> brokenWords() {
+  final out = <String>{};
+  for (final e in find.bySubtype<RichText>().evaluate()) {
+    final p = e.renderObject;
+    if (p is! RenderParagraph || !p.hasSize || p.size.isEmpty) continue;
+    // Flutter'ın takvimi uzun ay adını kendisi "…" ile kısaltır (dar ekran, İspanyolca).
+    if (p.overflow == TextOverflow.ellipsis && find.ancestor(of: find.byElementPredicate((x) => x == e), matching: find.byType(DatePickerDialog)).evaluate().isNotEmpty) continue;
+    if (p.size.width + 0.5 < p.getMinIntrinsicWidth(double.infinity) && p.softWrap && p.maxLines != 1) {
+      out.add(p.text.toPlainText());
+      final log = Platform.environment['BROKEN_LOG'];
+      if (log != null) File(log).writeAsStringSync('${_madeAt(e)}\t${p.text.toPlainText()}\n', mode: FileMode.append);
+    }
+  }
+  return out.toList();
+}
+
+/// Metnin uygulama kodunda yazıldığı satır.
+String _madeAt(Element e) {
+  final d = InspectorSerializationDelegate(service: WidgetInspectorService.instance);
+  String? at(Element x) {
+    final l = d.additionalNodeProperties(x.toDiagnosticsNode())['creationLocation'] as Map?;
+    return l == null || !'${l['file']}'.contains('/breath_flow/lib/') ? null : '${'${l['file']}'.split('/breath_flow/').last}:${l['line']}';
+  }
+
+  var found = at(e);
+  e.visitAncestorElements((a) => (found ??= at(a)) == null);
+  return found ?? '?';
+}

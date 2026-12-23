@@ -8,6 +8,7 @@ import '../../../providers/journal_provider.dart';
 import '../../../providers/sleep_provider.dart';
 import '../../glass/evenly_glass.dart';
 import 'sleep_logic.dart';
+import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 /// Uyku kayıtları (dinleyerek). Kaynak SleepProvider; o yoksa (önizleme/test)
 /// ağaçta verilmiş bir `List<SleepEntry>`; o da yoksa boş liste.
@@ -150,7 +151,7 @@ class SleepEntryTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(dayLabel(context, entry.date), style: GlassType.strong(16)),
+                WordText(dayLabel(context, entry.date), style: GlassType.strong(16)),
                 Text('${clockText(entry.bedTime)} – ${clockText(entry.wakeTime)}', style: GlassType.soft),
               ],
             ),

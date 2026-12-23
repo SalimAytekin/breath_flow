@@ -62,7 +62,7 @@ void main() {
               expect(find.byType(Scrollable), findsNothing, reason: why);
               final p = PlayerProposal(v, c, w: w);
               // Kesik metin yok.
-              for (final e in find.byType(RichText).evaluate()) {
+              for (final e in find.bySubtype<RichText>().evaluate()) {
                 final r = e.renderObject! as dynamic;
                 expect(r.didExceedMaxLines, isFalse, reason: '$why: ${(e.widget as RichText).text.toPlainText()}');
               }

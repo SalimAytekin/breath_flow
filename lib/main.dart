@@ -226,7 +226,7 @@ class MyApp extends StatelessWidget {
             builder: (context, child) {
               return MediaQuery(
                 data: MediaQuery.of(context).copyWith(
-                  textScaleFactor: MediaQuery.of(context).textScaleFactor.clamp(0.8, 1.3),
+                  textScaleFactor: MediaQuery.of(context).textScaleFactor.clamp(0.8, 1.5),
                 ),
                 // Debug FPS göstergesi kapatıldı: sağ üstteki profil/favori düğmelerini
                 // kapatıp dokunuşları yutuyordu (cihaz/emülatör testi 2026-12-06/07).

@@ -14,6 +14,7 @@ import 'breath_visual.dart' show breathPhaseColor;
 import 'mind_catalog.dart';
 import 'mind_favorites.dart';
 import 'mind_scene.dart' show MindScenes;
+import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 /// Adım talimatı, sondaki "(4 sn)" gibi süre eki olmadan (süre ayrıca gösterilir).
 String stepHint(String instruction) => instruction.replaceFirst(RegExp(r'\s*\(\s*\d+\s*[^()\d]*\)\s*$'), '').trim();
@@ -127,7 +128,7 @@ class _BreathSetupScreenState extends State<BreathSetupScreen> {
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
                   children: [
-                    Expanded(child: Text('ev.mind.duration'.tr(), style: GlassType.section)),
+                    Expanded(child: WordText('ev.mind.duration'.tr(), style: GlassType.section)),
                     const SizedBox(width: 12),
                     Text('ev.mind.cycles'.tr(args: ['$cycles']), style: GlassType.soft),
                   ],

@@ -2063,7 +2063,8 @@
       "deleteGoogle": "Onaylamak için Google hesabını yeniden seçmen istenecek.",
       "password": "Şifre",
       "deleteConfirm": "Kalıcı olarak sil",
-      "deleted": "Hesabın silindi."
+      "deleted": "Hesabın silindi.",
+      "deleteBodyIos": "Hesabın ve hesapta saklanan tüm veriler (ilerleme yedeği, vücut bilgileri, uyku ve günlük kayıtları) silinir. Bu işlem geri alınamaz. Aktif aboneliğin varsa App Store'dan ayrıca iptal etmelisin."
     },
     "safety": {
       "intro": "Evenly bir sağlık hizmeti değildir; tanı koymaz, tedavi önermez. Güvenle kullanmak için:",
@@ -2156,7 +2157,9 @@
       "trustPrivacy": "Kamera görüntün cihazından çıkmaz",
       "celebrateTitle": "Premium açıldı",
       "celebrateBody": "Teşekkürler. Artık bunların hepsi sınırsız:",
-      "celebrateGo": "Devam et"
+      "celebrateGo": "Devam et",
+      "legalIos": "Abonelik, dönem bitmeden en az 24 saat önce App Store'dan iptal edilmezse otomatik yenilenir.",
+      "legalTrialIos": "Ücretsiz deneme {} gün sürer. Deneme bitmeden en az 24 saat önce App Store'dan iptal etmezsen yıllık ücret alınır; abonelik iptal edilene kadar her yıl otomatik yenilenir."
     },
     "sleep": {
       "title": "Uyku",
@@ -2760,5 +2763,9 @@
       "upper_back": "üst sırt",
       "wrist_joint": "el bileği"
     }
-  }
+  },
+  "privacyThirdPartyDescIos": "Firebase Auth/Firestore/Analytics/Crashlytics/Remote Config ve abonelikler için Apple App Store uygulama içi satın alma sistemi.",
+  "termsPremiumDescIos": "Aylık/Yıllık Premium planları Apple hesabın üzerinden App Store tarafından faturalandırılır, otomatik yenilenir ve App Store iade kurallarına tabidir.",
+  "billingNotAvailableIos": "App Store satın alma sistemi şu an kullanılamıyor",
+  "premiumSubscriptionDescIos": "Tam Deneyim özellikleri, uygulama içi satın alma ile aktif edilir. İptal ve iade politikası, App Store kurallarına tabidir."
 }

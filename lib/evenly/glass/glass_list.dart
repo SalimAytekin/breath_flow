@@ -6,6 +6,7 @@ import 'glass_photo.dart';
 import 'glass_quality.dart';
 import 'glass_surface.dart';
 import 'glass_tokens.dart';
+import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 /// Tek cam yüzeyde birden çok satır. Her satıra ayrı kart açmak yerine aynı
 /// türden öğeler bir yüzeyi paylaşır; aralarında yalnız ince bir çizgi var.
@@ -86,8 +87,8 @@ class GlassRow extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: GlassType.strong(15).copyWith(height: 1.3)),
-                    if (subtitle != null) ...[const SizedBox(height: 1), Text(subtitle!, style: GlassType.soft)],
+                    WordText(title, style: GlassType.strong(15).copyWith(height: 1.3)),
+                    if (subtitle != null) ...[const SizedBox(height: 1), WordText(subtitle!, style: GlassType.soft)],
                   ],
                 ),
               ),

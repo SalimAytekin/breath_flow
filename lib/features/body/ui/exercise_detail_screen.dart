@@ -23,6 +23,7 @@ import 'journey_v2_widgets.dart' show SessionNote;
 import 'player_picture.dart';
 import 'session_player_view.dart' show playerStudio;
 import 'session_player_screen.dart';
+import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 class ExerciseDetailScreen extends StatelessWidget {
   final Exercise exercise;
@@ -159,7 +160,7 @@ class ExerciseDetailScreen extends StatelessWidget {
                     ],
                     if (muscles.isNotEmpty || e.feel.of(lang).isNotEmpty) ...[
                       _head('ev.ex.does'.tr()),
-                      if (muscles.isNotEmpty) Text(_cap(context, muscles), style: GlassType.strong(16)),
+                      if (muscles.isNotEmpty) WordText(_cap(context, muscles), style: GlassType.strong(16)),
                       if (helpers.isNotEmpty) Text('ev.ex.also'.tr(args: [helpers]), style: GlassType.soft.copyWith(fontSize: 14)),
                       if (e.feel.of(lang).isNotEmpty) ...[const SizedBox(height: 6), Text(e.feel.of(lang), style: GlassType.body)],
                     ],

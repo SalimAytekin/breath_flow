@@ -1,0 +1,5 @@
+/* iOS izin pencerelerindeki açıklamalar */
+"NSCameraUsageDescription" = "El entrenador con cámara de Evenly usa la cámara para analizar tu movimiento en tu dispositivo durante el ejercicio, contar las repeticiones y darte consejos de técnica. La imagen no se graba ni sale de tu dispositivo.";
+"NSMicrophoneUsageDescription" = "Evenly no usa tu micrófono ni graba audio. Este permiso solo figura por el selector de fotos que utiliza la app.";
+"NSPhotoLibraryAddUsageDescription" = "Evenly pide permiso para añadir a tu fototeca las imágenes que elijas guardar.";
+"NSPhotoLibraryUsageDescription" = "Evenly accede a tu fototeca para que puedas elegir una foto de perfil.";

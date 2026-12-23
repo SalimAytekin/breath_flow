@@ -16,6 +16,13 @@
 		<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 		<key>CFBundleInfoDictionaryVersion</key>
 		<string>6.0</string>
+		<key>CFBundleLocalizations</key>
+		<array>
+			<string>tr</string>
+			<string>en</string>
+			<string>de</string>
+			<string>es</string>
+		</array>
 		<key>CFBundleName</key>
 		<string>breathe_flow</string>
 		<key>CFBundlePackageType</key>
@@ -31,11 +38,11 @@
 		<key>NSCameraUsageDescription</key>
 		<string>Evenly kamera koçu, egzersiz sırasında hareketini cihazında analiz ederek tekrarlarını saymak ve form ipuçları vermek için kamerayı kullanır. Görüntü kaydedilmez ve cihazdan gönderilmez.</string>
 		<key>NSMicrophoneUsageDescription</key>
-		<string>Ses kaydı için mikrofon erişimi gerekiyor</string>
+		<string>Evenly mikrofonunu kullanmaz ve ses kaydı yapmaz. Bu izin yalnızca kullanılan fotoğraf seçicinin tanımında yer alır.</string>
 		<key>NSPhotoLibraryAddUsageDescription</key>
-		<string>Fotoğraf kaydetmek için izin gerekiyor</string>
+		<string>Evenly, kaydetmeyi seçtiğin görselleri fotoğraf kitaplığına eklemek için izin ister.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
-		<string>Profil fotoğrafı seçmek için fotoğraf kütüphanene erişim gerekiyor</string>
+		<string>Evenly, profil fotoğrafını seçebilmen için fotoğraf kitaplığına erişir.</string>
 		<key>UIApplicationSupportsIndirectInputEvents</key>
 		<true/>
 		<key>UIBackgroundModes</key>

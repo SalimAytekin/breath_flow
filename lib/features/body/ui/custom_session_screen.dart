@@ -15,6 +15,7 @@ import 'body_common.dart' show ExerciseThumb;
 import 'body_labels.dart';
 import 'library_screen.dart';
 import 'session_player_screen.dart';
+import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 /// Kendi seansını oluştur ya da düzenle: hareketleri seç, sırala, set ve
 /// tekrar/süre ayarla, kaydet.
@@ -253,7 +254,7 @@ class _ItemCard extends StatelessWidget {
           children: [
             ExerciseThumb(exercise),
             const SizedBox(width: 14),
-            Expanded(child: Text(exercise.name.of(evLang(context)), style: GlassType.strong(17).copyWith(height: 1.25))),
+            Expanded(child: WordText(exercise.name.of(evLang(context)), style: GlassType.strong(17).copyWith(height: 1.25))),
             IconButton(tooltip: 'ev.custom.remove'.tr(), onPressed: onRemove, icon: const Icon(Icons.close_rounded, color: GlassColors.textSoft)),
             ReorderableDragStartListener(
               index: index,

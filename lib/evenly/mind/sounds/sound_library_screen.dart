@@ -14,6 +14,7 @@ import 'mind_audio.dart';
 import 'mixer_sheet.dart';
 import 'now_playing_bar.dart';
 import 'sound_player_screen.dart';
+import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 /// Tüm sesler: 4 kategori, kapak resimli kartlar. Karta dokun → oynatıcı;
 /// "+" → karışıma ekle/çıkar. Eski `lib/screens/sounds_screen.dart` yerine.
@@ -169,7 +170,7 @@ class SoundTile extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 8),
-            Text(sound.name, style: GlassType.strong(15).copyWith(height: 1.2), maxLines: 2, overflow: TextOverflow.ellipsis),
+            WordText(sound.name, style: GlassType.strong(15).copyWith(height: 1.2), maxLines: 2, overflow: TextOverflow.ellipsis),
           ],
         ),
       ),

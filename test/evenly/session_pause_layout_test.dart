@@ -57,7 +57,7 @@ void _reachable(WidgetTester t, Finder text, Size size, {double min = 48}) {
 
 /// Kesilen metin yok (tek satırlık hareket adı başlığı hariç).
 void _uncut(WidgetTester t, {Set<String> except = const {}}) {
-  for (final p in t.renderObjectList<RenderParagraph>(find.descendant(of: find.byType(SafeArea).last, matching: find.byType(RichText)))) {
+  for (final p in t.renderObjectList<RenderParagraph>(find.descendant(of: find.byType(SafeArea).last, matching: find.bySubtype<RichText>()))) {
     if (except.contains(p.text.toPlainText())) continue;
     expect(p.didExceedMaxLines, isFalse, reason: p.text.toPlainText());
   }

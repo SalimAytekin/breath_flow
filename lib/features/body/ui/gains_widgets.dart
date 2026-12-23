@@ -14,6 +14,7 @@ import 'body_common.dart';
 import 'body_labels.dart';
 import 'checkpoint_screen.dart' show checkName;
 import 'package:breathe_flow/utils/locale_case.dart';
+import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 /// "Neler kazanıyorsun": hedefe göre üç aşama. [week] verilirse o aşama
 /// "Şu an buradasın" olarak işaretlenir; verilmezse (onboarding) ileriye bakar.
@@ -240,7 +241,7 @@ class BadgesScreen extends StatelessWidget {
                             children: [
                               BadgeMedal(m, size: 72, halo: false),
                               const SizedBox(height: 8),
-                              Text('ev.badge.${m.m.name}'.tr(), style: GlassType.strong(15).copyWith(height: 1.2), textAlign: TextAlign.center),
+                              WordText('ev.badge.${m.m.name}'.tr(), style: GlassType.strong(15).copyWith(height: 1.2), textAlign: TextAlign.center),
                             ],
                           ),
                         ),
@@ -269,7 +270,7 @@ class _AheadRow extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('ev.badge.${state.m.name}'.tr(), style: GlassType.strong(16)),
+            WordText('ev.badge.${state.m.name}'.tr(), style: GlassType.strong(16)),
             Text('ev.badge.${state.m.name}Sub'.tr(), style: GlassType.soft),
           ],
         ),
@@ -290,7 +291,7 @@ Future<void> showBadgeSheet(BuildContext context, MilestoneState m) => showEvShe
             const SizedBox(height: 12),
             BadgeMedal(m, size: 112),
             const SizedBox(height: 18),
-            Text('ev.badge.${m.m.name}'.tr(), style: GlassType.hero, textAlign: TextAlign.center),
+            WordText('ev.badge.${m.m.name}'.tr(), style: GlassType.hero, textAlign: TextAlign.center),
             const SizedBox(height: 6),
             Text('ev.badge.${m.m.name}Sub'.tr(), style: GlassType.body.copyWith(fontSize: 16), textAlign: TextAlign.center),
             const SizedBox(height: 16),

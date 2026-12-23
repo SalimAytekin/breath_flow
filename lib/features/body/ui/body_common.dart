@@ -27,6 +27,7 @@ import 'exercise_detail_screen.dart';
 import 'exercise_media.dart';
 import 'program_detail_screen.dart';
 import 'session_preview_screen.dart';
+import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 bool isPremium(BuildContext context) => context.read<EvenlyAccess>().isPremium;
 
@@ -445,7 +446,7 @@ class ExerciseTile extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(exercise.name.of(lang), style: GlassType.strong(16).copyWith(height: 1.25)),
+                  WordText(exercise.name.of(lang), style: GlassType.strong(16).copyWith(height: 1.25)),
                   if (dose != null) ...[
                     const SizedBox(height: 2),
                     Text(dose, style: GlassType.strong(14).copyWith(color: GlassColors.mintText)),
@@ -454,7 +455,7 @@ class ExerciseTile extends StatelessWidget {
                     const SizedBox(height: 3),
                     Row(
                       children: [
-                        if (info != null) Flexible(child: Text(info, style: GlassType.soft)),
+                        if (info != null) Flexible(child: WordText(info, style: GlassType.soft)),
                         // Kamera koçu bu cihazda açılabiliyorsa metinsiz küçük ikon (F6).
                         if (camera && coachTagOf(exercise) != null) ...[const SizedBox(width: 8), CoachCameraBadge(exercise: exercise)],
                       ],

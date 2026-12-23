@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import '../glass/evenly_glass.dart';
 import '../theme/evenly_theme.dart';
 import 'evenly_widgets.dart';
+import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 /// Uygulamanın ortak alt penceresi ve onay penceresi. Duraklatma paneliyle aynı
 /// biçim: kenarlardan ayrık, yuvarlatılmış, opak koyu yüzey (metin camda durmaz).
@@ -70,7 +71,7 @@ class EvSheet extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Semantics(header: true, namesRoute: true, child: Text(title!, style: GlassType.cardTitle)),
+                                Semantics(header: true, namesRoute: true, child: WordText(title!, style: GlassType.cardTitle)),
                                 if (subtitle != null) ...[const SizedBox(height: 4), Text(subtitle!, style: GlassType.soft)],
                               ],
                             ),
@@ -137,7 +138,7 @@ class EvSheetOption extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(title, style: EvenlyText.bodyStrong.copyWith(color: color)),
+                    WordText(title, style: EvenlyText.bodyStrong.copyWith(color: color)),
                     if (subtitle != null) Text(subtitle!, style: GlassType.soft),
                   ],
                 ),
@@ -289,6 +290,7 @@ Future<DateTime?> showEvDatePicker(
             shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
           ),
         ),
-        child: child!,
+        // Takvim hücreleri sabit ölçülü: dar ekranda büyük yazı gün sayılarını keser.
+        child: MediaQuery.withClampedTextScaling(maxScaleFactor: switch (MediaQuery.sizeOf(context).width) { < 340 => 1.0, < 400 => 1.15, _ => 1.5 }, child: child!),
       ),
 );

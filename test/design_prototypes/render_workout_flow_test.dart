@@ -103,12 +103,19 @@ Future<void> _images(WidgetTester t) async {
 }
 
 Future<void> _open(WidgetTester t, Widget screen, {TodayFixture? f, bool premium = false, Size size = protoSize}) async {
+  final env = Platform.environment;
+  if (env['SIZE'] != null) size = Size(double.parse(env['SIZE']!.split('x')[0]), double.parse(env['SIZE']!.split('x')[1]));
+  if (env['TS'] != null) {
+    t.platformDispatcher.textScaleFactorTestValue = double.parse(env['TS']!);
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+  }
+  final lang = env['LOC'] ?? 'tr';
   final d = f ?? todayFixture(TodayCase.planned);
   // Bugün başlayan her yolculuk V2'dir (değiştirme, "Bugün" seçenekleri, ağrıda alternatif).
   d.progress
     ..journeyEngine = BodyProgress.engineV2
     ..screening = 'clear';
-  await pumpProto(t, screen, ProtoState.first, data: () => (d.profile, d.progress), size: size, access: EvenlyAccess(premium: premium));
+  await pumpProto(t, screen, ProtoState.first, data: () => (d.profile, d.progress), size: size, locale: Locale(lang, const {'tr': 'TR', 'en': 'US', 'de': 'DE', 'es': 'ES'}[lang]), access: EvenlyAccess(premium: premium));
 }
 
 /// Yönlendirilen ekranlar da kapsam içinde kalsın diye kendi Navigator'ıyla açılır.
@@ -225,6 +232,9 @@ void main() {
       _phone(permission: permission);
       await body(t);
       final e = t.takeException();
+      for (final w in brokenWords()) {
+        stdout.writeln('BOLUNDU $name: $w');
+      }
       if (e != null) stdout.writeln('TASMA/HATA $name: ${'$e'.split('\n').first}');
       if (wholeScreen) {
         await _captureScreen(t, name);

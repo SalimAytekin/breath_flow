@@ -58,6 +58,7 @@ import 'package:breathe_flow/providers/breathing_provider.dart';
 import 'package:breathe_flow/providers/premium_provider.dart';
 import 'package:breathe_flow/main.dart' show BeautifulSplashScreen;
 import 'package:easy_localization/easy_localization.dart';
+import 'package:breathe_flow/features/body/ui/journey_v2_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -277,6 +278,15 @@ Future<void> _text(WidgetTester t, String key) async {
   await settle(t);
 }
 
+Future<void> _firstRow(WidgetTester t) async {
+  final f = find.text('Akşam kuvvet ve esneme seansı');
+  await t.scrollUntilVisible(f, 200, scrollable: find.byType(Scrollable).first);
+  await t.ensureVisible(f);
+  await settle(t);
+  await t.tap(f);
+  await settle(t);
+}
+
 Future<void> _checkRun(WidgetTester t) async {
   await _text(t, 'ev.check.begin');
   await _text(t, 'ev.check.skip');
@@ -388,7 +398,7 @@ final _cases = <String, _Case>{
       await _icon(t, Icons.arrow_back_rounded);
     },
   ),
-  'body_weight': _Case(() => Builder(builder: (c) => Center(child: TextButton(onPressed: () => showWeightSheet(c), child: const Icon(Icons.scale)))), act: (t) => _icon(t, Icons.scale)),
+  'body_weight': _Case(() => _host(showWeightSheet)),
   'body_programs': _Case(() => const ProgramsScreen()),
   'body_program': _Case(() => ProgramDetailScreen(program: uxContent.program('active_start')!)),
   'body_custom_new': _Case(() => const CustomSessionScreen()),
@@ -477,6 +487,57 @@ final _cases = <String, _Case>{
     return const EvenlyPaywall(source: 'coach');
   }),
   'acc_paywall': _Case(() => const EvenlyPaywall()),
+  // Pencereler ve alttan açılan sayfalar
+  'dlg_custom_menu': _Case(() => const BodyTab(), act: _firstRow),
+  'dlg_custom_delete': _Case(
+    () => const BodyTab(),
+    act: (t) async {
+      await _firstRow(t);
+      await _text(t, 'ev.custom.delete');
+    },
+  ),
+  'dlg_screening': _Case(() => _host((c) => showScreeningSheet(c))),
+  'dlg_mix_save': _Case(() => _host((c) => showDialog<String>(context: c, useRootNavigator: false, builder: (_) => const SaveMixDialog()))),
+  'dlg_breath_quit': _Case(
+    () => BreathPlayerScreen(exercise: MindCatalog.exercises().first, minutes: 3),
+    act: (t) async {
+      for (var i = 0; i < 45; i++) {
+        await t.pump(const Duration(seconds: 1));
+      }
+      await _icon(t, Icons.close_rounded);
+    },
+  ),
+  'dlg_sleep_date': _Case(() => const SleepLogScreen(), act: (t) => _icon(t, Icons.calendar_today_rounded)),
+  'dlg_sleep_delete': _Case(() => SleepLogScreen(existing: _sleep().first), act: (t) => _icon(t, Icons.delete_outline_rounded)),
+  'dlg_privacy': _Case(() => const EvenlyProfileScreen(), act: (t) => _icon(t, Icons.shield_outlined)),
+  'dlg_dream_delete': _Case(() => DreamEntryScreen(existing: _journal().first), act: (t) => _icon(t, Icons.delete_outline_rounded)),
+  'dlg_dream_leave': _Case(
+    () => const DreamEntryScreen(),
+    act: (t) async {
+      await t.enterText(find.byType(TextField).first, 'Deniz kıyısında yürüyordum.');
+      await settle(t);
+      await _icon(t, Icons.arrow_back_rounded);
+    },
+  ),
+  'dlg_reminder': _Case(
+    () => _host(
+      (c) => showEvTimePicker(c, title: tr('ev.reminder.tile'), initial: const TimeOfDay(hour: 18, minute: 30), action: tr('ev.sleep.pick')),
+    ),
+  ),
+  'dlg_scope': _Case(
+    () => const SessionPreviewScreen.journey(),
+    premium: true,
+    v2: true,
+    act: (t) async {
+      await _icon(t, Icons.swap_horiz_rounded);
+      final option = find.byIcon(Icons.radio_button_off_rounded).first;
+      await t.ensureVisible(option);
+      await t.tap(option);
+      await settle(t);
+      await settle(t);
+      await _icon(t, Icons.today_rounded);
+    },
+  ),
   // Aşama 10
   'onb_splash': _Case(() => const DefaultTextStyle(style: TextStyle(decoration: TextDecoration.none), child: BeautifulSplashScreen()), fresh: true),
   'onb_start': _Case(() => const BodyOnboardingScreen(root: true), fresh: true),
@@ -516,6 +577,9 @@ void main() {
       addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
       final c = e.value;
       Future<void> draw(Size s) async {
+        // Kök pencereler (tarih seçici, onay) ölçüyü ve yönü görünümden okur.
+        t.view.physicalSize = s * t.view.devicePixelRatio;
+        addTearDown(t.view.resetPhysicalSize);
         // Aynı widget türünde eski durum kalmasın (kaydırma, açık pencere).
         await t.pumpWidget(const SizedBox());
         await pumpProto(
@@ -559,6 +623,7 @@ void main() {
       if (ex != null && !'$ex'.contains('channel')) fail('$ex');
       expect(find.textContaining(RegExp(r'\bev\.[a-z]|^[a-z]+(_[a-z0-9]+){2,}$')), findsNothing, reason: 'çeviri anahtarı ekranda');
       await capture(t, e.key);
+      final broken = brokenWords();
       if (long) {
         var h = size.height;
         for (var i = 0; i < 4; i++) {
@@ -571,7 +636,9 @@ void main() {
           await draw(Size(size.width, h.ceilToDouble()));
         }
         if (h > size.height) await capture(t, '${e.key}__long');
+        broken.addAll(brokenWords().where((w) => !broken.contains(w)));
       }
+      expect(broken, isEmpty, reason: 'kelime ortadan bölündü');
       await t.binding.setSurfaceSize(protoSize);
       await t.pumpWidget(const SizedBox());
       await t.pump(const Duration(seconds: 2));

@@ -25,6 +25,7 @@ import 'body_labels.dart' show elapsedLabel;
 import 'coach_message_widgets.dart';
 import 'gains_widgets.dart';
 import 'safety_stop_view.dart';
+import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 /// Seans özeti. "Nasıl geçti?" cevabı V1 yolculukta bir sonraki seansın yoğunluğunu
 /// ±%10 ayarlar; V2'de hareket bazında kayda yazılır (isteğe bağlı hareket bazında
@@ -488,7 +489,7 @@ class _EffortChoice extends StatelessWidget {
                   color: color,
                 ),
                 const SizedBox(height: 8),
-                Text('ev.effort.${effort.name}'.tr(), style: GlassType.strong(14).copyWith(color: color, height: 1.2), textAlign: TextAlign.center),
+                WordText('ev.effort.${effort.name}'.tr(), style: GlassType.strong(14).copyWith(color: color, height: 1.2), textAlign: TextAlign.center),
               ],
             ),
           ),

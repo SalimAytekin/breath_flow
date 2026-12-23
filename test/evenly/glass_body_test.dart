@@ -59,7 +59,7 @@ void main() {
         addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
         await _pump(t, c, size: const Size(320, 4000), locale: l, sessions: c == TodayCase.onboarding ? 0 : 5, favorites: true);
         expect(t.takeException(), isNull);
-        for (final e in find.byType(RichText).evaluate()) {
+        for (final e in find.bySubtype<RichText>().evaluate()) {
           final p = e.renderObject! as RenderParagraph;
           final text = p.text.toPlainText();
           expect(p.didExceedMaxLines, isFalse, reason: 'kesildi: $text');

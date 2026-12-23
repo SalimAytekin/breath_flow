@@ -3,6 +3,7 @@ import 'package:breathe_flow/constants/app_strings.dart';
 import 'package:breathe_flow/evenly/glass/evenly_glass.dart';
 import 'package:breathe_flow/evenly/theme/evenly_theme.dart';
 import 'package:breathe_flow/evenly/widgets/evenly_widgets.dart';
+import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 Future<void> showPrivacyPolicyDialog(BuildContext context) {
   final sections = <_LegalSection>[
@@ -71,7 +72,7 @@ Future<void> _showLegalDialog(
           Text(contactInfo, style: GlassType.soft),
           const SizedBox(height: 26),
           for (final section in sections) ...[
-            Semantics(header: true, child: Text(section.title, style: GlassType.section)),
+            Semantics(header: true, child: WordText(section.title, style: GlassType.section)),
             const SizedBox(height: 6),
             Text(section.description, style: GlassType.body.copyWith(fontSize: 16, height: 1.55)),
             const SizedBox(height: 28),

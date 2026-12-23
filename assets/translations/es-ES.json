@@ -2045,7 +2045,8 @@
       "deleteGoogle": "Para confirmar, tendrás que elegir de nuevo tu cuenta de Google.",
       "password": "Contraseña",
       "deleteConfirm": "Eliminar para siempre",
-      "deleted": "Tu cuenta se ha eliminado."
+      "deleted": "Tu cuenta se ha eliminado.",
+      "deleteBodyIos": "Se eliminarán tu cuenta y todos los datos guardados en ella (copia del progreso, datos corporales, sueño y diario). No se puede deshacer. Si tienes una suscripción activa, cancélala aparte en el App Store."
     },
     "safety": {
       "intro": "Evenly no es un servicio sanitario; no diagnostica ni trata. Para usarla con seguridad:",
@@ -2138,7 +2139,9 @@
       "trustPrivacy": "Las imágenes de la cámara no salen de tu dispositivo",
       "celebrateTitle": "Premium está activo",
       "celebrateBody": "Gracias. Ahora tienes todo esto sin límites:",
-      "celebrateGo": "Continuar"
+      "celebrateGo": "Continuar",
+      "legalIos": "Tu suscripción se renueva automáticamente salvo que la canceles en el App Store al menos 24 horas antes de que termine el periodo.",
+      "legalTrialIos": "La prueba gratuita dura {} días. Si no cancelas en el App Store al menos 24 horas antes de que termine, se cobra el precio anual y la suscripción se renueva cada año hasta que la canceles."
     },
     "sleep": {
       "title": "Sueño",
@@ -2760,5 +2763,9 @@
   "signupTermsNotice": "Al continuar, aceptas nuestros Términos de uso y la Política de privacidad.",
   "signupTermsPrefix": "Al continuar, aceptas nuestros",
   "signupTermsSuffix": ".",
-  "unlockFullHistory": "Abrir todo el historial"
+  "unlockFullHistory": "Abrir todo el historial",
+  "privacyThirdPartyDescIos": "Firebase Auth/Firestore/Analytics/Crashlytics/Remote Config y las compras integradas del App Store de Apple para suscripciones.",
+  "termsPremiumDescIos": "Los planes Premium mensuales y anuales se cobran en tu cuenta de Apple a través del App Store, se renuevan automáticamente y siguen las reglas de reembolso del App Store.",
+  "billingNotAvailableIos": "Las compras del App Store no están disponibles ahora",
+  "premiumSubscriptionDescIos": "Las funciones de Experiencia Completa se activan mediante compra dentro de la app. Las políticas de cancelación y reembolso siguen las reglas del App Store."
 }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 
 import '../glass/evenly_glass.dart';
 import '../premium/premium_button.dart';
+import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 /// Cam sekmelerin üst başlığı: küçük üst satır, büyük başlık, Premium ve profil.
 class GlassHeader extends StatelessWidget {
@@ -56,7 +57,7 @@ class GlassSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final heading = Semantics(header: true, child: Text(title, style: GlassType.section));
+    final heading = Semantics(header: true, child: WordText(title, style: GlassType.section));
     final sub = subtitle == null ? null : Text(subtitle!, style: GlassType.soft);
     final link = action == null ? null : GlassLink(action!, onTap: onAction!);
     return LayoutBuilder(

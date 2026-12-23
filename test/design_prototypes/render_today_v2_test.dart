@@ -78,7 +78,7 @@ void main() {
             size: const Size(320, 1500), data: state == ProtoState.journey ? _week5 : null, locale: locale);
         expect(t.takeException(), isNull);
         // Kelime harf harf kırılmasın: her metin en uzun kelimesinden geniş, kesilmemiş olmalı.
-        for (final e in find.descendant(of: find.byType(TodayV2), matching: find.byType(RichText)).evaluate()) {
+        for (final e in find.descendant(of: find.byType(TodayV2), matching: find.bySubtype<RichText>()).evaluate()) {
           final p = e.renderObject! as RenderParagraph;
           final text = p.text.toPlainText();
           expect(p.didExceedMaxLines, isFalse, reason: 'kesildi: $text');

@@ -13,6 +13,7 @@ import '../assets/evenly_assets.dart';
 import '../glass/evenly_glass.dart';
 import '../theme/evenly_theme.dart';
 import '../widgets/evenly_widgets.dart';
+import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 /// Onboarding'den sonra gelen zorunlu hesap ekranı. Hesap oluşturmak için
 /// Kullanım Koşulları ve Gizlilik Politikası onayı şarttır. Oturum açılınca
@@ -220,7 +221,7 @@ class _AccountGateScreenState extends State<AccountGateScreen> {
                             Expanded(
                               child: Padding(
                                 padding: const EdgeInsets.only(top: 13),
-                                child: Text.rich(
+                                child: WordText.rich(
                                   TextSpan(
                                     style: GlassType.body.copyWith(fontSize: 14),
                                     children: [

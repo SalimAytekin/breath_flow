@@ -74,8 +74,8 @@ void main() {
           await _pump(t, c, size: Size(w, 5200), locale: l);
           expect(t.takeException(), isNull);
           // Kullanıcının verdiği seans adları tek satırda kısalır (geçmiş satırı).
-          final rows = find.descendant(of: find.byType(HistoryRow), matching: find.byType(RichText)).evaluate().toSet();
-          for (final e in find.byType(RichText).evaluate()) {
+          final rows = find.descendant(of: find.byType(HistoryRow), matching: find.bySubtype<RichText>()).evaluate().toSet();
+          for (final e in find.bySubtype<RichText>().evaluate()) {
             if (rows.contains(e)) continue;
             final p = e.renderObject! as RenderParagraph;
             final text = p.text.toPlainText();

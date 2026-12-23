@@ -16,6 +16,7 @@ import '../domain/journey.dart';
 import 'body_common.dart';
 import 'checkpoint_screen.dart';
 import 'journey_widgets.dart';
+import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 /// Kural tabanlı koç mesajlarının arayüzü: metne çevirme, Bugün kartı, seans özeti satırı.
 
@@ -282,7 +283,7 @@ class _JourneyReminderTileState extends State<JourneyReminderTile> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('ev.reminder.tile'.tr(), style: GlassType.strong(16)),
+                WordText('ev.reminder.tile'.tr(), style: GlassType.strong(16)),
                 Text(p.on ? 'ev.reminder.when'.tr(args: [day, time]) : 'ev.reminder.off'.tr(), style: GlassType.soft),
               ],
             ),

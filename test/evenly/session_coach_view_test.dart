@@ -115,7 +115,7 @@ void main() {
             final command = t.getRect(find.byKey(const ValueKey('coach-command')));
             expect(command.bottom, lessThanOrEqualTo(camera.top), reason: at);
             expect(t.getRect(find.byKey(const ValueKey('player-pause'))).top, greaterThanOrEqualTo(camera.bottom), reason: at);
-            for (final x in find.descendant(of: find.byType(SessionCoachView), matching: find.byType(RichText)).evaluate()) {
+            for (final x in find.descendant(of: find.byType(SessionCoachView), matching: find.bySubtype<RichText>()).evaluate()) {
               final p = x.renderObject! as RenderParagraph;
               final s = p.text.toPlainText();
               if (s.runes.every((r) => r >= 0xE000 && r <= 0xF8FF || r >= 0xF0000)) continue; // simge

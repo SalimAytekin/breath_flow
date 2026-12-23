@@ -17,6 +17,7 @@ import 'checkpoint_screen.dart';
 import 'coach_message_widgets.dart';
 import 'gains_widgets.dart';
 import 'package:breathe_flow/utils/locale_case.dart';
+import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 /// Hedef Yolculuğu arayüzü: özet (onboarding sonu, harita başı), Bugün kartı ve harita.
 
@@ -170,7 +171,7 @@ class WeekPlanList extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 5),
             child: Row(
               children: [
-                SizedBox(width: 44, child: Text(weekdayShort(context, days[i]), style: GlassType.strong(15))),
+                SizedBox(width: 44, child: WordText(weekdayShort(context, days[i]), style: GlassType.strong(15))),
                 Expanded(child: Text(plan.dayTitle(i).of(lang), style: GlassType.body.copyWith(color: EvenlyColors.text))),
                 if (doneThisWeek != null)
                   Icon(

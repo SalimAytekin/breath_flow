@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:breathe_flow/constants/store_text.dart';
 
 /// 🌍 Çoklu Dil Destekli String Sınıfı
 /// 
@@ -563,7 +564,7 @@ class AppStrings {
   static String get privacyStorageTitle => 'privacyStorageTitle'.tr();
   static String get privacyStorageDesc => 'privacyStorageDesc'.tr();
   static String get privacyThirdPartyTitle => 'privacyThirdPartyTitle'.tr();
-  static String get privacyThirdPartyDesc => 'privacyThirdPartyDesc'.tr();
+  static String get privacyThirdPartyDesc => storeText('privacyThirdPartyDesc');
   static String get privacyHealthTitle => 'privacyHealthTitle'.tr();
   static String get privacyHealthDesc => 'privacyHealthDesc'.tr();
   static String get privacyDeletionTitle => 'privacyDeletionTitle'.tr();
@@ -586,7 +587,7 @@ class AppStrings {
   static String get contentUsage => 'contentUsage'.tr();
   static String get contentUsageDesc => 'contentUsageDesc'.tr();
   static String get premiumSubscription => 'premiumSubscription'.tr();
-  static String get premiumSubscriptionDesc => 'premiumSubscriptionDesc'.tr();
+  static String get premiumSubscriptionDesc => storeText('premiumSubscriptionDesc');
   static String get termsLastUpdated => 'termsLastUpdated'.tr();
   static String get termsContactInfo => 'termsContactInfo'.tr();
   static String get termsServiceTitle => 'termsServiceTitle'.tr();
@@ -594,7 +595,7 @@ class AppStrings {
   static String get termsAccountsTitle => 'termsAccountsTitle'.tr();
   static String get termsAccountsDesc => 'termsAccountsDesc'.tr();
   static String get termsPremiumTitle => 'termsPremiumTitle'.tr();
-  static String get termsPremiumDesc => 'termsPremiumDesc'.tr();
+  static String get termsPremiumDesc => storeText('termsPremiumDesc');
   static String get termsContentTitle => 'termsContentTitle'.tr();
   static String get termsContentDesc => 'termsContentDesc'.tr();
   static String get termsResponsibilitiesTitle => 'termsResponsibilitiesTitle'.tr();
@@ -685,7 +686,7 @@ class AppStrings {
   // Premium Dialog
   static String get laterButton => 'laterButton'.tr();
   static String get dontShowAgainButton => 'dontShowAgainButton'.tr();
-  static String get billingNotAvailable => 'billingNotAvailable'.tr();
+  static String get billingNotAvailable => storeText('billingNotAvailable');
   static String get productDetailsNotFound => 'productDetailsNotFound'.tr();
   static String get purchaseCannotStart => 'purchaseCannotStart'.tr();
   static String get exploreButton => 'exploreButton'.tr();

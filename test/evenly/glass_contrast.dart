@@ -18,7 +18,7 @@ Future<List<(String, double)>> measureTextContrast(WidgetTester t, GlobalKey bou
   final ByteData data =
       (await t.runAsync(() async => (await (await ro.toImage()).toByteData(format: ui.ImageByteFormat.rawRgba))!))!;
   final out = <(String, double)>[];
-  for (final e in find.descendant(of: root, matching: find.byType(RichText)).evaluate()) {
+  for (final e in find.descendant(of: root, matching: find.bySubtype<RichText>()).evaluate()) {
     final p = e.renderObject! as RenderParagraph;
     final text = p.text.toPlainText();
     final boxes = p.getBoxesForSelection(TextSelection(baseOffset: 0, extentOffset: text.length));

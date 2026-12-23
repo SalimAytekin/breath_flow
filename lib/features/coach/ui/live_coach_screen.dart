@@ -38,6 +38,7 @@ import '../engine/movement_spec.dart';
 import '../platform/pose_stream.dart';
 import 'coach_result_screen.dart';
 import 'coach_stage.dart';
+import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 /// Motor ipucu anahtarını ekrandaki/sesli metne çevirir.
 String cueText(Cue c) => switch (c) {
@@ -141,7 +142,7 @@ class _CameraDeniedScreenState extends State<CameraDeniedScreen> with WidgetsBin
           children: [
             const Icon(Icons.videocam_off_outlined, size: 64, color: GlassColors.amber),
             const SizedBox(height: 22),
-            Text('ev.live.permissionTitle'.tr(), style: GlassType.hero, textAlign: TextAlign.center),
+            WordText('ev.live.permissionTitle'.tr(), style: GlassType.hero, textAlign: TextAlign.center),
             const SizedBox(height: 12),
             Text('ev.live.permissionBody'.tr(), style: GlassType.body.copyWith(fontSize: 16), textAlign: TextAlign.center),
             if (_blocked) ...[

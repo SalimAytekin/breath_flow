@@ -2,6 +2,7 @@ import '../../features/coach/application/coach_dev.dart';
 import '../../features/coach/ui/coach_dev_screen.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:breathe_flow/constants/store_text.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -22,6 +23,7 @@ import '../theme/evenly_theme.dart';
 import '../widgets/ev_sheet.dart';
 import '../widgets/evenly_widgets.dart';
 import 'package:breathe_flow/utils/locale_case.dart';
+import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 /// Evenly profil ekranı: hesap, plan, hatırlatma, tercihler, destek ve
 /// hesap işlemleri. Eski ProfileScreen'in yerini alır; servisler aynı.
@@ -273,7 +275,7 @@ class EvenlyProfileScreen extends StatelessWidget {
                   body: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('ev.profile.deleteBody'.tr(), style: GlassType.body),
+                      Text(storeText('ev.profile.deleteBody'), style: GlassType.body),
                       const SizedBox(height: 14),
                       Text((google ? 'ev.profile.deleteGoogle' : 'ev.profile.deletePassword').tr(), style: GlassType.strong(15)),
                       if (!google) ...[
@@ -453,32 +455,36 @@ class _Row extends StatelessWidget {
   const _Row({required this.icon, required this.title, this.subtitle, this.value, required this.onTap});
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    child: GlassTouch(
-      borderRadius: BorderRadius.zero,
-      strength: 0.10,
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        child: Row(
-          children: [
-            Icon(icon, size: 22, color: GlassColors.textSoft),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [Text(title, style: GlassType.strong(16)), if (subtitle != null) Text(subtitle!, style: GlassType.soft)],
+  Widget build(BuildContext context) {
+    // Dar ekranda büyük yazıda değer başlığı sıkıştırmasın: altına iner.
+    final below = value != null && MediaQuery.sizeOf(context).width / (MediaQuery.textScalerOf(context).scale(16) / 16) < 250;
+    return Semantics(
+      button: true,
+      child: GlassTouch(
+        borderRadius: BorderRadius.zero,
+        strength: 0.10,
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          child: Row(
+            children: [
+              Icon(icon, size: 22, color: GlassColors.textSoft),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [WordText(title, style: GlassType.strong(16)), if (subtitle != null) WordText(subtitle!, style: GlassType.soft), if (below) WordText(value!, style: GlassType.soft)],
+                ),
               ),
-            ),
-            if (value != null) ...[const SizedBox(width: 8), Text(value!, style: GlassType.soft)],
-            const SizedBox(width: 4),
-            const Icon(Icons.chevron_right_rounded, color: GlassColors.textSoft, size: 22),
-          ],
+              if (value != null && !below) ...[const SizedBox(width: 8), Text(value!, style: GlassType.soft)],
+              const SizedBox(width: 4),
+              const Icon(Icons.chevron_right_rounded, color: GlassColors.textSoft, size: 22),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _DevUnlockTap extends StatefulWidget {

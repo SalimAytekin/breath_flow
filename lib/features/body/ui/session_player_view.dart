@@ -13,6 +13,7 @@ import '../application/session_player_controller.dart';
 import 'body_labels.dart';
 import 'player_gauges.dart';
 import 'player_picture.dart';
+import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 /// Kamerasız antrenman oynatıcısı (yalnız görünüm). Süre, tekrar, ses ve
 /// duraklatma kuralları [SessionPlayerController] ile oynatıcı ekranındadır.
@@ -254,7 +255,7 @@ class _Name extends StatelessWidget {
         if (!p.didExceedMaxLines && p.minIntrinsicWidth <= box.maxWidth) break;
       }
       p.dispose();
-      return Text(text, style: _style(fit), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis);
+      return WordText(text, style: _style(fit), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis);
     },
   );
 }
@@ -637,7 +638,7 @@ class PlayerPanel extends StatelessWidget {
 
   Widget _side(PlayerAction a) {
     final color = a.on == false ? GlassColors.textSoft : EvenlyColors.text;
-    final text = Text(a.label, style: GlassType.strong(18).copyWith(height: 1.2, color: color), textAlign: TextAlign.center, maxLines: 2);
+    final text = WordText(a.label, style: GlassType.strong(18).copyWith(height: 1.2, color: color), textAlign: TextAlign.center, maxLines: 2);
     return EvPressable(
       child: Semantics(
         button: true,

@@ -6,6 +6,7 @@ import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/ui/body_labels.dart' show minutesLabel;
 import 'package:breathe_flow/utils/locale_case.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:breathe_flow/evenly/widgets/word_text.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -563,7 +564,7 @@ class _Quick extends StatelessWidget {
                     children: [
                       SizedBox(height: 116, width: double.infinity, child: EvArt(q.slot, radius: BorderRadius.circular(18))),
                       const SizedBox(height: 9),
-                      Text(q.name, style: EvenlyText.bodyStrong.copyWith(height: 1.25), maxLines: 2, overflow: TextOverflow.ellipsis),
+                      WordText(q.name, style: EvenlyText.bodyStrong.copyWith(height: 1.25), maxLines: 2, overflow: TextOverflow.ellipsis),
                       Row(
                         children: [
                           _tight(Icons.play_arrow_rounded, 18, EvenlyColors.move),

@@ -2045,7 +2045,8 @@
       "deleteGoogle": "Zur Bestätigung wählst du noch einmal dein Google-Konto aus.",
       "password": "Passwort",
       "deleteConfirm": "Endgültig löschen",
-      "deleted": "Dein Konto wurde gelöscht."
+      "deleted": "Dein Konto wurde gelöscht.",
+      "deleteBodyIos": "Dein Konto und alle darin gespeicherten Daten (Fortschritt, Körperdaten, Schlaf- und Tagebucheinträge) werden gelöscht. Das lässt sich nicht rückgängig machen. Ein aktives Abo musst du separat im App Store kündigen."
     },
     "safety": {
       "intro": "Evenly ist kein Gesundheitsdienst; die App stellt keine Diagnosen und behandelt nicht. So nutzt du sie sicher:",
@@ -2138,7 +2139,9 @@
       "trustPrivacy": "Kamerabilder verlassen dein Gerät nicht",
       "celebrateTitle": "Premium ist aktiv",
       "celebrateBody": "Danke dir. Das alles steht dir jetzt unbegrenzt offen:",
-      "celebrateGo": "Weiter"
+      "celebrateGo": "Weiter",
+      "legalIos": "Dein Abo verlängert sich automatisch, sofern du es nicht spätestens 24 Stunden vor Ablauf des Zeitraums im App Store kündigst.",
+      "legalTrialIos": "Die kostenlose Testphase dauert {} Tage. Wenn du nicht mindestens 24 Stunden vor ihrem Ende im App Store kündigst, wird der Jahrespreis berechnet und das Abo verlängert sich jährlich bis zur Kündigung."
     },
     "sleep": {
       "title": "Schlaf",
@@ -2760,5 +2763,9 @@
   "signupTermsNotice": "Wenn du fortfährst, akzeptierst du unsere Nutzungsbedingungen und die Datenschutzerklärung.",
   "signupTermsPrefix": "Wenn du fortfährst, akzeptierst du unsere",
   "signupTermsSuffix": ".",
-  "unlockFullHistory": "Ganzen Verlauf freischalten"
+  "unlockFullHistory": "Ganzen Verlauf freischalten",
+  "privacyThirdPartyDescIos": "Firebase Auth/Firestore/Analytics/Crashlytics/Remote Config und In-App-Käufe über den Apple App Store für Abonnements.",
+  "termsPremiumDescIos": "Monats- und Jahres-Premium werden über den App Store mit deinem Apple Account abgerechnet, verlängern sich automatisch und folgen den Erstattungsregeln des App Store.",
+  "billingNotAvailableIos": "App-Store-Käufe sind gerade nicht verfügbar",
+  "premiumSubscriptionDescIos": "Volles-Erlebnis-Funktionen werden durch In-App-Kauf aktiviert. Kündigungs- und Rückerstattungsrichtlinien folgen den Regeln des App Store."
 }

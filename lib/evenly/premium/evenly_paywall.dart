@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import '../../constants/store_text.dart';
 import 'package:provider/provider.dart';
 
 import '../../features/body/application/body_state.dart';
@@ -15,6 +16,7 @@ import '../assets/evenly_assets.dart';
 import '../glass/evenly_glass.dart';
 import '../theme/evenly_theme.dart';
 import '../widgets/evenly_widgets.dart';
+import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 /// Evenly Premium ekranı. Satın alma eski akışla aynı yoldan gider
 /// ([PremiumProvider.purchasePremium]); yalnızca görünüm ve metin yeni.
@@ -299,7 +301,7 @@ class _EvenlyPaywallState extends State<EvenlyPaywall> {
                 ],
                 const SizedBox(height: 6),
                 // Yenileme koşulu planların hemen altında.
-                Text(trial != null ? 'ev.pay.legalTrial'.tr(args: ['$trial']) : 'ev.pay.legal'.tr(), style: GlassType.body),
+                Text(trial != null ? storeText('ev.pay.legalTrial', args: ['$trial']) : storeText('ev.pay.legal'), style: GlassType.body),
                 const SizedBox(height: 26),
                 _CompareTable(rows: _compare()),
                 const SizedBox(height: 22),
@@ -453,15 +455,15 @@ class _CompareTable extends StatelessWidget {
       children: [
         row(
           const SizedBox(),
-          Text('ev.pay.cmpFree'.tr(), style: GlassType.strong(14).copyWith(color: GlassColors.textSoft)),
-          Text('ev.profile.premium'.tr(), style: GlassType.strong(14).copyWith(color: GlassColors.amber)),
+          WordText('ev.pay.cmpFree'.tr(), style: GlassType.strong(14).copyWith(color: GlassColors.textSoft)),
+          WordText('ev.profile.premium'.tr(), style: GlassType.strong(14).copyWith(color: GlassColors.amber)),
         ),
         for (final (label, free, premium) in rows) ...[
           const Divider(height: 1, color: Color(0x1FEDF7F0)),
           row(
-            Text(label, style: GlassType.strong(14)),
-            Text(free, style: GlassType.soft),
-            Text(premium, style: GlassType.strong(14).copyWith(color: GlassColors.amber)),
+            WordText(label, style: GlassType.strong(14)),
+            WordText(free, style: GlassType.soft),
+            WordText(premium, style: GlassType.strong(14).copyWith(color: GlassColors.amber)),
           ),
         ],
       ],

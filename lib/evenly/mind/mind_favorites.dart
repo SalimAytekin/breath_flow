@@ -17,6 +17,7 @@ import 'mind_scene.dart' show MindScenes;
 import 'sounds/mind_audio.dart';
 import 'sounds/now_playing_bar.dart';
 import 'sounds/sound_player_screen.dart';
+import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 /// Favoriler [UserPreferencesProvider]'da kalır (değişmedi): egzersizler
 /// `BreathingType.name`, sesler `SoundItem.id` ile. Sağlayıcı yoksa (testler) boş.
@@ -186,7 +187,7 @@ class _Row extends StatelessWidget {
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
-              children: [Text(title, style: GlassType.strong(16)), Text(subtitle, style: GlassType.soft)],
+              children: [WordText(title, style: GlassType.strong(16)), WordText(subtitle, style: GlassType.soft)],
             ),
           ),
           trailing,

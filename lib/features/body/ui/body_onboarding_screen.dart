@@ -23,6 +23,7 @@ import '../../../core/analytics/analytics_service.dart';
 import 'journey_widgets.dart';
 import 'body_labels.dart';
 import 'coach_message_widgets.dart' show applyJourneyReminder;
+import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 /// "Koçunla tanış": sağlık anketi değil, kişiselleştirme. Tıbbi soru yok;
 /// kısa bir genel güvenlik bilgisi var. Sonunda ilk seansa yönlendirir.
@@ -241,7 +242,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   Widget _frame({required String title, String? sub, required List<Widget> children}) => ListView(
     padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 22, EvenlySpace.page, 32),
     children: [
-      Semantics(header: true, child: Text(title, style: GlassType.greeting)),
+      Semantics(header: true, child: WordText(title, style: GlassType.greeting)),
       if (sub != null) ...[const SizedBox(height: 8), Text(sub, style: GlassType.body)],
       const SizedBox(height: 22),
       ...children,
@@ -449,7 +450,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
         ],
       ),
       const SizedBox(height: 28),
-      Text('ev.onb.prefTitle'.tr(), style: GlassType.section),
+      WordText('ev.onb.prefTitle'.tr(), style: GlassType.section),
       const SizedBox(height: 4),
       Text('ev.onb.prefSub'.tr(), style: GlassType.soft),
       const SizedBox(height: 12),
@@ -574,7 +575,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('ev.reminder.ask'.tr(), style: GlassType.strong(16)),
+                WordText('ev.reminder.ask'.tr(), style: GlassType.strong(16)),
                 Text(_remind ? 'ev.reminder.askSub'.tr(args: [days, time]) : 'ev.reminder.off'.tr(), style: GlassType.soft),
               ],
             ),
@@ -673,9 +674,9 @@ class _GoalTile extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 8),
-              Text(goal.label, style: GlassType.strong(16)),
+              WordText(goal.label, style: GlassType.strong(16)),
               const SizedBox(height: 2),
-              Text(goal.hint, style: GlassType.soft),
+              WordText(goal.hint, style: GlassType.soft),
             ],
           ),
         ),
@@ -747,7 +748,7 @@ class _MetricField extends StatelessWidget {
         children: [
           Row(
             children: [
-              Expanded(child: Text(label, style: GlassType.strong(16.5))),
+              Expanded(child: WordText(label, style: GlassType.strong(16.5))),
               IconButton(
                 onPressed: value > min ? () => onChanged(value - 1) : null,
                 icon: const Icon(Icons.remove_circle_outline_rounded),

@@ -116,7 +116,7 @@ void main() {
           await _pump(t, c, size: const Size(320, 2000), locale: l);
           expect(t.takeException(), isNull);
           expect(find.textContaining('ev.'), findsNothing);
-          for (final e in find.descendant(of: find.byType(TodayTab), matching: find.byType(RichText)).evaluate()) {
+          for (final e in find.descendant(of: find.byType(TodayTab), matching: find.bySubtype<RichText>()).evaluate()) {
             final p = e.renderObject! as RenderParagraph;
             final text = p.text.toPlainText();
             expect(p.didExceedMaxLines, isFalse, reason: 'kesildi: $text');

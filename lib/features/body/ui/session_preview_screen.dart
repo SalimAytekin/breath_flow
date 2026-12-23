@@ -26,6 +26,7 @@ import '../domain/journey_v2/swap.dart';
 import 'journey_v2_widgets.dart';
 import 'journey_widgets.dart' show dayFocusImage;
 import 'session_player_screen.dart';
+import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 /// Seans önizleme: süre seçimi (kısa / standart / uzun), uyarlama bilgisi ve
 /// hareket listesi. Süre etikete yazılmaz, kurulan seanstan hesaplanır.
@@ -395,7 +396,7 @@ class _CameraLine extends StatelessWidget {
                             children: [
                               ExerciseThumb(e, width: 76),
                               const SizedBox(width: 14),
-                              Expanded(child: Text(e.name.of(lang), style: GlassType.strong(16))),
+                              Expanded(child: WordText(e.name.of(lang), style: GlassType.strong(16))),
                             ],
                           ),
                         ),

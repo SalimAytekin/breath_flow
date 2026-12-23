@@ -2058,7 +2058,8 @@
       "deleteGoogle": "You'll be asked to choose your Google account again to confirm.",
       "password": "Password",
       "deleteConfirm": "Delete permanently",
-      "deleted": "Your account was deleted."
+      "deleted": "Your account was deleted.",
+      "deleteBodyIos": "Your account and all data stored in it (progress backup, body details, sleep and journal entries) will be deleted. This can't be undone. If you have an active subscription, cancel it separately in the App Store."
     },
     "safety": {
       "intro": "Evenly is not a health service; it doesn't diagnose or treat. To use it safely:",
@@ -2151,7 +2152,9 @@
       "trustPrivacy": "Camera images never leave your device",
       "celebrateTitle": "Premium is on",
       "celebrateBody": "Thank you. All of this is now yours without limits:",
-      "celebrateGo": "Continue"
+      "celebrateGo": "Continue",
+      "legalIos": "Your subscription renews automatically unless cancelled in the App Store at least 24 hours before the period ends.",
+      "legalTrialIos": "The free trial lasts {} days. Unless you cancel in the App Store at least 24 hours before it ends, the yearly price is charged and the subscription renews every year until cancelled."
     },
     "sleep": {
       "title": "Sleep",
@@ -2760,5 +2763,9 @@
   "historyLockedTitle": "Past entries are locked",
   "hoursMinutesFormat": "{}h {}m",
   "hoursShortLabel": "8h",
-  "unlockFullHistory": "Unlock full history"
+  "unlockFullHistory": "Unlock full history",
+  "privacyThirdPartyDescIos": "Firebase Auth/Firestore/Analytics/Crashlytics/Remote Config and Apple App Store in-app purchases for subscriptions.",
+  "termsPremiumDescIos": "Monthly and Annual Premium plans are billed to your Apple Account through the App Store, renew automatically, and follow the App Store’s refund rules.",
+  "billingNotAvailableIos": "App Store purchases aren't available right now",
+  "premiumSubscriptionDescIos": "Full Experience features are activated through in-app purchase. Cancellation and refund policies follow App Store rules."
 }

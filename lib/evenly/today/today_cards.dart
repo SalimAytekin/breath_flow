@@ -10,6 +10,7 @@ import '../assets/evenly_assets.dart';
 import '../glass/evenly_glass.dart';
 import '../theme/evenly_theme.dart';
 import '../widgets/evenly_widgets.dart';
+import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 /// Bugün ekranının cam kartları. Hangi kartın gösterileceğine `today_state.dart`
 /// karar verir; burada yalnız görünüm vardır.
@@ -506,7 +507,7 @@ class TodayQuickTile extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(height: 9),
-                Text(name, style: GlassType.strong(15).copyWith(height: 1.25)),
+                WordText(name, style: GlassType.strong(15).copyWith(height: 1.25)),
                 const SizedBox(height: 1),
                 Text(minutes, style: GlassType.soft),
               ],

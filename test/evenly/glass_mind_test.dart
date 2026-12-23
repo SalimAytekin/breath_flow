@@ -175,7 +175,7 @@ void main() {
           addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
           await _pump(t, u, size: Size(w, 4200), locale: l);
           expect(t.takeException(), isNull);
-          for (final e in find.byType(RichText).evaluate()) {
+          for (final e in find.bySubtype<RichText>().evaluate()) {
             final p = e.renderObject! as RenderParagraph;
             final text = p.text.toPlainText();
             expect(p.didExceedMaxLines, isFalse, reason: 'kesildi: $text');
