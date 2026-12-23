@@ -95,6 +95,14 @@ void main() {
     });
   }
 
+  // Sıra önemli: sahte değer verilmeden önce platform yanıt vermez.
+  testWidgets('sürüm okunamazsa hata vermez, boş kalır', (t) async {
+    await pumpUx(t, AppVersion.builder((v) => Text(v ?? '-')));
+    await settle(t);
+    expect(t.takeException(), isNull);
+    expect(find.text('-'), findsOneWidget);
+  });
+
   testWidgets('sürüm uygulamanın kendisinden okunur', (t) async {
     PackageInfo.setMockInitialValues(appName: 'Evenly', packageName: 'x', version: '9.8.7', buildNumber: '1', buildSignature: '');
     await pumpUx(t, AppVersion.builder((v) => Text(v ?? '-')));
