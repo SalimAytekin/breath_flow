@@ -171,7 +171,7 @@ class ExerciseDetailScreen extends StatelessWidget {
                       if (harder != null) ExerciseTile(exercise: harder, note: 'ev.ex.harder'.tr()),
                     ],
                     const SizedBox(height: 20),
-                    Text('ev.ex.safety'.tr(), style: GlassType.soft),
+                    Text('ev.live.setupSafety'.tr(), style: GlassType.soft),
                     if (kDebugMode && !e.reviewed) ...[
                       const SizedBox(height: 8),
                       Text('ev.ex.draft'.tr(), style: GlassType.soft.copyWith(color: GlassColors.amber)),

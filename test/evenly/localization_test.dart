@@ -15,7 +15,7 @@ Map<String, String> _load(String l) => _flat((jsonDecode(File('assets/translatio
 /// Dilde gerçekten İngilizceyle aynı yazılan sözcükler (tek tek bakıldı).
 const _sameWords = {
   'appname', 'evenly', 'evenly premium', 'premium', 'body', 'mind', 'pro', 'ok', 'beta', 'pause', 'timer', 'mixer', 'mix', 'start', //
-  'neutral', 'ideal', 'status', 'minute', 'plank', 'y-t-w', 'cardio', 'core', 'pelvis', 'standard', 'version 2.0.1', 'tempo',
+  'neutral', 'ideal', 'status', 'minute', 'plank', 'y-t-w', 'cardio', 'core', 'pelvis', 'standard', 'version {}', 'tempo',
   'april', 'august', 'september', 'november', 'jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov',
   'support@breatheflow.app', 'box breathing', 'binaural beats', 'in mind',
 };

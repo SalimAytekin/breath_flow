@@ -429,7 +429,7 @@ class AppStrings {
   static String get contact => 'contact'.tr();
   static String get contactSubtitle => 'contactSubtitle'.tr();
   static String get about => 'about'.tr();
-  static String get version => 'version'.tr();
+  static String version(String v) => 'version'.tr(args: [v]);
   static String get myFavorites => 'myFavorites'.tr();
   
   // Explore Screen

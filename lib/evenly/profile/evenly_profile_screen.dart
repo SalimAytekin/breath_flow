@@ -25,6 +25,8 @@ import '../glass/evenly_glass.dart';
 import '../theme/evenly_theme.dart';
 import '../widgets/ev_sheet.dart';
 import '../widgets/evenly_widgets.dart';
+import 'app_version.dart';
+import 'safety_screen.dart';
 import 'package:breathe_flow/utils/locale_case.dart';
 import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
@@ -119,11 +121,13 @@ class EvenlyProfileScreen extends StatelessWidget {
           GlassGroup(
             dividerInset: 52,
             children: [
-              _Row(icon: Icons.health_and_safety_outlined, title: 'ev.profile.safety'.tr(), onTap: () => _safety(context)),
+              _Row(icon: Icons.health_and_safety_outlined, title: 'ev.profile.safety'.tr(), onTap: () => openSafety(context)),
               _Row(icon: Icons.mail_outline_rounded, title: 'ev.profile.contact'.tr(), onTap: () => _contact(context)),
               _Row(icon: Icons.shield_outlined, title: 'ev.profile.privacy'.tr(), onTap: () => showPrivacyPolicyDialog(context)),
               _Row(icon: Icons.description_outlined, title: 'ev.profile.terms'.tr(), onTap: () => showTermsOfUseDialog(context)),
-              _Row(icon: Icons.info_outline_rounded, title: 'ev.profile.about'.tr(), value: AppStrings.version, onTap: () => _about(context)),
+              AppVersion.builder(
+                (v) => _Row(icon: Icons.info_outline_rounded, title: 'ev.profile.about'.tr(), value: v, onTap: () => _about(context)),
+              ),
             ],
           ),
           _Section('ev.profile.account'.tr()),
@@ -163,39 +167,6 @@ class EvenlyProfileScreen extends StatelessWidget {
           ),
     );
     if (picked != null && context.mounted) await context.setLocale(picked);
-  }
-
-  static void _safety(BuildContext context) {
-    Navigator.of(context).push(
-      EvPageRoute(
-        builder:
-            (_) => EvPage(
-              title: 'ev.profile.safety'.tr(),
-              child: ListView(
-                padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 8, EvenlySpace.page, 32),
-                children: [
-                  Text('ev.safety.intro'.tr(), style: GlassType.body.copyWith(fontSize: 16)),
-                  const SizedBox(height: 18),
-                  for (final k in ['s1', 's2', 's3', 's4', 's5'])
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 18),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          const Padding(
-                            padding: EdgeInsets.only(top: 2),
-                            child: Icon(Icons.check_circle_outline_rounded, size: 22, color: GlassColors.amber),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(child: Text('ev.safety.$k'.tr(), style: GlassType.body.copyWith(fontSize: 16, color: EvenlyColors.text))),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            ),
-      ),
-    );
   }
 
   static void _contact(BuildContext context) {
@@ -239,9 +210,10 @@ class EvenlyProfileScreen extends StatelessWidget {
                 Text('Evenly', style: GlassType.hero),
                 // Geliştirici araçları: sürüme 7 kez dokunuş (kamera koçu testleri).
                 // Mağaza derlemesinde dokunma kilidi yok (geliştirici araçları derlemede yok).
-                CoachDevSettings.buildAllowed
-                    ? _DevUnlockTap(child: Text(AppStrings.version, style: GlassType.soft))
-                    : Text(AppStrings.version, style: GlassType.soft),
+                AppVersion.builder((v) {
+                  final text = Text(v ?? '', style: GlassType.soft);
+                  return CoachDevSettings.buildAllowed ? _DevUnlockTap(child: text) : text;
+                }),
                 const SizedBox(height: 12),
                 Text('ev.profile.aboutBody'.tr(), style: GlassType.body.copyWith(fontSize: 16), textAlign: TextAlign.center),
                 const SizedBox(height: 14),
