@@ -43,11 +43,17 @@ Onaylı ana ekranların görünümünü de etkilediği için uygulanmadı, karar
 | Boş, yüklenme, hata | Geçmiş, rüya, favori, içerik, kamera ve fiyat durumları çizildi |
 | Geri tuşu | Tanışma, oynatıcı, özel seans, nefes ve pencereler testli |
 
+## Testler
+
+Tam takım (commit `af44a00`): 1786 test geçti, hata yok. `flutter analyze`: 431 eski uyarı; tek hata uygulama dışındaki
+`tool/screenshots/capture_screens_test.dart` dosyasında (eski `CoachTab` adı).
+
 ## Platformlar
 
 - **iOS:** Bulutta derlenemez (macOS gerekir). İzin açıklamaları yalnız Türkçe, "Google Play" metinleri iOS'a
   uygun değil (`LOCALIZATION_AUDIT.md`).
-- **Android:** ANDROID_SONUC
+- **Android:** Hata ayıklama APK'sı (arm64) bulutta derlendi. İmza anahtarı burada olmadığı için yayın derlemesi (küçültme
+  ve ProGuard dahil) denenmedi. Maven Central buluta hız sınırı uyguladığından yalnız bu makinede Google'ın aynası kullanıldı.
 
 ## Yayından önce kalanlar
 

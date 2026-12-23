@@ -20,7 +20,7 @@ Başka bir oturum buradan devam edebilir: aşamalar sırayla, "Sıradaki görev"
 | 9 · Profil, ayarlar, Premium | Bitti |
 | 10 · İlk açılış ve tanıtımlar | Bitti |
 | 11 · Metinler ve dört dil | Bitti (DE/ES sağlık metinleri uzman kontrolü bekliyor) |
-| 12 · Kalite denetimi | Bekliyor |
+| 12 · Kalite denetimi | Bitti (gerçek cihaz ve iOS doğrulaması bekliyor) |
 
 ## Görüntüleri yeniden üretme
 
@@ -192,3 +192,28 @@ kalan çeviri anahtarı testi düşürür. Görüntüler test motorundandır, ge
 - **Görsel çıktılar:** `redesign_complete/11_localization/`. **Rapor:** `LOCALIZATION_AUDIT.md`
 - **Bilinen sorunlar:** iOS izin açıklamaları yalnız Türkçe (`InfoPlist.strings`, Xcode gerekir).
 - **Gerçek cihazda doğrulanacaklar:** Almanca ve İspanyolca telefon seslerinin koç cümlelerini okuyuşu.
+
+## Aşama 12 — Genel kalite denetimi
+
+- **Durum:** Tamamlandı; gerçek cihaz ve iOS doğrulaması bekliyor. **Rapor:** `QUALITY_AUDIT.md`
+- **Tamamlanan işler:** 103 ekran durumu beş ölçü, dört yazı ölçeği ve dört dilin seçilmiş bileşimlerinde tarandı (hangileri olduğu raporda). Klavye taraması, kontrast hesabı, blur, görsel belleği, ekran okuyucu adları incelendi.
+- **Düzeltilen hatalar:** Tarih sırası ve ondalık ayırıcı her dilde Türkçeydi; sekme tanıtımı hareketi azalt ayarını dinlemiyordu; program düğmesine çift dokunuş seansı iki kez açabilirdi; Almanca ve İspanyolca metinler antrenman, ağrı ve kamera ekranlarında sığmıyordu (kısaltıldı).
+- **Değiştirilen dosyalar:** `evenly_widgets.dart`, `history_screen.dart`, `progress_growth.dart`, `progress_meadow.dart`, `ev_trend_chart.dart`, `ev_intro.dart`, `program_detail_screen.dart`, çeviri dosyaları.
+- **Test sonuçları:** Tam takım 1786 test geçti. Yeni: `page_bar_test.dart`, `dialog_keyboard_test.dart`, `localization_test.dart`. Android hata ayıklama APK'sı derlendi; yayın derlemesi imza anahtarı olmadığı için denenmedi.
+- **Görsel çıktılar:** `redesign_complete/12_quality/`
+- **Bilinen sorunlar:** 2.0 yazı ölçeğinde (uygulamanın 1.3 sınırının üstünde) Almanca Bugün ekranında 4 piksellik taşma.
+- **Karar bekleyen:** Yazı sınırını 1.3'ten 1.5'e çıkarmak.
+- **Commit:** `e693bf7`, `e869708`, `af44a00` ve bu belgenin commit'i.
+
+## Açık işler
+
+**Gerçek cihaz:** hareketi değiştir penceresi seçimsiz kapanınca antrenmanın duraklı kalması; kamera koçu; koç sesleri (DE, ES); Android geri hareketi; satın alma ve geri yükleme.
+**Görsel üretimi:** `VISUAL_ASSET_REQUESTS.md`.
+**Klinik:** DE ve ES sağlık metinleri; form uyarılarının kısaltılması; ağrı sonrası öneri kuralı ve hareket görselleri (`YAPILACAKLAR.md`).
+**Kullanıcı kararı:** yazı sınırı 1.5; takip kaybında otomatik duraklatma; tanışma akışı önerileri (Aşama 10); iOS için App Store ifadeleri.
+
+## Sıradaki görev
+
+1. Telefonda doğrulama. Ardından geçici `[PAUSE-DBG]` günlüklerini geri al (commit `6de414d`).
+2. iOS: `InfoPlist.strings` (dört dil) ve App Store ifadeleri; Xcode gerekir.
+3. Hareket görsellerinin denetimi (`YAPILACAKLAR.md`).

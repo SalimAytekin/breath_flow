@@ -39,6 +39,7 @@ Hitap: Türkçede "sen", Almancada "du", İspanyolcada "tú".
 
 - "Kalibrasyon" → "Duruşun ölçülüyor", "Yeniden kalibre et" → "Beni yeniden tanı".
 - "hacim %30 düşük" → "%30 daha az çalışıyoruz"; "Koruma fazı" → "koruma dönemi"; "Bu yuva için" → "Bu hareketin yerine".
+- Kamera koçunun Almanca ve İspanyolca cümleleri iki metreden okunacak kadar kısaldı.
 - Haftalık kas hacmi notu dört dilde yaklaşık üçte bir kısaldı.
 - Kullanılmayan ve yanlış bilgi veren iki metin (`ev.onb.time`, `ev.onb.aboutPrivacy`) silindi.
 
