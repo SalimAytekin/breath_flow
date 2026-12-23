@@ -258,7 +258,7 @@ void main() {
     await _pump(t, ProgressCase.fresh);
     expect(find.byType(ProgressSprout), findsOneWidget);
     expect(find.byType(ProgressMeadow), findsNothing);
-    for (final s in ['Gelişimin burada birikecek', 'Haftalık hedefin: 3 antrenman', 'Sıradaki seansı önizle']) {
+    for (final s in ['Gelişimin burada görünecek', 'Haftalık hedefin: 3 antrenman', 'Sıradaki seansı önizle']) {
       expect(find.text(s), findsOneWidget, reason: s);
     }
     expect(find.textContaining(RegExp(r'^0|\b0 (?!/)')), findsNothing);
@@ -275,7 +275,7 @@ void main() {
     expect(find.text('hafta üst üste'), findsOneWidget);
     expect(find.text('${f.progress.bodySessions}'), findsOneWidget);
     expect(find.text('${f.progress.bodyMinutes}'), findsOneWidget);
-    expect(find.text('Başlangıca göre 3 testte daha iyisin. Emeğin karşılığını veriyor.'), findsOneWidget);
+    expect(find.text('Başlangıca göre 3 testte daha iyisin. Emeğinin karşılığını alıyorsun.'), findsOneWidget);
     expect(find.text('%50 daha iyi'), findsNWidgets(2));
     expect(find.text('Sıradaki'), findsOneWidget);
   });
@@ -392,7 +392,7 @@ void main() {
           ]);
       },
     );
-    expect(find.text('Bugün geride'), findsOneWidget);
+    expect(find.text('Bugün daha düşük'), findsOneWidget);
     expect(find.text('Aynı'), findsOneWidget);
     expect(find.textContaining('daha iyi'), findsNothing);
   });

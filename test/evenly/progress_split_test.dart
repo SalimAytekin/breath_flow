@@ -105,7 +105,7 @@ void main() {
 
   testWidgets('yeni kullanıcı: sıfır dolu pano yok, açıklama ve doğru bağlantı', (tester) async {
     await pumpUx(tester, const Scaffold(body: ProgressTab()));
-    expect(find.text('Gelişimin burada birikecek'), findsOneWidget);
+    expect(find.text('Gelişimin burada görünecek'), findsOneWidget);
     expect(find.text('Bir program seç'), findsOneWidget);
     expect(find.text('antrenman'), findsNothing);
     await tester.tap(find.text('Bir program seç'));
@@ -119,7 +119,7 @@ void main() {
     await pumpUx(tester, const Scaffold(body: ProgressTab()), progress: p);
     expect(find.text('nefes seansı'), findsOneWidget);
     expect(find.textContaining('0 antrenman'), findsNothing);
-    expect(find.text('Gelişimin burada birikecek'), findsOneWidget);
+    expect(find.text('Gelişimin burada görünecek'), findsOneWidget);
     expect(find.text('Son seanslar'), findsOneWidget);
   });
 }

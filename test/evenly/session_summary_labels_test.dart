@@ -51,11 +51,11 @@ void main() {
     expect(t.takeException(), isNull);
   });
 
-  testWidgets('İngilizce: "1 move", "1 min 30 sec"; yarım seans geçmişe yazıldı', (t) async {
+  testWidgets('İngilizce: "1 exercise", "1 min 30 sec"; yarım seans geçmişe yazıldı', (t) async {
     await pump(t, SessionSummaryScreen(session: session(4), seconds: 90, workSeconds: 60, completedItems: 1), locale: const Locale('en', 'US'));
     expect(find.text('1 min 30 sec'), findsOneWidget);
-    expect(find.text('move'), findsOneWidget);
-    expect(find.text('moves'), findsNothing);
+    expect(find.text('exercise'), findsOneWidget);
+    expect(find.text('exercises'), findsNothing);
     expect(find.textContaining('partial session'), findsOneWidget);
   });
 
@@ -63,7 +63,7 @@ void main() {
     final s = session(4);
     await pump(t, SessionSummaryScreen(session: s, seconds: 600, workSeconds: 400, completedItems: 4), locale: const Locale('en', 'US'));
     expect(find.text('10 min'), findsOneWidget);
-    expect(find.text('moves'), findsOneWidget);
+    expect(find.text('exercises'), findsOneWidget);
     expect(find.textContaining('this device'), findsNothing);
   });
 
@@ -86,15 +86,15 @@ void main() {
     expect(labels, ['Kısa', 'Önerilen', '|', 'Önerilen', '|', 'Kısa', 'Standart']);
   });
 
-  testWidgets('AI Koç etiketi yalnız kamera koçu açılabilen hareket varsa', (t) async {
+  testWidgets('Kamera koçu etiketi yalnız kamera koçu açılabilen hareket varsa', (t) async {
     CoachLauncher.debugPlatform = 'android';
     addTearDown(() => CoachLauncher.debugPlatform = null);
     final squat = uxContent.exercise('squat')!;
     final guided = uxContent.exerciseList.firstWhere((e) => coachSupportOf(e) == CoachSupport.none && !e.isBreathing);
     await pumpUx(t, Column(children: [CoachAvailableTag(exercises: [squat, guided]), CoachAvailableTag(exercises: [guided])]));
-    expect(find.text('AI Koç destekli'), findsOneWidget);
+    expect(find.text('Kamera koçuyla'), findsOneWidget);
     CoachLauncher.debugPlatform = 'web';
     await pumpUx(t, CoachAvailableTag(exercises: [squat]));
-    expect(find.text('AI Koç destekli'), findsNothing);
+    expect(find.text('Kamera koçuyla'), findsNothing);
   });
 }

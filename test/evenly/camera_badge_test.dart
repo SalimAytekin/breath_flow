@@ -53,13 +53,13 @@ void main() {
     final squat = uxContent.exercise('squat')!;
     CoachLauncher.debugPlatform = 'android';
     await pumpUx(t, ExerciseDetailScreen(exercise: squat));
-    expect(find.text('AI Hareket Koçu'), findsWidgets);
+    expect(find.text('Kamera koçu'), findsWidgets);
     expectNoJargon();
 
     CoachLauncher.debugPlatform = 'web';
     await pumpUx(t, ExerciseDetailScreen(exercise: squat));
     expect(find.byIcon(Icons.center_focus_weak_rounded), findsNothing);
-    expect(find.text('AI Hareket Koçu'), findsNothing);
+    expect(find.text('Kamera koçu'), findsNothing);
     expectNoJargon();
   });
 
