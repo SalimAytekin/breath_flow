@@ -67,3 +67,18 @@ eklenirse hareket daha doğal akar. Karar verilmedi, görsel üretilmedi.
 - [ ] Kamera izni, kurulum ve sonuç ekranlarını aynı dile getir.
 - [ ] Yatay telefon desteği.
 - [ ] Form uyarılarını 2-3 sözcüğe indir (metinler fizyoterapist onayıyla).
+
+## Onay ve yayın öncesi işler (2026-12-23)
+
+- [ ] **86 egzersizin fizyoterapist onayı.** 134 egzersizin 48'i onaylı, 86'sında `reviewed: false`.
+      Onayı yalnız fizyoterapist verir. Karşılama metni "Fizyoterapist tarafından tasarlanan
+      egzersizler" diyor; yayından önce tamamlanmalı.
+- [ ] **Apple ile giriş (ayrı teknik iş).** iOS'ta Google girişi varken App Store kuralı eşdeğer bir
+      seçenek ister. Gerekenler: Apple Developer yeteneği, Firebase sağlayıcısı, paket, hesap silmede
+      belirteç iptali.
+- [ ] **Kullanılmayan iOS izinleri (ayrı teknik iş).** Mikrofon, fotoğraf kitaplığı ve fotoğraf ekleme
+      açıklamaları `Info.plist`te duruyor. `image_picker` yalnız hiçbir ekranın açmadığı
+      `ProfilePhotoWidget`ta geçiyor. Paket, dosya ve üç açıklama birlikte kaldırılıp iOS derlemesiyle denenmeli.
+- [ ] Hukuki metinler: `docs/legal/HESAPSIZ_KULLANIM_DEGISIKLIK_RAPORU.md`.
+- [ ] Reklam izni ve dönüşüm ölçümü: `docs/analytics/REKLAM_VE_DONUSUM_INCELEMESI.md`.
+- [ ] Karşılama görseli (ChatGPT) gelince `lib/evenly/onboarding/welcome_media.dart` içinde değişecek.

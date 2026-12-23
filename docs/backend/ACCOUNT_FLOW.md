@@ -1,21 +1,35 @@
-# Hesap akışı (2026-12-07)
+# Hesap akışı (2026-12-23)
 
-Karar: Uygulamaya ilk girişte önce "Koçunla tanış" formu, ardından **zorunlu hesap**.
-Hesap açılmadan ana ekrana geçilmez. Bu, ürün kararları belgesindeki "sağlık anketi
-yok, hesapsız kullanım" ilkesinin yerini alır (hastalık ve ilaç hâlâ sorulmuyor).
+Karar: İlk tam antrenman hesapsız yapılır. 2026-12-07 tarihli "zorunlu hesap" kararının yerini alır.
+Firebase'de anonim hesap açılmaz; misafirin kayıtları yalnız cihazdadır.
 
 ## Akış
 
 1. `AppInitializer` (lib/main.dart): Firebase Auth ilk durumu bildirene kadar açılış ekranı.
-2. `BodyProfile.onboardingDone == false` → `BodyOnboardingScreen(root: true)`, 9 adım.
-   7. adım "Seni tanıyalım": cinsiyet (belirtmek istemiyorum dahil), yaş, boy, kilo.
-3. Firebase'de oturum yok → `AccountGateScreen`: e-posta ile kayıt ve giriş, şifremi unuttum.
-   Kayıt için Kullanım Koşulları ve Gizlilik Politikası onayı zorunlu.
-4. Ana ekran.
+2. Oturum açık ama telefon hesaba bağlı değil → `AccountRestoreScreen`.
+3. Son hesaptan çıkılmış → `AccountGateScreen(login: true)`; geri ok baştan başlatır.
+4. `onboardingDone == false` → `BodyOnboardingScreen(root: true)`: hedef, deneyim, süre ve günler,
+   ekipman, sağlık kontrolü, plan. Boy, kilo, yaş, cinsiyet sorulmaz (Profil'de isteğe bağlı).
+5. Ana ekran (hesap olsun olmasın).
 
-Debug derlemede hesap ekranında "Geliştirici: şimdilik atla" düğmesi var. Release derlemede yok.
+## Misafir (`lib/evenly/account/guest_mode.dart`)
 
-Eski `OnboardingScreen` artık açılmıyor (dosyası duruyor).
+- Bir tam antrenman hesapsız. Yarım bırakılan antrenman hakkı harcamaz, devam edilebilir.
+- Antrenman: yolculuk, çok haftalı program ya da özel seans, en az 3 adım.
+- Hesap istenmez: Mind, kütüphane, tek hareket, kısa molalar, önizleme, başlangıç testi.
+- İlk sonuçtan sonra hesap **önerilir** ("Şimdi değil"); sonraki antrenmanı başlatırken **istenir**.
+- Sayaç (`evenly_guest_workouts_v1`) cihazdadır, çıkışta silinmez.
+- Premium tanıtımı misafire açılmaz; hesap adımının görüldüğü çalışmada açılışta da çıkmaz.
+  `FreeTier` miktarları değişmedi.
+
+## Kaydın hesaba bağlanması (`AccountSync`)
+
+| Durum | Ne olur |
+|---|---|
+| Yeni hesap | misafir kaydı aktarılır; sağlık kontrolü sonucu cihazda kalır |
+| Kullanılmış hesap, telefonda misafir kaydı var | "sana mı ait?" sorulur; hesabın planı korunur |
+| Kullanılmış hesap, yalnız tanışma cevapları var | hesabın planı geçerlidir |
+| Bağlantı koptu | cihazdaki kayıt durur; sonra tek kez yazılır |
 
 ## Veri
 
