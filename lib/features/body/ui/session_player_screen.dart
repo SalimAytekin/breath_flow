@@ -79,13 +79,12 @@ class SessionPlayerScreen extends StatefulWidget {
   static bool coachAvailable(BuiltSession s) =>
       !kIsWeb && s.items.any((it) => CoachLauncher.isAvailable(it.exercise));
 
-  /// Her antrenman başlamadan önce: misafirin hakkı ([GuestMode]) ve ilk kullanımda
-  /// ağrı / rahatsızlık bilgisi (bir kez). false ise seans başlatılmaz.
+  /// Her antrenman başlamadan önce: misafirin hakkı ([GuestMode]). false ise
+  /// seans başlatılmaz. Ağrı bilgisi seans önizlemesindeki güvenlik satırındadır
+  /// (ayrı tam ekran tanıtım yok); duraklatmadaki ağrı seçeneği aynen durur.
   static Future<bool> beforeStart(BuildContext context, BuiltSession s) async {
     if (!await GuestMode.mayStart(context, s)) return false;
-    if (!context.mounted) return false;
-    await EvTabIntros.maybeShowSafety(context);
-    return true;
+    return context.mounted;
   }
 
   /// Kamera koçu varsayılandır: uygunsa izni ister; izin yoksa seans kamerasız açılır.

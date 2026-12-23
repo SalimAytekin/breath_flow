@@ -69,28 +69,6 @@ abstract final class EvTabIntros {
         ],
       );
 
-  /// Ağrı / rahatsızlık bilgisi: ilk antrenman
-  /// başlarken (ilk kullanım anında) bir kez gösterilir. Uyarı kaybolmaz.
-  static EvIntroSpec safety() => EvIntroSpec(
-        id: 'safety',
-        accent: EvenlyColors.move,
-        pages: [
-          EvIntroPage(
-            art: EvenlyAssets.program('neck_shoulder_break'),
-            overline: _t('body.o3'),
-            title: _t('body.t3'),
-            body: _t('body.b3'),
-            points: [
-              (Icons.healing_outlined, _t('body.p3a')),
-              (Icons.south_rounded, _t('body.p3b')),
-            ],
-          ),
-        ],
-      );
-
-  /// İlk antrenman başlamadan önce güvenlik bilgisi (bir kez).
-  static Future<void> maybeShowSafety(BuildContext context) => EvIntro.maybeShow(context, safety());
-
   static EvIntroSpec _mind() {
     final exercise = _starterBreath();
     return EvIntroSpec(
