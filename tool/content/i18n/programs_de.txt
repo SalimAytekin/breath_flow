@@ -1,0 +1,24 @@
+0|Aktiver Start|Die ersten 4 Wochen ohne Sprünge für dein Ziel, abzunehmen|Baut mit gelenkschonendem Cardio und Grundkraft eine regelmäßige Bewegungsgewohnheit auf. Jede Woche trainierst du etwas länger.|Einsteiger und alle nach einer langen Pause|S|Aufwärmen und bewegen|Beine und Puls
+1|Tempo erhöhen|Mehr Kondition und Energieverbrauch mit Intervallen|Ein Intervallplan aus kurzen, intensiven Phasen und aktiver Erholung.|Alle, die sich schon regelmäßig bewegen|S|Intervall A|Intervall B
+2|Leises Cardio|Wohnungstauglich: keine Sprünge, kein Lärm|Einheiten, die deinen Puls ganz ohne Sprünge erhöhen.|Alle, die zu Hause leise trainieren möchten|S|Leiser Flow
+3|Kraft aufbauen: der Einstieg|Grundkraft mit dem eigenen Körpergewicht|Vermittelt die Grundmuster: drücken, ziehen, Kniebeuge und Hüftbeuge. Ab Woche 3 steigen die Wiederholungen.|Alle, die neu im Krafttraining sind|S|Ganzer Körper A|Ganzer Körper B
+4|Kraft mit Körpergewicht|6 Wochen Kraft, ohne Geräte|Varianten von Liegestütz, Ausfallschritt und Rumpfübungen mit wöchentlicher Steigerung.|Alle, die die Grundlagen kennen|S|Drücken und Beine|Hüfte und Rumpf|Kraft und Gleichgewicht
+5|Kraft mit Kurzhanteln|Ganzer Körper mit einem Paar Kurzhanteln|Ein ausgewogener Kraftplan mit Goblet-Kniebeugen, rumänischem Kreuzheben, Rudern und Drücken.|Alle mit Kurzhanteln zu Hause|S|Beine und Drücken|Hüftbeuge und Ziehen|Arme, Schultern und Rumpf
+6|Grundlagen mit Langhantel|Ganzer Körper mit Langhantel zu Hause, ohne Rack|Kreuzheben, Rudern, Brücken und Liegestütze mit langsam steigender Last. Die Stange startet immer vom Boden.|Alle mit Langhantel zu Hause, die die Grundübungen kennen|S|Kreuzheben und Drücken|Hüftbeuge und Rudern|Gesäß und Oberkörper
+7|Kraft für die Beine|Ein gezielter Plan für Beine und Gesäß|Kraft und Gleichgewicht für den Unterkörper mit Varianten von Kniebeuge, Ausfallschritt und Brücke.|Alle, die kräftigere Beine wollen|S|Beintag
+8|Oberkörper und Haltung|Starker Rücken, offene Schultern|Baut mit ausgewogenem Drücken und Ziehen Kraft im Oberkörper und Haltungsgefühl auf.|Alle mit Schreibtischjob, die stärker werden wollen|S|Ziehen und Drücken
+9|Aufrecht und leicht|Nacken, Schultern und Rücken für Schreibtischtage|Beweglichkeit für Nacken, Schultern und oberen Rücken mit Haltungsgefühl, auf Wunsch mit Atmung am Anfang und Ende.|Alle, die den Großteil des Tages sitzen|S|Schultern und oberen Rücken öffnen|Nacken und Rücken mobilisieren|Balance für Hüfte und Rücken
+10|Rücken und Schulterblätter|Kraft und Kontrolle für den oberen Rücken|Unterstützt eine aufrechte Haltung durch Kontrolle der Schulterblätter und einen kräftigen oberen Rücken.|Alle, die ihre Haltung kräftigen wollen|S|Kraft für den Rücken
+11|Rumpf und Becken|Finde und stärke deine Mitte|Ein Grundlagenplan für Beckenkontrolle, tiefe Rumpfmuskeln und Hüftkraft.|Alle, die einen stabilen Rumpf aufbauen|S|Mitte
+12|Beweglich und mobil|Acht Minuten am Tag für den ganzen Körper|Kurze tägliche Dehnung und Mobilität für Hüfte, Oberschenkelrückseite, Brust und Wirbelsäule.|Alle|S|Unterkörper|Oberkörper
+13|Hüfte öffnen|Nach langem Sitzen|Eine einzelne Einheit für Hüftbeuger, äußere Hüfte und Oberschenkelrückseite.|Alle|S|Hüfte öffnen
+14|Abends abschalten|Sanftes Dehnen und Atmen|Langsames Dehnen und langes Ausatmen zum Tagesende.|Alle|S|Abschalten
+15|Basis für Kondition|Ausdauer mit geringer Belastung|Einheiten, die langsam länger werden und Ausdauer aufbauen, ohne dich zu überfordern.|Einsteiger und 50+|S|Ausdauer
+16|Kondition 2|Länger und schneller|Ein schnellerer Ganzkörperplan, der auf der Konditionsbasis aufbaut.|Alle, die sich regelmäßig bewegen|S|Tempo
+17|Gleichgewicht und Alltagskraft|Sicherer Einstieg mit Stuhl|Beweg dich sicher: Aufstehen, Gleichgewicht mit Halt und Bewegungen aus dem Alltag.|Alle, die einen sicheren Einstieg wollen, 50+|S|Aufstehen und Gleichgewicht|Greifen und tragen
+18|Sichere Schritte|Dein Gleichgewicht einen Schritt weiter|Ein aufbauender Plan mit einbeinigen Übungen und dynamischem Gleichgewicht.|Alle mit gutem Grundgleichgewicht|S|Dynamisches Gleichgewicht
+19|Guter Morgen|Mit Bewegung und Atmung in den Tag|Fünf Minuten, die mit dem Atem beginnen und die Wirbelsäule wecken.|Alle|S|Morgen
+20|Schreibtischpause|Vier Minuten, ohne aufzustehen|Übungen im Sitzen für Nacken, Schultern und Rücken.|Alle mit Schreibtischjob|S|Pause
+21|Pause für Nacken und Schultern|In drei Minuten erfrischt|Eine kurze Mobilitätspause für Nacken und Schultern.|Alle|S|Nacken und Schultern
+22|Pause für unteren Rücken und Hüfte|Im Stehen, vier Minuten|Bring Hüfte und unteren Rücken nach langem Sitzen in Bewegung.|Alle|S|Unterer Rücken und Hüfte
+23|Atempause|Drei Minuten, nur Atmen|Eine kurze, beruhigende Pause mit Bauchatmung und langem Ausatmen.|Alle|S|Atmung

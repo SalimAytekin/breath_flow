@@ -469,12 +469,11 @@ class EvPage extends StatelessWidget {
     final content = bottom == null ? child : Stack(children: [Positioned.fill(child: child), fade(false, 28, 0.9)]);
     final body =
         behindBar
-            ? Stack(
-              children: [
-                Positioned.fill(child: content),
-                fade(true, MediaQuery.paddingOf(context).top + barHeight, 0.72),
-                Positioned(top: 0, left: 0, right: 0, child: SafeArea(bottom: false, child: bar)),
-              ],
+            ? _BehindBar(
+              base: base,
+              content: content,
+              fade: fade(true, MediaQuery.paddingOf(context).top + barHeight, 0.72),
+              bar: SafeArea(bottom: false, child: bar),
             )
             : SafeArea(bottom: false, child: Column(children: [bar, Expanded(child: content)]));
     return Theme(
@@ -498,6 +497,52 @@ class EvPage extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Arkasından içerik geçen üst çubuk: tepede saydamdır, kaydırdıkça zemin
+/// rengine döner; başlıkla altından geçen metin üst üste okunmaz.
+class _BehindBar extends StatefulWidget {
+  final Widget content, fade, bar;
+  final Color base;
+  const _BehindBar({required this.content, required this.fade, required this.bar, required this.base});
+
+  @override
+  State<_BehindBar> createState() => _BehindBarState();
+}
+
+class _BehindBarState extends State<_BehindBar> {
+  final _solid = ValueNotifier<double>(0);
+
+  @override
+  void dispose() {
+    _solid.dispose();
+    super.dispose();
+  }
+
+  bool _onScroll(ScrollMetrics m) {
+    if (m.axis == Axis.vertical) _solid.value = ((m.pixels - 24) / 96).clamp(0.0, 1.0);
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) => Stack(
+    children: [
+      Positioned.fill(
+        child: NotificationListener<ScrollUpdateNotification>(onNotification: (n) => n.depth == 0 && _onScroll(n.metrics), child: widget.content),
+      ),
+      widget.fade,
+      Positioned(
+        top: 0,
+        left: 0,
+        right: 0,
+        child: ValueListenableBuilder<double>(
+          valueListenable: _solid,
+          builder: (_, v, child) => ColoredBox(color: widget.base.withValues(alpha: 0.96 * v), child: child),
+          child: widget.bar,
+        ),
+      ),
+    ],
+  );
 }
 
 /// Ekranın üstünden zemine eriyen doğa fotoğrafı (dekoratif). Çarpma tonuyla

@@ -1328,6 +1328,10 @@ def check():
 
 check()
 os.makedirs(OUT, exist_ok=True)
+# Almanca ve İspanyolca metinler (i18n/*.txt)
+import body_i18n  # noqa: E402
+body_i18n.add(EX, PR)
+
 with open(os.path.join(OUT, "exercises.json"), "w", encoding="utf-8") as f:
     json.dump(EX, f, ensure_ascii=False, separators=(",", ":"))
 with open(os.path.join(OUT, "programs.json"), "w", encoding="utf-8") as f:

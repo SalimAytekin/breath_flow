@@ -1681,7 +1681,6 @@
       "point1": "A personal plan that grows week by week",
       "point2": "Camera rep counting for supported exercises",
       "point3": "Breathing, sleep and calming sounds",
-      "time": "No medical questions. Takes about 2 minutes.",
       "goalsTitle": "What brings you here?",
       "goalsSub": "Pick up to 3 goals. The first one is your priority.",
       "expTitle": "How's your exercise experience?",
@@ -1724,7 +1723,6 @@
       "ageUnit": "yrs",
       "height": "Height",
       "weight": "Weight",
-      "aboutPrivacy": "These stay on this device only; they're used just for calorie estimates and never shared.",
       "step": "{} / {}"
     },
     "today": {
@@ -1823,7 +1821,7 @@
       "measuresTitle": "In this move the camera tracks",
       "measures": {
         "reps": "Rep count",
-        "range": "Range of motion of the main joint angle (single camera, 2D; approximate)",
+        "range": "Movement range of the main joint (single camera, approximate)",
         "hold": "Time held in position",
         "movement": "Time you keep moving (no reps or form)",
         "formBeta": "Some form alerts (beta; not a full form analysis)"
@@ -2247,7 +2245,7 @@
       "starting": "Starting camera…",
       "searching": "Looking for you",
       "positioning": "Adjust your position",
-      "calibrating": "Calibrating",
+      "calibrating": "Measuring your position",
       "active": "Tracking",
       "lost": "Tracking lost",
       "paused": "Paused",
@@ -2273,7 +2271,7 @@
       "helpTitle": "I can't see you clearly",
       "helpBody": "I haven't been able to track the movement reliably for a while.",
       "helpReposition": "I'll reposition the camera",
-      "helpRecalibrate": "Recalibrate",
+      "helpRecalibrate": "Recognise me again",
       "helpNoCamera": "Continue without camera",
       "permissionHow": "Turn on Camera in Settings, then come back.",
       "noCamera": "Continue without camera",
@@ -2522,7 +2520,7 @@
       "doneToday": "Today's session is done. Rest today; a 10-minute walk is plenty if you like.",
       "effortHard": "Last session felt hard, so I made today's {} session a little lighter.",
       "effortEasy": "Last session felt easy, so today's {} session will push a little more.",
-      "recoveryWeek": "This is a recovery week: volume is 30% lower. Strength is built while you recover.",
+      "recoveryWeek": "This is a recovery week: 30% less work. Strength is built while you recover.",
       "missed": "It's been {} days, and that's fine; your plan is waiting. Today: {}.",
       "sundaySummary": "Your week: {} sessions, {} minutes. You're in week {} of your journey; a new week starts tomorrow.",
       "streak": "You've hit your weekly goal {} weeks in a row. Today: {}.",
@@ -2563,9 +2561,9 @@
         "limitedTime": "Your time is short for several goals; we prioritized your main goal.",
         "short": "Today's session is short and focused: about {} minutes.",
         "screeningBlocked": "Based on your health answers, please check with a health professional first.",
-        "volumeLimited": "This week these muscle groups stay below the recommended weekly volume: {}. Increase session time or days per week in Profile → Edit my plan and the program will balance it. Steady training still brings gains.",
+        "volumeLimited": "These muscle groups get less than the recommended weekly work: {}. You can add session time or days in Profile → Edit my plan. Steady training still brings gains.",
         "screeningMissing": "Redo the quick health check before sessions.",
-        "volumeLimitedDays": "This week these muscle groups stay below the recommended weekly volume: {}. Your session time is already at the longest option; add a day per week in Profile → Edit my plan and the program will balance it. Steady training still brings gains."
+        "volumeLimitedDays": "These muscle groups get less than the recommended weekly work: {}. Your sessions are already the longest option; you can add a day in Profile → Edit my plan. Steady training still brings gains."
       },
       "adaptedSummary": "We adjusted the difficulty of {} moves based on your previous sessions.",
       "levelUp": "One step harder, based on your previous sessions",
@@ -2574,7 +2572,7 @@
     "swap": {
       "title": "Swap exercise",
       "sub": "Instead of {}",
-      "none": "There's no safe alternative for this slot right now. You can skip it today.",
+      "none": "There's no safe alternative for this exercise right now. You can skip it today.",
       "seeAll": "See all suitable moves ({})",
       "apply": "Swap",
       "skipToday": "Skip today",
@@ -2757,5 +2755,10 @@
       "upper_back": "upper back",
       "wrist_joint": "wrists"
     }
-  }
+  },
+  "historyLockedDesc": "The free plan shows the last 3 days. Your full history opens with Premium.",
+  "historyLockedTitle": "Past entries are locked",
+  "hoursMinutesFormat": "{}h {}m",
+  "hoursShortLabel": "8h",
+  "unlockFullHistory": "Unlock full history"
 }

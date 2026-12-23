@@ -35,7 +35,7 @@
 		<key>NSPhotoLibraryAddUsageDescription</key>
 		<string>Fotoğraf kaydetmek için izin gerekiyor</string>
 		<key>NSPhotoLibraryUsageDescription</key>
-		<string>Profil fotoğrafı seçmek için fotoğraf kütüphanenize erişim gerekiyor</string>
+		<string>Profil fotoğrafı seçmek için fotoğraf kütüphanene erişim gerekiyor</string>
 		<key>UIApplicationSupportsIndirectInputEvents</key>
 		<true/>
 		<key>UIBackgroundModes</key>

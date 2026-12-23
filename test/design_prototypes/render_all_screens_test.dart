@@ -300,7 +300,7 @@ Future<void> _checkResult(WidgetTester t) async {
 
 Future<void> _icon(WidgetTester t, IconData i) async {
   if (find.byIcon(i).evaluate().isEmpty) await t.scrollUntilVisible(find.byIcon(i), 200, scrollable: find.byType(Scrollable).first);
-  await t.ensureVisible(find.byIcon(i).last);
+  await Scrollable.ensureVisible(t.element(find.byIcon(i).last), alignment: 0.5);
   await settle(t);
   await t.tap(find.byIcon(i).last, warnIfMissed: false);
   await settle(t);
@@ -359,7 +359,9 @@ final _cases = <String, _Case>{
     v2: true,
     act: (t) async {
       await _icon(t, Icons.swap_horiz_rounded);
-      await t.tap(find.byIcon(Icons.radio_button_off_rounded).first);
+      final option = find.byIcon(Icons.radio_button_off_rounded).first;
+      await t.ensureVisible(option);
+      await t.tap(option);
       await settle(t);
       await settle(t);
     },

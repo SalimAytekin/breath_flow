@@ -479,11 +479,12 @@ class ExerciseThumb extends StatelessWidget {
   const ExerciseThumb(this.exercise, {super.key, this.width = 92});
 
   @override
-  Widget build(BuildContext context) => SizedBox(
-    width: width,
-    height: width * 3 / 4,
-    child: ExerciseMedia(exercise: exercise, height: width * 3 / 4, radius: 14, showLabel: false),
-  );
+  Widget build(BuildContext context) {
+    // Dar ekran ya da büyük yazıda yer ada kalır; uzun adlar kelime ortasından bölünmez.
+    final room = MediaQuery.sizeOf(context).width / (MediaQuery.textScalerOf(context).scale(16) / 16);
+    final w = room < 300 ? width * 0.7 : width;
+    return SizedBox(width: w, height: w * 3 / 4, child: ExerciseMedia(exercise: exercise, height: w * 3 / 4, radius: 14, showLabel: false));
+  }
 }
 
 /// İçerik yüklenmediyse gösterilen durum.

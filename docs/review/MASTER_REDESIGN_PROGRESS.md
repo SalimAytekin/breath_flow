@@ -19,7 +19,7 @@ Başka bir oturum buradan devam edebilir: aşamalar sırayla, "Sıradaki görev"
 | 8 · İlerleme alt ekranları | Bitti |
 | 9 · Profil, ayarlar, Premium | Bitti |
 | 10 · İlk açılış ve tanıtımlar | Bitti |
-| 11 · Metinler ve dört dil | Bekliyor |
+| 11 · Metinler ve dört dil | Bitti (DE/ES sağlık metinleri uzman kontrolü bekliyor) |
 | 12 · Kalite denetimi | Bekliyor |
 
 ## Görüntüleri yeniden üretme
@@ -181,3 +181,14 @@ kalan çeviri anahtarı testi düşürür. Görüntüler test motorundandır, ge
   2. Güvenlik notu ile sağlık sorularını iki ayrı adıma bölmek: küçük ekranda bu adım uzun.
   3. Vücut bilgilerini (boy, kilo) kilo hedefi olmayanlarda atlanabilir yapmak.
 - **Gerçek cihazda doğrulanacaklar:** Android geri hareketi, bildirim izni penceresi, açılış ekranından karşılama ekranına geçiş.
+
+## Aşama 11 — Metinler ve dört dil
+
+- **Durum:** Tamamlandı. Sağlık ve güvenlik metinlerinin DE/ES çevirileri uzman kontrolü bekliyor.
+- **Tamamlanan işler:** Eksik anahtar DE ve ES'de 18'den 0'a, İngilizce kalmış metin 1029/1038'den 71/62'ye indi (kalanlar gerçekten aynı yazılır). 134 hareket, 24 program ve 28 gün başlığı ilk kez Almanca ve İspanyolca. Teknik Türkçe metinler sadeleşti.
+- **Düzeltilen hatalar:** Kaydırırken üst başlığın altından geçen metin başlıkla üst üste okunuyordu (`EvPage`, çubuk artık doluyor). Dar ekranda uzun hareket adları kelime ortasından bölünüyordu (`ExerciseThumb`).
+- **Değiştirilen dosyalar:** `assets/translations/*`, `assets/content/body/*`, `tool/content/i18n/*`, `tool/content/body_i18n.py`, `journey.dart` ve `day_types.dart` (yalnız başlık metinleri), `evenly_widgets.dart`, `body_common.dart`.
+- **Test sonuçları:** Yeni `localization_test.dart`; ilgili 721 test geçti. DE ve ES 103 ekran durumu 320×640 ve 1.3 ölçekte taşmasız.
+- **Görsel çıktılar:** `redesign_complete/11_localization/`. **Rapor:** `LOCALIZATION_AUDIT.md`
+- **Bilinen sorunlar:** iOS izin açıklamaları yalnız Türkçe (`InfoPlist.strings`, Xcode gerekir).
+- **Gerçek cihazda doğrulanacaklar:** Almanca ve İspanyolca telefon seslerinin koç cümlelerini okuyuşu.

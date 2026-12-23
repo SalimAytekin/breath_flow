@@ -47,21 +47,21 @@ enum DayType {
 }
 
 const dayTypeNames = <DayType, LText>{
-  DayType.fullA: LText({'tr': 'Tüm vücut (bacak, göğüs ve sırt)', 'en': 'Full body (legs, chest and back)'}),
-  DayType.fullB: LText({'tr': 'Tüm vücut (bacak, sırt ve omuz)', 'en': 'Full body (legs, back and shoulders)'}),
-  DayType.upperA: LText({'tr': 'Üst vücut (göğüs, sırt ve kollar)', 'en': 'Upper body (chest, back and arms)'}),
-  DayType.upperB: LText({'tr': 'Üst vücut (omuz, sırt ve kollar)', 'en': 'Upper body (shoulders, back and arms)'}),
-  DayType.lowerA: LText({'tr': 'Alt vücut (ön bacak ve kalça)', 'en': 'Lower body (quads and glutes)'}),
-  DayType.lowerB: LText({'tr': 'Alt vücut (arka bacak ve kalça)', 'en': 'Lower body (hamstrings and glutes)'}),
-  DayType.metabolic: LText({'tr': 'Tüm vücut kuvvet devresi', 'en': 'Full-body strength circuit'}),
-  DayType.intervals: LText({'tr': 'Kondisyon aralıkları', 'en': 'Conditioning intervals'}),
-  DayType.postureA: LText({'tr': 'Sırt ve kürek kemiği', 'en': 'Back and shoulder blades'}),
-  DayType.postureB: LText({'tr': 'Boyun, göğüs kafesi ve core', 'en': 'Neck, upper back and core'}),
-  DayType.mobility: LText({'tr': 'Hareketlilik ve esneme', 'en': 'Mobility and stretching'}),
-  DayType.mobilityStrength: LText({'tr': 'Hareketlilik + hafif kuvvet', 'en': 'Mobility + light strength'}),
-  DayType.balanceA: LText({'tr': 'Denge ve bacaklar', 'en': 'Balance and legs'}),
-  DayType.balanceB: LText({'tr': 'Dinamik denge ve kalça', 'en': 'Dynamic balance and hips'}),
-  DayType.recovery: LText({'tr': 'Aktif toparlanma', 'en': 'Active recovery'}),
+  DayType.fullA: LText({'tr': 'Tüm vücut (bacak, göğüs ve sırt)', 'en': 'Full body (legs, chest and back)', 'de': 'Ganzer Körper (Beine, Brust und Rücken)', 'es': 'Cuerpo entero (piernas, pecho y espalda)'}),
+  DayType.fullB: LText({'tr': 'Tüm vücut (bacak, sırt ve omuz)', 'en': 'Full body (legs, back and shoulders)', 'de': 'Ganzer Körper (Beine, Rücken und Schultern)', 'es': 'Cuerpo entero (piernas, espalda y hombros)'}),
+  DayType.upperA: LText({'tr': 'Üst vücut (göğüs, sırt ve kollar)', 'en': 'Upper body (chest, back and arms)', 'de': 'Oberkörper (Brust, Rücken und Arme)', 'es': 'Tren superior (pecho, espalda y brazos)'}),
+  DayType.upperB: LText({'tr': 'Üst vücut (omuz, sırt ve kollar)', 'en': 'Upper body (shoulders, back and arms)', 'de': 'Oberkörper (Schultern, Rücken und Arme)', 'es': 'Tren superior (hombros, espalda y brazos)'}),
+  DayType.lowerA: LText({'tr': 'Alt vücut (ön bacak ve kalça)', 'en': 'Lower body (quads and glutes)', 'de': 'Unterkörper (Oberschenkel vorn und Gesäß)', 'es': 'Tren inferior (cuádriceps y glúteos)'}),
+  DayType.lowerB: LText({'tr': 'Alt vücut (arka bacak ve kalça)', 'en': 'Lower body (hamstrings and glutes)', 'de': 'Unterkörper (Oberschenkel hinten und Gesäß)', 'es': 'Tren inferior (isquiotibiales y glúteos)'}),
+  DayType.metabolic: LText({'tr': 'Tüm vücut kuvvet devresi', 'en': 'Full-body strength circuit', 'de': 'Kraftzirkel für den ganzen Körper', 'es': 'Circuito de fuerza de cuerpo entero'}),
+  DayType.intervals: LText({'tr': 'Kondisyon aralıkları', 'en': 'Conditioning intervals', 'de': 'Konditionsintervalle', 'es': 'Intervalos de resistencia'}),
+  DayType.postureA: LText({'tr': 'Sırt ve kürek kemiği', 'en': 'Back and shoulder blades', 'de': 'Rücken und Schulterblätter', 'es': 'Espalda y escápulas'}),
+  DayType.postureB: LText({'tr': 'Boyun, göğüs kafesi ve core', 'en': 'Neck, upper back and core', 'de': 'Nacken, oberer Rücken und Rumpf', 'es': 'Cuello, espalda alta y core'}),
+  DayType.mobility: LText({'tr': 'Hareketlilik ve esneme', 'en': 'Mobility and stretching', 'de': 'Mobilität und Dehnen', 'es': 'Movilidad y estiramiento'}),
+  DayType.mobilityStrength: LText({'tr': 'Hareketlilik + hafif kuvvet', 'en': 'Mobility + light strength', 'de': 'Mobilität + leichte Kraft', 'es': 'Movilidad + fuerza ligera'}),
+  DayType.balanceA: LText({'tr': 'Denge ve bacaklar', 'en': 'Balance and legs', 'de': 'Gleichgewicht und Beine', 'es': 'Equilibrio y piernas'}),
+  DayType.balanceB: LText({'tr': 'Dinamik denge ve kalça', 'en': 'Dynamic balance and hips', 'de': 'Dynamisches Gleichgewicht und Hüfte', 'es': 'Equilibrio dinámico y cadera'}),
+  DayType.recovery: LText({'tr': 'Aktif toparlanma', 'en': 'Active recovery', 'de': 'Aktive Erholung', 'es': 'Recuperación activa'}),
 };
 
 const _sq = {MovementPattern.squat};

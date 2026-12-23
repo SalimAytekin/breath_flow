@@ -1,0 +1,24 @@
+0|Inicio activo|Las primeras 4 semanas sin saltos para apoyar tu objetivo de peso|Crea el hábito de moverte con cardio de bajo impacto y fuerza básica. Cada semana entrenas un poco más.|Principiantes y personas que vuelven tras una pausa|S|Calienta y muévete|Piernas y pulso
+1|Sube el ritmo|Más resistencia y gasto de energía con intervalos|Un plan de intervalos con esfuerzos cortos e intensos y recuperación activa.|Personas que ya se mueven con regularidad|S|Intervalo A|Intervalo B
+2|Cardio silencioso|Apto para pisos: sin saltos, sin ruido|Sesiones que suben el pulso sin un solo salto.|Quien quiera entrenar en casa sin ruido|S|Flujo silencioso
+3|Empieza a ganar fuerza|Fuerza básica con el peso del cuerpo|Enseña los gestos básicos: empujar, tirar, sentadilla y bisagra. Desde la semana 3 suben las repeticiones.|Personas nuevas en el entrenamiento de fuerza|S|Cuerpo entero A|Cuerpo entero B
+4|Fuerza con tu peso|6 semanas de fuerza, sin equipamiento|Variantes de flexión, zancada y core con progreso semanal.|Personas que conocen lo básico|S|Empuje y piernas|Cadera y core|Potencia y equilibrio
+5|Fuerza con mancuernas|Todo el cuerpo con un par de mancuernas|Un plan de fuerza equilibrado con sentadilla goblet, peso muerto rumano, remo y press.|Personas con mancuernas en casa|S|Piernas y empuje|Bisagra y tirón|Brazos, hombros y core
+6|Primeros pasos con barra|Todo el cuerpo con barra en casa, sin rack|Peso muerto, remo, puentes y flexiones con carga que sube poco a poco. La barra siempre parte del suelo.|Personas con barra en casa que conocen los ejercicios básicos|S|Peso muerto y press|Bisagra y remo|Glúteos y tren superior
+7|Fuerza de piernas|Un plan centrado en piernas y glúteos|Fuerza y equilibrio del tren inferior con variantes de sentadilla, zancada y puente.|Quien quiera piernas más fuertes|S|Día de piernas
+8|Tren superior y postura|Espalda fuerte, hombros abiertos|Desarrolla fuerza en el tren superior y conciencia postural con empuje y tirón equilibrados.|Personas de oficina que quieren ganar fuerza|S|Tirón y empuje
+9|Erguido y ligero|Cuello, hombros y espalda para días de escritorio|Movilidad de cuello, hombros y espalda alta con conciencia postural, y respiración opcional al empezar y terminar.|Personas que pasan sentadas casi todo el día|S|Abrir hombros y espalda alta|Movilidad de cuello y espalda|Equilibrio de cadera y espalda
+10|Espalda y escápulas|Fuerza y control de la espalda alta|Favorece una postura erguida con control de las escápulas y fuerza en la espalda alta.|Quien quiera dar fuerza a su postura|S|Fuerza de espalda
+11|Core y pelvis|Encuentra y fortalece tu centro|Un plan básico de control pélvico, core profundo y fuerza de cadera.|Quien quiera un core sólido|S|Centro
+12|Flexible y ágil|Ocho minutos al día, todo el cuerpo|Estiramiento y movilidad diarios y breves para cadera, isquiotibiales, pecho y columna.|Para todos|S|Tren inferior|Tren superior
+13|Abrir la cadera|Tras muchas horas sentado|Una sesión para flexores de cadera, parte externa de la cadera e isquiotibiales.|Para todos|S|Abrir la cadera
+14|Desconexión nocturna|Estiramiento suave y respiración|Estiramientos lentos y exhalaciones largas para cerrar el día.|Para todos|S|Desconexión
+15|Base de resistencia|Resistencia con bajo impacto|Sesiones cada vez un poco más largas que desarrollan resistencia sin agobiarte.|Principiantes y mayores de 50|S|Resistencia
+16|Resistencia 2|Más largo y más rápido|Un plan más rápido y de todo el cuerpo, construido sobre la base de resistencia.|Personas que se mueven con regularidad|S|Ritmo
+17|Equilibrio y fuerza diaria|Inicio seguro con apoyo en silla|Muévete con confianza: levantarse de la silla, equilibrio con apoyo y gestos cotidianos.|Quien quiera un inicio seguro, mayores de 50|S|Levantarse y equilibrio|Alcanzar y cargar
+18|Pasos firmes|Lleva tu equilibrio un paso más allá|Un plan progresivo con trabajo a una pierna y equilibrio dinámico.|Personas con buen equilibrio básico|S|Equilibrio dinámico
+19|Despertar|Empieza el día con movimiento y respiración|Cinco minutos que despiertan la columna, empezando por la respiración.|Para todos|S|Mañana
+20|Pausa de escritorio|Cuatro minutos sin levantarte de la silla|Ejercicios sentado para cuello, hombros y espalda.|Personas de oficina|S|Pausa
+21|Pausa de cuello y hombros|Renuévate en tres minutos|Una pausa corta de movilidad para cuello y hombros.|Para todos|S|Cuello y hombros
+22|Pausa lumbar y cadera|De pie, cuatro minutos|Pon en marcha la cadera y la zona lumbar después de estar mucho tiempo sentado.|Para todos|S|Zona lumbar y cadera
+23|Pausa de respiración|Tres minutos, solo respirar|Una pausa corta y calmante con respiración abdominal y exhalaciones largas.|Para todos|S|Respiración
