@@ -359,8 +359,37 @@ class _SwapRow extends StatelessWidget {
   }
 }
 
+/// Kaydırılan içeriğin sonuna gelinince bir kez haber verir (içerik ekrana
+/// sığıyorsa hemen). Görülmeden onaylanmaması gereken listeler için.
+class SeenToEnd extends StatelessWidget {
+  final VoidCallback onEnd;
+  final Widget child;
+  const SeenToEnd({super.key, required this.onEnd, required this.child});
+
+  /// Son satırın altındaki boşluk kadar pay.
+  static const _slack = 40.0;
+
+  bool _check(ScrollMetrics m) {
+    if (m.axis == Axis.vertical && m.hasContentDimensions && m.extentAfter <= _slack) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => onEnd());
+    }
+    return false;
+  }
+
+  @override
+  Widget build(BuildContext context) => NotificationListener<ScrollMetricsNotification>(
+    onNotification: (n) => _check(n.metrics),
+    child: NotificationListener<ScrollNotification>(onNotification: (n) => _check(n.metrics), child: child),
+  );
+}
+
+/// Taramayı onaylayan düğmenin yazısı: hiçbir şey seçilmediyse açık "Hiçbiri".
+String screeningConfirmLabel(Set<ScreeningQ> yes) => (yes.isEmpty ? 'ev.screen.none' : 'ev.screen.done').tr();
+
 /// Kısa sağlık kontrolü (onboarding ve cihazda sonuç yokken). Cevaplar saklanmaz;
-/// yalnızca sonuç ([evaluateScreening]) cihazda tutulur.
+/// yalnızca sonuç ([evaluateScreening]) cihazda tutulur. Görülmeyen soru "hayır"
+/// sayılmaz: onay düğmesi liste sona gelmeden açılmaz ([SeenToEnd]) ve hiçbir
+/// durum uymuyorsa bu açıkça onaylanır ([screeningConfirmLabel]).
 class ScreeningQuestions extends StatelessWidget {
   final Set<ScreeningQ> yes;
   final bool cleared;
@@ -380,13 +409,27 @@ class ScreeningQuestions extends StatelessWidget {
         const SizedBox(height: 8),
         for (final q in ScreeningQ.values)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 4),
-            child: Row(
-              children: [
-                Expanded(child: Text('ev.screen.q.${q.name}'.tr(), style: GlassType.body.copyWith(color: EvenlyColors.text))),
-                const SizedBox(width: 8),
-                EvChip('ev.screen.yes'.tr(), selected: yes.contains(q), onTap: () => onToggle(q)),
-              ],
+            padding: const EdgeInsets.symmetric(vertical: 1),
+            child: Semantics(
+              checked: yes.contains(q),
+              child: GlassTouch(
+                borderRadius: BorderRadius.circular(16),
+                onTap: () => onToggle(q),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  child: Row(
+                    children: [
+                      Expanded(child: Text('ev.screen.q.${q.name}'.tr(), style: GlassType.body.copyWith(color: EvenlyColors.text))),
+                      const SizedBox(width: 14),
+                      Icon(
+                        yes.contains(q) ? Icons.check_box_rounded : Icons.check_box_outline_blank_rounded,
+                        size: 26,
+                        color: yes.contains(q) ? GlassColors.amber : GlassColors.textSoft.withValues(alpha: 0.6),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
         if (r != ScreeningResult.clear) ...[
@@ -422,12 +465,17 @@ class ScreeningQuestions extends StatelessWidget {
 Future<ScreeningResult?> showScreeningSheet(BuildContext context) {
   final yes = <ScreeningQ>{};
   var cleared = false;
+  var seen = false;
   return showEvSheet<ScreeningResult>(
     context,
     builder:
         (ctx) => StatefulBuilder(
           builder:
-              (ctx, set) => SingleChildScrollView(
+              (ctx, set) => SeenToEnd(
+                onEnd: () {
+                  if (!seen && ctx.mounted) set(() => seen = true);
+                },
+                child: SingleChildScrollView(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -439,14 +487,15 @@ Future<ScreeningResult?> showScreeningSheet(BuildContext context) {
                     ),
                     const SizedBox(height: 14),
                     EvButton(
-                      'ev.common.save'.tr(),
-                      onPressed: () {
+                      screeningConfirmLabel(yes),
+                      onPressed: !seen ? null : () {
                         final r = evaluateScreening(yes);
                         Navigator.pop(ctx, r == ScreeningResult.needsClearance && cleared ? ScreeningResult.cleared : r);
                       },
                     ),
                   ],
                 ),
+              ),
               ),
         ),
   );

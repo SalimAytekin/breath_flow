@@ -20,7 +20,7 @@ class AuthProvider with ChangeNotifier {
   /// Firebase Auth ilk durumu bildirdi mi (açılışta hesap ekranının bir anlık
   /// yanıp sönmemesi için) ve Firebase'de oturum açık mı.
   bool _authResolved = false;
-  bool _firebaseSignedIn = false;
+  User? _firebaseUser;
 
   AuthProvider() {
     _initializeAuthState();
@@ -30,7 +30,22 @@ class AuthProvider with ChangeNotifier {
   AppUser? get user => _currentUser;
   bool get isAuthenticated => _currentUser != null;
   bool get authResolved => _authResolved;
-  bool get isSignedIn => _firebaseSignedIn;
+  bool get isSignedIn => _firebaseUser != null;
+
+  /// Firebase'deki oturumun kimliği (Firestore kaydı beklenmeden bilinir).
+  String? get uid => _firebaseUser?.uid;
+
+  /// Oturumdaki hesap bu girişte mi oluşturuldu.
+  bool get isNewAccount => isJustCreated(_firebaseUser?.metadata.creationTime, _firebaseUser?.metadata.lastSignInTime);
+
+  /// İlk girişte oluşturma ve son giriş anı aynıdır; sonraki girişlerde ayrılır.
+  @visibleForTesting
+  static bool isJustCreated(DateTime? created, DateTime? lastSignIn) =>
+      created != null && lastSignIn != null && lastSignIn.difference(created).abs() < const Duration(seconds: 10);
+
+  /// Oturumun kapanma nedeni hesap silme mi (çıkıştan farklı temizlenir).
+  bool get deletingAccount => _deleting;
+  bool _deleting = false;
   bool get isLoading => _isLoading;
   String? get errorMessage => _errorMessage;
 
@@ -53,11 +68,16 @@ class AuthProvider with ChangeNotifier {
   // Sync callback'leri
   Function(String userId)? _onUserLoggedIn;
   Function()? _onUserLoggedOut;
+  String? _missedLogin;
   
   /// Kullanıcı giriş yaptığında çağrılacak callback'i ayarla
   /// Callback'e userId parametresi geçilir
   void setOnUserLoggedIn(Function(String userId) callback) {
     _onUserLoggedIn = callback;
+    // Oturum, dinleyici kurulmadan önce geldiyse kaçmasın.
+    final missed = _missedLogin;
+    _missedLogin = null;
+    if (missed != null && missed == uid) callback(missed);
   }
   
   /// Kullanıcı çıkış yaptığında çağrılacak callback'i ayarla
@@ -68,7 +88,7 @@ class AuthProvider with ChangeNotifier {
   // Auth durumunu dinle
   void _initializeAuthState() {
     _authService.user.listen((User? firebaseUser) async {
-      _firebaseSignedIn = firebaseUser != null;
+      _firebaseUser = firebaseUser;
       if (!_authResolved) {
         _authResolved = true;
         notifyListeners();
@@ -80,13 +100,16 @@ class AuthProvider with ChangeNotifier {
         _userSubscription = null;
         
         // Çıkış callback'ini çağır
+        _missedLogin = null;
         _onUserLoggedOut?.call();
+        _deleting = false;
       } else {
         // Kullanıcı giriş yaptı, Firestore'dan dinle
         await _listenToUserData(firebaseUser.uid);
         
         // Giriş callback'ini çağır - userId'yi parametre olarak geç
-        _onUserLoggedIn?.call(firebaseUser.uid);
+        final cb = _onUserLoggedIn;
+        cb == null ? _missedLogin = firebaseUser.uid : cb(firebaseUser.uid);
       }
       notifyListeners();
     });
@@ -310,11 +333,16 @@ class AuthProvider with ChangeNotifier {
   Future<bool> deleteAccountWithGoogle() async {
     try {
       _setLoading(true);
-      return await _authService.deleteAccountWithGoogle();
+      _deleting = true;
+      final ok = await _authService.deleteAccountWithGoogle();
+      if (!ok) _deleting = false;
+      return ok;
     } on FirebaseAuthException catch (e) {
+      _deleting = false;
       _setError(_getAuthErrorMessage(e));
       return false;
     } catch (e) {
+      _deleting = false;
       _setError('Hesap silinirken hata: $e');
       return false;
     } finally {
@@ -325,12 +353,15 @@ class AuthProvider with ChangeNotifier {
   Future<bool> deleteAccount(String password) async {
     try {
       _setLoading(true);
+      _deleting = true;
       await _authService.deleteAccount(password);
       return true;
     } on FirebaseAuthException catch (e) {
+      _deleting = false;
       _setError(_getAuthErrorMessage(e));
       return false;
     } catch (e) {
+      _deleting = false;
       _setError('Hesap silinirken hata: $e');
       return false;
     } finally {

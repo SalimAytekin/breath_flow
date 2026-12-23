@@ -69,13 +69,48 @@ Map<String, int> _ints(dynamic m) {
 
 /// BodyProgress.toBackup() biçimindeki iki tarafı birleştirir. [remote] null ise
 /// cihazdaki olduğu gibi döner.
-Map<String, dynamic> mergeProgress(Map<String, dynamic> local, Map<String, dynamic>? remote) {
+///
+/// [accountWins]: cihazdaki kayıtlar bu hesaba ilk kez ekleniyor (misafir
+/// kullanım). Hesabın kendi planı varsa plan, yoğunluk ve tercihler hesaptan
+/// alınır; misafir seansları geçmişe eklenir ama hesaptaki planı ilerletmez.
+Map<String, dynamic> mergeProgress(Map<String, dynamic> local, Map<String, dynamic>? remote, {bool accountWins = false}) {
   if (remote == null) return local;
+  if (accountWins && _hasPlan(remote)) {
+    final weeks = {for (final c in _maps(remote['checkpoints'])) c['week']};
+    final custom = _maps(remote['custom']);
+    final ids = {for (final c in custom) c['id']};
+    return mergeProgress({
+      'history': [
+        for (final r in _maps(local['history']))
+          if (r['programId'] == 'journey') {...r, 'sessionIndex': null} else r,
+      ],
+      'completed': _ints(local['completed'])..remove('journey'),
+      'checkpoints': [
+        for (final c in _maps(local['checkpoints']))
+          if (!weeks.contains(c['week'])) c,
+      ],
+      'favorites': {...(remote['favorites'] as List? ?? const []), ...(local['favorites'] as List? ?? const [])}.toList(),
+      // Birleşik listenin kazanması için hesaptakiyle aynı an.
+      if (remote['favoritesAt'] != null || local['favoritesAt'] != null) 'favoritesAt': remote['favoritesAt'] ?? local['favoritesAt'],
+      'custom': [
+        ...custom,
+        for (final c in _maps(local['custom']))
+          if (!ids.contains(c['id'])) c,
+      ],
+      if (remote['customAt'] != null || local['customAt'] != null) 'customAt': remote['customAt'] ?? local['customAt'],
+      if (remote['xprefs'] is! Map) 'xprefs': local['xprefs'],
+      if (remote['freeCustom'] is! Map) 'freeCustom': local['freeCustom'],
+      for (final k in const ['xlog', 'coachCredits', 'coachTries', 'tierSince']) k: local[k],
+    }, remote);
+  }
   final completed = _ints(remote['completed']);
   _ints(local['completed']).forEach((k, v) {
     if (v > (completed[k] ?? 0)) completed[k] = v;
   });
-  final settings = _newerOrSame(local['settingsAt'], remote['settingsAt']) ? local : remote;
+  // Eşit (ya da zamansız) ayarda cihaz kalır; ama boş cihaz hesaptaki planı silemez.
+  final settings = _newerOrSame(local['settingsAt'], remote['settingsAt']) && (_hasPlan(local) || local['settingsAt'] != null || !_hasPlan(remote))
+      ? local
+      : remote;
   final keys = completed.keys.toList()..sort();
   final checkpoints = _union(_maps(local['checkpoints']), _maps(remote['checkpoints']), _checkpointKey, checkpointCap);
   final fav = _newerOrSame(local['favoritesAt'], remote['favoritesAt']) ? local : remote;
@@ -153,13 +188,60 @@ Map<String, dynamic> sanitizeCoachRecord(Map<String, dynamic> r) {
 List<Map<String, dynamic>> mergeCoach(List<Map<String, dynamic>> local, List<Map<String, dynamic>>? remote) =>
     mergeCoachSplit(local, remote).device;
 
-/// Profil: son değişen kazanır. Hiç düzenlenmemiş (zamansız, onboarding'i
-/// bitmemiş) cihaz profili hesaptakini ezmez.
-Map<String, dynamic> mergeProfile(Map<String, dynamic> local, Map<String, dynamic>? remote) {
+bool _hasPlan(Map<String, dynamic> p) => p['active'] != null || p['journey'] != null;
+
+/// Profil: plan ayarlarında son değişen kazanır. Hiç düzenlenmemiş (zamansız,
+/// onboarding'i bitmemiş) cihaz profili hesaptakini ezmez. [accountWins]:
+/// hesabın bitmiş profili varsa her durumda o kalır (yeni telefonda giriş).
+///
+/// Vücut bilgisi rızası ayrı birleşir: yalnız kullanıcının açıkça verdiği ya da
+/// geri aldığı ([metricsConsentAt] daha yeni) karar geçerlidir. Rızanın
+/// cihazda hiç sorulmamış olması geri alma sayılmaz; hesaptaki ölçüler ve kilo
+/// geçmişi korunur. Kilo kayıtları gün gün birleşir.
+Map<String, dynamic> mergeProfile(Map<String, dynamic> local, Map<String, dynamic>? remote, {bool accountWins = false}) {
   if (remote == null) return local;
-  return _newerOrSame(local['updatedAt'], remote['updatedAt']) && !(local['updatedAt'] == null && remote['updatedAt'] == null && local['done'] != true && remote['done'] == true)
-      ? local
-      : remote;
+  final remoteDone = remote['done'] == true;
+  final untouched = local['updatedAt'] == null && local['done'] != true;
+  final localWins = !(accountWins && remoteDone) && !(untouched && remoteDone) && _newerOrSame(local['updatedAt'], remote['updatedAt']);
+  final winner = localWins ? local : remote, other = localWins ? remote : local;
+
+  final lt = _ms(local['metricsConsentAt']), rt = _ms(remote['metricsConsentAt']);
+  final consent = lt == rt ? local['metricsConsent'] == true || remote['metricsConsent'] == true : (lt > rt ? local : remote)['metricsConsent'] == true;
+  final consentAt = lt >= rt ? local['metricsConsentAt'] : remote['metricsConsentAt'];
+  final metrics = consent ? mergeMetrics(winner['metrics'], other['metrics']) : null;
+  return {
+    for (final e in winner.entries)
+      if (!const {'metricsConsent', 'metricsConsentAt', 'updatedAt', 'metrics'}.contains(e.key)) e.key: e.value,
+    if (consent) 'metricsConsent': true,
+    if (consentAt != null) 'metricsConsentAt': consentAt,
+    if (winner['updatedAt'] != null) 'updatedAt': winner['updatedAt'],
+    if (metrics != null) 'metrics': metrics,
+  };
+}
+
+/// Vücut bilgileri: [base] öncelikli, eksik alanlar [other]'dan. Kilo geçmişi
+/// gün başına tek kayıt (sonra girilen); silinen geçmiş geri gelmez.
+Map<String, dynamic>? mergeMetrics(dynamic base, dynamic other) {
+  if (base is! Map) return other is Map ? Map<String, dynamic>.from(other) : null;
+  if (other is! Map) return Map<String, dynamic>.from(base);
+  final cleared = _ms(base['logClearedAt']) >= _ms(other['logClearedAt']) ? base['logClearedAt'] : other['logClearedAt'];
+  final byDay = <String, Map<String, dynamic>>{};
+  for (final e in [..._maps(other['log']), ..._maps(base['log'])]) {
+    final at = _time(e['at']);
+    if (at == null || (cleared != null && _ms(e['at']) <= _ms(cleared))) continue;
+    final day = '${at.year}-${at.month}-${at.day}';
+    if (byDay[day] == null || _ms(e['at']) >= _ms(byDay[day]!['at'])) byDay[day] = e;
+  }
+  final log = byDay.values.toList()..sort((a, b) => _ms(a['at']).compareTo(_ms(b['at'])));
+  // Tabanın kilosu yoksa hedef kilo da karşı taraftan gelir (hedef, kiloya bağlı).
+  final target = base['kg'] == null ? base['target'] ?? other['target'] : base['target'];
+  return {
+    for (final k in const ['kg', 'height', 'birthYear', 'sex'])
+      if ((base[k] ?? other[k]) != null) k: base[k] ?? other[k],
+    if (target != null) 'target': target,
+    'log': log,
+    if (cleared != null) 'logClearedAt': cleared,
+  };
 }
 
 List<Map<String, dynamic>> coachListOf(dynamic l) => _maps(l);

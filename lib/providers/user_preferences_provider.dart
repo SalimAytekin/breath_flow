@@ -56,6 +56,9 @@ class UserPreferencesProvider extends ChangeNotifier {
   MoodType get preferredMood => _preferredMood;
   bool get isFirstLaunch => _isFirstLaunch;
   bool get isLoaded => _isLoaded;
+
+  /// Cihazda kişiye ait kullanım kaydı var mı (misafir verisi sorusu için).
+  bool get hasPersonalData => _totalSessions > 0 || _weeklyActivities.any((a) => a.totalMinutes > 0);
   int get totalSessions => _totalSessions;
   int get totalMinutes => _totalMinutes;
   int get currentStreak => _currentStreak;
@@ -959,7 +962,11 @@ class UserPreferencesProvider extends ChangeNotifier {
     if (kDebugMode) debugPrint('🔄 Full sync başlatılıyor...');
     
     // Önce Firestore'dan yükle
+    _syncService.loadFailed = false;
     await _syncFromFirestore();
+    // Hesaptaki kayıt okunamadıysa yazma: cihazdaki (boş ya da eski) değerler
+    // hesaptaki istatistikleri ezmesin. Sonraki girişte yeniden denenir.
+    if (_syncService.loadFailed) return;
     
     // Sonra local verileri Firestore'a gönder
     await Future.wait([

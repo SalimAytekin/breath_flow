@@ -47,6 +47,13 @@ class BodyProfile extends ChangeNotifier {
   /// Vücut bilgilerinin hesapta saklanmasına açık rıza (varsayılan hayır).
   bool metricsConsent = false;
 
+  /// Rızanın kullanıcı tarafından son açıkça verildiği/geri alındığı an. null:
+  /// bu cihazda hiç sorulmadı; hesaptaki rıza ve ölçüler o zaman korunur.
+  DateTime? metricsConsentAt;
+
+  /// Giriş ekranında işaretlenen rıza: hesap belli olunca uygulanır (bkz. AccountSync).
+  bool pendingMetricsConsent = false;
+
   /// Vücut ölçüleri: kalori tahmini ve yolculuk için. Analytics'e asla girmez.
   /// Hesap yedeğine yalnızca kullanıcı [metricsConsent] ile açık rıza verirse
   /// girer (KVKK: sağlık verisi); aksi hâlde yalnızca bu cihazda kalır.
@@ -65,6 +72,9 @@ class BodyProfile extends ChangeNotifier {
   final List<WeightEntry> weightLog = [];
   static const _weightLogKey = 'evenly_body_weight_log_v1';
   static const weightLogCap = 400;
+
+  /// Geçmişin silindiği an: birleştirmede daha eski kayıtlar geri gelmez.
+  DateTime? weightLogClearedAt;
 
   int? get age => birthYear == null ? null : DateTime.now().year - birthYear!;
 
@@ -101,6 +111,7 @@ class BodyProfile extends ChangeNotifier {
         birthYear = (j['birthYear'] as num?)?.toInt();
         sex = j['sex'] == null ? null : _byName(Sex.values, j['sex'] as String, Sex.unspecified);
         targetWeightKg = (j['target'] as num?)?.toDouble();
+        weightLogClearedAt = j['logClearedAt'] is String ? DateTime.tryParse(j['logClearedAt'] as String) : null;
       }
     } catch (e) {
       if (kDebugMode) debugPrint('BodyProfile load: $e');
@@ -128,6 +139,7 @@ class BodyProfile extends ChangeNotifier {
     onboardingDone = j['done'] == true;
     voiceGuide = j['voice'] != false;
     metricsConsent = j['metricsConsent'] == true;
+    metricsConsentAt = j['metricsConsentAt'] is String ? DateTime.tryParse(j['metricsConsentAt'] as String) : null;
     updatedAt = j['updatedAt'] is String ? DateTime.tryParse(j['updatedAt'] as String) : null;
   }
 
@@ -148,22 +160,83 @@ class BodyProfile extends ChangeNotifier {
         'done': onboardingDone,
         'voice': voiceGuide,
         if (metricsConsent) 'metricsConsent': true,
+        if (metricsConsentAt != null) 'metricsConsentAt': metricsConsentAt!.toIso8601String(),
         if (updatedAt != null) 'updatedAt': updatedAt!.toIso8601String(),
       };
 
   /// Hesap yedeği: [toBackup] ve rıza varsa vücut bilgileri ile kilo geçmişi.
   Map<String, dynamic> toCloud() => {
         ...toBackup(),
-        if (metricsConsent)
-          'metrics': {
-            if (weightKg != null) 'kg': weightKg,
-            if (heightCm != null) 'height': heightCm,
-            if (birthYear != null) 'birthYear': birthYear,
-            if (sex != null) 'sex': sex!.name,
-            if (targetWeightKg != null) 'target': targetWeightKg,
-            'log': weightLog.map((e) => e.toJson()).toList(),
-          },
+        if (metricsConsent) 'metrics': _metrics(),
       };
+
+  Map<String, dynamic> _metrics() => {
+        if (weightKg != null) 'kg': weightKg,
+        if (heightCm != null) 'height': heightCm,
+        if (birthYear != null) 'birthYear': birthYear,
+        if (sex != null) 'sex': sex!.name,
+        if (targetWeightKg != null) 'target': targetWeightKg,
+        'log': weightLog.map((e) => e.toJson()).toList(),
+        if (weightLogClearedAt != null) 'logClearedAt': weightLogClearedAt!.toIso8601String(),
+      };
+
+  /// Vücut bilgisi ya da kilo kaydı var mı.
+  bool get hasMetrics => weightKg != null || heightCm != null || birthYear != null || sex != null || weightLog.isNotEmpty;
+
+  /// Cihazdaki her şey (rızadan bağımsız). Yalnız cihaz içi kasaya yazılır
+  /// (bkz. EvenlyCloudBackup); hesaba gitmez.
+  Map<String, dynamic> toVault() => {...toBackup(), 'metrics': _metrics()};
+
+  Future<void> applyVault(Map<String, dynamic> j) async {
+    _apply(j);
+    final m = j['metrics'];
+    if (m is Map) _applyMetrics(m);
+    await _persistMetrics();
+    await _persist();
+  }
+
+  /// Aynı hesabın kasadaki ölçülerini ekler (plan ayarlarına dokunmadan).
+  Future<void> addMetrics(dynamic m) async {
+    if (m is! Map) return;
+    _applyMetrics(m);
+    await _persistMetrics();
+    notifyListeners();
+  }
+
+  /// Hesap değişince ya da çıkışta: plan ayarları ve vücut bilgileri cihazdan silinir.
+  Future<void> clearAll() async {
+    _apply(const {});
+    pendingMetricsConsent = false;
+    weightKg = null;
+    heightCm = null;
+    birthYear = null;
+    sex = null;
+    targetWeightKg = null;
+    weightLog.clear();
+    weightLogClearedAt = null;
+    notifyListeners();
+    final prefs = await SharedPreferences.getInstance();
+    for (final k in const [_key, _weightKey, _weightLogKey, _metricsKey]) {
+      await prefs.remove(k);
+    }
+  }
+
+  void _applyMetrics(Map m) {
+    weightKg = (m['kg'] as num?)?.toDouble() ?? weightKg;
+    heightCm = (m['height'] as num?)?.toInt() ?? heightCm;
+    birthYear = (m['birthYear'] as num?)?.toInt() ?? birthYear;
+    if (m['sex'] is String) sex = _byName(Sex.values, m['sex'] as String, Sex.unspecified);
+    targetWeightKg = (m['target'] as num?)?.toDouble();
+    final cleared = m['logClearedAt'] is String ? DateTime.tryParse(m['logClearedAt'] as String) : null;
+    if (cleared != null && (weightLogClearedAt == null || cleared.isAfter(weightLogClearedAt!))) weightLogClearedAt = cleared;
+    if (weightLogClearedAt != null) weightLog.removeWhere((e) => !e.at.isAfter(weightLogClearedAt!));
+    for (final e in (m['log'] as List? ?? const []).whereType<Map>()) {
+      final w = WeightEntry.fromJson(Map<String, dynamic>.from(e));
+      if (w == null || (weightLogClearedAt != null && !w.at.isAfter(weightLogClearedAt!))) continue;
+      // Aynı günün iki kaydından sonra girilen kalır.
+      if (!weightLog.any((x) => _sameDay(x.at, w.at) && !x.at.isBefore(w.at))) addWeightEntry(weightLog, w);
+    }
+  }
 
   /// Hesaptan gelen profili uygular; rıza varsa vücut bilgilerini de alır.
   /// Kilo geçmişi gün gün birleşir (iki cihazın kayıtları kaybolmaz).
@@ -171,15 +244,7 @@ class BodyProfile extends ChangeNotifier {
     _apply(j);
     final m = j['metrics'];
     if (metricsConsent && m is Map) {
-      weightKg = (m['kg'] as num?)?.toDouble() ?? weightKg;
-      heightCm = (m['height'] as num?)?.toInt() ?? heightCm;
-      birthYear = (m['birthYear'] as num?)?.toInt() ?? birthYear;
-      if (m['sex'] is String) sex = _byName(Sex.values, m['sex'] as String, Sex.unspecified);
-      targetWeightKg = (m['target'] as num?)?.toDouble();
-      for (final e in (m['log'] as List? ?? const []).whereType<Map>()) {
-        final w = WeightEntry.fromJson(Map<String, dynamic>.from(e));
-        if (w != null && !weightLog.any((x) => _sameDay(x.at, w.at))) addWeightEntry(weightLog, w);
-      }
+      _applyMetrics(m);
       await _persistMetrics();
     }
     await _persist();
@@ -192,18 +257,20 @@ class BodyProfile extends ChangeNotifier {
   Future<void> setMetricsConsent(bool v) async {
     if (metricsConsent == v) return;
     metricsConsent = v;
+    metricsConsentAt = DateTime.now();
     await save();
   }
 
   Future<void> _persistMetrics() async {
     final prefs = await SharedPreferences.getInstance();
-    if (weightKg != null) await prefs.setDouble(_weightKey, weightKg!);
+    weightKg == null ? await prefs.remove(_weightKey) : await prefs.setDouble(_weightKey, weightKg!);
     await prefs.setString(_weightLogKey, jsonEncode(weightLog.map((e) => e.toJson()).toList()));
     await prefs.setString(_metricsKey, jsonEncode({
       if (heightCm != null) 'height': heightCm,
       if (birthYear != null) 'birthYear': birthYear,
       if (sex != null) 'sex': sex!.name,
       if (targetWeightKg != null) 'target': targetWeightKg,
+      if (weightLogClearedAt != null) 'logClearedAt': weightLogClearedAt!.toIso8601String(),
     }));
   }
 
@@ -244,9 +311,10 @@ class BodyProfile extends ChangeNotifier {
   /// Kilo geçmişini siler (güncel kilo kalır).
   Future<void> clearWeightLog() async {
     weightLog.clear();
+    weightLogClearedAt = DateTime.now();
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.remove(_weightLogKey);
+    await _persistMetrics();
+    if (metricsConsent) await save();
   }
 
   /// Aynı günün kaydını değiştirir, sıralı tutar, [weightLogCap] ile keser.
@@ -258,21 +326,24 @@ class BodyProfile extends ChangeNotifier {
     if (log.length > weightLogCap) log.removeRange(0, log.length - weightLogCap);
   }
 
-  /// Onboarding'deki "Seni tanıyalım" adımı.
-  Future<void> setMetrics(
-      {required double weightKg, required int heightCm, required int age, required Sex sex, double? targetWeightKg}) async {
-    this.heightCm = heightCm.clamp(120, 230);
-    birthYear = DateTime.now().year - age.clamp(16, 100);
-    this.sex = sex;
-    this.targetWeightKg = targetWeightKg == null || targetWeightKg >= weightKg ? null : targetWeightKg.clamp(35, 250).toDouble();
-    await setWeight(weightKg);
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_metricsKey, jsonEncode({
-      'height': this.heightCm,
-      'birthYear': birthYear,
-      'sex': sex.name,
-      if (this.targetWeightKg != null) 'target': this.targetWeightKg,
-    }));
+  /// Vücut bilgileri. Yalnız kullanıcının gerçekten girdiği alanlar verilir;
+  /// verilmeyen alan olduğu gibi kalır, varsayım kaydedilmez.
+  Future<void> setMetrics({double? weightKg, int? heightCm, int? age, Sex? sex, double? targetWeightKg}) async {
+    if (heightCm != null) this.heightCm = heightCm.clamp(120, 230);
+    if (age != null) birthYear = DateTime.now().year - age.clamp(16, 100);
+    if (sex != null) this.sex = sex;
+    final kg = weightKg ?? this.weightKg;
+    if (weightKg != null || targetWeightKg != null) {
+      this.targetWeightKg =
+          targetWeightKg == null || (kg != null && targetWeightKg >= kg) ? null : targetWeightKg.clamp(35, 250).toDouble();
+    }
+    if (weightKg != null) {
+      await setWeight(weightKg);
+    } else {
+      notifyListeners();
+      if (metricsConsent) await save();
+    }
+    await _persistMetrics();
   }
 
   Future<void> setVoice(bool on) async {

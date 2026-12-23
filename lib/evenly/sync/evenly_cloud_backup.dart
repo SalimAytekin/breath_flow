@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/storage/device_only_store.dart';
 import '../../core/sync/cloud_store.dart';
 import '../../features/body/application/body_state.dart';
 import '../../features/coach/application/coach_history.dart';
@@ -17,14 +18,18 @@ import 'evenly_backup_merge.dart';
 /// ([evenly_backup_merge.dart] kuralları). Belgede veri JSON metni olarak durur
 /// (`{v, json, updatedAt}`); Firestore'un sayı/iç içe liste farkları sorun olmaz.
 ///
-/// Hesap değişimi: cihazdaki ilerleme hangi hesaba aitse [ownerKey]'de durur.
-/// Başka bir hesap girerse önce cihazdaki ilerleme silinir, sonra o hesabınki
-/// gelir. Sahibi olmayan (girişsiz yapılmış) ilerleme giren hesaba eklenir.
-/// Çıkışta ilerleme ve Koç kayıtları cihazdan silinir; hesaba yazılamamış
-/// değişiklik varsa ([dirtyKey]) silinmez, aynı hesap girince yüklenir.
-/// Body profili (hedef, ekipman, onboarding) cihaz ayarı gibi kalır.
+/// Hesap değişimi: cihazdaki veri hangi hesaba aitse [ownerKey]'de durur.
+/// - Sahibi olmayan (misafir) ilerleme giren hesaba eklenir; hesabın kendi
+///   planı varsa o kalır (bkz. [mergeProgress] accountWins). Kime ait olduğunu
+///   sormak [AccountSync]'in işidir.
+/// - Çıkışta ya da başka hesap girince cihazdaki ilerleme, profil ve ölçüler
+///   silinir. Hesapta olmayan kısım (rızasız vücut bilgileri, yazılamamış
+///   ilerleme) önce hesaba özel cihaz içi kasaya konur ([vaultFile], yedeğe
+///   girmez) ve yalnız aynı hesap yeniden girince geri gelir.
 class EvenlyCloudBackup {
   static const collection = 'evenly';
+  static const vaultFile = 'account_vault_v1';
+  static const vaultAccounts = 3;
   static const ownerKey = 'evenly_cloud_owner';
   static const dirtyKey = 'evenly_cloud_dirty';
   static const docProgress = 'progress';
@@ -105,24 +110,110 @@ class EvenlyCloudBackup {
     return sync();
   }
 
-  /// Çıkışta çağrılır.
-  Future<void> onLogout() async {
+  /// Hesapta Evenly kaydı ve bitmiş bir plan var mı (yazmadan bakar).
+  Future<({bool ok, bool exists, bool hasPlan})> peek() async {
+    try {
+      final store = cloud()!;
+      final r = await Future.wait([store.loadDoc(collection, docProgress), store.loadDoc(collection, docProfile)]);
+      if (r.any((x) => !x.$1)) return (ok: false, exists: false, hasPlan: false);
+      return (ok: true, exists: r.any((x) => x.$2 != null), hasPlan: _decode(r[1].$2)?['done'] == true);
+    } catch (_) {
+      return (ok: false, exists: false, hasPlan: false);
+    }
+  }
+
+  /// Cihazda bir kişiye ait kayıt var mı (yalnız tanışma cevapları sayılmaz).
+  bool get hasPersonalData => progress.history.isNotEmpty || coach.records.isNotEmpty || progress.checkpoints.isNotEmpty || profile.hasMetrics;
+
+  /// Çıkışta (ya da başka hesap girmeden önce) çağrılır. [uid]: çıkılan hesap;
+  /// yedek henüz hiç yazılamadıysa sahiplik buradan bilinir.
+  Future<void> onLogout([String? uid]) async {
     _timer?.cancel();
     await _running;
     final p = await SharedPreferences.getInstance();
-    if (p.getBool(dirtyKey) == true) return; // yazılamamış değişiklik: sakla
-    await _clearLocal();
-    await p.remove(ownerKey);
+    final owner = p.getString(ownerKey) ?? uid;
+    final dirty = p.getBool(dirtyKey) == true;
+    if (owner == null && !dirty) return clearDevice();
+    final kept = owner != null && await _stash(owner, withProgress: dirty);
+    if (!kept && owner != null) await p.setString(ownerKey, owner);
+    if (!kept && dirty) return; // kasa yazılamadı: yazılamamış değişikliği sakla
+    if (!kept && profile.hasMetrics) {
+      await _clearLocal(withProfile: false);
+      return; // sahibi belli kalır; başka hesap girerse silinir
+    }
+    await clearDevice();
   }
 
-  Future<void> _clearLocal() async {
+  /// Cihazdaki Evenly verisini siler (kasaya koymadan) ve sahipliği kaldırır.
+  Future<void> clearDevice() async {
+    _timer?.cancel();
+    await _clearLocal();
+    final p = await SharedPreferences.getInstance();
+    await p.remove(ownerKey);
+    await p.remove(dirtyKey);
+  }
+
+  /// Hesap silindi: cihazda ve kasada bu hesaptan bir şey kalmaz.
+  Future<void> onAccountDeleted([String? uid]) async {
+    final p = await SharedPreferences.getInstance();
+    final owner = p.getString(ownerKey) ?? uid;
+    if (owner != null) await _dropVault(owner);
+    await clearDevice();
+  }
+
+  Future<void> _clearLocal({bool withProfile = true}) async {
     _applying = true;
     try {
       await progress.clearAll();
       await coach.clearAll();
+      if (withProfile) await profile.clearAll();
     } finally {
       _applying = false;
     }
+  }
+
+  // ── Hesaba özel cihaz içi kasa ──
+
+  static Future<Map<String, dynamic>> _vault() async {
+    final v = await DeviceOnlyStore.readJson(vaultFile);
+    return v is Map ? Map<String, dynamic>.from(v) : {};
+  }
+
+  Future<bool> _stash(String uid, {required bool withProgress}) async {
+    final v = await _vault();
+    v[uid] = {
+      'at': DateTime.now().toIso8601String(),
+      'profile': profile.toVault(),
+      if (withProgress) 'progress': progress.toBackup(),
+      if (withProgress) 'coach': coach.toBackup(),
+    };
+    final old = v.keys.toList()..sort((a, b) => '${(v[b] as Map)['at']}'.compareTo('${(v[a] as Map)['at']}'));
+    for (final k in old.skip(vaultAccounts)) {
+      v.remove(k);
+    }
+    return DeviceOnlyStore.writeJson(vaultFile, v);
+  }
+
+  Future<void> _dropVault(String uid) async {
+    final v = await _vault();
+    if (v.remove(uid) != null) await DeviceOnlyStore.writeJson(vaultFile, v.isEmpty ? null : v);
+  }
+
+  /// Bu hesabın kasadaki verisini boş cihaza geri koyar.
+  Future<void> _restore(String uid, SharedPreferences prefs) async {
+    final e = (await _vault())[uid];
+    if (e is! Map) return;
+    _applying = true;
+    try {
+      if (e['profile'] is Map) await profile.applyVault(Map<String, dynamic>.from(e['profile'] as Map));
+      if (e['progress'] is Map) await progress.applyBackup(Map<String, dynamic>.from(e['progress'] as Map));
+      if (e['coach'] is List) await coach.applyBackup(coachListOf(e['coach']));
+    } finally {
+      _applying = false;
+    }
+    await prefs.setString(ownerKey, uid);
+    await prefs.setBool(dirtyKey, true);
+    await _dropVault(uid);
   }
 
   static Map<String, dynamic>? _decode(Map<String, dynamic>? doc) {
@@ -146,11 +237,16 @@ class EvenlyCloudBackup {
     await Future.wait([progress.ready, profile.ready, coach.ready]);
 
     final prefs = await SharedPreferences.getInstance();
-    final owner = prefs.getString(ownerKey);
+    var owner = prefs.getString(ownerKey);
     if (owner != null && owner != uid) {
-      await _clearLocal(); // başka hesabın ilerlemesi
-      await prefs.remove(ownerKey);
-      await prefs.remove(dirtyKey);
+      // Başka hesabın verisi: kendi kasasına konur, bu hesaba karışmaz.
+      await _stash(owner, withProgress: prefs.getBool(dirtyKey) == true);
+      await clearDevice();
+      owner = null;
+    }
+    if (owner == null && !hasPersonalData && !progress.onJourney) {
+      await _restore(uid, prefs);
+      owner = prefs.getString(ownerKey);
     }
 
     final results = await Future.wait([
@@ -159,12 +255,22 @@ class EvenlyCloudBackup {
       store.loadDoc(collection, docCoach),
     ]);
     if (results.any((r) => !r.$1)) return false;
-    final rProgress = _decode(results[0].$2);
+    var rProgress = _decode(results[0].$2);
     final rProfile = _decode(results[1].$2);
     final rCoach = _decode(results[2].$2);
 
-    final mProgress = mergeProgress(progress.toBackup(), rProgress);
-    final mProfile = mergeProfile(profile.toCloud(), rProfile);
+    // Sahipsiz (misafir) veri ilk kez ekleniyor: hesabın planı kazanır. Sahiplik
+    // uygulamadan önce yazılır; yazma yarıda kalırsa aynı veri ikinci kez "misafir" sayılmaz.
+    final guest = owner == null;
+    // Bu hesabın kasada bekleyen verisi varsa hesap tarafına katılır.
+    final kept = guest ? (await _vault())[uid] : null;
+    if (kept is Map && kept['progress'] is Map) rProgress = mergeProgress(Map<String, dynamic>.from(kept['progress'] as Map), rProgress);
+    final mProgress = mergeProgress(progress.toBackup(), rProgress, accountWins: guest);
+    final mProfile = mergeProfile(profile.toCloud(), rProfile, accountWins: guest);
+    if (guest) {
+      await prefs.setString(ownerKey, uid);
+      await prefs.setBool(dirtyKey, true);
+    }
     final coachSplit = mergeCoachSplit(coach.toBackup(), rCoach == null ? null : coachListOf(rCoach['list']));
     final mCoach = coachSplit.device;
     final aCoach = coachSplit.account;
@@ -174,8 +280,13 @@ class EvenlyCloudBackup {
       if (jsonEncode(mProgress) != jsonEncode(progress.toBackup())) await progress.applyBackup(mProgress);
       if (jsonEncode(mProfile) != jsonEncode(profile.toCloud())) await profile.applyCloud(mProfile);
       if (jsonEncode(mCoach) != jsonEncode(coach.toBackup())) await coach.applyBackup(mCoach);
+      if (kept is Map && kept['profile'] is Map) await profile.addMetrics((kept['profile'] as Map)['metrics']);
     } finally {
       _applying = false;
+    }
+    if (kept != null) {
+      rProgress = null; // birleşim hesaba da yazılsın
+      await _dropVault(uid);
     }
 
     // Yalnız hesaptakinden farklı olanları yaz.
@@ -187,10 +298,7 @@ class EvenlyCloudBackup {
       if (rCoach == null || jsonEncode(rCoach['list']) != jsonEncode(aCoach)) store.writeDoc(collection, docCoach, _doc(aCoach)),
     ];
     final ok = (await Future.wait(writes)).every((w) => w);
-    if (ok) {
-      await prefs.setString(ownerKey, uid);
-      await prefs.remove(dirtyKey);
-    }
+    if (ok) await prefs.remove(dirtyKey);
     return ok;
   }
 }

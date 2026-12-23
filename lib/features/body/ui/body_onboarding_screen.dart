@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 
 import 'package:provider/provider.dart';
 
+import '../../../evenly/account/account_gate_screen.dart';
 import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/glass/evenly_glass.dart';
@@ -18,7 +19,7 @@ import '../domain/journey_v2/engine.dart' show JourneyUser;
 import '../domain/journey_v2/screening.dart';
 import 'body_common.dart';
 import 'gains_widgets.dart';
-import 'journey_v2_widgets.dart' show ScreeningQuestions;
+import 'journey_v2_widgets.dart' show ScreeningQuestions, SeenToEnd, screeningConfirmLabel;
 import '../../../core/analytics/analytics_service.dart';
 import 'journey_widgets.dart';
 import 'body_labels.dart';
@@ -31,7 +32,10 @@ class BodyOnboardingScreen extends StatefulWidget {
   /// Uygulamanın ilk ekranı olarak açıldıysa (geri dönülecek sayfa yok):
   /// bitince sayfa kapatılmaz, uygulama girişi hesap ekranına geçer.
   final bool root;
-  const BodyOnboardingScreen({super.key, this.root = false});
+
+  /// Oturum açık (hesap var ama planı yok): "Hesabım var" gösterilmez.
+  final bool signedIn;
+  const BodyOnboardingScreen({super.key, this.root = false, this.signedIn = false});
 
   @override
   State<BodyOnboardingScreen> createState() => _BodyOnboardingScreenState();
@@ -39,7 +43,6 @@ class BodyOnboardingScreen extends StatefulWidget {
 
 class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   static const _steps = 8;
-  static const _aboutStep = 5;
   static const _safetyStepIndex = 6;
   final _page = PageController();
   int _i = 0;
@@ -59,6 +62,12 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   /// Uygunluk taraması: "evet" denen sorular. Cevaplar saklanmaz; yalnızca sonuç cihazda tutulur.
   final Set<ScreeningQ> _screenYes = {};
   bool _cleared = false;
+
+  /// Sağlık sorularının tamamı ekrana geldi; gelmeden onaylanamaz.
+  bool _screenSeen = false;
+
+  /// Kullanıcının gerçekten girdiği ölçüler; dokunulmayan varsayılan kaydedilmez.
+  final Set<String> _entered = {};
 
   ScreeningResult get _screening {
     final r = evaluateScreening(_screenYes);
@@ -107,7 +116,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
 
   bool get _canNext => switch (_i) {
     1 => _goals.isNotEmpty,
-    _aboutStep => _sex != null && (!_losing || _target != null),
+    _safetyStepIndex => _screenSeen,
     3 => _days >= 2 && _days <= 6,
     _ => true,
   };
@@ -148,13 +157,13 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
       ..preferences = Set.of(_prefs)
       ..onboardingDone = true;
     await profile.save();
-    if (_sex != null) {
+    if (_sex != null || _entered.isNotEmpty || _target != null) {
       await profile.setMetrics(
-        weightKg: _weight.toDouble(),
-        heightCm: _height,
-        age: _age,
-        sex: _sex!,
-        targetWeightKg: _losing ? _targetKg.toDouble() : null,
+        weightKg: _entered.contains('weight') ? _weight.toDouble() : null,
+        heightCm: _entered.contains('height') ? _height : null,
+        age: _entered.contains('age') ? _age : null,
+        sex: _sex,
+        targetWeightKg: _losing && _target != null ? _targetKg.toDouble() : null,
       );
     }
     // Herkes kişisel yolculuğuyla başlar; hazır programlar kütüphanede kalır.
@@ -221,8 +230,23 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     );
   }
 
-  Widget _nextButton() => EvButton(
-    _i == 0 ? 'ev.onb.start'.tr() : (_i == _safetyStepIndex ? 'ev.onb.understood'.tr() : 'ev.common.continue'.tr()),
+  Widget _nextButton() => widget.root && _i == 0 && !widget.signedIn
+      ? Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            _forwardButton(),
+            const SizedBox(height: 4),
+            EvTextButton('ev.onb.haveAccount'.tr(), onPressed: _login),
+          ],
+        )
+      : _forwardButton();
+
+  /// Mevcut hesap: tanışma soruları doldurulmadan giriş. Plan hesaptan gelir.
+  void _login() => Navigator.of(context).push(EvPageRoute(builder: (_) => const AccountGateScreen(login: true)));
+
+  Widget _forwardButton() => EvButton(
+    _i == 0 ? 'ev.onb.start'.tr() : (_i == _safetyStepIndex ? screeningConfirmLabel(_screenYes) : 'ev.common.continue'.tr()),
     onPressed: _canNext ? () => _go(_i + 1) : null,
   );
 
@@ -478,9 +502,9 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
         children: [for (final x in Sex.values) EvChip('ev.sex.${x.name}'.tr(), selected: _sex == x, onTap: () => setState(() => _sex = x))],
       ),
       const SizedBox(height: 22),
-      _MetricField(label: 'ev.onb.age'.tr(), value: _age, unit: 'ev.onb.ageUnit'.tr(), min: 16, max: 100, onChanged: (v) => setState(() => _age = v)),
-      _MetricField(label: 'ev.onb.height'.tr(), value: _height, unit: 'cm', min: 120, max: 230, onChanged: (v) => setState(() => _height = v)),
-      _MetricField(label: 'ev.onb.weight'.tr(), value: _weight, unit: 'kg', min: 35, max: 180, onChanged: (v) => setState(() => _weight = v)),
+      _MetricField(label: 'ev.onb.age'.tr(), value: _age, unit: 'ev.onb.ageUnit'.tr(), min: 16, max: 100, onChanged: (v) => _enter('age', () => _age = v)),
+      _MetricField(label: 'ev.onb.height'.tr(), value: _height, unit: 'cm', min: 120, max: 230, onChanged: (v) => _enter('height', () => _height = v)),
+      _MetricField(label: 'ev.onb.weight'.tr(), value: _weight, unit: 'kg', min: 35, max: 180, onChanged: (v) => _enter('weight', () => _weight = v)),
       if (_losing)
         _MetricField(
           label: 'ev.onb.targetWeight'.tr(),
@@ -503,7 +527,11 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     ],
   );
 
-  Widget _safetyStep() => _frame(
+  Widget _safetyStep() => SeenToEnd(
+    onEnd: () {
+      if (mounted && !_screenSeen) setState(() => _screenSeen = true);
+    },
+    child: _frame(
     title: 'ev.onb.safetyTitle'.tr(),
     children: [
       for (final k in ['ev.onb.safety1', 'ev.onb.safety2', 'ev.onb.safety3'])
@@ -526,7 +554,16 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
         onCleared: (v) => setState(() => _cleared = v),
       ),
     ],
+  ),
   );
+
+  /// Girilen ya da daha önce kaydedilmiş kilo; yoksa null (varsayım kullanılmaz).
+  double? get _knownWeight => _entered.contains('weight') ? _weight.toDouble() : context.read<BodyProfile>().weightKg;
+
+  void _enter(String field, VoidCallback set) => setState(() {
+    _entered.add(field);
+    set();
+  });
 
   /// Hedef kilo: varsayılan, mevcut kilonun %5'i kadar altı (sağlıklı ilk hedef).
   int get _targetKg => (_target ?? (_weight * 0.95).round()).clamp(_targetMin, _weight);
@@ -548,8 +585,8 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
       daysPerWeek: _days,
       equipment: Set.of(_eq),
       preferences: Set.of(_prefs),
-      weightKg: _weight.toDouble(),
-      targetWeightKg: _losing ? _targetKg.toDouble() : null,
+      weightKg: _knownWeight,
+      targetWeightKg: _losing && _target != null && _knownWeight != null ? _targetKg.toDouble() : null,
     ),
     screening: _screening.name,
   );
@@ -596,6 +633,21 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
         EvFadeIn(child: Semantics(header: true, child: Text('ev.journey.readyTitle'.tr(), style: GlassType.greeting))),
         const SizedBox(height: 8),
         EvFadeIn(delay: 80, child: Text('ev.journey.readySub'.tr(), style: GlassType.body)),
+        if (_screening.blocksSessions) ...[
+          const SizedBox(height: 18),
+          GlassPanel(
+            tone: GlassTone.amber,
+            shadow: false,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(Icons.health_and_safety_outlined, color: GlassColors.amber, size: 24),
+                const SizedBox(width: 12),
+                Expanded(child: Text('ev.screen.blocked'.tr(), style: GlassType.body.copyWith(color: EvenlyColors.text))),
+              ],
+            ),
+          ),
+        ],
         const SizedBox(height: 24),
         EvFadeIn(delay: 160, child: JourneyOverview(plan: plan, weekdays: _weekdays)),
         const SizedBox(height: 16),

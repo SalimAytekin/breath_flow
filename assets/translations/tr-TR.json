@@ -1728,7 +1728,8 @@
       "ageUnit": "yaş",
       "height": "Boy",
       "weight": "Kilo",
-      "step": "{} / {}"
+      "step": "{} / {}",
+      "haveAccount": "Hesabım var"
     },
     "today": {
       "morning": "Günaydın",
@@ -2636,7 +2637,9 @@
       "cleared": "Bir sağlık profesyoneli egzersiz yapmamı onayladı",
       "blocked": "Sağlık cevaplarına göre seanslar, bir sağlık profesyonelinin onayından sonra açılır.",
       "missing": "Bu cihazda kısa sağlık kontrolünün sonucu yok. Güvenli bir program için seanslardan önce yeniden yapalım; cevaplar cihazından çıkmaz.",
-      "start": "Kısa kontrolü yap"
+      "start": "Kısa kontrolü yap",
+      "none": "Hiçbiri bana uymuyor",
+      "done": "Seçimlerim bunlar"
     },
     "muscleGroup": {
       "chest": "göğüs",
@@ -2762,6 +2765,18 @@
       "triceps": "arka kol (triceps)",
       "upper_back": "üst sırt",
       "wrist_joint": "el bileği"
+    },
+    "restore": {
+      "title": "Planın geliyor",
+      "body": "Hesabındaki plan, geçmiş ve ölçüler bu telefona alınıyor.",
+      "askTitle": "Bu telefondaki kayıtlar sana mı ait?",
+      "askBody": "Bu telefonda hesap olmadan yapılmış antrenmanlar ya da girilmiş bilgiler var. Sana aitse geçmişine ekleriz; hesabındaki plan değişmez. Sana ait değilse bu telefondan sileriz.",
+      "keep": "Evet, hesabıma ekle",
+      "drop": "Hayır, bu telefondan sil",
+      "signOut": "Vazgeç, çıkış yap",
+      "failTitle": "Hesabına ulaşamadık",
+      "failBody": "İnternet bağlantını kontrol edip yeniden dene. Hesabındaki plan ve geçmiş olduğu gibi duruyor.",
+      "retry": "Yeniden dene"
     }
   },
   "privacyThirdPartyDescIos": "Firebase Auth/Firestore/Analytics/Crashlytics/Remote Config ve abonelikler için Apple App Store uygulama içi satın alma sistemi.",

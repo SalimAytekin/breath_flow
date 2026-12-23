@@ -1723,7 +1723,8 @@
       "ageUnit": "yrs",
       "height": "Height",
       "weight": "Weight",
-      "step": "{} / {}"
+      "step": "{} / {}",
+      "haveAccount": "I have an account"
     },
     "today": {
       "morning": "Good morning",
@@ -2631,7 +2632,9 @@
       "cleared": "A health professional has cleared me to exercise",
       "blocked": "Based on your health answers, sessions open after a health professional clears you.",
       "missing": "There's no health check result on this device. Let's redo it before sessions so your program stays safe; answers never leave your device.",
-      "start": "Do the quick check"
+      "start": "Do the quick check",
+      "none": "None of these apply to me",
+      "done": "These are my answers"
     },
     "muscleGroup": {
       "chest": "chest",
@@ -2757,6 +2760,18 @@
       "triceps": "triceps",
       "upper_back": "upper back",
       "wrist_joint": "wrists"
+    },
+    "restore": {
+      "title": "Getting your plan",
+      "body": "Your plan, history and measurements are being brought to this phone.",
+      "askTitle": "Are the records on this phone yours?",
+      "askBody": "This phone has workouts or details entered without an account. If they are yours, we add them to your history; the plan in your account stays the same. If they are not, we delete them from this phone.",
+      "keep": "Yes, add to my account",
+      "drop": "No, delete from this phone",
+      "signOut": "Cancel and sign out",
+      "failTitle": "We could not reach your account",
+      "failBody": "Check your internet connection and try again. The plan and history in your account are unchanged.",
+      "retry": "Try again"
     }
   },
   "historyLockedDesc": "The free plan shows the last 3 days. Your full history opens with Premium.",

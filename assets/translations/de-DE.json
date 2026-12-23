@@ -1710,7 +1710,8 @@
       "ageUnit": "Jahre",
       "height": "Größe",
       "weight": "Gewicht",
-      "step": "{} / {}"
+      "step": "{} / {}",
+      "haveAccount": "Ich habe ein Konto"
     },
     "today": {
       "morning": "Guten Morgen",
@@ -2618,7 +2619,9 @@
       "cleared": "Eine medizinische Fachkraft hat mir Training erlaubt",
       "blocked": "Aufgrund deiner Gesundheitsangaben werden Einheiten nach der Freigabe durch eine medizinische Fachkraft geöffnet.",
       "missing": "Auf diesem Gerät gibt es kein Ergebnis des Gesundheitschecks. Wiederhole ihn vor den Einheiten, damit dein Programm sicher bleibt; deine Antworten verlassen nie dein Gerät.",
-      "start": "Kurzen Check machen"
+      "start": "Kurzen Check machen",
+      "none": "Nichts davon trifft auf mich zu",
+      "done": "Das sind meine Antworten"
     },
     "muscleGroup": {
       "chest": "Brust",
@@ -2744,6 +2747,18 @@
       "triceps": "Trizeps",
       "upper_back": "oberer Rücken",
       "wrist_joint": "Handgelenke"
+    },
+    "restore": {
+      "title": "Dein Plan wird geladen",
+      "body": "Dein Plan, dein Verlauf und deine Messwerte werden auf dieses Handy geholt.",
+      "askTitle": "Gehören die Daten auf diesem Handy dir?",
+      "askBody": "Auf diesem Handy gibt es Trainings oder Angaben ohne Konto. Gehören sie dir, fügen wir sie deinem Verlauf hinzu; der Plan in deinem Konto bleibt gleich. Wenn nicht, löschen wir sie von diesem Handy.",
+      "keep": "Ja, zu meinem Konto hinzufügen",
+      "drop": "Nein, von diesem Handy löschen",
+      "signOut": "Abbrechen und abmelden",
+      "failTitle": "Dein Konto ist nicht erreichbar",
+      "failBody": "Prüfe deine Internetverbindung und versuche es erneut. Plan und Verlauf in deinem Konto sind unverändert.",
+      "retry": "Erneut versuchen"
     }
   },
   "authEmailAlreadyInUse": "Diese E-Mail-Adresse wird bereits verwendet.",

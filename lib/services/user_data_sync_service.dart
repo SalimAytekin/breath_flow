@@ -27,9 +27,16 @@ class UserDataSyncService implements CloudStore {
   /// Mevcut kullanıcının UID'si
   String? get _currentUserId => _auth.currentUser?.uid;
 
-  /// Kullanıcı giriş yapmış mı?
+  /// Cihazdaki verinin bağlandığı hesap (bkz. AccountSync). Giriş yapılmış ama
+  /// hesap henüz bağlanmamışsa (misafir verisi soruluyor) hiçbir şey yazılmaz.
+  static String? claimedUid;
+
+  /// Kullanıcı giriş yapmış ve cihaz bu hesaba bağlanmış mı?
   @override
-  bool get isUserLoggedIn => _currentUserId != null;
+  bool get isUserLoggedIn => _currentUserId != null && _currentUserId == claimedUid;
+
+  /// Son yüklemelerden biri başarısız oldu mu (boş hesapla karışmasın).
+  bool loadFailed = false;
 
   @override
   String? get userId => _currentUserId;
@@ -57,7 +64,7 @@ class UserDataSyncService implements CloudStore {
   @override
   Future<bool> writeDocs(String collection, Map<String, Map<String, dynamic>> docs) async {
     final uid = _currentUserId;
-    if (uid == null) return false;
+    if (uid == null || !isUserLoggedIn) return false;
     if (docs.isEmpty) return true;
     try {
       final ref = _usersRef.doc(uid).collection(collection);
@@ -92,7 +99,7 @@ class UserDataSyncService implements CloudStore {
   @override
   Future<bool> writeDoc(String collection, String id, Map<String, dynamic> data) async {
     final uid = _currentUserId;
-    if (uid == null) return false;
+    if (uid == null || !isUserLoggedIn) return false;
     try {
       await _usersRef.doc(uid).collection(collection).doc(id).set(data);
       return true;
@@ -143,6 +150,7 @@ class UserDataSyncService implements CloudStore {
       }
       return null;
     } catch (e) {
+      loadFailed = true;
       debugPrint('❌ Tercih yükleme hatası: $e');
       return null;
     }
@@ -202,6 +210,7 @@ class UserDataSyncService implements CloudStore {
       }
       return null;
     } catch (e) {
+      loadFailed = true;
       debugPrint('❌ İstatistik yükleme hatası: $e');
       return null;
     }
@@ -244,6 +253,7 @@ class UserDataSyncService implements CloudStore {
       }
       return null;
     } catch (e) {
+      loadFailed = true;
       debugPrint('❌ Favori yükleme hatası: $e');
       return null;
     }
@@ -298,6 +308,7 @@ class UserDataSyncService implements CloudStore {
       debugPrint('✅ Haftalık aktiviteler yüklendi (${activities.length} kayıt)');
       return activities;
     } catch (e) {
+      loadFailed = true;
       debugPrint('❌ Aktivite yükleme hatası: $e');
       return [];
     }

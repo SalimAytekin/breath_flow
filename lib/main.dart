@@ -3,6 +3,8 @@ import 'features/body/ui/body_onboarding_screen.dart';
 import 'evenly/theme/evenly_theme.dart';
 import 'evenly/access/evenly_access.dart';
 import 'evenly/account/account_gate_screen.dart';
+import 'evenly/account/account_restore_screen.dart';
+import 'evenly/sync/account_sync.dart';
 import 'evenly/assets/evenly_assets.dart';
 import 'features/coach/application/coach_history.dart';
 import 'features/coach/application/coach_telemetry.dart';
@@ -203,6 +205,37 @@ class MyApp extends StatelessWidget {
           update: (_, progress, access) => (access ?? CoachAccess())..bind(progress),
         ),
         ChangeNotifierProvider(create: (_) => CoachHistory()),
+        // Cihazdaki veri hangi hesaba ait: misafir, giriş, çıkış, hesap değişimi.
+        ChangeNotifierProvider(
+          lazy: false,
+          create: (context) {
+            final prefs = context.read<UserPreferencesProvider>();
+            final premium = context.read<PremiumProvider>();
+            final sleep = context.read<SleepProvider>();
+            final journal = context.read<JournalProvider>();
+            return AccountSync(
+              onClaim: (uid) => UserDataSyncService.claimedUid = uid,
+              backup: EvenlyCloudBackup(
+                cloud: () => UserDataSyncService(),
+                progress: context.read<BodyProgress>(),
+                profile: context.read<BodyProfile>(),
+                coach: context.read<CoachHistory>(),
+              ),
+              scopes: [
+                AccountScope(sync: prefs.performFullSync, clear: prefs.clearAllDataOnLogout, hasData: () => prefs.hasPersonalData),
+                AccountScope(sync: sleep.performFullSync, clear: sleep.clearAllDataOnLogout, hasData: () => sleep.sleepEntries.isNotEmpty, ready: () => sleep.ready),
+                AccountScope(sync: journal.performFullSync, clear: journal.clearAllDataOnLogout, hasData: () => journal.entries.isNotEmpty, ready: () => journal.ready),
+                AccountScope(
+                  sync: () async {
+                    await premium.performFullSync();
+                    await premium.restorePurchases();
+                  },
+                  clear: premium.clearAllDataOnLogout,
+                ),
+              ],
+            );
+          },
+        ),
         ChangeNotifierProxyProvider2<PremiumProvider, BodyProgress, EvenlyAccess>(
           create: (_) => EvenlyAccess(),
           update: (_, premium, progress, access) {
@@ -307,99 +340,28 @@ class _AppInitializerState extends State<AppInitializer> {
   void _setupSyncCallbacks() {
     try {
       // Provider'ları al
-      final userPrefsProvider = Provider.of<UserPreferencesProvider>(context, listen: false);
       final premiumProvider = Provider.of<PremiumProvider>(context, listen: false);
-      final sleepProvider = Provider.of<SleepProvider>(context, listen: false);
-      final journalProvider = Provider.of<JournalProvider>(context, listen: false);
       final authProvider = Provider.of<AuthProvider>(context, listen: false);
 
-      // Evenly ilerleme yedeği (seans geçmişi, plan, Body profili, Koç özetleri)
-      final evenlyBackup = EvenlyCloudBackup(
-        cloud: () => UserDataSyncService(),
-        progress: Provider.of<BodyProgress>(context, listen: false),
-        profile: Provider.of<BodyProfile>(context, listen: false),
-        coach: Provider.of<CoachHistory>(context, listen: false),
-      )..attach();
-      
-      // 🔄 Kullanıcı giriş yaptığında
+      final accountSync = Provider.of<AccountSync>(context, listen: false);
+      accountSync.backup.attach();
+
+      // 🔄 Giriş: cihazdaki verinin hangi hesaba bağlanacağına AccountSync karar verir.
       authProvider.setOnUserLoggedIn((String userId) async {
-        if (kDebugMode) debugPrint('🔄 Kullanıcı giriş yaptı - Full sync başlatılıyor... (userId: $userId)');
-        
-        // 🔐 PaymentService'e kullanıcı ID'sini bildir
         PaymentService.instance.setCurrentUserId(userId);
-        
-        // Firestore sync
-        await Future.wait([
-          userPrefsProvider.performFullSync(),
-          premiumProvider.performFullSync(),
-          sleepProvider.performFullSync(),
-          journalProvider.performFullSync(),
-          evenlyBackup.onLogin(),
-        ]);
-        
-        // 🔄 Google Play'den premium durumunu restore et (tek çağrı)
-        await premiumProvider.restorePurchases();
-        
-        if (kDebugMode) debugPrint('✅ Full sync tamamlandı');
+        await accountSync.onLogin(userId, isNew: authProvider.isNewAccount);
       });
-      
-      // 👋 Kullanıcı çıkış yaptığında - GÜVENLİK: Tüm kullanıcı verilerini temizle
+
+      // 👋 Oturum yok. Gerçek çıkışta kullanıcı verisi silinir; misafirin
+      // uygulamayı yeniden açması hiçbir şeyi silmez (bkz. AccountSync.onLogout).
       authProvider.setOnUserLoggedOut(() async {
-        if (kDebugMode) debugPrint('👋 Kullanıcı çıkış yaptı - Tüm veriler temizleniyor...');
-        
-        // 🔐 PaymentService'e kullanıcı çıkışını bildir
+        final deleted = authProvider.deletingAccount;
         PaymentService.instance.setCurrentUserId(null);
-        
-        // 🔒 GÜVENLİK: Tüm kullanıcı verilerini temizle
-        // Böylece yeni giriş yapan kullanıcı önceki kullanıcının verilerini göremez
         await Future.wait([
           premiumProvider.clearAllDataOnLogout(),
-          userPrefsProvider.clearAllDataOnLogout(),
-          sleepProvider.clearAllDataOnLogout(),
-          journalProvider.clearAllDataOnLogout(),
-          evenlyBackup.onLogout(),
+          accountSync.onLogout(deleted: deleted),
         ]);
-        
-        if (kDebugMode) debugPrint('✅ Çıkış tamamlandı - Tüm veriler temizlendi');
       });
-      
-      if (kDebugMode) {
-        debugPrint('🔄 Sync callbacks hazır - Auth aktif!');
-      }
-      
-      // 🔐 RACE CONDITION FIX: Callback'ler set edilmeden önce Firebase Auth
-      // zaten cached user'ı bulup authStateChanges event'ini tetlemiş olabilir.
-      // Bu durumda _onUserLoggedIn null olduğu için full sync atlanır.
-      // Çözüm: Callback'ler set edildikten sonra kullanıcı zaten giriş yapmışsa
-      // full sync'i manuel tetikle.
-      if (authProvider.isAuthenticated && authProvider.user != null) {
-        final userId = authProvider.user!.uid;
-        if (kDebugMode) debugPrint('🔐 Kullanıcı zaten giriş yapmış (cached session) - Full sync tetikleniyor... (userId: $userId)');
-        
-        // Arka planda sync başlat (UI'ı bloklamadan)
-        Future.microtask(() async {
-          try {
-            // PaymentService'e kullanıcı ID'sini bildir
-            PaymentService.instance.setCurrentUserId(userId);
-            
-            // Firestore sync
-            await Future.wait([
-              userPrefsProvider.performFullSync(),
-              premiumProvider.performFullSync(),
-              sleepProvider.performFullSync(),
-              journalProvider.performFullSync(),
-              evenlyBackup.onLogin(),
-            ]);
-            
-            // Google Play'den premium durumunu restore et
-            await premiumProvider.restorePurchases();
-            
-            if (kDebugMode) debugPrint('✅ Cached session full sync tamamlandı');
-          } catch (e) {
-            if (kDebugMode) debugPrint('⚠️ Cached session sync hatası: $e');
-          }
-        });
-      }
     } catch (e) {
       if (kDebugMode) debugPrint('⚠️ Sync callback hatası: $e');
     }
@@ -463,11 +425,21 @@ class _AppInitializerState extends State<AppInitializer> {
     final body = Provider.of<BodyProfile>(context);
     final auth = Provider.of<AuthProvider>(context);
 
-    if (!userPrefs.isLoaded || !body.loaded || !auth.authResolved) {
+    final account = Provider.of<AccountSync>(context);
+
+    if (!userPrefs.isLoaded || !body.loaded || !auth.authResolved || !account.loaded) {
       return const BeautifulSplashScreen();
     }
+    // Giriş yapıldı ama cihaz hesaba bağlanmadı: plan geliyor, soruluyor ya da
+    // hesaba ulaşılamadı. Bitmeden ne tanışma sorulur ne de bir şey yazılır.
+    if (auth.isSignedIn && (!account.isClaimedBy(auth.uid) || account.phase != AccountPhase.idle)) {
+      return AccountRestoreScreen(account: account, onSignOut: auth.signOut);
+    }
+    if (!auth.isSignedIn && account.signedOut && !_debugSkipAccount) {
+      return AccountGateScreen(login: true, onBack: account.startFresh, onDebugSkip: kDebugMode ? () => setState(() => _debugSkipAccount = true) : null);
+    }
     if (!body.onboardingDone) {
-      return Theme(data: EvenlyTheme.dark, child: const BodyOnboardingScreen(root: true));
+      return Theme(data: EvenlyTheme.dark, child: BodyOnboardingScreen(root: true, signedIn: auth.isSignedIn));
     }
     if (!auth.isSignedIn && !_debugSkipAccount) {
       return AccountGateScreen(onDebugSkip: kDebugMode ? () => setState(() => _debugSkipAccount = true) : null);

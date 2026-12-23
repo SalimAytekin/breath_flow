@@ -1710,7 +1710,8 @@
       "ageUnit": "años",
       "height": "Altura",
       "weight": "Peso",
-      "step": "{} / {}"
+      "step": "{} / {}",
+      "haveAccount": "Ya tengo cuenta"
     },
     "today": {
       "morning": "Buenos días",
@@ -2618,7 +2619,9 @@
       "cleared": "Un profesional sanitario me ha autorizado a hacer ejercicio",
       "blocked": "Según tus respuestas de salud, las sesiones se abrirán cuando un profesional sanitario te dé el visto bueno.",
       "missing": "En este dispositivo no hay resultado del control de salud. Repítelo antes de las sesiones para que tu programa sea seguro; tus respuestas no salen de tu dispositivo.",
-      "start": "Hacer el control rápido"
+      "start": "Hacer el control rápido",
+      "none": "Ninguna se aplica a mí",
+      "done": "Estas son mis respuestas"
     },
     "muscleGroup": {
       "chest": "pecho",
@@ -2744,6 +2747,18 @@
       "triceps": "tríceps",
       "upper_back": "espalda alta",
       "wrist_joint": "muñecas"
+    },
+    "restore": {
+      "title": "Estamos trayendo tu plan",
+      "body": "Tu plan, tu historial y tus medidas se están pasando a este teléfono.",
+      "askTitle": "¿Son tuyos los registros de este teléfono?",
+      "askBody": "En este teléfono hay entrenamientos o datos guardados sin cuenta. Si son tuyos, los añadimos a tu historial; el plan de tu cuenta no cambia. Si no lo son, los borramos de este teléfono.",
+      "keep": "Sí, añadir a mi cuenta",
+      "drop": "No, borrar de este teléfono",
+      "signOut": "Cancelar y cerrar sesión",
+      "failTitle": "No pudimos acceder a tu cuenta",
+      "failBody": "Revisa tu conexión a internet e inténtalo de nuevo. El plan y el historial de tu cuenta siguen igual.",
+      "retry": "Reintentar"
     }
   },
   "authEmailAlreadyInUse": "Este correo ya está en uso.",
