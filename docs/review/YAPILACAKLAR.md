@@ -11,13 +11,13 @@ Tek liste budur; öncelik sırasıyla. Son güncelleme: 23 Aralık 2026, dal `fe
 | 1 | **Hesap verisi kararları** (V-1 … V-6, aşağıda) | Senin kararın | `docs/backend/HESAPSIZ_VERI_DENETIMI.md` |
 | 2 | **Sağlık kontrolü karar tablosu.** Sekiz soru, dokuz genel karar; ardından bütün girişlere tek ortak kontrol noktası | Fizyoterapist kararı | `docs/review/SAGLIK_KONTROLU_KARAR_TABLOSU.md` |
 | 3 | **Ağrı sonrası önerilen alternatiflerin klinik uygunluğu** (A3–A9) ve 12 "aynı hareket" grubunun onayı | Fizyoterapist kararı | `SAGLIK_KONTROLU_KARAR_TABLOSU.md` bölüm 4 |
-| 4 | **Tekrarlanan güvenlik uyarıları.** U5–U10 için sadeleştirme onayı | Senin kararın | `docs/review/GUVENLIK_UYARILARI.md` |
-| 5 | **86 egzersizin onayı.** 134'ün 48'i onaylı. Karşılama metni "Fizyoterapist tarafından tasarlanan" diyor | Fizyoterapist | `reviewed: false` |
-| 6 | **Egzersiz görsellerinin denetimi.** Kimlik, varyasyon, başlangıç, bitiş ve açıklama birlikte. Bilinen hatalar: `plank`, `wall_plank`, `side_plank` | Fizyoterapist + Claude | `alt_ekranlar/ASAMA_1.md` |
+| 4 | **Tekrarlanan güvenlik uyarıları.** U5–U10 için hazır metinlerin onayı | Senin kararın | `UX_WRITING_AUDIT_FINAL.md`, “Güvenlik uyarıları” |
+| 5 | **Egzersiz onayı.** 86 hareket onaysız. Onaylı 48 hareketin de metni değişti, yeniden okunmalı. Karşılama ve Premium "Fizyoterapist tarafından tasarlandı" diyor | Fizyoterapist | `EXERCISE_CONTENT_AUDIT_FINAL.md`, E2 |
+| 6 | **25 hareketin görselini yenilemek** (6 kritik, 19 orta). Promptlar hazır | Sen + Claude | `EXERCISE_IMAGE_FIXES_FINAL.md` |
 | 7 | **Hukuki metinler ve rızalar** (25 madde) | Hukukçu + sen | `docs/legal/HESAPSIZ_KULLANIM_DEGISIKLIK_RAPORU.md` |
 | 8 | **Analytics ve reklam izni, dönüşüm ölçümü** | Senin kararın | `docs/analytics/REKLAM_VE_DONUSUM_INCELEMESI.md` |
 | 9 | **Gerçek telefon testleri** (aşağıdaki liste) | Sen | bu belge |
-| 10 | **Almanca ve İspanyolca ağrı ve güvenlik metinleri** hâlâ İngilizce | Çeviri + klinik onay | `docs/review/LOCALIZATION_AUDIT.md` |
+| 10 | **Almanca ve İspanyolca metinler** çevrildi; ağrı ve güvenlik metinlerini o dili bilen bir sağlık uzmanı, kalanını anadili olan biri okumalı | Uzman okuması | `LOCALIZATION_AUDIT.md` |
 
 ### 2. iOS yayınından önce şart
 
@@ -70,6 +70,16 @@ Hiçbiri uygulanmadı.
 | K-8 | A6 ısınma ve soğumadaki ağrı · A7 program, özel seans, kütüphanedeki ağrı | Kalıcı kaydedilmez, planı etkilemez |
 | K-9 | A8 ciddi belirtiden sonra · A9 kamera koçu tek harekette ağrı düğmesi | Aynı gün yeni antrenman açılabilir; düğme yok |
 
+### Egzersiz içeriği ve metinler
+
+| # | Konu | Ayrıntı |
+|---|---|---|
+| E1 | 97 Türkçe hareket adının toplu onayı | `EXERCISE_CONTENT_AUDIT_FINAL.md` bölüm 1; onaya kadar uygulanmaz |
+| E3–E11 | Tekrar tanımı, seviye, klinik not ve ekipman kararları | Aynı belge, “Senden beklenen kararlar” |
+| E12 | Kolay ve zor sıralaması | Aynı belge, bölüm 4 |
+| E13 | Program içeriği; en önemlisi `strength_start` ve `bodyweight_strength` içinde çekme eksikliği | Aynı belge, bölüm 5 |
+| M1–M8 | Kanıt isteyen ifadeler, “yalnızca bu cihazda” metni, iPhone hesap silme metni | `UX_WRITING_AUDIT_FINAL.md` |
+
 ### Güvenlik uyarıları
 
 | # | Konu | Öneri |
@@ -105,6 +115,8 @@ Hiçbiri uygulanmadı.
 ## Tamamlananlar
 
 **23 Aralık 2026**
+- [x] 134 hareketin açıklaması, 24 programın metni ve arayüz metinleri dört dilde denetlendi; aramaya eski ve yeni adlar eklendi
+- [x] 134 hareketin bütün görselleri incelendi; yenilenecekler listelendi
 - [x] Hesaba gitmemiş kayıtlar üç hesap sınırı nedeniyle silinmez (D2)
 - [x] Sade duraklatma menüsü ve ağrı penceresi; ağrı bildirilen hareket bu seansta geri gelmez
 - [x] İnternetsiz uyku ve günlük kaydı çıkışta korunur; kilo ve boy telefon yedeğine girmez
