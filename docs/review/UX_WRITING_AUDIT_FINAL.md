@@ -54,7 +54,7 @@ Profesyonel, sakin, güven veren, doğal. Yetişkin bir kullanıcıyla “sen”
 | Yapılmış nefes çalışması | nefes seansı | breathing session | Atemeinheit | sesión de respiración | |
 | Uyluk bölgeleri | ön / arka / iç uyluk | quads / hamstrings / inner thigh | Oberschenkel… | cuádriceps / isquiotibiales… | “Bacak” değil |
 
-Karşılaştırma tablosundaki “AI kamera koçu” Premium iddiası sayıldığı için bırakıldı. Body, Mind ve Premium adları değişmedi.
+Tanıtım ve Premium metinlerinde özellik adı “AI Kamera Koçu”dur. Body, Mind ve Premium adları değişmedi.
 
 ## İncelenen ekranlar
 
@@ -125,31 +125,31 @@ Genel düzeltmeler: İngilizcede Amerikan yazımı; Almancada cinsiyetsiz anlat�
 
 Sekiz sağlık sorusu, karar metinleri, ağrı penceresi, ciddi belirti metni, güvenlik uyarıları, fiyat, deneme ve abonelik metinleri, hukuki metinler.
 
-## Karar bekleyenler
+## Verilen kararlar
 
-| # | Konu | Bugün | Öneri |
-|---|---|---|---|
-| M1 | “Fizyoterapist tarafından tasarlandı” (karşılama, Premium, hakkında) | 86 hareket henüz onaylı değil | Onaylar bitene kadar kaldır ya da onayları tamamla |
-| M2 | “Yalnızca bu cihazda saklanır” (kalori bilgisi ve kilo sorusu) | Kilo yedeği açıksa **yanlış** | Yedek açıkken İlerleme'deki doğru metin gösterilsin. Küçük bir kod değişikliği gerekir |
-| M3 | “Güvenli sınırlar içinde”, “güvenli adımlarla”, “Sağlıklı ve sürdürülebilir bir hız” | Kesin güvenlik iddiası | “Kademeli”, “adım adım”, “Genelde önerilen hız” |
-| M4 | “Kamera koçu bu harekette doğruluk ölçütlerimizi geçti.” | Ölçüt ve sonuç belgelenmeli | Kanıt yoksa “Bu harekette kamera koçu kullanılabilir.” |
-| M5 | Karşılaştırma tablosunda “AI kamera koçu” | Başka yerlerde “Kamera koçu” | Tek ad: “Kamera koçu” |
-| M6 | Uyku puanı | Yatakta geçen süreye dayanıyor | Ad “Süre puanı” olabilir |
-| M7 | iPhone'da hesap silme metni | App Store metni hazır ama kullanılmıyor; Google Play yazar | iOS yayınından önce bağlanmalı |
-| M8 | `Versiyon 2.0.1` çeviri dosyasında elle yazılı | Sürüm değişince eskir | Uygulama bilgisinden okunmalı |
+| # | Konu | Sonuç |
+|---|---|---|
+| M1 | “Fizyoterapist tarafından tasarlandı” | Şimdilik kalıyor. Onay alanları değişmedi |
+| M2 | Kilo yedeği açıklaması | Uygulandı; metin yedeğin gerçek durumunu söyler |
+| M3 | Kesin güvenlik vaatleri | Uygulandı: süre önerisi, kilo hedefi, kilo hızı, hareket değiştirme, plan notu ve sağlık kontrolü hatırlatması |
+| M4 | Kamera doğruluk iddiası | Uygulandı: “Bu harekette kamera koçu kullanılabilir.” |
+| M5 | Özellik adı | Tanıtım ve Premium'da “AI Kamera Koçu”, kısa kontrollerde “Kamera koçu” |
+| M6 | Uyku puanı | “Süre puanı”. Yatakta geçen süreye dayandığı metinlerde de yazıyor |
+| M7 | iPhone'da hesap silme metni | **Önceki tespit yanlıştı:** iPhone zaten App Store, Android Google Play metnini gösteriyor. Kod değişmedi; mevcut test dört dilde doğruluyor |
+| M8 | Sürüm | Uygulamanın gerçek sürümünden okunur |
 
 ### Güvenlik uyarıları
 
-14 uyarı yeniden okundu. U1–U4 ve U11–U14 kalsın. Onayınla değişebilecek altı metin:
+U1–U4 ve U11–U14 aynı. U5–U10 uygulandı:
 
-| # | Yer | Önerilen metin |
-|---|---|---|
-| U5 | Seans önizleme | “Ağrı ya da baş dönmesi olursa dur. Ayrıntı: Güvenli kullanım” |
-| U6 | Program ayrıntısı | Kaldır; ardından U5 görünür |
-| U7 | Hareket ayrıntısı | “Ağrı olursa dur.” |
-| U8 | Özel seans | “Isınma ve soğuma kendi seansına eklenmez. Hafif hareketlerle başla.” |
-| U9 | Önizlemede kamera | “Kamera sayımı yol göstericidir.” |
-| U10 | Kamera bilgi penceresi | Ağrı cümlesi çıkar; hemen ardından U11 gelir |
+| # | Yer | Bugün | Kritik bilgi nerede |
+|---|---|---|---|
+| U5 | Seans önizleme | “Ağrı ya da baş dönmesi olursa dur. Ayrıntı: Güvenli kullanım”; dokununca tam liste açılır | Aynı satırdan açılan liste |
+| U6 | Program ayrıntısı | Kaldırıldı | Programdan başlayan her seans önizlemeden geçer (U5) |
+| U7 | Hareket ayrıntısı | “Ağrı olursa dur.” | Güvenlik notu, profil, ağrı penceresi |
+| U8 | Özel seans | “Isınma ve soğuma kendi seansına eklenmez. Hafif hareketlerle başla.” | Seans önizleme (U5) |
+| U9 | Önizlemede kamera | “Kamera sayımı yol göstericidir.” | Aynı ekranda U5 |
+| U10 | Kamera bilgi penceresi | Ağrı cümlesi çıkarıldı. Bu metin bugün hiçbir ekranda kullanılmıyor | Kamera kurulumu (U11) |
 
 ### Premium metinleri ve gerçek davranış
 

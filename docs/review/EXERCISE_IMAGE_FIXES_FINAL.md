@@ -20,13 +20,29 @@ Yenilenecek toplam: **25 hareket, 55 kare.** Dosyalar `assets/evenly/exercises/`
 3. Gelen görselleri aynı dosya adıyla ver: ilk kare `<kimlik>.webp`, sonra `_b`, `_c`, `_d`. Maske ve ölçek araçlarını ben çalıştırırım.
 4. Sol ve sağ sık karışır. Özellikle `dead_bug` ve `standing_bird_dog` için sonucu gözünle kontrol et: kol ve bacak **çapraz** olmalı.
 
+## Sabit duruşlarda ikinci kare gerekli mi?
+
+Tutuş hareketlerinde ikinci kare ancak **duruşa giriş** farklı görünüyorsa bilgi verir. Bu bir değerlendirmedir; görsel ve animasyon değişmedi, yukarıdaki kare sayıları da aynı bırakıldı.
+
+| Hareket | İkinci kare | Neden |
+|---|---|---|
+| `plank` | **Gerekmez** | İki kare aynı duruş olur. Bugünkü `plank.webp` doğru; yanlış olan yalnızca `plank_b.webp`. Yeni üretim yerine ikinci kareyi kaldırmak yeterli olabilir |
+| `incline_plank` | **Gerekmez** | Bugünkü iki kare neredeyse aynı |
+| `towel_pull_apart` | **Gerekmez** | Havlu uzamaz, fark gözle zor seçilir. Tek ve doğru bir çekiş karesi yeter |
+| `quad_set` | İsteğe bağlı | Hareket çok küçük; bükükten düze geçiş yine de fikir verir |
+| `wall_plank` | İsteğe bağlı | Tek doğru tutuş karesi yeter; ikinci kare ayakların geriye alınışını gösterir |
+| `side_plank` | Gerekli | Kalça yerden kalkar; başlangıç ve tutuş farklıdır |
+| `wall_sit` | Yararlı | Ayakta başlangıç ve oturuş açıkça farklı |
+| `single_leg_stand`, `tandem_stance` | Yararlı | Ayağın nasıl yerleştirildiğini gösterir |
+| Süreli esnetmeler | Yararlı | Esnemeye nasıl girildiğini gösterir; tutuş karesi asıl karedir |
+
 ## Kritik öncelik (6)
 
 ### `plank` · Plank
 
 - **Hatalı dosya:** `plank_b.webp`
 - **Sorun:** İkinci karede dizler yerde: iki ayrı varyasyon karışmış.
-- **Doğru başlangıç:** Önkollar yerde, dizler havada, kalça hafif aşağıda
+- **Doğru başlangıç:** Önkollar yerde, dizler havada, baştan topuğa düz çizgi
 - **Doğru bitiş:** Önkol plankı: dizler havada, baştan topuğa düz çizgi
 - **Gereken kare:** 2
 
@@ -39,12 +55,12 @@ Camera: exact side view, hip height, 50 mm look, full body visible with space ab
 Identical camera, framing, body size, clothing and light in every frame. Do not zoom, crop or re-frame.
 Keep the parts of the body that stay in contact with the floor in the same place in every frame unless the frame text says otherwise.
 Exercise: Forearm plank. Equipment: exercise mat.
-Frame 1: Forearm plank set-up: forearms on the mat, elbows directly under the shoulders, legs extended back, toes tucked, body straight, knees OFF the mat, hips very slightly lower than the final line.
+Frame 1: Forearm plank set-up: forearms on the mat, elbows directly under the shoulders, legs extended back, toes tucked, one straight line from head to heels, hips level with the shoulders and heels (not sagging, not raised), knees OFF the mat.
 Frame 2: Final hold: forearm plank, one straight line from head to heels, knees OFF the mat, neutral neck.
 Anatomically correct hands, feet and joints. No text, logos, arrows or extra objects.
 ```
 
-### `side_plank` · Yan plank
+### `side_plank` · Diz destekli Side Plank
 
 - **Hatalı dosya:** `side_plank.webp`
 - **Sorun:** İlk karede bacaklar düz, ikincide dizler bükük ve kalça yerde. Metin bükük dizle başlar.
@@ -88,7 +104,7 @@ Frame 2: Same standing leg; the near knee is driven up to hip height in front, b
 Anatomically correct hands, feet and joints. No text, logos, arrows or extra objects.
 ```
 
-### `wall_plank` · Duvarda plank
+### `wall_plank` · Duvarda Plank
 
 - **Hatalı dosya:** `wall_plank.webp`, `wall_plank_b.webp`
 - **Sorun:** İlk karede eller duvarda, ikincide kişi yalnızca ayakta duruyor. Metin önkol ister.
@@ -110,7 +126,7 @@ Frame 2: Same forearm contact, feet stepped slightly further back, body leaning 
 Anatomically correct hands, feet and joints. No text, logos, arrows or extra objects.
 ```
 
-### `dead_bug` · Ölü böcek
+### `dead_bug` · Dead Bug
 
 - **Hatalı dosya:** `dead_bug.webp`
 - **Sorun:** Uzanan kol ve bacak aynı tarafta. Doğrusu çapraz kol ve bacaktır. `dead_bug_b.webp` doğru, referans olarak kullanılabilir.
@@ -132,7 +148,7 @@ Frame 2: The RIGHT arm reaches back overhead just above the mat while the LEFT l
 Anatomically correct hands, feet and joints. No text, logos, arrows or extra objects.
 ```
 
-### `standing_bird_dog` · Ayakta kuş-köpek
+### `standing_bird_dog` · Destekli Standing Bird Dog
 
 - **Hatalı dosya:** `standing_bird_dog_b.webp`
 - **Sorun:** Uzanan kol ve bacak aynı tarafta görünüyor, gövde fazla öne eğik.
@@ -156,7 +172,7 @@ Anatomically correct hands, feet and joints. No text, logos, arrows or extra obj
 
 ## Orta öncelik (19)
 
-### `butt_kicks` · Topuk vuruşu
+### `butt_kicks` · Topukları kalçaya çekme
 
 - **Hatalı dosya:** `butt_kicks_b.webp`
 - **Sorun:** İki karede de aynı bacak kalkık; sırayla yapıldığı anlaşılmıyor.
@@ -178,7 +194,7 @@ Frame 2: Mirror moment of the same jog: LEFT heel pulled up, left knee pointing 
 Anatomically correct hands, feet and joints. No text, logos, arrows or extra objects.
 ```
 
-### `plank_jack` · Plank jack
+### `plank_jack` · Plank Jack
 
 - **Hatalı dosya:** `plank_jack.webp`, `plank_jack_b.webp`
 - **Sorun:** İki karede de ayaklar açık; bitişik kare yok.
@@ -270,7 +286,7 @@ Frame 4: Same support, the leg passing close to the standing leg on its way forw
 Anatomically correct hands, feet and joints. No text, logos, arrows or extra objects.
 ```
 
-### `hamstring_stretch` · Arka bacak esnetme
+### `hamstring_stretch` · Arka uyluk esnetme
 
 - **Hatalı dosya:** `hamstring_stretch.webp`, `hamstring_stretch_b.webp`
 - **Sorun:** Kişi ayakta ve topuk sandalyede; metin sandalyede oturarak anlatıyor.
@@ -360,7 +376,7 @@ Frame 4: Chest rotated to the LEFT, hips and knees still facing forward.
 Anatomically correct hands, feet and joints. No text, logos, arrows or extra objects.
 ```
 
-### `standing_side_crunch` · Ayakta yan karın
+### `standing_side_crunch` · Standing Side Crunch
 
 - **Hatalı dosya:** `standing_side_crunch.webp`, `standing_side_crunch_b.webp`
 - **Sorun:** Bir el belde, diz öne kalkıyor; metin iki eli başın yanında, dizi yanda ister.
@@ -426,7 +442,7 @@ Frame 2: Same pose, pelvis tilted backward: the lower back touches the mat. The 
 Anatomically correct hands, feet and joints. No text, logos, arrows or extra objects.
 ```
 
-### `scapular_retraction` · Kürek kemiği sıkıştırma
+### `scapular_retraction` · Kürek kemiklerini birbirine yaklaştırma
 
 - **Hatalı dosya:** `scapular_retraction.webp`, `scapular_retraction_b.webp`
 - **Sorun:** İki kare neredeyse aynı; önden kürek kemiği hareketi seçilmiyor.
@@ -448,7 +464,7 @@ Frame 2: Same view, shoulder blades clearly drawn together, shoulders not raised
 Anatomically correct hands, feet and joints. No text, logos, arrows or extra objects.
 ```
 
-### `towel_pull_apart` · Havlu açma (izometrik)
+### `towel_pull_apart` · Havluyla izometrik çekiş
 
 - **Hatalı dosya:** `towel_pull_apart_b.webp`
 - **Sorun:** Havlu direnç bandı gibi uzamış; havlu uzamaz.
@@ -470,7 +486,7 @@ Frame 2: Same hand distance (the towel does NOT stretch or get longer), visible 
 Anatomically correct hands, feet and joints. No text, logos, arrows or extra objects.
 ```
 
-### `prone_elbow_row` · Yüzüstü dirsek kürek
+### `prone_elbow_row` · Yüzüstü dirsek çekişi
 
 - **Hatalı dosya:** `prone_elbow_row_b.webp`
 - **Sorun:** İkinci karede kollar başın üstünde uzanıyor; dirseklerin geriye çekildiği kare yok.
@@ -558,7 +574,7 @@ Frame 2: Same pose, lips slightly parted in a gentle exhale, shoulders relaxed.
 Anatomically correct hands, feet and joints. No text, logos, arrows or extra objects.
 ```
 
-### `box_breathing` · Kutu nefes
+### `box_breathing` · Kutu nefesi
 
 - **Hatalı dosya:** `box_breathing.webp`
 - **Sorun:** Kişi ayakta; metin rahatça oturmayı söylüyor.

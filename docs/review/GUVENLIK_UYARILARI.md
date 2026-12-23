@@ -1,6 +1,6 @@
 # Tekrarlanan güvenlik uyarıları
 
-23 Aralık 2026. Aşağıdaki "Öneri" sütunu **uygulanmadı**; onayını bekliyor. Kritik bilgi hiçbir yerde tek kopyasını kaybetmez.
+23 Aralık 2026. U5–U10 onaylandı ve **uygulandı**; son metinler `UX_WRITING_AUDIT_FINAL.md` içinde. U1–U4 ve U11–U14 aynı. Kritik bilgi hiçbir yerde tek kopyasını kaybetmez.
 
 ## Bu turda değişenler (istenen sadeleştirme)
 

@@ -11,9 +11,8 @@ Tek liste budur; öncelik sırasıyla. Son güncelleme: 23 Aralık 2026, dal `fe
 | 1 | **Hesap verisi kararları** (V-1 … V-6, aşağıda) | Senin kararın | `docs/backend/HESAPSIZ_VERI_DENETIMI.md` |
 | 2 | **Sağlık kontrolü karar tablosu.** Sekiz soru, dokuz genel karar; ardından bütün girişlere tek ortak kontrol noktası | Fizyoterapist kararı | `docs/review/SAGLIK_KONTROLU_KARAR_TABLOSU.md` |
 | 3 | **Ağrı sonrası önerilen alternatiflerin klinik uygunluğu** (A3–A9) ve 12 "aynı hareket" grubunun onayı | Fizyoterapist kararı | `SAGLIK_KONTROLU_KARAR_TABLOSU.md` bölüm 4 |
-| 4 | **Tekrarlanan güvenlik uyarıları.** U5–U10 için hazır metinlerin onayı | Senin kararın | `UX_WRITING_AUDIT_FINAL.md`, “Güvenlik uyarıları” |
 | 5 | **Egzersiz onayı.** 86 hareket onaysız. Onaylı 48 hareketin de metni değişti, yeniden okunmalı. Karşılama ve Premium "Fizyoterapist tarafından tasarlandı" diyor | Fizyoterapist | `EXERCISE_CONTENT_AUDIT_FINAL.md`, E2 |
-| 6 | **25 hareketin görselini yenilemek** (6 kritik, 19 orta). Promptlar hazır | Sen + Claude | `EXERCISE_IMAGE_FIXES_FINAL.md` |
+| 6 | **25 hareketin görselini yenilemek**; önce 6 kritik, sonra 19 orta. Promptlar hazır | Sen + Claude | `EXERCISE_IMAGE_FIXES_FINAL.md` |
 | 7 | **Hukuki metinler ve rızalar** (25 madde) | Hukukçu + sen | `docs/legal/HESAPSIZ_KULLANIM_DEGISIKLIK_RAPORU.md` |
 | 8 | **Analytics ve reklam izni, dönüşüm ölçümü** | Senin kararın | `docs/analytics/REKLAM_VE_DONUSUM_INCELEMESI.md` |
 | 9 | **Gerçek telefon testleri** (aşağıdaki liste) | Sen | bu belge |
@@ -74,19 +73,17 @@ Hiçbiri uygulanmadı.
 
 | # | Konu | Ayrıntı |
 |---|---|---|
-| E1 | 97 Türkçe hareket adının toplu onayı | `EXERCISE_CONTENT_AUDIT_FINAL.md` bölüm 1; onaya kadar uygulanmaz |
-| E3–E11 | Tekrar tanımı, seviye, klinik not ve ekipman kararları | Aynı belge, “Senden beklenen kararlar” |
+| E-Ad | `box_squat`, `goblet_box_squat`, `dumbbell_row`, `supported_dumbbell_row` adları; hareket varyasyonlarıyla birlikte | `EXERCISE_CONTENT_AUDIT_FINAL.md` bölüm 1 |
+| E3–E11 | Tekrar tanımı, seviye, klinik not ve ekipman kararları | `EXERCISE_CONTENT_AUDIT_FINAL.md`, “Senden beklenen kararlar” |
 | E12 | Kolay ve zor sıralaması | Aynı belge, bölüm 4 |
 | E13 | Program içeriği; en önemlisi `strength_start` ve `bodyweight_strength` içinde çekme eksikliği | Aynı belge, bölüm 5 |
-| M1–M8 | Kanıt isteyen ifadeler, “yalnızca bu cihazda” metni, iPhone hesap silme metni | `UX_WRITING_AUDIT_FINAL.md` |
+| M1 | “Fizyoterapist tarafından tasarlandı” ifadesi; şimdilik kalıyor, onaylarla birlikte yeniden bakılacak | `UX_WRITING_AUDIT_FINAL.md` |
+| Kamera | Kamera ve sesli koç denetimi | Ayrı iş; başlanmadı |
 
 ### Güvenlik uyarıları
 
 | # | Konu | Öneri |
 |---|---|---|
-| U5–U7 | Önizleme, program ve hareket ayrıntısında aynı uzun metin | Kısalt; programda kaldırılabilir |
-| U8 | Özel seans oluşturma | Yalnız ısınma bilgisi kalsın |
-| U9–U10 | Önizlemedeki ve bilgi penceresindeki kamera açıklaması | Ağrı cümlesi çıkabilir |
 | U-Ek | Duraklatmadan kalkan "Ağrı ya da baş dönmesi hissedersen dur." | Baş dönmesi ağrı penceresinde yazılı; geri istenirse eklenir |
 
 ## Gerçek telefonda doğrulanacaklar
@@ -115,6 +112,9 @@ Hiçbiri uygulanmadı.
 ## Tamamlananlar
 
 **23 Aralık 2026**
+- [x] Onaylanan 87 Türkçe hareket adı; eski adlarla arama sürüyor
+- [x] Kilo yedeği, ölçülü güvenlik ifadeleri, kamera ve uyku metinleri, gerçek sürüm (M2–M8)
+- [x] Güvenlik uyarılarının sadeleşmesi (U5–U10)
 - [x] 134 hareketin açıklaması, 24 programın metni ve arayüz metinleri dört dilde denetlendi; aramaya eski ve yeni adlar eklendi
 - [x] 134 hareketin bütün görselleri incelendi; yenilenecekler listelendi
 - [x] Hesaba gitmemiş kayıtlar üç hesap sınırı nedeniyle silinmez (D2)
