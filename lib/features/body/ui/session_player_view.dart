@@ -32,6 +32,10 @@ class SessionPlayerView extends StatefulWidget {
   final VoidCallback onPause;
   final VoidCallback onVoice;
   final VoidCallback onCoach;
+
+  /// Üstteki "Adım x / y": oynatıcıdaki sıradan asıl seanstaki yere. Yarım
+  /// seansa devamda numaralar asıl seansınkidir (ör. 3/8, 1/6 değil).
+  final (int, int) Function(int index)? stepOf;
   const SessionPlayerView({
     super.key,
     required this.player,
@@ -42,6 +46,7 @@ class SessionPlayerView extends StatefulWidget {
     required this.onPause,
     required this.onVoice,
     required this.onCoach,
+    this.stepOf,
   });
 
   static const barHeight = 52.0;
@@ -136,7 +141,10 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text('ev.player.step'.tr(args: ['${c.itemIndex + 1}', '${c.items.length}']), style: GlassType.strong(16)),
+                Builder(builder: (_) {
+                  final (n, of) = widget.stepOf?.call(c.itemIndex) ?? (c.itemIndex + 1, c.items.length);
+                  return Text('ev.player.step'.tr(args: ['$n', '$of']), style: GlassType.strong(16));
+                }),
                 Text('ev.block.${c.item.block.name}'.tr(), style: EvenlyText.small.copyWith(color: GlassColors.textSoft)),
               ],
             ),

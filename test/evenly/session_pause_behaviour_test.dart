@@ -137,6 +137,30 @@ void main() {
   });
   tearDown(() => CoachLauncher.debugPlatform = null);
 
+  testWidgets('yarım seansa devamda adım numarası asıl seansınkidir (3/5, 1/3 değil)', (t) async {
+    final s = _session(['squat', 'glute_bridge', 'calf_raise', 'squat', 'glute_bridge']);
+    final p = ResumePoint(
+      key: 'journey|3|test',
+      programId: s.programId,
+      sessionIndex: s.sessionIndex,
+      title: s.title,
+      items: s.items,
+      itemIndex: 2,
+      seconds: 120,
+      workSeconds: 60,
+      completedItems: 2,
+      savedAt: DateTime.now(),
+    );
+    final run = ResumeRun.build(p, DateTime.now())!;
+    expect(run.items.length, 3);
+    await pumpUx(t, SessionPlayerScreen(session: p.session, resume: run), access: EvenlyAccess(premium: true));
+    await t.pump(const Duration(milliseconds: 50));
+    await t.pump(const Duration(milliseconds: 50));
+    expect(find.text('ev.player.step'.tr(args: ['3', '5'])), findsOneWidget);
+    expect(find.text('ev.player.step'.tr(args: ['1', '3'])), findsNothing);
+    await t.pumpWidget(const SizedBox());
+  });
+
   testWidgets('duraklatmada tempo sayacı ve ses durur; devamda kaldığı sayıdan sürer', (t) async {
     await _open(t);
     await _wait(t, 10);

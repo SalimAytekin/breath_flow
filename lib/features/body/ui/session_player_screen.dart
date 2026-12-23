@@ -807,7 +807,15 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       onPause: _openPause,
       onVoice: _toggleVoice,
       onCoach: _toggleCoach,
+      stepOf: _resumeStep,
     );
+  }
+
+  /// Devamda adım numarası asıl seanstan: ısınma adımları kalınan yeri gösterir.
+  (int, int) Function(int)? get _resumeStep {
+    final run = widget.resume;
+    if (run == null) return null;
+    return (i) => (run.sourceItem(i) + 1, run.point.items.length);
   }
 
   String _setLine(SessionPlayerController c) {
