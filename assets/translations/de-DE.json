@@ -1731,7 +1731,8 @@
       "makePlan": "Meinen Plan erstellen",
       "goalsSubEdit": "Wähle bis zu 3 Ziele. Das erste hat Vorrang.",
       "daysCount": "An wie vielen Tagen pro Woche möchtest du trainieren?",
-      "daysSuggest": "Vorgeschlagene Tage: {}. Du kannst sie später ändern."
+      "daysSuggest": "Vorgeschlagene Tage: {}. Du kannst sie später ändern.",
+      "moreBelow": "Weitere Fragen unten"
     },
     "today": {
       "morning": "Guten Morgen",

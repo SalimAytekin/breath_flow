@@ -1731,7 +1731,8 @@
       "makePlan": "Crear mi plan",
       "goalsSubEdit": "Elige hasta 3 objetivos. El primero será tu prioridad.",
       "daysCount": "¿Cuántos días a la semana quieres entrenar?",
-      "daysSuggest": "Días sugeridos: {}. Puedes cambiarlos después."
+      "daysSuggest": "Días sugeridos: {}. Puedes cambiarlos después.",
+      "moreBelow": "Más preguntas abajo"
     },
     "today": {
       "morning": "Buenos días",

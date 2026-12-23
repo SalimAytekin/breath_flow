@@ -1749,7 +1749,8 @@
       "makePlan": "Planımı oluştur",
       "goalsSubEdit": "En fazla 3 hedef seç. İlk seçtiğin önceliğin olur.",
       "daysCount": "Haftada kaç gün çalışmak istersin?",
-      "daysSuggest": "Önerilen günler: {}. Günleri sonra değiştirebilirsin."
+      "daysSuggest": "Önerilen günler: {}. Günleri sonra değiştirebilirsin.",
+      "moreBelow": "Aşağıda başka sorular var"
     },
     "today": {
       "morning": "Günaydın",

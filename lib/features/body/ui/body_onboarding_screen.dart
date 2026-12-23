@@ -104,6 +104,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   @override
   void dispose() {
     _content?.removeListener(_contentChanged);
+    _safetyScroll.dispose();
     _page.dispose();
     super.dispose();
   }
@@ -302,7 +303,8 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     Navigator.of(context).push(EvPageRoute(builder: (_) => FullPlanScreen(data: d)));
   }
 
-  Widget _frame({required String title, String? sub, required List<Widget> children}) => ListView(
+  Widget _frame({required String title, String? sub, required List<Widget> children, ScrollController? controller}) => ListView(
+    controller: controller,
     padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 22, EvenlySpace.page, 32),
     children: [
       Semantics(header: true, child: WordText(title, style: GlassType.greeting)),
@@ -549,11 +551,25 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     ],
   );
 
-  Widget _safetyStep() => SeenToEnd(
+  /// Sağlık soruları uzun: sona inilmediyse altta "aşağıda başka sorular var"
+  /// ipucu durur; dokununca liste aşağı kayar.
+  final _safetyScroll = ScrollController();
+
+  void _scrollSafety() {
+    if (!_safetyScroll.hasClients) return;
+    final p = _safetyScroll.position;
+    final to = (p.pixels + p.viewportDimension * 0.8).clamp(0.0, p.maxScrollExtent);
+    evReduceMotion(context) ? _safetyScroll.jumpTo(to) : _safetyScroll.animateTo(to, duration: const Duration(milliseconds: 380), curve: Curves.easeOutCubic);
+  }
+
+  Widget _safetyStep() => Stack(
+    children: [
+      Positioned.fill(child: SeenToEnd(
     onEnd: () {
       if (mounted && !_screenSeen) setState(() => _screenSeen = true);
     },
     child: _frame(
+      controller: _safetyScroll,
       title: 'ev.onb.safetyTitle'.tr(),
       children: [
         for (final k in ['ev.onb.safety1', 'ev.onb.safety2', 'ev.onb.safety3'])
@@ -577,6 +593,35 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
         ),
       ],
     ),
+      )),
+      if (!_screenSeen)
+        Positioned(
+          left: 20,
+          right: 20,
+          bottom: 10,
+          child: Center(
+            child: Semantics(
+              button: true,
+              child: GlassTouch(
+                borderRadius: BorderRadius.circular(22),
+                onTap: _scrollSafety,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  decoration: BoxDecoration(color: EvenlyColors.surface.withValues(alpha: 0.94), borderRadius: BorderRadius.circular(22), border: Border.all(color: GlassColors.mint.withValues(alpha: 0.5))),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Flexible(child: Text('ev.onb.moreBelow'.tr(), style: GlassType.strong(15).copyWith(color: EvenlyColors.text), textAlign: TextAlign.center)),
+                      const SizedBox(width: 6),
+                      const Icon(Icons.keyboard_arrow_down_rounded, color: GlassColors.mint, size: 22),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+    ],
   );
 
   void _toggleDay(int d) => setState(() {
