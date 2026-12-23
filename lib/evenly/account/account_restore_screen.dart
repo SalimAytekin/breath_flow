@@ -19,6 +19,7 @@ class AccountRestoreScreen extends StatelessWidget {
     final phase = account.phase;
     final (title, body) = switch (phase) {
       AccountPhase.askGuest => ('ev.restore.askTitle', 'ev.restore.askBody'),
+      AccountPhase.askHealth => ('ev.restore.healthTitle', 'ev.restore.healthBody'),
       AccountPhase.failed => ('ev.restore.failTitle', 'ev.restore.failBody'),
       _ => ('ev.restore.title', 'ev.restore.body'),
     };
@@ -34,6 +35,17 @@ class AccountRestoreScreen extends StatelessWidget {
             EvButton('ev.restore.keep'.tr(), onPressed: () => account.answerGuest(keep: true)),
             const SizedBox(height: 8),
             EvButton('ev.restore.drop'.tr(), kind: EvButtonKind.secondary, onPressed: () => account.answerGuest(keep: false)),
+            const SizedBox(height: 4),
+            EvTextButton('ev.restore.signOut'.tr(), onPressed: onSignOut),
+          ],
+        ),
+        AccountPhase.askHealth => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            EvButton('ev.restore.healthKeep'.tr(), onPressed: () => account.answerHealth(keep: true)),
+            const SizedBox(height: 8),
+            EvButton('ev.restore.healthDrop'.tr(), kind: EvButtonKind.secondary, onPressed: () => account.answerHealth(keep: false)),
             const SizedBox(height: 4),
             EvTextButton('ev.restore.signOut'.tr(), onPressed: onSignOut),
           ],
@@ -64,7 +76,7 @@ class AccountRestoreScreen extends StatelessWidget {
                   Text(title.tr(), style: GlassType.hero),
                   const SizedBox(height: 10),
                   Text(body.tr(), style: GlassType.body.copyWith(fontSize: 16)),
-                  if (phase != AccountPhase.askGuest && phase != AccountPhase.failed) ...[
+                  if (phase == AccountPhase.restoring || phase == AccountPhase.idle) ...[
                     const SizedBox(height: 26),
                     const SizedBox.square(dimension: 26, child: CircularProgressIndicator(strokeWidth: 2.6, color: GlassColors.mint)),
                   ],

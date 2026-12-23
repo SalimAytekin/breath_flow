@@ -113,7 +113,7 @@ class DatedCloudSync<T> {
   Future<bool> _syncOnce(List<T> Function() current, void Function(List<T>) apply) async {
     if (!signedIn) return false;
     final raw = await cloud()!.loadCollection(collection);
-    if (raw == null) return false;
+    if (raw == null || !signedIn) return false; // okunamadı ya da bu sırada çıkış yapıldı
     final remote = <String, SyncState<T>>{};
     raw.forEach((id, data) {
       final s = decodeRemote(data);

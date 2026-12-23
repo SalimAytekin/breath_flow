@@ -29,6 +29,8 @@ class _Sync extends AccountSync {
   @override
   Future<void> answerGuest({required bool keep}) async => calls.add('keep=$keep');
   @override
+  Future<void> answerHealth({required bool keep}) async => calls.add('health=$keep');
+  @override
   Future<void> retry() async => calls.add('retry');
 }
 
@@ -37,7 +39,7 @@ void main() {
 
   for (final l in const [Locale('tr', 'TR'), Locale('en', 'US'), Locale('de', 'DE'), Locale('es', 'ES')]) {
     testWidgets('${l.languageCode}: soru ve hata ekranı 320 genişlikte eksiksiz', (t) async {
-      for (final p in [AccountPhase.askGuest, AccountPhase.failed, AccountPhase.restoring]) {
+      for (final p in [AccountPhase.askGuest, AccountPhase.askHealth, AccountPhase.failed, AccountPhase.restoring]) {
         final s = _Sync(p);
         var out = 0;
         await pumpUx(
@@ -58,6 +60,11 @@ void main() {
           await t.tap(find.text('ev.restore.drop'.tr()));
           await t.tap(find.text('ev.restore.signOut'.tr()));
           expect((s.calls.join(','), out), ('keep=true,keep=false', 1));
+        }
+        if (p == AccountPhase.askHealth) {
+          await t.tap(find.text('ev.restore.healthKeep'.tr()));
+          await t.tap(find.text('ev.restore.healthDrop'.tr()));
+          expect((s.calls.join(','), out), ('health=true,health=false', 0));
         }
         if (p == AccountPhase.failed) {
           await t.tap(find.text('ev.restore.retry'.tr()));

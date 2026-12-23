@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/storage/local_owner.dart';
 import '../../features/body/application/body_state.dart';
 import '../../features/body/ui/body_labels.dart' show elapsedLabel;
 import '../../models/breathing_exercise.dart';
@@ -28,6 +29,10 @@ class MindSummaryScreen extends StatefulWidget {
 }
 
 class _MindSummaryScreenState extends State<MindSummaryScreen> {
+  /// Ekran açıldığında telefondaki kişi; hesap değişirse sonuç kimseye yazılmaz.
+  final int _epoch = LocalOwner.epoch.value;
+  bool get _mine => _epoch == LocalOwner.epoch.value;
+
   bool get _counts => MindSummaryScreen.counts(widget.seconds);
 
   @override
@@ -35,6 +40,7 @@ class _MindSummaryScreenState extends State<MindSummaryScreen> {
     super.initState();
     if (_counts) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!_mine) return;
         context.read<BodyProgress>().recordSession(
           SessionRecord(at: DateTime.now(), title: widget.exercise.name, seconds: widget.seconds, exercises: 1, kind: SessionRecord.kindMind),
         );

@@ -4,11 +4,15 @@ import 'evenly/theme/evenly_theme.dart';
 import 'evenly/access/evenly_access.dart';
 import 'evenly/account/account_gate_screen.dart';
 import 'evenly/account/account_restore_screen.dart';
+import 'evenly/account/owner_change_guard.dart';
 import 'evenly/sync/account_sync.dart';
 import 'evenly/assets/evenly_assets.dart';
 import 'features/coach/application/coach_history.dart';
 import 'features/coach/application/coach_telemetry.dart';
 import 'evenly/sync/evenly_cloud_backup.dart';
+import 'evenly/sync/personal_prefs.dart';
+import 'features/body/application/journey_reminder.dart';
+import 'features/body/ui/coach_message_widgets.dart' show applyJourneyReminder;
 import 'services/user_data_sync_service.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'features/body/data/body_content.dart';
@@ -219,6 +223,13 @@ class MyApp extends StatelessWidget {
             final sleep = context.read<SleepProvider>();
             final journal = context.read<JournalProvider>();
             return AccountSync(
+              personal: PersonalPrefs(
+                cancelReminders: NotificationService.instance.cancelAllReminders,
+                scheduleReminders: () async {
+                  if (!context.mounted) return;
+                  await applyJourneyReminder(context, await JourneyReminderPrefs.load());
+                },
+              ),
               onClaim: (uid) => UserDataSyncService.claimedUid = uid,
               backup: EvenlyCloudBackup(
                 cloud: () => UserDataSyncService(),
@@ -258,7 +269,13 @@ class MyApp extends StatelessWidget {
             theme: AppTheme.lightTheme,
             darkTheme: AppTheme.darkTheme,
             themeMode: themeProvider.themeMode,
-            home: const AppInitializer(),
+            // Hesap değişince açık ekranlar kapanır; hesap silme ekranı kendisi kapanır.
+            home: Builder(
+              builder: (context) => OwnerChangeGuard(
+                skip: () => context.read<AccountSync>().deleting,
+                child: const AppInitializer(),
+              ),
+            ),
             debugShowCheckedModeBanner: false,
             // 📱 Responsive tasarım - Sistem yazı boyutunu sınırla
             builder: (context, child) {
@@ -440,6 +457,8 @@ class _AppInitializerState extends State<AppInitializer> {
     if (auth.isSignedIn && (!account.isClaimedBy(auth.uid) || account.phase != AccountPhase.idle)) {
       return AccountRestoreScreen(account: account, onSignOut: auth.signOut);
     }
+    // Çıkış yapıldı, telefondaki kopya temizleniyor: bitmeden kimseye gösterilmez.
+    if (!auth.isSignedIn && account.claimedUid != null) return const BeautifulSplashScreen();
     if (!auth.isSignedIn && account.signedOut && !_debugSkipAccount) {
       return AccountGateScreen(login: true, onBack: account.startFresh, onDebugSkip: kDebugMode ? () => setState(() => _debugSkipAccount = true) : null);
     }

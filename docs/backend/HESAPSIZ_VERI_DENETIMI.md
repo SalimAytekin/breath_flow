@@ -1,7 +1,64 @@
 # Hesapsız kullanım: veri kaybı ve karışma denetimi (2026-12-23)
 
 Kod okundu, mevcut 23 hesap testi incelendi ve şüpheli noktalar geçici bir testle denendi (test depoya eklenmedi).
-Gerçek telefonda ve gerçek Firebase'de denenmedi. **Kod değiştirilmedi.**
+Gerçek telefonda ve gerçek Firebase'de denenmedi.
+
+**Güncelleme (aynı gün): V1–V4 düzeltildi.** Aşağıdaki "Bulunan açıklar" bölümü düzeltmeden önceki durumu anlatır.
+
+## Düzeltme
+
+Kod: `lib/evenly/sync/personal_prefs.dart`, `account_sync.dart`, `lib/core/storage/local_owner.dart`,
+`lib/evenly/account/owner_change_guard.dart`. Testler: `test/sync/account_isolation_test.dart`,
+`test/evenly/account_switch_workout_test.dart`.
+
+- Kişiye özel yerel kayıtların **tek listesi** var. Çıkışta telefondan kalkar, sahibinin telefon içi kasasına girer ve yalnız
+  o hesap geri girince döner. Kasa yedeğe ve hesaba gitmez.
+- Kapsam: yarım seans, ağrı işaretleri, sağlık kontrolü sonucu, hatırlatma (kurulu bildirimler dahil), ses karışımları,
+  ertelenen test, nefes görseli, koç sesi, görülen tanıtımlar, eski AI Fitness kayıtları.
+- Yarım seansın sahibi kaydın içinde yazılı; başkasına gösterilmez. Antrenman açıkken hesap değişirse kalınan yer sahibine
+  yazılır, ekran kapanır, sonraki kişinin geçmişine hiçbir şey girmez.
+- Ağrı işaretlerine yeni bir süre konmadı: plandaki 14 günlük etki ve 600 kayıtlık sınır aynı.
+
+| Senaryo | Sonuç (otomatik test) |
+|---|---|
+| A → çıkış → B | B temiz başlar; A'nın hiçbir kaydı görünmez |
+| A → çıkış → tekrar A | Ağrı işaretleri, sağlık sonucu ve bütün ayarlar döner; kayıt çoğalmaz |
+| Misafir → yeni hesap | Hepsi bu kişinin sayılır ve hesabında sürer; ağrı işaretleri ve sağlık sonucu hesaba gitmez |
+| Misafir → mevcut hesap | Önce antrenmanlar, sonra **ayrıca** ölçüler ve ağrı işaretleri sorulur. Sağlık kontrolü sonucu hiçbir durumda geçmez |
+| Kapatıp açma | Her şey yerinde |
+| Çevrimdışı | İnternetsiz çıkışta da saklanır; girişte hesap doğrulanınca döner |
+| Yarım antrenmanda hesap değişimi | Seans A'da kalır, B'nin geçmişi boş |
+| Hesap silme | Kasada, ayarlarda ve sahipsiz kayıtlarda iz kalmaz; başka hesabın bekleyen kaydına dokunulmaz |
+
+## Veri kaybına yol açabilecek geçiş kararları
+
+| # | Karar | Kaybolan | Neden |
+|---|---|---|---|
+| G1 | Güncellemeden önce yarım kalmış seans silinir | O gün "Devam et" çıkmaz; yapılan bölüm geçmişte durur | Kimin olduğu bilinmiyor |
+| G2 | Eski test ertelemesi silinir | Test yeniden önerilir | Aynı |
+| G3 | Eski karışım, hatırlatma, nefes görseli ve koç sesi çalışmaya devam eder, ama **ilk hesap değişiminde kenara kaldırılır**; aynı kişi dönse de geri gelmez. Değiştirilen ya da yeni eklenen kayıt sahibine yazılır | Eski karışımlar ve hatırlatma | Kimin olduğu bilinmiyor; telefonda `unowned_v1` dosyasında durur, kimseye gösterilmez |
+| G4 | Misafir mevcut hesaba girince yarım seansı, test ertelemesi ve sağlık sonucu geçmez | Yarım seansın devamı | Misafirin planına bağlı; hesabın planını ilerletmemeli |
+| G5 | Ölçü ve ağrı sorusuna "Hayır" | Misafirin ölçüleri ve ağrı işaretleri | Düğmede "bu telefondan sil" yazıyor |
+| G6 | Telefonda en çok 3 hesabın kasası durur | Dördüncü hesapta en eski hesabın ağrı işaretleri, ayarları ve rızasız ölçüleri | Mevcut sınır; başkalarının sağlık verisi sınırsız birikmesin |
+| G7 | Hesap silinince sahipsiz kayıtlar da silinir | G3'te kenara kaldırılanlar | Silinen kişiye ait olabilir |
+
+Güncellemeden **önce** başka birinin geçmişine yazılmış bir seans varsa sonradan ayırt edilemez.
+
+**Kararın gerekenler:** kasa sınırı 3 mü kalsın; kasadaki sağlık verisi bir süre sonra (ör. 90 gün) silinsin mi? Bugün süre yok.
+
+## Bu incelemede bulunan başka noktalar (düzeltilmeyenler)
+
+| # | Bulgu | Önem |
+|---|---|---|
+| Y1 | Kilo, boy, doğum yılı ve cinsiyet telefonun ayar dosyasında; Android ve iOS'un **kendi telefon yedeğine** girebilir. Ağrı işaretleri ve sağlık sonucu girmez | Orta; gizlilik metniyle birlikte karar |
+| Y2 | Uyku ve günlük kasaya konmuyor. İnternetsiz yazılıp eşitlenmeden çıkış yapılırsa kaybolabilir; Firestore'un bekleyen yazmasına bağlı, telefonda denenmeli | Orta |
+| Y3 | Tanıtım Premium teklifinin "gösterildi" bilgisi telefon başına; ikinci kişi teklifi görmeyebilir. Premium kuralı olduğu için dokunulmadı | Düşük |
+| Y4 | Hesapsız antrenman hakkı ve ilk antrenman ölçümü telefon başına; bilerek böyle | Bilgi |
+
+Bu sırada dört açık daha kapatıldı: internetsizken bitmeyen hesap yazması çıkış temizliğini bekletebiliyor, önceki kişinin
+verisi ekranda kalabiliyordu; artık bekleme sınırlı ve temizlik bitene kadar açılış ekranı görünür. Oturumun süresi uygulama
+kapalıyken dolduysa temizlik hiç çalışmayabiliyordu; artık çalışır. Yarım seanstaki ağrı bilgisi telefon yedeğine giren dosyadaydı, ayrıldı; önceki kişinin
+haftalık etkinlik yedeği (`weekly_activities_backup`) sonraki kişiye geri yüklenebiliyordu, artık siliniyor.
 
 ## Sonuç
 Ana kayıtlar (plan, antrenman geçmişi, kilo, sağlık sonucu, kamera geçmişi, uyku, günlük, favoriler) karışmıyor.
@@ -50,5 +107,5 @@ hesabın planı geri geldi, kilosu gelmedi.
 - Hesapsız hak cihaz başına sayılır; uygulama verisi silinirse yeniden başlar.
 - `UserPreferencesProvider.resetAllData()` cihazdaki **her şeyi** siler. Hiçbir yerden çağrılmıyor, ama bağlanırsa riskli; kaldırılmalı.
 
-## Önerilen sıra
-V1 yayından önce. V3 ve V4 aynı küçük değişiklikte. V2 için karar gerekli. V5 beklemeye uygun.
+## Kalan
+V5 (karar G6) ve V6.

@@ -18,6 +18,10 @@ class UserDataSyncService implements CloudStore {
   factory UserDataSyncService() => _instance;
   UserDataSyncService._internal();
 
+  /// İnternet yokken Firestore yazması bitmez (kuyrukta bekler, sonra gider).
+  /// Çıkış ve giriş işlemleri buna takılmasın diye beklemeye sınır konur.
+  static const writeTimeout = Duration(seconds: 8);
+
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
@@ -54,6 +58,7 @@ class UserDataSyncService implements CloudStore {
     if (uid == null) return null;
     try {
       final snap = await _usersRef.doc(uid).collection(collection).get();
+      if (_currentUserId != uid) return null; // okurken hesap değişti
       return {for (final d in snap.docs) d.id: d.data()};
     } catch (e) {
       debugPrint('❌ $collection okunamadı: $e');
@@ -74,7 +79,7 @@ class UserDataSyncService implements CloudStore {
         for (final e in entries.skip(i).take(_batchSize)) {
           batch.set(ref.doc(e.key), e.value, SetOptions(merge: true));
         }
-        await batch.commit();
+        await batch.commit().timeout(writeTimeout);
       }
       return true;
     } catch (e) {
@@ -89,6 +94,7 @@ class UserDataSyncService implements CloudStore {
     if (uid == null) return (false, null);
     try {
       final d = await _usersRef.doc(uid).collection(collection).doc(id).get();
+      if (_currentUserId != uid) return (false, null); // okurken hesap değişti
       return (true, d.exists ? d.data() : null);
     } catch (e) {
       debugPrint('❌ $collection/$id okunamadı: $e');
@@ -101,7 +107,7 @@ class UserDataSyncService implements CloudStore {
     final uid = _currentUserId;
     if (uid == null || !isUserLoggedIn) return false;
     try {
-      await _usersRef.doc(uid).collection(collection).doc(id).set(data);
+      await _usersRef.doc(uid).collection(collection).doc(id).set(data).timeout(writeTimeout);
       return true;
     } catch (e) {
       debugPrint('❌ $collection/$id yazılamadı: $e');
@@ -125,7 +131,7 @@ class UserDataSyncService implements CloudStore {
           .doc(_currentUserId)
           .collection('preferences')
           .doc('current')
-          .set(data.toFirestore(), SetOptions(merge: true));
+          .set(data.toFirestore(), SetOptions(merge: true)).timeout(writeTimeout);
       
       debugPrint('✅ Tercihler senkronize edildi');
     } catch (e) {
@@ -186,7 +192,7 @@ class UserDataSyncService implements CloudStore {
           .doc(_currentUserId)
           .collection('stats')
           .doc('current')
-          .set(data.toFirestore(), SetOptions(merge: true));
+          .set(data.toFirestore(), SetOptions(merge: true)).timeout(writeTimeout);
       
       debugPrint('✅ İstatistikler senkronize edildi');
     } catch (e) {
@@ -229,7 +235,7 @@ class UserDataSyncService implements CloudStore {
           .doc(_currentUserId)
           .collection('favorites')
           .doc('current')
-          .set(data.toFirestore(), SetOptions(merge: true));
+          .set(data.toFirestore(), SetOptions(merge: true)).timeout(writeTimeout);
       
       debugPrint('✅ Favoriler senkronize edildi');
     } catch (e) {
@@ -280,7 +286,7 @@ class UserDataSyncService implements CloudStore {
         batch.set(docRef, activity.toJson(), SetOptions(merge: true));
       }
 
-      await batch.commit();
+      await batch.commit().timeout(writeTimeout);
       debugPrint('✅ Haftalık aktiviteler senkronize edildi (${activities.length} kayıt)');
     } catch (e) {
       debugPrint('❌ Aktivite senkronizasyon hatası: $e');
@@ -335,7 +341,7 @@ class UserDataSyncService implements CloudStore {
         batch.set(docRef, entry.toJson(), SetOptions(merge: true));
       }
 
-      await batch.commit();
+      await batch.commit().timeout(writeTimeout);
       debugPrint('✅ Uyku kayıtları senkronize edildi (${entries.length} kayıt)');
     } catch (e) {
       debugPrint('❌ Uyku senkronizasyon hatası: $e');
@@ -397,7 +403,7 @@ class UserDataSyncService implements CloudStore {
           .doc(_currentUserId)
           .collection('premium')
           .doc('status')
-          .set(data, SetOptions(merge: true));
+          .set(data, SetOptions(merge: true)).timeout(writeTimeout);
       
       // 2️⃣ Ana user dokümanını da güncelle (isPremium field)
       await _usersRef
@@ -562,7 +568,7 @@ class UserDataSyncService implements CloudStore {
         batch.set(docRef, entry.toFirestore(), SetOptions(merge: true));
       }
 
-      await batch.commit();
+      await batch.commit().timeout(writeTimeout);
       debugPrint('✅ Günlük kayıtları senkronize edildi (${entries.length} kayıt)');
     } catch (e) {
       debugPrint('❌ Günlük senkronizasyon hatası: $e');

@@ -9,116 +9,11 @@ import 'package:breathe_flow/evenly/sync/evenly_backup_merge.dart';
 import 'package:breathe_flow/evenly/sync/evenly_cloud_backup.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
-import 'package:breathe_flow/features/body/domain/journey_v2/performance.dart';
-import 'package:breathe_flow/features/coach/application/coach_history.dart';
 import 'package:breathe_flow/providers/auth_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../support/fake_cloud_store.dart';
-
-/// Gerçek depo gibi: bağlanmamış cihaz hesaba yazamaz.
-class GatedCloud extends FakeCloudStore {
-  String? claimed;
-  @override
-  bool get isUserLoggedIn => uid != null && uid == claimed;
-  @override
-  Future<bool> writeDoc(String c, String id, Map<String, dynamic> d) async {
-    expect(isUserLoggedIn, isTrue, reason: 'bağlanmadan hesaba yazıldı');
-    return super.writeDoc(c, id, d);
-  }
-
-  Map<String, dynamic>? doc(String uid, String id) {
-    final raw = data['$uid/evenly']?[id]?['json'] as String?;
-    if (raw == null) return null;
-    final v = jsonDecode(raw);
-    return v is Map<String, dynamic> ? v : {'list': v};
-  }
-}
-
-/// Uyku/günlük gibi hesaba bağlı başka bir küme.
-class Diary {
-  List<String> rows = [];
-  int clears = 0;
-}
-
-/// Telefon: kalıcı deposu [open] ile yeniden açılınca (uygulama kapanıp açılınca) durur.
-class Phone {
-  final GatedCloud cloud;
-  Map<String, Object> prefs = {};
-  Map<String, String> files = {};
-  final Diary diary = Diary();
-  late BodyProgress progress;
-  late BodyProfile profile;
-  late CoachHistory coach;
-  late AccountSync sync;
-  Phone(this.cloud);
-
-  Future<void> open() async {
-    SharedPreferences.setMockInitialValues(prefs);
-    DeviceOnlyStore.resetForTest(memoryStore: files);
-    cloud.claimed = null;
-    progress = BodyProgress();
-    profile = BodyProfile();
-    coach = CoachHistory();
-    await Future.wait([progress.ready, profile.ready, coach.ready]);
-    sync = AccountSync(
-      onClaim: (u) => cloud.claimed = u,
-      backup: EvenlyCloudBackup(cloud: () => cloud, progress: progress, profile: profile, coach: coach, debounce: const Duration(days: 1))..attach(),
-      scopes: [
-        AccountScope(sync: () async {}, clear: () async => {diary.rows = [], diary.clears++}, hasData: () => diary.rows.isNotEmpty),
-      ],
-    );
-    await sync.ready;
-  }
-
-  /// Telefonu bırak (başka telefona geç ya da uygulamayı kapat).
-  Future<void> leave() async {
-    await Future<void>.delayed(const Duration(milliseconds: 5));
-    final p = await SharedPreferences.getInstance();
-    prefs = {for (final k in p.getKeys()) 'flutter.$k': p.get(k)!};
-    sync.backup.dispose();
-  }
-
-  Future<void> restart() async {
-    await leave();
-    await open();
-  }
-
-  Future<void> onboard({List<Goal> goals = const [Goal.posture], int minutes = 45, Set<Equipment> eq = const {Equipment.dumbbell}}) async {
-    profile
-      ..goals = List.of(goals)
-      ..minutes = minutes
-      ..equipment = Set.of(eq)
-      ..onboardingDone = true;
-    await profile.save();
-    await progress.startJourney();
-    await progress.setScreening('clear');
-  }
-
-  Future<void> workout(int index, {DateTime? at, bool pain = false}) async {
-    final t = at ?? DateTime.now().add(Duration(minutes: ++_tick));
-    await progress.recordSession(
-      SessionRecord(at: t, title: 'Seans', programId: BodyProgress.journeyId, sessionIndex: index, seconds: 900, exercises: 6),
-    );
-    await progress.recordExerciseLogs([
-      ExerciseLog(at: t, exerciseId: 'x$index', index: index, setsPlanned: 2, setsDone: 2, target: 10, done: 10, discomfort: pain),
-    ]);
-  }
-
-  Future<void> login(String uid, {bool isNew = false}) async {
-    cloud.uid = uid;
-    await sync.onLogin(uid, isNew: isNew);
-  }
-
-  Future<void> logout({bool deleted = false}) async {
-    cloud.uid = null;
-    await sync.onLogout(deleted: deleted);
-  }
-}
-
-/// Seanslar dakikalar arayla (aynı milisaniye tek kayıt sayılır).
-var _tick = 0;
+import '../support/phone.dart';
 
 DateTime d(int day) => DateTime(2026, 11, day, 9);
 
@@ -308,6 +203,8 @@ void main() {
       await b.profile.setWeight(78);
       await b.login('eski');
       await b.sync.answerGuest(keep: true);
+      expect(b.sync.phase, AccountPhase.askHealth, reason: 'ölçüler ayrıca sorulur');
+      await b.sync.answerHealth(keep: true);
       expect(b.progress.history, hasLength(4));
       expect((b.progress.journeyIndex, b.progress.journeyAt), (3, a.progress.journeyAt));
       expect(b.profile.minutes, 45);

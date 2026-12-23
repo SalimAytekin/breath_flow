@@ -157,7 +157,7 @@ void main() {
       expect(cloudJson(cloud, 'progress')['history'], hasLength(1));
     });
 
-    test('çıkışta ilerleme silinir; yazılamamış değişiklik varsa saklanır', () async {
+    test('çıkışta ilerleme silinir; yazılamamış değişiklik sahibine saklanır', () async {
       final cloud = FakeCloudStore();
       final d = Device(cloud)..backup.attach();
       await d.progress.recordSession(session(t(1)));
@@ -174,10 +174,11 @@ void main() {
       await d.progress.recordSession(session(t(2)));
       await Future<void>.delayed(const Duration(milliseconds: 10));
       await d.backup.onLogout();
-      expect(d.progress.history, hasLength(2), reason: 'hesaba yazılmadı, silinmemeli');
+      expect(d.progress.history, isEmpty, reason: 'sonraki kişi görmez; cihaz içi kasada bekler (depo yazılamasa da)');
 
       cloud.online = true;
       await d.backup.onLogin();
+      expect(d.progress.history, hasLength(2), reason: 'hesaba yazılmadı, kaybolmamalı');
       expect(cloudJson(cloud, 'progress')['history'], hasLength(2));
       d.backup.dispose();
     });

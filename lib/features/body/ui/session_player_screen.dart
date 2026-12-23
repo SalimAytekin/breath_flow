@@ -9,6 +9,7 @@ import 'package:provider/provider.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../../core/analytics/analytics_service.dart';
+import '../../../core/storage/local_owner.dart';
 import '../../../evenly/account/guest_mode.dart';
 import '../../../evenly/intro/ev_intros.dart';
 import '../domain/body_models.dart' show Exercise;
@@ -159,6 +160,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   @override
   void initState() {
     super.initState();
+    LocalOwner.addOpen(_saveOpen);
     _progress = context.read<BodyProgress>();
     _guest = GuestMode.isGuest(context);
     _isWorkout = GuestMode.isWorkout(context, widget.session);
@@ -422,6 +424,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   void _onChange() {
     if (_c.phase == PlayerPhase.done && !_navigated) {
       _navigated = true;
+      if (!_mine) return; // hesap değişti: kimsenin geçmişine yazılmaz
       final run = widget.resume;
       final sessionDone = run == null ? _c.completedItems : run.point.completedItems + run.completedOfSession(_c);
       final full = !_stoppedForSafety && sessionDone >= widget.session.items.length;
@@ -479,10 +482,17 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
 
   String get _resumeKey => widget.resume?.point.key ?? ResumePoint.keyOf(widget.session);
 
+  /// Seans başladığında telefondaki kişi; hesap değişirse bu seans artık yazılmaz.
+  final int _epoch = LocalOwner.epoch.value;
+  bool get _mine => _epoch == LocalOwner.epoch.value;
+
+  /// Hesap değişmeden hemen önce (bkz. [LocalOwner.saveOpen]).
+  Future<void> _saveOpen() async => _navigated ? null : await _saveResume();
+
   /// Kalınan yeri cihaza yazar.
-  void _saveResume() {
-    final p = _resumePoint();
-    if (p != null) ResumeStore.instance.save(p);
+  Future<void> _saveResume() async {
+    final p = _mine ? _resumePoint() : null;
+    if (p != null) await ResumeStore.instance.save(p);
   }
 
   /// Şu an bırakılırsa saklanacak nokta (tek hareket denemeleri ve kısa molalar için null).
@@ -523,7 +533,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
 
   @override
   void dispose() {
-    if (!_navigated) {
+    LocalOwner.removeOpen(_saveOpen);
+    if (!_navigated && _mine) {
       _saveResume();
       if (_isWorkout) FirstWorkout.ended(_progress, full: false, seconds: _c.totalSeconds, guest: _guest);
       // Seans bitmeden çıkıldı (geri tuşu ya da "bitir" değil).

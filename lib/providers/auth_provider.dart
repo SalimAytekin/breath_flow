@@ -83,6 +83,8 @@ class AuthProvider with ChangeNotifier {
   /// Kullanıcı çıkış yaptığında çağrılacak callback'i ayarla
   void setOnUserLoggedOut(Function() callback) {
     _onUserLoggedOut = callback;
+    // Oturumun bittiği dinleyici kurulmadan önce öğrenildiyse kaçmasın (süresi dolan oturum).
+    if (_authResolved && _firebaseUser == null) callback();
   }
 
   // Auth durumunu dinle

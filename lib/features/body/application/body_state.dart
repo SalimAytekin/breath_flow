@@ -195,6 +195,19 @@ class BodyProfile extends ChangeNotifier {
     await _persist();
   }
 
+  /// Ölçüleri yalnız bu cihazdan siler; hesaptaki kayıt için silme sayılmaz.
+  Future<void> dropMetrics() async {
+    weightKg = null;
+    heightCm = null;
+    birthYear = null;
+    sex = null;
+    targetWeightKg = null;
+    weightLog.clear();
+    weightLogClearedAt = null;
+    notifyListeners();
+    await _persistMetrics();
+  }
+
   /// Aynı hesabın kasadaki ölçülerini ekler (plan ayarlarına dokunmadan).
   Future<void> addMetrics(dynamic m) async {
     if (m is! Map) return;
@@ -791,6 +804,35 @@ class BodyProgress extends ChangeNotifier {
       ..addAll(logs)
       ..sort((a, b) => a.at.compareTo(b.at));
     if (exerciseLog.length > exerciseLogCap) exerciseLog.removeRange(0, exerciseLog.length - exerciseLogCap);
+    await _save();
+  }
+
+  /// Yalnız cihazda duran sağlık kısmı: hesaba özel cihaz içi kasa için
+  /// (bkz. PersonalPrefs). Hesaba gitmez.
+  Map<String, dynamic> sensitiveForVault() => {
+        if (screening != null) 'screening': screening,
+        if (hasDiscomfort) 'discomfort': [for (final l in exerciseLog) if (l.discomfort) l.toJson()],
+      };
+
+  bool get hasDiscomfort => exerciseLog.any((l) => l.discomfort);
+
+  /// Aynı hesabın kasadaki ağrı işaretlerini ve sağlık sonucunu geri koyar.
+  Future<void> addSensitive(Map<String, dynamic> j) async {
+    screening ??= j['screening'] as String?;
+    for (final e in (j['discomfort'] as List? ?? const []).whereType<Map>()) {
+      final l = ExerciseLog.fromJson(Map<String, dynamic>.from(e));
+      if (l == null) continue;
+      final i = exerciseLog.indexWhere((x) => x.key == l.key);
+      i < 0 ? exerciseLog.add(l) : exerciseLog[i] = exerciseLog[i].copyWith(discomfort: true);
+    }
+    exerciseLog.sort((a, b) => a.at.compareTo(b.at));
+    if (exerciseLog.length > exerciseLogCap) exerciseLog.removeRange(0, exerciseLog.length - exerciseLogCap);
+    await _save();
+  }
+
+  /// Ağrı bildirilen hareket kayıtlarını cihazdan siler (geçmiş durur).
+  Future<void> dropDiscomfort() async {
+    exerciseLog.removeWhere((l) => l.discomfort);
     await _save();
   }
 

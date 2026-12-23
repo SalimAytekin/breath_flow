@@ -4,11 +4,11 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../core/storage/device_only_store.dart';
 import '../../core/sync/cloud_store.dart';
 import '../../features/body/application/body_state.dart';
 import '../../features/coach/application/coach_history.dart';
 import 'evenly_backup_merge.dart';
+import 'personal_prefs.dart' show LocalJsonFile;
 
 /// Body/Mind seans geçmişi, plan ilerlemesi, Body profili ve Koç özetlerinin
 /// hesap yedeği: `users/{uid}/evenly/{progress|profile|coach}`.
@@ -42,12 +42,16 @@ class EvenlyCloudBackup {
   final CoachHistory coach;
   final Duration debounce;
 
+  /// Çıkışta süren eşitleme en çok bu kadar beklenir.
+  final Duration waitLimit;
+
   EvenlyCloudBackup({
     required this.cloud,
     required this.progress,
     required this.profile,
     required this.coach,
     this.debounce = const Duration(seconds: 3),
+    this.waitLimit = const Duration(seconds: 3),
   });
 
   Timer? _timer;
@@ -129,18 +133,13 @@ class EvenlyCloudBackup {
   /// yedek henüz hiç yazılamadıysa sahiplik buradan bilinir.
   Future<void> onLogout([String? uid]) async {
     _timer?.cancel();
-    await _running;
+    // Askıda kalan bir yazma çıkış temizliğini bekletmez.
+    await _running?.timeout(waitLimit, onTimeout: () => false);
+    _running = null;
     final p = await SharedPreferences.getInstance();
     final owner = p.getString(ownerKey) ?? uid;
     final dirty = p.getBool(dirtyKey) == true;
-    if (owner == null && !dirty) return clearDevice();
-    final kept = owner != null && await _stash(owner, withProgress: dirty);
-    if (!kept && owner != null) await p.setString(ownerKey, owner);
-    if (!kept && dirty) return; // kasa yazılamadı: yazılamamış değişikliği sakla
-    if (!kept && profile.hasMetrics) {
-      await _clearLocal(withProfile: false);
-      return; // sahibi belli kalır; başka hesap girerse silinir
-    }
+    if (owner != null) await _stash(owner, withProgress: dirty);
     await clearDevice();
   }
 
@@ -161,12 +160,12 @@ class EvenlyCloudBackup {
     await clearDevice();
   }
 
-  Future<void> _clearLocal({bool withProfile = true}) async {
+  Future<void> _clearLocal() async {
     _applying = true;
     try {
       await progress.clearAll();
       await coach.clearAll();
-      if (withProfile) await profile.clearAll();
+      await profile.clearAll();
     } finally {
       _applying = false;
     }
@@ -174,12 +173,9 @@ class EvenlyCloudBackup {
 
   // ── Hesaba özel cihaz içi kasa ──
 
-  static Future<Map<String, dynamic>> _vault() async {
-    final v = await DeviceOnlyStore.readJson(vaultFile);
-    return v is Map ? Map<String, dynamic>.from(v) : {};
-  }
+  static Future<Map<String, dynamic>> _vault() => LocalJsonFile.read(vaultFile);
 
-  Future<bool> _stash(String uid, {required bool withProgress}) async {
+  Future<void> _stash(String uid, {required bool withProgress}) async {
     final v = await _vault();
     v[uid] = {
       'at': DateTime.now().toIso8601String(),
@@ -189,14 +185,14 @@ class EvenlyCloudBackup {
     };
     final old = v.keys.toList()..sort((a, b) => '${(v[b] as Map)['at']}'.compareTo('${(v[a] as Map)['at']}'));
     for (final k in old.skip(vaultAccounts)) {
-      v.remove(k);
+      v[k] = null;
     }
-    return DeviceOnlyStore.writeJson(vaultFile, v);
+    await LocalJsonFile.write(vaultFile, v);
   }
 
   Future<void> _dropVault(String uid) async {
     final v = await _vault();
-    if (v.remove(uid) != null) await DeviceOnlyStore.writeJson(vaultFile, v.isEmpty ? null : v);
+    if (v.containsKey(uid)) await LocalJsonFile.write(vaultFile, {...v, uid: null});
   }
 
   /// Bu hesabın kasadaki verisini boş cihaza geri koyar.
@@ -255,6 +251,7 @@ class EvenlyCloudBackup {
       store.loadDoc(collection, docCoach),
     ]);
     if (results.any((r) => !r.$1)) return false;
+    if (!signedIn || store.userId != uid) return false; // okurken çıkış yapıldı
     var rProgress = _decode(results[0].$2);
     final rProfile = _decode(results[1].$2);
     final rCoach = _decode(results[2].$2);
@@ -298,7 +295,7 @@ class EvenlyCloudBackup {
       if (rCoach == null || jsonEncode(rCoach['list']) != jsonEncode(aCoach)) store.writeDoc(collection, docCoach, _doc(aCoach)),
     ];
     final ok = (await Future.wait(writes)).every((w) => w);
-    if (ok) await prefs.remove(dirtyKey);
+    if (ok && prefs.getString(ownerKey) == uid) await prefs.remove(dirtyKey);
     return ok;
   }
 }

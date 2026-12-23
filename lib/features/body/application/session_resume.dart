@@ -3,6 +3,9 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/storage/device_only_store.dart';
+import '../../../core/storage/local_owner.dart';
+
 import '../domain/body_models.dart';
 import '../domain/session_builder.dart';
 import 'session_player_controller.dart';
@@ -107,6 +110,7 @@ class ResumePoint {
       );
 
   Map<String, dynamic> toJson() => {
+        'owner': LocalOwner.id,
         'key': key,
         'programId': programId,
         'sessionIndex': sessionIndex,
@@ -246,8 +250,13 @@ class ResumeRun {
 }
 
 /// Cihazdaki tek devam kaydı (en son kesilen seans).
+///
+/// Kayıt sahibinindir ([LocalOwner]): sahibi belli olmayan ya da başkasına ait
+/// kayıt gösterilmez. Ağrı işaretlenen hareketler yedeğe girmeyen depoda durur.
 class ResumeStore extends ChangeNotifier {
   static const prefKey = 'evenly_resume_v1';
+  static const sensitiveFile = 'resume_sensitive_v1';
+  static const _split = 'sensitive';
   static final ResumeStore instance = ResumeStore();
 
   Map<String, dynamic>? _raw;
@@ -258,7 +267,13 @@ class ResumeStore extends ChangeNotifier {
     final p = await SharedPreferences.getInstance();
     final s = p.getString(prefKey);
     try {
-      _raw = s == null ? null : Map<String, dynamic>.from(jsonDecode(s) as Map);
+      var r = s == null ? null : Map<String, dynamic>.from(jsonDecode(s) as Map);
+      if (r != null && r.remove(_split) == true) {
+        // Ağrı işaretleri okunamıyorsa (ör. yedekten dönen telefon) devam teklif edilmez.
+        final d = await DeviceOnlyStore.readJson(sensitiveFile);
+        r = d is Map && d['savedAt'] == r['savedAt'] ? {...r, 'discomfort': d['ids']} : null;
+      }
+      _raw = r;
     } catch (_) {
       _raw = null;
     }
@@ -267,7 +282,19 @@ class ResumeStore extends ChangeNotifier {
   }
 
   /// Kayıtlı nokta (kütüphaneye göre çözülür); yoksa ya da bozuksa null.
-  ResumePoint? point(Map<String, Exercise> library) => _raw == null ? null : ResumePoint.fromJson(_raw!, library);
+  ResumePoint? point(Map<String, Exercise> library) => _mine ? ResumePoint.fromJson(_raw!, library) : null;
+
+  bool get _mine => _raw != null && _raw!['owner'] == LocalOwner.id;
+
+  /// Kaydın kendisi (hesap değişiminde kasaya koymak için; bkz. PersonalPrefs).
+  Map<String, dynamic>? get raw => _raw;
+
+  Future<void> replace(Map<String, dynamic>? raw) async {
+    _raw = raw;
+    _loaded = true;
+    notifyListeners();
+    await _write();
+  }
 
   /// Bugün devam edilebilir bir nokta.
   ResumeRun? runFor(Map<String, Exercise> library, DateTime now) {
@@ -278,7 +305,7 @@ class ResumeStore extends ChangeNotifier {
   Future<void> save(ResumePoint p) async {
     // Aynı seansın önceki bölümü geçmişe yazıldıysa o kaydın zamanı korunur.
     final prev = _raw;
-    final keepRecord = p.recordAt == null && prev != null && prev['key'] == p.key && prev['recordAt'] != null;
+    final keepRecord = p.recordAt == null && prev != null && _mine && prev['key'] == p.key && prev['recordAt'] != null;
     _raw = (keepRecord ? p.copyWith(recordAt: DateTime.tryParse(prev['recordAt'] as String)) : p).toJson();
     notifyListeners();
     await _write();
@@ -286,7 +313,7 @@ class ResumeStore extends ChangeNotifier {
 
   /// Yarım seans geçmişe yazıldı: devam bitince bu kayıt güncellenir.
   Future<void> attachRecord(String key, DateTime at) async {
-    if (_raw == null || _raw!['key'] != key) return;
+    if (!_mine || _raw!['key'] != key) return;
     _raw = {..._raw!, 'recordAt': at.toIso8601String()};
     await _write();
   }
@@ -296,16 +323,24 @@ class ResumeStore extends ChangeNotifier {
     if (_raw == null || (key != null && _raw!['key'] != key)) return;
     _raw = null;
     notifyListeners();
-    final p = await SharedPreferences.getInstance();
-    await p.remove(prefKey);
+    await _write();
   }
 
   Future<void> _write() async {
     final p = await SharedPreferences.getInstance();
-    if (_raw == null) {
+    final r = _raw;
+    final had = (p.getString(prefKey) ?? '').contains('"$_split"');
+    final ids = r?['discomfort'] as List?;
+    var separate = false;
+    if (ids != null && ids.isNotEmpty) {
+      separate = await DeviceOnlyStore.writeJson(sensitiveFile, {'savedAt': r!['savedAt'], 'ids': ids});
+    } else if (had) {
+      await DeviceOnlyStore.writeJson(sensitiveFile, null);
+    }
+    if (r == null) {
       await p.remove(prefKey);
     } else {
-      await p.setString(prefKey, jsonEncode(_raw));
+      await p.setString(prefKey, jsonEncode(separate ? ({...r, _split: true}..remove('discomfort')) : r));
     }
   }
 

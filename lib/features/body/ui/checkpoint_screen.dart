@@ -9,6 +9,7 @@ import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/ev_celebration.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
+import '../../../core/storage/local_owner.dart';
 import '../application/body_state.dart';
 import '../data/body_content.dart';
 import '../domain/body_models.dart';
@@ -68,7 +69,12 @@ class _CheckpointScreenState extends State<CheckpointScreen> {
     _baseline = Checkpoints.baseline(progress.journeyCheckpoints.where((r) => r.week != widget.week).toList());
   }
 
+  /// Ekran açıldığında telefondaki kişi; hesap değişirse sonuç kimseye yazılmaz.
+  final int _epoch = LocalOwner.epoch.value;
+  bool get _mine => _epoch == LocalOwner.epoch.value;
+
   Future<void> _finish() async {
+    if (!_mine) return;
     final r = CheckpointResult(
       at: DateTime.now(),
       week: widget.week,

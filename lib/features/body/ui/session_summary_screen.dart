@@ -13,6 +13,7 @@ import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/ev_celebration.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../utils/locale_format.dart';
+import '../../../core/storage/local_owner.dart';
 import '../application/body_state.dart';
 import '../application/gains.dart' show MilestoneState;
 import '../application/journey_logs.dart';
@@ -76,6 +77,10 @@ class SessionSummaryScreen extends StatefulWidget {
 }
 
 class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
+  /// Ekran açıldığında telefondaki kişi; hesap değişirse sonuç kimseye yazılmaz.
+  final int _epoch = LocalOwner.epoch.value;
+  bool get _mine => _epoch == LocalOwner.epoch.value;
+
   Effort? _effort;
   bool _recorded = false;
 
@@ -98,7 +103,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
   ];
 
   Future<void> _saveLogs() async {
-    if (_logs.isEmpty) return;
+    if (_logs.isEmpty || !_mine) return;
     _logs = _resolved();
     await context.read<BodyProgress>().updateExerciseLogs(_logs);
   }
@@ -175,10 +180,13 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
     }
     // Rahatsızlık kaydı seans kısa olsa da tutulur (bir sonraki seansın güvenliği için; yalnızca cihazda).
     if (!_counts && _logs.any((l) => l.discomfort)) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => context.read<BodyProgress>().recordExerciseLogs(_logs.where((l) => l.discomfort).toList()));
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (_mine) context.read<BodyProgress>().recordExerciseLogs(_logs.where((l) => l.discomfort).toList());
+      });
     }
     if (_counts) {
       WidgetsBinding.instance.addPostFrameCallback((_) async {
+        if (!_mine) return;
         final before = milestonesOf(context, listen: false).where((m) => m.done).map((m) => m.m).toSet();
         final progress = context.read<BodyProgress>();
         final at = DateTime.now();
@@ -214,7 +222,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
 
   Future<void> _rate(Effort e) async {
     setState(() => _effort = e);
-    if (_recorded) {
+    if (_recorded && _mine) {
       await context.read<BodyProgress>().updateLastEffort(e);
       if (mounted) await _saveLogs();
     }

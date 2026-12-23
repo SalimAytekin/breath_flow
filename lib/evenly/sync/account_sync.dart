@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/storage/local_owner.dart';
 import 'evenly_cloud_backup.dart';
+import 'personal_prefs.dart';
 
 /// Hesaba bağlı bir veri kümesi (tercihler, uyku, günlük, premium…).
 class AccountScope {
@@ -31,6 +33,9 @@ enum AccountPhase {
   /// Bu telefonda misafir kaydı var ve hesap daha önce kullanılmış: kime ait?
   askGuest,
 
+  /// Kayıtlar kullanıcıya aitmiş; ölçüler ve ağrı işaretleri de eklensin mi?
+  askHealth,
+
   /// Hesaba ulaşılamadı; hiçbir şey değiştirilmedi.
   failed,
 }
@@ -41,21 +46,28 @@ enum AccountPhase {
 ///   yazılmaz ve hesaptan bir şey silinmez.
 /// - Yeni hesap: misafir verisi doğrudan hesaba eklenir (az önce bu kişi yaptı).
 /// - Kullanılmış hesap: telefonda misafir kaydı varsa kullanıcıya sorulur
-///   ([AccountPhase.askGuest]); sağlık verisi kendiliğinden birleşmez.
+///   ([AccountPhase.askGuest]); ölçüler ve ağrı işaretleri için ayrıca sorulur
+///   ([AccountPhase.askHealth]); sağlık verisi kendiliğinden birleşmez.
 ///   Yalnız tanışma cevapları varsa sorulmaz, hesabın planı geçerlidir.
 /// - Çıkış temizliği yalnız gerçekten bağlı bir hesaptan çıkılınca çalışır;
 ///   misafirin uygulamayı kapatıp açması hiçbir şeyi silmez.
+/// - Hesaba gitmeyen kişisel kayıtlar (yarım seans, hatırlatma, karışımlar, ağrı
+///   işaretleri…) çıkışta sahibinin telefon içi kasasına konur ([PersonalPrefs]).
 class AccountSync extends ChangeNotifier {
   static const claimKey = 'evenly_account_uid';
   static const signedOutKey = 'evenly_signed_out';
 
   final EvenlyCloudBackup backup;
   final List<AccountScope> scopes;
+  final PersonalPrefs personal;
+
+  /// Giriş eşitlemesi en çok bu kadar bekletir (arka planda sürer).
+  final Duration syncLimit;
 
   /// Bağlanma değişince (hesaba yazma izni buna bakar; bkz. UserDataSyncService).
   final void Function(String? uid)? onClaim;
 
-  AccountSync({required this.backup, this.scopes = const [], this.onClaim}) {
+  AccountSync({required this.backup, this.scopes = const [], this.personal = const PersonalPrefs(), this.onClaim, this.syncLimit = const Duration(seconds: 20)}) {
     ready = _load();
   }
 
@@ -79,12 +91,14 @@ class AccountSync extends ChangeNotifier {
     // Bu sürümden önce bağlanmış cihaz: yedeğin sahibi.
     _setClaim(p.getString(claimKey) ?? p.getString(EvenlyCloudBackup.ownerKey));
     signedOut = p.getBool(signedOutKey) ?? false;
+    await personal.migrate(ownerless: _claimed == null && signedOut);
     loaded = true;
     notifyListeners();
   }
 
   void _setClaim(String? uid) {
     _claimed = uid;
+    LocalOwner.id = uid ?? LocalOwner.guest;
     onClaim?.call(uid);
   }
 
@@ -114,16 +128,19 @@ class AccountSync extends ChangeNotifier {
     if (isClaimedBy(uid)) {
       // Plan cihazdaysa beklenmez; değilse (yarım kalan geri yükleme) gelene kadar.
       if (!backup.profile.onboardingDone) _phase(AccountPhase.restoring);
+      await _restorePersonal(uid); // önceki geri yükleme yarıda kaldıysa
       return _finishSync();
     }
     _phase(AccountPhase.restoring);
     if (_claimed != null) await _clearAll(); // başka hesabın verisi
     final r = await backup.peek();
     if (!r.ok && !isNew) return _phase(AccountPhase.failed);
-    final hasGuest = backup.hasPersonalData || scopes.any((s) => s.hasData?.call() ?? false);
+    final hasGuest =
+        backup.hasPersonalData || backup.progress.exerciseLog.isNotEmpty || await personal.hasData() || scopes.any((s) => s.hasData?.call() ?? false);
     if (hasGuest && !(isNew && !r.exists)) return _phase(AccountPhase.askGuest);
     // Kayıt yok: hesabın planı varsa cihazdaki tanışma cevapları bırakılır.
     if (!hasGuest && r.hasPlan) await _clearAll();
+    if (isNew && !r.exists) await personal.adopt(uid);
     await _claim(uid);
   });
 
@@ -132,10 +149,32 @@ class AccountSync extends ChangeNotifier {
   Future<void> answerGuest({required bool keep}) => _queue(() async {
     final uid = _pendingUid;
     if (uid == null || phase != AccountPhase.askGuest) return;
+    if (keep && (backup.profile.hasMetrics || backup.progress.hasDiscomfort)) return _phase(AccountPhase.askHealth);
     _phase(AccountPhase.restoring);
-    if (!keep) await _clearAll();
+    keep ? await _joinGuest() : await _clearAll();
     await _claim(uid);
   });
+
+  /// "Ölçülerin ve ağrı işaretlerin de eklensin mi?" cevabı. [keep] false ise
+  /// yalnız antrenmanlar eklenir, sağlık kayıtları telefondan silinir.
+  Future<void> answerHealth({required bool keep}) => _queue(() async {
+    final uid = _pendingUid;
+    if (uid == null || phase != AccountPhase.askHealth) return;
+    _phase(AccountPhase.restoring);
+    if (!keep) {
+      await backup.profile.dropMetrics();
+      await backup.progress.dropDiscomfort();
+    }
+    await _joinGuest();
+    await _claim(uid);
+  });
+
+  /// Misafir kaydı kullanılmış bir hesaba ekleniyor: sağlık sorusu sonucu ve
+  /// misafirin planına bağlı kayıtlar geçmez (soru gerekirse yeniden sorulur).
+  Future<void> _joinGuest() async {
+    await backup.progress.setScreening(null);
+    await personal.dropGuestPlan();
+  }
 
   Future<void> retry() async {
     final uid = _pendingUid;
@@ -148,33 +187,65 @@ class AccountSync extends ChangeNotifier {
     await p.remove(signedOutKey);
     signedOut = false;
     _setClaim(uid);
+    await _restorePersonal(uid);
     await _finishSync();
   }
+
+  /// Bu hesabın telefonda bekleyen kişisel kayıtlarını geri verir (internet gerekmez).
+  Future<void> _restorePersonal(String uid) async {
+    final health = await personal.restore(uid);
+    if (health == null) return;
+    if (health.isNotEmpty) await backup.progress.addSensitive(health);
+    await personal.forget(uid);
+    _reschedule = true;
+  }
+
+  bool _reschedule = false;
+
+  /// Hesap silindiği için temizleniyor (silme penceresi kendisi kapanır).
+  bool deleting = false;
 
   /// Birleştirir; plan henüz cihazda değilken hesap okunamadıysa tanışmayı
   /// yeniden sormak yerine "tekrar dene" gösterilir.
   Future<void> _finishSync() async {
     final ok = await _syncAll();
+    if (_reschedule) {
+      _reschedule = false;
+      await personal.reschedule(); // metindeki dakika, gelen plandan
+    }
     if (!ok && !_pendingNew && !backup.profile.onboardingDone) return _phase(AccountPhase.failed);
     _pendingUid = null;
     _phase(AccountPhase.idle);
   }
 
   Future<bool> _syncAll() async {
-    final all = await Future.wait([backup.onLogin(), for (final s in scopes) s.sync().then((_) => true)]);
+    final all = await Future.wait([
+      backup.onLogin().timeout(syncLimit, onTimeout: () => false),
+      for (final s in scopes) s.sync().then((_) => true).timeout(syncLimit, onTimeout: () => false),
+    ]);
     // Giriş ekranında verilen açık rıza, hesabın profili geldikten sonra uygulanır.
     if (backup.profile.pendingMetricsConsent) {
       backup.profile.pendingMetricsConsent = false;
       await backup.profile.setMetricsConsent(true);
-      return backup.sync();
+      return backup.sync().timeout(syncLimit, onTimeout: () => false);
     }
     return all.first;
   }
 
   Future<void> _clearAll({bool deleted = false}) async {
     final consent = backup.profile.pendingMetricsConsent;
+    final uid = _claimed;
+    if (uid != null && deleted) await personal.forget(uid);
+    if (uid != null && !deleted) {
+      await LocalOwner.saveOpen(); // açık antrenmanda kalınan yer sahibine yazılır
+      await personal.stash(uid, backup.progress.sensitiveForVault());
+    }
+    deleting = deleted;
+    LocalOwner.epoch.value++;
+    deleting = false;
     await Future.wait([
       deleted ? backup.onAccountDeleted(_claimed) : (_claimed == null ? backup.clearDevice() : backup.onLogout(_claimed)),
+      personal.clear(deleted: deleted),
       for (final s in scopes) s.clear(),
     ]);
     if (!deleted) backup.profile.pendingMetricsConsent = consent;

@@ -14,16 +14,16 @@ enum BreathStyle { bloom, wave, stars }
 /// Seçilen stil cihazda saklanır (Mind ve Body aynı stili kullanır).
 class BreathStylePref {
   BreathStylePref._();
-  static const _key = 'evenly_breath_style';
+  static const key = 'evenly_breath_style';
   static final notifier = ValueNotifier<BreathStyle>(BreathStyle.bloom);
   static bool _loaded = false;
 
-  static Future<void> load() async {
-    if (_loaded) return;
+  static Future<void> load({bool force = false}) async {
+    if (_loaded && !force) return;
     _loaded = true;
     try {
       final p = await SharedPreferences.getInstance();
-      final v = p.getString(_key);
+      final v = p.getString(key);
       notifier.value = BreathStyle.values.firstWhere((s) => s.name == v, orElse: () => BreathStyle.bloom);
     } catch (_) {}
   }
@@ -33,7 +33,7 @@ class BreathStylePref {
     notifier.value = all[(notifier.value.index + 1) % all.length];
     try {
       final p = await SharedPreferences.getInstance();
-      await p.setString(_key, notifier.value.name);
+      await p.setString(key, notifier.value.name);
     } catch (_) {}
   }
 }

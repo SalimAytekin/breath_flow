@@ -772,6 +772,7 @@ class UserPreferencesProvider extends ChangeNotifier {
         _syncService.loadFavorites(),
         _syncService.loadWeeklyActivities(),
       ]);
+      if (!_syncService.isUserLoggedIn) return; // okurken çıkış yapıldı
       
       final remotePrefs = results[0] as UserPreferencesData?;
       final remoteStats = results[1] as UserStatsData?;

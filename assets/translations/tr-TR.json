@@ -2789,7 +2789,11 @@
       "signOut": "Vazgeç, çıkış yap",
       "failTitle": "Hesabına ulaşamadık",
       "failBody": "İnternet bağlantını kontrol edip yeniden dene. Hesabındaki plan ve geçmiş olduğu gibi duruyor.",
-      "retry": "Yeniden dene"
+      "retry": "Yeniden dene",
+      "healthTitle": "Ölçülerin ve ağrı işaretlerin de eklensin mi?",
+      "healthBody": "Antrenmanların hesabına eklenecek. Hesap olmadan girdiğin kilo, boy gibi ölçüler ve ağrı işaretleri için ayrıca soruyoruz. Ağrı işaretleri yalnız bu telefonda kalır.",
+      "healthKeep": "Evet, onları da ekle",
+      "healthDrop": "Hayır, bu telefondan sil"
     },
     "bodyInfo": {
       "title": "Vücut bilgilerin",

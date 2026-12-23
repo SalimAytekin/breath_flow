@@ -2771,7 +2771,11 @@
       "signOut": "Abbrechen und abmelden",
       "failTitle": "Dein Konto ist nicht erreichbar",
       "failBody": "Prüfe deine Internetverbindung und versuche es erneut. Plan und Verlauf in deinem Konto sind unverändert.",
-      "retry": "Erneut versuchen"
+      "retry": "Erneut versuchen",
+      "healthTitle": "Auch Messwerte und Schmerzmarkierungen hinzufügen?",
+      "healthBody": "Deine Trainings werden deinem Konto hinzugefügt. Nach Messwerten wie Gewicht und Größe und nach Schmerzmarkierungen, die du ohne Konto eingetragen hast, fragen wir gesondert. Schmerzmarkierungen bleiben nur auf diesem Handy.",
+      "healthKeep": "Ja, auch hinzufügen",
+      "healthDrop": "Nein, von diesem Handy löschen"
     },
     "bodyInfo": {
       "title": "Deine Körperdaten",

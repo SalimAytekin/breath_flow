@@ -2771,7 +2771,11 @@
       "signOut": "Cancelar y cerrar sesión",
       "failTitle": "No pudimos acceder a tu cuenta",
       "failBody": "Revisa tu conexión a internet e inténtalo de nuevo. El plan y el historial de tu cuenta siguen igual.",
-      "retry": "Reintentar"
+      "retry": "Reintentar",
+      "healthTitle": "¿Añadir también tus medidas y las marcas de dolor?",
+      "healthBody": "Tus entrenamientos se añadirán a tu cuenta. Por las medidas, como peso y altura, y las marcas de dolor guardadas sin cuenta te preguntamos aparte. Las marcas de dolor se quedan solo en este teléfono.",
+      "healthKeep": "Sí, añadirlas también",
+      "healthDrop": "No, borrarlas de este teléfono"
     },
     "bodyInfo": {
       "title": "Tus datos corporales",
