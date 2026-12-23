@@ -77,7 +77,7 @@ class _CategoryRow extends StatelessWidget {
           child: Semantics(header: true, child: Text(category.name, style: GlassType.section)),
         ),
         SizedBox(
-          height: 150 + 48 * scale.clamp(1.0, 1.5),
+          height: 148 + 50 * scale.clamp(1.0, 2.0),
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),

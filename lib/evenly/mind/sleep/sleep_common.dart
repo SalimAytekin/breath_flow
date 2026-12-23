@@ -71,7 +71,7 @@ String dayLabel(BuildContext context, DateTime d, {DateTime? now}) {
   final n = now ?? DateTime.now();
   if (SleepStats.sameDay(d, n)) return 'ev.sleep.today'.tr();
   if (SleepStats.sameDay(d, n.subtract(const Duration(days: 1)))) return 'ev.sleep.yesterday'.tr();
-  return DateFormat('EEE d MMM', context.locale.languageCode).format(d);
+  return DateFormat.MMMEd(context.locale.languageCode).format(d);
 }
 
 String clockText(DateTime t) => '${t.hour.toString().padLeft(2, '0')}:${t.minute.toString().padLeft(2, '0')}';

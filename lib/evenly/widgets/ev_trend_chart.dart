@@ -62,7 +62,7 @@ class _EvTrendChartState extends State<EvTrendChart> {
     if (widget.points.isEmpty) return const SizedBox.shrink();
     final locale = context.locale.toString();
     final thisYear = DateTime.now().year;
-    String date(DateTime d) => DateFormat(d.year == thisYear ? 'd MMM' : 'd MMM y', locale).format(d);
+    String date(DateTime d) => (d.year == thisYear ? DateFormat.MMMd(locale) : DateFormat.yMMMd(locale)).format(d);
     String say(int i) => '${date(widget.points[i].$1)}, ${widget.format(widget.points[i].$2)}';
     final i = _index;
     final scaler = MediaQuery.textScalerOf(context);
@@ -126,7 +126,7 @@ class _EvTrendChartState extends State<EvTrendChart> {
                             color: widget.color,
                             progress: t,
                             selected: i,
-                            dates: [for (final p in widget.points) DateFormat('d MMM', locale).format(p.$1)],
+                            dates: [for (final p in widget.points) DateFormat.MMMd(locale).format(p.$1)],
                             low: axis?.call(lo),
                             high: hi == lo ? null : axis?.call(hi),
                             label: label,

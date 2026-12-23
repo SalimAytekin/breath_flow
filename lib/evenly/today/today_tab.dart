@@ -50,7 +50,7 @@ class _TodayTabState extends State<TodayTab> {
   @override
   Widget build(BuildContext context) {
     final locale = context.locale.toString();
-    final date = DateFormat('EEEE, d MMMM', locale).format(DateTime.now());
+    final date = (locale.startsWith('tr') ? DateFormat('EEEE, d MMMM', locale) : DateFormat.MMMMEEEEd(locale)).format(DateTime.now());
     final scope = EvenlyShellScope.maybeOf(context);
     return EvTabEntrance(
       tab: EvenlyTabs.today,

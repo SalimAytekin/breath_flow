@@ -38,7 +38,7 @@ String coachAllowanceText(BuildContext context, CoachAccess access, bool premium
   final a = access.allowance;
   if (a.initialLeft > 0) return 'ev.coach.sessionsLeft'.tr(args: ['${a.initialLeft}']);
   if (a.available) return 'ev.coach.weeklyReady'.tr();
-  return 'ev.coach.nextFreeShort'.tr(args: [DateFormat('d MMMM', context.locale.toString()).format(a.nextAt!)]);
+  return 'ev.coach.nextFreeShort'.tr(args: [DateFormat.MMMMd(context.locale.toString()).format(a.nextAt!)]);
 }
 
 /// Hareket detayındaki kamera denemesi: kalan tek hareket denemesi (seans hakkından ayrı).
@@ -51,7 +51,7 @@ String coachMovesText(CoachAccess access, bool premium) {
 /// Ücretsiz kamera hakkı yokken: sıradaki ücretsiz kamera seansının zamanı.
 String coachNextFreeText(BuildContext context, DateTime? next) => next == null
     ? 'ev.coach.noFreeNow'.tr()
-    : 'ev.coach.nextFree'.tr(args: [DateFormat('d MMMM', context.locale.toString()).format(next)]);
+    : 'ev.coach.nextFree'.tr(args: [DateFormat.MMMMd(context.locale.toString()).format(next)]);
 
 /// Bir programın kullanıcıya göre kurulmuş n'inci seansı.
 BuiltSession buildFor(BuildContext context, Program p, int index, {SessionLength length = SessionLength.standard}) {

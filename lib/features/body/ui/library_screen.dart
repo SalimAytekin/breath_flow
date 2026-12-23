@@ -293,7 +293,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     final areas = counts.keys.toList()..sort((a, b) => counts[b]!.compareTo(counts[a]!));
     final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 1.6);
     return SizedBox(
-      height: 72 + 36 * scale,
+      height: 68 + 40 * scale,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.symmetric(horizontal: EvenlySpace.page),

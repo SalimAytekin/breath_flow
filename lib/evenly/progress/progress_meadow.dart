@@ -182,8 +182,11 @@ class _ProgressMeadowState extends State<ProgressMeadow> {
   String _range(BuildContext context, MeadowWeek w) {
     final locale = context.locale.toString();
     final end = DateTime(w.start.year, w.start.month, w.start.day + 6);
-    final f = DateFormat('d MMM', locale);
-    return w.start.month == end.month ? '${w.start.day} – ${f.format(end)}' : '${f.format(w.start)} – ${f.format(end)}';
+    final f = DateFormat.MMMd(locale), from = f.format(w.start), to = f.format(end);
+    if (w.start.month != end.month) return '$from – $to';
+    // Ay bir kez yazılır; başta mı sonda mı olduğu dile bağlı ("Dec 21 – 27", "21. – 27. Dez").
+    if (!RegExp(r'^\d').hasMatch(from)) return '$from – ${end.day}';
+    return '${RegExp(r'^\d+\.?').stringMatch(from)} – $to';
   }
 
   List<(MeadowMark, String)> _facts(MeadowWeek w) => [

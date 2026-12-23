@@ -2204,7 +2204,7 @@
       "unlock": "See Premium",
       "noData": "No entries in this period.",
       "dayRule": "Time is calculated from the bedtime and wake time you enter (time in bed). Sleep that crosses midnight is saved to the night you went to bed.",
-      "midnightNote": "Crosses midnight: night of {} → morning of {}",
+      "midnightNote": "Crosses midnight: {} (night) → {} (morning)",
       "bedTitle": "When did you go to bed?",
       "wakeTitle": "When did you get up?",
       "pick": "Set"

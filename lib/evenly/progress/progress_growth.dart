@@ -621,7 +621,6 @@ class ProgressJourney extends StatelessWidget {
   }
 }
 
-String _kg(double v) => '${v.toStringAsFixed(v == v.roundToDouble() ? 0 : 1)} kg';
 
 /// Kilo: grafik, ekleme ve yedekleme rızası.
 class ProgressWeight extends StatelessWidget {
@@ -642,9 +641,9 @@ class ProgressWeight extends StatelessWidget {
             crossAxisAlignment: WrapCrossAlignment.end,
             spacing: 12,
             children: [
-              Text(log.isEmpty ? 'ev.progress.weight'.tr() : _kg(log.last.kg), style: GlassType.cardTitle),
+              Text(log.isEmpty ? 'ev.progress.weight'.tr() : '${evNumber(log.last.kg, context.locale.toString())} kg', style: GlassType.cardTitle),
               if (change != null)
-                Text('ev.progress.weightChange'.tr(args: ['${change > 0 ? '+' : ''}${change.toStringAsFixed(1)}']), style: GlassType.strong(14)),
+                Text('ev.progress.weightChange'.tr(args: ['${change > 0 ? '+' : ''}${evNumber(change, context.locale.toString())}']), style: GlassType.strong(14)),
             ],
           ),
           const SizedBox(height: 8),
@@ -653,8 +652,8 @@ class ProgressWeight extends StatelessWidget {
           else ...[
             EvTrendChart(
               points: [for (final e in log) (e.at, e.kg)],
-              format: _kg,
-              axis: (v) => v.toStringAsFixed(1),
+              format: (v) => '${evNumber(v, context.locale.toString())} kg',
+              axis: (v) => NumberFormat('0.0', context.locale.toString()).format(v),
               color: GlassColors.mint,
               height: 136,
               semanticsLabel: 'ev.progress.weight'.tr(),

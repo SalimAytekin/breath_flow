@@ -51,7 +51,8 @@ class ProgramDetailScreen extends StatelessWidget {
                 return;
               }
               if (p.isPlan && !isActive) await context.read<BodyProgress>().startProgram(p.id);
-              if (context.mounted) openSession(context, p, next);
+              // Çift dokunuş aynı seansı iki kez açmasın.
+              if (context.mounted && (ModalRoute.of(context)?.isCurrent ?? true)) openSession(context, p, next);
             },
           ),
           if (p.isPlan && isActive) EvTextButton('ev.plan.leave'.tr(), onPressed: () => context.read<BodyProgress>().leaveProgram()),

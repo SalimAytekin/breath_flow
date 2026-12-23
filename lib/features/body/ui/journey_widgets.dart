@@ -242,7 +242,7 @@ class _WeightNotes extends StatelessWidget {
           const SizedBox(height: 6),
           Text(
             'ev.journey.rateNote'.tr(
-              args: [w.weeklyRate.toStringAsFixed(w.weeklyRate == w.weeklyRate.roundToDouble() ? 0 : 1), w.kgToLose.round().toString()],
+              args: [evNumber(w.weeklyRate, context.locale.toString()), w.kgToLose.round().toString()],
             ),
             style: GlassType.body,
           ),
@@ -447,7 +447,7 @@ class _JourneyMapScreenState extends State<JourneyMapScreen> with SingleTickerPr
                 PhaseBar(plan: plan, currentWeek: pos.week),
                 const SizedBox(height: 12),
                 Text(
-                  '${'ev.journey.totalOf'.tr(args: [durationLabel(plan)])} · ${'ev.journey.estEnd'.tr(args: [DateFormat('d MMMM y', locale).format(end)])}',
+                  '${'ev.journey.totalOf'.tr(args: [durationLabel(plan)])} · ${'ev.journey.estEnd'.tr(args: [DateFormat.yMMMMd(locale).format(end)])}',
                   style: GlassType.soft,
                 ),
                 _WeightNotes(plan: plan),

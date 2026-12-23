@@ -499,6 +499,12 @@ class EvPage extends StatelessWidget {
   }
 }
 
+/// "21 Ara, 18:00"; gün ve ay sırası dilin kendi kuralına göre.
+String evDateTime(DateTime d, String locale) => '${DateFormat.MMMd(locale).format(d)}, ${DateFormat('HH:mm').format(d)}';
+
+/// Bir ondalıklı sayı, dilin ayırıcısıyla ("71,5"); tam sayıda ondalık yazılmaz.
+String evNumber(double v, String locale) => NumberFormat('0.#', locale).format(v);
+
 /// Arkasından içerik geçen üst çubuk: tepede saydamdır, kaydırdıkça zemin
 /// rengine döner; başlıkla altından geçen metin üst üste okunmaz.
 class _BehindBar extends StatefulWidget {

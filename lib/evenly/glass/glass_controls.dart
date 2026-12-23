@@ -149,7 +149,7 @@ class GlassLink extends StatelessWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Text(label, style: GlassType.strong(14).copyWith(color: GlassColors.mintText)),
+              Flexible(child: Text(label, style: GlassType.strong(14).copyWith(color: GlassColors.mintText))),
               Icon(icon, size: 20, color: GlassColors.mintText),
             ],
           ),

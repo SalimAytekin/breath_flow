@@ -299,7 +299,10 @@ Future<void> _checkResult(WidgetTester t) async {
 }
 
 Future<void> _icon(WidgetTester t, IconData i) async {
-  if (find.byIcon(i).evaluate().isEmpty) await t.scrollUntilVisible(find.byIcon(i), 200, scrollable: find.byType(Scrollable).first);
+  for (var k = 0; k < 40 && find.byIcon(i).evaluate().isEmpty; k++) {
+    await t.drag(find.byType(Scrollable).first, const Offset(0, -200));
+    await t.pump();
+  }
   await Scrollable.ensureVisible(t.element(find.byIcon(i).last), alignment: 0.5);
   await settle(t);
   await t.tap(find.byIcon(i).last, warnIfMissed: false);

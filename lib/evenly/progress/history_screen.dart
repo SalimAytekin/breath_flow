@@ -86,7 +86,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 onPressed: () => _shiftMonth(-1),
                 icon: const Icon(Icons.chevron_left_rounded, color: EvenlyColors.text),
               ),
-              Expanded(child: Text(DateFormat('MMMM y', locale).format(_month), style: GlassType.section, textAlign: TextAlign.center)),
+              Expanded(child: Text(DateFormat.yMMMM(locale).format(_month), style: GlassType.section, textAlign: TextAlign.center)),
               IconButton(
                 tooltip: 'ev.history.nextMonth'.tr(),
                 onPressed: isCurrent ? null : () => _shiftMonth(1),
@@ -108,7 +108,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Row(children: [
-                Expanded(child: Text(DateFormat('d MMMM EEEE', locale).format(_day!), style: GlassType.section)),
+                Expanded(child: Text(DateFormat.MMMMEEEEd(locale).format(_day!), style: GlassType.section)),
                 EvTextButton('ev.history.wholeMonth'.tr(), onPressed: () => setState(() => _day = null)),
               ]),
             ),
@@ -177,7 +177,7 @@ class HistoryRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(r.title, style: EvenlyText.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis),
-                Text('${DateFormat('d MMM, HH:mm', locale).format(r.at)} · $duration$kcal', style: EvenlyText.small),
+                Text('${evDateTime(r.at, locale)} · $duration$kcal', style: EvenlyText.small),
               ],
             ),
           ),
@@ -209,7 +209,7 @@ Future<void> showSessionSheet(BuildContext context, SessionRecord r, {bool showK
   return showEvSheet<void>(
     context,
     title: r.title,
-    subtitle: DateFormat('d MMMM y EEEE, HH:mm', locale).format(r.at),
+    subtitle: '${DateFormat.yMMMMEEEEd(locale).format(r.at)}, ${DateFormat('HH:mm').format(r.at)}',
     builder:
         (_) => SingleChildScrollView(
           child: Column(
@@ -292,7 +292,7 @@ class HistoryCalendar extends StatelessWidget {
               final today = day.year == now.year && day.month == now.month && day.day == now.day;
               final sel = selected != null && selected!.year == day.year && selected!.month == day.month && selected!.day == day.day;
               final label = [
-                DateFormat('d MMMM', locale).format(day),
+                DateFormat.MMMMd(locale).format(day),
                 if (body) 'ev.history.workout'.tr(),
                 if (mind) 'ev.history.breath'.tr(),
               ].join(', ');
@@ -406,7 +406,7 @@ class _CoachResults extends StatelessWidget {
                     children: [
                       Text(content.exercise(r.exerciseId)?.name.of(lang) ?? r.exerciseId, style: GlassType.strong(16)),
                       Text(
-                        '${DateFormat('d MMM, HH:mm', locale).format(r.at)} · ${'ev.unit.reps'.tr(args: ['${r.reps}'])} (${'ev.source.${r.source.name}'.tr()})',
+                        '${evDateTime(r.at, locale)} · ${'ev.unit.reps'.tr(args: ['${r.reps}'])} (${'ev.source.${r.source.name}'.tr()})',
                         style: GlassType.soft,
                       ),
                     ],

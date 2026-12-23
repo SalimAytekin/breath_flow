@@ -140,7 +140,11 @@ class _EvIntroScreenState extends State<EvIntroScreen> {
 
   void _next() {
     if (_last) return _close('done');
-    _pager.nextPage(duration: const Duration(milliseconds: 420), curve: Curves.easeOutCubic);
+    if (MediaQuery.disableAnimationsOf(context)) {
+      _pager.jumpToPage(_pager.page!.round() + 1);
+    } else {
+      _pager.nextPage(duration: const Duration(milliseconds: 420), curve: Curves.easeOutCubic);
+    }
   }
 
   EvButtonKind get _kind {
@@ -361,16 +365,21 @@ class _Reveal extends StatefulWidget {
 class _RevealState extends State<_Reveal> with SingleTickerProviderStateMixin {
   late final _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
 
+  bool _started = false;
+
+  void _play() => MediaQuery.disableAnimationsOf(context) ? _c.value = 1 : _c.forward(from: 0);
+
   @override
-  void initState() {
-    super.initState();
-    if (widget.active) _c.forward();
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_started && widget.active) _play();
+    _started = true;
   }
 
   @override
   void didUpdateWidget(_Reveal old) {
     super.didUpdateWidget(old);
-    if (widget.active && !old.active) _c.forward(from: 0);
+    if (widget.active && !old.active) _play();
   }
 
   @override

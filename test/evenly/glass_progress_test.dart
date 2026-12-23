@@ -350,11 +350,11 @@ void main() {
   testWidgets('kilo grafiği tarihli', (t) async {
     await _pump(t, ProgressCase.veteran);
     final chart = find.descendant(of: find.byType(ProgressWeight), matching: find.byType(EvTrendChart));
-    expect(find.descendant(of: chart, matching: find.textContaining('81.2 kg', findRichText: true)), findsOneWidget);
+    expect(find.descendant(of: chart, matching: find.textContaining('81,2 kg', findRichText: true)), findsOneWidget);
     final s = t.ensureSemantics();
     final node = t.getSemantics(chart);
     expect(node.label, 'Kilo');
-    expect(node.value, contains('81.2 kg'));
+    expect(node.value, contains('81,2 kg'));
     s.dispose();
   });
 

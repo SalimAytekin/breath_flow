@@ -2191,7 +2191,7 @@
       "unlock": "Ver Premium",
       "noData": "No hay registros en este periodo.",
       "dayRule": "El tiempo se calcula a partir de la hora de acostarte y de levantarte (tiempo en la cama). El sueño que pasa la medianoche se guarda en la noche en que te acostaste.",
-      "midnightNote": "Pasa la medianoche: noche del {} → mañana del {}",
+      "midnightNote": "Pasa la medianoche: {} (noche) → {} (mañana)",
       "bedTitle": "¿A qué hora te acostaste?",
       "wakeTitle": "¿A qué hora te levantaste?",
       "pick": "Elegir"
