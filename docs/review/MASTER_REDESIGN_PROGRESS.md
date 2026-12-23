@@ -205,15 +205,24 @@ kalan çeviri anahtarı testi düşürür. Görüntüler test motorundandır, ge
 - **Karar bekleyen:** Yazı sınırını 1.3'ten 1.5'e çıkarmak.
 - **Commit:** `e693bf7`, `e869708`, `af44a00` ve bu belgenin commit'i.
 
+## Aşama 13 — Görsel inceleme hazırlığı
+
+- **Galeri:** `docs/review/gallery/index.html` (126 ekran, 106'sında önceki hâl). On grup klasörü ve `chatgpt-paftalari/`. Gerçek uygulama kodundan, 412×915 dp, 3x. Telefon görüntüsü değildir.
+- **Yazı sınırı:** 1.5. Ayrıntı `QUALITY_AUDIT.md`.
+- **iOS metinleri:** Google Play geçen 7 metnin App Store karşılığı (`<anahtar>Ios`, `storeText`). Android aynı metni okur. İzin açıklamaları `ios/Runner/<dil>.lproj/InfoPlist.strings`.
+- **Not:** uygulamada fotoğraf seçen ya da mikrofon kullanan ekran yok; bu izin satırları kullanılmayan `profile_photo_widget.dart` ve `image_picker` yüzünden duruyor.
+- **Tasarım:** yeni değişiklik yok; görsel inceleme bekleniyor.
+
 ## Açık işler
 
 **Gerçek cihaz:** hareketi değiştir penceresi seçimsiz kapanınca antrenmanın duraklı kalması; kamera koçu; koç sesleri (DE, ES); Android geri hareketi; satın alma ve geri yükleme.
 **Görsel üretimi:** `VISUAL_ASSET_REQUESTS.md`.
 **Klinik:** DE ve ES sağlık metinleri; form uyarılarının kısaltılması; ağrı sonrası öneri kuralı ve hareket görselleri (`YAPILACAKLAR.md`).
-**Kullanıcı kararı:** yazı sınırı 1.5; takip kaybında otomatik duraklatma; tanışma akışı önerileri (Aşama 10); iOS için App Store ifadeleri.
+**Kullanıcı kararı:** tanışma akışı önerileri (Aşama 10).
+**Verilen kararlar (23 Aralık 2026):** yazı sınırı 1.5; takip kaybında 6 saniye sonra duraklatma korunur.
 
 ## Sıradaki görev
 
 1. Telefonda doğrulama. Ardından geçici `[PAUSE-DBG]` günlüklerini geri al (commit `6de414d`).
-2. iOS: `InfoPlist.strings` (dört dil) ve App Store ifadeleri; Xcode gerekir.
+2. iOS'u Mac'te derle: dört dilde `InfoPlist.strings` ve App Store metinleri eklendi, Xcode'da henüz derlenmedi.
 3. Hareket görsellerinin denetimi (`YAPILACAKLAR.md`).

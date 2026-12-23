@@ -21,9 +21,13 @@ ekranda kalan çeviri anahtarı testi düşürür.
 
 ### Yazı ölçeği sınırı
 
-`main.dart` telefonun yazı boyutunu **0.8–1.3** arasında tutar; 1.5 ve 2.0 isteyen kullanıcı bugün 1.3 görür.
-Tarama 1.5'te taşma bulmadı. **Öneri:** sınırı 1.5'e çıkarmak görme güçlüğü olanlara yarar sağlar.
-Onaylı ana ekranların görünümünü de etkilediği için uygulanmadı, karar senin.
+`main.dart` telefonun yazı boyutunu **0.8–1.5** arasında tutar (23 Aralık 2026'da 1.3'ten yükseltildi).
+
+1.5'te dört dil × 320×640, 360×800 ve 430×932 tarandı: 115 ekran durumu ve 20 antrenman durumu; taşma yok, ortadan bölünen kelime yok.
+Taşma testi bölünen kelimeleri görmüyordu ("Trainingsprogramm-e", "Ausla-ssen"); tarama artık bunu da denetliyor (`brokenWords`).
+Çözüm: `WordText`. Kelime sığıyorsa `Text` ile aynıdır; sığmıyorsa yalnız o metin, tasarımdaki boyun en az %80'inde kalarak küçülür.
+Takvim (Flutter'ın kendi penceresi) dar ekranda daha küçük yazı sınırı kullanır; 320 dp'de İspanyolca ay adı "…" ile kısalabilir.
+Normal yazı boyutunda 180 görüntü değişiklikten önce ve sonra karşılaştırıldı: tasarımda fark yok.
 
 ## Kontrol listesi
 
