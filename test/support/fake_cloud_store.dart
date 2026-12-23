@@ -8,6 +8,12 @@ class FakeCloudStore implements CloudStore {
   bool online = true;
   int writes = 0;
 
+  /// false: okuma telefondaki önbellekten geliyor (internetsiz Firestore).
+  bool server = true;
+
+  @override
+  bool loadedFromServer(String collection) => server;
+
   @override
   bool get isUserLoggedIn => uid != null;
   @override

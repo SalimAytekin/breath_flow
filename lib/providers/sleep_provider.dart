@@ -29,6 +29,8 @@ class SleepProvider extends ChangeNotifier {
     deletedPrefsKey: 'sleep_deleted_v1',
     encode: (e) => e.toJson(),
     decode: SleepEntry.fromJson,
+    toJson: (e) => e.toJson(),
+    fromJson: SleepEntry.fromJson,
     dateOf: (e) => e.date,
     updatedOf: (e) => e.updatedAt,
     cloud: _cloud,
@@ -509,6 +511,17 @@ class SleepProvider extends ChangeNotifier {
   // 🚪 OTURUM KAPATMA - VERİ TEMİZLEME
   // ================================
   
+  /// Hesaba ulaştığı doğrulanmamış kayıtlar (çıkışta kasaya konur); yoksa null.
+  Map<String, dynamic>? get unsent => _sync.unsent(_sleepEntries);
+
+  /// Aynı hesabın kasada bekleyen kayıtlarını geri koyar.
+  Future<void> addUnsent(Map<String, dynamic> kept) async {
+    _sleepEntries = await _sync.addUnsent(kept, _sleepEntries)
+      ..sort((a, b) => b.date.compareTo(a.date));
+    notifyListeners();
+    await _saveSleepData();
+  }
+
   /// Oturum kapatıldığında TÜM uyku verilerini temizle
   /// Yeni kullanıcı giriş yaptığında Firestore'dan kendi verilerini çekecek
   Future<void> clearAllDataOnLogout() async {

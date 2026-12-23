@@ -52,13 +52,20 @@ class UserDataSyncService implements CloudStore {
   /// Bir batch en çok 500 yazma alır; pay bırakıyoruz.
   static const _batchSize = 400;
 
+  final Map<String, bool> _fromServer = {};
+
+  @override
+  bool loadedFromServer(String collection) => _fromServer[collection] ?? false;
+
   @override
   Future<Map<String, Map<String, dynamic>>?> loadCollection(String collection) async {
+    _fromServer[collection] = false;
     final uid = _currentUserId;
     if (uid == null) return null;
     try {
       final snap = await _usersRef.doc(uid).collection(collection).get();
       if (_currentUserId != uid) return null; // okurken hesap değişti
+      _fromServer[collection] = !snap.metadata.isFromCache && !snap.metadata.hasPendingWrites;
       return {for (final d in snap.docs) d.id: d.data()};
     } catch (e) {
       debugPrint('❌ $collection okunamadı: $e');

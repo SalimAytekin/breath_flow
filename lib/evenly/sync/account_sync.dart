@@ -20,7 +20,13 @@ class AccountScope {
 
   /// Cihazdaki kopya okunana kadar ([hasData] doğru cevap versin).
   final Future<void> Function()? ready;
-  const AccountScope({required this.sync, required this.clear, this.hasData, this.ready});
+
+  /// Çıkışta kasaya konacak, hesaba ulaştığı doğrulanmamış kayıtlar ([key]
+  /// altında) ve aynı hesap dönünce geri koyma.
+  final String? key;
+  final Map<String, dynamic>? Function()? unsent;
+  final Future<void> Function(Map<String, dynamic> kept)? addUnsent;
+  const AccountScope({required this.sync, required this.clear, this.hasData, this.ready, this.key, this.unsent, this.addUnsent});
 }
 
 enum AccountPhase {
@@ -193,9 +199,12 @@ class AccountSync extends ChangeNotifier {
 
   /// Bu hesabın telefonda bekleyen kişisel kayıtlarını geri verir (internet gerekmez).
   Future<void> _restorePersonal(String uid) async {
-    final health = await personal.restore(uid);
-    if (health == null) return;
-    if (health.isNotEmpty) await backup.progress.addSensitive(health);
+    final kept = await personal.restore(uid);
+    if (kept == null) return;
+    if (kept.health.isNotEmpty) await backup.progress.addSensitive(kept.health);
+    for (final s in scopes) {
+      if (kept.unsent[s.key] case final Map v) await s.addUnsent?.call(Map<String, dynamic>.from(v));
+    }
     await personal.forget(uid);
     _reschedule = true;
   }
@@ -238,7 +247,15 @@ class AccountSync extends ChangeNotifier {
     if (uid != null && deleted) await personal.forget(uid);
     if (uid != null && !deleted) {
       await LocalOwner.saveOpen(); // açık antrenmanda kalınan yer sahibine yazılır
-      await personal.stash(uid, backup.progress.sensitiveForVault());
+      await personal.stash(
+        uid,
+        backup.progress.sensitiveForVault(),
+        unsent: {
+          for (final s in scopes)
+            if (s.key != null)
+              if (s.unsent?.call() case final v?) s.key!: v,
+        },
+      );
     }
     deleting = deleted;
     LocalOwner.epoch.value++;

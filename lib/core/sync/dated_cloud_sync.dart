@@ -17,6 +17,10 @@ class DatedCloudSync<T> {
   final String deletedPrefsKey;
   final Map<String, dynamic> Function(T) encode;
   final T? Function(Map<String, dynamic>) decode;
+
+  /// Telefondaki kayıt biçimi (hesaptakinden farklı olabilir).
+  final Map<String, dynamic> Function(T) toJson;
+  final T Function(Map<String, dynamic>) fromJson;
   final DateTime Function(T) dateOf;
   final DateTime? Function(T) updatedOf;
   final CloudStore? Function() cloud;
@@ -24,11 +28,30 @@ class DatedCloudSync<T> {
   /// Hesaba henüz yazılamamış silmeler (gün → silinme zamanı).
   final Map<String, DateTime?> deleted = {};
 
+  /// Hesaba ulaştığı doğrulanmamış günler. null: bilinmiyor (bu bilgi tutulmadan
+  /// önce yazılmış kayıtlar); o zaman hepsi bekliyor sayılır.
+  Set<String>? _pending;
+  final Map<String, int> _version = {};
+  String get pendingPrefsKey => '${collection}_pending_v1';
+
+  void _touch(String day) {
+    _version[day] = (_version[day] ?? 0) + 1;
+    if (_pending != null && _pending!.add(day)) _savePending();
+  }
+
+  Future<void> _savePending() async {
+    final p = await SharedPreferences.getInstance();
+    final v = _pending;
+    v == null ? await p.remove(pendingPrefsKey) : await p.setStringList(pendingPrefsKey, v.toList());
+  }
+
   DatedCloudSync({
     required this.collection,
     required this.deletedPrefsKey,
     required this.encode,
     required this.decode,
+    required this.toJson,
+    required this.fromJson,
     required this.dateOf,
     required this.updatedOf,
     required this.cloud,
@@ -46,6 +69,7 @@ class DatedCloudSync<T> {
     try {
       final prefs = await SharedPreferences.getInstance();
       final raw = prefs.getString(deletedPrefsKey);
+      _pending = prefs.getStringList(pendingPrefsKey)?.toSet();
       deleted.clear();
       if (raw == null) return;
       (jsonDecode(raw) as Map<String, dynamic>).forEach((k, v) => deleted[k] = v is String ? DateTime.tryParse(v) : null);
@@ -67,8 +91,16 @@ class DatedCloudSync<T> {
     }
   }
 
-  void markDeleted(DateTime day, [DateTime? at]) => deleted[dayKey(day)] = at ?? DateTime.now();
-  void unmarkDeleted(DateTime day) => deleted.remove(dayKey(day));
+  void markDeleted(DateTime day, [DateTime? at]) {
+    deleted[dayKey(day)] = at ?? DateTime.now();
+    _touch(dayKey(day));
+  }
+
+  /// Bu günün kaydı yazılıyor.
+  void unmarkDeleted(DateTime day) {
+    deleted.remove(dayKey(day));
+    _touch(dayKey(day));
+  }
 
   static DateTime? parseTime(dynamic v) {
     if (v is String) return DateTime.tryParse(v);
@@ -114,6 +146,8 @@ class DatedCloudSync<T> {
     if (!signedIn) return false;
     final raw = await cloud()!.loadCollection(collection);
     if (raw == null || !signedIn) return false; // okunamadı ya da bu sırada çıkış yapıldı
+    final server = cloud()!.loadedFromServer(collection);
+    final seen = Map.of(_version);
     final remote = <String, SyncState<T>>{};
     raw.forEach((id, data) {
       final s = decodeRemote(data);
@@ -125,11 +159,26 @@ class DatedCloudSync<T> {
       localDeleted: Map.of(deleted),
       remote: remote,
     );
+    // Önbellekten gelen cevapta silme "hesapta var" görünür ama henüz gitmemiştir.
+    final waiting = {
+      if (!server)
+        for (final e in deleted.entries)
+          if (!r.local.containsKey(e.key) && (_pending?.contains(e.key) ?? true)) e.key: e.value,
+    };
     deleted
       ..clear()
+      ..addAll(waiting)
       ..addAll(r.tombstones);
     apply(r.local.values.toList());
-    await push(r.upload);
+    final ok = await push(r.upload);
+    if (ok && server && signedIn) {
+      // Hesaptaki kopya görüldü ve farklar yazıldı: bu sırada değişenler dışında bekleyen yok.
+      _pending = {
+        for (final e in _version.entries)
+          if (e.value != seen[e.key] && (_pending?.contains(e.key) ?? true)) e.key,
+      };
+      await _savePending();
+    }
     return true;
   }
 
@@ -143,11 +192,14 @@ class DatedCloudSync<T> {
       await saveDeleted();
       return false;
     }
+    final sent = {for (final k in states.keys) k: _version[k]};
     final ok = await cloud()!.writeDocs(collection, states.map((k, s) => MapEntry(k, encodeState(s))));
     if (ok) {
       for (final e in states.entries) {
-        if (e.value.isDeleted) deleted.remove(e.key);
+        if (e.value.isDeleted && _version[e.key] == sent[e.key]) deleted.remove(e.key);
+        if (_version[e.key] == sent[e.key]) _pending?.remove(e.key);
       }
+      await _savePending();
     }
     await saveDeleted();
     return ok;
@@ -159,6 +211,53 @@ class DatedCloudSync<T> {
 
   Future<void> clearLocal() async {
     deleted.clear();
+    _pending = {};
+    await _savePending();
     await saveDeleted();
+  }
+
+  // ── Çıkışta hesaba ulaşmamış kayıtlar ──
+
+  /// Hesaba ulaştığı doğrulanmamış kayıt ve silmeler; yoksa null. Çıkışta
+  /// sahibinin telefon içi kasasına konur (bkz. PersonalPrefs).
+  Map<String, dynamic>? unsent(List<T> current) {
+    bool waits(String day) => _pending?.contains(day) ?? true;
+    final items = [for (final e in current) if (waits(dayKey(dateOf(e)))) toJson(e)];
+    final gone = {for (final e in deleted.entries) if (waits(e.key)) e.key: e.value?.toIso8601String()};
+    return items.isEmpty && gone.isEmpty ? null : {'items': items, 'deleted': gone};
+  }
+
+  /// Aynı hesabın kasadaki kayıtlarını [current] ile birleştirir; gün başına en
+  /// yeni durum kalır ve sonraki eşitlemede hesaba yazılır.
+  Future<List<T>> addUnsent(Map<String, dynamic> kept, List<T> current) async {
+    final other = <String, SyncState<T>>{};
+    for (final raw in (kept['items'] as List? ?? const []).whereType<Map>()) {
+      try {
+        final v = fromJson(Map<String, dynamic>.from(raw));
+        other[dayKey(dateOf(v))] = SyncState.value(v, updatedOf(v));
+      } catch (e) {
+        if (kDebugMode) debugPrint('$collection kasadaki kayıt okunamadı: $e');
+      }
+    }
+    (kept['deleted'] as Map? ?? const {}).forEach((k, v) {
+      final d = SyncState<T>.deleted(v is String ? DateTime.tryParse(v) : null);
+      final e = other['$k'];
+      if (e == null || (d.updatedAt?.isAfter(e.updatedAt ?? DateTime(0)) ?? false)) other['$k'] = d;
+    });
+    final r = mergeDated<T>(
+      local: {for (final e in current) dayKey(dateOf(e)): e},
+      updatedOf: updatedOf,
+      localDeleted: Map.of(deleted),
+      remote: other,
+    );
+    deleted
+      ..clear()
+      ..addAll(r.tombstones);
+    for (final e in other.entries) {
+      if (e.value.isDeleted && !r.local.containsKey(e.key)) deleted[e.key] = e.value.updatedAt;
+      _touch(e.key);
+    }
+    await saveDeleted();
+    return r.local.values.toList();
   }
 }

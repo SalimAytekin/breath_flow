@@ -64,6 +64,11 @@ class BodyProfile extends ChangeNotifier {
 
   /// Kilo vermek hedefinde isteğe bağlı hedef kilo; yalnızca cihazda.
   double? targetWeightKg;
+
+  /// Ölçülerin yeri: telefonun kendi yedeğine girmeyen depo ([DeviceOnlyStore]).
+  /// Aşağıdaki üç ayar anahtarı önceki sürümün yeridir; ilk açılışta buraya
+  /// taşınır. Depo yazılamazsa kayıt kaybolmasın diye yine onlara yazılır.
+  static const metricsFile = 'body_metrics_v1';
   static const _weightKey = 'evenly_body_weight_v1';
   static const _metricsKey = 'evenly_body_metrics_v1';
 
@@ -95,9 +100,13 @@ class BodyProfile extends ChangeNotifier {
   Future<void> _load() async {
     try {
       final prefs = await SharedPreferences.getInstance();
+      final dev = await DeviceOnlyStore.readJson(metricsFile);
       final raw = prefs.getString(_key);
       if (raw != null) _apply(jsonDecode(raw) as Map<String, dynamic>);
-      weightKg = prefs.getDouble(_weightKey);
+      // Ayarlarda ölçü varsa son yazılan odur (eski sürüm ya da yazılamayan depo).
+      final old = _oldMetricKeys.any(prefs.containsKey);
+      if (dev is Map && !old) _applyMetrics(dev);
+      if (old) weightKg = prefs.getDouble(_weightKey);
       final log = prefs.getString(_weightLogKey);
       if (log != null) {
         weightLog
@@ -113,11 +122,20 @@ class BodyProfile extends ChangeNotifier {
         targetWeightKg = (j['target'] as num?)?.toDouble();
         weightLogClearedAt = j['logClearedAt'] is String ? DateTime.tryParse(j['logClearedAt'] as String) : null;
       }
+      if (old) await _persistMetrics();
     } catch (e) {
       if (kDebugMode) debugPrint('BodyProfile load: $e');
     }
     loaded = true;
-    notifyListeners();
+    if (!_disposed) notifyListeners();
+  }
+
+  bool _disposed = false;
+
+  @override
+  void dispose() {
+    _disposed = true;
+    super.dispose();
   }
 
   void _apply(Map<String, dynamic> j) {
@@ -228,10 +246,8 @@ class BodyProfile extends ChangeNotifier {
     weightLog.clear();
     weightLogClearedAt = null;
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    for (final k in const [_key, _weightKey, _weightLogKey, _metricsKey]) {
-      await prefs.remove(k);
-    }
+    await (await SharedPreferences.getInstance()).remove(_key);
+    await _persistMetrics();
   }
 
   void _applyMetrics(Map m) {
@@ -274,8 +290,23 @@ class BodyProfile extends ChangeNotifier {
     await save();
   }
 
-  Future<void> _persistMetrics() async {
+  static const _oldMetricKeys = [_weightKey, _weightLogKey, _metricsKey];
+  Future<void> _metricsWrite = Future.value();
+
+  /// Yazmalar sıraya girer; her biri o anki değerleri yazar.
+  Future<void> _persistMetrics() => _metricsWrite = _metricsWrite.then((_) => _writeMetrics()).catchError((Object e) {
+    if (kDebugMode) debugPrint('BodyProfile ölçüler: $e');
+  });
+
+  Future<void> _writeMetrics() async {
     final prefs = await SharedPreferences.getInstance();
+    final any = hasMetrics || targetWeightKg != null || weightLogClearedAt != null;
+    if (await DeviceOnlyStore.writeJson(metricsFile, any ? _metrics() : null)) {
+      for (final k in _oldMetricKeys) {
+        await prefs.remove(k);
+      }
+      return;
+    }
     weightKg == null ? await prefs.remove(_weightKey) : await prefs.setDouble(_weightKey, weightKg!);
     await prefs.setString(_weightLogKey, jsonEncode(weightLog.map((e) => e.toJson()).toList()));
     await prefs.setString(_metricsKey, jsonEncode({
@@ -310,13 +341,7 @@ class BodyProfile extends ChangeNotifier {
     weightKg = kg == null ? null : kg.clamp(30, 250).toDouble();
     if (weightKg != null) addWeightEntry(weightLog, WeightEntry(at ?? DateTime.now(), weightKg!));
     notifyListeners();
-    final prefs = await SharedPreferences.getInstance();
-    if (weightKg == null) {
-      await prefs.remove(_weightKey);
-    } else {
-      await prefs.setDouble(_weightKey, weightKg!);
-      await prefs.setString(_weightLogKey, jsonEncode(weightLog.map((e) => e.toJson()).toList()));
-    }
+    await _persistMetrics();
     // Rıza varsa hesap yedeği güncellensin (yeni olan kazanır).
     if (metricsConsent) await save();
   }

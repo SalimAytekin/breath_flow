@@ -8,6 +8,11 @@ abstract class CloudStore {
   /// Okuma başarısızsa null (boş hesapla karıştırılmasın diye).
   Future<Map<String, Map<String, dynamic>>?> loadCollection(String collection);
 
+  /// Son [loadCollection] cevabı sunucudan mı geldi? İnternet yokken Firestore
+  /// telefondaki önbelleği (gönderilmeyi bekleyen yazmalar dahil) döndürür; o
+  /// cevap, kaydın hesaba ulaştığını kanıtlamaz.
+  bool loadedFromServer(String collection);
+
   /// Belgeleri birleştirerek (merge) yazar. Başarılıysa true.
   Future<bool> writeDocs(String collection, Map<String, Map<String, dynamic>> docs);
 

@@ -239,8 +239,8 @@ class MyApp extends StatelessWidget {
               ),
               scopes: [
                 AccountScope(sync: prefs.performFullSync, clear: prefs.clearAllDataOnLogout, hasData: () => prefs.hasPersonalData),
-                AccountScope(sync: sleep.performFullSync, clear: sleep.clearAllDataOnLogout, hasData: () => sleep.sleepEntries.isNotEmpty, ready: () => sleep.ready),
-                AccountScope(sync: journal.performFullSync, clear: journal.clearAllDataOnLogout, hasData: () => journal.entries.isNotEmpty, ready: () => journal.ready),
+                AccountScope(sync: sleep.performFullSync, clear: sleep.clearAllDataOnLogout, hasData: () => sleep.sleepEntries.isNotEmpty, ready: () => sleep.ready, key: 'sleep', unsent: () => sleep.unsent, addUnsent: sleep.addUnsent),
+                AccountScope(sync: journal.performFullSync, clear: journal.clearAllDataOnLogout, hasData: () => journal.entries.isNotEmpty, ready: () => journal.ready, key: 'journal', unsent: () => journal.unsent, addUnsent: journal.addUnsent),
                 AccountScope(
                   sync: () async {
                     await premium.performFullSync();

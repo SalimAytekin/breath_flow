@@ -16,6 +16,8 @@ import 'package:breathe_flow/features/body/application/session_resume.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/performance.dart';
 import 'package:breathe_flow/features/coach/application/coach_history.dart';
+import 'package:breathe_flow/providers/journal_provider.dart';
+import 'package:breathe_flow/providers/sleep_provider.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -35,6 +37,9 @@ class GatedCloud extends FakeCloudStore {
     if (hang) return Completer<bool>().future;
     return super.writeDoc(c, id, d);
   }
+
+  @override
+  Future<bool> writeDocs(String c, Map<String, Map<String, dynamic>> docs) async => hang ? Completer<bool>().future : super.writeDocs(c, docs);
 
   Map<String, dynamic>? doc(String uid, String id) {
     final raw = data['$uid/evenly']?[id]?['json'] as String?;
@@ -60,6 +65,8 @@ class Phone {
   late BodyProfile profile;
   late CoachHistory coach;
   late AccountSync sync;
+  late SleepProvider sleep;
+  late JournalProvider journal;
 
   /// Kurulu hatırlatma bildirimi var mı; kaç kez kapatıldı.
   bool reminderSet = false;
@@ -78,7 +85,9 @@ class Phone {
     progress = BodyProgress();
     profile = BodyProfile();
     coach = CoachHistory();
-    await Future.wait([progress.ready, profile.ready, coach.ready]);
+    sleep = SleepProvider(cloud: cloud);
+    journal = JournalProvider(cloud: cloud);
+    await Future.wait([progress.ready, profile.ready, coach.ready, sleep.ready, journal.ready]);
     sync = AccountSync(
       personal: PersonalPrefs(cancelReminders: () async => reminderSet = false, scheduleReminders: () async => reminderSet = true),
       onClaim: (u) => cloud.claimed = u,
@@ -86,6 +95,8 @@ class Phone {
       syncLimit: const Duration(milliseconds: 60),
       scopes: [
         AccountScope(sync: () async {}, clear: () async => {diary.rows = [], diary.clears++}, hasData: () => diary.rows.isNotEmpty),
+        AccountScope(sync: sleep.performFullSync, clear: sleep.clearAllDataOnLogout, hasData: () => sleep.sleepEntries.isNotEmpty, ready: () => sleep.ready, key: 'sleep', unsent: () => sleep.unsent, addUnsent: sleep.addUnsent),
+        AccountScope(sync: journal.performFullSync, clear: journal.clearAllDataOnLogout, hasData: () => journal.entries.isNotEmpty, ready: () => journal.ready, key: 'journal', unsent: () => journal.unsent, addUnsent: journal.addUnsent),
       ],
     );
     await sync.ready;

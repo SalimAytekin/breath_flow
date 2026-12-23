@@ -176,8 +176,9 @@ class PersonalPrefs {
   // ── Kasa ──
 
   /// [uid]'in verisini telefon içi kasasına koyar. [health]: ağrı işaretleri ve
-  /// sağlık sorusu sonucu (bkz. BodyProgress.sensitiveForVault).
-  Future<void> stash(String uid, Map<String, dynamic> health) async {
+  /// sağlık sorusu sonucu (bkz. BodyProgress.sensitiveForVault). [unsent]:
+  /// internetsiz yazılıp hesaba ulaştığı doğrulanmamış kayıtlar (uyku, günlük).
+  Future<void> stash(String uid, Map<String, dynamic> health, {Map<String, dynamic> unsent = const {}}) async {
     final v = await LocalJsonFile.read(vaultFile);
     final resume = _resume.raw;
     v[uid] = {
@@ -185,6 +186,7 @@ class PersonalPrefs {
       'values': (await _split()).owned,
       if (resume != null && resume['owner'] == uid) 'resume': resume,
       if (health.isNotEmpty) 'health': health,
+      if (unsent.isNotEmpty) 'unsent': unsent,
     };
     final old = v.keys.toList()..sort((a, b) => '${(v[b] as Map)['at']}'.compareTo('${(v[a] as Map)['at']}'));
     for (final k in old.skip(vaultAccounts)) {
@@ -199,8 +201,8 @@ class PersonalPrefs {
   }
 
   /// Kasadaki veriyi [uid]'e geri verir; kasadaki ayar geçerlidir, karışımlar
-  /// birleşir. Dönen değer: kasadaki sağlık kısmı.
-  Future<Map<String, dynamic>?> restore(String uid) async {
+  /// birleşir. Dönen değer: kasadaki sağlık kısmı ve hesaba gitmemiş kayıtlar.
+  Future<({Map<String, dynamic> health, Map<String, dynamic> unsent})?> restore(String uid) async {
     final e = (await LocalJsonFile.read(vaultFile))[uid];
     if (e is! Map) return null;
     final p = await SharedPreferences.getInstance();
@@ -219,7 +221,8 @@ class PersonalPrefs {
     }
     if (e['resume'] is Map) await _resume.replace(Map<String, dynamic>.from(e['resume'] as Map));
     await _reload();
-    return e['health'] is Map ? Map<String, dynamic>.from(e['health'] as Map) : const {};
+    Map<String, dynamic> part(String k) => e[k] is Map ? Map<String, dynamic>.from(e[k] as Map) : {};
+    return (health: part('health'), unsent: part('unsent'));
   }
 
   // ── Cihazdaki kopya ──

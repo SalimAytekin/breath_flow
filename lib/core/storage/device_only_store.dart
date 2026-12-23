@@ -15,7 +15,7 @@ import 'package:path_provider/path_provider.dart';
 ///   yedekleri). Native: AppDelegate `evenly/device` kanalı.
 ///
 /// Burada tutulanlar: ağrı/rahatsızlık bildirimleri, uygunluk taraması
-/// sonucu, ayrıntılı kamera koçu geçmişi, geliştirici landmark kayıtları.
+/// sonucu, vücut ölçüleri (kilo, boy, doğum yılı, cinsiyet), hesap kasaları, ayrıntılı kamera koçu geçmişi, geliştirici landmark kayıtları.
 /// SharedPreferences (NSUserDefaults / FlutterSharedPreferences.xml) her iki
 /// platformda yedeğe girdiği için bunlar orada TUTULMAZ.
 ///

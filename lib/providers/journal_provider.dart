@@ -28,6 +28,8 @@ class JournalProvider extends ChangeNotifier {
     deletedPrefsKey: 'journal_deleted_v1',
     encode: (e) => e.toFirestore(),
     decode: JournalEntry.fromFirestore,
+    toJson: (e) => e.toJson(),
+    fromJson: JournalEntry.fromJson,
     dateOf: (e) => e.date,
     updatedOf: (e) => e.updatedAt,
     cloud: _cloud,
@@ -230,6 +232,17 @@ class JournalProvider extends ChangeNotifier {
   // 🚪 OTURUM KAPATMA - VERİ TEMİZLEME
   // ================================
   
+  /// Hesaba ulaştığı doğrulanmamış kayıtlar (çıkışta kasaya konur); yoksa null.
+  Map<String, dynamic>? get unsent => _sync.unsent(_entries);
+
+  /// Aynı hesabın kasada bekleyen kayıtlarını geri koyar.
+  Future<void> addUnsent(Map<String, dynamic> kept) async {
+    _entries = await _sync.addUnsent(kept, _entries)
+      ..sort((a, b) => b.date.compareTo(a.date));
+    notifyListeners();
+    await _saveEntries();
+  }
+
   /// Oturum kapatıldığında TÜM günlük verilerini temizle
   /// Yeni kullanıcı giriş yaptığında Firestore'dan kendi verilerini çekecek
   Future<void> clearAllDataOnLogout() async {
