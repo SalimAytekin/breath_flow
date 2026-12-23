@@ -1,6 +1,6 @@
 # Sağlık kontrolü ve ağrı: merkezi mekanizma önerisi ve karar tabloları
 
-23 Aralık 2026. **Yalnız inceleme ve öneri. Hiçbir klinik kural, soru, eşik ya da motor değiştirilmedi.**
+23 Aralık 2026. **İnceleme ve öneri. Sekiz soru, klinik eşikler ve motor değiştirilmedi;** yalnız A1 ve A2 kararlaştırılıp uygulandı.
 Klinik kararlar fizyoterapiste ait; "Kararın" sütunları boş bırakıldı. Giriş noktalarının tam listesi:
 `SAGLIK_KONTROLU_GIRIS_NOKTALARI.md`.
 
@@ -99,6 +99,8 @@ Kaynak: `journey_logs.dart` `logsFromPlayer`, `session_player_screen.dart` `_pai
 
 ### Aynı seansta ağrı bildirilen harekete geri dönme
 
+Düzeltmeden önceki durum:
+
 Sabit lunge'da ağrı → Squat seçilir → Squat'ta da ağrı → ilk öneri yeniden **Sabit lunge**.
 
 Neden: öneri listesi hazırlanırken motora üç bilgi verilir: planın geçmişi, seanstaki hareketler ve o anki hareket. Bu
@@ -108,12 +110,34 @@ değiştirildiği için "seansta var" elemesine de takılmaz. Dönüşün iki yo
 - **Yarım seansa devam** edilince ağrı bildirilen hareketler listeden çıkar (bu doğru çalışıyor), ama devam sırasında
   açılan öneri listesi onları bilmez.
 
-Teknik düzeltme küçük: seansın ağrı listesi üç yere de verilir. Kapsamı klinik karar:
+**Düzeltildi (23 Aralık 2026).** Karar: bu seansta ağrı bildirilen hareket yeniden gelmez; ailesi yasaklanmaz.
+- Uygulandığı yerler: ağrı önerileri, normal "Hareketi değiştir", "Hareket zor geldi", seansın ilerideki tekrarları (ısınma ve
+  soğuma dahil), yarım seansa devam ve "Baştan başla". Kişisel plan, hazır program, özel seans ve kütüphanede aynı kod çalışır.
+- **Aynı hareketin başka kimliği** de sayılır (`same_movement.dart`). Kütüphanede 12 grup bulundu; yalnız ağırlık, alet ya da
+  tempo farklı. İkisi neredeyse birebir: `dumbbell_row` ile `supported_dumbbell_row`, `box_squat` ile `sit_to_stand`.
+- Yeni kalıcı sağlık kaydı yok: engel bellekte, seans boyunca durur. Yarım seans kaydı önceden olduğu gibi o gün için saklar.
+- Değişmeyen: kişisel antrenmanda ağrı sonrası **öneri listesi** aynı aileyi eskiden beri dışarıda bırakır (motor kuralı).
+  Bu bir yasak değildir, hareket seansta varsa oynanır; klinik uygunluk değerlendirmesinde ele alınacak.
+
+| Grup | Kimlikler |
+|---|---|
+| Squat | `squat`, `tempo_squat`, `goblet_squat` |
+| Sandalyeye squat | `box_squat`, `sit_to_stand`, `goblet_box_squat` |
+| Sumo squat | `sumo_squat`, `dumbbell_sumo_squat` |
+| Sabit lunge | `split_squat`, `dumbbell_split_squat` |
+| Geri lunge | `reverse_lunge`, `dumbbell_reverse_lunge` |
+| Köprü | `glute_bridge`, `dumbbell_glute_bridge`, `barbell_glute_bridge` |
+| Topuk kaldırma | `calf_raise`, `dumbbell_calf_raise` |
+| Kalça menteşesi | `hip_hinge_drill`, `dumbbell_rdl`, `barbell_rdl` |
+| Tek bacak menteşe | `single_leg_rdl`, `dumbbell_single_leg_rdl` |
+| Tek kol çekiş | `dumbbell_row`, `supported_dumbbell_row` |
+| Yer presi | `dumbbell_floor_press`, `barbell_floor_press` |
+| Biceps curl | `dumbbell_biceps_curl`, `barbell_curl`, `band_biceps_curl` |
 
 | # | Karar | Seçenekler | Kararın |
 |---|---|---|---|
-| A1 | Bu seansta ne önerilmesin? | yalnız o hareket · bütün ailesi · aynı bölgeyi yükleyenler (bölge bilgisi gerekir) | |
-| A2 | Bu kural normal "Hareketi değiştir"de de geçerli olsun mu? | evet · hayır | |
+| A1 | Bu seansta ne önerilmesin? | yalnız o hareket · bütün ailesi · aynı bölgeyi yükleyenler (bölge bilgisi gerekir) | **Yalnız o hareket** (başka kimlikleri dahil) |
+| A2 | Bu kural normal "Hareketi değiştir"de de geçerli olsun mu? | evet · hayır | **Evet** |
 | A3 | Aynı seansta ikinci ağrı bildirimi | öneri sürsün · yalnız "çıkar" · seansı bitirmeyi öner | |
 | A4 | Bölge sorulsun mu? | hayır · kısa liste (hangileri?) | |
 | A5 | Bölge bilinmiyorken aynı kasları yükleyen hareket önerilsin mi? | evet (bugün) · hayır, yalnız "çıkar" | |
@@ -125,7 +149,7 @@ Teknik düzeltme küçük: seansın ağrı listesi üç yere de verilir. Kapsam�
 ## 5. Senden beklenen
 
 1. Bölüm 2'deki sekiz satır ve S1–S9.
-2. Bölüm 4'teki A1–A9. En acili **A1 ve A2**.
+2. Bölüm 4'teki A3–A9 (A1 ve A2 kararlaştı ve uygulandı) ve 12 grubun onayı.
 3. Soru bazında mı, tek genel sonuçla mı ilerleyeceğimiz (veri ve hukuki metin etkisi var).
 
-Sıra önerisi: önce davranışı değiştirmeyen ortak kapı ve güvence testi, sonra A1/A2, sonra bölüm 2 kararları.
+Sıra önerisi: önce davranışı değiştirmeyen ortak kapı ve güvence testi, sonra bölüm 2 kararları.

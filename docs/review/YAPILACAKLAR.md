@@ -8,10 +8,10 @@ Tek liste budur; öncelik sırasıyla. Son güncelleme: 23 Aralık 2026, dal `fe
 
 | # | İş | Kimde | Ayrıntı |
 |---|---|---|---|
-| 1 | ~~Hesaplar arası veri izolasyonu~~ **Yapıldı.** Kalan: telefonda doğrulama (O7) ve iki karar: kasa sınırı 3 hesap mı, kasadaki sağlık verisine süre konsun mu | Senin kararın | `docs/backend/HESAPSIZ_VERI_DENETIMI.md` |
+| 1 | **Hesap verisi kararları.** Dördüncü hesapta kayıp (D1–D4), geçişteki silmeler (G1, G2), uyku ve günlüğün telefon yedeğine girmesi (Y5) | Senin kararın | `docs/backend/HESAPSIZ_VERI_DENETIMI.md` |
 | 2 | **Sağlık kontrolü karar tablosu.** Sekiz soru, dokuz genel karar; ardından bütün girişlere tek ortak kontrol noktası | Fizyoterapist kararı | `docs/review/SAGLIK_KONTROLU_KARAR_TABLOSU.md` |
-| 3 | **Ağrı bildirilen harekete aynı seansta dönülmesi (Y1)** ve ağrıda değiştirmenin ayrılması (Y2). Önce A1 ve A2 kararları | Fizyoterapist kararı | `SAGLIK_KONTROLU_KARAR_TABLOSU.md` bölüm 4 |
-| 4 | **Telefon yedeği ve internetsiz çıkış.** Kilo ve boy telefonun kendi yedeğine girebilir; internetsiz yazılan uyku ve günlük kaydı çıkışta kaybolabilir | Senin kararın + Claude | `HESAPSIZ_VERI_DENETIMI.md` "başka noktalar" |
+| 3 | **Ağrı sonrası önerilen alternatiflerin klinik uygunluğu** (A3–A9) ve 12 "aynı hareket" grubunun onayı | Fizyoterapist kararı | `SAGLIK_KONTROLU_KARAR_TABLOSU.md` bölüm 4 |
+| 4 | **Tekrarlanan güvenlik uyarıları.** U5–U10 için sadeleştirme onayı | Senin kararın | `docs/review/GUVENLIK_UYARILARI.md` |
 | 5 | **86 egzersizin onayı.** 134'ün 48'i onaylı. Karşılama metni "Fizyoterapist tarafından tasarlanan" diyor | Fizyoterapist | `reviewed: false` |
 | 6 | **Egzersiz görsellerinin denetimi.** Kimlik, varyasyon, başlangıç, bitiş ve açıklama birlikte. Bilinen hatalar: `plank`, `wall_plank`, `side_plank` | Fizyoterapist + Claude | `alt_ekranlar/ASAMA_1.md` |
 | 7 | **Hukuki metinler ve rızalar** (25 madde) | Hukukçu + sen | `docs/legal/HESAPSIZ_KULLANIM_DEGISIKLIK_RAPORU.md` |
@@ -60,10 +60,14 @@ Tek liste budur; öncelik sırasıyla. Son güncelleme: 23 Aralık 2026, dal `fe
 | O6 | İkisi | Karşılama ve üç kamera kurulum görseli | Kişi ve telefon bütün, yazı okunur |
 | O7 | İkisi | Hesapsız antrenman → kapat/aç → hesap aç → çıkış → başka hesap | Kayıtlar kaybolmaz, karışmaz |
 | O8 | İkisi | Hatırlatma kur → çıkış → aynı hesap; ayrıca başka hesap | Çıkışta bildirim kesilir; yalnız sahibi dönünce yeniden kurulur |
+| O9 | İkisi | Uçak modunda uyku ve günlük yaz → çıkış → internet açık, aynı hesap | Kayıtlar döner, öbür telefonda da görünür |
+| O10 | İkisi | Güncellemeden önce girilmiş kilo ve boy, güncellemeden sonra | Aynı değerler durur |
 
 ## Tamamlananlar
 
 **23 Aralık 2026**
+- [x] Sade duraklatma menüsü ve ağrı penceresi; ağrı bildirilen hareket bu seansta geri gelmez
+- [x] İnternetsiz uyku ve günlük kaydı çıkışta korunur; kilo ve boy telefon yedeğine girmez
 - [x] Hesaplar arası veri izolasyonu: yarım seans, ağrı işaretleri, hatırlatma, karışım ve diğer kişisel ayarlar; regresyon testleri
 - [x] Kamera kurulumunda güvenlik ve gizlilik satırı düğmenin üstünde sabit; "Yüzünü kameraya dön"
 - [x] Sağlık kontrolü ve ağrı için karar tabloları (klinik kural değişmedi)

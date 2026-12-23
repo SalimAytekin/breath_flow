@@ -46,14 +46,42 @@ Güncellemeden **önce** başka birinin geçmişine yazılmış bir seans varsa 
 
 **Kararın gerekenler:** kasa sınırı 3 mü kalsın; kasadaki sağlık verisi bir süre sonra (ör. 90 gün) silinsin mi? Bugün süre yok.
 
-## Bu incelemede bulunan başka noktalar (düzeltilmeyenler)
+## Dördüncü hesap: sessiz kaybı önleme seçenekleri
+
+Sınır değişmedi (3). Dördüncü hesap çıkınca en eski hesabın kasası sorulmadan düşer: ağrı işaretleri, sağlık sonucu, kişisel
+ayarlar, rızasız ölçüler ve **artık hesaba gitmemiş uyku, günlük ve antrenman kayıtları da**.
+
+| Seçenek | Artısı | Eksisi |
+|---|---|---|
+| D1. Çıkışta uyar: "Bu telefonda en eski hesabın kayıtları silinecek" | Sessiz kayıp biter; küçük iş | Uyarıyı gören kişi, kaydı silinecek kişi değildir |
+| D2. Hesaba gitmemiş kayıtları sınıra sayma; yalnız ayarlar ve ağrı işaretleri düşsün | Yeri doldurulamayan kayıt kaybolmaz | Telefonda bekleyen kayıt birikebilir |
+| D3. Sınırı kaldır | Kayıp yok | Başkalarının sağlık verisi süresiz birikir |
+| D4. Dördüncü hesabın kasası hiç yazılmasın, çıkan kişiye söylensin | Uyarıyı doğru kişi görür | Çıkan kişi ağrı işaretlerini kaybeder |
+
+**Öneri: D2 + D4.** Yazılmamış kayıt hiçbir zaman düşmez; kalanlar için karar, verisi etkilenen kişinin önünde verilir.
+
+## Güncelleme geçişindeki silmeler (değerlendirme)
+
+Bunlar önceki turda eklendi, henüz yayında değil. Bu turda yeni silme eklenmedi; ölçülerin taşınması önce yazar, yazım
+başarılıysa eski yerini boşaltır.
+
+| Silinen | Gerçek kayıp | Silmeden yapılabilir mi? | Öneri |
+|---|---|---|---|
+| Sahibi belirsiz yarım seans (G1) | Yalnız o günkü "Devam et"; ertesi gün zaten geçersiz | Evet, sahipsizler dosyasına kaldırılabilir | Silmek yerine kaldır; gösterilmesin |
+| Sahibi belirsiz test ertelemesi (G2) | Yok sayılır; test yeniden önerilir | Evet | Aynı |
+| `weekly_activities_backup` | Asıl liste bozulursa yedek kopya | Yalnız hesap değişiminde silinir | Böyle kalabilir |
+| Sahipsizler dosyasının 5 kayıt sınırı | Altıncıda en eskisi düşer | Evet | Sınır büyütülebilir; dosya küçük |
+
+## Bu incelemede bulunan başka noktalar
 
 | # | Bulgu | Önem |
 |---|---|---|
-| Y1 | Kilo, boy, doğum yılı ve cinsiyet telefonun ayar dosyasında; Android ve iOS'un **kendi telefon yedeğine** girebilir. Ağrı işaretleri ve sağlık sonucu girmez | Orta; gizlilik metniyle birlikte karar |
-| Y2 | Uyku ve günlük kasaya konmuyor. İnternetsiz yazılıp eşitlenmeden çıkış yapılırsa kaybolabilir; Firestore'un bekleyen yazmasına bağlı, telefonda denenmeli | Orta |
+| Y1 | ~~Kilo, boy, doğum yılı ve cinsiyet telefon yedeğine girebilir~~ **Düzeltildi.** Yedeğe girmeyen depoya taşındı; ilk açılışta kayıpsız geçer. Hesapta saklama izni aynı kaldı. Sonucu: izin vermeyen kişi yeni telefona geçince ölçülerini yeniden girer | Kapandı |
+| Y2 | ~~İnternetsiz yazılan uyku ve günlük çıkışta kaybolabilir~~ **Düzeltildi.** Hesaba ulaştığı sunucudan doğrulanmayan kayıt ve silmeler çıkışta sahibinin kasasına girer, dönünce en yeni kayıt kalacak şekilde birleşir | Kapandı |
 | Y3 | Tanıtım Premium teklifinin "gösterildi" bilgisi telefon başına; ikinci kişi teklifi görmeyebilir. Premium kuralı olduğu için dokunulmadı | Düşük |
 | Y4 | Hesapsız antrenman hakkı ve ilk antrenman ölçümü telefon başına; bilerek böyle | Bilgi |
+| Y5 | Uyku ve günlük kayıtlarının kendisi telefonun ayar dosyasında; Android ve iOS yedeğine girebilir | Orta; karar gerekli |
+| Y6 | Favoriler ve eski tercihler de internetsiz değiştirilip hemen çıkılırsa aynı riski taşır | Düşük |
 
 Bu sırada dört açık daha kapatıldı: internetsizken bitmeyen hesap yazması çıkış temizliğini bekletebiliyor, önceki kişinin
 verisi ekranda kalabiliyordu; artık bekleme sınırlı ve temizlik bitene kadar açılış ekranı görünür. Oturumun süresi uygulama
