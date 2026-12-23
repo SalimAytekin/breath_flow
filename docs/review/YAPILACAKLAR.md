@@ -8,10 +8,10 @@ Tek liste budur; öncelik sırasıyla. Son güncelleme: 23 Aralık 2026, dal `fe
 
 | # | İş | Kimde | Ayrıntı |
 |---|---|---|---|
-| 1 | **Yarım seansın diğer kullanıcıya geçmesini düzelt.** Aynı gün hesap değişince önceki kişinin seansı görünüyor. Küçük düzeltme; hatırlatma ve ses karışımı artıkları da birlikte temizlenir | Claude, onayınla | `docs/backend/HESAPSIZ_VERI_DENETIMI.md` V1, V3, V4 |
-| 2 | **Sağlık kontrolü nerelerde geçerli olsun?** Bugün yalnız kişisel antrenmanı durduruyor; program, özel seans, kütüphane, kamera koçu ve başlangıç testi açık | Fizyoterapist kararı | `docs/review/SAGLIK_KONTROLU_GIRIS_NOKTALARI.md` |
-| 3 | **Ağrı bildirilen harekete aynı seansta dönülmesi (Y1)** ve ağrıda değiştirmenin normal değiştirmeden ayrılması (Y2). Örnek: Sabit lunge'da ağrı → Squat'ta ağrı → ilk öneri yine Sabit lunge | Fizyoterapist kararı | `alt_ekranlar/AGRI_AKISI_INCELEME.md` |
-| 4 | **Ağrı işaretleri çıkış ve yeniden girişte kayboluyor.** Yalnız telefondaki kasada saklansın mı? | Senin kararın | `HESAPSIZ_VERI_DENETIMI.md` V2 |
+| 1 | ~~Hesaplar arası veri izolasyonu~~ **Yapıldı.** Kalan: telefonda doğrulama (O7) ve iki karar: kasa sınırı 3 hesap mı, kasadaki sağlık verisine süre konsun mu | Senin kararın | `docs/backend/HESAPSIZ_VERI_DENETIMI.md` |
+| 2 | **Sağlık kontrolü karar tablosu.** Sekiz soru, dokuz genel karar; ardından bütün girişlere tek ortak kontrol noktası | Fizyoterapist kararı | `docs/review/SAGLIK_KONTROLU_KARAR_TABLOSU.md` |
+| 3 | **Ağrı bildirilen harekete aynı seansta dönülmesi (Y1)** ve ağrıda değiştirmenin ayrılması (Y2). Önce A1 ve A2 kararları | Fizyoterapist kararı | `SAGLIK_KONTROLU_KARAR_TABLOSU.md` bölüm 4 |
+| 4 | **Telefon yedeği ve internetsiz çıkış.** Kilo ve boy telefonun kendi yedeğine girebilir; internetsiz yazılan uyku ve günlük kaydı çıkışta kaybolabilir | Senin kararın + Claude | `HESAPSIZ_VERI_DENETIMI.md` "başka noktalar" |
 | 5 | **86 egzersizin onayı.** 134'ün 48'i onaylı. Karşılama metni "Fizyoterapist tarafından tasarlanan" diyor | Fizyoterapist | `reviewed: false` |
 | 6 | **Egzersiz görsellerinin denetimi.** Kimlik, varyasyon, başlangıç, bitiş ve açıklama birlikte. Bilinen hatalar: `plank`, `wall_plank`, `side_plank` | Fizyoterapist + Claude | `alt_ekranlar/ASAMA_1.md` |
 | 7 | **Hukuki metinler ve rızalar** (25 madde) | Hukukçu + sen | `docs/legal/HESAPSIZ_KULLANIM_DEGISIKLIK_RAPORU.md` |
@@ -36,7 +36,7 @@ Tek liste budur; öncelik sırasıyla. Son güncelleme: 23 Aralık 2026, dal `fe
 | 16 | Kamera izni ve antrenman sonucu ekranlarını yeni tasarıma getirmek |
 | 17 | Form uyarılarını 2–3 sözcüğe indirmek (fizyoterapist onayıyla) |
 | 18 | `[PAUSE-DBG]` geçici günlüklerini telefonda doğrulama bitince kaldırmak |
-| 19 | Dördüncü hesapta düşen rızasız ölçüler (V5); kullanılmayan `resetAllData()` |
+| 19 | Kullanılmayan `resetAllData()` kaldırılmalı |
 | 20 | Kullanılmayan `coach_hero.webp` ve onu çağıran hazırlık kodunu kaldırmak |
 | 21 | Yatay telefon desteği |
 | 22 | Gerçek ara pozlarla hareket animasyonu; 6'dan sonra. Yapay ara kare denendi, önerilmiyor |
@@ -58,11 +58,15 @@ Tek liste budur; öncelik sırasıyla. Son güncelleme: 23 Aralık 2026, dal `fe
 | O4 | İkisi | TalkBack / VoiceOver ile duraklatma, bitirme, ağrı | Sıra ve adlar anlaşılır |
 | O5 | İkisi | Kameralı oynatıcı | `docs/review/stage3_camera/UYGULAMA.md` sonundaki liste |
 | O6 | İkisi | Karşılama ve üç kamera kurulum görseli | Kişi ve telefon bütün, yazı okunur |
-| O7 | İkisi | Hesapsız antrenman → kapat/aç → hesap aç → çıkış → başka hesap | Kayıtlar kaybolmaz, karışmaz (1 numara düzelince) |
+| O7 | İkisi | Hesapsız antrenman → kapat/aç → hesap aç → çıkış → başka hesap | Kayıtlar kaybolmaz, karışmaz |
+| O8 | İkisi | Hatırlatma kur → çıkış → aynı hesap; ayrıca başka hesap | Çıkışta bildirim kesilir; yalnız sahibi dönünce yeniden kurulur |
 
 ## Tamamlananlar
 
 **23 Aralık 2026**
+- [x] Hesaplar arası veri izolasyonu: yarım seans, ağrı işaretleri, hatırlatma, karışım ve diğer kişisel ayarlar; regresyon testleri
+- [x] Kamera kurulumunda güvenlik ve gizlilik satırı düğmenin üstünde sabit; "Yüzünü kameraya dön"
+- [x] Sağlık kontrolü ve ağrı için karar tabloları (klinik kural değişmedi)
 - [x] Karşılama ve üç kamera kurulum görseli; hareketin açısına göre doğru görsel; yer hareketinde telefon metni
 - [x] Test sayısı farkı (`TEST_SAYISI_FARKI.md`), sağlık kontrolü girişleri, hesap verisi ve hukuki metin incelemeleri
 - [x] Hesapsız ilk antrenman; hesap sonuçta önerilir, sonraki antrenmanda istenir

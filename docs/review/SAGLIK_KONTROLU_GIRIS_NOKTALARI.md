@@ -1,5 +1,7 @@
 # Sağlık kontrolü ve antrenman giriş noktaları (2026-12-23)
 
+Karar tabloları ve ortak kontrol önerisi: `SAGLIK_KONTROLU_KARAR_TABLOSU.md`.
+
 Soru: Sağlık kontrolü kişisel antrenmanı durdurduğunda kullanıcı başka yerden antrenman başlatabiliyor mu?
 **Cevap: Evet.** Kontrol yalnız kişisel yolculuk seansında var. Bu bir incelemedir; hiçbir kural değiştirilmedi.
 
