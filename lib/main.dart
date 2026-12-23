@@ -200,7 +200,9 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(create: (_) => UserGoalProvider()),
         ChangeNotifierProvider(create: (_) => FitnessProgressProvider()),
         // Evenly Body ve AI Koç
-        ChangeNotifierProvider(create: (_) => BodyContent()),
+        // Hareket içeriği uygulama açılırken yüklenmeye başlar (tanışmadaki plan
+        // ekranı onu ilk okuyan yer olunca liste boş görünüyordu).
+        ChangeNotifierProvider(create: (_) => BodyContent(), lazy: false),
         ChangeNotifierProvider(create: (_) => BodyProfile()),
         ChangeNotifierProvider(create: (_) => BodyProgress()),
         ChangeNotifierProxyProvider<BodyProgress, CoachAccess>(

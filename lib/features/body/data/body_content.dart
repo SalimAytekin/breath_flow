@@ -39,6 +39,18 @@ class BodyContent extends ChangeNotifier {
     _loaded = true;
   }
 
+  /// Testler için: içerik henüz gelmemiş hâl; [debugFill] ile dolar.
+  @visibleForTesting
+  BodyContent.pending();
+
+  @visibleForTesting
+  void debugFill(List<Exercise> exercises, List<Program> programs) {
+    _exercises.addEntries(exercises.map((e) => MapEntry(e.id, e)));
+    _programs.addAll(programs);
+    _loaded = true;
+    notifyListeners();
+  }
+
   Future<void> load() async {
     try {
       final exRaw = await rootBundle.loadString(exercisesAsset);

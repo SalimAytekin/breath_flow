@@ -12,6 +12,7 @@ import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../providers/user_preferences_provider.dart';
 import '../application/body_state.dart';
+import '../data/body_content.dart';
 import '../application/first_session.dart';
 import '../domain/body_models.dart';
 import '../domain/journey.dart';
@@ -78,6 +79,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   int get _maxGoals => _editing ? 3 : 2;
 
   PlanReadyData? _ready;
+  BodyContent? _content;
 
   @override
   void initState() {
@@ -101,6 +103,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
 
   @override
   void dispose() {
+    _content?.removeListener(_contentChanged);
     _page.dispose();
     super.dispose();
   }
@@ -113,11 +116,29 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     _ => true,
   };
 
+  /// Plan, hareket içeriği yüklenmeden kurulmaz: yoksa 0 hareketlik bir seans
+  /// gösterilir. İçerik gelince kurulur; o zamana kadar başlatma düğmesi kapalıdır.
+  void _buildReady() {
+    final content = _content ??= context.read<BodyContent>();
+    content.removeListener(_contentChanged);
+    if (!content.isLoaded) {
+      _ready = null;
+      content.addListener(_contentChanged);
+      return;
+    }
+    _ready = PlanReadyData.of(context, user: _user, screening: _screening, weekdays: List.of(_weekdays));
+  }
+
+  void _contentChanged() {
+    if (!mounted || !context.read<BodyContent>().isLoaded) return;
+    setState(_buildReady);
+  }
+
   void _go(int i) {
     // Kas hedefinde varsayılan 4 gün (kullanıcı seçmediyse).
     if (!_daysTouched && _goals.contains(Goal.buildMuscle) && _days == 3) _weekdays = List.of(JourneyPlanner.defaultWeekdays(4));
     final back = i < _i;
-    if (i == _steps - 1) _ready = PlanReadyData.of(context, user: _user, screening: _screening, weekdays: List.of(_weekdays));
+    if (i == _steps - 1) _buildReady();
     setState(() => _i = i);
     _log(i, back: back);
     if (i == _steps - 1) _event('onboarding_plan_ready');
@@ -149,19 +170,25 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
       ..daysPerWeek = _days
       ..trainingDays = List.of(_weekdays)
       ..equipment = Set.of(_eq)
-      ..preferences = Set.of(_prefs)
-      ..onboardingDone = true;
-    await profile.save();
+      ..preferences = Set.of(_prefs);
     // Herkes kişisel yolculuğuyla başlar; hazır programlar kütüphanede kalır.
     await progress.startJourney();
     await progress.setScreening(_screening.name);
     if (!mounted) return;
+    // Ana ekran "tanışma bitti" kaydıyla hemen kurulur ve ilk antrenman
+    // isteğini o an okur: istek ve yolculuk ondan önce hazır olmalı.
     if (widget.root) {
-      // Ana ekran açılınca ilk antrenmanın önizlemesi gelir.
+      // Kayıttan sonra bu ekran kapanmış olabilir: sağlayıcı önceden alınır.
+      final prefs = context.read<UserPreferencesProvider>();
       FirstSession.openOnHome = startNow;
-      await context.read<UserPreferencesProvider>().setIsFirstLaunch(false);
+      profile.onboardingDone = true;
+      await profile.save();
+      await prefs.setIsFirstLaunch(false);
       return;
     }
+    profile.onboardingDone = true;
+    await profile.save();
+    if (!mounted) return;
     final nav = Navigator.of(context);
     nav.pop();
     if (startNow) openJourneySession(nav.context);
@@ -216,7 +243,9 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
                   _timeStep(),
                   _gearStep(),
                   _safetyStep(),
-                  _ready == null ? const SizedBox.shrink() : PlanReadyView(data: _ready!),
+                  _ready == null
+                      ? (last ? const Center(child: CircularProgressIndicator(color: EvenlyColors.move)) : const SizedBox.shrink())
+                      : PlanReadyView(data: _ready!),
                 ],
               ),
             ),
@@ -248,17 +277,19 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
 
   Widget _finishButtons() {
     final blocked = _ready?.blocked ?? _screening.blocksSessions;
+    // Plan kurulmadan (içerik yükleniyor) hiçbir düğme çalışmaz.
+    final ready = _ready != null;
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Güvenlik kontrolü engelliyorsa antrenman düğmesi hiç çıkmaz.
         if (blocked)
-          EvButton('ev.plan.open'.tr(), onPressed: () => _finish(startNow: false))
+          EvButton('ev.plan.open'.tr(), onPressed: ready ? () => _finish(startNow: false) : null)
         else
-          EvButton('ev.plan.start'.tr(), icon: Icons.play_arrow_rounded, onPressed: () => _finish(startNow: true)),
+          EvButton('ev.plan.start'.tr(), icon: Icons.play_arrow_rounded, onPressed: ready ? () => _finish(startNow: true) : null),
         const SizedBox(height: 4),
-        EvTextButton('ev.plan.full'.tr(), onPressed: _openFullPlan),
+        EvTextButton('ev.plan.full'.tr(), onPressed: ready ? _openFullPlan : null),
         if (!widget.root && !blocked) EvTextButton('ev.onb.later'.tr(), onPressed: () => _finish(startNow: false)),
       ],
     );

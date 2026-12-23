@@ -4,6 +4,7 @@ import 'package:breathe_flow/evenly/widgets/evenly_widgets.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/application/first_session.dart';
 import 'package:breathe_flow/features/body/application/journey_reminder.dart';
+import 'package:breathe_flow/features/body/data/body_content.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/screening.dart';
 import 'package:breathe_flow/features/body/domain/plan_reasons.dart';
@@ -33,6 +34,48 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     FirstSession.openOnHome = false;
+  });
+
+  testWidgets('hareket içeriği gelmeden plan 0 hareketle gösterilmez, başlatma kapalı kalır', (t) async {
+    final loaded = uxContent;
+    final pending = BodyContent.pending();
+    uxContent = pending;
+    addTearDown(() => uxContent = loaded);
+    final profile = BodyProfile(), progress = BodyProgress(persist: false);
+    await pumpOnboarding(t, profile: profile, progress: progress);
+    await toPlan(t);
+    expect(find.byType(PlanReadyView), findsNothing);
+    expect(mainButton(t).onPressed, isNull);
+    pending.debugFill(loaded.exerciseList, loaded.programs);
+    await settleOnb(t);
+    final d = _data(t);
+    expect(d.moves, isNotEmpty);
+    expect(d.first.totalMinutes, greaterThan(1));
+    expect(mainButton(t).onPressed, isNotNull);
+    await closeOnb(t);
+  });
+
+  testWidgets('ana ekran kurulduğu anda ilk antrenman isteği ve yolculuk hazırdır', (t) async {
+    final profile = BodyProfile(), progress = BodyProgress(persist: false), prefs = FakePrefs();
+    await pumpOnboarding(t, profile: profile, progress: progress, prefs: prefs);
+    await toPlan(t);
+    // Ana ekran "tanışma bitti" bildirimiyle kurulur; o an ne gördüğü kaydedilir.
+    bool? flag, screened;
+    profile.addListener(() {
+      if (profile.onboardingDone && flag == null) {
+        flag = FirstSession.openOnHome;
+        screened = progress.screening != null;
+      }
+    });
+    await t.runAsync(() async {
+      mainButton(t).onPressed!();
+      await Future<void>.delayed(const Duration(milliseconds: 200));
+    });
+    expect(flag, isTrue);
+    expect(screened, isTrue);
+    expect(prefs.first, isFalse);
+    FirstSession.openOnHome = false;
+    await closeOnb(t);
   });
 
   testWidgets('gösterilen seans, başlayınca açılan seansın aynısı', (t) async {
