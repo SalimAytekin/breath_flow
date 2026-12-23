@@ -667,8 +667,8 @@ es|Con mancuernas ligeras, dobla un poco las rodillas e inclínate desde la cade
 @dumbbell_biceps_curl
 tr|Dik dur; her elinde bir dambıl, avuçların öne, dirseklerin gövdenin yanında. / Dirseklerini sabit tutarak dambılları omuzlarına doğru kaldır. / Yavaşça indir.|Dirseklerini sabit tut
 en|=|Keep your elbows still
-de|=|Ellbogen ruhig halten
-es|=|Mantén los codos quietos
+de|Eine Kurzhantel in jeder Hand, Handflächen nach vorn, Ellbogen am Körper. / Beug die Ellbogen und führ die Hanteln zu den Schultern; die Oberarme bleiben ruhig am Körper. / Langsam senken.|Ellbogen ruhig am Körper halten
+es|Una mancuerna en cada mano, palmas al frente, codos junto al cuerpo. / Dobla los codos para subir las mancuernas hacia los hombros; los codos quedan junto al cuerpo. / Baja despacio.|Mantén los codos junto al cuerpo
 
 @dumbbell_lying_triceps_extension
 tr|Sırtüstü uzan, dizlerin bükük; dambılları kolların düz, göğsünün üzerinde tut. / Üst kollarını sabit tutarak dirseklerini bük, dambılları başının iki yanına doğru indir. / Kollarını yeniden düzle.|Üst kollarını sabit tut
@@ -727,8 +727,8 @@ es|Siéntate en el suelo, envuelve la barra con una toalla o almohadilla y ruéd
 @barbell_curl
 tr|Dik dur; barı omuz genişliğinde, avuçların öne bakacak şekilde tut. / Dirseklerini sabit tutarak barı omuzlarına doğru kaldır. / Yavaşça indir.|Dirseklerini sabit tut
 en|=|Keep your elbows still
-de|=|Ellbogen ruhig halten
-es|=|Mantén los codos quietos
+de|Halte die Stange schulterbreit, Handflächen nach vorn, Ellbogen am Körper. / Beug die Ellbogen und führ die Stange zu den Schultern; die Oberarme bleiben ruhig am Körper. / Langsam senken.|Ellbogen ruhig am Körper halten
+es|Sujeta la barra al ancho de los hombros, palmas al frente y codos junto al cuerpo. / Dobla los codos para subir la barra hacia los hombros; los codos quedan junto al cuerpo. / Baja despacio.|Mantén los codos junto al cuerpo
 
 @quad_set
 tr|Sandalyede otur; bir bacağını öne uzat, topuğun yerde. / Uyluğunun önünü sıkıp dizini düzleştir ve 5 saniye tut. / Gevşe ve tekrarla; tekrarların yarısında diğer bacağa geç.|Uyluğunu sık, nefesini tutma|Uyluğunun önünde sıkışma ve çalışma.
@@ -787,8 +787,8 @@ es|Apoya una mano en una silla firme e inclínate desde la cadera con la espalda
 @hammer_curl
 tr|Dik dur; dambılları avuçların birbirine bakacak şekilde, kolların yanında tut. / Dirseklerini sabit tutarak dambılları omuzlarına doğru kaldır. / Yavaşça indir.|Dirseklerini sabit tut|Kolunun önünde ve önkolunda çalışma.
 en|Stand tall, dumbbells by your sides, palms facing each other. / Keep your elbows still and curl toward your shoulders. / Lower slowly.|Keep your elbows still
-de|Steh aufrecht, die Kurzhanteln neben dem Körper, Handflächen zueinander. / Halte die Ellbogen ruhig und beug die Arme zu den Schultern. / Langsam senken.|Ellbogen ruhig halten
-es|De pie, mancuernas a los lados y palmas enfrentadas. / Con los codos quietos, súbelas hacia los hombros. / Baja despacio.|Mantén los codos quietos
+de|Steh aufrecht, die Kurzhanteln neben dem Körper, Handflächen zueinander. / Beug die Ellbogen und führ die Hanteln zu den Schultern; die Oberarme bleiben ruhig am Körper. / Langsam senken.|Ellbogen ruhig am Körper halten
+es|De pie, mancuernas a los lados y palmas enfrentadas. / Dobla los codos para subir las mancuernas hacia los hombros; los codos quedan junto al cuerpo. / Baja despacio.|Mantén los codos junto al cuerpo
 
 @concentration_curl
 tr|Sandalyede bacakların açık otur; dambılı bir elinle tut, dirseğini aynı taraftaki uyluğunun iç yüzüne daya. / Dirseğini sabit tutarak dambılı omzuna doğru kaldır. / Yavaşça indir; set bitince diğer kola geç.|Dirseğini uyluğuna dayalı tut
@@ -799,8 +799,8 @@ es|Siéntate en una silla con las piernas abiertas; sujeta una mancuerna y apoya
 @band_biceps_curl
 tr|=|Dirseklerini sabit tut
 en|=|Keep your elbows still
-de|=|Ellbogen ruhig halten
-es|=|Mantén los codos quietos
+de|Stell dich auf die Mitte des Bands und halte die Enden, Handflächen nach vorn, Ellbogen am Körper. / Beug die Ellbogen und führ die Bandenden zu den Schultern; die Oberarme bleiben ruhig am Körper. / Langsam senken.|Ellbogen ruhig am Körper halten
+es|Pisa el centro de la banda y sujeta los extremos, palmas al frente y codos junto al cuerpo. / Dobla los codos para subir los extremos de la banda hacia los hombros; los codos quedan junto al cuerpo. / Baja despacio.|Mantén los codos junto al cuerpo
 
 @dumbbell_kickback
 tr|Dizlerini hafifçe bük, sırtın düz kalırken kalçandan öne eğil; dambıl bir elinde, dirseğin gövdenin yanında bükük. / Üst kolunu sabit tutarak dirseğini geriye doğru düzleştir. / Yavaşça geri bük; set bitince diğer kola geç.|Üst kolunu sabit tut

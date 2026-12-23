@@ -184,7 +184,7 @@ class _PausePanelState extends State<_PausePanel> {
             children: [
               Text('ev.player.paused'.tr(), style: GlassType.greeting.copyWith(fontSize: 22)),
               const SizedBox(height: 2),
-              Text('${widget.exercise} · ${widget.detail}', style: GlassType.soft, maxLines: 1, overflow: TextOverflow.ellipsis),
+              Text('${widget.exercise} · ${widget.detail}', style: GlassType.soft, maxLines: 2, overflow: TextOverflow.ellipsis),
               if (widget.note != null) ...[
                 const SizedBox(height: 8),
                 Text(widget.note!, style: GlassType.strong(16).copyWith(color: GlassColors.amber, height: 1.3)),

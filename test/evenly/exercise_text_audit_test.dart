@@ -7,7 +7,7 @@ import 'package:breathe_flow/features/body/domain/library_search.dart';
 import 'package:crypto/crypto.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Egzersiz içeriği denetimi: yalnız açıklama metinleri değişti; kimlik, ad,
+/// Egzersiz içeriği denetimi: yalnız açıklama metinleri ve Türkçe ad değişti; kimlik,
 /// doz, seviye, ilişki, kamera ve onay alanları aynı kaldı.
 void main() {
   final raw = (jsonDecode(File('assets/content/body/exercises.json').readAsStringSync()) as List).cast<Map<String, dynamic>>();
@@ -27,13 +27,13 @@ void main() {
       for (final e in raw)
         {
           for (final k in (e.keys.toList()..sort()))
-            if (!texts.contains(k)) k: e[k],
+            if (!texts.contains(k)) k: k == 'name' ? ({...e[k] as Map}..remove('tr')) : e[k],
         },
     ];
     expect(
       sha256.convert(utf8.encode(jsonEncode(rest))).toString(),
-      '7c5d8e6aa3ab4d1613a24d5d1367e07a659712f9f38405fba90efadba84c3c41',
-      reason: 'Kimlik, ad, doz, seviye ya da ilişki değişti. Bilerek değiştirdiysen özeti güncelle.',
+      '3808b46859ad82360dbd48934711c1aadc5f99e99e1100f96b17bc8a0dd238d5',
+      reason: 'Kimlik, yabancı ad, doz, seviye ya da ilişki değişti. Bilerek değiştirdiysen özeti güncelle.',
     );
   });
 

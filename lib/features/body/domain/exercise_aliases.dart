@@ -1,12 +1,12 @@
 /// Aramada kabul edilen ek adlar: yaygın Türkçe karşılıklar, kısaltmalar, bugünkü
-/// adlar ve onay bekleyen ad önerileri. Bir ad değişse de eskisiyle bulunur.
+/// adlar ve eski ad önerileri. Bir ad değişse de eskisiyle bulunur.
 /// Ekranda gösterilmez; hareket verisinin parçası değildir (kimlikler değişmez).
 const exerciseAliases = <String, List<String>>{
   'march_in_place': ['Yerinde yürüyüş', 'march'],
   'step_jack': ['Adımlı jack', 'Step Jack', 'zıplamasız jumping jack'],
   'jumping_jack': ['Jumping jack', 'zıplayarak açma kapama', 'jumpingjack'],
   'high_knees': ['Yüksek diz', 'High Knees', 'diz çekerek koşu', 'yerinde koşu'],
-  'butt_kicks': ['Topuk vuruşu', 'Butt Kicks', 'topuk çekme', 'topuklar kalçaya'],
+  'butt_kicks': ['Topuk vuruşu', 'Butt Kicks', 'Topukları kalçaya çekme', 'topuk çekme', 'topuklar kalçaya'],
   'standing_knee_drive': ['Ayakta diz çekme', 'standing knee drive'],
   'incline_mountain_climber': ['Sandalyede dağcı', 'Sandalyede Mountain Climber', 'sandalyede dağ tırmanıcısı'],
   'mountain_climber': ['Dağcı', 'Mountain Climber', 'dağ tırmanıcısı', 'dağ tırmanışı'],
@@ -40,7 +40,7 @@ const exerciseAliases = <String, List<String>>{
   'decline_push_up': ['Ayaklar yüksekte şınav', 'decline şınav'],
   'pike_push_up': ['Pike şınav', 'Pike şınavı', 'pike'],
   'chair_dip': ['Sandalyede dips', 'dips', 'bench dip'],
-  'band_row': ['Bantla çekiş', 'Bantla Row', 'bantla kürek', 'row'],
+  'band_row': ['Bantla çekiş', 'Bantla Row', 'bantla kürek', 'direnç bandıyla çekiş', 'row'],
   'dumbbell_row': ['Dambılla çekiş', 'Dambılla Row', 'dambıl row', 'kürek çekme'],
   'dumbbell_shoulder_press': ['Dambılla omuz pres', 'Dambılla Shoulder Press', 'omuz press', 'omuz itiş', 'shoulder press'],
   'band_pull_apart': ['Bant açma', 'Band Pull-Apart', 'bant çekme', 'bandı açma'],
@@ -48,7 +48,7 @@ const exerciseAliases = <String, List<String>>{
   'ytw_raise': ['Y-T-W kaldırma', 'Y-T-W Raise', 'ytw'],
   'incline_plank': ['Sandalyede plank', 'incline plank', 'eğimli plank'],
   'plank': ['Plank', 'tahta duruşu', 'önkol plank'],
-  'side_plank': ['Yan plank', 'Side Plank', 'yan köprü'],
+  'side_plank': ['Yan plank', 'diz destekli yan plank', 'Side Plank', 'yan köprü'],
   'dead_bug': ['Ölü böcek', 'Dead Bug', 'deadbug'],
   'bird_dog': ['Kuş-köpek', 'Bird Dog', 'birddog', 'kuş köpek'],
   'bicycle_crunch': ['Bisiklet mekik', 'Bicycle Crunch', 'mekik', 'bisiklet'],
@@ -95,7 +95,7 @@ const exerciseAliases = <String, List<String>>{
   'seated_march': ['Oturarak yürüyüş', 'oturarak yerinde yürüyüş'],
   'floor_to_stand': ['Yerden kalkma', 'yerden ayağa kalkma'],
   'pick_up_hinge': ['Yerden nesne alma', 'yerden eşya alma'],
-  'farmer_carry_march': ['Dambılla yerinde taşıma', 'Yerinde Farmer Carry', 'farmer walk', 'çiftçi yürüyüşü'],
+  'farmer_carry_march': ['Dambılla yerinde taşıma', 'Yerinde Farmer Carry', 'farmers march', 'farmer carry', 'farmer walk', 'çiftçi yürüyüşü'],
   'diaphragmatic_breathing': ['Diyafram nefesi', 'karın nefesi'],
   'box_breathing': ['Kutu nefes', 'Kutu nefesi', 'kare nefes'],
   'extended_exhale': ['Uzun nefes verme', 'uzatılmış nefes verme'],
@@ -123,7 +123,7 @@ const exerciseAliases = <String, List<String>>{
   'barbell_floor_press': ['Halter yer presi', 'Halterle Floor Press', 'halterle göğüs press'],
   'barbell_glute_bridge': ['Halterli köprü', 'Halterle Glute Bridge', 'hip thrust', 'halterli kalça köprüsü'],
   'barbell_curl': ['Halter curl', 'Halterle Biceps Curl', 'barbell curl', 'pazu'],
-  'quad_set': ['Dizi gergin tutma (quad set)', 'Quad Set', 'izometrik quadriceps', 'diz germe'],
+  'quad_set': ['Dizi gergin tutma (quad set)', 'Quad Set', 'izometrik kuadriseps', 'izometrik quadriceps', 'diz germe'],
   'short_arc_quad': ['Kısa açılı diz açma', 'Havlu üzerinde diz açma', 'kısa ark', 'terminal diz ekstansiyonu'],
   'seated_knee_extension': ['Oturarak diz açma', 'leg extension', 'diz ekstansiyonu'],
   'straight_leg_raise': ['Düz bacak kaldırma', 'Tek bacağı düz kaldırma', 'slr', 'düz bacak'],
@@ -134,6 +134,6 @@ const exerciseAliases = <String, List<String>>{
   'supported_dumbbell_row': ['Destekli tek kol dambıl row', 'Sandalye destekli dambıl Row', 'tek kol row'],
   'hammer_curl': ['Hammer curl', 'çekiç curl'],
   'concentration_curl': ['Konsantrasyon curl', 'Concentration Curl', 'tek kol curl'],
-  'band_biceps_curl': ['Bantla biceps curl', 'lastikle biceps'],
+  'band_biceps_curl': ['Bantla biceps curl', 'direnç bandıyla biceps curl', 'lastikle biceps'],
   'dumbbell_kickback': ['Dambıl kickback', 'Triceps Kickback', 'triceps', 'arka kol'],
 };

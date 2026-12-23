@@ -182,7 +182,7 @@ def add_new_exercises(E, EX):
         EX[-1]["v2"] = True
 
     v2("quad_set", "strength", 1, "seated", "", "MB", "quads,legs", "r10",
-       ("Dizi gergin tutma (quad set)", "Quad set"),
+       ("İzometrik kuadriseps egzersizi", "Quad set"),
        ("Sandalyede otur, bir bacağını öne uzat, topuk yerde. / Uyluğunun önünü sık, dizini aşağı doğru it ve 5 saniye tut. / Gevşe ve tekrarla; sonra diğer bacak.",
         "Sit on a chair with one leg straight out, heel on the floor. / Tighten the front of your thigh, press the knee down and hold for 5 seconds. / Relax and repeat; then switch legs."),
        ("Uyluğu sık, nefesini tutma", "Squeeze the thigh, keep breathing"),
@@ -190,7 +190,7 @@ def add_new_exercises(E, EX):
        ("Nefesi tutmak / Kalçayı kaldırmak", "Holding your breath / Lifting the hips"),
        tempo=6, harder="seated_knee_extension")
     v2("short_arc_quad", "strength", 1, "floor", "", "MB", "quads,legs", "r12s",
-       ("Kısa açılı diz açma", "Short arc quad"),
+       ("Havlu destekli diz ekstansiyonu", "Short arc quad"),
        ("Sırt üstü uzan, dizinin altına rulo yapılmış havlu koy. / Topuğunu kaldırarak dizini düzleştir, 2 saniye tut. / Yavaşça indir.",
         "Lie on your back with a rolled towel under one knee. / Lift your heel to straighten the knee and hold 2 seconds. / Lower slowly."),
        ("Dizin havluda kalsın", "Keep the knee on the towel"),
@@ -254,28 +254,28 @@ def add_new_exercises(E, EX):
        ("Gövdeyi döndürmek / Omzu kulağa çekmek", "Twisting the torso / Shrugging"),
        harder="dumbbell_row")
     v2("hammer_curl", "strength", 1, "standing", "dumbbell", "M", "arms,forearms", "r12",
-       ("Hammer curl", "Hammer curl"),
+       ("Hammer Curl", "Hammer curl"),
        ("Dambılları avuçlar birbirine bakacak şekilde tut. / Dirsekleri sabit tutarak dambılları omzuna doğru kaldır. / Yavaşça indir.",
         "Hold the dumbbells with palms facing each other. / Keep your elbows still and curl toward your shoulders. / Lower slowly."),
        ("Dirsekler sabit", "Elbows still"),
        ("Kolunun önünde ve ön kolda çalışma.", "Work in the front of your arm and forearm."),
        ("Gövdeyle savurmak", "Swinging the torso"))
     v2("concentration_curl", "strength", 1, "seated", "dumbbell,chair", "M", "arms", "r10s",
-       ("Konsantrasyon curl", "Concentration curl"),
+       ("Concentration Curl", "Concentration curl"),
        ("Sandalyeye otur, dirseğini uyluğunun iç tarafına daya. / Dambılı omzuna doğru kaldır. / Yavaşça indir; sonra diğer kol.",
         "Sit on a chair and rest your elbow on the inside of your thigh. / Curl the dumbbell toward your shoulder. / Lower slowly; then switch arms."),
        ("Dirsek uyluğa dayalı", "Elbow braced on your thigh"),
        ("Kolunun önünde çalışma.", "Work in the front of your arm."),
        ("Omzu kaldırmak / Hızlı indirmek", "Lifting the shoulder / Dropping fast"))
     v2("band_biceps_curl", "strength", 1, "standing", "band", "M", "arms,forearms", "r15",
-       ("Bantla biceps curl", "Band biceps curl"),
+       ("Resistance Band Biceps Curl", "Band biceps curl"),
        ("Bandın ortasına bas, uçlarını avuçlar öne bakacak şekilde tut. / Dirsekleri sabit tutarak ellerini omzuna doğru kaldır. / Yavaşça indir.",
         "Stand on the middle of the band, holding the ends palms forward. / Keep your elbows still and curl toward your shoulders. / Lower slowly."),
        ("Dirsekler sabit", "Elbows still"),
        ("Kolunun önünde çalışma.", "Work in the front of your arm."),
        ("Gövdeyle savurmak", "Swinging the torso"))
     v2("dumbbell_kickback", "strength", 1, "standing", "dumbbell", "M", "arms", "r12s",
-       ("Dambıl kickback", "Dumbbell kickback"),
+       ("Triceps Kickback", "Dumbbell kickback"),
        ("Kalçadan hafifçe öne eğil, sırtın düz; dirseğin gövdenin yanında. / Dirseği sabit tutarak kolunu geriye düzleştir. / Yavaşça geri getir; sonra diğer kol.",
         "Hinge forward a little with a flat back, elbow by your side. / Keep the elbow still and straighten your arm back. / Return slowly; then switch arms."),
        ("Dirsek sabit, sırt düz", "Elbow still, flat back"),
