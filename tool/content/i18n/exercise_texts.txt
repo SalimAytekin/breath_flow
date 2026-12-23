@@ -1,0 +1,809 @@
+# Hareket metinlerinin denetlenmiş hâli (docs/review/EXERCISE_CONTENT_AUDIT_FINAL.md).
+# Bu dosya build_body_content.py ile exercises_{de,es}.txt metinlerinin üstüne yazar.
+# @kimlik, ardından dört dil: dil|adımlar|ipucu|his|hatalar|not
+# "=" ya da eksik alan: önceki metin geçerli. Liste alanları " / " ile ayrılır.
+# Yalnızca açıklama metinleri: ad, doz, seviye ve ilişkiler burada değişmez.
+
+@march_in_place
+tr|Dik dur, kollarını yanında serbest bırak. / Dizlerini sırayla kalça hizasına doğru kaldır. / Karşı kolunu öne salla, ayağını yumuşakça yere bas.|Dik dur, rahat nefes al
+en|Stand tall with your arms relaxed by your sides. / Lift your knees in turn toward hip height. / Swing the opposite arm forward and place your foot down softly.
+de|Steh aufrecht, die Arme hängen locker. / Heb die Knie abwechselnd Richtung Hüfthöhe. / Schwing den gegenüberliegenden Arm nach vorn und setz den Fuß weich auf.
+es|De pie y erguido, con los brazos sueltos. / Levanta las rodillas por turnos hacia la altura de la cadera. / Lleva al frente el brazo contrario y apoya el pie con suavidad.
+
+@step_jack
+tr|Ayakların bitişik, kolların yanında başla. / Bir ayağını yana açarken kollarını başının üstüne kaldır. / Ayağını ve kollarını geri topla, diğer tarafla tekrarla.|Ritmini koru
+en|Start with feet together and arms by your sides. / Step one foot out as you raise your arms overhead. / Bring foot and arms back, then repeat on the other side.|Keep a steady rhythm
+de|Beginne mit geschlossenen Füßen, Arme neben dem Körper. / Setz einen Fuß zur Seite und heb dabei die Arme über den Kopf. / Führ Fuß und Arme zurück und wiederhole auf der anderen Seite.|Bleib im Rhythmus
+es|Empieza con los pies juntos y los brazos a los lados. / Lleva un pie al lado mientras subes los brazos por encima de la cabeza. / Recoge el pie y los brazos y repite con el otro lado.|Mantén el ritmo
+
+@jumping_jack
+tr|Ayakların bitişik, kolların yanında başla. / Zıplayarak ayaklarını yana aç, kollarını başının üstüne kaldır. / Tekrar zıplayarak ayaklarını ve kollarını topla.
+en|Start with feet together and arms by your sides. / Jump your feet apart as you raise your arms overhead. / Jump again to bring feet and arms back in.
+de|Beginne mit geschlossenen Füßen, Arme neben dem Körper. / Spring in die Grätsche und führ die Arme über den Kopf. / Spring erneut und führ Füße und Arme wieder zusammen.
+es|Empieza con los pies juntos y los brazos a los lados. / Salta abriendo los pies y sube los brazos por encima de la cabeza. / Salta de nuevo y recoge los pies y los brazos.
+
+@high_knees
+tr|Dik dur ve yerinde koşmaya başla. / Dizlerini sırayla, hızlı bir tempoyla kalça hizasına doğru kaldır. / Ayak tabanının ön kısmına yumuşakça bas, kollarını koşar gibi kullan.|Gövdeni dik tut
+en|Stand tall and start jogging in place. / Drive your knees up toward hip height in turn, at a quick pace. / Land softly on the balls of your feet and pump your arms.|Keep your torso tall
+de|Steh aufrecht und beginne, auf der Stelle zu laufen. / Zieh die Knie abwechselnd und zügig Richtung Hüfthöhe. / Lande weich auf den Fußballen, die Arme laufen mit.|Oberkörper aufrecht halten
+es|De pie y erguido, empieza a trotar en el sitio. / Sube las rodillas por turnos hacia la cadera, a buen ritmo. / Aterriza suave sobre la parte delantera del pie y acompaña con los brazos.|Mantén el tronco erguido
+
+@butt_kicks
+tr|Dik dur ve yerinde hafifçe koşmaya başla. / Topuklarını sırayla kalçana doğru çek; dizlerin aşağıyı göstersin. / Ayağını yumuşakça yere bas, kollarını koşar gibi kullan.|Topuğunu kalçana çek|Uyluğunun arkasında çalışma, nabzında artış.|Öne eğilmek / Dizleri öne savurmak
+en|Stand tall and start a light jog in place. / Bring your heels toward your glutes in turn, knees pointing down. / Land softly and move your arms as if running.|Heel toward your glutes|Work in the back of the thighs and a higher heart rate.|Bending forward / Swinging the knees forward
+de|Steh aufrecht und jogge locker auf der Stelle. / Zieh die Fersen abwechselnd Richtung Gesäß, die Knie zeigen nach unten. / Setz weich auf und nimm die Arme wie beim Laufen mit.|Ferse Richtung Gesäß|Arbeit an der Oberschenkelrückseite, höherer Puls.|Nach vorn beugen / Knie nach vorn schwingen
+es|De pie y erguido, empieza a trotar suave en el sitio. / Lleva los talones hacia los glúteos por turnos, con las rodillas hacia abajo. / Aterriza suave y mueve los brazos como al correr.|Talón hacia el glúteo|Trabajo en la parte posterior del muslo y pulso más alto.|Inclinarse hacia delante / Llevar las rodillas al frente
+
+@standing_knee_drive
+tr|Bir ayağını geriye al, kollarını başının üstüne uzat. / Arkadaki dizini öne ve yukarı çekerken ellerini dizine doğru indir. / Ayağını geriye bırak, kollarını yeniden uzat; süre bitince taraf değiştir.|Karnını sık, dizini çek
+en|Step one foot back and reach your arms overhead. / Drive the back knee forward and up as you bring your hands down toward it. / Place the foot back and reach up again; switch sides when time is up.
+de|Setz einen Fuß nach hinten und streck die Arme über den Kopf. / Zieh das hintere Knie nach vorn oben und führ die Hände zum Knie. / Setz den Fuß wieder zurück und streck die Arme; wechsle die Seite, wenn die Zeit um ist.|Bauch fest, Knie hochziehen
+es|Lleva un pie atrás y estira los brazos por encima de la cabeza. / Sube al frente la rodilla de atrás mientras bajas las manos hacia ella. / Vuelve a apoyar el pie atrás y estira los brazos; cambia de lado al acabar el tiempo.|Abdomen firme, sube la rodilla
+
+@incline_mountain_climber
+tr|Sağlam bir sandalyeyi duvara daya, ellerini oturma yerine koy. / Ayaklarını geriye al; vücudun başından topuğuna düz bir çizgi olsun. / Dizlerini sırayla göğsüne doğru çek, ayağını geri koy.|Kalçanı sabit tut||Kalçayı yukarı kaldırmak / Hızlanıp düz çizgiyi bozmak
+en|Brace a sturdy chair against a wall and place your hands on the seat. / Step back so your body forms a straight line from head to heels. / Draw your knees toward your chest in turn, placing each foot back down.|||Piking the hips up / Speeding up and losing the straight line
+de|Stell einen stabilen Stuhl an die Wand und stütz die Hände auf die Sitzfläche. / Geh mit den Füßen zurück, bis der Körper von Kopf bis Ferse eine Linie bildet. / Zieh die Knie abwechselnd zur Brust und setz den Fuß wieder ab.|||Hüfte nach oben schieben / Schneller werden und die Linie verlieren
+es|Apoya una silla firme contra la pared y coloca las manos en el asiento. / Da pasos atrás hasta que el cuerpo forme una línea recta de cabeza a talones. / Lleva las rodillas al pecho por turnos y vuelve a apoyar el pie.|Mantén la cadera estable||Subir la cadera / Acelerar y perder la línea recta
+
+@mountain_climber
+tr|Yüksek plank pozisyonuna geç; ellerin omuzlarının altında, vücudun düz. / Bir dizini göğsüne doğru çek. / Bacaklarını hızlı bir tempoyla sırayla değiştir, kalçanı omuz hizasında tut.|Omuzların ellerinin üstünde kalsın|Karnında ve omuzlarında çalışma, nabzında artış.|Kalçanın aşağı düşmesi / Kalçayı yukarı kaldırmak
+en|Start in a high plank, hands under shoulders, body straight. / Draw one knee toward your chest. / Switch legs in turn at a quick pace, hips level with your shoulders.|Keep shoulders over hands|Work in the abs and shoulders and a higher heart rate.|Letting hips sag / Piking the hips up
+de|Beginne in der hohen Plank, Hände unter den Schultern, Körper gerade. / Zieh ein Knie Richtung Brust. / Wechsle die Beine zügig ab, die Hüfte bleibt auf Schulterhöhe.|Schultern bleiben über den Händen|Arbeit in Bauch und Schultern, höherer Puls.|Hüfte durchhängen lassen / Hüfte nach oben schieben
+es|Empieza en plancha alta, manos bajo los hombros y cuerpo recto. / Lleva una rodilla hacia el pecho. / Alterna las piernas a buen ritmo, con la cadera a la altura de los hombros.|Hombros sobre las manos|Trabajo en abdomen y hombros, y pulso más alto.|Dejar caer la cadera / Subir la cadera
+
+@skater_step
+tr|Dik dur, dizlerin hafif bükük. / Yana geniş bir adım at, diğer ayağını çaprazdan arkana al. / Aynı akışta diğer yana geç; kollarını adımla birlikte salla.|Dizini ayağınla aynı yönde tut
+en|Stand tall with soft knees. / Take a wide step to the side and sweep the other foot diagonally behind you. / Flow to the other side, letting your arms swing with each step.|Keep your knee over your toes
+de|Steh aufrecht mit lockeren Knien. / Mach einen weiten Schritt zur Seite und führ den anderen Fuß schräg hinter dich. / Geh fließend zur anderen Seite, die Arme schwingen mit.|Knie in Richtung der Zehen
+es|De pie, con las rodillas sueltas. / Da un paso amplio al lado y lleva el otro pie en diagonal por detrás. / Pasa al otro lado con fluidez, acompañando con los brazos.
+
+@skater_jump
+tr|Bir ayağının üzerinde dur; dizini hafifçe bük, kalçandan biraz öne eğil. / Yana sıçra ve diğer ayağının üzerine yumuşakça kon. / Dengeni kurunca karşı yöne sıçra.|Yumuşak in, dengeni bul
+en|Stand on one leg, knee soft, hinging slightly from the hips. / Leap sideways and land softly on the other foot. / Once you're balanced, leap back the other way.
+de|Steh auf einem Bein, Knie locker, aus der Hüfte leicht vorgebeugt. / Spring zur Seite und lande weich auf dem anderen Fuß. / Wenn du stabil stehst, spring zur anderen Seite.
+es|Apóyate en una pierna, rodilla suelta, un poco inclinado desde la cadera. / Salta de lado y aterriza suave sobre el otro pie. / Cuando tengas el equilibrio, salta hacia el otro lado.
+
+@jump_squat
+tr|Ayakların kalça genişliğinde dur, kalçanı geriye göndererek squat yap. / Ayaklarınla yeri iterek yukarı sıçra. / Dizlerini bükerek yumuşakça in, dengeni kurup tekrarla.|Sessiz in||Düz dizle inmek / İnişte dizlerin içe düşmesi
+en|Stand with feet hip-width and send your hips back into a squat. / Push the floor away and jump up. / Land softly with bent knees, settle, then repeat.|Land quietly||Landing with straight knees / Knees caving in on landing
+de|Steh hüftbreit und schieb die Hüfte nach hinten in die Kniebeuge. / Drück dich vom Boden ab und spring nach oben. / Lande weich mit gebeugten Knien, finde Halt und wiederhole.|||Mit gestreckten Knien landen / Knie fallen bei der Landung nach innen
+es|De pie, pies al ancho de la cadera, lleva la cadera atrás y baja en sentadilla. / Empuja el suelo y salta hacia arriba. / Aterriza suave con las rodillas dobladas, estabilízate y repite.|||Caer con las rodillas rectas / Rodillas hacia dentro al aterrizar
+
+@step_back_burpee
+tr|Ayakta başla, çömelip ellerini omuz genişliğinde yere koy. / Ayaklarını tek tek geriye alıp yüksek plank pozisyonuna geç. / Ayaklarını tek tek öne getir ve ayağa kalk.|Plankta vücudunu düz tut
+en|From standing, squat and place your hands on the floor shoulder-width apart. / Step your feet back one at a time into a high plank. / Step them back in one at a time and stand up.|Keep your body straight in the plank
+de|Geh aus dem Stand in die Hocke und setz die Hände schulterbreit auf. / Setz die Füße nacheinander zurück in die hohe Plank. / Setz sie nacheinander wieder nach vorn und steh auf.|In der Plank gerade bleiben
+es|Desde de pie, agáchate y apoya las manos al ancho de los hombros. / Lleva los pies atrás de uno en uno hasta la plancha alta. / Tráelos al frente de uno en uno y levántate.|Cuerpo recto en la plancha
+
+@burpee
+tr|Ayakta başla, çömelip ellerini omuz genişliğinde yere koy. / Ayaklarını birlikte geriye sıçratıp yüksek plank pozisyonuna geç. / Ayaklarını öne sıçrat, doğrul ve hafifçe zıpla; yumuşakça in.|Plankta vücudunu düz tut
+en|From standing, squat and place your hands on the floor shoulder-width apart. / Jump both feet back into a high plank. / Jump your feet in, stand up and hop; land softly.|Keep your body straight in the plank
+de|Geh aus dem Stand in die Hocke und setz die Hände schulterbreit auf. / Spring mit beiden Füßen zurück in die hohe Plank. / Spring mit den Füßen nach vorn, richte dich auf und hüpf; lande weich.
+es|Desde de pie, agáchate y apoya las manos al ancho de los hombros. / Salta con ambos pies atrás hasta la plancha alta. / Salta con los pies al frente, levántate y da un saltito; aterriza suave.
+
+@plank_jack
+tr|Yüksek plank pozisyonuna geç; ellerin omuzlarının altında, ayakların bitişik. / Zıplayarak ayaklarını yana aç. / Zıplayarak ayaklarını birleştir; kalçan aynı yükseklikte kalsın.|Kalçanı sabit tut
+en|Start in a high plank, hands under shoulders, feet together. / Jump your feet apart. / Jump them back together, keeping your hips at the same height.|Keep your hips steady
+de|Beginne in der hohen Plank, Hände unter den Schultern, Füße geschlossen. / Spring mit den Füßen auseinander. / Spring wieder zusammen, die Hüfte bleibt auf gleicher Höhe.|Hüfte ruhig halten
+es|Empieza en plancha alta, manos bajo los hombros y pies juntos. / Salta para separar los pies. / Salta para juntarlos, con la cadera siempre a la misma altura.|Mantén la cadera estable
+
+@shadow_boxing
+tr|Bir ayağın önde dur; dizlerin hafif bükük, ellerin çene hizasında. / Yumruğunu öne uzatırken gövdeni hafifçe o yöne döndür. / Elini çenene geri çek, diğer kolunla devam et.|Omuzlarını gevşek tut||Dirseği sertçe kilitlemek
+en|Stand with one foot forward, knees soft, hands at chin height. / Extend one punch forward, letting your torso turn with it. / Bring the hand back to your chin and continue with the other arm.|Keep your shoulders loose||Snapping the elbow straight
+de|Steh in Schrittstellung, Knie locker, Hände auf Kinnhöhe. / Schlag mit einer Hand nach vorn, der Oberkörper dreht leicht mit. / Zieh die Hand zum Kinn zurück und mach mit dem anderen Arm weiter.|Schultern locker lassen||Ellbogen ruckartig durchstrecken
+es|De pie con un pie adelantado, rodillas sueltas y manos a la altura de la barbilla. / Lanza un puño al frente y deja que el tronco gire un poco. / Recoge la mano a la barbilla y sigue con el otro brazo.|Relaja los hombros||Bloquear el codo de golpe
+
+@fast_feet
+tr|Dizlerini hafifçe bük, ağırlığını ayak tabanlarının ön kısmına ver. / Yerinde küçük ve çok hızlı adımlar at. / Gövdeni sabit tut, nefes almaya devam et.|Küçük ve hızlı bas|Baldırlarında çalışma, nabzında artış.|Sert ve ağır basmak / Nefesi tutmak
+en|Bend your knees slightly, weight on the balls of your feet. / Take small, very quick steps in place. / Keep your torso still and keep breathing.|Small, quick steps|Work in the calves and a higher heart rate.|Heavy, stiff steps / Holding your breath
+de|Beug die Knie leicht, das Gewicht liegt auf den Fußballen. / Mach kleine, sehr schnelle Schritte auf der Stelle. / Halte den Oberkörper ruhig und atme weiter.|Kleine, schnelle Schritte|Arbeit in den Waden, höherer Puls.|Steife, schwere Schritte / Luft anhalten
+es|Dobla un poco las rodillas, con el peso en la parte delantera de los pies. / Da pasos pequeños y muy rápidos en el sitio. / Mantén el tronco quieto y sigue respirando.|Pasos pequeños y rápidos|Trabajo en las pantorrillas y pulso más alto.|Pasos rígidos y pesados / Aguantar la respiración
+
+@box_squat
+tr|Sandalyenin önünde, sırtın ona dönük dur; ayakların kalça genişliğinde. / Kalçanı geriye göndererek in ve sandalyeye hafifçe dokun. / Ağırlığını bırakmadan, ayaklarınla yeri iterek kalk.|Hafifçe dokun ve kalk||Sandalyeye çökmek / Dizleri içe kapatmak
+en|Stand with your back to a chair, feet hip-width. / Send your hips back, lower and lightly touch the seat. / Without resting your weight, push the floor away to stand.|Touch lightly and rise||Dropping onto the chair / Knees caving in
+de|Steh mit dem Rücken zu einem Stuhl, Füße hüftbreit. / Schieb die Hüfte zurück, senk dich und berühr leicht den Sitz. / Drück dich vom Boden hoch, ohne dein Gewicht abzulegen.|Leicht antippen und hoch||Auf den Stuhl fallen lassen / Knie fallen nach innen
+es|De pie, de espaldas a una silla, pies al ancho de la cadera. / Lleva la cadera atrás, baja y toca apenas el asiento. / Sin descargar el peso, empuja el suelo para subir.|Toca suave y sube||Dejarse caer en la silla / Rodillas hacia dentro
+
+@squat
+tr|Ayakların kalça ile omuz genişliği arasında, ayak uçların hafif dışa dönük dur. / Kalçanı geriye ve aşağı gönder; göğsün açık, topukların yerde kalsın. / Ayaklarınla yeri iterek kalk.|Dizlerin ayak uçlarını izlesin
+en|Stand with feet between hip- and shoulder-width, toes slightly out. / Send your hips back and down, chest open, heels on the floor. / Push the floor away to stand.
+de|Steh hüft- bis schulterbreit, die Zehen zeigen leicht nach außen. / Schieb die Hüfte nach hinten unten, Brust offen, Fersen am Boden. / Drück dich vom Boden hoch.
+es|De pie, pies entre el ancho de la cadera y el de los hombros, puntas algo hacia fuera. / Lleva la cadera atrás y abajo, pecho abierto y talones en el suelo. / Empuja el suelo para subir.|Las rodillas siguen los dedos
+
+@sumo_squat
+tr|Ayaklarını omuzlarından geniş aç, ayak uçlarını dışa çevir. / Gövden dik, dizlerini ayak uçlarının yönünde bükerek in. / Ayaklarınla yeri iterek kalk, üstte kalçanı sık.|Dizlerini dışa aç|İç uyluğunda, uyluğunun önünde ve kalçanda çalışma.|Dizlerin içe kapanması / Öne eğilmek
+en|Take a stance wider than your shoulders, toes turned out. / With a tall torso, bend your knees in the direction of your toes and lower. / Push the floor away to stand and squeeze your glutes at the top.|Open your knees outward|Work in the inner thighs, quads and glutes.|Knees caving in / Tipping forward
+de|Steh weiter als schulterbreit, die Zehen zeigen nach außen. / Halte den Oberkörper aufrecht, beug die Knie in Richtung der Zehen und geh tiefer. / Drück dich vom Boden hoch und spann oben das Gesäß an.|Knie nach außen öffnen|Arbeit in Innenschenkeln, Oberschenkelvorderseite und Gesäß.|Knie fallen nach innen / Nach vorn kippen
+es|Abre los pies más que los hombros, con las puntas hacia fuera. / Con el tronco erguido, dobla las rodillas en la dirección de los dedos y baja. / Empuja el suelo para subir y aprieta los glúteos arriba.|Abre las rodillas hacia fuera|Trabajo en la cara interna del muslo, cuádriceps y glúteos.|Rodillas hacia dentro / Inclinarse hacia delante
+
+@tempo_squat
+tr|Squat duruşunda başla; ayak uçların hafif dışa dönük. / Dört saniyede, yavaşça in. / Altta bir saniye bekle, sonra kontrollü kalk.|Dört saniyede in||İnişi hızlandırmak / Altta gevşemek
+en|Start in your squat stance, toes slightly out. / Lower slowly over four seconds. / Pause for one second at the bottom, then rise with control.|Lower over four seconds||Rushing the descent / Relaxing at the bottom
+de|Beginne im Stand für die Kniebeuge, Zehen leicht nach außen. / Senk dich langsam über vier Sekunden. / Halte unten eine Sekunde und komm kontrolliert hoch.|Vier Sekunden absenken||Zu schnell absenken / Unten die Spannung verlieren
+es|Colócate en posición de sentadilla, puntas algo hacia fuera. / Baja despacio durante cuatro segundos. / Haz una pausa de un segundo abajo y sube con control.|Baja en cuatro segundos||Bajar con prisa / Perder la tensión abajo
+
+@goblet_squat
+tr|Dambılı iki elinle göğsünün önünde dik tut; ayakların kalça ile omuz genişliği arasında. / Kalçanı geriye ve aşağı gönder; sırtın düz, topukların yerde kaldığı sürece in. / Göğsün açık, ayaklarınla yeri iterek kalk.|Göğsünü açık tut||Sırtın yuvarlanması / Dambılı göğüsten uzaklaştırmak
+en|Hold a dumbbell upright at your chest with both hands, feet between hip- and shoulder-width. / Send your hips back and down, as low as you can with a flat back and heels down. / Keep your chest open and push the floor away to stand.|Keep your chest up||Rounding the back / Letting the dumbbell drift away
+de|Halte eine Kurzhantel mit beiden Händen aufrecht vor der Brust, Füße hüft- bis schulterbreit. / Schieb die Hüfte nach hinten unten, so tief der Rücken gerade und die Fersen am Boden bleiben. / Halte die Brust offen und drück dich vom Boden hoch.|Brust offen halten||Rücken rund machen / Hantel entfernt sich vom Körper
+es|Sujeta una mancuerna en vertical junto al pecho con ambas manos, pies entre cadera y hombros. / Lleva la cadera atrás y abajo mientras la espalda siga recta y los talones en el suelo. / Con el pecho abierto, empuja el suelo para subir.|Mantén el pecho abierto||Redondear la espalda / Alejar la mancuerna del pecho
+
+@split_squat
+tr|Bir ayağın önde, diğeri arkada geniş bir adım duruşu al; arka topuğun kalkık. / Gövden dik, arka dizini yere doğru indir. / Ön ayağınla yeri iterek kalk; set bitince taraf değiştir.|Ağırlığını ön ayağında tut
+en|Take a long split stance, one foot forward, back heel lifted. / With a tall torso, lower your back knee toward the floor. / Push through the front foot to rise; switch sides after the set.|Keep your weight on the front foot
+de|Steh in weiter Schrittstellung, die hintere Ferse ist angehoben. / Halte den Oberkörper aufrecht und senk das hintere Knie Richtung Boden. / Drück dich über den vorderen Fuß hoch; wechsle nach dem Satz die Seite.|Gewicht auf dem vorderen Fuß
+es|Colócate en zancada larga, un pie delante y el talón de atrás levantado. / Con el tronco erguido, baja la rodilla de atrás hacia el suelo. / Empuja con el pie delantero para subir; cambia de lado tras la serie.|Peso en el pie delantero
+
+@reverse_lunge
+tr|Ayakların kalça genişliğinde, dik dur. / Bir ayağınla geriye uzun bir adım at, iki dizini bükerek in. / Ön ayağınla yeri iterek başlangıca dön; set bitince taraf değiştir.|Ön dizin ayağının üstünde kalsın||Gövdenin öne çökmesi / Ön dizin içe kayması
+en|Stand tall with feet hip-width. / Take a long step back and bend both knees to lower. / Push through the front foot to return; switch sides after the set.|Keep the front knee over the foot||Collapsing forward / Front knee drifting in
+de|Steh aufrecht, Füße hüftbreit. / Mach einen langen Schritt zurück und senk dich mit beiden Knien. / Drück dich über den vorderen Fuß zurück; wechsle nach dem Satz die Seite.|Vorderes Knie über dem Fuß||Nach vorn einsinken / Vorderes Knie driftet nach innen
+es|De pie y erguido, pies al ancho de la cadera. / Da un paso largo atrás y dobla ambas rodillas para bajar. / Empuja con el pie delantero para volver; cambia de lado tras la serie.|Rodilla delantera sobre el pie||Caer hacia delante / Rodilla delantera hacia dentro
+
+@side_lunge
+tr|Ayakların kalça genişliğinde, dik dur. / Yana geniş bir adım at; o dizini bükerek kalçanı geriye gönder, diğer bacağın düz kalsın. / Büktüğün bacakla yeri iterek ortaya dön; set bitince taraf değiştir.|Kalçanı geriye gönder|İç uyluğunda gerilme, uyluğunda ve kalçanda çalışma.|Dizin içe kapanması / Topuğun yerden kalkması
+en|Stand tall with feet hip-width. / Take a wide step to the side; bend that knee and send your hips back, keeping the other leg straight. / Push off the bent leg to return; switch sides after the set.|Send your hips back|A stretch in the inner thigh, work in the thigh and glutes.|Knee caving in / Heel lifting off the floor
+de|Steh aufrecht, Füße hüftbreit. / Mach einen weiten Schritt zur Seite; beug dieses Knie und schieb die Hüfte zurück, das andere Bein bleibt gestreckt. / Drück dich vom gebeugten Bein zurück; wechsle nach dem Satz die Seite.|Hüfte nach hinten schieben|Dehnung im Innenschenkel, Arbeit in Oberschenkel und Gesäß.|Knie fällt nach innen / Ferse hebt ab
+es|De pie y erguido, pies al ancho de la cadera. / Da un paso amplio al lado; dobla esa rodilla y lleva la cadera atrás, con la otra pierna recta. / Empuja con la pierna doblada para volver; cambia de lado tras la serie.|Lleva la cadera atrás|Estiramiento en la cara interna del muslo, trabajo en muslo y glúteos.|Rodilla hacia dentro / Levantar el talón
+
+@bulgarian_split_squat
+tr|Sağlam bir sandalyeyi duvara daya; önünde dur ve arka ayağının üstünü oturma yerine koy. / Ağırlığın ön ayağında, ön dizini bükerek kontrollü in. / Ön ayağınla yeri iterek kalk; set bitince taraf değiştir.|Ağırlığını ön ayağında tut||Arka bacağa yüklenmek / Ön dizin içe kayması
+en|Brace a sturdy chair against a wall; stand in front of it and rest the top of your back foot on the seat. / With your weight on the front foot, bend the front knee and lower with control. / Push through the front foot to rise; switch sides after the set.|Keep your weight on the front foot||Loading the back leg / Front knee drifting in
+de|Stell einen stabilen Stuhl an die Wand; steh davor und leg den hinteren Fußrücken auf die Sitzfläche. / Halte das Gewicht auf dem vorderen Fuß, beug das vordere Knie und senk dich kontrolliert. / Drück dich über den vorderen Fuß hoch; wechsle nach dem Satz die Seite.|Gewicht auf dem vorderen Fuß||Hinteres Bein belasten / Vorderes Knie driftet nach innen
+es|Apoya una silla firme contra la pared; ponte delante y coloca el empeine de atrás en el asiento. / Con el peso en el pie delantero, dobla esa rodilla y baja con control. / Empuja con el pie delantero para subir; cambia de lado tras la serie.|Peso en el pie delantero||Cargar la pierna de atrás / Rodilla delantera hacia dentro
+
+@glute_bridge
+tr|Sırtüstü uzan; dizlerin bükük, ayakların kalça genişliğinde yerde. / Ayaklarınla yeri iterek kalçanı omuzlarınla dizlerin arasında düz bir çizgiye kadar kaldır. / Üstte bir saniye kalçanı sık, yavaşça in.|Kalçanı sık, belini zorlama|Kalçanda ve uyluğunun arkasında çalışma.
+en|Lie on your back, knees bent, feet flat and hip-width. / Push the floor away and lift your hips until shoulders, hips and knees line up. / Squeeze your glutes for a second, then lower slowly.
+de|Leg dich auf den Rücken, Knie gebeugt, Füße hüftbreit am Boden. / Drück die Füße in den Boden und heb die Hüfte, bis Schultern, Hüfte und Knie eine Linie bilden. / Spann das Gesäß eine Sekunde an, dann langsam senken.
+es|Túmbate boca arriba, rodillas dobladas y pies apoyados al ancho de la cadera. / Empuja el suelo y sube la cadera hasta alinear hombros, cadera y rodillas. / Aprieta los glúteos un segundo y baja despacio.
+
+@single_leg_glute_bridge
+tr|Sırtüstü uzan, dizlerin bükük; bir bacağını düz uzat. / Yerdeki ayağınla iterek kalçanı kaldır, iki yanı aynı hizada tut. / Yavaşça in; set bitince taraf değiştir.|Kalçanın iki yanını eşit tut|Yerdeki bacağının kalçasında yoğun çalışma.|Kalçanın bir yana düşmesi / Beli kavislendirmek
+en|Lie on your back with knees bent and extend one leg. / Push through the planted foot to lift your hips, keeping both sides level. / Lower slowly; switch sides after the set.|Keep your hips level|Strong work in the glute of the planted leg.|Hip dropping to one side / Arching the lower back
+de|Leg dich auf den Rücken, Knie gebeugt, und streck ein Bein aus. / Drück dich über den Fuß am Boden hoch, beide Hüftseiten bleiben auf gleicher Höhe. / Langsam senken; wechsle nach dem Satz die Seite.|Hüfte gerade halten|Kräftige Arbeit im Gesäß des Standbeins.|Hüfte kippt zu einer Seite / Ins Hohlkreuz gehen
+es|Túmbate boca arriba con las rodillas dobladas y estira una pierna. / Empuja con el pie apoyado para subir la cadera, con ambos lados a la misma altura. / Baja despacio; cambia de lado tras la serie.|Mantén la cadera nivelada|Trabajo intenso en el glúteo de la pierna apoyada.|Cadera que cae a un lado / Arquear la zona lumbar
+
+@standing_hip_extension
+tr|Duvara dönük dur, ellerini duvara koy ve hafifçe öne yaslan. / Kalçanı sıkarak bir bacağını düz şekilde geriye uzat; gövden kıpırdamasın. / Ayağını yavaşça indir; set bitince taraf değiştir.|Belini kavislendirme|Geriye uzattığın bacağın kalçasında çalışma.
+en|Face a wall, place your hands on it and lean slightly forward. / Squeeze your glute and extend one straight leg back without moving your torso. / Lower slowly; switch sides after the set.||Work in the glute of the moving leg.
+de|Steh mit dem Gesicht zur Wand, stütz die Hände ab und lehn dich leicht vor. / Spann das Gesäß an und führ ein gestrecktes Bein nach hinten, der Oberkörper bleibt ruhig. / Langsam senken; wechsle nach dem Satz die Seite.||Arbeit im Gesäß des bewegten Beins.
+es|De cara a la pared, apoya las manos e inclínate un poco hacia delante. / Aprieta el glúteo y lleva una pierna recta hacia atrás sin mover el tronco. / Baja despacio; cambia de lado tras la serie.|No arquees la espalda|Trabajo en el glúteo de la pierna que se mueve.
+
+@calf_raise
+tr|Ayakların kalça genişliğinde dur, dengen için duvara hafifçe tutun. / Topuklarını kaldırıp ayak tabanlarının ön kısmında yüksel. / Üstte bir saniye bekle, topuklarını yavaşça indir.|Üstte bir saniye bekle||Topukları hızla düşürmek / Ayak bileğini dışa yatırmak
+en|Stand with feet hip-width, holding a wall lightly for balance. / Lift your heels and rise onto the balls of your feet. / Pause for a second at the top, then lower your heels slowly.|Pause for a second at the top||Dropping the heels quickly / Rolling the ankles out
+de|Steh hüftbreit und halte dich für das Gleichgewicht leicht an der Wand. / Heb die Fersen und komm auf die Fußballen. / Halte oben eine Sekunde und senk die Fersen langsam.|Oben eine Sekunde halten||Fersen schnell absinken lassen / Sprunggelenke nach außen kippen
+es|De pie, pies al ancho de la cadera, con apoyo ligero en la pared. / Levanta los talones y sube sobre la parte delantera de los pies. / Haz una pausa de un segundo arriba y baja los talones despacio.|Pausa de un segundo arriba||Dejar caer los talones rápido / Volcar los tobillos hacia fuera
+
+@wall_sit
+tr|Sırtını duvara yasla, ayaklarını bir iki adım öne al. / Dizlerin yaklaşık dik açıya gelene kadar aşağı kay; zorlanıyorsan daha yukarıda kal. / Rahat nefes alarak bekle, sonra duvardan destekle kalk.|Sırtını duvarda tut|Uyluğunun önünde yoğun çalışma.|Nefesi tutmak / Elleri uyluklara bastırmak
+en|Lean your back on a wall and step your feet a stride or two forward. / Slide down until your knees are close to a right angle; stay higher if that's too hard. / Hold while breathing easily, then slide back up.|Keep your back on the wall|Strong work in the front of the thighs.|Holding your breath / Pressing your hands on your thighs
+de|Lehn den Rücken an die Wand und stell die Füße ein bis zwei Schritte davor. / Rutsch nach unten, bis die Knie fast im rechten Winkel sind; bleib höher, wenn es zu schwer ist. / Halte und atme ruhig, dann schieb dich an der Wand wieder hoch.|Rücken bleibt an der Wand|Kräftige Arbeit vorn in den Oberschenkeln.|Luft anhalten / Hände auf die Oberschenkel stützen
+es|Apoya la espalda en la pared y adelanta los pies uno o dos pasos. / Deslízate hasta que las rodillas estén cerca del ángulo recto; quédate más arriba si cuesta. / Mantén respirando con calma y sube deslizándote por la pared.|Espalda pegada a la pared|Trabajo intenso en la parte delantera de los muslos.|Aguantar la respiración / Apoyar las manos en los muslos
+
+@dumbbell_rdl
+tr|Ayakların kalça genişliğinde dik dur; dambıllar uyluklarının önünde, dizlerin hafif bükük. / Kalçanı geriye iterek dambılları bacaklarına yakın indir; uyluğunun arkası gerilince dur. / Kalçanı öne getirerek doğrul.|Kalçanı geriye it|Uyluğunun arkasında gerilme, kalçanda çalışma.|Sırtı yuvarlamak / Dambılları bacaktan uzaklaştırmak
+en|Stand tall, feet hip-width, dumbbells in front of your thighs, knees soft. / Push your hips back and lower the dumbbells close to your legs until your hamstrings stretch. / Bring your hips forward to stand.|Push your hips back||Rounding the back / Letting the dumbbells drift away
+de|Steh aufrecht und hüftbreit, die Kurzhanteln vor den Oberschenkeln, Knie locker. / Schieb die Hüfte zurück und senk die Hanteln nah an den Beinen, bis die Oberschenkelrückseite dehnt. / Bring die Hüfte nach vorn und richte dich auf.|Hüfte nach hinten schieben||Rücken rund machen / Hanteln entfernen sich von den Beinen
+es|De pie, pies al ancho de la cadera, mancuernas delante de los muslos y rodillas sueltas. / Lleva la cadera atrás y baja las mancuernas cerca de las piernas hasta notar el estiramiento. / Lleva la cadera al frente para subir.|Lleva la cadera atrás||Redondear la espalda / Alejar las mancuernas de las piernas
+
+@wall_push_up
+tr|Duvara kol boyu uzaklıkta dur, ellerini omuz hizasında ve omuz genişliğinde duvara koy. / Dirseklerini bükerek göğsünü duvara yaklaştır. / Duvarı iterek başlangıca dön.|Vücudunu düz tut|Göğsünde ve kolunun arkasında çalışma.
+en|Stand an arm's length from a wall, hands on it at shoulder height and width. / Bend your elbows to bring your chest toward the wall. / Push the wall away to return.|Keep your body straight|Work in the chest and the back of the arms.
+de|Steh eine Armlänge vor der Wand, Hände schulterbreit auf Schulterhöhe. / Beug die Ellbogen und führ die Brust zur Wand. / Drück dich von der Wand zurück.|Körper gerade halten|Arbeit in Brust und Armrückseite.
+es|A un brazo de la pared, apoya las manos a la altura y al ancho de los hombros. / Dobla los codos y acerca el pecho a la pared. / Empuja la pared para volver.|Mantén el cuerpo recto|Trabajo en pecho y parte posterior de los brazos.
+
+@incline_push_up
+tr|Sağlam bir sandalyeyi duvara daya, ellerini oturma yerinin kenarına omuz genişliğinde koy. / Ayaklarını geriye al; vücudun düz kalırken göğsünü sandalyeye doğru indir. / Sandalyeyi iterek başlangıca dön.|Vücudunu düz tut|Göğsünde ve kolunun arkasında çalışma.|Dirsekleri tam yana açmak / Kalçanın çökmesi
+en|Brace a sturdy chair against a wall and place your hands shoulder-width on the edge of the seat. / Step back; with a straight body, lower your chest toward the chair. / Push away to return.|Keep your body straight|Work in the chest and the back of the arms.|Flaring the elbows straight out / Hips sagging
+de|Stell einen stabilen Stuhl an die Wand und stütz die Hände schulterbreit auf die Sitzkante. / Geh zurück; senk die Brust zum Stuhl, der Körper bleibt gerade. / Drück dich wieder hoch.|Körper gerade halten|Arbeit in Brust und Armrückseite.|Ellbogen ganz abspreizen / Hüfte hängt durch
+es|Apoya una silla firme contra la pared y coloca las manos en el borde del asiento, al ancho de los hombros. / Da pasos atrás; con el cuerpo recto, baja el pecho hacia la silla. / Empuja para volver.|Mantén el cuerpo recto|Trabajo en pecho y parte posterior de los brazos.|Abrir los codos del todo / Hundir la cadera
+
+@knee_push_up
+tr|Dizlerini yere koy, ellerin omuzlarından biraz geniş; dizden başa düz bir çizgi oluştur. / Dirseklerini bükerek göğsünü yere doğru indir. / Yeri iterek kollarını düzle, gövden düz kalsın.|Kalçanı düz çizgide tut|Göğsünde ve kolunun arkasında çalışma.|Kalçayı geride bırakmak / Başı öne uzatmak
+en|Kneel with hands slightly wider than your shoulders, forming a straight line from knees to head. / Bend your elbows and lower your chest toward the floor. / Push the floor away, keeping your torso straight.|Keep your hips in line|Work in the chest and the back of the arms.|Leaving the hips behind / Poking the head forward
+de|Knie am Boden, Hände etwas weiter als schulterbreit; von den Knien bis zum Kopf eine Linie. / Beug die Ellbogen und senk die Brust Richtung Boden. / Drück dich hoch, der Oberkörper bleibt gerade.|Hüfte in einer Linie halten|Arbeit in Brust und Armrückseite.|Hüfte bleibt zurück / Kopf nach vorn strecken
+es|De rodillas, manos algo más abiertas que los hombros y una línea recta de rodillas a cabeza. / Dobla los codos y baja el pecho hacia el suelo. / Empuja el suelo con el tronco recto.|Cadera en línea|Trabajo en pecho y parte posterior de los brazos.|Dejar la cadera atrás / Adelantar la cabeza
+
+@push_up
+tr|Yüksek plank pozisyonuna geç; ellerin omuzlarından biraz geniş, vücudun düz. / Dirseklerini bükerek göğsün yere yaklaşana kadar in. / Yeri iterek vücudunu tek parça hâlinde kaldır.|Karnını sık, vücudunu düz tut|Göğsünde, kolunun arkasında ve karnında çalışma.|Belin çökmesi / Dirsekleri tam yana açmak|Belin çöküyorsa bir kolay seviyeye geç; düz vücutla yapılan az tekrar daha değerlidir.
+en|Start in a high plank, hands slightly wider than your shoulders, body straight. / Bend your elbows and lower until your chest nears the floor. / Push the floor away, lifting your body as one unit.|Brace and stay straight|Work in the chest, the back of the arms and the core.|Sagging hips / Flaring the elbows straight out|If your hips sag, go one level easier; a few clean reps are worth more than many sloppy ones.
+de|Beginne in der hohen Plank, Hände etwas weiter als schulterbreit, Körper gerade. / Beug die Ellbogen, bis die Brust fast den Boden erreicht. / Drück dich vom Boden hoch, der Körper bewegt sich als Einheit.|Bauch fest, Körper gerade|Arbeit in Brust, Armrückseite und Rumpf.|Hüfte hängt durch / Ellbogen ganz abspreizen
+es|Empieza en plancha alta, manos algo más abiertas que los hombros y cuerpo recto. / Dobla los codos y baja hasta que el pecho casi toque el suelo. / Empuja el suelo y sube el cuerpo en bloque.|Abdomen firme, cuerpo recto|Trabajo en pecho, parte posterior de los brazos y core.|Cadera hundida / Abrir los codos del todo
+
+@decline_push_up
+tr|Sağlam bir sandalyeyi duvara daya; ellerini yere, ayaklarını oturma yerine koy. / Vücudun düz, dirseklerini bükerek göğsünü yere doğru indir. / Yeri iterek başlangıca dön.|Belini düşürme||Belin çökmesi / Başı aşağı düşürmek
+en|Brace a sturdy chair against a wall; hands on the floor, feet on the seat. / With a straight body, bend your elbows and lower your chest toward the floor. / Push the floor away to return.|||Hips sagging / Dropping the head
+de|Stell einen stabilen Stuhl an die Wand; Hände auf den Boden, Füße auf die Sitzfläche. / Halte den Körper gerade, beug die Ellbogen und senk die Brust Richtung Boden. / Drück dich vom Boden hoch.|||Hüfte hängt durch / Kopf fallen lassen
+es|Apoya una silla firme contra la pared; manos en el suelo y pies en el asiento. / Con el cuerpo recto, dobla los codos y baja el pecho hacia el suelo. / Empuja el suelo para volver.|No dejes caer la cadera||Hundir la cadera / Dejar caer la cabeza
+
+@pike_push_up
+tr|Yüksek plank pozisyonundan ayaklarını ellerine yaklaştır, kalçanı kaldırıp ters V oluştur. / Dirseklerini bükerek başının üstünü ellerinin arasına, yere doğru indir. / Yeri iterek kollarını düzle.|Kalçanı yukarıda tut|Omuzlarında ve kolunun arkasında çalışma.|Kalçayı düşürmek / Dirsekleri tam yana açmak
+en|From a high plank, walk your feet in and lift your hips into an inverted V. / Bend your elbows and lower the top of your head toward the floor between your hands. / Push the floor away to straighten your arms.|Keep your hips high|Work in the shoulders and the back of the arms.|Dropping the hips / Flaring the elbows straight out
+de|Geh aus der hohen Plank mit den Füßen näher an die Hände und heb die Hüfte zu einem umgekehrten V. / Beug die Ellbogen und senk den Scheitel zwischen den Händen Richtung Boden. / Drück dich hoch, bis die Arme gestreckt sind.|Hüfte oben halten|Arbeit in Schultern und Armrückseite.|Hüfte sinken lassen / Ellbogen ganz abspreizen
+es|Desde la plancha alta, acerca los pies a las manos y sube la cadera en V invertida. / Dobla los codos y baja la coronilla hacia el suelo, entre las manos. / Empuja el suelo hasta estirar los brazos.|Mantén la cadera alta|Trabajo en hombros y parte posterior de los brazos.|Bajar la cadera / Abrir los codos del todo
+
+@chair_dip
+tr|Tekerleksiz, sağlam bir sandalyeyi duvara daya; kenarına otur, ellerini kalçanın yanına koy. / Kalçanı sandalyenin önüne kaydır; dirseklerin en çok 90 dereceye gelene kadar in. / Ellerinle iterek kalk, sırtın sandalyeye yakın kalsın.|Omuzlarını kulaklarından uzak tut|Kolunun arkasında çalışma.|Çok derine inmek / Omuzları kulaklara kaldırmak
+en|Brace a sturdy chair without wheels against a wall; sit on the edge, hands by your hips. / Slide your hips off the front and lower until your elbows reach 90 degrees at most. / Press up through your hands, keeping your back close to the chair.|Keep shoulders away from ears|Work in the back of the arms.|Going too deep / Shrugging toward the ears
+de|Stell einen stabilen Stuhl ohne Rollen an die Wand; setz dich auf die Kante, Hände neben der Hüfte. / Schieb die Hüfte vor den Sitz und senk dich, bis die Ellbogen höchstens 90 Grad gebeugt sind. / Drück dich hoch, der Rücken bleibt nah am Stuhl.||Arbeit in der Armrückseite.|Zu tief gehen / Schultern zu den Ohren ziehen
+es|Apoya contra la pared una silla firme y sin ruedas; siéntate en el borde, manos junto a la cadera. / Saca la cadera por delante y baja hasta que los codos lleguen a 90 grados como máximo. / Empuja con las manos para subir, con la espalda cerca de la silla.||Trabajo en la parte posterior de los brazos.|Bajar demasiado / Encoger los hombros
+
+@band_row
+tr|Bandı göğüs hizasında sağlam bir yere sabitle; geri çekil, uçlarını kolların önde tut. / Dirseklerini gövdenin yanından geriye çek, kürek kemiklerini yaklaştır. / Kollarını yavaşça öne uzat.|Kürek kemiklerini yaklaştır|Sırtının ortasında ve kolunun önünde çalışma.|Omuzları kaldırmak / Geriye yaslanmak
+en|Anchor the band at chest height; step back and hold the ends with arms in front. / Pull your elbows back past your sides, drawing your shoulder blades together. / Slowly extend your arms again.|Draw your shoulder blades together|Work in the mid-back and the front of the arms.|Shrugging / Leaning back
+de|Befestige das Band auf Brusthöhe; geh zurück und halte die Enden mit den Armen nach vorn. / Zieh die Ellbogen am Körper vorbei nach hinten und die Schulterblätter zusammen. / Streck die Arme langsam wieder.|Schulterblätter zusammenziehen|Arbeit im mittleren Rücken und vorn in den Armen.|Schultern hochziehen / Nach hinten lehnen
+es|Fija la banda a la altura del pecho; da un paso atrás y sujeta los extremos con los brazos al frente. / Lleva los codos atrás, junto al cuerpo, y junta las escápulas. / Estira los brazos despacio.||Trabajo en la parte media de la espalda y delante de los brazos.|Encoger los hombros / Inclinarse hacia atrás
+
+@dumbbell_row
+tr|Bir elini sağlam bir desteğe koy, sırtın düz kalırken kalçandan öne eğil; dambıl diğer elinde. / Dirseğini gövdene yakın tutarak dambılı kalçana doğru çek. / Kolunu yavaşça uzat; set bitince taraf değiştir.|Dirseğini kalçana çek|Sırtında, omzunun arkasında ve kolunun önünde çalışma.|Gövdeyi döndürmek / Omzu kulağa çekmek
+en|Place one hand on a sturdy support and hinge from the hips with a flat back, dumbbell in the other hand. / Pull the dumbbell toward your hip, elbow close to your body. / Extend your arm slowly; switch sides after the set.|Pull your elbow to your hip|Work in the back, rear shoulder and the front of the arm.|Twisting the torso / Shrugging
+de|Stütz eine Hand stabil ab und beug dich mit geradem Rücken aus der Hüfte vor, die Kurzhantel in der anderen Hand. / Zieh die Hantel zur Hüfte, der Ellbogen bleibt nah am Körper. / Streck den Arm langsam; wechsle nach dem Satz die Seite.|Ellbogen zur Hüfte ziehen|Arbeit in Rücken, hinterer Schulter und vorn im Oberarm.|Oberkörper verdrehen / Schulter hochziehen
+es|Apoya una mano en un soporte firme e inclínate desde la cadera con la espalda recta; la mancuerna, en la otra mano. / Lleva la mancuerna hacia la cadera con el codo pegado al cuerpo. / Estira el brazo despacio; cambia de lado tras la serie.|Lleva el codo a la cadera|Trabajo en espalda, hombro posterior y parte delantera del brazo.|Girar el tronco / Encoger el hombro
+
+@dumbbell_shoulder_press
+tr|Ayakta dik dur; dambılları omuz hizasında tut, bilekler düz. / Karnını sık, dambılları başının üstüne it. / Kontrollü şekilde omuz hizasına indir.|Kaburgalarını aşağıda tut|Omuzlarında ve kolunun arkasında çalışma.|Beli kavislendirmek / Dambılları öne kaçırmak
+en|Stand tall with dumbbells at shoulder height, wrists straight. / Brace your abs and press the dumbbells overhead. / Lower with control back to shoulder height.|Keep your ribs down|Work in the shoulders and the back of the arms.|Arching the lower back / Letting the weights drift forward
+de|Steh aufrecht, die Kurzhanteln auf Schulterhöhe, Handgelenke gerade. / Spann den Bauch an und drück die Hanteln über den Kopf. / Senk sie kontrolliert bis auf Schulterhöhe.|Rippen unten halten|Arbeit in Schultern und Armrückseite.|Ins Hohlkreuz gehen / Hanteln wandern nach vorn
+es|De pie, mancuernas a la altura de los hombros y muñecas rectas. / Aprieta el abdomen y empuja las mancuernas por encima de la cabeza. / Baja con control hasta los hombros.|Mantén las costillas abajo|Trabajo en hombros y parte posterior de los brazos.|Arquear la zona lumbar / Adelantar las mancuernas
+
+@band_pull_apart
+tr|Dik dur; bandı omuz hizasında, kolların önde ve omuz genişliğinde tut. / Kollarını düz tutarak bandı yanlara aç, kürek kemiklerini yaklaştır. / Kollarını yavaşça öne getir.|Omuzlarını aşağıda tut|Kürek kemiklerinin arasında ve omuzlarının arkasında çalışma.|Omuzları kaldırmak / Beli öne itmek
+en|Stand tall, holding the band at shoulder height, arms in front, hands shoulder-width. / Keep your arms straight and open the band to the sides, drawing your shoulder blades together. / Slowly bring your arms back to the front.|Keep your shoulders down|Work between the shoulder blades and at the back of the shoulders.|Shrugging / Pushing the lower back forward
+de|Steh aufrecht und halte das Band schulterbreit auf Schulterhöhe, Arme nach vorn. / Zieh das Band mit gestreckten Armen zur Seite auseinander und die Schulterblätter zusammen. / Führ die Arme langsam wieder nach vorn.|Schultern unten halten|Arbeit zwischen den Schulterblättern und in der hinteren Schulter.|Schultern hochziehen / Ins Hohlkreuz gehen
+es|De pie, sujeta la banda a la altura de los hombros, brazos al frente y manos al ancho de los hombros. / Con los brazos estirados, abre la banda hacia los lados y junta las escápulas. / Vuelve despacio al frente.|Mantén los hombros abajo|Trabajo entre las escápulas y en el hombro posterior.|Encoger los hombros / Arquear la zona lumbar
+
+@superman
+tr|Yüzüstü uzan; kollarını önünde, bacaklarını arkanda düz uzat. / Kollarını ve bacaklarını birkaç santimetre yerden kaldır. / Bir saniye bekle, kontrollü şekilde indir.|Bakışını yerde tut||Başı geriye atmak / Çok yükseğe kalkmaya çalışmak
+en|Lie face down with arms straight in front and legs long behind you. / Lift your arms and legs a few centimeters off the floor. / Pause for a second, then lower with control.|Keep your eyes on the floor||Cranking the neck back / Trying to lift too high
+de|Leg dich auf den Bauch, Arme nach vorn, Beine lang gestreckt. / Heb Arme und Beine wenige Zentimeter vom Boden. / Halte eine Sekunde und senk kontrolliert.|Blick bleibt am Boden||Kopf in den Nacken legen / Zu hoch heben wollen
+es|Túmbate boca abajo, brazos estirados al frente y piernas largas. / Levanta los brazos y las piernas unos centímetros del suelo. / Haz una pausa de un segundo y baja con control.|Mirada al suelo||Echar el cuello atrás / Intentar subir demasiado
+
+@ytw_raise
+tr|Dizlerini hafifçe bük, sırtın düz kalırken kalçandan öne eğil; kolların aşağıda. / Başparmakların yukarı bakarken kollarını Y şeklinde kaldır ve indir; ardından yanlara açarak T yap. / Dirseklerini büküp geriye çekerek W yap; üçü bir tekrardır.|Omuzlarını kulaklarından uzak tut||Omuzları kulağa çekmek / Kolları savurmak
+en|Soften your knees and hinge from the hips with a flat back, arms hanging. / With thumbs up, raise your arms into a Y and lower; then open them to the sides into a T. / Bend your elbows and draw them back into a W; all three make one rep.|Keep shoulders away from ears||Shrugging toward the ears / Swinging the arms
+de|Beug die Knie leicht und neig dich mit geradem Rücken aus der Hüfte vor, die Arme hängen. / Heb die Arme mit den Daumen nach oben zum Y und senk sie; öffne sie dann seitlich zum T. / Beug die Ellbogen und zieh sie zum W zurück; alle drei zusammen sind eine Wiederholung.|Schultern weg von den Ohren||Schultern hochziehen / Mit den Armen schwingen
+es|Rodillas sueltas; inclínate desde la cadera con la espalda recta y los brazos colgando. / Con los pulgares arriba, sube los brazos en Y y baja; luego ábrelos a los lados en T. / Dobla los codos y llévalos atrás en W; las tres letras son una repetición.|Hombros lejos de las orejas||Encoger los hombros / Balancear los brazos
+
+@incline_plank
+tr|Sağlam bir sandalyeyi duvara daya; önkollarını ya da ellerini oturma yerine koy. / Ayaklarını geriye al; vücudun başından topuğuna düz bir çizgi olsun. / Karnını sık, normal nefes alarak bekle.|Karnını sık, nefesini tutma|Karnında ve omuzlarında çalışma.|Kalçayı yukarı kaldırmak / Belin çökmesi
+en|Brace a sturdy chair against a wall; place your forearms or hands on the seat. / Step back until your body forms a straight line from head to heels. / Brace your abs and hold, breathing normally.||Work in the core and shoulders.|Piking the hips / Letting the lower back sag
+de|Stell einen stabilen Stuhl an die Wand; stütz Unterarme oder Hände auf die Sitzfläche. / Geh zurück, bis Kopf bis Fersen eine Linie bilden. / Spann den Bauch an, halte und atme normal weiter.|Bauch fest, weiteratmen|Arbeit in Rumpf und Schultern.|Hüfte nach oben schieben / Unteren Rücken durchhängen lassen
+es|Apoya una silla firme contra la pared; coloca los antebrazos o las manos en el asiento. / Da pasos atrás hasta formar una línea recta de cabeza a talones. / Aprieta el abdomen y mantén, respirando con normalidad.|Abdomen firme, sigue respirando|Trabajo en core y hombros.|Subir la cadera / Dejar caer la zona lumbar
+
+@plank
+tr|Önkollarını yere koy, dirseklerin omuzlarının altında olsun. / Bacaklarını geriye uzat, dizlerini yerden kaldır; vücudun başından topuğuna düz bir çizgi olsun. / Karnını ve kalçanı sık, normal nefes alarak bekle.|Kalçanı sık, belini düşürme|Karnında, kalçanda ve omuzlarında çalışma.||Süreden önce duruş gelir: belin çökmeye başladığında seti bitir.
+en|Place your forearms on the floor, elbows under your shoulders. / Extend your legs and lift your knees; form a straight line from head to heels. / Brace your abs and glutes and hold, breathing normally.||Work in the core, glutes and shoulders.||Position comes before time: end the set when your hips start to sag.
+de|Stütz die Unterarme auf den Boden, Ellbogen unter den Schultern. / Streck die Beine und heb die Knie; Kopf bis Fersen bilden eine Linie. / Spann Bauch und Gesäß an, halte und atme normal weiter.||Arbeit in Rumpf, Gesäß und Schultern.||Haltung geht vor Zeit: Beende den Satz, wenn die Hüfte absinkt.
+es|Apoya los antebrazos en el suelo, codos bajo los hombros. / Estira las piernas y levanta las rodillas; forma una línea recta de cabeza a talones. / Aprieta abdomen y glúteos y mantén, respirando con normalidad.||Trabajo en core, glúteos y hombros.||La postura va antes que el tiempo: termina la serie cuando la cadera empiece a caer.
+
+@side_plank
+tr|Yan uzan; dirseğin omzunun altında, dizlerin bükük ve üst üste. / Kalçanı yerden kaldır; dizlerinden başına düz bir çizgi oluştur ve nefes alarak bekle. / Süre bitince yavaşça in, taraf değiştir. Kolay gelirse bacaklarını uzatıp ayaklarından destek al.|Kalçanı yukarıda tut|Yere yakın taraftaki yan karnında ve omzunda çalışma.|Kalçanın düşmesi / Gövdenin öne dönmesi
+en|Lie on your side, elbow under your shoulder, knees bent and stacked. / Lift your hips to form a straight line from knees to head and hold, breathing. / Lower slowly when time is up and switch sides. If it feels easy, straighten your legs and support on your feet.|Keep your hips up|Work in the side abs and shoulder closest to the floor.|Hips dropping / Torso rolling forward
+de|Leg dich auf die Seite, Ellbogen unter der Schulter, Knie gebeugt und übereinander. / Heb die Hüfte, bis Knie bis Kopf eine Linie bilden; halte und atme weiter. / Senk dich langsam, wenn die Zeit um ist, und wechsle die Seite. Ist es leicht, streck die Beine und stütz dich auf die Füße.|Hüfte oben halten|Arbeit in seitlichem Bauch und Schulter auf der unteren Seite.|Hüfte sinkt ab / Oberkörper dreht nach vorn
+es|Túmbate de lado, codo bajo el hombro y rodillas dobladas, una sobre otra. / Sube la cadera hasta formar una línea recta de rodillas a cabeza y mantén respirando. / Baja despacio al acabar el tiempo y cambia de lado. Si resulta fácil, estira las piernas y apóyate en los pies.|Mantén la cadera arriba|Trabajo en el costado y el hombro más cercanos al suelo.|Cadera que cae / Tronco que gira hacia delante
+
+@dead_bug
+tr|Sırtüstü uzan; kolların tavana doğru, dizlerin kalçanın üstünde 90 derece bükük. / Belini yerde tutarak bir kolunu başının arkasına, karşı bacağını ileriye doğru yavaşça uzat. / Başlangıca dön, diğer kol ve bacakla tekrarla.|Belini yerde tut|Karnında kontrollü çalışma.|Belin yerden kalkması / Nefesi tutmak|Belin kalkıyorsa bacağını daha az uzat; burada önemli olan kontroldür.
+en|Lie on your back, arms toward the ceiling, knees bent 90 degrees above your hips. / Keeping your lower back down, slowly reach one arm overhead and extend the opposite leg. / Return and repeat with the other arm and leg.|Keep your lower back down|Controlled work in the abs.|Lower back lifting / Holding your breath|If your back lifts, reach the leg less far; what counts here is control.
+de|Leg dich auf den Rücken, Arme zur Decke, Knie im 90-Grad-Winkel über der Hüfte. / Halte den unteren Rücken am Boden und streck langsam einen Arm nach hinten und das gegenüberliegende Bein aus. / Kehr zurück und wiederhole mit dem anderen Arm und Bein.|Unterer Rücken bleibt am Boden|Kontrollierte Arbeit im Bauch.|Unterer Rücken hebt ab / Luft anhalten
+es|Túmbate boca arriba, brazos hacia el techo y rodillas a 90 grados sobre la cadera. / Con la zona lumbar en el suelo, estira despacio un brazo hacia atrás y la pierna contraria. / Vuelve y repite con el otro brazo y la otra pierna.|Zona lumbar en el suelo|Trabajo controlado en el abdomen.|Zona lumbar que se levanta / Aguantar la respiración
+
+@bird_dog
+tr|Ellerin omuzlarının, dizlerin kalçanın altında olacak şekilde dört ayak pozisyonu al. / Bir kolunu öne, karşı bacağını geriye uzat; gövden kıpırdamasın. / İki saniye bekle, yavaşça dön ve taraf değiştir.|Kalçanı sabit tut|Sırtında, karnında ve kalçanda çalışma.|Kalçanın yana açılması / Beli çukurlaştırmak
+en|Start on all fours, hands under shoulders, knees under hips. / Reach one arm forward and the opposite leg back without moving your torso. / Hold for two seconds, return slowly and switch sides.|Keep your hips still|Work in the back, core and glutes.|Hip rotating open / Letting the lower back sag
+de|Beginne im Vierfüßlerstand, Hände unter den Schultern, Knie unter der Hüfte. / Streck einen Arm nach vorn und das gegenüberliegende Bein nach hinten, der Rumpf bleibt ruhig. / Halte zwei Sekunden, geh langsam zurück und wechsle die Seite.|Hüfte ruhig halten|Arbeit in Rücken, Rumpf und Gesäß.|Hüfte dreht auf / Unteren Rücken durchhängen lassen
+es|A cuatro apoyos, manos bajo los hombros y rodillas bajo la cadera. / Estira un brazo al frente y la pierna contraria atrás sin mover el tronco. / Mantén dos segundos, vuelve despacio y cambia de lado.|Mantén la cadera quieta|Trabajo en espalda, core y glúteos.|Cadera que gira / Dejar caer la zona lumbar
+
+@bicycle_crunch
+tr|Sırtüstü uzan; parmak uçların kulaklarının yanında, dizlerin kalçanın üstünde. / Kürek kemiklerini kaldır; gövdeni bir dizine doğru döndürürken diğer bacağını uzat. / Kontrollü şekilde diğer tarafa geç.|Başını ellerinle çekme|Karnının önünde ve yanlarında çalışma.|Boynu çekmek / Hızla sallanmak
+en|Lie on your back, fingertips by your ears, knees above your hips. / Lift your shoulder blades; rotate your torso toward one knee as the other leg extends. / Move to the other side with control.|Don't pull on your head|Work in the front and sides of the abs.|Pulling on the neck / Rushing and swinging
+de|Leg dich auf den Rücken, Fingerspitzen an den Ohren, Knie über der Hüfte. / Heb die Schulterblätter; dreh den Oberkörper zu einem Knie, während sich das andere Bein streckt. / Wechsle kontrolliert zur anderen Seite.|Nicht am Kopf ziehen|Arbeit im vorderen und seitlichen Bauch.|Am Nacken ziehen / Hetzen und Schwung holen
+es|Túmbate boca arriba, yemas de los dedos junto a las orejas y rodillas sobre la cadera. / Despega las escápulas; gira el tronco hacia una rodilla mientras la otra pierna se estira. / Pasa al otro lado con control.|No tires de la cabeza|Trabajo en el frente y los lados del abdomen.|Tirar del cuello / Ir con prisa e impulso
+
+@leg_raise
+tr|Sırtüstü uzan, ellerin iki yanında; belini hafifçe yere yaklaştır. / Bacaklarını birlikte yukarı kaldır; zor geliyorsa dizlerini bük. / Belin yerde kaldığı sürece yavaşça indir.|Belini yerde tut|Karnında ve kalçanın önünde çalışma.|Beli kavislendirmek / Bacakları hızla bırakmak|Bacaklar düzken hareket belirgin biçimde zorlaşır. Dizlerini bükerek başlamak doğru bir seçenektir.
+en|Lie on your back, hands by your sides, lower back gently down. / Raise both legs together; bend your knees if it's hard. / Lower slowly for as long as your back stays down.|Keep your lower back down|Work in the abs and the front of the hips.|Arching the lower back / Dropping the legs|Straight legs make this noticeably harder. Starting with bent knees is a sound choice.
+de|Leg dich auf den Rücken, Hände neben dem Körper, unterer Rücken sanft am Boden. / Heb beide Beine gemeinsam; beug die Knie, wenn es schwer ist. / Senk sie langsam, solange der Rücken unten bleibt.|Unterer Rücken bleibt am Boden|Arbeit in Bauch und Hüftvorderseite.|Ins Hohlkreuz gehen / Beine schnell fallen lassen|Mit gestreckten Beinen wird die Übung deutlich schwerer. Mit gebeugten Knien zu beginnen ist eine gute Wahl.
+es|Túmbate boca arriba, manos a los lados y zona lumbar suavemente apoyada. / Sube las dos piernas juntas; dobla las rodillas si cuesta. / Baja despacio mientras la espalda siga apoyada.|Zona lumbar en el suelo|Trabajo en el abdomen y la parte delantera de la cadera.|Arquear la zona lumbar / Dejar caer las piernas|Con las piernas rectas el ejercicio es bastante más difícil. Empezar con las rodillas dobladas es una buena opción.
+
+@shoulder_tap
+tr|Yüksek plank pozisyonuna geç; ayaklarını biraz aç. / Bir elini kaldırıp karşı omzuna dokun. / Elini yere koy, diğer elinle tekrarla.|Kalçanı sabit tut|Karnında ve omuzlarında çalışma.
+en|Start in a high plank with feet slightly apart. / Lift one hand and tap the opposite shoulder. / Place it back down and repeat with the other hand.|Keep your hips still|Work in the core and shoulders.
+de|Beginne in der hohen Plank, Füße etwas auseinander. / Heb eine Hand und tipp an die gegenüberliegende Schulter. / Setz sie wieder ab und wiederhole mit der anderen Hand.|Hüfte ruhig halten|Arbeit in Rumpf und Schultern.
+es|Empieza en plancha alta con los pies algo separados. / Levanta una mano y toca el hombro contrario. / Apóyala de nuevo y repite con la otra mano.|Mantén la cadera quieta|Trabajo en core y hombros.
+
+@plank_to_push_up
+tr|Önkol plankında başla; dirseklerin omuzlarının altında. / Önce bir elini, sonra diğerini omzunun altına koyup kollarını düzle. / Aynı sırayla önkollarına in; her tekrarda başlayan kolu değiştir.|Kalçanı sabit tut|Kolunun arkasında, omuzlarında ve karnında yoğun çalışma.|Kalçanın sallanması / Belin çökmesi
+en|Start in a forearm plank, elbows under your shoulders. / Place one hand, then the other, under your shoulders and straighten your arms. / Lower to your forearms in the same order; change the leading arm each rep.|Keep your hips steady|Intense work in the back of the arms, shoulders and core.|Hips swaying / Letting the lower back sag
+de|Beginne in der Unterarm-Plank, Ellbogen unter den Schultern. / Setz erst eine, dann die andere Hand unter die Schultern und streck die Arme. / Geh in derselben Reihenfolge auf die Unterarme zurück; beginne jedes Mal mit dem anderen Arm.|Hüfte ruhig halten|Intensive Arbeit in Armrückseite, Schultern und Rumpf.|Hüfte schwankt / Unteren Rücken durchhängen lassen
+es|Empieza en plancha de antebrazos, codos bajo los hombros. / Coloca una mano y luego la otra bajo los hombros y estira los brazos. / Baja a los antebrazos en el mismo orden; cambia el brazo que empieza en cada repetición.|Mantén la cadera estable|Trabajo intenso en la parte posterior de los brazos, los hombros y el core.|Cadera que se balancea / Dejar caer la zona lumbar
+
+@standing_side_crunch
+tr|Dik dur, ağırlığını bir ayağına ver; parmak uçların başının yanında. / Diğer dizini yana kaldırırken aynı taraftaki dirseğini ona yaklaştır. / Ayağını indir, yeniden dikleş; set bitince taraf değiştir.|Dirseğini dizine yaklaştır|Yan karnında çalışma.
+en|Stand tall with your weight on one foot, fingertips by your head. / Lift the other knee out to the side and bring the elbow of the same side toward it. / Lower the foot and stand tall again; switch sides after the set.|Bring elbow and knee together
+de|Steh aufrecht, das Gewicht auf einem Fuß, Fingerspitzen am Kopf. / Heb das andere Knie zur Seite und führ den Ellbogen derselben Seite dorthin. / Setz den Fuß ab und richte dich auf; wechsle nach dem Satz die Seite.|Ellbogen und Knie annähern
+es|De pie, con el peso en un pie y las yemas de los dedos junto a la cabeza. / Sube la otra rodilla de lado y acerca el codo del mismo lado. / Baja el pie y vuelve a erguirte; cambia de lado tras la serie.|Acerca el codo a la rodilla
+
+@pallof_press
+tr|Bandı göğüs hizasında yan tarafına sabitle; bant gergin olacak kadar uzaklaş ve iki elinle göğsünde tut. / Bandı düz öne it; gövdenin ve kalçanın banda doğru dönmesine izin verme. / Ellerini göğsüne geri çek; set bitince taraf değiştir.|Dönmeye karşı dur|Karnında, özellikle yanlarında çalışma.
+en|Anchor the band at chest height to your side; step away until it's taut and hold it at your chest with both hands. / Press it straight forward without letting your torso or hips turn toward the band. / Bring your hands back to your chest; switch sides after the set.||Work in the abs, especially at the sides.
+de|Befestige das Band seitlich auf Brusthöhe; geh weg, bis es gespannt ist, und halte es mit beiden Händen vor der Brust. / Drück es gerade nach vorn, Oberkörper und Hüfte drehen nicht mit. / Zieh die Hände zur Brust zurück; wechsle nach dem Satz die Seite.||Arbeit im Bauch, vor allem seitlich.
+es|Fija la banda a un lado, a la altura del pecho; aléjate hasta tensarla y sujétala en el pecho con ambas manos. / Empújala recta al frente sin que el tronco ni la cadera giren hacia ella. / Recoge las manos al pecho; cambia de lado tras la serie.||Trabajo en el abdomen, sobre todo en los lados.
+
+@neck_side_bend
+tr|=|Omuzlarını aşağıda tut|||Rahat açıklıkta kal. Zorlamak yerine düzenli yapmak daha iyidir.
+en|=|Keep your shoulders down
+de|=|Schultern unten halten
+es|=|Mantén los hombros abajo
+
+@chin_tuck
+tr|Dik otur, karşıya bak. / Başını eğmeden düz bir çizgide geriye kaydır; hafif bir çift çene oluşur. / İki saniye bekle, yavaşça bırak.|Başını geriye kaydır|Boynunun arkasında hafif gerilme, önünde hafif çalışma.|Başı aşağı eğmek / Çeneyi yukarı kaldırmak|Hareket yalnızca birkaç santimetredir; küçük olması normaldir.
+en|Sit tall and look straight ahead. / Without nodding, glide your head straight back; a slight double chin forms. / Hold for two seconds, then release slowly.|Glide your head back|A gentle stretch at the back of the neck and light work at the front.|Tilting the head down / Lifting the chin|The movement is only a few centimeters; small is normal.
+de|Sitz aufrecht und schau geradeaus. / Schieb den Kopf gerade nach hinten, ohne zu nicken; es entsteht ein leichtes Doppelkinn. / Halte zwei Sekunden und löse langsam.|Kopf nach hinten schieben|Sanfte Dehnung hinten am Nacken, leichte Arbeit vorn am Hals.|Kopf nach unten neigen / Kinn anheben|Die Bewegung beträgt nur wenige Zentimeter; klein ist normal.
+es|Siéntate erguido y mira al frente. / Sin asentir, desliza la cabeza recta hacia atrás; se forma una ligera papada. / Mantén dos segundos y suelta despacio.|Desliza la cabeza atrás|Estiramiento suave detrás del cuello y trabajo ligero delante.|Bajar la cabeza / Levantar la barbilla|El movimiento es de solo unos centímetros; que sea pequeño es normal.
+
+@neck_rotation
+tr|Dik otur ya da dur, omuzlarını gevşet. / Başını yavaşça bir yana çevirip omzunun üzerinden bak. / Kısa bir an bekle, ortaya dön ve diğer tarafa geç.|Çeneni yere paralel tut|Boynunda rahat hareket, hafif gerilme.|Omuzları da döndürmek / Hızlı çevirmek
+en|Sit or stand tall and relax your shoulders. / Slowly turn your head and look over one shoulder. / Pause briefly, return to center and switch sides.|Keep your chin level|Easy movement and a light stretch in the neck.|Turning the shoulders too / Turning quickly
+de|Sitz oder steh aufrecht, Schultern locker. / Dreh den Kopf langsam und schau über eine Schulter. / Halte kurz, komm zur Mitte zurück und wechsle die Seite.|Kinn waagerecht halten|Leichte Bewegung und sanfte Dehnung im Nacken.|Schultern mitdrehen / Schnell drehen
+es|Siéntate o ponte de pie, erguido y con los hombros relajados. / Gira despacio la cabeza y mira por encima de un hombro. / Haz una pausa breve, vuelve al centro y cambia de lado.|Barbilla paralela al suelo|Movimiento suave y ligero estiramiento en el cuello.|Girar también los hombros / Girar rápido
+
+@shoulder_roll
+tr|Dik dur ya da otur, kollarını yanında gevşek bırak. / Omuzlarını yukarı, geriye ve aşağı doğru daire çizerek çevir. / Sürenin yarısında yön değiştir.|Yavaş, geniş daireler çiz
+en|Stand or sit tall and let your arms hang loose. / Roll your shoulders up, back and down in circles. / Change direction halfway through.|Draw slow, wide circles
+de|Steh oder sitz aufrecht, die Arme hängen locker. / Kreis die Schultern nach oben, hinten und unten. / Wechsle nach der halben Zeit die Richtung.
+es|De pie o sentado, erguido y con los brazos sueltos. / Mueve los hombros en círculos: arriba, atrás y abajo. / Cambia de sentido a mitad del tiempo.
+
+@scapular_retraction
+tr|Dik dur, kolların yanında rahat. / Kürek kemiklerini birbirine doğru yaklaştır. / İki saniye bekle, yavaşça bırak.|Omuzlarını kaldırma|||
+en|Stand tall with your arms relaxed by your sides. / Draw your shoulder blades toward each other. / Hold for two seconds, then release slowly.|Don't lift your shoulders||Pushing the chest out and arching the back
+de|Steh aufrecht, die Arme hängen locker. / Zieh die Schulterblätter zueinander. / Halte zwei Sekunden und löse langsam.|Schultern nicht hochziehen||Brust herausdrücken und ins Hohlkreuz gehen
+es|De pie y erguido, con los brazos sueltos. / Acerca las escápulas entre sí. / Mantén dos segundos y suelta despacio.|No subas los hombros||Sacar el pecho y arquear la espalda
+
+@wall_angel
+tr|Sırtını duvara ver; ayakların duvardan bir adım önde, dizlerin hafif bükük. / Belini ve başının arkasını duvara yaklaştır, kollarını W şeklinde duvara koy. / Kollarını rahatça gidebildiğin kadar yukarı kaydır, yavaşça W'ye dön.|Belini duvarda tut|Kürek kemiklerinin arasında çalışma, göğsünün önünde gerilme.||Kollarının duvara tam değmesi gerekmez; belinin duvarda kalması yeterlidir.
+en|Stand with your back against a wall, feet a step forward, knees soft. / Bring your lower back and head toward the wall, arms on it in a W. / Slide your arms up as far as comfortable, then slowly return to the W.|Keep your lower back on the wall|Work between the shoulder blades and a stretch across the chest.||Your arms don't have to touch the wall fully; keeping your lower back on it is enough.
+de|Lehn den Rücken an die Wand, Füße einen Schritt davor, Knie locker. / Bring unteren Rücken und Kopf zur Wand, die Arme liegen in W-Form an. / Schieb die Arme so weit hoch, wie es angenehm ist, und langsam zurück ins W.|Unterer Rücken bleibt an der Wand|Arbeit zwischen den Schulterblättern, Dehnung an der Brust.||Deine Arme müssen die Wand nicht ganz berühren; es reicht, wenn der untere Rücken dranbleibt.
+es|Apoya la espalda en la pared, pies un paso al frente y rodillas sueltas. / Acerca la zona lumbar y la cabeza a la pared, con los brazos en W. / Desliza los brazos hacia arriba hasta donde sea cómodo y vuelve despacio a la W.|Zona lumbar en la pared|Trabajo entre las escápulas y estiramiento en el pecho.||No hace falta que los brazos toquen del todo la pared; basta con que la zona lumbar siga apoyada.
+
+@seated_thoracic_rotation
+tr|Sandalyede dik otur; ayakların yerde, kolların göğsünde çapraz. / Kalçan sabit, göğsünü yavaşça bir yana döndür. / Kısa bir an bekle, ortaya dön ve diğer tarafa geç.|Göğsünü döndür, kalçanı sabit tut|Sırtının ortasında gerilme ve hareket.
+en|Sit tall on a chair, feet flat, arms crossed over your chest. / Keeping your hips still, slowly turn your chest to one side. / Pause briefly, return to center and switch sides.|Turn your chest, hips stay still|Movement and a stretch in the mid-back.
+de|Sitz aufrecht auf einem Stuhl, Füße am Boden, Arme vor der Brust gekreuzt. / Halte die Hüfte ruhig und dreh die Brust langsam zu einer Seite. / Halte kurz, komm zur Mitte zurück und wechsle die Seite.|Brust drehen, Hüfte ruhig|Bewegung und Dehnung im mittleren Rücken.
+es|Siéntate erguido en una silla, pies apoyados y brazos cruzados sobre el pecho. / Con la cadera quieta, gira despacio el pecho hacia un lado. / Haz una pausa breve, vuelve al centro y cambia de lado.|Gira el pecho, cadera quieta|Movimiento y estiramiento en la parte media de la espalda.
+
+@standing_trunk_rotation
+tr|Ayakların kalça genişliğinde dur, kollarını göğüs hizasında öne uzat. / Kalçan öne bakarken gövdeni yavaşça bir yana döndür. / Ortaya dön, diğer tarafa geç.|Kalçan öne baksın
+en|Stand with feet hip-width and extend your arms forward at chest height. / Keep your hips facing forward and slowly turn your torso to one side. / Return to center and switch sides.|Keep your hips facing forward
+de|Steh hüftbreit und streck die Arme auf Brusthöhe nach vorn. / Die Hüfte zeigt nach vorn, dreh den Oberkörper langsam zu einer Seite. / Komm zur Mitte zurück und wechsle die Seite.
+es|De pie, pies al ancho de la cadera y brazos al frente a la altura del pecho. / Con la cadera hacia delante, gira despacio el tronco a un lado. / Vuelve al centro y cambia de lado.
+
+@open_book
+tr|Yan uzan; başın destekli, dizlerin bükük, kolların önünde avuç avuca. / Üstteki kolunu tavana doğru açıp arkaya indir, bakışınla elini izle. / Rahat bir nefes al, kolunu yavaşça kapat; set bitince taraf değiştir.|Dizlerini üst üste tut|Göğsünün önünde ve sırtının ortasında gerilme.|Dizlerin ayrılması / Kolu yere zorla bastırmak
+en|Lie on your side, head supported, knees bent, palms together in front. / Open the top arm toward the ceiling and behind you, following your hand with your eyes. / Take an easy breath and close slowly; switch sides after the set.|Keep your knees stacked|A stretch across the chest and mid-back.|Knees separating / Forcing the arm to the floor
+de|Leg dich auf die Seite, Kopf gestützt, Knie gebeugt, Handflächen vorn aufeinander. / Öffne den oberen Arm zur Decke und nach hinten, dein Blick folgt der Hand. / Atme ruhig und schließ langsam; wechsle nach dem Satz die Seite.|Knie übereinander lassen|Dehnung in Brust und mittlerem Rücken.|Knie gehen auseinander / Arm auf den Boden drücken
+es|Túmbate de lado, cabeza apoyada, rodillas dobladas y palmas juntas al frente. / Abre el brazo de arriba hacia el techo y atrás, siguiendo la mano con la mirada. / Respira con calma y cierra despacio; cambia de lado tras la serie.|Mantén las rodillas juntas|Estiramiento en el pecho y la parte media de la espalda.|Separar las rodillas / Forzar el brazo hacia el suelo
+
+@cat_cow
+tr|Ellerin omuzlarının, dizlerin kalçanın altında olacak şekilde dört ayak pozisyonu al. / Nefes verirken sırtını yukarı doğru yuvarla, başını rahatça bırak. / Nefes alırken göğsünü öne aç, belini hafifçe çukurlaştır.|Hareketi nefesinle eşle|Sırtında hareket ve hafif gerilme.|Acele etmek / Boynu geriye zorlamak|Rahat açıklıkta kal, tempoyu nefesin belirlesin.
+en|Start on all fours, hands under shoulders, knees under hips. / Breathe out and round your back upward, letting your head hang. / Breathe in, open your chest forward and gently arch.||Movement and a light stretch along the back.|Rushing / Forcing the neck back|Stay in a comfortable range and let your breath set the pace.
+de|Beginne im Vierfüßlerstand, Hände unter den Schultern, Knie unter der Hüfte. / Atme aus, wölb den Rücken nach oben und lass den Kopf hängen. / Atme ein, öffne die Brust nach vorn und geh sanft ins Hohlkreuz.||Bewegung und leichte Dehnung im Rücken.|Hetzen / Nacken nach hinten drücken|Bleib in einem angenehmen Bereich; dein Atem gibt das Tempo vor.
+es|A cuatro apoyos, manos bajo los hombros y rodillas bajo la cadera. / Suelta el aire y redondea la espalda hacia arriba, dejando caer la cabeza. / Toma aire, abre el pecho al frente y arquea con suavidad.||Movimiento y estiramiento ligero en la espalda.|Ir con prisa / Forzar el cuello hacia atrás|Quédate en un rango cómodo y deja que la respiración marque el ritmo.
+
+@seated_cat_cow
+tr|Sandalyenin önüne doğru otur; ayakların yerde, ellerin dizlerinde. / Nefes verirken sırtını yuvarla, çeneni göğsüne yaklaştır. / Nefes alırken göğsünü öne aç, omuzlarını geriye al.|Hareketi nefesinle eşle|Sırtında hareket ve hafif gerilme.
+en|Sit toward the front of a chair, feet flat, hands on your knees. / Breathe out and round your back, chin toward your chest. / Breathe in, open your chest forward and draw your shoulders back.|Move with your breath|Movement and a light stretch in the back.
+de|Setz dich vorn auf einen Stuhl, Füße am Boden, Hände auf den Knien. / Atme aus, mach den Rücken rund und das Kinn Richtung Brust. / Atme ein, öffne die Brust nach vorn und nimm die Schultern zurück.||Bewegung und leichte Dehnung im Rücken.
+es|Siéntate en la parte delantera de una silla, pies apoyados y manos en las rodillas. / Suelta el aire y redondea la espalda, barbilla hacia el pecho. / Toma aire, abre el pecho al frente y lleva los hombros atrás.||Movimiento y estiramiento ligero en la espalda.
+
+@thoracic_extension_chair
+tr|Sırt dayanağı kürek kemiği hizasında biten sağlam bir sandalyeye otur; ellerin başının arkasında. / Üst sırtını dayanağın üzerinden hafifçe geriye aç. / Kısa bir an nefes al, yavaşça dön.|Belini değil, üst sırtını aç|Üst sırtında hareket, göğsünün önünde gerilme.|Beli kavislendirmek / Boynu geriye bırakmak
+en|Sit in a sturdy chair whose backrest ends around your shoulder blades, hands behind your head. / Gently open your upper back over the backrest. / Breathe for a moment, then return slowly.|Open your upper back, not the lower|Movement in the upper back and a stretch across the chest.|Arching the lower back / Dropping the head back
+de|Setz dich auf einen stabilen Stuhl, dessen Lehne etwa an den Schulterblättern endet, Hände hinter dem Kopf. / Streck den oberen Rücken sanft über die Lehne. / Atme kurz und komm langsam zurück.|Oben öffnen, nicht im unteren Rücken|Bewegung im oberen Rücken, Dehnung an der Brust.|Ins Hohlkreuz gehen / Kopf nach hinten fallen lassen
+es|Siéntate en una silla firme cuyo respaldo llegue a las escápulas, manos detrás de la cabeza. / Extiende con suavidad la parte alta de la espalda sobre el respaldo. / Respira un momento y vuelve despacio.||Movimiento en la espalda alta y estiramiento en el pecho.|Arquear la zona lumbar / Dejar caer la cabeza atrás
+
+@hip_circles
+tr|Dik dur, dengen için bir elinle duvara tutun. / Bir dizini kaldır; öne, yana ve arkaya giden geniş daireler çiz. / Tekrarların yarısında yönü, set bitince bacağı değiştir.|Gövdeni sabit tut|Kalça ekleminde rahat hareket.
+en|Stand tall and hold a wall with one hand for balance. / Lift one knee and draw wide circles: forward, out to the side and back. / Reverse halfway through the reps; switch legs after the set.|Keep your torso still
+de|Steh aufrecht und halte dich mit einer Hand an der Wand. / Heb ein Knie und zieh große Kreise: nach vorn, zur Seite und nach hinten. / Wechsle nach der Hälfte die Richtung und nach dem Satz das Bein.|Oberkörper ruhig halten
+es|De pie y erguido, apóyate con una mano en la pared. / Sube una rodilla y dibuja círculos amplios: al frente, al lado y atrás. / Cambia de sentido a la mitad y de pierna tras la serie.|Mantén el tronco quieto
+
+@pelvic_tilt
+tr|Sırtüstü uzan; dizlerin bükük, ayakların yerde. / Karnını hafifçe sıkıp belini yere yaklaştır; kalçan yerden kalkmasın. / Kısa bir an bekle, yavaşça bırak.|Küçük ve yavaş hareket et|Karnında hafif çalışma, belinde yumuşak hareket.
+en|Lie on your back, knees bent, feet flat. / Gently tighten your abs to bring your lower back toward the floor; hips stay down. / Pause briefly, then release slowly.|Move small and slow|Light work in the abs and gentle movement in the lower back.
+de|Leg dich auf den Rücken, Knie gebeugt, Füße am Boden. / Spann den Bauch leicht an und bring den unteren Rücken zum Boden, die Hüfte bleibt unten. / Halte kurz und löse langsam.|Klein und langsam bewegen|Leichte Arbeit im Bauch, sanfte Bewegung im unteren Rücken.
+es|Túmbate boca arriba, rodillas dobladas y pies apoyados. / Aprieta suave el abdomen y acerca la zona lumbar al suelo, sin levantar la cadera. / Haz una pausa breve y suelta despacio.|Muévete poco y lento|Trabajo ligero en el abdomen y movimiento suave en la zona lumbar.
+
+@standing_pelvic_tilt
+tr|Sırtını duvara yasla; ayakların bir adım önde, dizlerin hafif bükük. / Karnını hafifçe sıkıp belini duvara yaklaştır. / Kısa bir an bekle, yavaşça bırak.|Hareketi kalçandan başlat|Karnında hafif çalışma, belinde yumuşak hareket.|Dizleri büküp düzleyerek itmek
+en|Lean your back on a wall, feet a step forward, knees soft. / Gently tighten your abs to bring your lower back toward the wall. / Pause briefly, then release slowly.||Light work in the abs and gentle movement in the lower back.|Pushing by bending and straightening the knees
+de|Lehn den Rücken an die Wand, Füße einen Schritt davor, Knie locker. / Spann den Bauch leicht an und bring den unteren Rücken zur Wand. / Halte kurz und löse langsam.||Leichte Arbeit im Bauch, sanfte Bewegung im unteren Rücken.|Durch Beugen und Strecken der Knie drücken
+es|Apoya la espalda en la pared, pies un paso al frente y rodillas sueltas. / Aprieta suave el abdomen y acerca la zona lumbar a la pared. / Haz una pausa breve y suelta despacio.||Trabajo ligero en el abdomen y movimiento suave en la zona lumbar.|Empujar doblando y estirando las rodillas
+
+@hip_hinge_drill
+tr|Ayakların kalça genişliğinde dur; ellerin kalçanda, dizlerin hafif bükük. / Sırtın düz kalırken kalçanı geriye iterek öne eğil. / Uyluğunun arkası gerilince dur, kalçanı öne getirerek doğrul.|Kalçanı geriye it|Uyluğunun arkasında gerilme.|Sırtı yuvarlamak / Dizleri fazla büküp çömelmek|Yerden bir şey alırken de kullandığın hareket budur; yavaş ve kontrollü çalış.
+en|Stand with feet hip-width, hands on your hips, knees soft. / Keep your back flat and push your hips back to tip forward. / Stop when your hamstrings stretch, then bring your hips forward to stand.|Push your hips back||Rounding the back / Turning it into a squat|You use the same pattern to pick things up; practice it slowly and with control.
+de|Steh hüftbreit, Hände an der Hüfte, Knie locker. / Halte den Rücken gerade und schieb die Hüfte zurück, der Oberkörper neigt sich vor. / Stopp, wenn die Oberschenkelrückseite dehnt, und bring die Hüfte wieder nach vorn.|Hüfte nach hinten schieben||Rücken rund machen / In die Kniebeuge gehen|So hebst du auch im Alltag Dinge auf; üb es langsam und kontrolliert.
+es|De pie, pies al ancho de la cadera, manos en la cadera y rodillas sueltas. / Con la espalda recta, lleva la cadera atrás e inclínate. / Para cuando notes el estiramiento detrás del muslo y lleva la cadera al frente para subir.|Lleva la cadera atrás||Redondear la espalda / Convertirlo en una sentadilla|Es el mismo gesto que usas para recoger cosas; practícalo despacio y con control.
+
+@ankle_circles
+tr|Bir sandalyede dik otur, bir ayağını yerden kaldır. / Bacağını sabit tutarak ayak bileğinle geniş daireler çiz. / Sürenin yarısında yönü, süre bitince ayağını değiştir.|Geniş ve yavaş çevir
+en|Sit tall on a chair and lift one foot off the floor. / Keep your leg still and draw wide circles with your ankle. / Reverse halfway through; switch feet when time is up.|Turn wide and slow
+de|Sitz aufrecht auf einem Stuhl und heb einen Fuß vom Boden. / Halte das Bein ruhig und zieh große Kreise mit dem Fußgelenk. / Wechsle nach der Hälfte die Richtung und am Ende den Fuß.|Groß und langsam kreisen
+es|Siéntate erguido en una silla y levanta un pie. / Con la pierna quieta, dibuja círculos amplios con el tobillo. / Cambia de sentido a la mitad y de pie al acabar el tiempo.|Gira amplio y despacio
+
+@arm_circles
+tr|Dik dur, kollarını yanlara omuz hizasında aç. / Küçük dairelerle başla, giderek büyüt. / Sürenin yarısında yön değiştir.|Omuzlarını aşağıda tut
+en|Stand tall and open your arms to the sides at shoulder height. / Start with small circles and gradually make them bigger. / Change direction halfway through.|Keep your shoulders down
+de|Steh aufrecht und heb die Arme seitlich auf Schulterhöhe. / Beginne mit kleinen Kreisen und mach sie allmählich größer. / Wechsle nach der halben Zeit die Richtung.|Schultern unten halten
+es|De pie, abre los brazos a los lados a la altura de los hombros. / Empieza con círculos pequeños y hazlos cada vez más grandes. / Cambia de sentido a mitad del tiempo.|Mantén los hombros abajo
+
+@wrist_mobility
+tr|Kollarını önünde uzat, avuçların yere baksın. / Bileklerini yavaşça yukarı ve aşağı bük, sonra her iki yöne daireler çiz. / Ellerini birkaç kez açıp kapatarak bitir.|Yavaş ve rahat hareket et|Bileklerinde ve ön kollarında hafif gerilme.|Açıklığı zorlamak
+en|Extend your arms in front, palms down. / Slowly bend your wrists up and down, then circle them in both directions. / Finish by opening and closing your hands a few times.|Move slowly and easily|A light stretch in the wrists and forearms.
+de|Streck die Arme nach vorn, Handflächen nach unten. / Beug die Handgelenke langsam nach oben und unten, dann kreis sie in beide Richtungen. / Öffne und schließ zum Schluss ein paar Mal die Hände.|Langsam und locker bewegen|Leichte Dehnung in Handgelenken und Unterarmen.
+es|Estira los brazos al frente, palmas hacia abajo. / Dobla despacio las muñecas arriba y abajo; luego haz círculos en ambos sentidos. / Termina abriendo y cerrando las manos varias veces.|Muévete lento y suave|Estiramiento ligero en muñecas y antebrazos.
+
+@doorway_chest_stretch
+tr|Kapı eşiğinde dur; dirseğin omuz hizasında, önkolunu kasaya yasla. / Aynı taraftaki ayağınla küçük bir adım öne çık, göğsünde gerilme hissedince dur. / Rahat nefes alarak bekle; süre bitince taraf değiştir.|Omzunu aşağıda tut||Beli öne itmek / Omuzda ağrıya rağmen ilerlemek
+en|Stand in a doorway with your forearm on the frame, elbow at shoulder height. / Take a small step forward with the same-side foot until you feel a stretch in your chest. / Hold and breathe easily; switch sides when time is up.|Keep your shoulder down||Pushing the lower back forward / Going further despite shoulder pain
+de|Stell dich in den Türrahmen, Unterarm am Rahmen, Ellbogen auf Schulterhöhe. / Mach mit dem Fuß derselben Seite einen kleinen Schritt vor, bis die Brust dehnt. / Halte und atme ruhig; wechsle die Seite, wenn die Zeit um ist.|Schulter unten halten||Unteren Rücken nach vorn schieben / Trotz Schulterschmerz weitergehen
+es|Ponte en el marco de una puerta con el antebrazo apoyado y el codo a la altura del hombro. / Da un paso pequeño al frente con el pie del mismo lado hasta notar el estiramiento en el pecho. / Mantén respirando con calma; cambia de lado al acabar el tiempo.|Mantén el hombro abajo||Empujar la zona lumbar al frente / Seguir aunque duela el hombro
+
+@upper_trap_stretch
+tr|Dik otur, bir elinle sandalyenin kenarını tut. / Başını karşı tarafa eğ; diğer elini başına koy, çekmeden yalnızca ağırlığını bırak. / Rahat nefes alarak bekle; süre bitince taraf değiştir.|Başını çekme|Boynunun yanından omzuna doğru gerilme.|Başı elle çekmek / Omzu kulağa kaldırmak
+en|Sit tall and hold the edge of the chair with one hand. / Tilt your head to the other side; rest your free hand on it without pulling. / Hold and breathe easily; switch sides when time is up.|Don't pull on your head|A stretch from the side of the neck toward the shoulder.|Pulling the head with the hand / Lifting the shoulder
+de|Sitz aufrecht und halte dich mit einer Hand an der Stuhlkante. / Neig den Kopf zur anderen Seite; leg die freie Hand auf, ohne zu ziehen. / Halte und atme ruhig; wechsle die Seite, wenn die Zeit um ist.|Nicht am Kopf ziehen|Dehnung seitlich am Nacken bis zur Schulter.|Mit der Hand am Kopf ziehen / Schulter hochziehen
+es|Siéntate erguido y agarra el borde de la silla con una mano. / Inclina la cabeza hacia el otro lado y apoya la mano libre sin tirar. / Mantén respirando con calma; cambia de lado al acabar el tiempo.|No tires de la cabeza|Estiramiento del lateral del cuello hacia el hombro.|Tirar de la cabeza con la mano / Subir el hombro
+
+@hamstring_stretch
+tr|Sandalyenin kenarına otur; bir bacağını öne uzat, topuğun yerde, diğer dizin bükük. / Sırtın düz kalırken kalçandan öne eğil, uyluğunun arkasında gerilme hissedince dur. / Rahat nefes alarak bekle; süre bitince taraf değiştir.|Kalçandan eğil, sırtını düz tut|Uzattığın bacağın uyluk arkasında gerilme.|Sırtı yuvarlamak / Yaylanmak
+en|Sit on the edge of a chair; extend one leg with the heel on the floor, other knee bent. / With a flat back, hinge forward from the hips until you feel a stretch behind the thigh. / Hold and breathe easily; switch sides when time is up.|Hinge at the hips, back flat|A stretch behind the thigh of the extended leg.|Rounding the back / Bouncing
+de|Setz dich auf die Stuhlkante; streck ein Bein mit der Ferse am Boden, das andere Knie bleibt gebeugt. / Beug dich mit geradem Rücken aus der Hüfte vor, bis die Oberschenkelrückseite dehnt. / Halte und atme ruhig; wechsle die Seite, wenn die Zeit um ist.|Aus der Hüfte, Rücken gerade|Dehnung an der Oberschenkelrückseite des gestreckten Beins.|Rücken rund machen / Wippen
+es|Siéntate en el borde de la silla; estira una pierna con el talón en el suelo y deja la otra doblada. / Con la espalda recta, inclínate desde la cadera hasta notar el estiramiento detrás del muslo. / Mantén respirando con calma; cambia de lado al acabar el tiempo.|Desde la cadera, espalda recta|Estiramiento detrás del muslo de la pierna estirada.|Redondear la espalda / Hacer rebotes
+
+@hip_flexor_stretch
+tr|Bir dizini yere koy, diğer ayağın önde; gövden dik. / Yerdeki bacağın kalçasını sık ve vücudunu hafifçe öne kaydır. / Kalçanın önünde gerilmeyi hissedince bekle; süre bitince taraf değiştir.|Kalçanı sık, belini kavislendirme|Dizi yerde olan bacağın kalça önünde gerilme.
+en|Kneel on one knee with the other foot in front, torso tall. / Squeeze the glute of the kneeling leg and shift your body gently forward. / Hold when you feel a stretch at the front of the hip; switch sides when time is up.||A stretch at the front of the hip of the kneeling leg.
+de|Knie dich auf ein Knie, der andere Fuß steht vorn, Oberkörper aufrecht. / Spann das Gesäß des knienden Beins an und schieb dich sanft nach vorn. / Halte, wenn die Hüftvorderseite dehnt; wechsle die Seite, wenn die Zeit um ist.||Dehnung an der Hüftvorderseite des knienden Beins.
+es|Apoya una rodilla en el suelo y adelanta el otro pie, tronco erguido. / Aprieta el glúteo de la pierna apoyada y desplázate suave hacia delante. / Mantén cuando notes el estiramiento delante de la cadera; cambia de lado al acabar el tiempo.||Estiramiento delante de la cadera de la pierna apoyada.
+
+@figure_four_stretch
+tr|Sandalyede dik otur, bir ayak bileğini karşı dizinin hemen üstüne koy. / Sırtın düz kalırken kalçandan hafifçe öne eğil. / Rahat nefes alarak bekle; süre bitince taraf değiştir.|Sırtını düz tut||Dizi aşağı bastırmak / Sırtı yuvarlamak
+en|Sit tall on a chair and place one ankle just above the opposite knee. / With a flat back, hinge slightly forward from the hips. / Hold and breathe easily; switch sides when time is up.|Keep your back flat||Pushing the knee down / Rounding the back
+de|Sitz aufrecht auf einem Stuhl und leg einen Knöchel knapp über das andere Knie. / Neig dich mit geradem Rücken leicht aus der Hüfte vor. / Halte und atme ruhig; wechsle die Seite, wenn die Zeit um ist.|Rücken gerade halten||Das Knie nach unten drücken / Rücken rund machen
+es|Siéntate erguido en una silla y coloca un tobillo justo encima de la rodilla contraria. / Con la espalda recta, inclínate un poco desde la cadera. / Mantén respirando con calma; cambia de lado al acabar el tiempo.|Mantén la espalda recta||Empujar la rodilla hacia abajo / Redondear la espalda
+
+@childs_pose
+tr|Dizlerinin üzerinde, kalçan topuklarına yakın otur. / Kollarını öne uzatıp gövdeni uyluklarına bırak, alnını yere yaklaştır. / Sırtına doğru yavaşça nefes al; bitince ellerinle iterek doğrul.|Omuzlarını gevşet, nefes al|Sırtında ve kalçanda hafif gerilme.|Kalçayı topuklara zorla bastırmak
+en|Kneel and sit back toward your heels. / Reach your arms forward, let your torso rest on your thighs and bring your forehead toward the floor. / Breathe slowly into your back; push up with your hands when done.|Relax your shoulders and breathe|A light stretch in the back and hips.|Forcing the hips down to the heels
+de|Knie dich hin und setz dich Richtung Fersen. / Streck die Arme nach vorn, leg den Oberkörper auf die Oberschenkel und die Stirn Richtung Boden. / Atme langsam in den Rücken; drück dich am Ende mit den Händen hoch.|Schultern lösen und atmen|Leichte Dehnung in Rücken und Hüfte.|Hüfte mit Kraft auf die Fersen drücken
+es|De rodillas, siéntate hacia los talones. / Estira los brazos al frente, deja el tronco sobre los muslos y acerca la frente al suelo. / Respira despacio hacia la espalda; al terminar, empuja con las manos para incorporarte.|Relaja los hombros y respira|Estiramiento ligero en espalda y cadera.|Forzar la cadera hacia los talones
+
+@standing_quad_stretch
+tr|Dik dur, bir elinle duvara tutun. / Diğer elinle ayak bileğini tut, topuğunu kalçana yaklaştır; dizlerin yan yana olsun. / Kalçanı hafifçe öne getirip bekle; süre bitince taraf değiştir.|Dizlerini yan yana tut||Beli kavislendirmek / Dizi yana açmak
+en|Stand tall and hold a wall with one hand. / Hold your ankle with the other hand and bring the heel toward your glute, knees side by side. / Bring your hips slightly forward and hold; switch sides when time is up.|Keep your knees together||Arching the lower back / Letting the knee drift out
+de|Steh aufrecht und halte dich mit einer Hand an der Wand. / Fass mit der anderen Hand den Knöchel und zieh die Ferse zum Gesäß, die Knie bleiben nebeneinander. / Schieb die Hüfte leicht vor und halte; wechsle die Seite, wenn die Zeit um ist.|Knie nebeneinander halten||Ins Hohlkreuz gehen / Knie wandert nach außen
+es|De pie y erguido, apóyate con una mano en la pared. / Con la otra mano agarra el tobillo y lleva el talón al glúteo, con las rodillas juntas. / Adelanta un poco la cadera y mantén; cambia de lado al acabar el tiempo.|Mantén las rodillas juntas||Arquear la zona lumbar / Abrir la rodilla hacia fuera
+
+@calf_stretch
+tr|Ellerini duvara koy; bir ayağını geriye al, iki ayak ucun da duvara baksın. / Arka dizin düz ve topuğun yerdeyken ön dizini bükerek duvara doğru yaslan. / Rahat nefes alarak bekle; süre bitince taraf değiştir.|Arka topuğunu yerde tut|Arkadaki baldırında gerilme.|Topuğu kaldırmak / Arka ayağı dışa çevirmek
+en|Place your hands on a wall; step one foot back, both feet pointing at the wall. / With the back knee straight and heel down, bend the front knee and lean toward the wall. / Hold and breathe easily; switch sides when time is up.|Keep your back heel down|A stretch in the back calf.|Lifting the heel / Turning the back foot out
+de|Stütz die Hände an die Wand; setz einen Fuß zurück, beide Füße zeigen zur Wand. / Halte das hintere Knie gestreckt und die Ferse am Boden, beug das vordere Knie und lehn dich vor. / Halte und atme ruhig; wechsle die Seite, wenn die Zeit um ist.|Hintere Ferse am Boden lassen|Dehnung in der hinteren Wade.|Ferse anheben / Hinteren Fuß nach außen drehen
+es|Apoya las manos en la pared; lleva un pie atrás, con ambos pies hacia la pared. / Con la rodilla de atrás recta y el talón en el suelo, dobla la rodilla delantera e inclínate. / Mantén respirando con calma; cambia de lado al acabar el tiempo.|Talón de atrás en el suelo|Estiramiento en la pantorrilla de atrás.|Levantar el talón / Girar hacia fuera el pie de atrás
+
+@side_bend_stretch
+tr|Ayakların kalça genişliğinde dik dur, bir kolunu başının üstüne uzat. / Karşı tarafa doğru yavaşça eğil; gövden öne ya da arkaya kaymasın. / Rahat nefes alarak bekle; süre bitince taraf değiştir.|Yana uzan, nefes al
+en|Stand tall with feet hip-width and reach one arm overhead. / Lean slowly to the opposite side without tipping forward or back. / Hold and breathe easily; switch sides when time is up.|Reach to the side and breathe
+de|Steh aufrecht und hüftbreit, streck einen Arm über den Kopf. / Neig dich langsam zur anderen Seite, ohne nach vorn oder hinten zu kippen. / Halte und atme ruhig; wechsle die Seite, wenn die Zeit um ist.|Zur Seite strecken und atmen
+es|De pie, pies al ancho de la cadera, estira un brazo por encima de la cabeza. / Inclínate despacio al lado contrario, sin irte hacia delante ni atrás. / Mantén respirando con calma; cambia de lado al acabar el tiempo.|Estírate al lado y respira
+
+@seated_forward_fold
+tr|Sandalyede otur; ayakların yerde, dizlerin kalça genişliğinde açık. / Kalçandan öne eğil, sırtını ve kollarını serbest bırak. / Rahat nefes al; bitince ellerinden destek alarak yavaşça doğrul.|Sırtını ve boynunu serbest bırak|Sırtında ve kalçanda hafif gerilme.
+en|Sit on a chair, feet flat, knees hip-width apart. / Fold forward from the hips and let your back and arms relax. / Breathe easily; when done, push with your hands and rise slowly.|Let your back and neck relax|A light stretch in the back and hips.|Sitting up quickly
+de|Sitz auf einem Stuhl, Füße am Boden, Knie hüftbreit. / Beug dich aus der Hüfte vor und lass Rücken und Arme locker. / Atme ruhig; stütz dich am Ende mit den Händen ab und richte dich langsam auf.|Rücken und Nacken locker lassen|Leichte Dehnung in Rücken und Hüfte.|Schnell aufrichten
+es|Siéntate en una silla, pies apoyados y rodillas al ancho de la cadera. / Inclínate desde la cadera y suelta la espalda y los brazos. / Respira con calma; al terminar, ayúdate con las manos y sube despacio.|Suelta la espalda y el cuello|Estiramiento ligero en espalda y cadera.|Incorporarse rápido
+
+@single_leg_stand
+tr|Duvarın ya da sağlam bir sandalyenin yanında dik dur. / Bir ayağını birkaç santimetre kaldır; gerektiğinde parmak uçlarınla destek al. / Dengeni koruyarak bekle; süre bitince taraf değiştir.|Sabit bir noktaya bak|Ayak bileğinde ve kalçanda denge çalışması.||Destek almak hareketi yanlış yapmak değildir; güvenli çalışmanın parçasıdır.
+en|Stand tall next to a wall or sturdy chair. / Lift one foot a few centimeters; use your fingertips for support when needed. / Hold your balance; switch sides when time is up.|Look at a fixed point|||Using support doesn't mean doing it wrong; it's part of training safely.
+de|Steh aufrecht neben einer Wand oder einem stabilen Stuhl. / Heb einen Fuß wenige Zentimeter; stütz dich bei Bedarf mit den Fingerspitzen ab. / Halte das Gleichgewicht; wechsle die Seite, wenn die Zeit um ist.|Schau auf einen festen Punkt|||Dich abzustützen ist nicht falsch; es gehört zum sicheren Üben.
+es|De pie y erguido, junto a una pared o una silla firme. / Levanta un pie unos centímetros; apóyate con la yema de los dedos si lo necesitas. / Mantén el equilibrio; cambia de lado al acabar el tiempo.||||Apoyarte no es hacerlo mal; es parte de entrenar con seguridad.
+
+@tandem_stance
+tr|Duvarın yanında dik dur. / Bir ayağının topuğunu diğer ayağının parmak uçlarına değecek şekilde öne koy. / Dengeni koruyarak bekle; süre bitince ayaklarının yerini değiştir.|Karşıya bak
+en|Stand tall next to a wall. / Place one foot in front so its heel touches the toes of the other. / Hold your balance; switch feet when time is up.|Look straight ahead
+de|Steh aufrecht neben einer Wand. / Setz einen Fuß so davor, dass seine Ferse die Zehen des anderen berührt. / Halte das Gleichgewicht; tausche die Füße, wenn die Zeit um ist.|Blick geradeaus
+es|De pie y erguido, junto a una pared. / Coloca un pie delante, con el talón tocando los dedos del otro. / Mantén el equilibrio; cambia de pie al acabar el tiempo.|Mira al frente
+
+@heel_toe_walk
+tr|Bir duvarın yanında dur; gerektiğinde parmak uçlarınla dokun. / Topuğunu diğer ayağının parmak uçlarına değdirerek düz bir çizgide yürü. / On adım sonra yavaşça dön ve tekrarla.|Karşıya bak
+en|Stand beside a wall and touch it with your fingertips when needed. / Walk in a straight line, touching heel to toes with each step. / After ten steps, turn slowly and repeat.|Look straight ahead
+de|Steh neben einer Wand und berühr sie bei Bedarf mit den Fingerspitzen. / Geh auf einer geraden Linie, jede Ferse berührt die Zehen des anderen Fußes. / Dreh dich nach zehn Schritten langsam um und wiederhole.|Blick geradeaus
+es|Ponte junto a una pared y tócala con la yema de los dedos si lo necesitas. / Camina en línea recta, tocando con el talón los dedos del otro pie. / Tras diez pasos, gira despacio y repite.|Mira al frente
+
+@single_leg_rdl
+tr|Bir ayağının üzerinde dur, dizin hafif bükük; gerekirse duvara dokun. / Kalçandan öne eğilirken serbest bacağını düz şekilde geriye uzat. / Kalçanı sıkarak doğrul; set bitince taraf değiştir.|Kalçanı yere paralel tut|Duran bacağının uyluk arkasında gerilme, kalçanda çalışma.|Sırtı yuvarlamak / Kalçayı yana açmak
+en|Stand on one leg with a soft knee; touch a wall if needed. / Hinge forward from the hips as your free leg reaches straight back. / Squeeze your glute to stand; switch sides after the set.|Keep your hips square|A stretch behind the standing thigh and work in the glute.|Rounding the back / Rotating the hip open
+de|Steh auf einem Bein, Knie locker; berühr bei Bedarf die Wand. / Beug dich aus der Hüfte vor, während das freie Bein gestreckt nach hinten geht. / Spann das Gesäß an und richte dich auf; wechsle nach dem Satz die Seite.|Hüfte parallel zum Boden|Dehnung hinten im Standbein, Arbeit im Gesäß.|Rücken rund machen / Hüfte dreht auf
+es|De pie sobre una pierna con la rodilla suelta; toca la pared si lo necesitas. / Inclínate desde la cadera mientras la pierna libre va recta hacia atrás. / Aprieta el glúteo para subir; cambia de lado tras la serie.|Cadera paralela al suelo|Estiramiento detrás del muslo de apoyo y trabajo en el glúteo.|Redondear la espalda / Abrir la cadera
+
+@clock_reach
+tr|Duvarın yanında bir ayağının üzerinde dur, dizini hafifçe bük. / Diğer ayağınla sırayla öne, yana ve arkaya uzanıp yere hafifçe dokun. / Her dokunuştan sonra ortaya dön; üçü bir tekrardır. Set bitince taraf değiştir.|Gövdeni dik tut|Duran bacağının kalçasında ve ayak bileğinde denge çalışması.|Gövdeyi eğmek / Uzanan ayağa yük vermek
+en|Stand on one leg next to a wall, knee soft. / Reach your other foot forward, to the side and back in turn, tapping the floor lightly. / Return to center after each tap; all three make one rep. Switch sides after the set.|Keep your torso tall|Balance work in the hip and ankle of the standing leg.|Leaning the torso / Putting weight on the reaching foot
+de|Steh auf einem Bein neben einer Wand, Knie locker. / Tipp mit dem anderen Fuß nacheinander vorn, seitlich und hinten leicht auf den Boden. / Komm nach jedem Tippen zur Mitte zurück; alle drei sind eine Wiederholung. Wechsle nach dem Satz die Seite.|Oberkörper aufrecht halten|Gleichgewichtsarbeit in Hüfte und Sprunggelenk des Standbeins.|Oberkörper neigen / Den tippenden Fuß belasten
+es|De pie sobre una pierna, junto a una pared, rodilla suelta. / Con el otro pie toca suave el suelo delante, al lado y detrás, por turnos. / Vuelve al centro tras cada toque; los tres son una repetición. Cambia de lado tras la serie.|Mantén el tronco erguido|Trabajo de equilibrio en la cadera y el tobillo de apoyo.|Inclinar el tronco / Cargar peso en el pie que toca
+
+@sit_to_stand
+tr|Sandalyenin ön kısmına otur; ayakların kalça genişliğinde, dizlerinin biraz gerisinde. / Gövdeni öne eğ, ayaklarınla yeri iterek ellerini kullanmadan kalk. / Kalçanı geriye göndererek kontrollü şekilde otur.|Öne eğil, sonra kalk|Uyluğunun önünde ve kalçanda çalışma.|Sandalyeye çökmek / Dizleri içe kapatmak|Günlük hayatta en çok kullandığın güç hareketlerinden biridir. Gerekirse önce ellerinden destek al.
+en|Sit near the front of a chair, feet hip-width and slightly behind your knees. / Lean forward and push the floor away to stand without using your hands. / Send your hips back and sit down with control.|Lean forward, then rise|Work in the thighs and glutes.|Dropping into the chair / Knees caving in
+de|Setz dich vorn auf den Stuhl, Füße hüftbreit und etwas hinter den Knien. / Neig dich vor und drück dich ohne Hände vom Boden hoch. / Schieb die Hüfte zurück und setz dich kontrolliert hin.|Vorneigen, dann aufstehen|Arbeit in Oberschenkeln und Gesäß.|Auf den Stuhl fallen lassen / Knie fallen nach innen
+es|Siéntate en la parte delantera de la silla, pies al ancho de la cadera y algo por detrás de las rodillas. / Inclínate al frente y empuja el suelo para levantarte sin usar las manos. / Lleva la cadera atrás y siéntate con control.|Inclínate y luego sube|Trabajo en muslos y glúteos.|Dejarse caer en la silla / Rodillas hacia dentro
+
+@seated_march
+tr|Sandalyede dik otur, sırtını dayama; ayakların yerde. / Bir dizini kaldır, ayağını kontrollü şekilde indir. / Bacaklarını sırayla değiştir, kollarını yürür gibi salla.|Sırtını dik tut|Kalçanın önünde ve karnında çalışma.|Arkaya yaslanmak / Ayağı yere vurmak
+en|Sit tall without leaning back, feet flat. / Lift one knee and lower the foot with control. / Alternate legs and swing your arms as if walking.|Keep your back tall|Work in the front of the hips and the core.|Leaning back / Stamping the foot down
+de|Sitz aufrecht, ohne dich anzulehnen, Füße am Boden. / Heb ein Knie und setz den Fuß kontrolliert ab. / Wechsle die Beine ab und schwing die Arme wie beim Gehen.|Rücken aufrecht halten|Arbeit in Hüftvorderseite und Rumpf.|Nach hinten lehnen / Fuß aufstampfen
+es|Siéntate erguido sin apoyarte en el respaldo, pies en el suelo. / Levanta una rodilla y baja el pie con control. / Alterna las piernas y mueve los brazos como al caminar.|Mantén la espalda erguida|Trabajo en la parte delantera de la cadera y el core.|Apoyarse hacia atrás / Golpear el suelo con el pie
+
+@floor_to_stand
+tr|Yerde otur; ellerinle destek alıp dizlerinin üzerine geç. / Bir ayağını öne koy, ellerini öndeki uyluğuna yerleştir. / Ön ayağınla yeri iterek kalk; aynı yoldan kontrollü şekilde yere dön.|Her adımda dengeni bul|Bacaklarında ve gövdende çalışma.|Acele etmek / Destek almaktan kaçınmak
+en|Sit on the floor, then use your hands to come onto your knees. / Place one foot in front and rest your hands on that thigh. / Push through the front foot to stand; return to the floor the same way with control.|Find your balance at each step|Work in the legs and trunk.|Rushing / Avoiding support
+de|Setz dich auf den Boden und komm mithilfe der Hände auf die Knie. / Stell einen Fuß vor und leg die Hände auf diesen Oberschenkel. / Drück dich über den vorderen Fuß hoch; geh auf demselben Weg kontrolliert zurück.|Bei jedem Schritt Halt finden|Arbeit in Beinen und Rumpf.|Hetzen / Auf Unterstützung verzichten
+es|Siéntate en el suelo y ayúdate con las manos para ponerte de rodillas. / Adelanta un pie y apoya las manos en ese muslo. / Empuja con el pie delantero para levantarte; vuelve al suelo por el mismo camino, con control.|Busca el equilibrio en cada paso|Trabajo en piernas y tronco.|Ir con prisa / Evitar el apoyo
+
+@pick_up_hinge
+tr|Ayaklarının hemen önüne hafif bir nesne koy, ayakların kalça genişliğinde dur. / Kalçanı geriye it, dizlerini bük ve sırtın düz kalırken nesneyi tut. / Nesneyi gövdene yakın tutarak ayaklarınla yeri it ve doğrul.|Nesneyi gövdene yakın tut|Kalçanda ve uyluklarında çalışma.|Sırtı yuvarlayarak uzanmak / Nesneyi uzaktan kaldırmak
+en|Place a light object just in front of your feet and stand hip-width. / Push your hips back, bend your knees and take hold of it with a flat back. / Keep it close to your body, push the floor away and stand.|Keep the object close|Work in the hips and thighs.|Reaching with a rounded back / Lifting it away from the body
+de|Leg einen leichten Gegenstand direkt vor die Füße und steh hüftbreit. / Schieb die Hüfte zurück, beug die Knie und greif ihn mit geradem Rücken. / Halte ihn nah am Körper, drück dich vom Boden hoch und richte dich auf.|Gegenstand nah am Körper halten|Arbeit in Hüfte und Oberschenkeln.|Mit rundem Rücken greifen / Weit weg vom Körper heben
+es|Coloca un objeto ligero justo delante de los pies, separados al ancho de la cadera. / Lleva la cadera atrás, dobla las rodillas y agárralo con la espalda recta. / Mantenlo cerca del cuerpo, empuja el suelo y sube.|Objeto cerca del cuerpo|Trabajo en cadera y muslos.|Estirarse con la espalda redondeada / Levantarlo lejos del cuerpo
+
+@farmer_carry_march
+tr|Her elinde bir dambılla dik dur, kolların yanında. / Omuzların aşağıda, dizlerini sırayla kaldırarak yerinde yavaşça yürü. / Gövdeni sabit tut; süre bitince dambılları kontrollü şekilde bırak.|Omuzlarını aşağıda tut|Ellerinde, omuzlarında ve gövdende çalışma.
+en|Stand tall with a dumbbell in each hand, arms by your sides. / Shoulders down, march slowly in place, lifting your knees in turn. / Keep your torso steady; put the dumbbells down with control when time is up.|Keep your shoulders down
+de|Steh aufrecht, eine Kurzhantel in jeder Hand, Arme neben dem Körper. / Schultern unten, marschier langsam auf der Stelle und heb die Knie abwechselnd. / Halte den Oberkörper ruhig; leg die Hanteln am Ende kontrolliert ab.|Schultern unten halten
+es|De pie, una mancuerna en cada mano y brazos a los lados. / Hombros abajo, marcha despacio en el sitio subiendo las rodillas por turnos. / Mantén el tronco estable; deja las mancuernas con control al acabar el tiempo.|Mantén los hombros abajo
+
+@diaphragmatic_breathing
+tr|Rahat bir pozisyonda otur; bir elin göğsünde, bir elin karnında olsun. / Burnundan yavaşça nefes al, karnındaki elin yükselsin. / Ağzından yavaşça ver, karnındaki elin insin.|Nefesi karnına yönlendir|Nefesle birlikte karnında yükselip alçalma.|Omuzları kaldırmak / Nefesi zorlamak|Karnındaki el, göğsündeki elden daha çok hareket etmelidir.
+en|Sit comfortably with one hand on your chest and one on your belly. / Breathe in slowly through your nose; the hand on your belly rises. / Breathe out slowly through your mouth; the hand on your belly falls.||Your belly rising and falling with each breath.|Lifting the shoulders / Forcing the breath|The hand on your belly should move more than the one on your chest.
+de|Sitz bequem, eine Hand auf der Brust, eine auf dem Bauch. / Atme langsam durch die Nase ein; die Hand auf dem Bauch hebt sich. / Atme langsam durch den Mund aus; die Hand auf dem Bauch senkt sich.||Der Bauch hebt und senkt sich mit jedem Atemzug.|Schultern anheben / Den Atem erzwingen
+es|Siéntate cómodo, con una mano en el pecho y otra en el abdomen. / Toma aire despacio por la nariz; la mano del abdomen sube. / Suelta el aire despacio por la boca; la mano del abdomen baja.|Lleva el aire al abdomen|El abdomen sube y baja con cada respiración.|Subir los hombros / Forzar la respiración
+
+@box_breathing
+tr|Rahatça otur, omuzlarını gevşet. Dört saniyede nefes al. / Nefesini dört saniye tut. / Dört saniyede ver, dört saniye bekle ve tekrarla.|Her aşamada dörde kadar say|Nefesinde düzenli, sakin bir ritim.|Nefesi zorlamak|Nefes tutmak rahatsız ederse tutma sürelerini kısalt ya da atla; eşit sürede nefes alıp ver.
+en|Sit comfortably and relax your shoulders. Breathe in for four seconds. / Hold your breath for four seconds. / Breathe out for four seconds, wait four seconds and repeat.|Count to four at each step|A calm, even rhythm in your breathing.
+de|Sitz bequem und lass die Schultern locker. Atme vier Sekunden ein. / Halte den Atem vier Sekunden. / Atme vier Sekunden aus, warte vier Sekunden und wiederhole.|Zähl bei jedem Schritt bis vier|Ein ruhiger, gleichmäßiger Atemrhythmus.
+es|Siéntate cómodo y relaja los hombros. Toma aire durante cuatro segundos. / Mantén el aire cuatro segundos. / Suelta el aire en cuatro segundos, espera cuatro más y repite.|Cuenta hasta cuatro en cada paso|Un ritmo tranquilo y regular al respirar.
+
+@extended_exhale
+tr|Rahatça otur, omuzlarını gevşet. Burnundan dört saniyede nefes al. / Altı saniyede yavaşça ver. / Zorlanmadan aynı ritimle devam et.|Nefesini yavaşça ver|Omuzlarında gevşeme, nefesinde yavaşlama.|Nefesi tutmak / Son havayı zorla boşaltmak
+en|Sit comfortably and relax your shoulders. Breathe in through your nose for four seconds. / Breathe out slowly for six seconds. / Continue at the same easy rhythm.|Breathe out slowly|Shoulders loosening and breathing slowing down.|Holding the breath / Forcing out the last of the air
+de|Sitz bequem und lass die Schultern locker. Atme vier Sekunden durch die Nase ein. / Atme sechs Sekunden langsam aus. / Bleib ohne Anstrengung in diesem Rhythmus.|Langsam ausatmen|Die Schultern lösen sich, der Atem wird langsamer.|Luft anhalten / Die letzte Luft herauspressen
+es|Siéntate cómodo y relaja los hombros. Toma aire por la nariz durante cuatro segundos. / Suelta el aire despacio durante seis segundos. / Sigue con el mismo ritmo, sin esfuerzo.|Suelta el aire despacio|Los hombros se sueltan y la respiración se calma.|Aguantar la respiración / Forzar el final de la exhalación
+
+@towel_pull_apart
+tr|Dik dur; bir havluyu göğüs hizasında, kolların önde ve omuz genişliğinde gergin tut. / Havluyu yanlara doğru çek, kürek kemiklerini yaklaştır; havlu gergin kalsın. / 5 saniye nefes alarak tut, sonra gevşet.|Havluyu yanlara çek|||Ekipmansız bir başlangıç hareketi: havlu uzamaz, kasların sabit bir çekişe karşı çalışır.
+en|Stand tall, holding a towel taut at chest height, arms in front, hands shoulder-width. / Pull the towel outward and draw your shoulder blades together, keeping it taut. / Hold for 5 seconds while breathing, then relax.|Pull the towel outward|||A starting point without equipment: the towel doesn't stretch, so your muscles work against a steady pull.
+de|Steh aufrecht und halte ein Handtuch gespannt auf Brusthöhe, Arme nach vorn, Hände schulterbreit. / Zieh das Handtuch nach außen und die Schulterblätter zusammen, es bleibt gespannt. / Halte 5 Sekunden, atme weiter und löse dann.|Handtuch nach außen ziehen|||Ein Einstieg ohne Geräte: Das Handtuch gibt nicht nach, deine Muskeln arbeiten gegen einen gleichmäßigen Zug.
+es|De pie, sujeta una toalla tensa a la altura del pecho, brazos al frente y manos al ancho de los hombros. / Tira de la toalla hacia fuera y junta las escápulas, siempre tensa. / Mantén 5 segundos respirando y relaja.|Tira de la toalla hacia fuera|||Un inicio sin equipamiento: la toalla no cede y los músculos trabajan contra una tensión constante.
+
+@prone_elbow_row
+tr|=|Boynunu rahat, bakışını yerde tut|Sırtının üst kısmında, kürek kemiklerinin çevresinde çalışma.
+en|=|Keep your neck long, eyes down|Work in the upper back, around the shoulder blades.
+de|=|Nacken lang, Blick zum Boden|Arbeit im oberen Rücken, rund um die Schulterblätter.
+es|=|=|Trabajo en la espalda alta, alrededor de las escápulas.
+
+@seated_towel_row
+tr|Yerde bacakların önde otur; dizlerin hafif bükük olabilir. Havluyu ayak tabanlarından geçirip uçlarını tut. / Sırtın dik, dirseklerini geriye çekerken ayaklarınla havluyu it. / 5 saniye nefes alarak tut, sonra gevşet.|Sırtını dik tut|Sırtında, kürek kemiklerinin arasında ve kolunun önünde çalışma.
+en|Sit on the floor with legs in front; your knees can be slightly bent. Loop a towel around your soles and hold the ends. / With a tall back, pull your elbows back while your feet push into the towel. / Hold for 5 seconds while breathing, then relax.|Keep your back tall|Work in the back, between the shoulder blades and in the front of the arms.
+de|Setz dich auf den Boden, Beine nach vorn; die Knie dürfen leicht gebeugt sein. Leg ein Handtuch um die Fußsohlen und halte die Enden. / Halte den Rücken aufrecht, zieh die Ellbogen zurück und drück mit den Füßen dagegen. / Halte 5 Sekunden, atme weiter und löse dann.|Rücken aufrecht halten|Arbeit in Rücken, zwischen den Schulterblättern und vorn in den Armen.
+es|Siéntate en el suelo con las piernas al frente; las rodillas pueden estar algo dobladas. Pasa una toalla por las plantas y sujeta los extremos. / Con la espalda erguida, lleva los codos atrás mientras los pies empujan la toalla. / Mantén 5 segundos respirando y relaja.|Mantén la espalda erguida|Trabajo en espalda, entre las escápulas y delante de los brazos.
+
+@wall_plank
+tr|Duvara bir adım uzakta dur; önkollarını duvara yasla, dirseklerin omuz hizasında. / Ayaklarını biraz geriye al; vücudun başından topuğuna düz bir çizgi olsun. / Karnını hafifçe sık, normal nefes alarak bekle; bitince duvara doğru adım at.|Kalçanı düz çizgide tut|Karnında ve omuzlarında hafif çalışma.|Kalçayı geriye çıkarmak / Belin çökmesi|Yere inmeden plank çalışmanın en kolay yoludur; plank basamaklarının ilkidir.
+en|Stand a step from a wall and rest your forearms on it, elbows at shoulder height. / Walk your feet back a little so your body forms a straight line from head to heels. / Gently brace your abs and hold, breathing normally; step toward the wall when done.|Keep your hips in line|||The easiest way to train the plank without going to the floor; the first step of the plank series.
+de|Steh einen Schritt vor der Wand und leg die Unterarme an, Ellbogen auf Schulterhöhe. / Geh mit den Füßen etwas zurück, bis Kopf bis Fersen eine Linie bilden. / Spann den Bauch leicht an, halte und atme normal; tritt am Ende wieder zur Wand.|Hüfte in einer Linie halten|||Der leichteste Weg, die Plank zu üben, ohne auf den Boden zu gehen; die erste Stufe der Plank-Reihe.
+es|A un paso de la pared, apoya los antebrazos con los codos a la altura de los hombros. / Aleja un poco los pies hasta formar una línea recta de cabeza a talones. / Aprieta suave el abdomen y mantén, respirando con normalidad; al terminar, da un paso hacia la pared.|Mantén la cadera en línea|||La forma más fácil de practicar la plancha sin ir al suelo; el primer paso de la serie.
+
+@standing_bird_dog
+tr|Dik dur, gerekirse bir elinle duvara ya da sandalyeye tutun. / Bir kolunu öne, karşı bacağını geriye uzat; gövden kıpırdamasın. / İki saniye bekle, başlangıca dön ve taraf değiştir.|Gövdeni sabit tut|Karnında, sırtında ve kalçanda çalışma.
+en|=|Keep your trunk still|Work in the core, back and glutes.
+de|=|Rumpf ruhig halten|Arbeit in Rumpf, Rücken und Gesäß.
+es|=|Mantén el tronco quieto|Trabajo en core, espalda y glúteos.
+
+@dumbbell_floor_press
+tr|Sırtüstü uzan, dizlerin bükük; dambıllar göğüs hizasında, dirseklerin yerde ve gövdenden yaklaşık 45 derece açık. / Dambılları göğsünün üzerine doğru it. / Dirseklerin yere hafifçe değene kadar yavaşça indir.|Bileklerini düz tut|Göğsünde, omzunun önünde ve kolunun arkasında çalışma.
+en|Lie on your back, knees bent, dumbbells at chest level, elbows on the floor about 45 degrees from your body. / Press the dumbbells up over your chest. / Lower slowly until your elbows lightly touch the floor.|Keep your wrists straight
+de|Leg dich auf den Rücken, Knie gebeugt, Kurzhanteln auf Brusthöhe, Ellbogen am Boden etwa 45 Grad vom Körper. / Drück die Kurzhanteln über der Brust nach oben. / Senk langsam, bis die Ellbogen den Boden leicht berühren.|Handgelenke gerade halten
+es|Túmbate boca arriba, rodillas dobladas, mancuernas a la altura del pecho y codos en el suelo a unos 45 grados del cuerpo. / Empuja las mancuernas sobre el pecho. / Baja despacio hasta que los codos toquen apenas el suelo.|Mantén las muñecas rectas
+
+@dumbbell_reverse_lunge
+tr|Her elinde bir dambılla dik dur, kolların yanında. / Bir ayağınla geriye uzun bir adım at, iki dizini bükerek in. / Ön ayağınla yeri iterek başlangıca dön; set bitince taraf değiştir.|Ön dizin ayağının üstünde kalsın|Öndeki bacağının uyluğunda ve kalçasında çalışma.
+en|Stand tall with a dumbbell in each hand, arms by your sides. / Take a long step back and bend both knees to lower. / Push through the front foot to return; switch sides after the set.|Keep the front knee over the foot
+de|Steh aufrecht, eine Kurzhantel in jeder Hand, Arme neben dem Körper. / Mach einen langen Schritt zurück und senk dich mit beiden Knien. / Drück dich über den vorderen Fuß zurück; wechsle nach dem Satz die Seite.|Vorderes Knie über dem Fuß
+es|De pie, una mancuerna en cada mano, brazos a los lados. / Da un paso largo atrás y dobla ambas rodillas para bajar. / Empuja con el pie delantero para volver; cambia de lado tras la serie.|Rodilla delantera sobre el pie
+
+@dumbbell_split_squat
+tr|Her elinde bir dambılla geniş bir adım duruşu al; arka topuğun kalkık. / Gövden dik, arka dizini yere doğru indir. / Ön ayağınla yeri iterek kalk; set bitince taraf değiştir.|Düz aşağı in, düz yukarı kalk|Öndeki bacağının uyluğunda ve kalçasında çalışma.
+en|Hold a dumbbell in each hand in a long split stance, back heel lifted. / With a tall torso, lower your back knee toward the floor. / Push through the front foot to rise; switch sides after the set.
+de|Halte in jeder Hand eine Kurzhantel und steh in weiter Schrittstellung, die hintere Ferse ist angehoben. / Halte den Oberkörper aufrecht und senk das hintere Knie Richtung Boden. / Drück dich über den vorderen Fuß hoch; wechsle nach dem Satz die Seite.
+es|Con una mancuerna en cada mano, colócate en zancada larga con el talón de atrás levantado. / Con el tronco erguido, baja la rodilla de atrás hacia el suelo. / Empuja con el pie delantero para subir; cambia de lado tras la serie.|Baja recto y sube recto
+
+@dumbbell_sumo_squat
+tr|Ayaklarını omuzlarından geniş aç, uçlarını dışa çevir; tek dambılı iki elinle, kolların aşağıda tut. / Gövden dik, dizlerini ayak uçlarının yönünde bükerek in. / Ayaklarınla yeri iterek kalk.|Dizlerini dışa aç|İç uyluğunda, uyluğunun önünde ve kalçanda çalışma.
+en|Take a stance wider than your shoulders, toes out; hold one dumbbell with both hands, arms long. / With a tall torso, bend your knees in the direction of your toes and lower. / Push the floor away to stand.|Open your knees outward
+de|Steh weiter als schulterbreit, Zehen nach außen; halte eine Kurzhantel mit beiden Händen, Arme lang. / Halte den Oberkörper aufrecht, beug die Knie in Richtung der Zehen und geh tiefer. / Drück dich vom Boden hoch.|Knie nach außen öffnen
+es|Abre los pies más que los hombros, puntas hacia fuera; sujeta una mancuerna con ambas manos y los brazos largos. / Con el tronco erguido, dobla las rodillas en la dirección de los dedos y baja. / Empuja el suelo para subir.|Abre las rodillas hacia fuera
+
+@dumbbell_glute_bridge
+tr|Sırtüstü uzan, dizlerin bükük; dambılı iki elinle kalçanın önünde, leğen kemiğinin üzerinde tut. / Ayaklarınla yeri iterek kalçanı kaldır. / Üstte bir saniye kalçanı sık, yavaşça in.|Kalçanı sık, belini kavislendirme|Kalçanda ve uyluğunun arkasında çalışma.
+en|Lie on your back, knees bent; hold a dumbbell across the front of your hips with both hands. / Push the floor away to lift your hips. / Squeeze your glutes for a second at the top, then lower slowly.|Squeeze glutes, don't arch
+de|Leg dich auf den Rücken, Knie gebeugt; halte eine Kurzhantel mit beiden Händen vorn auf der Hüfte. / Drück die Füße in den Boden und heb die Hüfte. / Spann oben das Gesäß eine Sekunde an, dann langsam senken.
+es|Túmbate boca arriba, rodillas dobladas; sujeta una mancuerna sobre la parte delantera de la cadera con ambas manos. / Empuja el suelo para subir la cadera. / Aprieta los glúteos un segundo arriba y baja despacio.
+
+@dumbbell_single_leg_rdl
+tr|Bir ayağının üzerinde dur, dizin hafif bükük; dambılı karşı elinde tut. / Kalçandan öne eğil; serbest bacağın geriye uzanırken dambılı duran bacağına yakın indir. / Kalçanı öne getirerek doğrul; set bitince taraf değiştir.|Kalçanı yere paralel tut|Duran bacağının uyluk arkasında gerilme, kalçanda çalışma.||Dengen zorlanırsa serbest elinle duvara ya da sandalyeye tutun.
+en|Stand on one leg with a soft knee, dumbbell in the opposite hand. / Hinge from the hips; as your free leg reaches back, lower the dumbbell close to your standing leg. / Bring your hips forward to stand; switch sides after the set.|Keep your hips square|A stretch behind the standing thigh and work in the glute.||If balance is hard, hold a wall or chair with your free hand.
+de|Steh auf einem Bein, Knie locker, die Kurzhantel in der gegenüberliegenden Hand. / Beug dich aus der Hüfte vor; das freie Bein geht nach hinten, die Hantel bleibt nah am Standbein. / Bring die Hüfte nach vorn und richte dich auf; wechsle nach dem Satz die Seite.|Hüfte parallel zum Boden|Dehnung hinten im Standbein, Arbeit im Gesäß.
+es|De pie sobre una pierna, rodilla suelta y la mancuerna en la mano contraria. / Inclínate desde la cadera; mientras la pierna libre va atrás, baja la mancuerna cerca de la pierna de apoyo. / Lleva la cadera al frente para subir; cambia de lado tras la serie.|Cadera paralela al suelo|Estiramiento detrás del muslo de apoyo y trabajo en el glúteo.
+
+@dumbbell_lateral_raise
+tr|Her elinde hafif bir dambılla dik dur, dirseklerin hafif bükük. / Kollarını yanlara, omuz hizasına kadar kaldır. / Yavaşça indir.|Omuzlarını kulaklarından uzak tut|Omuzlarının yan tarafında çalışma.
+en|=|Keep shoulders away from ears|Work in the side of the shoulders.
+de|=|=|Arbeit seitlich in den Schultern.
+es|=|=|Trabajo en el lateral de los hombros.
+
+@dumbbell_reverse_fly
+tr|Hafif dambıllarla dizlerini biraz bük, sırtın düz kalırken kalçandan öne eğil; kolların aşağıda. / Dirseklerin hafif bükük, kollarını yanlara aç ve kürek kemiklerini yaklaştır. / Yavaşça indir.|Boynunu sırtınla aynı çizgide tut|||Sırtının üst kısmını ve omuzlarının arkasını çalıştırır; hafif ağırlık yeterlidir.
+en|Hold light dumbbells, soften your knees and hinge from the hips with a flat back, arms hanging. / With elbows slightly bent, open your arms to the sides and draw your shoulder blades together. / Lower slowly.|Keep your neck in line|||Trains the upper back and the back of the shoulders; light weights are enough.
+de|Halte leichte Kurzhanteln, beug die Knie etwas und neig dich mit geradem Rücken aus der Hüfte vor, die Arme hängen. / Öffne die Arme mit leicht gebeugten Ellbogen zur Seite und zieh die Schulterblätter zusammen. / Langsam senken.|Nacken in Linie mit dem Rücken|||Trainiert den oberen Rücken und die hintere Schulter; leichte Gewichte reichen aus.
+es|Con mancuernas ligeras, dobla un poco las rodillas e inclínate desde la cadera con la espalda recta y los brazos colgando. / Con los codos algo doblados, abre los brazos a los lados y junta las escápulas. / Baja despacio.|Cuello en línea con la espalda|||Trabaja la espalda alta y el hombro posterior; basta con poco peso.
+
+@dumbbell_biceps_curl
+tr|Dik dur; her elinde bir dambıl, avuçların öne, dirseklerin gövdenin yanında. / Dirseklerini sabit tutarak dambılları omuzlarına doğru kaldır. / Yavaşça indir.|Dirseklerini sabit tut
+en|=|Keep your elbows still
+de|=|Ellbogen ruhig halten
+es|=|Mantén los codos quietos
+
+@dumbbell_lying_triceps_extension
+tr|Sırtüstü uzan, dizlerin bükük; dambılları kolların düz, göğsünün üzerinde tut. / Üst kollarını sabit tutarak dirseklerini bük, dambılları başının iki yanına doğru indir. / Kollarını yeniden düzle.|Üst kollarını sabit tut
+en|Lie on your back, knees bent, holding the dumbbells above your chest with straight arms. / Keep your upper arms still, bend your elbows and lower the dumbbells toward the sides of your head. / Straighten your arms again.|Keep your upper arms still
+de|Leg dich auf den Rücken, Knie gebeugt, die Kurzhanteln mit gestreckten Armen über der Brust. / Halte die Oberarme ruhig, beug die Ellbogen und senk die Hanteln neben den Kopf. / Streck die Arme wieder.|Oberarme ruhig halten
+es|Túmbate boca arriba, rodillas dobladas, con las mancuernas sobre el pecho y los brazos estirados. / Con la parte alta de los brazos quieta, dobla los codos y baja las mancuernas a los lados de la cabeza. / Estira de nuevo los brazos.
+
+@dumbbell_suitcase_carry
+tr|Bir elinde dambılla dik dur, omuzların aynı hizada. / Gövdeni eğmeden yavaşça yürü ya da yerinde adımla. / Süre bitince dambılı diğer eline al.|Yana eğilme, dik kal|Gövdenin yanlarında, elinde ve omzunda çalışma.
+en|Stand tall with one dumbbell in one hand, shoulders level. / Walk slowly or march in place without leaning. / Switch hands when time is up.||Work in the sides of the trunk, the hand and the shoulder.
+de|Steh aufrecht mit einer Kurzhantel in einer Hand, Schultern auf gleicher Höhe. / Geh langsam oder marschier auf der Stelle, ohne dich zu neigen. / Wechsle die Hand, wenn die Zeit um ist.
+es|De pie con una mancuerna en una mano y los hombros nivelados. / Camina despacio o marcha en el sitio sin inclinarte. / Cambia de mano al acabar el tiempo.|No te inclines, sigue erguido
+
+@dumbbell_thruster
+tr|Dambılları omuz hizasında tut, ayakların kalça ile omuz genişliği arasında. / Sırtın düz, topukların yerdeyken squat yap. / Kalkarken aynı akışta dambılları başının üstüne it; omuzlarına indirip tekrarla.|Gücü bacaklarından al|Tüm vücudunda çalışma, nabzında belirgin artış.
+en|Hold dumbbells at shoulder height, feet between hip- and shoulder-width. / Squat with a flat back and heels down. / As you stand, press the dumbbells overhead in one flow; lower to your shoulders and repeat.|Drive with your legs
+de|Halte die Kurzhanteln auf Schulterhöhe, Füße hüft- bis schulterbreit. / Geh mit geradem Rücken und Fersen am Boden in die Kniebeuge. / Drück beim Aufstehen die Hanteln in einem Zug über den Kopf; senk sie zu den Schultern und wiederhole.|Kraft aus den Beinen holen
+es|Mancuernas a la altura de los hombros, pies entre cadera y hombros. / Baja en sentadilla con la espalda recta y los talones en el suelo. / Al subir, empuja las mancuernas sobre la cabeza en un solo gesto; bájalas a los hombros y repite.|Empuja con las piernas
+
+@dumbbell_calf_raise
+tr|Bir elinde dambıl tut, diğer elinle dengen için duvara hafifçe tutun. / Topuklarını kaldırıp ayak tabanlarının ön kısmında yüksel. / Yavaşça indir; setin ortasında dambılı diğer eline al.|Topuklarını yavaş indir|Baldırlarında çalışma.|Topukları hızla düşürmek / Ayak bileğini dışa yatırmak
+en|Hold a dumbbell in one hand and rest the other lightly on a wall for balance. / Lift your heels and rise onto the balls of your feet. / Lower slowly; switch the dumbbell to the other hand halfway through the set.|Lower your heels slowly|Work in the calves.|Dropping the heels quickly / Rolling the ankles out
+de|Halte eine Kurzhantel in einer Hand, die andere liegt für das Gleichgewicht leicht an der Wand. / Heb die Fersen und komm auf die Fußballen. / Langsam senken; wechsle nach der Hälfte des Satzes die Hand.|Fersen langsam senken|Arbeit in den Waden.|Fersen schnell absinken lassen / Sprunggelenke nach außen kippen
+es|Mancuerna en una mano y la otra apoyada suave en la pared para equilibrarte. / Levanta los talones y sube sobre la parte delantera de los pies. / Baja despacio; cambia la mancuerna de mano a mitad de la serie.|Baja los talones despacio|Trabajo en las pantorrillas.|Dejar caer los talones rápido / Volcar los tobillos hacia fuera
+
+@barbell_deadlift
+tr|Ayakların kalça genişliğinde, bar ayaklarının orta hizasında; kalçandan eğil, dizlerini bük ve barı bacaklarının hemen dışından tut. / Göğsünü aç, sırtını düzle, karnını sık; ayaklarınla yeri iterek barı bacaklarına yakın kaldır. / Dik dur; kalçanı geriye göndererek barı aynı yoldan yere indir.|Barı bacaklarına yakın tut|Kalçanda, uyluğunun arkasında ve sırtında çalışma.
+en|Feet hip-width, bar over mid-foot; hinge, bend your knees and grip just outside your legs. / Open your chest, flatten your back and brace; push the floor away, keeping the bar close to your legs. / Stand tall, then send your hips back and lower the bar the same way.|Keep the bar close
+de|Füße hüftbreit, Stange über der Fußmitte; beug dich aus der Hüfte, beug die Knie und greif knapp außerhalb der Beine. / Öffne die Brust, mach den Rücken gerade und spann den Bauch an; drück dich vom Boden weg, die Stange bleibt nah an den Beinen. / Steh aufrecht, schieb dann die Hüfte zurück und senk die Stange auf demselben Weg.|Stange nah am Körper halten
+es|Pies al ancho de la cadera y barra sobre la mitad del pie; inclínate, dobla las rodillas y agárrala justo por fuera de las piernas. / Abre el pecho, espalda recta y abdomen firme; empuja el suelo con la barra cerca de las piernas. / Quédate erguido; luego lleva la cadera atrás y baja la barra por el mismo camino.|Mantén la barra cerca
+
+@barbell_rdl
+tr|Barı yerden Deadlift ile kaldırıp dik dur; dizlerin hafif bükük. / Kalçanı geriye iterek barı bacaklarına yakın indir; uyluğunun arkası gerilince dur. / Kalçanı öne getirerek doğrul.|Kalçanı geriye it|Uyluğunun arkasında gerilme, kalçanda çalışma.
+en|Pick the bar up from the floor with a deadlift and stand tall, knees soft. / Push your hips back and lower the bar close to your legs until your hamstrings stretch. / Bring your hips forward to stand.|Push your hips back
+de|Heb die Stange mit einem Kreuzheben vom Boden und steh aufrecht, Knie locker. / Schieb die Hüfte zurück und senk die Stange nah an den Beinen, bis die Oberschenkelrückseite dehnt. / Bring die Hüfte nach vorn und richte dich auf.|Hüfte nach hinten schieben
+es|Levanta la barra del suelo con un peso muerto y quédate erguido, rodillas sueltas. / Lleva la cadera atrás y baja la barra cerca de las piernas hasta notar el estiramiento. / Lleva la cadera al frente para subir.|Lleva la cadera atrás
+
+@barbell_row
+tr|Barı yerden Deadlift ile kaldır; dizlerini hafifçe bük, kalçandan yaklaşık 45 derece öne eğil. / Gövdeni sabit tutarak barı göbeğine doğru çek, kürek kemiklerini yaklaştır. / Kontrollü şekilde indir.|Gövdeni sabit tut|Sırtında ve kolunun önünde çalışma.
+en|Pick the bar up with a deadlift; soften your knees and hinge forward about 45 degrees. / Keep your torso still and pull the bar toward your belly, drawing your shoulder blades together. / Lower with control.|Keep your torso still
+de|Heb die Stange mit einem Kreuzheben auf; beug die Knie leicht und neig dich etwa 45 Grad vor. / Halte den Oberkörper ruhig, zieh die Stange zum Bauch und die Schulterblätter zusammen. / Kontrolliert senken.|Oberkörper ruhig halten
+es|Levanta la barra con un peso muerto; rodillas sueltas e inclínate unos 45 grados. / Con el tronco quieto, lleva la barra al abdomen y junta las escápulas. / Baja con control.|Mantén el tronco quieto
+
+@barbell_floor_press
+tr|Yerde otur, barı kalçana doğru yuvarla; sırtüstü uzanıp barı göğsünün üzerine taşı, dizlerin bükük. / Kolların düzken barı yavaşça indir; dirseklerin yere hafifçe değince dur. / Barı yukarı it.|Bileklerini düz tut|||Yüklü barı tek başına başlangıç pozisyonuna almak ve set sonunda bırakmak deneyim ister. Bu yüzden otomatik seanslara eklenmez; deneyimliysen kendi seansına ekleyebilirsin.
+en|Sit on the floor and roll the bar to your hips; lie back and bring it over your chest, knees bent. / From straight arms, lower the bar slowly until your elbows lightly touch the floor. / Press the bar back up.|Keep your wrists straight|||Getting a loaded bar into position alone and setting it down after the set takes experience. That's why it's never added to automatic sessions; if you're experienced, you can add it to your own.
+de|Setz dich auf den Boden und roll die Stange zur Hüfte; leg dich zurück und bring sie über die Brust, Knie gebeugt. / Senk die Stange aus gestreckten Armen langsam, bis die Ellbogen den Boden leicht berühren. / Drück die Stange wieder hoch.|Handgelenke gerade halten|||Eine beladene Stange allein in Position zu bringen und danach abzulegen braucht Erfahrung. Deshalb kommt die Übung nie automatisch in eine Einheit; mit Erfahrung kannst du sie selbst hinzufügen.
+es|Siéntate en el suelo y rueda la barra hasta la cadera; túmbate y llévala sobre el pecho, rodillas dobladas. / Desde brazos estirados, baja la barra despacio hasta que los codos toquen apenas el suelo. / Empuja la barra hacia arriba.|Mantén las muñecas rectas|||Colocar a solas una barra cargada y dejarla al terminar exige experiencia. Por eso nunca se añade a las sesiones automáticas; si la tienes, puedes incluirla en tu propia sesión.
+
+@barbell_glute_bridge
+tr|Yerde otur, bara havlu ya da ped sar ve kalça kıvrımına yuvarla. / Sırtüstü uzan, dizlerin bükük; barı iki elinle tutup ayaklarınla yeri iterek kalçanı kaldır. / Üstte bir saniye kalçanı sık, yavaşça in.|Kaburgalarını aşağıda tut|Kalçanda belirgin çalışma.
+en|Sit on the floor, wrap the bar in a towel or pad and roll it to your hip crease. / Lie back, knees bent; hold the bar with both hands and push the floor away to lift your hips. / Squeeze your glutes for a second at the top, then lower slowly.|Keep your ribs down
+de|Setz dich auf den Boden, wickle ein Handtuch oder Polster um die Stange und roll sie in die Hüftbeuge. / Leg dich zurück, Knie gebeugt; halte die Stange mit beiden Händen, drück die Füße in den Boden und heb die Hüfte. / Spann oben das Gesäß eine Sekunde an, dann langsam senken.|Rippen unten halten
+es|Siéntate en el suelo, envuelve la barra con una toalla o almohadilla y ruédala hasta el pliegue de la cadera. / Túmbate, rodillas dobladas; sujeta la barra con ambas manos y empuja el suelo para subir la cadera. / Aprieta los glúteos un segundo arriba y baja despacio.|Mantén las costillas abajo
+
+@barbell_curl
+tr|Dik dur; barı omuz genişliğinde, avuçların öne bakacak şekilde tut. / Dirseklerini sabit tutarak barı omuzlarına doğru kaldır. / Yavaşça indir.|Dirseklerini sabit tut
+en|=|Keep your elbows still
+de|=|Ellbogen ruhig halten
+es|=|Mantén los codos quietos
+
+@quad_set
+tr|Sandalyede otur; bir bacağını öne uzat, topuğun yerde. / Uyluğunun önünü sıkıp dizini düzleştir ve 5 saniye tut. / Gevşe ve tekrarla; tekrarların yarısında diğer bacağa geç.|Uyluğunu sık, nefesini tutma|Uyluğunun önünde sıkışma ve çalışma.
+en|Sit on a chair with one leg extended, heel on the floor. / Tighten the front of your thigh to straighten the knee and hold for 5 seconds. / Relax and repeat; switch legs halfway through the reps.||Tension and work in the front of your thigh.
+de|Setz dich auf einen Stuhl, ein Bein gestreckt, Ferse am Boden. / Spann den vorderen Oberschenkel an, bis das Knie gestreckt ist, und halte 5 Sekunden. / Lösen und wiederholen; wechsle nach der Hälfte das Bein.
+es|Siéntate en una silla con una pierna estirada y el talón en el suelo. / Aprieta la parte delantera del muslo hasta estirar la rodilla y mantén 5 segundos. / Relaja y repite; cambia de pierna a mitad de las repeticiones.
+
+@short_arc_quad
+tr|Sırtüstü uzan; bir dizinin altına rulo havlu koy, diğer dizin bükük olsun. / Topuğunu kaldırıp dizini düzleştir, 2 saniye tut. / Yavaşça indir; set bitince diğer bacağa geç.|Dizini havluda tut
+en|Lie on your back with a rolled towel under one knee, the other knee bent. / Lift your heel to straighten the knee and hold for 2 seconds. / Lower slowly; switch legs after the set.
+de|Leg dich auf den Rücken, ein gerolltes Handtuch unter einem Knie, das andere Knie gebeugt. / Heb die Ferse, bis das Knie gestreckt ist, und halte 2 Sekunden. / Langsam senken; wechsle nach dem Satz das Bein.
+es|Túmbate boca arriba con una toalla enrollada bajo una rodilla y la otra rodilla doblada. / Levanta el talón hasta estirar la rodilla y mantén 2 segundos. / Baja despacio; cambia de pierna tras la serie.|Mantén la rodilla en la toalla
+
+@seated_knee_extension
+tr|Sandalyede dik otur, ayakların yerde. / Bir dizini yavaşça düzleştirip ayağını kaldır, 2 saniye tut. / Kontrollü şekilde indir; set bitince diğer bacağa geç.|Yavaş kaldır, yavaş indir
+en|Sit tall on a chair, feet flat. / Slowly straighten one knee, lifting the foot, and hold for 2 seconds. / Lower with control; switch legs after the set.|Lift slowly, lower slowly
+de|Sitz aufrecht auf einem Stuhl, Füße am Boden. / Streck langsam ein Knie, heb dabei den Fuß und halte 2 Sekunden. / Kontrolliert senken; wechsle nach dem Satz das Bein.|Langsam heben, langsam senken
+es|Siéntate erguido en una silla, pies apoyados. / Estira despacio una rodilla levantando el pie y mantén 2 segundos. / Baja con control; cambia de pierna tras la serie.|Sube y baja despacio
+
+@straight_leg_raise
+tr|Sırtüstü uzan; bir dizin bükük ve ayağın yerde, diğer bacağın düz. / Düz bacağının uyluğunu sık, bacağını diğer dizinin hizasına kadar kaldır. / Yavaşça indir; set bitince diğer bacağa geç.|Dizini düz tut|Uyluğunun ve kalçanın önünde çalışma.|Beli kavislendirmek / Dizi bükmek
+en|Lie on your back, one knee bent with the foot on the floor, the other leg straight. / Tighten the thigh of the straight leg and lift it to the height of the other knee. / Lower slowly; switch legs after the set.|Keep your knee straight
+de|Leg dich auf den Rücken, ein Knie gebeugt mit dem Fuß am Boden, das andere Bein gestreckt. / Spann den Oberschenkel des gestreckten Beins an und heb es bis auf Höhe des anderen Knies. / Langsam senken; wechsle nach dem Satz das Bein.|Knie gestreckt halten
+es|Túmbate boca arriba, una rodilla doblada con el pie en el suelo y la otra pierna recta. / Aprieta el muslo de la pierna recta y súbela hasta la altura de la otra rodilla. / Baja despacio; cambia de pierna tras la serie.|Mantén la rodilla recta
+
+@standing_hip_abduction
+tr|Dik dur, bir elinle duvara hafifçe tutun. / Bir bacağını düz şekilde yana kaldır; ayak ucun öne baksın. / Yavaşça indir; set bitince diğer bacağa geç.|Gövdeni dik tut
+en|Stand tall and hold a wall lightly with one hand. / Lift one straight leg out to the side, toes pointing forward. / Lower slowly; switch legs after the set.|Keep your torso tall
+de|Steh aufrecht und halte dich mit einer Hand leicht an der Wand. / Heb ein gestrecktes Bein zur Seite, die Zehen zeigen nach vorn. / Langsam senken; wechsle nach dem Satz das Bein.|Oberkörper aufrecht halten
+es|De pie y erguido, apóyate suave en la pared con una mano. / Sube una pierna recta al lado, con los dedos hacia delante. / Baja despacio; cambia de pierna tras la serie.|Mantén el tronco erguido
+
+@side_lying_hip_abduction
+tr|Yan uzan; başını koluna yasla, alttaki dizini bük, kalçaların üst üste olsun. / Üstteki bacağını düz ve gövdenden biraz geride tutarak kaldır. / Yavaşça indir; set bitince taraf değiştir.|Topuğunu hafif geride tut||Kalçayı geriye devirmek / Bacağı öne kaydırmak
+en|Lie on your side, head resting on your arm, bottom knee bent, hips stacked. / Lift the top leg, straight and slightly behind your body. / Lower slowly; switch sides after the set.|Keep your heel slightly back
+de|Leg dich auf die Seite, den Kopf auf dem Arm, das untere Knie gebeugt, die Hüften übereinander. / Heb das obere Bein gestreckt und leicht hinter dem Körper. / Langsam senken; wechsle nach dem Satz die Seite.|Ferse leicht hinten halten
+es|Túmbate de lado, la cabeza sobre el brazo, la rodilla de abajo doblada y las caderas alineadas. / Sube la pierna de arriba, recta y un poco por detrás del cuerpo. / Baja despacio; cambia de lado tras la serie.|Talón un poco hacia atrás
+
+@supported_partial_squat
+tr|Duvara ya da sağlam bir sandalyenin arkasına tutun, ayakların kalça genişliğinde. / Kalçanı geriye iterek dizlerini biraz bük; ağrısız açıklıkta kal. / Ayaklarınla yeri iterek kalk.|Ağrısız açıklıkta kal|Uyluklarında ve kalçanda hafif çalışma.|Derine inmek / Dizleri içe kapatmak
+en|Hold a wall or the back of a sturdy chair, feet hip-width. / Push your hips back and bend your knees a little, staying in a pain-free range. / Push the floor away to stand.|Stay in a pain-free range
+de|Halte dich an der Wand oder an der Lehne eines stabilen Stuhls, Füße hüftbreit. / Schieb die Hüfte zurück und beug die Knie leicht, im schmerzfreien Bereich. / Drück dich vom Boden hoch.|Im schmerzfreien Bereich bleiben
+es|Sujétate a la pared o al respaldo de una silla firme, pies al ancho de la cadera. / Lleva la cadera atrás y dobla un poco las rodillas, sin dolor. / Empuja el suelo para subir.|Quédate en un rango sin dolor
+
+@goblet_box_squat
+tr|Sırtın sandalyeye dönük dur; hafif bir dambılı iki elinle göğsünde dik tut. / Kalçanı geriye göndererek in ve sandalyeye hafifçe dokun. / Ayaklarınla yeri iterek kalk.|Hafifçe dokun ve kalk|Uyluklarında ve kalçanda çalışma.
+en|Stand with your back to a chair, holding a light dumbbell upright at your chest with both hands. / Send your hips back, lower and lightly touch the seat. / Push the floor away to stand.|Touch lightly and rise
+de|Steh mit dem Rücken zu einem Stuhl und halte eine leichte Kurzhantel mit beiden Händen aufrecht vor der Brust. / Schieb die Hüfte zurück, senk dich und berühr leicht den Sitz. / Drück dich vom Boden hoch.|Leicht antippen und hoch
+es|De pie, de espaldas a una silla, sujeta una mancuerna ligera en vertical en el pecho con ambas manos. / Lleva la cadera atrás, baja y toca apenas el asiento. / Empuja el suelo para subir.|Toca suave y sube
+
+@supported_dumbbell_row
+tr|Bir elini sağlam bir sandalyeye koy; sırtın düz kalırken kalçandan öne eğil, dambıl diğer elinde. / Dirseğini geriye götürerek dambılı kalçana doğru çek. / Yavaşça indir; set bitince diğer kola geç.|Dirseğini kalçana çek|Sırtında ve kolunun önünde çalışma.
+en|Place one hand on a sturdy chair and hinge from the hips with a flat back, dumbbell in the other hand. / Pull the dumbbell toward your hip, driving the elbow back. / Lower slowly; switch arms after the set.|Pull your elbow to your hip|Work in the back and the front of the arm.
+de|Stütz eine Hand auf einen stabilen Stuhl und beug dich mit geradem Rücken aus der Hüfte vor, die Kurzhantel in der anderen Hand. / Zieh die Hantel zur Hüfte, der Ellbogen geht nach hinten. / Langsam senken; wechsle nach dem Satz den Arm.|Ellbogen zur Hüfte ziehen|Arbeit im Rücken und vorn im Oberarm.
+es|Apoya una mano en una silla firme e inclínate desde la cadera con la espalda recta; la mancuerna, en la otra mano. / Lleva la mancuerna hacia la cadera con el codo hacia atrás. / Baja despacio; cambia de brazo tras la serie.|Lleva el codo a la cadera|Trabajo en espalda y parte delantera del brazo.
+
+@hammer_curl
+tr|Dik dur; dambılları avuçların birbirine bakacak şekilde, kolların yanında tut. / Dirseklerini sabit tutarak dambılları omuzlarına doğru kaldır. / Yavaşça indir.|Dirseklerini sabit tut|Kolunun önünde ve ön kolunda çalışma.
+en|Stand tall, dumbbells by your sides, palms facing each other. / Keep your elbows still and curl toward your shoulders. / Lower slowly.|Keep your elbows still
+de|Steh aufrecht, die Kurzhanteln neben dem Körper, Handflächen zueinander. / Halte die Ellbogen ruhig und beug die Arme zu den Schultern. / Langsam senken.|Ellbogen ruhig halten
+es|De pie, mancuernas a los lados y palmas enfrentadas. / Con los codos quietos, súbelas hacia los hombros. / Baja despacio.|Mantén los codos quietos
+
+@concentration_curl
+tr|Sandalyede bacakların açık otur; dambılı bir elinle tut, dirseğini aynı taraftaki uyluğunun iç yüzüne daya. / Dirseğini sabit tutarak dambılı omzuna doğru kaldır. / Yavaşça indir; set bitince diğer kola geç.|Dirseğini uyluğuna dayalı tut
+en|Sit on a chair with legs apart; hold a dumbbell in one hand and brace the elbow on the inside of the same-side thigh. / Keep the elbow still and curl the dumbbell toward your shoulder. / Lower slowly; switch arms after the set.|Keep your elbow on your thigh
+de|Setz dich mit geöffneten Beinen auf einen Stuhl; halte eine Kurzhantel und stütz den Ellbogen innen am Oberschenkel derselben Seite ab. / Halte den Ellbogen ruhig und beug den Arm zur Schulter. / Langsam senken; wechsle nach dem Satz den Arm.|Ellbogen am Oberschenkel lassen
+es|Siéntate en una silla con las piernas abiertas; sujeta una mancuerna y apoya el codo en la cara interna del muslo del mismo lado. / Con el codo quieto, sube la mancuerna hacia el hombro. / Baja despacio; cambia de brazo tras la serie.
+
+@band_biceps_curl
+tr|=|Dirseklerini sabit tut
+en|=|Keep your elbows still
+de|=|Ellbogen ruhig halten
+es|=|Mantén los codos quietos
+
+@dumbbell_kickback
+tr|Dizlerini hafifçe bük, sırtın düz kalırken kalçandan öne eğil; dambıl bir elinde, dirseğin gövdenin yanında bükük. / Üst kolunu sabit tutarak dirseğini geriye doğru düzleştir. / Yavaşça geri bük; set bitince diğer kola geç.|Üst kolunu sabit tut
+en|Soften your knees and hinge forward with a flat back, dumbbell in one hand, elbow bent by your side. / Keep your upper arm still and straighten your elbow back. / Bend it again slowly; switch arms after the set.|Keep your upper arm still
+de|Beug die Knie leicht und neig dich mit geradem Rücken vor, eine Kurzhantel in einer Hand, der Ellbogen gebeugt am Körper. / Halte den Oberarm ruhig und streck den Ellbogen nach hinten. / Langsam wieder beugen; wechsle nach dem Satz den Arm.|Oberarm ruhig halten
+es|Rodillas sueltas, inclínate con la espalda recta; una mancuerna en una mano y el codo doblado junto al cuerpo. / Con la parte alta del brazo quieta, estira el codo hacia atrás. / Dóblalo despacio; cambia de brazo tras la serie.|Parte alta del brazo quieta

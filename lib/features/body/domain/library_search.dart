@@ -1,5 +1,6 @@
 import '../../coach/application/coach_support.dart';
 import 'body_models.dart';
+import 'exercise_aliases.dart';
 
 /// Kütüphane filtreleri. Filtreler aramada da her zaman uygulanır; arama
 /// hiçbir filtreyi sessizce aşmaz (UX V2 §5).
@@ -31,39 +32,39 @@ class LibraryFilter {
 /// Ekipmansız (duvar sayılmaz).
 bool isBodyweight(Exercise e) => e.equipment.every((x) => x == Equipment.none || x == Equipment.wall);
 
-String _norm(String s) => s
-    .toLowerCase()
-    .replaceAll('ı', 'i')
-    .replaceAll('İ', 'i')
-    .replaceAll('ş', 's')
-    .replaceAll('ğ', 'g')
-    .replaceAll('ü', 'u')
-    .replaceAll('ö', 'o')
-    .replaceAll('ç', 'c')
-    .replaceAll(RegExp(r'[^a-z0-9ñáéíóúäß ]'), ' ')
-    .replaceAll(RegExp(r'\s+'), ' ')
-    .trim();
+String _norm(String s) =>
+    s
+        .toLowerCase()
+        .replaceAll('ı', 'i')
+        .replaceAll('İ', 'i')
+        .replaceAll('ş', 's')
+        .replaceAll('ğ', 'g')
+        .replaceAll('ü', 'u')
+        .replaceAll('ö', 'o')
+        .replaceAll('ç', 'c')
+        .replaceAll(RegExp(r'[^a-z0-9ñáéíóúäß ]'), ' ')
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+
+int? _rank(String name, String q) {
+  final n = _norm(name);
+  if (n == q) return 0;
+  if (n.startsWith(q)) return 1;
+  if (n.split(' ').any((w) => w.startsWith(q))) return 2;
+  return n.contains(q) ? 3 : null;
+}
 
 /// Aramada isim eşleşme sırası: 0 tam ad, 1 adla başlar, 2 bir kelime ile
 /// başlar, 3 içerir; eşleşme yoksa null. Yerel ad önce, İngilizce ad yedek.
+/// Ek adlar ([exerciseAliases]) aynı sırayı 4'ten başlatır: görünen ad hep öndedir.
 int? nameMatchRank(Exercise e, String lang, String query) {
   final q = _norm(query);
   if (q.isEmpty) return 3;
-  int? best;
-  for (final name in {e.name.of(lang), e.name.of('en')}) {
-    final n = _norm(name);
-    final r = n == q
-        ? 0
-        : n.startsWith(q)
-            ? 1
-            : n.split(' ').any((w) => w.startsWith(q))
-                ? 2
-                : n.contains(q)
-                    ? 3
-                    : null;
-    if (r != null && (best == null || r < best)) best = r;
-  }
-  return best;
+  int? best(Iterable<String> names) => names.map((n) => _rank(n, q)).nonNulls.fold<int?>(null, (a, b) => a == null || b < a ? b : a);
+  final byName = best({e.name.of(lang), e.name.of('en')});
+  if (byName != null) return byName;
+  final byAlias = best(exerciseAliases[e.id] ?? const []);
+  return byAlias == null ? null : byAlias + 4;
 }
 
 /// Filtrelenmiş ve sıralanmış liste.
