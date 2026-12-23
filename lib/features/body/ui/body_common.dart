@@ -9,6 +9,7 @@ import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/ev_sheet.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
+import '../../../evenly/account/guest_mode.dart';
 import '../../../evenly/access/evenly_access.dart';
 import '../../../evenly/access/free_tier.dart';
 import '../application/body_state.dart';
@@ -273,6 +274,10 @@ class ProgramCard extends StatelessWidget {
   }
 }
 
+/// Vücut bilgileri şu an hesaba yedekleniyor mu: rıza açık ve oturum var.
+/// Hesapsız kullanıcının rızası giriş yapana kadar beklemededir.
+bool metricsInAccount(BuildContext context) => context.read<BodyProfile>().metricsConsent && !GuestMode.isGuest(context);
+
 /// Kalori tahmini için kilo penceresi. Kaydırıcı: klavye açılmaz.
 Future<void> showWeightSheet(BuildContext context) {
   final profile = context.read<BodyProfile>();
@@ -280,7 +285,7 @@ Future<void> showWeightSheet(BuildContext context) {
   return showEvSheet<void>(
     context,
     title: 'ev.energy.sheetTitle'.tr(),
-    subtitle: 'ev.energy.sheetBody'.tr(),
+    subtitle: (metricsInAccount(context) ? 'ev.energy.sheetBodyBackup' : 'ev.energy.sheetBody').tr(),
     builder:
         (ctx) => StatefulBuilder(
           builder: (ctx, setState) {

@@ -11,6 +11,7 @@ import '../../features/body/ui/body_common.dart';
 import '../../features/body/ui/checkpoint_screen.dart';
 import '../../features/body/ui/gains_widgets.dart';
 import '../../features/body/ui/journey_widgets.dart';
+import '../../providers/auth_provider.dart';
 import '../glass/evenly_glass.dart';
 import '../theme/evenly_theme.dart';
 import '../widgets/ev_trend_chart.dart';
@@ -631,6 +632,8 @@ class ProgressWeight extends StatelessWidget {
     final profile = context.watch<BodyProfile>();
     final log = profile.weightLog;
     final consent = profile.metricsConsent;
+    final signedIn = context.watch<AuthProvider?>()?.isSignedIn ?? true;
+    final storage = !consent ? 'ev.progress.weightPrivate' : (signedIn ? 'ev.progress.weightBackupOn' : 'ev.progress.weightBackupPending');
     final change = log.length >= 2 ? log.last.kg - log.first.kg : null;
     return GlassPanel(
       child: Column(
@@ -671,7 +674,7 @@ class ProgressWeight extends StatelessWidget {
               ],
             ),
           ),
-          Text((consent ? 'ev.progress.weightBackupOn' : 'ev.progress.weightPrivate').tr(), style: GlassType.soft.copyWith(fontSize: 12)),
+          Text(storage.tr(), style: GlassType.soft.copyWith(fontSize: 12)),
         ],
       ),
     );

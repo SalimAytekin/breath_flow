@@ -492,7 +492,7 @@ class _Result extends StatelessWidget {
         ],
         if (askWeight) ...[
           const SizedBox(height: 24),
-          Text('ev.check.weightPrompt'.tr(), style: GlassType.body),
+          Text((metricsInAccount(context) ? 'ev.check.weightPromptBackup' : 'ev.check.weightPrompt').tr(), style: GlassType.body),
           const SizedBox(height: 12),
           EvButton('ev.progress.addWeight'.tr(), icon: Icons.monitor_weight_outlined, kind: EvButtonKind.secondary, onPressed: () => showWeightSheet(context)),
         ],
