@@ -54,7 +54,9 @@ class PersonalPrefs {
   static const unownedFile = 'unowned_v1';
   static const legacyKey = 'evenly_legacy_values_v1';
 
-  /// En çok bu kadar hesabın verisi telefonda bekler; en eskisi düşer.
+  /// En çok bu kadar hesabın ayarları, yarım seansı ve sağlık kısmı telefonda
+  /// bekler; en eskisininki düşer. Hesaba gitmemiş kayıtlar (`unsent`) sınıra
+  /// sayılmaz ve düşmez; yalnız sahibi dönünce ya da hesabını silince kalkar.
   static const vaultAccounts = 3;
 
   static const keys = {
@@ -188,9 +190,13 @@ class PersonalPrefs {
       if (health.isNotEmpty) 'health': health,
       if (unsent.isNotEmpty) 'unsent': unsent,
     };
-    final old = v.keys.toList()..sort((a, b) => '${(v[b] as Map)['at']}'.compareTo('${(v[a] as Map)['at']}'));
+    final old = [
+      for (final e in v.entries)
+        if ((e.value as Map).keys.any((k) => k != 'at' && k != 'unsent')) e.key,
+    ]..sort((a, b) => '${(v[b] as Map)['at']}'.compareTo('${(v[a] as Map)['at']}'));
     for (final k in old.skip(vaultAccounts)) {
-      v[k] = null;
+      final e = v[k] as Map;
+      v[k] = e['unsent'] == null ? null : {'at': e['at'], 'unsent': e['unsent']};
     }
     await LocalJsonFile.write(vaultFile, v);
   }

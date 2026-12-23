@@ -29,6 +29,9 @@ import 'personal_prefs.dart' show LocalJsonFile;
 class EvenlyCloudBackup {
   static const collection = 'evenly';
   static const vaultFile = 'account_vault_v1';
+
+  /// Kasada en çok bu kadar hesap bekler; hesaba gitmemiş kaydı olanlar
+  /// ([_hasUnsent]) sayılmaz ve düşmez.
   static const vaultAccounts = 3;
   static const ownerKey = 'evenly_cloud_owner';
   static const dirtyKey = 'evenly_cloud_dirty';
@@ -183,11 +186,22 @@ class EvenlyCloudBackup {
       if (withProgress) 'progress': progress.toBackup(),
       if (withProgress) 'coach': coach.toBackup(),
     };
-    final old = v.keys.toList()..sort((a, b) => '${(v[b] as Map)['at']}'.compareTo('${(v[a] as Map)['at']}'));
+    final old = [
+      for (final e in v.entries)
+        if (!_hasUnsent(e.value as Map)) e.key,
+    ]..sort((a, b) => '${(v[b] as Map)['at']}'.compareTo('${(v[a] as Map)['at']}'));
     for (final k in old.skip(vaultAccounts)) {
       v[k] = null;
     }
     await LocalJsonFile.write(vaultFile, v);
+  }
+
+  /// Yazılamamış ilerleme ya da hesapta saklama izni olmadığı için yalnız bu
+  /// telefonda duran ölçüler.
+  static bool _hasUnsent(Map e) {
+    if (e['progress'] != null || e['coach'] != null) return true;
+    final p = e['profile'], m = p is Map ? p['metrics'] : null;
+    return m is Map && (p as Map)['metricsConsent'] != true && m.entries.any((x) => x.value is! List || (x.value as List).isNotEmpty);
   }
 
   Future<void> _dropVault(String uid) async {

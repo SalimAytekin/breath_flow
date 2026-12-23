@@ -4,6 +4,7 @@ import 'dart:convert';
 
 import 'package:breathe_flow/core/storage/device_only_store.dart';
 import 'package:breathe_flow/core/storage/local_owner.dart';
+import 'package:breathe_flow/evenly/sync/evenly_cloud_backup.dart';
 import 'package:breathe_flow/evenly/sync/personal_prefs.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/models/journal_entry.dart';
@@ -147,6 +148,77 @@ void main() {
       await t.journal.addOrUpdateEntry(_dream(2, 'silinecek'));
       await t.logout(deleted: true);
       expect(jsonEncode(t.files), isNot(contains('silinecek')));
+    });
+  });
+
+  group('hesap sınırı hesaba gitmemiş kaydı düşürmez', () {
+    Map<String, dynamic> file(Phone t, String name) => jsonDecode(t.files['$name.json'] ?? '{}') as Map<String, dynamic>;
+
+    /// Dört kişi daha girip çıkar: üç hesaplık sınır aşılır.
+    Future<void> others(GatedCloud cloud, Phone t) async {
+      cloud.online = true;
+      for (final u in ['b', 'c', 'd', 'e']) {
+        await t.login(u, isNew: true);
+        await t.onboard();
+        expect(await t.sync.backup.sync(), isTrue);
+        expect(t.sleep.sleepEntries, isEmpty);
+        expect(t.progress.history, isEmpty);
+        expect(t.profile.weightKg, isNull);
+        await t.logout();
+      }
+      await t.restart();
+    }
+
+    test('uyku, günlük, antrenman ve izinsiz ölçüler kalır; ayarlar ve ağrı işaretleri düşer', () async {
+      final (cloud, t) = await _account();
+      cloud.online = false;
+      await t.sleep.addSleepEntry(_night(2));
+      await t.journal.addOrUpdateEntry(_dream(2, 'bekleyen rüya'));
+      await t.workout(0, pain: true);
+      await t.profile.setMetrics(weightKg: 71.5, heightCm: 168);
+      await t.logout();
+      await others(cloud, t);
+
+      final personal = file(t, PersonalPrefs.vaultFile);
+      expect((personal['a'] as Map).keys, unorderedEquals(['at', 'unsent']));
+      expect(personal.keys.where((k) => k != 'a'), unorderedEquals(['c', 'd', 'e']), reason: 'öbürlerinde sınır aynı');
+
+      await t.login('a');
+      expect(_days(t), [1, 2]);
+      expect(t.journal.entries.map((e) => e.dream), contains('bekleyen rüya'));
+      expect(t.progress.history, hasLength(1));
+      expect((t.profile.weightKg, t.profile.heightCm), (71.5, 168));
+      expect(t.progress.hasDiscomfort, isFalse);
+      expect(cloud.data['a/sleep_entries']!.keys, contains('2026-12-02'));
+      expect('${cloud.data['a/evenly']}', isNot(contains('71.5')), reason: 'izin yoksa ölçü hesaba gitmez');
+      expect(file(t, PersonalPrefs.vaultFile).containsKey('a'), isFalse);
+      expect(file(t, EvenlyCloudBackup.vaultFile).containsKey('a'), isFalse);
+    });
+
+    test('her şeyi hesapta olan en eski hesap eskisi gibi düşer', () async {
+      final (cloud, t) = await _account();
+      expect(await t.sync.backup.sync(), isTrue);
+      await t.logout();
+      await others(cloud, t);
+      expect(file(t, PersonalPrefs.vaultFile).keys, unorderedEquals(['c', 'd', 'e']));
+      expect(file(t, EvenlyCloudBackup.vaultFile).keys, unorderedEquals(['c', 'd', 'e']));
+    });
+
+    test('hesabını silen kişinin bekleyen kaydı da silinir; başkasınınki durur', () async {
+      final (cloud, t) = await _account();
+      cloud.online = false;
+      await t.journal.addOrUpdateEntry(_dream(2, 'silinecek rüya'));
+      await t.profile.setMetrics(weightKg: 71.5);
+      await t.logout();
+      await others(cloud, t);
+      await t.login('b');
+      await t.logout(deleted: true);
+      expect(jsonEncode(t.files), contains('silinecek rüya'));
+      await t.login('a');
+      cloud.online = false;
+      await t.journal.addOrUpdateEntry(_dream(3, 'silinecek rüya 2'));
+      await t.logout(deleted: true);
+      expect(jsonEncode(t.files), isNot(anyOf(contains('silinecek'), contains('71.5'))));
     });
   });
 
