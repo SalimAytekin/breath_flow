@@ -1,84 +1,76 @@
-# Yapılacaklar ve bekleyen kararlar
+# Yapılacaklar
 
-Son güncelleme: 22 Aralık 2026.
+Tek liste budur; öncelik sırasıyla. Son güncelleme: 23 Aralık 2026, dal `feat/journey`.
 
-## Yüksek öncelik
+## Kalan işler
 
-### Y1. Ağrı bildirilen harekete aynı seansta geri dönülüyor
-- **Ne oluyor:** Sabit lunge'da ağrı → Squat seçilir → Squat'ta da ağrı → ilk öneri yeniden
-  Sabit lunge.
-- **Neden:** Rahatsızlık kaydı seans sonunda yazılır; öneri motoru yalnız geçmiş kayıtlara bakar,
-  bu seansta bildirilenleri (`SessionPlayerController.stoppedForDiscomfort`) görmez.
-- **Yer:** `session_player_screen.dart` `_alternatives` / `_pain`, `v2_engine.dart` `alternatives`.
-- **Durum:** Açık. Düzeltme klinik karar bekliyor (Y2 ile birlikte); kural değiştirilmedi.
+### 1. Yayından önce şart
 
-### Y2. Ağrıda hareket değiştirme, normal değiştirmeden ayrı değerlendirilecek
-- Bugün ikisi aynı motoru ve aynı benzerlik puanını kullanıyor; ağrıda yalnız iki eleme eklenir.
-- Karar soruları ve somut örnekler: `alt_ekranlar/AGRI_AKISI_INCELEME.md`.
-- **Durum:** Değerlendirme bekliyor. O zamana kadar klinik kurallar değişmez.
+| # | İş | Kimde | Ayrıntı |
+|---|---|---|---|
+| 1 | **Yarım seansın diğer kullanıcıya geçmesini düzelt.** Aynı gün hesap değişince önceki kişinin seansı görünüyor. Küçük düzeltme; hatırlatma ve ses karışımı artıkları da birlikte temizlenir | Claude, onayınla | `docs/backend/HESAPSIZ_VERI_DENETIMI.md` V1, V3, V4 |
+| 2 | **Sağlık kontrolü nerelerde geçerli olsun?** Bugün yalnız kişisel antrenmanı durduruyor; program, özel seans, kütüphane, kamera koçu ve başlangıç testi açık | Fizyoterapist kararı | `docs/review/SAGLIK_KONTROLU_GIRIS_NOKTALARI.md` |
+| 3 | **Ağrı bildirilen harekete aynı seansta dönülmesi (Y1)** ve ağrıda değiştirmenin normal değiştirmeden ayrılması (Y2). Örnek: Sabit lunge'da ağrı → Squat'ta ağrı → ilk öneri yine Sabit lunge | Fizyoterapist kararı | `alt_ekranlar/AGRI_AKISI_INCELEME.md` |
+| 4 | **Ağrı işaretleri çıkış ve yeniden girişte kayboluyor.** Yalnız telefondaki kasada saklansın mı? | Senin kararın | `HESAPSIZ_VERI_DENETIMI.md` V2 |
+| 5 | **86 egzersizin onayı.** 134'ün 48'i onaylı. Karşılama metni "Fizyoterapist tarafından tasarlanan" diyor | Fizyoterapist | `reviewed: false` |
+| 6 | **Egzersiz görsellerinin denetimi.** Kimlik, varyasyon, başlangıç, bitiş ve açıklama birlikte. Bilinen hatalar: `plank`, `wall_plank`, `side_plank` | Fizyoterapist + Claude | `alt_ekranlar/ASAMA_1.md` |
+| 7 | **Hukuki metinler ve rızalar** (25 madde) | Hukukçu + sen | `docs/legal/HESAPSIZ_KULLANIM_DEGISIKLIK_RAPORU.md` |
+| 8 | **Analytics ve reklam izni, dönüşüm ölçümü** | Senin kararın | `docs/analytics/REKLAM_VE_DONUSUM_INCELEMESI.md` |
+| 9 | **Gerçek telefon testleri** (aşağıdaki liste) | Sen | bu belge |
+| 10 | **Almanca ve İspanyolca ağrı ve güvenlik metinleri** hâlâ İngilizce | Çeviri + klinik onay | `docs/review/LOCALIZATION_AUDIT.md` |
 
-## Gerçek cihazda doğrulanacaklar (antrenman)
-Otomatik testler geçti; aşağıdakiler telefonda denenmedi.
+### 2. iOS yayınından önce şart
 
-| # | Android | Beklenen |
+| # | İş | Ayrıntı |
 |---|---|---|
-| A1 | **Uygulamadan çıkmadan yanıtlanan arama** (üstteki bildirimden) | **Bilinen açık:** sistem uygulamaya haber vermeyebilir, antrenman sürebilir. Hangi telefonlarda olduğu yazılacak |
-| A2 | Tam ekran arama, ekran kilidi, ana ekrana dönme | hemen durur; dönüşte duraklatma penceresi |
-| A3 | Bildirim panelini açıp kapatma | durmaz |
-| A4 | Bölünmüş ekran, izin penceresi | gereksiz duraklatma olmaz |
+| 11 | Apple ile giriş | Developer yeteneği, Firebase sağlayıcısı, paket, hesap silmede belirteç iptali |
+| 12 | Kullanılmayan izinler | Mikrofon, fotoğraf kitaplığı, fotoğraf ekleme. `image_picker` ve `ProfilePhotoWidget` birlikte kalkmalı |
+| 13 | iOS derlemesi ve iPhone testi | Mac gerekir |
 
-| # | iOS | Beklenen |
-|---|---|---|
-| I1 | Uygulamadan çıkmadan yanıtlanan arama | ses kesintisiyle durur |
-| I2 | Çalan arama; denetim merkezi 5 sn'den kısa ve uzun | arama ve uzun kesinti durdurur, kısa durdurmaz |
-| I3 | Kamera açıkken görüntülü arama | durur |
+### 3. Yayına engel değil
 
-| # | İkisi de | Beklenen |
-|---|---|---|
-| O1 | Kamerayla çalışırken çıkıp dönme | kamera ışığı söner; dönünce "Devam et"ten sonra kişi görülmeden sayım yok, eski tekrarlar durur |
-| O2 | Ağrı penceresi açıkken çıkıp dönme | pencere aynen kalır |
-| O3 | Mind ya da ortam sesi çalarken arama ve çıkış | bugünkü davranış aynı |
-| O4 | TalkBack / VoiceOver ile duraklatma, bitirme, ağrı | sıra ve adlar anlaşılır |
+| # | İş |
+|---|---|
+| 14 | Kamerasız oynatıcının son tasarım onayı (`alt_ekranlar/ASAMA_2.md`) |
+| 15 | Tanışma ekranlarının emülatörde incelenmesi (şimdilik onaylı) |
+| 16 | Kamera izni ve antrenman sonucu ekranlarını yeni tasarıma getirmek |
+| 17 | Form uyarılarını 2–3 sözcüğe indirmek (fizyoterapist onayıyla) |
+| 18 | `[PAUSE-DBG]` geçici günlüklerini telefonda doğrulama bitince kaldırmak |
+| 19 | Dördüncü hesapta düşen rızasız ölçüler (V5); kullanılmayan `resetAllData()` |
+| 20 | Kullanılmayan `coach_hero.webp` ve onu çağıran hazırlık kodunu kaldırmak |
+| 21 | Yatay telefon desteği |
+| 22 | Gerçek ara pozlarla hareket animasyonu; 6'dan sonra. Yapay ara kare denendi, önerilmiyor |
 
-## Planlanan çalışma: egzersiz görselleri
-Bütün hareketlerde birlikte kontrol edilecek: hareket kimliği, varyasyon, başlangıç görseli,
-bitiş görseli, açıklama metni. Henüz başlamadı, hiçbir görsel değiştirilmedi.
-- Bilinen uyumsuzluklar: `plank` (ikinci kare dizler yerde), `wall_plank` (metin önkol, görsel düz
-  kol; ikinci kare düz duruş), `side_plank` (metin dizler bükülü, görsel bacaklar düz).
-- Ayrıntı: `alt_ekranlar/ASAMA_1.md`.
+## Gerçek telefonda doğrulanacaklar
 
-## İleride değerlendirilecek: gerçek ara pozlarla hareket animasyonu
-Bugün hareketlerde çoğunlukla iki poz var ve 170 ms'de yer değiştiriyorlar. Araya gerçek pozlar
-eklenirse hareket daha doğal akar. Karar verilmedi, görsel üretilmedi.
-- Hareket başına 2–4 yeni görsel gerekir; en çok kullanılan birkaç hareketle denenebilir.
-- Ara pozların anatomisi ve sırası fizyoterapist gözüyle onaylanmalı; görsel denetiminden sonra yapılmalı.
-- Uygulama boyutu ve bellek kare sayısıyla artar; gerçek telefonda ölçülmeli.
-- Tempo, tekrar süresi, ses ve "Hareketi azalt" davranışı aynı kalmalı.
-- Optik akışla yapay ara kare denendi, bedeni bozduğu için önerilmiyor (`alt_ekranlar/ASAMA_2.md`).
+| # | Nerede | Dene | Beklenen |
+|---|---|---|---|
+| A1 | Android | Uygulamadan çıkmadan yanıtlanan arama | **Bilinen açık:** antrenman sürebilir; hangi telefonda olduğunu yaz |
+| A2 | Android | Tam ekran arama, ekran kilidi, ana ekran | Hemen durur; dönüşte duraklatma penceresi |
+| A3 | Android | Bildirim paneli | Durmaz |
+| A4 | Android | Bölünmüş ekran, izin penceresi | Gereksiz durmaz |
+| I1 | iOS | Uygulamadan çıkmadan yanıtlanan arama | Durur |
+| I2 | iOS | Çalan arama; denetim merkezi kısa ve uzun | Arama ve uzun kesinti durdurur, kısa durdurmaz |
+| I3 | iOS | Kamera açıkken görüntülü arama | Durur |
+| O1 | İkisi | Kamerayla çalışırken çıkıp dönme | Kamera ışığı söner; kişi görülmeden sayım yok, eski tekrarlar durur |
+| O2 | İkisi | Ağrı penceresi açıkken çıkıp dönme | Pencere kalır |
+| O3 | İkisi | Mind ya da ortam sesi çalarken arama ve çıkış | Bugünkü davranış |
+| O4 | İkisi | TalkBack / VoiceOver ile duraklatma, bitirme, ağrı | Sıra ve adlar anlaşılır |
+| O5 | İkisi | Kameralı oynatıcı | `docs/review/stage3_camera/UYGULAMA.md` sonundaki liste |
+| O6 | İkisi | Karşılama ve üç kamera kurulum görseli | Kişi ve telefon bütün, yazı okunur |
+| O7 | İkisi | Hesapsız antrenman → kapat/aç → hesap aç → çıkış → başka hesap | Kayıtlar kaybolmaz, karışmaz (1 numara düzelince) |
 
-## Bekleyen tasarım
-- Kamerasız oynatıcı: genel yön onaylandı, revizyon yapıldı, poz geçişi 170 ms oldu; **revizyonun son onayı bekliyor**
-  (`alt_ekranlar/ASAMA_2.md`). Kameralı oynatıcı, kamera kurulumu, önizleme ve sonuç sırada değil.
-- Almanca ve İspanyolcada ağrı ve güvenlik metinleri İngilizce; çeviri klinik onay ister.
+## Tamamlananlar
 
-## Kameralı antrenman (Aşama 3 sonrası)
+**23 Aralık 2026**
+- [x] Karşılama ve üç kamera kurulum görseli; hareketin açısına göre doğru görsel; yer hareketinde telefon metni
+- [x] Test sayısı farkı (`TEST_SAYISI_FARKI.md`), sağlık kontrolü girişleri, hesap verisi ve hukuki metin incelemeleri
+- [x] Hesapsız ilk antrenman; hesap sonuçta önerilir, sonraki antrenmanda istenir
+- [x] Yeni karşılama, altı adımlı tanışma, "Planın hazır" ekranı
+- [x] Eski plan, kilo geçmişi ve sağlık cevaplarının hesap işlemlerinde korunması
 
-- [ ] Yeni kameralı oynatıcıyı gerçek telefonda dene (`docs/review/stage3_camera/UYGULAMA.md` sonundaki liste).
-- [ ] Kamera izni, kurulum ve sonuç ekranlarını aynı dile getir.
-- [ ] Yatay telefon desteği.
-- [ ] Form uyarılarını 2-3 sözcüğe indir (metinler fizyoterapist onayıyla).
-
-## Onay ve yayın öncesi işler (2026-12-23)
-
-- [ ] **86 egzersizin fizyoterapist onayı.** 134 egzersizin 48'i onaylı, 86'sında `reviewed: false`.
-      Onayı yalnız fizyoterapist verir. Karşılama metni "Fizyoterapist tarafından tasarlanan
-      egzersizler" diyor; yayından önce tamamlanmalı.
-- [ ] **Apple ile giriş (ayrı teknik iş).** iOS'ta Google girişi varken App Store kuralı eşdeğer bir
-      seçenek ister. Gerekenler: Apple Developer yeteneği, Firebase sağlayıcısı, paket, hesap silmede
-      belirteç iptali.
-- [ ] **Kullanılmayan iOS izinleri (ayrı teknik iş).** Mikrofon, fotoğraf kitaplığı ve fotoğraf ekleme
-      açıklamaları `Info.plist`te duruyor. `image_picker` yalnız hiçbir ekranın açmadığı
-      `ProfilePhotoWidget`ta geçiyor. Paket, dosya ve üç açıklama birlikte kaldırılıp iOS derlemesiyle denenmeli.
-- [ ] Hukuki metinler: `docs/legal/HESAPSIZ_KULLANIM_DEGISIKLIK_RAPORU.md`.
-- [ ] Reklam izni ve dönüşüm ölçümü: `docs/analytics/REKLAM_VE_DONUSUM_INCELEMESI.md`.
-- [ ] Karşılama görseli (ChatGPT) gelince `lib/evenly/onboarding/welcome_media.dart` içinde değişecek.
+**Önceki aşamalar**
+- [x] Bugün, Body, Mind, İlerleme ve alt gezinme tasarımı
+- [x] Kameralı oynatıcı ve kurulum ekranı; duraklatma, ağrı ve erken bitirme pencereleri
+- [x] Arama, ekran kilidi ve uygulamadan çıkışta otomatik duraklatma
+- [x] Kamerasız oynatıcı revizyonu ve 170 ms poz geçişi
