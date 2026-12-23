@@ -22,6 +22,7 @@ import '../../../evenly/access/evenly_access.dart';
 import 'dart:async';
 import 'dart:io' show Platform;
 
+import '../../../core/storage/local_owner.dart';
 import '../application/coach_catalog.dart';
 import '../application/coach_dev.dart';
 import '../application/coach_guide.dart';
@@ -183,7 +184,16 @@ class CoachSetupScreen extends StatelessWidget {
     return EvPage(
       title: 'ev.live.title'.tr(),
       behindBar: true,
-      bottom: EvButton('ev.live.setupStart'.tr(), icon: Icons.videocam_rounded, onPressed: () => _open(context)),
+      // Güvenlik ve gizlilik satırı kaydırmaya bağlı değil: düğmenin üstünde hep tam okunur.
+      bottom: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text('${'ev.live.setupSafety'.tr()} ${'ev.coach.privacyShort'.tr()}', style: GlassType.soft.copyWith(color: EvenlyColors.text)),
+          const SizedBox(height: 10),
+          EvButton('ev.live.setupStart'.tr(), icon: Icons.videocam_rounded, onPressed: () => _open(context)),
+        ],
+      ),
       child: LayoutBuilder(
         builder: (context, box) {
           final short = box.maxHeight < 620;
@@ -194,7 +204,7 @@ class CoachSetupScreen extends StatelessWidget {
             children: [
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: GlassSpace.page),
-                child: CameraSetupScene(setup, maxHeight: box.maxHeight * 0.46),
+                child: CameraSetupScene(setup, maxHeight: box.maxHeight * 0.4),
               ),
               Padding(
                 padding: EdgeInsets.fromLTRB(GlassSpace.page, short ? 10 : 16, GlassSpace.page, 0),
@@ -215,8 +225,6 @@ class CoachSetupScreen extends StatelessWidget {
                     Text('ev.coach.measuresTitle'.tr(), style: GlassType.strong(15)),
                     const SizedBox(height: 4),
                     Text([for (final m in coachMeasures(spec)) 'ev.coach.measures.$m'.tr()].join(' · '), style: GlassType.soft),
-                    const SizedBox(height: 14),
-                    Text('${'ev.live.setupSafety'.tr()} ${'ev.coach.privacyShort'.tr()}', style: GlassType.soft),
                     if (access != null && !premium) ...[
                       const SizedBox(height: 10),
                       Text(coachMovesText(access, false), style: GlassType.strong(13).copyWith(color: GlassColors.mintText)),
@@ -393,11 +401,15 @@ class _LiveCoachScreenState extends State<LiveCoachScreen> with WidgetsBindingOb
     await r.close(s, truthReps: truth);
   }
 
+  /// Ekran açıldığında telefondaki kişi; hesap değişirse sonuç kimseye yazılmaz.
+  final int _epoch = LocalOwner.epoch.value;
+  bool get _mine => _epoch == LocalOwner.epoch.value;
+
   Future<void> _finish() async {
     final s = await c.finish();
     await voice.stop();
     await _closeRecording(s);
-    if (!mounted) return;
+    if (!mounted || !_mine) return;
     if (s.activeMs > 0) {
       context.read<CoachHistory>().add(CoachSessionRecord.fromSummary(widget.exercise.id, s, beta: widget.beta, plannedReps: _plannedReps));
     }
@@ -409,7 +421,7 @@ class _LiveCoachScreenState extends State<LiveCoachScreen> with WidgetsBindingOb
     final s = await c.finish();
     await voice.stop();
     await _closeRecording(s);
-    if (!mounted) return;
+    if (!mounted || !_mine) return;
     if (s.activeMs > 0 && s.reps > 0) {
       context.read<CoachHistory>().add(CoachSessionRecord.fromSummary(widget.exercise.id, s, beta: widget.beta, plannedReps: _plannedReps));
     }

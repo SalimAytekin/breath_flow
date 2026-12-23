@@ -2341,7 +2341,7 @@
       "kneeExtension": "Diz açılma açısı"
     },
     "view": {
-      "front": "Kameraya yüzün dönük",
+      "front": "Yüzünü kameraya dön",
       "side": "Kameraya yan dön"
     },
     "result": {

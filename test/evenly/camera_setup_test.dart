@@ -9,8 +9,11 @@ import 'package:breathe_flow/features/body/ui/body_onboarding_screen.dart';
 import 'package:breathe_flow/features/coach/engine/movement_spec.dart';
 import 'package:breathe_flow/features/coach/engine/specs/specs.dart';
 import 'package:breathe_flow/features/coach/ui/camera_setup_scene.dart';
+import 'package:breathe_flow/features/coach/ui/live_coach_screen.dart';
+import 'package:breathe_flow/evenly/widgets/evenly_widgets.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'ux_harness.dart';
@@ -58,6 +61,33 @@ void main() {
   });
 
   for (final l in const [Locale('tr', 'TR'), Locale('en', 'US'), Locale('de', 'DE'), Locale('es', 'ES')]) {
+    testWidgets('${l.languageCode}: kurulumda güvenlik ve gizlilik satırı kaydırmadan, düğmenin üstünde tam okunur', (t) async {
+      for (final (size, scale) in const [(Size(320, 640), 1.0), (Size(320, 640), 1.5), (Size(360, 640), 1.0), (Size(412, 915), 1.0), (Size(768, 1024), 1.0)]) {
+        t.view.devicePixelRatio = 1;
+        t.view.physicalSize = size;
+        t.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(t.view.reset);
+        addTearDown(t.platformDispatcher.clearAllTestValues);
+        for (final id in const ['squat', 'jumping_jack', 'glute_bridge']) {
+          final ex = uxContent.exercise(id)!;
+          await pumpUx(t, CoachSetupScreen(exercise: ex, spec: CoachSpecs.byAnalyzerKey(ex.camera.analyzerKey)!), locale: l, size: size);
+          expect(t.takeException(), isNull, reason: '$size x$scale $id');
+          final safety = find.textContaining('ev.live.setupSafety'.tr());
+          expect(find.ancestor(of: safety, matching: find.byType(ListView)), findsNothing, reason: 'kaydırmaya bağlı değil');
+          expect(t.renderObject<RenderParagraph>(find.descendant(of: safety, matching: find.byType(RichText))).didExceedMaxLines, isFalse);
+          final r = t.getRect(safety), b = t.getRect(find.widgetWithText(EvButton, 'ev.live.setupStart'.tr()));
+          expect(r.bottom, lessThanOrEqualTo(b.top), reason: '$size x$scale $id');
+          expect(b.bottom, lessThanOrEqualTo(size.height));
+          expect(t.getRect(find.byType(ListView)).height, greaterThan(size.height * 0.35), reason: 'kurulum adımlarına yer kalır');
+          // Normal yazıda büyük telefonda takip edilenler de solmadan görünür.
+          if (size.width == 412) {
+            final m = t.getRect(find.text('ev.coach.measuresTitle'.tr()));
+            expect(m.bottom, lessThan(r.top - 28));
+          }
+        }
+      }
+    });
+
     testWidgets('${l.languageCode}: karşılama ve kamera tanıtımı küçük ve büyük ekranda okunur', (t) async {
       for (final size in const [Size(320, 640), Size(360, 640), Size(360, 800), Size(412, 915), Size(768, 1024)]) {
         t.view.devicePixelRatio = 1;
