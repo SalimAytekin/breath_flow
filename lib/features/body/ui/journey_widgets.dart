@@ -33,7 +33,7 @@ Color phaseColor(JourneyPhase p) => switch (p) {
 /// Gün odağına uygun program fotoğrafı.
 AssetSlot dayFocusImage(DayFocus f) => EvenlyAssets.program(switch (f) {
   DayFocus.lowerCore || DayFocus.lower => 'lower_body',
-  DayFocus.upper => 'upper_posture',
+  DayFocus.upper => 'bodyweight_strength',
   DayFocus.fullA => 'bodyweight_strength',
   DayFocus.fullB => 'dumbbell_strength',
   DayFocus.fullConditioning => 'conditioning_base',
