@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../core/calendar.dart';
 import '../models/mood_type.dart';
 import '../models/weekly_activity.dart';
 import '../services/notification_service.dart';
@@ -138,7 +139,7 @@ class UserPreferencesProvider extends ChangeNotifier {
           _lastSessionDate!.day,
         );
         
-        final daysDifference = today.difference(lastSessionDay).inDays;
+        final daysDifference = daysBetween(lastSessionDay, today);
         
         if (daysDifference > 1) {
           // Streak kırılmış, sıfırla
@@ -289,7 +290,7 @@ class UserPreferencesProvider extends ChangeNotifier {
         _lastSessionDate!.day,
       );
       
-      final daysDifference = today.difference(lastSessionDay).inDays;
+      final daysDifference = daysBetween(lastSessionDay, today);
       
       if (daysDifference == 1) {
         // Dün son seans yapılmış, streak devam ediyor
@@ -356,7 +357,7 @@ class UserPreferencesProvider extends ChangeNotifier {
       _lastSessionDate!.day,
     );
     
-    if (today.difference(lastSessionDay).inDays == 0) {
+    if (daysBetween(lastSessionDay, today) == 0) {
       // Bugün seans yapılmış
       return _getTodayMinutes() >= _dailyGoalMinutes;
     }

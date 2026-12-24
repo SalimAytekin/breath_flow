@@ -7,9 +7,11 @@ import '../../../core/storage/device_only_store.dart';
 import '../../../core/storage/local_owner.dart';
 
 import '../domain/body_models.dart';
+import '../domain/energy.dart';
 import '../domain/journey_v2/performance.dart' show ExerciseLog;
 import '../domain/same_movement.dart';
 import '../domain/session_builder.dart';
+import 'body_state.dart';
 import 'session_player_controller.dart';
 
 /// Yarım kalan antrenmana "kaldığın yerden" devam (2026-12-21 kararı).
@@ -37,6 +39,9 @@ class ResumePoint {
   /// En az bu kadar adımı olan seanslar için devam tutulur (tek hareket
   /// denemeleri ve çok kısa molalar için değil).
   static const minItems = 3;
+
+  /// Bu kadar kısa seanslar geçmişe yazılmaz (yanlışlıkla başlatıp kapatma).
+  static const minRecordSeconds = 45;
 
   /// Seans kimliği: aynı seans tamamlanınca kayıt silinir.
   final String key;
@@ -71,6 +76,10 @@ class ResumePoint {
   /// kapandı). Geçmişe yazılınca buradan silinir ([ResumeStore.attachRecord]).
   final List<ExerciseLog> logs;
 
+  /// Yarım kalan hareketin yapılmış setleri. Devam edilirse hareket baştan
+  /// başladığı için kullanılmaz; edilmezse geçmişe yazılır ([ResumeStore.settle]).
+  final ExerciseLog? open;
+
   const ResumePoint({
     required this.key,
     this.programId,
@@ -87,6 +96,7 @@ class ResumePoint {
     required this.savedAt,
     this.recordAt,
     this.logs = const [],
+    this.open,
   });
 
   static String keyOf(BuiltSession s) =>
@@ -96,6 +106,24 @@ class ResumePoint {
 
   /// Kalan adım sayısı (devam ekranındaki "4/10" için: [itemIndex] + 1 / [items]).
   int get total => items.length;
+
+  /// Ağrı işaretleri geçmişe yazılacak biçimde (yalnız yolculukta tutulur).
+  /// Kendileri ayrı, yedeğe girmeyen depoda durur; [logs] içinde yer almaz.
+  List<ExerciseLog> discomfortLogs(int journeyFrom) => [
+        if (programId == BodyProgress.journeyId)
+          for (final (i, id) in discomfortIds.indexed)
+            ExerciseLog(
+              exerciseId: id,
+              family: items.where((x) => x.exercise.id == id).firstOrNull?.exercise.family,
+              at: savedAt.add(Duration(milliseconds: 500 + i)),
+              index: (sessionIndex ?? 0) - journeyFrom,
+              setsPlanned: 0,
+              setsDone: 0,
+              target: 0,
+              done: 0,
+              discomfort: true,
+            ),
+      ];
 
   BuiltSession get session => BuiltSession(programId: programId, sessionIndex: sessionIndex, title: title, items: items);
 
@@ -115,6 +143,7 @@ class ResumePoint {
         savedAt: savedAt,
         recordAt: recordAt ?? this.recordAt,
         logs: logs,
+        open: open,
       );
 
   Map<String, dynamic> toJson() => {
@@ -150,6 +179,7 @@ class ResumePoint {
         'savedAt': savedAt.toIso8601String(),
         if (recordAt != null) 'recordAt': recordAt!.toIso8601String(),
         if (logs.isNotEmpty) 'logs': [for (final l in logs) l.toJson(withSensitive: false)],
+        if (open != null) 'open': open!.toJson(withSensitive: false),
       };
 
   /// Kütüphanede artık olmayan bir hareket varsa null (eski içerik): devam
@@ -186,6 +216,7 @@ class ResumePoint {
         savedAt: DateTime.parse(j['savedAt'] as String),
         recordAt: j['recordAt'] == null ? null : DateTime.tryParse(j['recordAt'] as String),
         logs: [for (final l in (j['logs'] as List? ?? const [])) ExerciseLog.fromJson(Map<String, dynamic>.from(l as Map))].whereType<ExerciseLog>().toList(),
+        open: j['open'] == null ? null : ExerciseLog.fromJson(Map<String, dynamic>.from(j['open'] as Map)),
       );
       return p.valid ? p : null;
     } catch (_) {
@@ -194,11 +225,16 @@ class ResumePoint {
   }
 }
 
+/// Yolculukta sıradaki seansa geçmek için seansın en az yarısı yapılmış olmalı;
+/// azı yapıldıysa kayıt tutulur ama sıra ilerlemez (null): aynı seans yeniden gelir.
+int? stepIndex(BuiltSession s, int completedItems) =>
+    s.programId == BodyProgress.journeyId && completedItems * 2 < s.items.length ? null : s.sessionIndex;
+
 bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
 
 /// Aradan geçen süreye göre devam biçimi.
 ResumeMode resumeModeFor(ResumePoint p, DateTime now) {
-  if (!p.valid || !_sameDay(p.savedAt, now)) return ResumeMode.none;
+  if (!p.valid || p.items.length < ResumePoint.minItems || !_sameDay(p.savedAt, now)) return ResumeMode.none;
   final gap = now.difference(p.savedAt);
   if (gap.isNegative) return ResumeMode.none; // saat geri alınmış
   return gap <= ResumePoint.directWindow ? ResumeMode.direct : ResumeMode.warmup;
@@ -325,7 +361,42 @@ class ResumeStore extends ChangeNotifier {
   /// Yarım seans geçmişe yazıldı: devam bitince bu kayıt güncellenir.
   Future<void> attachRecord(String key, DateTime at) async {
     if (!_mine || _raw!['key'] != key) return;
-    _raw = {..._raw!, 'recordAt': at.toIso8601String()}..remove('logs');
+    _raw = {..._raw!, 'recordAt': at.toIso8601String()}
+      ..remove('logs')
+      ..remove('open');
+    await _write();
+  }
+
+  /// Uygulama seans ortasında kapandıysa (pil, çökme, arka planda kapanma)
+  /// yapılan kısım geçmişe hiç yazılmamıştır. Aynı gün devam edilmezse ya da
+  /// yerine başka seans başlarsa yarım seans olarak yazılır ve kayıt kapanır.
+  /// [force]: devam teklifi sürse de yaz (yeni seans başlıyor).
+  Future<void> settle(BodyProgress progress, Map<String, Exercise> library, {EnergyBasis basis = const EnergyBasis(), String lang = 'tr', DateTime? now, bool force = false}) async {
+    if (!_loaded) await load();
+    final p = point(library);
+    if (p == null || (!force && resumeModeFor(p, now ?? DateTime.now()) != ResumeMode.none)) return;
+    // Buraya kadar bekleme yok: ikinci çağrı aynı kaydı bulmaz, başlayan seans kendi kaydını hemen koyabilir.
+    _raw = null;
+    notifyListeners();
+    await progress.ready;
+    if (p.recordAt == null && !progress.history.any((r) => r.at == p.savedAt)) {
+      final counts = p.workSeconds >= ResumePoint.minRecordSeconds;
+      // Rahatsızlık, seans kısa olsa da bir sonraki seansın güvenliği için kalır.
+      await progress.recordExerciseLogs([if (counts) ...p.logs, if (counts && p.open != null) p.open!, ...p.discomfortLogs(progress.journeyFrom)]);
+      if (counts) {
+        await progress.recordSession(SessionRecord(
+          at: p.savedAt,
+          title: p.title.of(lang),
+          programId: p.programId,
+          sessionIndex: stepIndex(p.session, p.completedItems),
+          seconds: p.seconds,
+          exercises: p.completedItems,
+          kcal: EnergyEstimate.display(EnergyEstimate.forPerformed(p.items, seconds: p.seconds, workSeconds: p.workSeconds, basis: basis)),
+          full: false,
+          kcalOpen: progress.kcalFreeForNext,
+        ));
+      }
+    }
     await _write();
   }
 

@@ -1,3 +1,4 @@
+import '../../../core/calendar.dart';
 import 'body_state.dart';
 import '../domain/body_models.dart';
 import '../domain/checkpoint.dart';
@@ -85,10 +86,10 @@ class WeekRecap {
   static WeekRecap? of(BodyProgress p, {required int weeklyGoal, DateTime? now}) {
     final t = now ?? DateTime.now();
     if (t.weekday > 3) return null;
-    final last = BodyProgress.weekStart(t).subtract(const Duration(days: 7));
+    final last = addDays(BodyProgress.weekStart(t), -7);
     final rs = p.inWeek(last);
     if (rs.isEmpty) return null;
-    final prev = p.inWeek(last.subtract(const Duration(days: 7))).length;
+    final prev = p.inWeek(addDays(last, -7)).length;
     return WeekRecap(
       sessions: rs.length,
       minutes: (rs.fold<int>(0, (s, r) => s + r.seconds) / 60).round(),

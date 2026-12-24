@@ -5,6 +5,7 @@
 /// konuşan, kısa. Saf Dart; metinler `ev.coachMsg.<id>` anahtarlarında.
 library;
 
+import '../../../core/calendar.dart';
 import 'checkpoint.dart';
 import 'journey.dart';
 
@@ -135,13 +136,11 @@ class JourneyCoachState {
     this.latest,
   });
 
-  DateTime get _today => DateTime(now.year, now.month, now.day);
-
   /// Son seanstan bu yana geçen takvim günü (hiç yoksa null).
   int? get daysSinceLast {
     final l = lastSessionAt;
     if (l == null) return null;
-    return _today.difference(DateTime(l.year, l.month, l.day)).inDays;
+    return daysBetween(l, now);
   }
 
   bool get sessionToday => daysSinceLast == 0;
@@ -156,7 +155,7 @@ class CoachMessages {
   /// Bir haftadan uzun aradan sonraki ilk seans %20 hafif (yoğunluk adımı −2).
   static int comebackStep(int step, DateTime? lastJourneyAt, DateTime now) {
     if (lastJourneyAt == null) return step;
-    final gap = DateTime(now.year, now.month, now.day).difference(DateTime(lastJourneyAt.year, lastJourneyAt.month, lastJourneyAt.day)).inDays;
+    final gap = daysBetween(lastJourneyAt, now);
     return gap >= comebackDays && step > -2 ? -2 : step;
   }
 
@@ -203,7 +202,7 @@ class CoachMessages {
     }
 
     final lastJ = s.lastJourneyAt;
-    final recentJourney = lastJ != null && s._today.difference(DateTime(lastJ.year, lastJ.month, lastJ.day)).inDays <= 3;
+    final recentJourney = lastJ != null && daysBetween(lastJ, s.now) <= 3;
     if (recentJourney && s.lastJourneyEffort == 'hard') return CoachMessage(CoachMsg.effortHard, [focus]);
     if (recentJourney && s.lastJourneyEffort == 'easy') return CoachMessage(CoachMsg.effortEasy, [focus]);
 

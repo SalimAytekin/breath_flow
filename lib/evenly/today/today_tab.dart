@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../features/body/application/body_state.dart';
+import '../../features/body/data/body_content.dart';
 import '../../features/body/domain/body_models.dart';
 import '../../features/body/ui/body_common.dart';
 import '../../features/body/ui/body_labels.dart';
@@ -69,6 +70,12 @@ class _TodayTabState extends State<TodayTab> {
                   : null;
               final due = profile.onboardingDone && progress.onJourney ? dueCheckpointWeek(context) : null;
               final now = DateTime.now();
+              // Dün yarıda kapanan seans: devam günü geçti, yapılan kısım geçmişe yazılır.
+              if (ResumeStore.instance.loaded && (ModalRoute.of(context)?.isCurrent ?? true)) {
+                WidgetsBinding.instance.addPostFrameCallback((_) {
+                  if (mounted) ResumeTodayCard._settle(this.context);
+                });
+              }
               final resume = profile.onboardingDone ? ResumeStore.instance.runFor(content.exercises, now) : null;
               final restDay = profile.onboardingDone && !profile.weekdays.contains(now.weekday);
               final main = resolveToday(TodayInputs(
@@ -212,9 +219,20 @@ class ResumeTodayCard extends StatelessWidget {
   static Future<void> restart(BuildContext context, ResumePoint p) async {
     final nav = Navigator.of(context);
     if (!await SessionPlayerScreen.beforeStart(context, p.session)) return;
-    await ResumeStore.instance.clear(key: p.key);
+    if (!context.mounted) return;
+    // İlk bölüm henüz geçmişe yazılmadıysa (uygulama kapanmıştı) önce yazılır.
+    await _settle(context, force: true);
     nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: p.session, lowEnergy: p.lowEnergy, reported: p.discomfortIds)));
   }
+
+  /// Devam edilmeyecek yarım kaydı geçmişe yazar (bkz. [ResumeStore.settle]).
+  static Future<void> _settle(BuildContext context, {bool force = false}) => ResumeStore.instance.settle(
+    context.read<BodyProgress>(),
+    context.read<BodyContent>().exercises,
+    basis: context.read<BodyProfile>().energyBasis,
+    lang: evLang(context),
+    force: force,
+  );
 
   @override
   Widget build(BuildContext context) {

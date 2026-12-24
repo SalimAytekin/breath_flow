@@ -58,9 +58,12 @@ class SleepProvider extends ChangeNotifier {
       
       final entriesJson = prefs.getStringList('sleep_entries') ?? [];
       _sleepEntries = entriesJson.map((jsonString) {
-        final json = jsonDecode(jsonString);
-        return SleepEntry.fromJson(json);
-      }).toList();
+        try {
+          return SleepEntry.fromJson(jsonDecode(jsonString));
+        } catch (_) {
+          return null; // bozuk tek kayıt kalanını düşürmez
+        }
+      }).whereType<SleepEntry>().toList();
       
       // Tarihe göre sırala (en yeni önce)
       _sleepEntries.sort((a, b) => b.date.compareTo(a.date));
@@ -123,9 +126,7 @@ class SleepProvider extends ChangeNotifier {
         e.date.day == entry.date.day
       );
       
-      final isUpdate = existingIndex != -1;
-      
-      if (isUpdate) {
+      if (existingIndex != -1) {
         _sleepEntries[existingIndex] = entry;
       } else {
         _sleepEntries.add(entry);
@@ -138,15 +139,6 @@ class SleepProvider extends ChangeNotifier {
       
       // Analytics event - Uyku kaydı eklendi
       await AnalyticsService.instance.logSleepEntryAdded();
-      
-      // Analytics event - Uyku analizi tamamlandı
-      await AnalyticsService.instance.logEvent('sleep_analysis_completed', {
-        'sleep_duration_hours': (entry.actualSleep.inMinutes / 60).toString(),
-        'sleep_debt_minutes': entry.sleepDebt.inMinutes.toString(),
-        'is_update': isUpdate.toString(),
-        'bedtime': entry.bedTime.toIso8601String(),
-        'wake_time': entry.wakeTime.toIso8601String(),
-      });
       
       // 🔄 Firestore'a yalnız bu kaydı yaz
       _sync.pushValue(entry);
@@ -190,10 +182,7 @@ class SleepProvider extends ChangeNotifier {
       await _saveSleepData();
       
       // Analytics event - Uyku kaydı silindi
-      await AnalyticsService.instance.logEvent('sleep_entry_deleted', {
-        'deleted_date': date.toIso8601String(),
-        'remaining_entries': _sleepEntries.length.toString(),
-      });
+      await AnalyticsService.instance.logEvent('sleep_entry_deleted', const {});
       
       // 🔄 Hesaptaki kaydı "silindi" olarak işaretle (diğer cihazlar da öğrenir)
       _sync.pushDeleted(date);

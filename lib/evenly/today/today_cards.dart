@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/calendar.dart';
 import '../../features/body/application/body_state.dart';
 import '../../features/body/domain/body_models.dart';
 import '../../features/body/ui/body_common.dart';
@@ -59,7 +60,7 @@ class TodayWeek extends StatelessWidget {
                 for (var i = 0; i < 7; i++) ...[
                   if (i > 0) const SizedBox(width: _gap),
                   _WeekDot(
-                    label: DateFormat('E', locale).format(start.add(Duration(days: i))).characters.take(2).toString(),
+                    label: DateFormat('E', locale).format(addDays(start, i)).characters.take(2).toString(),
                     done: days[i],
                     today: i == now.weekday - 1,
                     planned: planned.contains(i + 1),

@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/calendar.dart';
 import '../../../features/body/ui/body_common.dart' show showEvenlyPremium;
 import '../../../models/sleep_entry.dart';
 import '../../access/evenly_access.dart';
@@ -68,7 +69,7 @@ class _WeekChart extends StatelessWidget {
               ),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.end,
-                children: [for (var i = 0; i < 7; i++) Expanded(child: _bar(stats.on(start.add(Duration(days: i)))))],
+                children: [for (var i = 0; i < 7; i++) Expanded(child: _bar(stats.on(addDays(start, i))))],
               ),
             ],
           ),
@@ -79,7 +80,7 @@ class _WeekChart extends StatelessWidget {
             for (var i = 0; i < 7; i++)
               Expanded(
                 child: Text(
-                  DateFormat('E', locale).format(start.add(Duration(days: i))).characters.take(2).toString(),
+                  DateFormat('E', locale).format(addDays(start, i)).characters.take(2).toString(),
                   style: GlassType.soft,
                   textAlign: TextAlign.center,
                   maxLines: 1,

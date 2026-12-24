@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/calendar.dart';
 import '../../../core/storage/device_only_store.dart';
 import '../../../evenly/access/free_tier.dart';
 
@@ -25,6 +26,15 @@ T _byName<T extends Enum>(List<T> values, String? name, T fallback) {
     if (v.name == name) return v;
   }
   return fallback;
+}
+
+/// Okunamayan kaydın üzerine yazılmadan önce bir kopyası kenara konur: veri
+/// silinmez, sonraki bir sürüm kurtarabilir.
+Future<void> _keepBroken(String key, String? raw) async {
+  if (raw == null) return;
+  try {
+    await (await SharedPreferences.getInstance()).setString('${key}_broken', raw);
+  } catch (_) {}
 }
 
 /// Onboarding'de öğrenilen, kişiselleştirme için kullanılan bilgiler.
@@ -103,10 +113,11 @@ class BodyProfile extends ChangeNotifier {
       BuildContextData(preferences: preferences, equipment: equipment, intensityStep: intensityStep);
 
   Future<void> _load() async {
+    String? raw;
     try {
       final prefs = await SharedPreferences.getInstance();
       final dev = await DeviceOnlyStore.readJson(metricsFile);
-      final raw = prefs.getString(_key);
+      raw = prefs.getString(_key);
       if (raw != null) _apply(jsonDecode(raw) as Map<String, dynamic>);
       // Ayarlarda ölçü varsa son yazılan odur (eski sürüm ya da yazılamayan depo).
       final old = _oldMetricKeys.any(prefs.containsKey);
@@ -130,6 +141,7 @@ class BodyProfile extends ChangeNotifier {
       if (old) await _persistMetrics();
     } catch (e) {
       if (kDebugMode) debugPrint('BodyProfile load: $e');
+      await _keepBroken(_key, raw);
     }
     loaded = true;
     if (!_disposed) notifyListeners();
@@ -468,6 +480,9 @@ class SessionRecord {
   static const kindMind = 'mind';
   bool get isMind => kind == kindMind;
 
+  /// Nefes seansında egzersizin kimliği: ad, seçili dilde buradan yazılır.
+  final String? ref;
+
   const SessionRecord({
     required this.at,
     required this.title,
@@ -481,6 +496,7 @@ class SessionRecord {
     this.full = true,
     this.kcalOpen = false,
     this.kind = kindBody,
+    this.ref,
   });
 
   Map<String, dynamic> toJson() => {
@@ -496,7 +512,17 @@ class SessionRecord {
         if (!full) 'partial': true,
         if (kcalOpen) 'kcalOpen': true,
         if (kind != kindBody) 'kind': kind,
+        if (ref != null) 'ref': ref,
       };
+
+  /// Okunamayan tek kayıt atlanır (null); kalan geçmişi düşürmez.
+  static SessionRecord? tryJson(Object? raw) {
+    try {
+      return SessionRecord.fromJson(Map<String, dynamic>.from(raw as Map));
+    } catch (_) {
+      return null;
+    }
+  }
 
   factory SessionRecord.fromJson(Map<String, dynamic> j) => SessionRecord(
         at: DateTime.parse(j['at'] as String),
@@ -511,6 +537,7 @@ class SessionRecord {
         full: j['partial'] != true,
         kcalOpen: j['kcalOpen'] == true,
         kind: j['kind'] as String? ?? kindBody,
+        ref: j['ref'] as String?,
       );
 }
 
@@ -540,7 +567,11 @@ class BodyProgress extends ChangeNotifier {
   /// Hareket bazında performans kaydı (eskiden yeniye, en çok [exerciseLogCap]).
   /// Hesap yedeğine rahatsızlık işareti olmadan girer; işaret yalnızca cihazda kalır.
   final List<ExerciseLog> exerciseLog = [];
-  static const exerciseLogCap = 1200;
+  static const exerciseLogCap = 2000;
+
+  /// Geçmişte tutulan en çok seans (yaklaşık iki yıl). Hesap yedeği tek belgedir
+  /// (900 KB sınırı): iki sınır birlikte bunun altında kalır.
+  static const historyCap = 1200;
 
   /// Hareket tercihleri (değiştirme sistemi). Hesapta son değiştiren kazanır.
   ExercisePrefs exercisePrefs = const ExercisePrefs();
@@ -712,9 +743,10 @@ class BodyProgress extends ChangeNotifier {
 
   Future<void> _load() async {
     var legacySensitive = false;
+    String? raw;
     try {
       final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(_key);
+      raw = prefs.getString(_key);
       var prefsHasScreening = false;
       if (raw != null) {
         final j = jsonDecode(raw) as Map<String, dynamic>;
@@ -734,6 +766,7 @@ class BodyProgress extends ChangeNotifier {
       }
     } catch (e) {
       if (kDebugMode) debugPrint('BodyProgress load: $e');
+      await _keepBroken(_key, raw);
     }
     loaded = true;
     // Ücretsiz katman bu cihazda ilk kez: önceki kayıtların kalorisi açık kalır.
@@ -747,7 +780,7 @@ class BodyProgress extends ChangeNotifier {
   void _apply(Map<String, dynamic> j) {
     history
       ..clear()
-      ..addAll((j['history'] as List? ?? []).map((e) => SessionRecord.fromJson(e as Map<String, dynamic>)));
+      ..addAll((j['history'] as List? ?? []).map(SessionRecord.tryJson).whereType<SessionRecord>());
     completed
       ..clear()
       ..addAll((j['completed'] as Map? ?? {}).map((k, v) => MapEntry(k as String, (v as num).toInt())));
@@ -1018,13 +1051,14 @@ class BodyProgress extends ChangeNotifier {
       kcal: r.kcal,
       full: r.full,
       kcalOpen: r.kcalOpen || old.kcalOpen,
+      ref: r.ref,
     );
     history.insert(0, merged);
     await _afterRecord(merged);
   }
 
   Future<void> _afterRecord(SessionRecord r) async {
-    if (history.length > 500) history.removeRange(500, history.length);
+    if (history.length > historyCap) history.removeRange(historyCap, history.length);
     final pid = r.programId;
     // Hazır programlarda yalnız TAMAMLANMIŞ seans ilerletir: yarım bırakılan,
     // teknik hatayla kesilen ya da güvenlik nedeniyle durdurulan seans ne
@@ -1071,6 +1105,7 @@ class BodyProgress extends ChangeNotifier {
       full: r.full,
       kcalOpen: r.kcalOpen,
       kind: r.kind,
+      ref: r.ref,
     );
     if (r.programId != null) applyEffort(r.programId!, effort);
     await _save();
@@ -1079,23 +1114,21 @@ class BodyProgress extends ChangeNotifier {
   // ── Hesaplanan değerler ──
 
   static DateTime weekStart(DateTime d) {
-    final day = DateTime(d.year, d.month, d.day);
-    return day.subtract(Duration(days: day.weekday - 1));
+    return mondayOf(d);
   }
 
   /// Haftanın Body seansları (haftalık hedef, gün noktaları ve seri bunlardan hesaplanır).
   List<SessionRecord> inWeek(DateTime anyDay) {
     final start = weekStart(anyDay);
-    final end = start.add(const Duration(days: 7));
+    final end = addDays(start, 7);
     return history.where((r) => !r.isMind && !r.at.isBefore(start) && r.at.isBefore(end)).toList();
   }
 
   /// Haftanın her günü (Pzt=0) için seans yapıldı mı?
   List<bool> weekDays(DateTime anyDay) {
-    final start = weekStart(anyDay);
     final days = List<bool>.filled(7, false);
     for (final r in inWeek(anyDay)) {
-      days[r.at.difference(start).inDays.clamp(0, 6)] = true;
+      days[r.at.weekday - 1] = true;
     }
     return days;
   }
@@ -1119,15 +1152,15 @@ class BodyProgress extends ChangeNotifier {
 
   /// Haftanın yaklaşık enerjisi: yalnız antrenman kayıtları (nefes kcal saymaz).
   int kcalInWeek(DateTime anyDay) {
-    final start = DateTime(anyDay.year, anyDay.month, anyDay.day).subtract(Duration(days: anyDay.weekday - 1));
-    final end = start.add(const Duration(days: 7));
+    final start = weekStart(anyDay);
+    final end = addDays(start, 7);
     return history.where((r) => !r.isMind && !r.at.isBefore(start) && r.at.isBefore(end)).fold<int>(0, (s, r) => s + (r.kcal ?? 0));
   }
 
   /// Bu haftanın nefes kayıtları (haftalık antrenman hedefine sayılmaz).
   List<SessionRecord> mindInWeek(DateTime anyDay) {
     final start = weekStart(anyDay);
-    final end = start.add(const Duration(days: 7));
+    final end = addDays(start, 7);
     return history.where((r) => r.isMind && !r.at.isBefore(start) && r.at.isBefore(end)).toList();
   }
 
@@ -1153,10 +1186,10 @@ class BodyProgress extends ChangeNotifier {
   int weeksStreak(int weeklyGoal, DateTime now) {
     var streak = 0;
     var cursor = weekStart(now);
-    if (inWeek(cursor).length < weeklyGoal) cursor = cursor.subtract(const Duration(days: 7));
+    if (inWeek(cursor).length < weeklyGoal) cursor = addDays(cursor, -7);
     while (inWeek(cursor).length >= weeklyGoal && weeklyGoal > 0) {
       streak++;
-      cursor = cursor.subtract(const Duration(days: 7));
+      cursor = addDays(cursor, -7);
       if (streak > 520) break;
     }
     return streak;

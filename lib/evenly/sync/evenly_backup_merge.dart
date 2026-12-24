@@ -12,10 +12,10 @@ library;
 
 import '../access/free_tier.dart';
 
-const progressHistoryCap = 500;
+const progressHistoryCap = 1200;
 const coachCap = 100;
 const checkpointCap = 60;
-const exerciseLogCap = 1200;
+const exerciseLogCap = 2000;
 
 DateTime? _time(dynamic v) => v is String ? DateTime.tryParse(v) : null;
 int _ms(dynamic v) => _time(v)?.millisecondsSinceEpoch ?? 0;

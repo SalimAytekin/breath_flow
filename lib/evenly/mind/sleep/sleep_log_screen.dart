@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/calendar.dart';
 import '../../../models/sleep_entry.dart';
 import '../../../providers/user_preferences_provider.dart';
 import '../../glass/evenly_glass.dart';
@@ -129,7 +130,7 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
           ),
           if (crossesMidnight(_bed, _wake))
             Text(
-              'ev.sleep.midnightNote'.tr(args: [dayLabel(context, _date), dayLabel(context, _date.add(const Duration(days: 1)))]),
+              'ev.sleep.midnightNote'.tr(args: [dayLabel(context, _date), dayLabel(context, addDays(_date, 1))]),
               style: GlassType.soft,
             ),
           const SizedBox(height: 30),

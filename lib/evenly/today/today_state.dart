@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/calendar.dart';
 import '../../features/body/application/body_state.dart';
 import '../../features/body/domain/coach_messages.dart';
 
@@ -104,7 +105,7 @@ bool missedThisWeek(BodyProgress p, List<int> weekdays, DateTime now) {
   for (final wd in weekdays) {
     if (wd >= now.weekday) continue;
     final idx = wd - 1;
-    if (idx >= 0 && idx < 7 && !days[idx] && !start.add(Duration(days: idx)).isAfter(now)) return true;
+    if (idx >= 0 && idx < 7 && !days[idx] && !addDays(start, idx).isAfter(now)) return true;
   }
   return false;
 }

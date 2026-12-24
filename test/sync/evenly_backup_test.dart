@@ -65,9 +65,9 @@ void main() {
       expect(m['active'], 'new');
     });
 
-    test('geçmiş 500 kayıtla, Koç 100 kayıtla sınırlı', () {
-      final local = [for (var i = 0; i < 400; i++) j(session(DateTime(2026, 1, 1).add(Duration(hours: i))))];
-      final remote = [for (var i = 400; i < 700; i++) j(session(DateTime(2026, 1, 1).add(Duration(hours: i))))];
+    test('geçmiş 1200 kayıtla, Koç 100 kayıtla sınırlı', () {
+      final local = [for (var i = 0; i < 700; i++) j(session(DateTime(2026, 1, 1).add(Duration(hours: i))))];
+      final remote = [for (var i = 700; i < 1300; i++) j(session(DateTime(2026, 1, 1).add(Duration(hours: i))))];
       final m = mergeProgress({'history': local}, {'history': remote});
       expect((m['history'] as List), hasLength(progressHistoryCap));
       final coach = [for (var i = 0; i < 150; i++) {'ex': 'squat', 'at': DateTime(2026, 1, 1).add(Duration(hours: i)).toIso8601String(), 's': {}}];

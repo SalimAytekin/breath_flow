@@ -1,3 +1,5 @@
+import '../core/calendar.dart';
+
 class SleepEntry {
   final DateTime date;
   final DateTime bedTime;
@@ -24,7 +26,7 @@ class SleepEntry {
   Duration get actualSleep {
     if (wakeTime.isBefore(bedTime)) {
       // Ertesi gün uyandıysa
-      final nextDayWake = wakeTime.add(const Duration(days: 1));
+      final nextDayWake = addDays(wakeTime, 1);
       return nextDayWake.difference(bedTime);
     }
     return wakeTime.difference(bedTime);

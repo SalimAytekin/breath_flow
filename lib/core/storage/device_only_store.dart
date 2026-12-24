@@ -77,21 +77,32 @@ class DeviceOnlyStore {
 
   /// [value] null ise dosya silinir. Başarılıysa true.
   /// Yazım önce geçici dosyaya, sonra yeniden adlandırma (yarım dosya kalmaz).
-  static Future<bool> writeJson(String name, Object? value) async {
+  /// Aynı dosyaya art arda gelen yazmalar sıraya girer: geçici dosya karışmaz,
+  /// son yazılan son kalır.
+  static Future<bool> writeJson(String name, Object? value) {
+    final text = value == null ? null : jsonEncode(value);
+    final next = (_writes[name] ?? Future.value(true)).then((_) => _write(name, text));
+    _writes[name] = next;
+    return next;
+  }
+
+  static final _writes = <String, Future<bool>>{};
+
+  static Future<bool> _write(String name, String? text) async {
     try {
       if (memory != null) {
-        value == null ? memory!.remove('$name.json') : memory!['$name.json'] = jsonEncode(value);
+        text == null ? memory!.remove('$name.json') : memory!['$name.json'] = text;
         return true;
       }
       final d = await dir();
       if (d == null) return false;
       final f = File('${d.path}/$name.json');
-      if (value == null) {
+      if (text == null) {
         if (f.existsSync()) await f.delete();
         return true;
       }
       final tmp = File('${f.path}.tmp');
-      await tmp.writeAsString(jsonEncode(value), flush: true);
+      await tmp.writeAsString(text, flush: true);
       await tmp.rename(f.path);
       return true;
     } catch (e) {
@@ -105,5 +116,6 @@ class DeviceOnlyStore {
     memory = memoryStore;
     _dir = null;
     _unavailable = false;
+    _writes.clear();
   }
 }

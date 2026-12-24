@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/calendar.dart';
 import '../../../models/journal_entry.dart';
 import '../../../models/sleep_entry.dart';
 import '../../../providers/journal_provider.dart';
@@ -71,7 +72,7 @@ String balanceText(Duration d) {
 String dayLabel(BuildContext context, DateTime d, {DateTime? now}) {
   final n = now ?? DateTime.now();
   if (SleepStats.sameDay(d, n)) return 'ev.sleep.today'.tr();
-  if (SleepStats.sameDay(d, n.subtract(const Duration(days: 1)))) return 'ev.sleep.yesterday'.tr();
+  if (SleepStats.sameDay(d, addDays(n, -1))) return 'ev.sleep.yesterday'.tr();
   return DateFormat.MMMEd(context.locale.languageCode).format(d);
 }
 

@@ -2,12 +2,14 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/calendar.dart';
 import '../../features/body/application/body_state.dart';
 import '../../features/body/data/body_content.dart';
 import '../../features/body/ui/body_labels.dart';
 import '../../features/coach/application/coach_history.dart';
 import '../access/evenly_access.dart';
 import '../glass/evenly_glass.dart';
+import '../mind/mind_catalog.dart';
 import '../theme/evenly_theme.dart';
 import '../widgets/ev_sheet.dart';
 import '../widgets/evenly_widgets.dart';
@@ -176,7 +178,7 @@ class HistoryRow extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(r.title, style: EvenlyText.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis),
+                Text(recordTitle(r), style: EvenlyText.bodyStrong, maxLines: 1, overflow: TextOverflow.ellipsis),
                 Text('${evDateTime(r.at, locale)} · $duration$kcal', style: EvenlyText.small),
               ],
             ),
@@ -191,6 +193,12 @@ class HistoryRow extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Nefes seansının adı seçili dilde; antrenmanlar kaydedildiği dilde kalır.
+String recordTitle(SessionRecord r) {
+  final e = r.ref == null ? null : MindCatalog.exercises().where((x) => x.type.name == r.ref).firstOrNull;
+  return e == null ? r.title : MindCatalog.shortName(e);
 }
 
 /// Tek seansın ayrıntısı; yalnız kayıtta olan değerler yazılır.
@@ -208,7 +216,7 @@ Future<void> showSessionSheet(BuildContext context, SessionRecord r, {bool showK
   ];
   return showEvSheet<void>(
     context,
-    title: r.title,
+    title: recordTitle(r),
     subtitle: '${DateFormat.yMMMMEEEEd(locale).format(r.at)}, ${DateFormat('HH:mm').format(r.at)}',
     builder:
         (_) => SingleChildScrollView(
@@ -272,7 +280,7 @@ class HistoryCalendar extends StatelessWidget {
                 Expanded(
                   child: Center(
                     child: Text(
-                      DateFormat('E', locale).format(weekStart.add(Duration(days: i))).characters.take(2).toString(),
+                      DateFormat('E', locale).format(addDays(weekStart, i)).characters.take(2).toString(),
                       style: GlassType.soft,
                     ),
                   ),

@@ -42,7 +42,7 @@ class _MindSummaryScreenState extends State<MindSummaryScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (!_mine) return;
         context.read<BodyProgress>().recordSession(
-          SessionRecord(at: DateTime.now(), title: widget.exercise.name, seconds: widget.seconds, exercises: 1, kind: SessionRecord.kindMind),
+          SessionRecord(at: DateTime.now(), title: widget.exercise.name, seconds: widget.seconds, exercises: 1, kind: SessionRecord.kindMind, ref: widget.exercise.type.name),
         );
       });
     }

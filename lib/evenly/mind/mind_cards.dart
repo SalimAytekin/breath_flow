@@ -194,7 +194,7 @@ class MindRecents extends StatelessWidget {
     final out = <BreathingExercise>[];
     for (final r in history) {
       if (!r.isMind) continue;
-      final e = all.where((x) => x.name == r.title).firstOrNull;
+      final e = all.where((x) => r.ref == null ? x.name == r.title : x.type.name == r.ref).firstOrNull;
       if (e != null && !out.contains(e)) out.add(e);
       if (out.length == 3) break;
     }

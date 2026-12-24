@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '../../../core/calendar.dart';
 import '../../../models/journal_entry.dart';
 import '../../../models/sleep_entry.dart';
 
@@ -33,11 +34,11 @@ class SleepStats {
   /// Tarihe göre yeniden eskiye.
   List<SleepEntry> get sorted => [...entries]..sort((a, b) => b.date.compareTo(a.date));
 
-  DateTime get weekStart => day(now).subtract(Duration(days: now.weekday - 1));
+  DateTime get weekStart => mondayOf(now);
 
   /// Pazartesiden bugüne her gün ve (varsa) kaydı.
   List<(DateTime, SleepEntry?)> get week => [
-    for (var i = 0; i < now.weekday; i++) (weekStart.add(Duration(days: i)), on(weekStart.add(Duration(days: i)))),
+    for (var i = 0; i < now.weekday; i++) (addDays(weekStart, i), on(addDays(weekStart, i))),
   ];
 
   List<SleepEntry> get _weekEntries => [
@@ -47,7 +48,7 @@ class SleepStats {
 
   List<SleepEntry> get _monthEntries => [
     for (var i = 0; i < 30; i++)
-      if (on(now.subtract(Duration(days: i))) case final e? when e.actualSleep > Duration.zero) e,
+      if (on(addDays(now, -i)) case final e? when e.actualSleep > Duration.zero) e,
   ];
 
   int get weekNights => _weekEntries.length;
@@ -102,7 +103,7 @@ bool crossesMidnight(TimeOfDay bed, TimeOfDay wake) => wake.hour * 60 + wake.min
 /// ve öğleden sonra girilen kayıt çoğunlukla dün geceye aittir.
 DateTime defaultSleepNight(DateTime now) {
   final d = DateTime(now.year, now.month, now.day);
-  return now.hour < 15 ? d.subtract(const Duration(days: 1)) : d;
+  return now.hour < 15 ? addDays(d, -1) : d;
 }
 
 /// Uyku kaydı girişi: eski `sleep_input_screen.dart` ile aynı kurallar.
@@ -118,7 +119,7 @@ class SleepInput {
   static Duration span(DateTime date, TimeOfDay bed, TimeOfDay wake) {
     final start = combine(date, bed);
     var end = combine(date, wake);
-    if (end.isBefore(start)) end = end.add(const Duration(days: 1));
+    if (end.isBefore(start)) end = addDays(end, 1);
     return end.difference(start);
   }
 

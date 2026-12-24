@@ -76,9 +76,6 @@ class SessionSummaryScreen extends StatefulWidget {
     this.stoppedForSafety = false,
   });
 
-  /// Bu kadar kısa seanslar geçmişe yazılmaz (yanlışlıkla başlatıp kapatma).
-  static const minRecordSeconds = 45;
-
   @override
   State<SessionSummaryScreen> createState() => _SessionSummaryScreenState();
 }
@@ -124,7 +121,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
   /// Bu seansla yeni kazanılan rozetler.
   List<MilestoneState> _newBadges = const [];
 
-  bool get _counts => widget.workSeconds >= SessionSummaryScreen.minRecordSeconds;
+  bool get _counts => widget.workSeconds >= ResumePoint.minRecordSeconds;
 
   /// Seans sonuna kadar yapıldı mı (ücretsiz hak ve kalori sayımı için).
   /// Erken bitirilen ya da güvenlik nedeniyle durdurulan seans tamamlanmış sayılmaz.
@@ -204,7 +201,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
           at: at,
           title: widget.session.title.of(evLang(context)),
           programId: widget.session.programId,
-          sessionIndex: widget.session.sessionIndex,
+          sessionIndex: _full ? widget.session.sessionIndex : stepIndex(widget.session, widget.completedItems),
           seconds: widget.seconds,
           exercises: widget.completedItems,
           kcal: _kcal(context.read<BodyProfile>().energyBasis),
@@ -221,6 +218,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
           await ResumeStore.instance.attachRecord(widget.resumeKey!, widget.mergeWith ?? at);
         }
         _recorded = true;
+        FirstWorkout.reportStage(progress);
         if (!mounted) return;
         await _saveLogs();
         if (!mounted) return;

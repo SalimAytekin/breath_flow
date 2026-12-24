@@ -156,6 +156,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     final journey = widget.session.programId == BodyProgress.journeyId;
     return [
       ...?widget.resume?.point.logs,
+      // İlk bölüm geçmişe yazılmadan kapandıysa oradaki ağrı işaretleri de kalır.
+      if (widget.resume case final r? when r.point.recordAt == null) ...r.point.discomfortLogs(_progress.journeyFrom),
       ...logsFromPlayer(
         _c,
         journey: widget.journey,
@@ -172,6 +174,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
 
   // Kapanırken (dispose) bağlam okunamaz; başta alınır.
   late final BodyProgress _progress;
+  late final BodyProfile _profile;
+  late final Map<String, Exercise> _library;
   late final bool _guest;
   late final bool _isWorkout;
 
@@ -245,7 +249,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     _progress = context.read<BodyProgress>();
     _guest = GuestMode.isGuest(context);
     _isWorkout = GuestMode.isWorkout(context, widget.session);
-    final profile = context.read<BodyProfile>();
+    final profile = _profile = context.read<BodyProfile>();
+    _library = context.read<BodyContent>().exercises;
     _voice = EvenlyVoice(enabled: profile.voiceGuide);
     _c = SessionPlayerController(
       items: widget.resume?.items ?? widget.session.items,
@@ -260,8 +265,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       ..addListener(_onChange);
     WakelockPlus.enable().catchError((_) {});
     _interruptions.start();
+    if (!ResumeStore.instance.loaded) ResumeStore.instance.load();
     if (widget.coach && SessionPlayerScreen.coachAvailable(widget.session)) _enableCoach();
-    AnalyticsService.instance.logScreenView('workout');
     if (widget.resume == null && _isWorkout) FirstWorkout.started(_progress, guest: _guest);
     _log('workout_start', {'items': widget.session.items.length, if (widget.resume != null) 'resumed': 1});
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -614,6 +619,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     if (_stoppedForSafety) return;
     final name = c.item.exercise.name.of(_lang);
     if (e == PlayerEvent.restStarted || e == PlayerEvent.sideSwitch || e == PlayerEvent.workStarted) _syncCoach();
+    // Her setin ardından yazılır: pil biterse ya da uygulama kapanırsa yapılan kaybolmaz.
+    if (e == PlayerEvent.restStarted || e == PlayerEvent.workStarted) _saveResume(auto: true);
     switch (e) {
       case PlayerEvent.workStarted:
         HapticFeedback.mediumImpact();
@@ -702,6 +709,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
         _saveResume();
       }
       _log('workout_complete', {
+        // 0: erken bitirildi. "Bitirme oranı" yalnız full = 1 ile hesaplanır.
+        'full': full ? 1 : 0,
         'duration_s': _c.totalSeconds,
         'work_s': _c.workSeconds,
         'completed': _c.completedItems,
@@ -752,19 +761,35 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   Future<void> _saveOpen() async => _navigated ? null : await _saveResume();
 
   /// Kalınan yeri cihaza yazar.
-  Future<void> _saveResume() async {
+  ///
+  /// Başka bir seansın bugün devam edilebilir kaydı, bu seans sürerken ezilmez
+  /// ([auto], kısa molalar); bu seans yarım kalırsa önce o geçmişe yazılır.
+  Future<void> _saveResume({bool auto = false}) async {
     final p = _mine ? _resumePoint() : null;
-    if (p != null) await ResumeStore.instance.save(p);
+    if (p == null) return;
+    final store = ResumeStore.instance, other = store.point(_library);
+    if (other != null && other.key != p.key) {
+      final waiting = resumeModeFor(other, DateTime.now()) != ResumeMode.none;
+      if (waiting && (auto || p.items.length < ResumePoint.minItems)) return;
+      final old = store.settle(_progress, _library, basis: _profile.energyBasis, lang: _lang, force: true);
+      await Future.wait([store.save(p), old]);
+      return;
+    }
+    await store.save(p);
   }
 
-  /// Şu an bırakılırsa saklanacak nokta (tek hareket denemeleri ve kısa molalar için null).
+  /// Şu an bırakılırsa saklanacak nokta.
   ResumePoint? _resumePoint() {
-    if (_stoppedForSafety || widget.session.items.length < ResumePoint.minItems || _c.items.isEmpty) return null;
+    if (_stoppedForSafety || _c.items.isEmpty) return null;
     final run = widget.resume;
     final idx = run == null ? _c.itemIndex : run.sourceItem(_c.itemIndex);
     // Devamda başa eklenen ısınma asıl seansa sayılmaz.
     final items = run == null ? List<BuiltItem>.of(_c.items) : _mergedItems(run);
     if (idx >= items.length) return null;
+    final closed = [
+      for (final l in _logs(before: _c.itemIndex))
+        if (!l.discomfort) l,
+    ];
     return ResumePoint(
       key: _resumeKey,
       programId: widget.session.programId,
@@ -780,10 +805,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       lowEnergy: widget.lowEnergy,
       savedAt: DateTime.now(),
       recordAt: run?.point.recordAt,
-      logs: [
-        for (final l in _logs(before: _c.itemIndex))
-          if (!l.discomfort) l,
-      ],
+      logs: closed,
+      open: _logs(before: _c.itemIndex + 1).where((l) => l.exerciseId == _c.item.exercise.id && l.setsDone > 0 && !l.discomfort && !closed.any((x) => x.exerciseId == l.exerciseId)).firstOrNull,
     );
   }
 
@@ -845,7 +868,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     final work = (widget.resume?.point.workSeconds ?? 0) + _c.workSeconds;
     final point = _resumePoint();
     return [
-      (work >= SessionSummaryScreen.minRecordSeconds ? 'ev.player.endSaved' : 'ev.player.endShort').tr(),
+      (work >= ResumePoint.minRecordSeconds ? 'ev.player.endSaved' : 'ev.player.endShort').tr(),
       if (point != null && ResumeRun.build(point, DateTime.now()) != null) 'ev.player.endKept'.tr(),
     ].join(' ');
   }

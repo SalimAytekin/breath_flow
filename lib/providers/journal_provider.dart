@@ -86,9 +86,12 @@ class JournalProvider extends ChangeNotifier {
       final entriesJson = prefs.getStringList('journal_entries') ?? [];
       
       _entries = entriesJson.map((jsonString) {
-        final json = jsonDecode(jsonString);
-        return JournalEntry.fromJson(json);
-      }).toList();
+        try {
+          return JournalEntry.fromJson(jsonDecode(jsonString));
+        } catch (_) {
+          return null; // bozuk tek kayıt kalanını düşürmez
+        }
+      }).whereType<JournalEntry>().toList();
       
       if (prefs.getBool(_legacyMigratedKey) != true) {
         if (_migrateLegacy(prefs.getString(legacyKey))) await _saveEntries();
@@ -150,11 +153,7 @@ class JournalProvider extends ChangeNotifier {
       await _saveEntries();
       
       // Analytics
-      await AnalyticsService.instance.logEvent('journal_entry_added', {
-        'mood': entry.mood,
-        'has_note': entry.note.isNotEmpty.toString(),
-        'has_dream': entry.dream.isNotEmpty.toString(),
-      });
+      await AnalyticsService.instance.logEvent('journal_entry_added', const {}); // içerik gönderilmez
       
       // 🔄 Firestore'a yalnız bu kaydı yaz
       _sync.pushValue(entry);
@@ -178,9 +177,7 @@ class JournalProvider extends ChangeNotifier {
       await _saveEntries();
       
       // Analytics
-      await AnalyticsService.instance.logEvent('journal_entry_deleted', {
-        'deleted_date': date.toIso8601String(),
-      });
+      await AnalyticsService.instance.logEvent('journal_entry_deleted', const {});
       
       // 🔄 Hesaptaki kaydı "silindi" olarak işaretle (diğer cihazlar da öğrenir)
       _sync.pushDeleted(date);
