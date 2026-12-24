@@ -46,7 +46,7 @@ Not edildi (24 Aralık 2026). Düzeltmeler ve yayın bitmeden başlanmaz.
 
 | # | İş | Önce ne gerekir |
 |---|---|---|
-| 23 | Paylaşılabilir gelişim kartı ("8 haftada 8 → 14 şınav") | Yapılan tekrarın gerçekten kaydedilmesi |
+| 23 | Paylaşılabilir gelişim kartı ("8 haftada 8 → 14 şınav") | Hazır: yapılan tekrar artık kaydediliyor |
 | 24 | Arkadaşla kameralı şınav yarışması | Kameranın farklı kişilerle doğrulanması |
 | 25 | Arkadaş listesi ve sosyal akış | Yeterli sayıda etkin kullanıcı |
 
@@ -64,6 +64,18 @@ Hiçbiri uygulanmadı.
 | V-4 | Uyku ve günlüğün telefonun kendi yedeğine girebilmesi (Y5) | Girebilir | Ölçüler gibi yedeksiz depoya taşı |
 | V-5 | Favoriler ve eski tercihler internetsiz değiştirilip çıkılırsa (Y6) | Kaybolabilir | Uyku ve günlükteki çözüm |
 | V-6 | Premium teklifinin "gösterildi" bilgisi telefon başına (Y3) | İkinci kişi teklifi görmeyebilir | Premium kuralı; senin kararın |
+
+### İlerleme kuralları (fizyoterapist)
+
+Gerçek tekrar ve kilo artık kaydediliyor; motorun ilerleme kuralları değişmedi. Öneriler:
+
+| # | Konu | Bugün | Öneri |
+|---|---|---|---|
+| İ1 | Hedeften fazlasını yapan | Sonraki hedef yine 1–2 tekrar artar | Hedef, yaptığı sayıdan başlasın (hareketin üst sınırını geçmeden) |
+| İ2 | "Kolaydı" cevabı | "Tam kararındaydı" ile aynı; hiçbir şeyi değiştirmez | Hedefi tamamladıysa artış iki katı olsun; tek başına seviye atlatmasın |
+| İ3 | Ekipmansız zor harekete geçiş | Hazır olsa da programın sonraki dönemini bekler | Harekete hazır olan beklemeden geçsin; ilk 4 hafta yeni başlayan, 14 gün içinde ağrı ve temkinli mod hariç |
+| İ4 | Daha zoru olmayan hareketler (yavaş squat, tek bacak köprü, sandalye dips, havluyla çekiş, eğilme) | Üst sınırda takılır; bazen bir set eklenir | Sırayla: 20 tekrara kadar, sonra 3 saniyede iniş, sonra altta 1 saniye bekleme |
+| İ5 | Dambıl kilosu | "Bir üst ağırlığı dene" der, kaç kilo olduğunu bilmez | Evdeki dambıllar bir kez sorulsun; "Bugün 12 kg ile dene" desin, tekrar aralığın altından başlasın |
 
 ### Klinik (fizyoterapist)
 
@@ -120,6 +132,11 @@ Hiçbiri uygulanmadı.
 | O11 | İkisi | Uçak modunda günlük yaz → çıkış → dört başka hesapla gir ve çık → ilk hesap | Günlük geri gelir |
 
 ## Tamamlananlar
+
+**24 Aralık 2026**
+- [x] Gerçek takip, bütün antrenmanlarda: ana hareketlerde seti kişi bitirir, yaptığı tekrar ve kilo set set yazılır, "Geçen sefer" gösterilir; eski kayıtlar olduğu gibi okunur
+- [x] Ağırlık tavsiyesi ("bir üst ağırlığı dene") artık doğru günde, setten önce görünür; önceden seans bitince çıkıyordu
+- [x] Üst vücut gününün fotoğrafı şınav fotoğrafı
 
 **23 Aralık 2026**
 - [x] Onaylanan 87 Türkçe hareket adı; eski adlarla arama sürüyor
