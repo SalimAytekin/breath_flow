@@ -113,6 +113,12 @@ Future<void> _tap(WidgetTester t, String text) async {
   await t.pump(const Duration(milliseconds: 600));
 }
 
+/// İlk set başlar, kişi "Bitti" der: set arası dinlenme.
+Future<void> _toRest(WidgetTester t) async {
+  await _wait(t, 6);
+  await _tap(t, 'ev.player.doneSet'.tr());
+}
+
 Future<void> _pause(WidgetTester t) async {
   await t.tap(find.byIcon(Icons.close_rounded).first);
   await t.pump();
@@ -264,9 +270,7 @@ void main() {
 
   testWidgets('dinlenmede, alternatifler varken değiştirme penceresi geri tuşuyla kapanırsa duraklatmaya dönülür', (t) async {
     await _open(t, journey: true);
-    for (var i = 0; i < 150 && find.text('ev.player.rest'.tr()).evaluate().isEmpty; i++) {
-      await t.pump(const Duration(seconds: 1));
-    }
+    await _toRest(t);
     expect(find.text('ev.player.rest'.tr()), findsWidgets);
     await _pause(t);
     await _tap(t, 'ev.swap.title'.tr());
@@ -291,9 +295,7 @@ void main() {
     },
     'dinlenme': (t) async {
       await _open(t, journey: true);
-      for (var i = 0; i < 150 && find.text('ev.player.rest'.tr()).evaluate().isEmpty; i++) {
-        await t.pump(const Duration(seconds: 1));
-      }
+      await _toRest(t);
       expect(find.text('ev.player.rest'.tr()), findsWidgets);
     },
     'taraf değişimi': (t) async {

@@ -233,7 +233,7 @@ void main() {
     expect(gauge().value, closeTo(reps / 12, 1e-9));
     expect(find.text('$reps'), findsOneWidget);
     expect(find.text('/ 12'), findsOneWidget);
-    expect(find.text('ev.player.paced'.tr()), findsOneWidget, reason: 'sayımın tempo olduğu yazmalı');
+    expect(find.text('ev.player.pacedUser'.tr()), findsOneWidget, reason: 'sayımın tempo olduğu yazmalı');
 
     await _tap(t, 'ev.player.doneSet'.tr());
     expect(find.byType(PlayerGauge), findsNothing, reason: 'dinlenmede dikey çubuk yok');

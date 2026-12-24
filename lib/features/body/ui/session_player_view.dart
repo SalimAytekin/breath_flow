@@ -10,10 +10,15 @@ import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../models/breathing_exercise.dart';
 import '../application/session_player_controller.dart';
+import '../domain/set_tracking.dart';
 import 'body_labels.dart';
 import 'player_gauges.dart';
 import 'player_picture.dart';
+import 'set_entry.dart';
 import 'package:breathe_flow/evenly/widgets/word_text.dart';
+
+/// Ağırlık penceresini açar; `done`: az önce biten setin ağırlığı.
+typedef OpenLoad = void Function({bool done});
 
 /// Kamerasız antrenman oynatıcısı (yalnız görünüm). Süre, tekrar, ses ve
 /// duraklatma kuralları [SessionPlayerController] ile oynatıcı ekranındadır.
@@ -32,6 +37,7 @@ class SessionPlayerView extends StatefulWidget {
   final VoidCallback onPause;
   final VoidCallback onVoice;
   final VoidCallback onCoach;
+  final OpenLoad? onLoad;
 
   /// Üstteki "Adım x / y": oynatıcıdaki sıradan asıl seanstaki yere. Yarım
   /// seansa devamda numaralar asıl seansınkidir (ör. 3/8, 1/6 değil).
@@ -46,6 +52,7 @@ class SessionPlayerView extends StatefulWidget {
     required this.onPause,
     required this.onVoice,
     required this.onCoach,
+    this.onLoad,
     this.stepOf,
   });
 
@@ -95,9 +102,9 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
           child: _Appear(
             key: ValueKey(scene),
             child: switch (scene) {
-              'rest' => _Rest(c: c, lang: widget.lang, total: _total),
+              'rest' => _Rest(c: c, lang: widget.lang, total: _total, onLoad: widget.onLoad),
               'breath' => _Breath(c: c, lang: widget.lang, steps: steps!),
-              _ => _Move(c: c, lang: widget.lang),
+              _ => _Move(c: c, lang: widget.lang, onLoad: widget.onLoad),
             },
           ),
         ),
@@ -117,7 +124,11 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
             onPause: widget.onPause,
             // Ses hareket sırasında panelde, dinlenmede (+15 varken) üst çubuktadır.
             left: rest ? PlayerAction('ev.player.plus15'.tr(), () => c.addRest(15)) : PlayerAction.sound(on: widget.voiceOn, onTap: widget.onVoice),
-            right: PlayerAction(work ? (c.isReps ? 'ev.player.doneSet'.tr() : 'ev.player.skip'.tr()) : 'ev.player.startNow'.tr(), c.skip),
+            right: PlayerAction(
+              work ? (c.isReps ? 'ev.player.doneSet'.tr() : 'ev.player.skip'.tr()) : 'ev.player.startNow'.tr(),
+              c.skip,
+              primary: work && c.userEnds,
+            ),
           ),
         ),
       ],
@@ -141,10 +152,12 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Builder(builder: (_) {
-                  final (n, of) = widget.stepOf?.call(c.itemIndex) ?? (c.itemIndex + 1, c.items.length);
-                  return Text('ev.player.step'.tr(args: ['$n', '$of']), style: GlassType.strong(16));
-                }),
+                Builder(
+                  builder: (_) {
+                    final (n, of) = widget.stepOf?.call(c.itemIndex) ?? (c.itemIndex + 1, c.items.length);
+                    return Text('ev.player.step'.tr(args: ['$n', '$of']), style: GlassType.strong(16));
+                  },
+                ),
                 Text('ev.block.${c.item.block.name}'.tr(), style: EvenlyText.small.copyWith(color: GlassColors.textSoft)),
               ],
             ),
@@ -177,10 +190,11 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
   }
 }
 
-/// "Set 2 / 3 · 1. taraf". Tek setlik, tek taraflı harekette boştur: hedef zaten sayaçta.
-String playerSetLine(SessionPlayerController c) => [
+/// "Set 2 / 3 · 1. taraf · 10 kg". Tek setlik, tek taraflı harekette boştur: hedef zaten sayaçta.
+String playerSetLine(SessionPlayerController c, String lang) => [
   if (c.item.sets > 1) 'ev.player.setOf'.tr(args: ['${c.setIndex + 1}', '${c.item.sets}']),
   if (c.item.dosage.perSide) 'ev.player.side'.tr(args: ['${c.side + 1}']),
+  if (c.phase == PlayerPhase.work && c.load != null) kgLabel(c.load!, lang),
 ].join(' · ');
 
 /// İkincil bilgi (set, taraf, birim).
@@ -346,10 +360,57 @@ class _MoveLayout extends MultiChildLayoutDelegate {
 const playerStudio = Color(0xFF7A9F8B); // stüdyonun gri zemini ve duvarı bununla çarpılır
 const _studioRest = Color(0xFF496F5F);
 
+/// "Geçen sefer: 10 kg × 9": yalnız gerçek sonucu yazılmış harekette.
+class _LastTime extends StatelessWidget {
+  final String? text;
+  final double height;
+  const _LastTime(this.text, this.height);
+
+  @override
+  Widget build(BuildContext context) =>
+      text == null
+          ? const SizedBox.shrink()
+          : FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              'ev.player.lastTime'.tr(args: [text!]),
+              style: GlassType.strong(_paceSize(height)).copyWith(color: GlassColors.mintText, height: 1.3),
+              maxLines: 1,
+            ),
+          );
+}
+
+/// Hareketten önce ağırlık: seçili kilo ve (varsa) bugünkü tavsiye.
+class _Load extends StatelessWidget {
+  final SessionPlayerController c;
+  final String lang;
+  final OpenLoad? onLoad;
+  const _Load({required this.c, required this.lang, this.onLoad});
+
+  @override
+  Widget build(BuildContext context) {
+    final advice = c.setIndex == 0 ? c.loadAdvice?.call(c.item.exercise) : null;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        LoadChip(kg: c.load, lang: lang, onTap: onLoad == null ? null : () => onLoad!()),
+        if (advice != null) ...[
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text('ev.load.$advice'.tr(), style: GlassType.strong(15).copyWith(color: GlassColors.amber, height: 1.25), maxLines: 1),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
 class _Move extends StatelessWidget {
   final SessionPlayerController c;
   final String lang;
-  const _Move({required this.c, required this.lang});
+  final OpenLoad? onLoad;
+  const _Move({required this.c, required this.lang, this.onLoad});
 
   @override
   Widget build(BuildContext context) {
@@ -361,7 +422,8 @@ class _Move extends StatelessWidget {
         final h = box.maxHeight;
         final big = (h * 0.165).clamp(56.0, 118.0);
         final gap = (h * 0.013).clamp(2.0, 12.0);
-        final name = ex.name.of(lang), set = playerSetLine(c);
+        final name = ex.name.of(lang), set = playerSetLine(c, lang);
+        final last = c.userEnds ? lastSetLabel(c.lastTime?.call(ex), c.setIndex, lang) : null;
         return CustomMultiChildLayout(
           delegate: _MoveLayout(ex.id, 36),
           children: [
@@ -415,10 +477,24 @@ class _Move extends StatelessWidget {
                   if (reps)
                     FittedBox(
                       fit: BoxFit.scaleDown,
-                      child: Text(c.cameraReps ? 'ev.player.coachCounting'.tr() : 'ev.player.paced'.tr(), style: _info(_paceSize(h)), maxLines: 1),
+                      child: Text(
+                        (c.cameraReps
+                                ? 'ev.player.coachCounting'
+                                : c.targetMet
+                                ? 'ev.player.targetMet'
+                                : (c.userEnds ? 'ev.player.pacedUser' : 'ev.player.paced'))
+                            .tr(),
+                        style: c.targetMet ? _info(_paceSize(h)).copyWith(color: GlassColors.mintText) : _info(_paceSize(h)),
+                        maxLines: 1,
+                      ),
                     ),
-                  SizedBox(height: gap),
-                  _Cue(ex.cue.of(lang), h),
+                  _LastTime(last, h),
+                  if (!work && tracksLoad(ex)) ...[SizedBox(height: gap * 0.6), _Load(c: c, lang: lang, onLoad: onLoad)],
+                  // Hazırlıkta ağırlık düğmesi varsa ve yer darsa ipucu hareket başlayınca görünür.
+                  if (work || !tracksLoad(ex) || (h >= 600 && MediaQuery.textScalerOf(context).scale(10) <= 12)) ...[
+                    SizedBox(height: gap),
+                    _Cue(ex.cue.of(lang), h),
+                  ],
                   // Uyarlama notu bir kez, hareket başlamadan görünür.
                   if (it.adaptedFrom != null && !work) ...[
                     SizedBox(height: gap * 0.4),
@@ -436,7 +512,7 @@ class _Move extends StatelessWidget {
   static double _ahead(int done, int total, int by) => total <= 0 ? 0 : math.min(1, (done + by) / total);
 }
 
-enum _RestSlot { title, ring, picture, info }
+enum _RestSlot { title, ring, entry, picture, info }
 
 /// Dört öğe arasındaki boşluklar eşittir; görsel kişiyi tam genişlikte gösterecek kadar
 /// yer alır, yer darsa en son o küçülür.
@@ -450,20 +526,27 @@ class _RestLayout extends MultiChildLayoutDelegate {
     final wide = BoxConstraints(maxWidth: size.width - 40, maxHeight: size.height);
     final title = layoutChild(_RestSlot.title, wide), info = layoutChild(_RestSlot.info, wide);
     layoutChild(_RestSlot.ring, BoxConstraints.tight(Size.square(ring)));
-    final free = size.height - title.height - info.height - ring;
+    final entry = hasChild(_RestSlot.entry) ? layoutChild(_RestSlot.entry, wide.tighten(width: size.width - 40)).height : 0.0;
+    final free = size.height - title.height - info.height - ring - entry;
     final least = math.min(12.0, size.height * 0.014);
     final figure = PlayerPicture.figureHeight(exercise, size.width);
     // Alçak pozlarda üstte biraz nefes payı, ayakta duranlarda yalnız kişi.
     final want = math.min(math.max(figure, math.min(figure * 1.2, size.width * 0.5)), PlayerPicture.fullHeight(exercise, size.width));
-    final pic = math.max(0.0, math.min(want, free - least * 4));
+    var pic = math.max(0.0, math.min(want, free - least * (entry > 0 ? 5 : 4)));
+    // Seçilemeyecek kadar küçük kalan görsel hiç çizilmez; yer boşluklara kalır.
+    if (pic < 44) pic = 0;
     layoutChild(_RestSlot.picture, BoxConstraints.tight(Size(size.width, pic)));
     // Başlık halkaya, bilgi görsele aittir: o aralıklar daha dar.
-    final gap = (free - pic) / 4.4;
+    final gap = (free - pic) / (entry > 0 ? 5.4 : 4.4);
     var y = gap * 0.5;
     positionChild(_RestSlot.title, Offset((size.width - title.width) / 2, y));
     y += title.height + gap * 0.9;
     positionChild(_RestSlot.ring, Offset((size.width - ring) / 2, y));
-    y += ring + gap * 1.2;
+    y += ring + gap * (entry > 0 ? 1 : 1.2);
+    if (entry > 0) {
+      positionChild(_RestSlot.entry, Offset(20, y));
+      y += entry + gap * 1.2;
+    }
     positionChild(_RestSlot.picture, Offset(0, y));
     y += pic + gap * 0.9;
     positionChild(_RestSlot.info, Offset((size.width - info.width) / 2, y));
@@ -477,7 +560,8 @@ class _Rest extends StatelessWidget {
   final SessionPlayerController c;
   final String lang;
   final int total;
-  const _Rest({required this.c, required this.lang, required this.total});
+  final OpenLoad? onLoad;
+  const _Rest({required this.c, required this.lang, required this.total, this.onLoad});
 
   @override
   Widget build(BuildContext context) {
@@ -487,7 +571,14 @@ class _Rest extends StatelessWidget {
       builder: (context, box) {
         final h = box.maxHeight, w = box.maxWidth;
         final small = h < 520;
-        final ring = math.min(w * 0.47, h * (small ? 0.26 : 0.29)).clamp(100.0, 230.0);
+        final done = c.editable;
+        // Kısa ekranda sonuç satırına yer açmak için "Dinlen" halkanın içine girer.
+        final tight = small && done != null;
+        // Az önceki setin sonucu da sığsın diye halka biraz küçülür.
+        final ring = math.min(w * 0.47, h * (small ? 0.26 : 0.29) * (done == null ? 1 : 0.82)).clamp(88.0, 230.0);
+        final next = done == null || !identical(done.$1, it);
+        final last = userEndsSet(it) ? (next ? c.lastTime?.call(it.exercise) : null) : null;
+        final lastText = last == null ? null : resultsLabel(last, lang);
         final name = '${'ev.player.next'.tr()}: ${it.exercise.name.of(lang)}';
         return CustomMultiChildLayout(
           delegate: _RestLayout(it.exercise.id, ring),
@@ -495,11 +586,14 @@ class _Rest extends StatelessWidget {
             LayoutId(id: _RestSlot.picture, child: PlayerPicture(exercise: it.exercise, tint: _studioRest, animate: !c.paused)),
             LayoutId(
               id: _RestSlot.title,
-              child: Text(
-                'ev.player.rest'.tr(),
-                style: EvenlyText.display.copyWith(fontSize: (h * 0.056).clamp(24.0, 38.0)),
-                textAlign: TextAlign.center,
-              ),
+              child:
+                  tight
+                      ? const SizedBox.shrink()
+                      : Text(
+                        'ev.player.rest'.tr(),
+                        style: EvenlyText.display.copyWith(fontSize: (h * 0.056).clamp(24.0, 38.0)),
+                        textAlign: TextAlign.center,
+                      ),
             ),
             LayoutId(
               id: _RestSlot.ring,
@@ -514,13 +608,42 @@ class _Rest extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         PlayerNumber(playerClock(c.remaining), ring * 0.44),
-                        if (c.remaining < 60) Text(playerSecondsUnit(), style: _info(ring * 0.12)),
+                        if (tight)
+                          Text('ev.player.rest'.tr(), style: _info(ring * 0.15))
+                        else if (c.remaining < 60)
+                          Text(playerSecondsUnit(), style: _info(ring * 0.12)),
                       ],
                     ),
                   ),
                 ),
               ),
             ),
+            if (done != null)
+              LayoutId(
+                id: _RestSlot.entry,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        'ev.player.justDone'.tr(args: [done.$1.exercise.name.of(lang), '${done.$2 + 1}']),
+                        style: GlassType.strong(small ? 15 : 17).copyWith(height: 1.25),
+                        maxLines: 1,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    SetEntry(
+                      exercise: done.$1.exercise,
+                      dosage: done.$1.dosage,
+                      result: done.$3,
+                      lang: lang,
+                      onChanged: (r) => c.editLastSet(amount: r.amount, kg: r.kg),
+                      onTypeKg: onLoad == null ? null : () => onLoad!(done: true),
+                    ),
+                  ],
+                ),
+              ),
             LayoutId(
               id: _RestSlot.info,
               child: Column(
@@ -528,15 +651,19 @@ class _Rest extends StatelessWidget {
                 children: [
                   _Name(name, small ? 20 : (name.length <= 24 ? 26 : 23)),
                   const SizedBox(height: 3),
-                  Text(
-                    [
-                      dosageLabel(it.dosage),
-                      if (it.sets > 1) 'ev.player.setOf'.tr(args: ['${c.setIndex + 1}', '${it.sets}']),
-                    ].join(' · '),
-                    style: _info(small ? 17 : 18),
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
+                  FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: Text(
+                      [
+                        dosageLabel(it.dosage),
+                        if (it.sets > 1) 'ev.player.setOf'.tr(args: ['${c.setIndex + 1}', '${it.sets}']),
+                      ].join(' · '),
+                      style: _info(small ? 17 : 18),
+                      maxLines: 1,
+                    ),
                   ),
+                  _LastTime(lastText, h),
+                  if (next && tracksLoad(it.exercise)) ...[const SizedBox(height: 6), _Load(c: c, lang: lang, onLoad: onLoad)],
                   if (it.adaptedFrom != null)
                     Text('ev.plan.adaptedFrom'.tr(args: [it.adaptedFrom!.name.of(lang)]), style: _info(13), textAlign: TextAlign.center),
                 ],
@@ -573,7 +700,7 @@ class _Breath extends StatelessWidget {
               SizedBox(height: h * 0.012),
               _Name(name, math.min(34, _nameSize(name, h))),
               if (it.sets > 1 || it.dosage.perSide)
-                FittedBox(fit: BoxFit.scaleDown, child: Text(playerSetLine(c), style: _setStyle(h), textAlign: TextAlign.center, maxLines: 1)),
+                FittedBox(fit: BoxFit.scaleDown, child: Text(playerSetLine(c, lang), style: _setStyle(h), textAlign: TextAlign.center, maxLines: 1)),
               Expanded(
                 child: LayoutBuilder(
                   builder:
@@ -623,7 +750,10 @@ class PlayerAction {
   final IconData? icon;
   final String? hint;
   final bool? on;
-  const PlayerAction(this.label, this.onTap, {this.icon, this.hint, this.on});
+
+  /// Şu an beklenen asıl eylem ("Bitti"): dolu görünür.
+  final bool primary;
+  const PlayerAction(this.label, this.onTap, {this.icon, this.hint, this.on, this.primary = false});
 
   factory PlayerAction.sound({required bool on, required VoidCallback onTap}) => PlayerAction(
     'ev.player.sound'.tr(),
@@ -645,7 +775,7 @@ class PlayerPanel extends StatelessWidget {
   const PlayerPanel({super.key, required this.onPause, required this.left, required this.right, this.paused = false});
 
   Widget _side(PlayerAction a) {
-    final color = a.on == false ? GlassColors.textSoft : EvenlyColors.text;
+    final color = a.on == false ? GlassColors.textSoft : (a.primary ? GlassColors.onMint : EvenlyColors.text);
     final text = WordText(a.label, style: GlassType.strong(18).copyWith(height: 1.2, color: color), textAlign: TextAlign.center, maxLines: 2);
     return EvPressable(
       child: Semantics(
@@ -654,19 +784,35 @@ class PlayerPanel extends StatelessWidget {
         label: a.hint,
         excludeSemantics: a.hint != null,
         onTap: a.hint != null ? a.onTap : null,
-        child: GlassTouch(
-          borderRadius: BorderRadius.circular(34),
-          onTap: a.onTap,
-          child: Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8),
-              child:
-                  a.icon == null
-                      ? text
-                      : FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Row(mainAxisSize: MainAxisSize.min, children: [Icon(a.icon, size: 26, color: color), const SizedBox(width: 8), text]),
-                      ),
+        child: DecoratedBox(
+          decoration:
+              a.primary
+                  ? BoxDecoration(
+                    borderRadius: BorderRadius.circular(34),
+                    gradient: const LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [GlassColors.mintTop, GlassColors.mintBottom],
+                    ),
+                  )
+                  : const BoxDecoration(),
+          child: GlassTouch(
+            borderRadius: BorderRadius.circular(34),
+            onTap: a.onTap,
+            child: Center(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 8),
+                child:
+                    a.icon == null
+                        ? text
+                        : FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [Icon(a.icon, size: 26, color: color), const SizedBox(width: 8), text],
+                          ),
+                        ),
+              ),
             ),
           ),
         ),
@@ -695,20 +841,31 @@ class PlayerPanel extends StatelessWidget {
                       key: const ValueKey('player-pause'),
                       width: 66,
                       height: 66,
+                      // Asıl eylem sağdaysa ("Bitti") duraklatma geri çekilir: tek dolu düğme olur.
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        gradient: const LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [GlassColors.mintTop, GlassColors.mintBottom],
-                        ),
+                        color: right.primary ? const Color(0x24EDF5EF) : null,
+                        gradient:
+                            right.primary
+                                ? null
+                                : const LinearGradient(
+                                  begin: Alignment.topCenter,
+                                  end: Alignment.bottomCenter,
+                                  colors: [GlassColors.mintTop, GlassColors.mintBottom],
+                                ),
                         border: Border.all(color: const Color(0x40FFFFFF)),
-                        boxShadow: const [BoxShadow(color: Color(0x40040A07), blurRadius: 10, offset: Offset(0, 4))],
+                        boxShadow: right.primary ? null : const [BoxShadow(color: Color(0x40040A07), blurRadius: 10, offset: Offset(0, 4))],
                       ),
                       child: GlassTouch(
                         borderRadius: BorderRadius.circular(33),
                         onTap: onPause,
-                        child: Center(child: Icon(paused ? Icons.play_arrow_rounded : Icons.pause_rounded, size: 42, color: GlassColors.onMint)),
+                        child: Center(
+                          child: Icon(
+                            paused ? Icons.play_arrow_rounded : Icons.pause_rounded,
+                            size: 42,
+                            color: right.primary ? EvenlyColors.text : GlassColors.onMint,
+                          ),
+                        ),
                       ),
                     ),
                   ),

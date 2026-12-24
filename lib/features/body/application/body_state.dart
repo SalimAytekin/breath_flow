@@ -512,7 +512,7 @@ class BodyProgress extends ChangeNotifier {
   /// Hareket bazında performans kaydı (eskiden yeniye, en çok [exerciseLogCap]).
   /// Hesap yedeğine rahatsızlık işareti olmadan girer; işaret yalnızca cihazda kalır.
   final List<ExerciseLog> exerciseLog = [];
-  static const exerciseLogCap = 600;
+  static const exerciseLogCap = 1200;
 
   /// Hareket tercihleri (değiştirme sistemi). Hesapta son değiştiren kazanır.
   ExercisePrefs exercisePrefs = const ExercisePrefs();
@@ -832,6 +832,26 @@ class BodyProgress extends ChangeNotifier {
     await _save();
   }
 
+  /// Bu hareketin gerçek sonucu yazılmış son kaydı ("geçen sefer"): hangi
+  /// antrenmanda yapıldığı fark etmez. Eski kayıtlarda yalnız ağırlık olabilir.
+  ExerciseLog? lastResult(String exerciseId) {
+    for (final l in exerciseLog.reversed) {
+      if (l.exerciseId == exerciseId && !l.skipped && !l.discomfort && (l.sets.isNotEmpty || l.loadKg != null)) return l;
+    }
+    return null;
+  }
+
+  /// Daha önce kullanılan ağırlıklar, en son kullanılan önce (hızlı seçim için).
+  List<double> recentLoads({int limit = 6, required bool Function(String exerciseId) where}) {
+    final out = <double>{};
+    for (final l in exerciseLog.reversed) {
+      if (!where(l.exerciseId)) continue;
+      out.addAll([...l.sets.reversed.map((s) => s.kg), l.loadKg].whereType<double>());
+      if (out.length >= limit) break;
+    }
+    return out.take(limit).toList();
+  }
+
   /// Yalnız cihazda duran sağlık kısmı: hesaba özel cihaz içi kasa için
   /// (bkz. PersonalPrefs). Hesaba gitmez.
   Map<String, dynamic> sensitiveForVault() => {
@@ -892,7 +912,8 @@ class BodyProgress extends ChangeNotifier {
             effort: switch (r.effort) { Effort.easy => ItemEffort.easy, Effort.hard => ItemEffort.hard, Effort.right => ItemEffort.right, null => null },
           ),
       ],
-      log: [for (final l in exerciseLog) if (inJourney(l.at)) l],
+      // Kendi seansları ve hazır programlar yolculuğun hesabını değiştirmez.
+      log: [for (final l in exerciseLog) if (!l.offPlan && inJourney(l.at)) l],
       prefs: exercisePrefs,
       checkpoints: journeyCheckpoints,
       startedAt: journeyAt,

@@ -7,6 +7,7 @@ import '../../../core/storage/device_only_store.dart';
 import '../../../core/storage/local_owner.dart';
 
 import '../domain/body_models.dart';
+import '../domain/journey_v2/performance.dart' show ExerciseLog;
 import '../domain/same_movement.dart';
 import '../domain/session_builder.dart';
 import 'session_player_controller.dart';
@@ -66,6 +67,10 @@ class ResumePoint {
   /// devam bitince aynı kayıt güncellenir (iki ayrı seans görünmez).
   final DateTime? recordAt;
 
+  /// Bitmiş hareketlerin gerçek sonuçları; henüz geçmişe yazılmadı (ör. uygulama
+  /// kapandı). Geçmişe yazılınca buradan silinir ([ResumeStore.attachRecord]).
+  final List<ExerciseLog> logs;
+
   const ResumePoint({
     required this.key,
     this.programId,
@@ -81,6 +86,7 @@ class ResumePoint {
     this.lowEnergy = false,
     required this.savedAt,
     this.recordAt,
+    this.logs = const [],
   });
 
   static String keyOf(BuiltSession s) =>
@@ -108,6 +114,7 @@ class ResumePoint {
         lowEnergy: lowEnergy,
         savedAt: savedAt,
         recordAt: recordAt ?? this.recordAt,
+        logs: logs,
       );
 
   Map<String, dynamic> toJson() => {
@@ -141,6 +148,7 @@ class ResumePoint {
         if (lowEnergy) 'lowEnergy': true,
         'savedAt': savedAt.toIso8601String(),
         if (recordAt != null) 'recordAt': recordAt!.toIso8601String(),
+        if (logs.isNotEmpty) 'logs': [for (final l in logs) l.toJson(withSensitive: false)],
       };
 
   /// Kütüphanede artık olmayan bir hareket varsa null (eski içerik): devam
@@ -176,6 +184,7 @@ class ResumePoint {
         lowEnergy: j['lowEnergy'] == true,
         savedAt: DateTime.parse(j['savedAt'] as String),
         recordAt: j['recordAt'] == null ? null : DateTime.tryParse(j['recordAt'] as String),
+        logs: [for (final l in (j['logs'] as List? ?? const [])) ExerciseLog.fromJson(Map<String, dynamic>.from(l as Map))].whereType<ExerciseLog>().toList(),
       );
       return p.valid ? p : null;
     } catch (_) {
@@ -315,7 +324,7 @@ class ResumeStore extends ChangeNotifier {
   /// Yarım seans geçmişe yazıldı: devam bitince bu kayıt güncellenir.
   Future<void> attachRecord(String key, DateTime at) async {
     if (!_mine || _raw!['key'] != key) return;
-    _raw = {..._raw!, 'recordAt': at.toIso8601String()};
+    _raw = {..._raw!, 'recordAt': at.toIso8601String()}..remove('logs');
     await _write();
   }
 

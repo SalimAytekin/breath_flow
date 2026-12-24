@@ -11,7 +11,9 @@ import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/application/session_player_controller.dart';
 import 'package:breathe_flow/features/body/application/session_resume.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
+import 'package:breathe_flow/features/body/domain/journey_v2/performance.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
+import 'package:breathe_flow/features/body/domain/set_tracking.dart';
 import 'package:breathe_flow/features/body/ui/session_player_screen.dart';
 import 'package:breathe_flow/features/body/ui/session_player_view.dart';
 import 'package:breathe_flow/features/body/ui/session_preview_screen.dart';
@@ -582,6 +584,95 @@ void main() {
     await t.tap(find.byIcon(Icons.close_rounded));
     await _tick(t, 1);
   });
+
+  // 8. Gerçek takip: tekrar, ağırlık ve "geçen sefer".
+  ExerciseLog past(String id, List<SetResult> sets, int daysAgo) => ExerciseLog(
+    exerciseId: id,
+    at: DateTime.now().subtract(Duration(days: daysAgo)),
+    index: 0,
+    setsPlanned: sets.length,
+    setsDone: sets.length,
+    target: 12,
+    done: ExerciseLog.averageOf(sets),
+    loadKg: mainLoad(sets),
+    sets: sets,
+    offPlan: true,
+  );
+  TodayFixture tracked() =>
+      todayFixture(TodayCase.planned)
+        ..progress.exerciseLog.addAll([
+          past('push_up', const [SetResult(12), SetResult(11), SetResult(9)], 3),
+          past('dumbbell_row', const [SetResult(12, kg: 10), SetResult(12, kg: 10), SetResult(9, kg: 10)], 3),
+          past('dumbbell_biceps_curl', const [SetResult(12, kg: 7.5), SetResult(10, kg: 7.5)], 3),
+        ]);
+  Future<void> track(WidgetTester t, List<BuiltItem> items, {Size size = protoSize, double text = 1}) async {
+    t.platformDispatcher.textScaleFactorTestValue = text;
+    addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    await _open(t, SessionPlayerScreen(session: BuiltSession(title: _session().title, items: items)), f: tracked(), size: size);
+    await _tick(t, 1);
+  }
+
+  Future<void> begin(WidgetTester t) async {
+    if (find.text('ev.player.startNow'.tr()).evaluate().isNotEmpty) await _tap(t, 'ev.player.startNow');
+  }
+
+  Future<void> finishSet(WidgetTester t) async {
+    await begin(t);
+    await _tick(t, 2);
+    await _tap(t, 'ev.player.doneSet');
+    await _tick(t, 4);
+  }
+
+  for (final (tag, size, text) in const [('', protoSize, 1.0), ('_360x640', Size(360, 640), 1.0), ('_320x640', Size(320, 640), 1.3)]) {
+    shot('8_hazir$tag', (t) => track(t, [_it('dumbbell_row'), _it('push_up')], size: size, text: text));
+    shot('8_set$tag', (t) async {
+      await track(t, [_it('dumbbell_biceps_curl'), _it('push_up')], size: size, text: text);
+      await begin(t);
+      await _tick(t, 20);
+    });
+    shot('8_hedef$tag', (t) async {
+      await track(t, [_it('push_up'), _it('dumbbell_row')], size: size, text: text);
+      await begin(t);
+      await _tick(t, 60);
+    });
+    shot('8_dinlenme_ayni$tag', (t) async {
+      await track(t, [_it('dumbbell_biceps_curl'), _it('push_up')], size: size, text: text);
+      await finishSet(t);
+    });
+    shot('8_dinlenme_baska$tag', (t) async {
+      await track(t, [_it('dumbbell_biceps_curl', sets: 1), _it('dumbbell_row')], size: size, text: text);
+      await finishSet(t);
+    });
+    Future<void> toSummary(WidgetTester t) async {
+      await track(t, [_it('push_up', sets: 2), _it('dumbbell_biceps_curl', sets: 2)], size: size, text: text);
+      for (var i = 0; i < 4; i++) {
+        await begin(t);
+        await _tick(t, 24);
+        await _tap(t, 'ev.player.doneSet');
+      }
+      await _tick(t, 3);
+    }
+
+    shot('8_ozet$tag', toSummary, wholeScreen: true);
+    shot('8_ozet_liste$tag', (t) async {
+      await toSummary(t);
+      await t.drag(find.byType(ListView).first, const Offset(0, -900));
+      await _tick(t, 1);
+    }, wholeScreen: true);
+    shot('8_ozet_duzelt$tag', (t) async {
+      await toSummary(t);
+      await t.scrollUntilVisible(find.byIcon(Icons.edit_outlined).last, 200, scrollable: find.byType(Scrollable).first);
+      await t.tap(find.byIcon(Icons.edit_outlined).last);
+      await _tick(t, 1);
+    }, wholeScreen: true);
+  }
+  shot('8_kilo', (t) async {
+    await track(t, [_it('dumbbell_lateral_raise'), _it('push_up')]);
+    await finishSet(t);
+    await t.tap(find.text('–'));
+    await t.pump(const Duration(milliseconds: 600));
+    await _tick(t, 1);
+  }, wholeScreen: true);
 
   // 7. Sonuç
   BuiltSession journeySession() =>

@@ -5,6 +5,8 @@
 /// [discomfort] işareti hassastır ve hesap yedeğine/Analytics'e girmez.
 library;
 
+import '../set_tracking.dart';
+
 /// Hareketin ne kadar zor geldiği (seans sonu ya da hareket bazlı).
 enum ItemEffort { easy, right, hard }
 
@@ -37,7 +39,18 @@ class ExerciseLog {
   /// Set başına yapılan ortalama (tekrar ya da saniye).
   final int done;
   final bool timed;
+
+  /// Hareketin ağırlığı (setlerde farklıysa en çok kullanılan).
   final double? loadKg;
+
+  /// Gerçekten yapılan setler, sırasıyla. Boşsa kayıt eskidir ya da hareket
+  /// tempoyla kendiliğinden akmıştır: o zaman tekrar "yapıldı" diye gösterilmez.
+  final List<SetResult> sets;
+
+  /// Kişisel yolculuğun dışında yapıldı (kendi seansı, hazır program ya da
+  /// seans içinde bırakılan hareket): "geçen sefer" bilgisinde görünür,
+  /// yolculuğun hesabına girmez.
+  final bool offPlan;
   final ItemEffort? effort;
   final PerfSource source;
 
@@ -64,6 +77,8 @@ class ExerciseLog {
     required this.done,
     this.timed = false,
     this.loadKg,
+    this.sets = const [],
+    this.offPlan = false,
     this.effort,
     this.source = PerfSource.self,
     this.swappedFrom,
@@ -80,7 +95,13 @@ class ExerciseLog {
 
   bool get fullyDone => !skipped && setsDone >= setsPlanned && done >= target;
 
-  ExerciseLog copyWith({ItemEffort? effort, double? loadKg, bool? discomfort, int? done, int? setsDone}) => ExerciseLog(
+  /// Setler elle düzeltilince ortalama ve ağırlık yeniden hesaplanır.
+  ExerciseLog withSets(List<SetResult> v) => copyWith(sets: v, done: timed ? done : averageOf(v), loadKg: mainLoad(v));
+
+  /// Set başına ortalama, aşağı yuvarlanır (eksik tekrar tamamlanmış sayılmaz).
+  static int averageOf(List<SetResult> v) => v.isEmpty ? 0 : v.fold<int>(0, (s, x) => s + x.amount) ~/ v.length;
+
+  ExerciseLog copyWith({ItemEffort? effort, double? loadKg, bool? discomfort, int? done, int? setsDone, List<SetResult>? sets}) => ExerciseLog(
         exerciseId: exerciseId,
         family: family,
         at: at,
@@ -91,6 +112,8 @@ class ExerciseLog {
         done: done ?? this.done,
         timed: timed,
         loadKg: loadKg ?? this.loadKg,
+        sets: sets ?? this.sets,
+        offPlan: offPlan,
         effort: effort ?? this.effort,
         source: source,
         swappedFrom: swappedFrom,
@@ -111,6 +134,10 @@ class ExerciseLog {
         'd': done,
         if (timed) 'tm': true,
         if (loadKg != null) 'kg': loadKg,
+        if (sets.isNotEmpty) 'r': [for (final s in sets) s.amount],
+        // Ağırlık bütün setlerde aynıysa yalnız 'kg' yazılır.
+        if (sets.any((s) => s.kg != loadKg)) 'ks': [for (final s in sets) s.kg],
+        if (offPlan) 'op': true,
         if (effort != null) 'e': effort!.name,
         if (source != PerfSource.self) 'src': source.name,
         if (swappedFrom != null) 'sw': swappedFrom,
@@ -124,6 +151,8 @@ class ExerciseLog {
     final id = j['ex'];
     if (at == null || id is! String) return null;
     int n(Object? v) => v is num ? v.toInt() : 0;
+    final kg = (j['kg'] as num?)?.toDouble();
+    final r = j['r'] is List ? j['r'] as List : const [], ks = j['ks'];
     return ExerciseLog(
       exerciseId: id,
       family: j['fam'] as String?,
@@ -134,7 +163,12 @@ class ExerciseLog {
       target: n(j['t']),
       done: n(j['d']),
       timed: j['tm'] == true,
-      loadKg: (j['kg'] as num?)?.toDouble(),
+      loadKg: kg,
+      sets: [
+        for (var i = 0; i < r.length; i++)
+          SetResult(n(r[i]), kg: ks is List ? (i < ks.length && ks[i] is num ? (ks[i] as num).toDouble() : null) : kg),
+      ],
+      offPlan: j['op'] == true,
       effort: _byName(ItemEffort.values, j['e']),
       source: _byName(PerfSource.values, j['src']) ?? PerfSource.self,
       swappedFrom: j['sw'] as String?,

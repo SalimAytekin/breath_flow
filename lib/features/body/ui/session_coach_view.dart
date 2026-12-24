@@ -38,6 +38,7 @@ class SessionCoachView extends StatelessWidget {
   final VoidCallback onPause;
   final VoidCallback onVoice;
   final VoidCallback onCoachOff;
+  final OpenLoad? onLoad;
 
   const SessionCoachView({
     super.key,
@@ -51,6 +52,7 @@ class SessionCoachView extends StatelessWidget {
     required this.onPause,
     required this.onVoice,
     required this.onCoachOff,
+    this.onLoad,
   });
 
   /// Dinlenmenin son saniyeleri: kişi kendini görüp yerini alır.
@@ -163,6 +165,7 @@ class SessionCoachView extends StatelessWidget {
               onPause: onPause,
               onVoice: onVoice,
               onCoach: onCoachOff,
+              onLoad: onLoad,
             ),
         ],
       ),
@@ -247,7 +250,7 @@ class SessionCoachView extends StatelessWidget {
                       : 'ev.player.getReady')
                   .tr(),
       name: c.item.exercise.name.of(lang),
-      set: _isWork && c.workTimePaused ? 'ev.player.timePaused'.tr() : playerSetLine(c),
+      set: _isWork && c.workTimePaused ? 'ev.player.timePaused'.tr() : playerSetLine(c, lang),
       sides: _guide?.sides,
     );
     if (tall) {

@@ -1643,7 +1643,11 @@
       "coachMoves1": "Kamera 1 hareketi takip eder",
       "cameraHelp": "Kamera nasıl çalışır?",
       "cameraMoves": "Kameranın takip ettikleri",
-      "tooHard": "Hareket zor geldi"
+      "tooHard": "Hareket zor geldi",
+      "pacedUser": "tempo sayısı · bitirince Bitti'ye dokun",
+      "targetMet": "Hedef tamam · istersen devam et",
+      "lastTime": "Geçen sefer: {}",
+      "justDone": "Az önce: {} · Set {}"
     },
     "voice": {
       "getReady": "Hazırlan. {}",
@@ -1664,7 +1668,8 @@
       "none": "Bu dil için telefonunda başka ses bulunamadı.",
       "sample": "Harika gidiyorsun. Şimdi başını yavaşça sağa eğ.",
       "setting": "Koç sesi",
-      "settingSub": "Sesli rehberin sesini seç"
+      "settingSub": "Sesli rehberin sesini seç",
+      "targetMet": "Hedef tamam. Bitirince dokun."
     },
     "summary": {
       "title": "Seans tamamlandı",
@@ -1678,12 +1683,14 @@
       "repSources": "Tekrar kaynakları",
       "kcal": "kcal (yaklaşık)",
       "easierNote": "{} hareketi senin için kolaylaştırdık.",
-      "perItem": "Hareket bazında değerlendir (isteğe bağlı)",
       "move1": "hareket",
       "partialSaved": "Yaptığın kısım geçmişine yarım seans olarak kaydedildi.",
       "resumeKept": "Kaldığın yer yalnız bu cihazda, bugün için saklanıyor; Bugün ekranından devam edebilirsin.",
       "partialTitle": "Seansın bir kısmını yaptın",
-      "safetyTitle": "Seans durduruldu"
+      "safetyTitle": "Seans durduruldu",
+      "did": "Yaptıkların",
+      "didSub": "Yanlış bir sayı varsa dokunup düzelt.",
+      "itemEffort": "Bu hareket nasıldı?"
     },
     "effort": {
       "easy": "Kolaydı",
@@ -2641,9 +2648,12 @@
       "instead": "Ya da başka bir hareketle devam et"
     },
     "load": {
-      "same": "Geçen seferki ağırlıkla devam",
-      "heavier": "Bir sonraki sefer biraz daha ağır deneyebilirsin",
-      "lighter": "Bir sonraki sefer biraz hafiflet"
+      "heavier": "Bugün bir üst ağırlığı dene",
+      "lighter": "Bugün biraz daha hafif al",
+      "add": "Ağırlık seç",
+      "sheetTitle": "Ağırlık (kg)",
+      "dumbbell": "Tek dambılın kilosu. İki dambıl kullanıyorsan toplamı değil, birini yaz.",
+      "barbell": "Bar dahil toplam kilo."
     },
     "screen": {
       "title": "Kısa sağlık kontrolü",

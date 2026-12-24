@@ -16,6 +16,7 @@ import '../application/body_state.dart';
 import '../domain/energy.dart';
 import '../domain/body_models.dart';
 import '../domain/session_builder.dart';
+import '../domain/set_tracking.dart';
 import 'body_common.dart';
 import 'body_labels.dart';
 import '../domain/journey_v2/clinical_rules.dart';
@@ -26,6 +27,7 @@ import '../domain/journey_v2/swap.dart';
 import 'journey_v2_widgets.dart';
 import 'journey_widgets.dart' show dayFocusImage;
 import 'session_player_screen.dart';
+import 'set_entry.dart';
 import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 /// Seans önizleme: süre seçimi (kısa / standart / uzun), uyarlama bilgisi ve
@@ -115,6 +117,13 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
       await progress.setExercisePrefs(prefsAfterSwap(progress.exercisePrefs, it.exercise, o.exercise, c.scope, DateTime.now()));
     }
     setState(() => _ops.add((key, o.exercise.id)));
+  }
+
+  /// "Geçen sefer: 10 kg × 12 · 12 · 9".
+  static String? _lastTime(BodyProgress progress, String id, String lang) {
+    final last = progress.lastResult(id);
+    final text = last == null ? null : resultsLabel(last, lang);
+    return text == null ? null : 'ev.player.lastTime'.tr(args: [text]);
   }
 
   static String _dose(BuiltItem it) => it.sets > 1 ? '${it.sets} × ${dosageLabel(it.dosage)}' : dosageLabel(it.dosage);
@@ -334,7 +343,7 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                                 : switch (js?.infoFor(it.exercise.id)?.levelChange ?? 0) {
                                   > 0 => 'ev.v2.levelUp'.tr(),
                                   < 0 => 'ev.v2.levelDown'.tr(),
-                                  _ => null,
+                                  _ => userEndsSet(it) ? _lastTime(progress, it.exercise.id, lang) : null,
                                 },
                         trailingText: _dose(it),
                         trailing:

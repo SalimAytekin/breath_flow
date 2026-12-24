@@ -51,10 +51,11 @@ void main() {
       expect(events.last, PlayerEvent.finished);
     });
 
-    test('tekrarlı: tempo ile sayılır ve hedefte biter', () {
+    test('ısınmada tekrar: tempo ile sayılır ve hedefte kendiliğinden biter', () {
       final reps = <int>[];
+      final e = _ex('r', type: DosageType.reps, amount: 5, tempo: 2);
       final c = SessionPlayerController(
-        items: [_item(_ex('r', type: DosageType.reps, amount: 5, tempo: 2))],
+        items: [BuiltItem(exercise: e, block: BlockKind.warmup, sets: 1, dosage: e.dosage, restSeconds: 5)],
         onEvent: (e, c) {
           if (e == PlayerEvent.rep) reps.add(c.reps);
         },

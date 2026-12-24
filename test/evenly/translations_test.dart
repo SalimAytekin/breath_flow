@@ -86,7 +86,7 @@ Set<String> _usedKeys() {
     'ev.view.': ['front', 'side'],
     'ev.swap.scope.': SwapScope.values.map((e) => e.name).toList(),
     'ev.screen.q.': ScreeningQ.values.map((e) => e.name).toList(),
-    'ev.load.': ['same', 'heavier', 'lighter'],
+    'ev.load.': ['heavier', 'lighter'],
     'ev.swap.why.': ['muscles', 'pattern'],
     'ev.muscleGroup.': volumeGroups,
     'ev.muscle.': {

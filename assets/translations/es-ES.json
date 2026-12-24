@@ -1625,7 +1625,11 @@
       "coachMoves1": "La cámara sigue 1 ejercicio",
       "cameraHelp": "¿Cómo funciona la cámara?",
       "cameraMoves": "Ejercicios que sigue la cámara",
-      "tooHard": "Me cuesta demasiado"
+      "tooHard": "Me cuesta demasiado",
+      "pacedUser": "tempo guía · toca Hecho al terminar",
+      "targetMet": "Objetivo cumplido · sigue si quieres",
+      "lastTime": "Última vez: {}",
+      "justDone": "Ahora mismo: {} · Serie {}"
     },
     "voice": {
       "getReady": "Prepárate. {}",
@@ -1646,7 +1650,8 @@
       "none": "No hay otras voces para este idioma en tu teléfono.",
       "sample": "Lo estás haciendo muy bien. Ahora inclina despacio la cabeza hacia la derecha.",
       "setting": "Voz del coach",
-      "settingSub": "Elige la voz de la guía"
+      "settingSub": "Elige la voz de la guía",
+      "targetMet": "Objetivo cumplido. Toca al terminar."
     },
     "summary": {
       "title": "Sesión completada",
@@ -1660,12 +1665,14 @@
       "repSources": "Origen de las repeticiones",
       "kcal": "kcal (aprox.)",
       "easierNote": "Hemos hecho más fáciles {} ejercicios para ti.",
-      "perItem": "Valora cada ejercicio (opcional)",
       "move1": "ejercicio",
       "partialSaved": "Lo que hiciste se guardó en tu historial como sesión parcial.",
       "resumeKept": "Dónde lo dejaste se guarda solo en este dispositivo y solo por hoy; puedes continuar desde la pantalla Hoy.",
       "partialTitle": "Hiciste parte de la sesión",
-      "safetyTitle": "Sesión detenida"
+      "safetyTitle": "Sesión detenida",
+      "did": "Lo que hiciste",
+      "didSub": "Si un número no es correcto, tócalo y cámbialo.",
+      "itemEffort": "¿Qué tal este ejercicio?"
     },
     "effort": {
       "easy": "Fácil",
@@ -2623,9 +2630,12 @@
       "instead": "O sigue con otro ejercicio"
     },
     "load": {
-      "same": "Mantén el peso de la última vez",
-      "heavier": "La próxima vez puedes probar un poco más de peso",
-      "lighter": "La próxima vez usa un poco menos de peso"
+      "heavier": "Hoy prueba con el siguiente peso",
+      "lighter": "Hoy usa un poco menos de peso",
+      "add": "Elegir peso",
+      "sheetTitle": "Peso (kg)",
+      "dumbbell": "Peso de una mancuerna. Si usas dos, escribe el de una, no la suma.",
+      "barbell": "Peso total, con la barra."
     },
     "screen": {
       "title": "Control de salud rápido",

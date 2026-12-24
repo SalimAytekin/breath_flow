@@ -14,6 +14,7 @@ import '../../../evenly/account/guest_mode.dart';
 import '../../../evenly/intro/ev_intros.dart';
 import '../domain/body_models.dart' show Equipment, Exercise;
 import '../domain/journey_v2/engine.dart';
+import '../domain/journey_v2/performance.dart' show ExerciseLog;
 import '../domain/journey_v2/readiness.dart';
 import '../domain/journey_v2/swap.dart';
 import '../application/journey_logs.dart';
@@ -43,6 +44,7 @@ import 'session_coach_view.dart';
 import 'session_pause.dart';
 import 'session_player_view.dart';
 import 'session_summary_screen.dart';
+import 'set_entry.dart';
 
 class SessionPlayerScreen extends StatefulWidget {
   final BuiltSession session;
@@ -125,6 +127,36 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     return r == null || r.level > _c.item.exercise.level ? null : r;
   }
 
+  /// "Geçen sefer": bu seanstan önceki son gerçek sonuç (seans boyunca değişmez).
+  ExerciseLog? _lastTime(Exercise e) => _last.putIfAbsent(e.id, () => _progress.lastResult(e.id));
+  final Map<String, ExerciseLog?> _last = {};
+
+  /// Motorun ağırlık tavsiyesi hareketten önce söylenir. Önerilen kilo zaten
+  /// artırılmışsa (halter) ayrıca "bir üst ağırlık" denmez.
+  String? _loadAdvice(Exercise e) {
+    final info = widget.journey?.infoFor(e.id);
+    final raised = info?.loadKg != null && info!.loadKg != _lastTime(e)?.loadKg;
+    return const ['heavier', 'lighter'].contains(info?.loadAdvice) && !raised ? info!.loadAdvice : null;
+  }
+
+  /// Bu seansın hareket kayıtları; [before] verilirse yalnız bitmiş hareketler.
+  /// Yarım kalan ilk bölümün henüz geçmişe yazılmamış kayıtları da eklenir.
+  List<ExerciseLog> _logs({int? before}) {
+    final journey = widget.session.programId == BodyProgress.journeyId;
+    return [
+      ...?widget.resume?.point.logs,
+      ...logsFromPlayer(
+        _c,
+        journey: widget.journey,
+        index: journey ? (widget.session.sessionIndex ?? 0) - _progress.journeyFrom : 0,
+        at: DateTime.now(),
+        lowEnergy: widget.lowEnergy,
+        offPlan: !journey,
+        before: before,
+      ),
+    ];
+  }
+
   bool _navigated = false;
 
   // Kapanırken (dispose) bağlam okunamaz; başta alınır.
@@ -188,7 +220,11 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       onEvent: _onEvent,
       reported: widget.resume?.point.discomfortIds ?? widget.reported,
       fitEasier: _fitEasier,
-    )..addListener(_onChange);
+    )
+      ..lastTime = _lastTime
+      ..suggestedLoad = ((e) => widget.journey?.infoFor(e.id)?.loadKg)
+      ..loadAdvice = _loadAdvice
+      ..addListener(_onChange);
     WakelockPlus.enable().catchError((_) {});
     _interruptions.start();
     if (widget.coach && SessionPlayerScreen.coachAvailable(widget.session)) _enableCoach();
@@ -425,6 +461,9 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
         _voice.say(c.isReps ? 'ev.voice.goReps'.tr(args: ['${c.dosage.amount}']) : 'ev.voice.go'.tr());
       case PlayerEvent.rep:
         _voice.say('${c.reps}');
+      case PlayerEvent.targetMet:
+        HapticFeedback.mediumImpact();
+        _voice.say('ev.voice.targetMet'.tr(), interrupt: false);
       case PlayerEvent.countdown:
         if (c.remaining <= 3) _voice.say('${c.remaining}');
       case PlayerEvent.sideSwitch:
@@ -473,13 +512,9 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
             resumeKey: _resumeKey,
             mergeWith: run?.point.recordAt,
             journey: widget.journey,
-            exerciseLogs: widget.session.programId == BodyProgress.journeyId
-                ? logsFromPlayer(_c,
-                    journey: widget.journey,
-                    index: (widget.session.sessionIndex ?? 0) - context.read<BodyProgress>().journeyFrom,
-                    at: DateTime.now(),
-                    lowEnergy: widget.lowEnergy)
-                : const [],
+            exerciseLogs: _logs(),
+            // Son setin ardından dinlenme yok: sonucu özetin başında düzeltilir.
+            lastSetOf: _c.editable?.$1.exercise.id,
             stoppedForSafety: _stoppedForSafety,
           ),
         ));
@@ -536,6 +571,10 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       lowEnergy: widget.lowEnergy,
       savedAt: DateTime.now(),
       recordAt: run?.point.recordAt,
+      logs: [
+        for (final l in _logs(before: _c.itemIndex))
+          if (!l.discomfort) l,
+      ],
     );
   }
 
@@ -600,6 +639,29 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       (work >= SessionSummaryScreen.minRecordSeconds ? 'ev.player.endSaved' : 'ev.player.endShort').tr(),
       if (point != null && ResumeRun.build(point, DateTime.now()) != null) 'ev.player.endKept'.tr(),
     ].join(' ');
+  }
+
+  /// Ağırlık penceresi: [done] az önceki setin, değilse sıradaki hareketin ağırlığı.
+  /// Açıkken sayaç durur; o sırada uygulamadan çıkıldıysa antrenman kendiliğinden sürmez.
+  Future<void> _openLoad({bool done = false}) async {
+    if (_c.phase == PlayerPhase.done || _pauseOpen) return;
+    final last = done ? _c.editable : null;
+    final ex = last?.$1.exercise ?? _c.item.exercise;
+    bool barbell(Exercise? e) => e?.equipment.contains(Equipment.barbell) ?? false;
+    _pauseOpen = true;
+    _setPaused(true);
+    final kg = await showLoadSheet(
+      context,
+      exercise: ex,
+      lang: _lang,
+      current: last == null ? _c.load : last.$3.kg,
+      recent: _progress.recentLoads(where: (id) => barbell(_c.library[id]) == barbell(ex)),
+    );
+    _pauseOpen = false;
+    if (!mounted) return;
+    if (kg != null) last == null ? _c.setLoad(kg) : _c.editLastSet(kg: kg);
+    if (_recalibrate || _interruptions.inBackground) return _openPause();
+    _setPaused(false);
   }
 
   Future<void> _openPause() async {
@@ -794,6 +856,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
           onPause: _openPause,
           onVoice: _toggleVoice,
           onCoachOff: _toggleCoach,
+          onLoad: _openLoad,
         ),
       );
     }
@@ -806,6 +869,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       onPause: _openPause,
       onVoice: _toggleVoice,
       onCoach: _toggleCoach,
+      onLoad: _openLoad,
       stepOf: _resumeStep,
     );
   }

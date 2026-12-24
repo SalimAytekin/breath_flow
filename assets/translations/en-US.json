@@ -1638,7 +1638,11 @@
       "coachMoves1": "The camera tracks 1 exercise",
       "cameraHelp": "How does the camera work?",
       "cameraMoves": "Exercises the camera tracks",
-      "tooHard": "This exercise is too hard"
+      "tooHard": "This exercise is too hard",
+      "pacedUser": "tempo count · tap Done when you finish",
+      "targetMet": "Target reached · keep going if you like",
+      "lastTime": "Last time: {}",
+      "justDone": "Just done: {} · Set {}"
     },
     "voice": {
       "getReady": "Get ready. {}",
@@ -1659,7 +1663,8 @@
       "none": "No other voices for this language on your phone.",
       "sample": "You're doing great. Now slowly tilt your head to the right.",
       "setting": "Coach voice",
-      "settingSub": "Choose the voice guide's voice"
+      "settingSub": "Choose the voice guide's voice",
+      "targetMet": "Target reached. Tap when you finish."
     },
     "summary": {
       "title": "Session complete",
@@ -1673,12 +1678,14 @@
       "repSources": "Rep sources",
       "kcal": "kcal (approx.)",
       "easierNote": "{} exercises were made easier for you.",
-      "perItem": "Rate each exercise (optional)",
       "move1": "exercise",
       "partialSaved": "What you did was saved to your history as a partial session.",
       "resumeKept": "Where you stopped is kept only on this device, for today; you can continue from the Today screen.",
       "partialTitle": "You did part of this session",
-      "safetyTitle": "Session stopped"
+      "safetyTitle": "Session stopped",
+      "did": "What you did",
+      "didSub": "If a number is wrong, tap it to fix it.",
+      "itemEffort": "How was this exercise?"
     },
     "effort": {
       "easy": "Easy",
@@ -2636,9 +2643,12 @@
       "instead": "Or go on with another move"
     },
     "load": {
-      "same": "Stay with last time's weight",
-      "heavier": "Next time you can try a little heavier",
-      "lighter": "Next time go a little lighter"
+      "heavier": "Try the next weight up today",
+      "lighter": "Go a little lighter today",
+      "add": "Choose weight",
+      "sheetTitle": "Weight (kg)",
+      "dumbbell": "Weight of one dumbbell. If you use two, enter one, not the total.",
+      "barbell": "Total weight, including the bar."
     },
     "screen": {
       "title": "Quick health check",

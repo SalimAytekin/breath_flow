@@ -1625,7 +1625,11 @@
       "coachMoves1": "Die Kamera erfasst 1 Übung",
       "cameraHelp": "Wie funktioniert die Kamera?",
       "cameraMoves": "Diese Übungen verfolgt die Kamera",
-      "tooHard": "Übung ist zu schwer"
+      "tooHard": "Übung ist zu schwer",
+      "pacedUser": "Tempo-Zähler · am Ende „Fertig“ tippen",
+      "targetMet": "Ziel erreicht · mach gern weiter",
+      "lastTime": "Letztes Mal: {}",
+      "justDone": "Gerade: {} · Satz {}"
     },
     "voice": {
       "getReady": "Mach dich bereit. {}",
@@ -1646,7 +1650,8 @@
       "none": "Auf deinem Handy gibt es keine weiteren Stimmen für diese Sprache.",
       "sample": "Du machst das sehr gut. Neige jetzt langsam den Kopf nach rechts.",
       "setting": "Stimme des Coachs",
-      "settingSub": "Wähle die Stimme für die Ansagen"
+      "settingSub": "Wähle die Stimme für die Ansagen",
+      "targetMet": "Ziel erreicht. Tippe, wenn du fertig bist."
     },
     "summary": {
       "title": "Einheit geschafft",
@@ -1660,12 +1665,14 @@
       "repSources": "Herkunft der Wiederholungen",
       "kcal": "kcal (ca.)",
       "easierNote": "{} Übungen haben wir für dich leichter gemacht.",
-      "perItem": "Jede Übung bewerten (optional)",
       "move1": "Übung",
       "partialSaved": "Dein Teil wurde als unvollständige Einheit in deinem Verlauf gespeichert.",
       "resumeKept": "Wo du aufgehört hast, wird nur auf diesem Gerät und nur für heute gespeichert; du kannst über „Heute“ weitermachen.",
       "partialTitle": "Du hast einen Teil der Einheit geschafft",
-      "safetyTitle": "Einheit beendet"
+      "safetyTitle": "Einheit beendet",
+      "did": "Das hast du gemacht",
+      "didSub": "Stimmt eine Zahl nicht? Tippe darauf und ändere sie.",
+      "itemEffort": "Wie war diese Übung?"
     },
     "effort": {
       "easy": "Leicht",
@@ -2623,9 +2630,12 @@
       "instead": "Oder mach mit einer anderen Übung weiter"
     },
     "load": {
-      "same": "Bleib beim Gewicht vom letzten Mal",
-      "heavier": "Nächstes Mal kannst du etwas mehr Gewicht probieren",
-      "lighter": "Nimm nächstes Mal etwas weniger Gewicht"
+      "heavier": "Nimm heute das nächste Gewicht",
+      "lighter": "Nimm heute etwas weniger Gewicht",
+      "add": "Gewicht wählen",
+      "sheetTitle": "Gewicht (kg)",
+      "dumbbell": "Gewicht einer Hantel. Bei zwei Hanteln trägst du eine ein, nicht beide zusammen.",
+      "barbell": "Gesamtgewicht mit der Stange."
     },
     "screen": {
       "title": "Kurzer Gesundheitscheck",

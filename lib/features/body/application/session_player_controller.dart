@@ -3,13 +3,15 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../domain/body_models.dart';
+import '../domain/journey_v2/performance.dart' show ExerciseLog;
 import '../domain/same_movement.dart';
 import '../domain/session_builder.dart';
+import '../domain/set_tracking.dart';
 
 enum PlayerPhase { ready, work, rest, done }
 
 /// Oynatıcı olayları: sesli rehber ve titreşim bunları dinler.
-enum PlayerEvent { workStarted, restStarted, rep, sideSwitch, countdown, finished }
+enum PlayerEvent { workStarted, restStarted, rep, targetMet, sideSwitch, countdown, finished }
 
 /// Seans oynatıcısının durum makinesi. Arayüzden bağımsızdır ve
 /// [tick] elle çağrılarak test edilebilir.
@@ -18,10 +20,15 @@ enum PlayerEvent { workStarted, restStarted, rep, sideSwitch, countdown, finishe
 /// dinlenme → … → hareketler arası dinlenme + geçiş → … → bitti.
 ///
 /// Tekrarlı hareketlerde sayaç kameraya değil TEMPOYA dayanır: her
-/// `secondsPerRep` saniyede bir tekrar sayılır; kullanıcı "Bitti" ile erken
-/// geçebilir. Bu, arayüzde açıkça "tempo" olarak gösterilir.
+/// `secondsPerRep` saniyede bir tekrar sayılır; bu yalnız yol göstericidir ve
+/// arayüzde açıkça "tempo" olarak yazılır. Ana hareketlerde ([userEndsSet]) sayaç
+/// hedefte durur, seti kişi "Bitti" ile bitirir ve gerçek tekrarı ile ağırlığı
+/// yazılır ([results]). Isınma, esneklik ve eklem hareketleri kendiliğinden akar.
 class SessionPlayerController extends ChangeNotifier {
   static const readySeconds = 3;
+
+  /// Seans ağırlıklı hareketle başlıyorsa ya da ağırlıklı harekete geçildiyse: ağırlığı alıp seçmeye zaman.
+  static const loadReadySeconds = 15;
   static const sideSwitchSeconds = 5;
 
   final List<BuiltItem> items;
@@ -48,6 +55,7 @@ class SessionPlayerController extends ChangeNotifier {
       removedAt.addAll([for (var i = 0; i < first; i++) i]);
       itemIndex = first;
     }
+    if (itemIndex < this.items.length && tracksLoad(item.exercise)) remaining = loadReadySeconds;
   }
 
   /// Bu seansta ağrı bildirildi mi (aynı hareketin başka kimliği de sayılır).
@@ -81,6 +89,25 @@ class SessionPlayerController extends ChangeNotifier {
 
   /// Süreli sette "Bitti" ile erken kapatılan en kısa süre (sn).
   final Map<int, int> shortAt = {};
+
+  /// Hareket sırası → yapılan setler. Hedef hazır yazılır, kişi düzeltir ([editLastSet]).
+  final Map<int, List<SetResult>> results = {};
+
+  /// Hareket sırası → kişinin seçtiği ağırlık (sonraki setlere taşınır).
+  final Map<int, double> _loads = {};
+
+  /// Son biten set: (hareket sırası, set sırası). Dinlenmede düzeltilebilir.
+  (int, int)? lastSet;
+
+  /// Yarıda kolaylaştırılan ya da değiştirilen hareketlerin yapılmış setleri.
+  final List<(BuiltItem, List<SetResult>)> leftBehind = [];
+
+  /// Hareketin önceki sonucu ve bugün önerilen ağırlığı (oynatıcı ekranı verir).
+  ExerciseLog? Function(Exercise e)? lastTime;
+  double? Function(Exercise e)? suggestedLoad;
+
+  /// Bugün için ağırlık tavsiyesi ('heavier' | 'lighter'); yoksa null.
+  String? Function(Exercise e)? loadAdvice;
 
   /// Kullanıcının atladığı hareketler.
   final Set<int> skippedAt = {};
@@ -118,6 +145,45 @@ class SessionPlayerController extends ChangeNotifier {
   BuiltItem get item => items[itemIndex];
   Dosage get dosage => item.dosage;
   bool get isReps => dosage.type == DosageType.reps;
+
+  /// Şu anki seti kişi mi bitiriyor.
+  bool get userEnds => userEndsSet(item);
+
+  /// Tempo hedefe ulaştı, kişi hâlâ yapıyor olabilir: "Bitti" bekleniyor.
+  bool get targetMet => phase == PlayerPhase.work && userEnds && !cameraReps && reps >= dosage.amount;
+
+  /// Hareketin ağırlığı: kişinin seçtiği, yoksa önerilen, yoksa geçen seferki.
+  double? get load => loadAt(itemIndex);
+  double? loadAt(int i) {
+    final e = items[i].exercise;
+    if (!tracksLoad(e)) return null;
+    return _loads[i] ?? suggestedLoad?.call(e) ?? lastTime?.call(e)?.loadKg;
+  }
+
+  void setLoad(double kg) {
+    if (!tracksLoad(item.exercise)) return;
+    _loads[itemIndex] = kg;
+    notifyListeners();
+  }
+
+  /// Az önce biten setin sonucu (düzeltilebilir olan); yoksa null.
+  (BuiltItem, int, SetResult)? get editable {
+    final l = lastSet;
+    if (l == null || phase == PlayerPhase.work || l.$2 >= (results[l.$1]?.length ?? 0)) return null;
+    final it = items[l.$1];
+    return userEndsSet(it) || tracksLoad(it.exercise) ? (it, l.$2, results[l.$1]![l.$2]) : null;
+  }
+
+  /// Dinlenmede: az önceki setin gerçek tekrarı ve ağırlığı.
+  void editLastSet({int? amount, double? kg}) {
+    final l = lastSet;
+    if (l == null || editable == null) return;
+    final list = results[l.$1]!;
+    list[l.$2] = list[l.$2].copyWith(amount: amount?.clamp(0, maxSetReps), kg: kg?.clamp(minLoadKg, maxLoadKg).toDouble());
+    if (kg != null) _loads[l.$1] = list[l.$2].kg!;
+    notifyListeners();
+  }
+
   bool get isLastItem => _nextAllowed(itemIndex + 1) >= items.length;
 
   /// Dinlenmede sıradaki hareket (aynı hareketin sonraki seti dahil).
@@ -163,17 +229,21 @@ class SessionPlayerController extends ChangeNotifier {
           break;
         }
         workTimePaused = false;
-        workSeconds++;
         workElapsed++;
+        final spr = dosage.secondsPerRep < 1 ? 1 : dosage.secondsPerRep;
+        // Telefon unutulursa bekleyen set çalışma süresini (ve kaloriyi) şişirmez.
+        if (!isReps || workElapsed <= dosage.amount * spr * 3) workSeconds++;
         if (isReps && cameraReps) {
           // sayım kameradan gelir
         } else if (isReps) {
-          final spr = dosage.secondsPerRep < 1 ? 1 : dosage.secondsPerRep;
-          if (workElapsed % spr == 0) {
+          // İlk taraf bitince karşıya geçilir; setin kendisini kişi bitirir.
+          final waits = userEnds && !(dosage.perSide && side == 0);
+          if (workElapsed % spr == 0 && reps < dosage.amount) {
             reps++;
             _emit(PlayerEvent.rep);
+            if (waits && reps == dosage.amount) _emit(PlayerEvent.targetMet);
           }
-          if (reps >= dosage.amount) _completeWork();
+          if (reps >= dosage.amount && !waits) _completeWork();
         } else {
           remaining--;
           if (remaining > 0 && remaining <= 3) _emit(PlayerEvent.countdown);
@@ -189,6 +259,7 @@ class SessionPlayerController extends ChangeNotifier {
     waitingForCoach = false;
     workTimePaused = false;
     phase = PlayerPhase.work;
+    lastSet = null;
     workElapsed = 0;
     reps = 0;
     remaining = isReps ? 0 : dosage.amount;
@@ -211,6 +282,11 @@ class SessionPlayerController extends ChangeNotifier {
     }
     side = 0;
     setsDoneAt[itemIndex] = (setsDoneAt[itemIndex] ?? 0) + 1;
+    if (item.block == BlockKind.main) {
+      final list = results.putIfAbsent(itemIndex, () => []);
+      list.add(SetResult(isReps ? dosage.amount : dosage.amount - remaining.clamp(0, dosage.amount), kg: load));
+      lastSet = (itemIndex, list.length - 1);
+    }
     if (setIndex < item.sets - 1) {
       setIndex++;
       _rest(item.restSeconds);
@@ -298,14 +374,23 @@ class SessionPlayerController extends ChangeNotifier {
     return fit == null || fit.id == item.exercise.id || isReported(fit) ? null : fit;
   }
 
+  /// Hareket yerinden ayrılıyor: yapılmış setleri kaybolmaz.
+  void _leave() {
+    final done = results.remove(itemIndex);
+    if (done != null && done.isNotEmpty) leftBehind.add((item, done));
+    _loads.remove(itemIndex);
+    lastSet = null;
+  }
+
   /// Şu anki hareketi kolay versiyonuyla değiştirir ve seti baştan başlatır.
   bool makeEasier() {
     final e = easierOption;
     if (e == null || phase == PlayerPhase.done) return false;
+    _leave();
     items[itemIndex] = item.copyWith(exercise: e, dosage: e.dosage, adaptedFrom: item.adaptedFrom ?? item.exercise);
     easierSwaps++;
     side = 0;
-    _rest(readySeconds);
+    _rest(tracksLoad(item.exercise) ? loadReadySeconds : readySeconds);
     notifyListeners();
     return true;
   }
@@ -318,12 +403,13 @@ class SessionPlayerController extends ChangeNotifier {
   /// Şu anki hareketi başka bir hareketle değiştirir (seans içi değiştirme) ve seti baştan başlatır.
   void replaceCurrent(BuiltItem replacement) {
     if (phase == PlayerPhase.done) return;
+    _leave();
     items[itemIndex] = replacement;
     setsDoneAt.remove(itemIndex);
     shortAt.remove(itemIndex);
     setIndex = 0;
     side = 0;
-    _rest(readySeconds);
+    _rest(tracksLoad(item.exercise) ? loadReadySeconds : readySeconds);
     notifyListeners();
   }
 
@@ -337,6 +423,7 @@ class SessionPlayerController extends ChangeNotifier {
       replaceCurrent(replacement);
       return;
     }
+    _leave();
     setsDoneAt.remove(itemIndex);
     shortAt.remove(itemIndex);
     removedAt.add(itemIndex);
