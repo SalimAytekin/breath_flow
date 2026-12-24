@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 
 import '../../../evenly/access/evenly_access.dart';
 import '../../../evenly/intro/ev_intros.dart';
+import '../../../evenly/widgets/evenly_widgets.dart' show EvPageRoute;
 import '../engine/specs/specs.dart';
 import '../application/coach_dev.dart';
 import '../application/coach_support.dart';
@@ -69,6 +70,6 @@ abstract final class CoachLauncher {
     await EvTabIntros.maybeShowCamera(context, e);
     if (!context.mounted) return;
     await Navigator.of(context)
-        .push(MaterialPageRoute(builder: (_) => CoachSetupScreen(exercise: e, spec: spec, beta: beta, creditSessionId: newCoachSessionId())));
+        .push(EvPageRoute(builder: (_) => CoachSetupScreen(exercise: e, spec: spec, beta: beta, creditSessionId: newCoachSessionId())));
   }
 }

@@ -61,7 +61,7 @@ class AnalyticsService {
 
   /// Testler gerçekten gönderilecek (temizlenmiş) olayı buradan görür.
   @visibleForTesting
-  static void Function(String event, Map<String, String> params)? debugSink;
+  static void Function(String event, Map<String, Object> params)? debugSink;
 
   /// Event gönderme - Ana metod
   Future<void> logEvent(String eventName, Map<String, dynamic> parameters) async {
@@ -69,18 +69,17 @@ class AnalyticsService {
     if (_deferIfNotReady(() => logEvent(eventName, parameters))) return;
 
     try {
-      // Parametreleri string'e çevir (Firebase Analytics requirement)
       // Hassas veri filtresi: sağlık/ruh hali/uyku/kamera verisi ve kişisel
       // tanımlayıcılar gönderilmez (bkz. analytics_privacy.dart).
-      final Map<String, String> stringParams = AnalyticsPrivacy.sanitize(parameters);
+      final cleaned = AnalyticsPrivacy.sanitize(parameters);
 
       await _analytics!.logEvent(
         name: eventName,
-        parameters: stringParams,
+        parameters: cleaned,
       );
 
       if (kDebugMode) {
-        debugPrint('📊 Analytics Event: $eventName -> $stringParams');
+        debugPrint('📊 Analytics Event: $eventName -> $cleaned');
       }
     } catch (e) {
       debugPrint('🚨 Analytics event failed: $eventName - $e');
@@ -129,13 +128,16 @@ class AnalyticsService {
   }
 
   /// Egzersiz tamamlama event'i
+  /// [full]: bütün turlar bitti; değilse kullanıcı erken bitirdi.
   Future<void> logExerciseCompleted({
     required String exerciseId,
     required int durationSeconds,
+    bool full = true,
   }) async {
     await logEvent('exercise_completed', {
       'id': exerciseId,
-      'duration': durationSeconds.toString(),
+      'duration': durationSeconds,
+      'full': full ? 1 : 0,
     });
   }
 
@@ -150,7 +152,7 @@ class AnalyticsService {
   }) async {
     await logEvent('sound_played', {
       'id': soundId,
-      'duration': durationSeconds.toString(),
+      'duration': durationSeconds,
     });
   }
 
@@ -198,6 +200,7 @@ class AnalyticsService {
   /// Ekran görüntüleme. `screen_view` Firebase'e ayrılmış bir addır;
   /// `logEvent` ile gönderilemez, kendi metoduyla gönderilir.
   Future<void> logScreenView(String screenName) async {
+    debugSink?.call('screen_view', {'screen_name': screenName});
     if (_deferIfNotReady(() => logScreenView(screenName))) return;
     try {
       await _analytics!.logScreenView(screenName: screenName, screenClass: screenName);
@@ -248,8 +251,9 @@ class AnalyticsService {
 
   /// User property set etme
   Future<void> setUserProperty(String name, String value) async {
-    if (!_isInitialized || _analytics == null) return;
-    
+    debugSink?.call('user_property', {name: value});
+    if (_deferIfNotReady(() => setUserProperty(name, value))) return;
+
     try {
       await _analytics!.setUserProperty(name: name, value: value);
       debugPrint('📊 Analytics User Property set: $name = $value');

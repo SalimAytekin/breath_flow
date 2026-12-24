@@ -66,7 +66,7 @@ class _Prem extends ChangeNotifier implements PremiumProvider {
   dynamic noSuchMethod(Invocation i) => null;
 }
 
-final _events = <(String, Map<String, String>)>[];
+final _events = <(String, Map<String, Object>)>[];
 List<String> get _names => [for (final e in _events) e.$1];
 
 BuiltSession _session(int n, {String? programId = BodyProgress.journeyId}) => BuiltSession(
@@ -246,7 +246,7 @@ void main() {
     await FirstWorkout.ended(p, full: true, seconds: 900, guest: true);
     await FirstWorkout.ended(p, full: true, seconds: 900, guest: true);
     expect(_names, ['first_workout_start', 'first_workout_early_finish', 'first_workout_complete']);
-    expect(_events.last.$2, {'duration_s': '900', 'guest': '1'});
+    expect(_events.last.$2, {'duration_s': 900, 'guest': 1});
   });
 
   test('daha önce antrenman yapmış kullanıcı ilk antrenman sayılmaz', () async {

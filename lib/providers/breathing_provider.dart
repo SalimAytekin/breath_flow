@@ -103,6 +103,7 @@ class BreathingProvider extends ChangeNotifier {
       AnalyticsService.instance.logExerciseCompleted(
         exerciseId: _currentExercise!.type.name,
         durationSeconds: _actualSessionDurationSeconds,
+        full: _completedCycles >= _totalCycles,
       );
     }
     

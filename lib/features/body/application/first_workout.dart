@@ -31,5 +31,13 @@ abstract final class FirstWorkout {
     _log(full ? 'first_workout_complete' : 'first_workout_early_finish', {'duration_s': seconds, 'guest': guest ? 1 : 0});
   }
 
+  /// Kaba kullanım basamağı (kullanıcı özelliği): Analytics'te "ilk antrenmandan
+  /// sonra kaç kişi devam ediyor" sorusunu cevaplar.
+  static void reportStage(BodyProgress p) {
+    final n = p.history.where((r) => !r.isMind).length;
+    final stage = n == 0 ? '0' : n == 1 ? '1' : n < 5 ? '2-4' : n < 10 ? '5-9' : '10+';
+    AnalyticsService.instance.setUserProperty('workouts_done', stage);
+  }
+
   static void _log(String name, Map<String, Object> params) => AnalyticsService.instance.logEvent(name, params);
 }

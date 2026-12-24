@@ -2,6 +2,7 @@ import 'features/body/application/body_state.dart';
 import 'features/body/ui/body_onboarding_screen.dart';
 import 'evenly/theme/evenly_theme.dart';
 import 'evenly/access/evenly_access.dart';
+import 'evenly/analytics/screen_tracker.dart';
 import 'evenly/account/account_gate_screen.dart';
 import 'evenly/account/account_restore_screen.dart';
 import 'evenly/account/owner_change_guard.dart';
@@ -11,6 +12,7 @@ import 'features/coach/application/coach_history.dart';
 import 'features/coach/application/coach_telemetry.dart';
 import 'evenly/sync/evenly_cloud_backup.dart';
 import 'evenly/sync/personal_prefs.dart';
+import 'evenly/widgets/evenly_widgets.dart' show EvPageRoute;
 import 'features/body/application/journey_reminder.dart';
 import 'features/body/ui/coach_message_widgets.dart' show applyJourneyReminder;
 import 'services/user_data_sync_service.dart';
@@ -130,6 +132,7 @@ void main() async {
 
     // 🌐 HEMEN UYGULAMAYI BAŞLAT - Splash screen göster
     // Splash screen'de diğer servisler yüklenecek
+    EvPageRoute.onOpened = ScreenTracker.instance.opened;
     runApp(
       EasyLocalization(
         supportedLocales: const [
@@ -282,6 +285,7 @@ class MyApp extends StatelessWidget {
               ),
             ),
             debugShowCheckedModeBanner: false,
+            navigatorObservers: [ScreenTracker.instance],
             // 📱 Responsive tasarım - Sistem yazı boyutunu sınırla
             builder: (context, child) {
               return MediaQuery(

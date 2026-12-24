@@ -4,6 +4,7 @@ import '../evenly/premium/evenly_paywall.dart';
 import '../evenly/premium/intro_paywall.dart';
 import '../evenly/profile/evenly_profile_screen.dart';
 import '../evenly/widgets/evenly_widgets.dart';
+import '../evenly/analytics/screen_tracker.dart';
 import '../evenly/theme/evenly_theme.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -12,6 +13,8 @@ import '../constants/app_spacing.dart';
 import '../core/analytics/analytics_service.dart';
 import '../providers/audio_provider.dart';
 import '../providers/premium_provider.dart';
+import '../features/body/application/body_state.dart';
+import '../features/body/application/first_workout.dart';
 import '../services/payment_service.dart';
 import '../features/body/application/first_session.dart';
 import '../features/body/ui/body_common.dart' show openJourneySession;
@@ -61,7 +64,9 @@ with TickerProviderStateMixin {
     ));
     _animationController.forward();
     GlassPerformance.instance.start();
-    AnalyticsService.instance.logScreenView(_tabNames[_selectedIndex]);
+    ScreenTracker.instance.tab(_tabNames[_selectedIndex]);
+    final progress = context.read<BodyProgress>();
+    progress.ready.then((_) => FirstWorkout.reportStage(progress));
     
     // 🔔 Premium süresi doldu kontrolü (uygulama açılışında)
     _checkPremiumExpired();
@@ -174,7 +179,7 @@ with TickerProviderStateMixin {
       setState(() {
         _selectedIndex = index;
       });
-      AnalyticsService.instance.logScreenView(_tabNames[index]);
+      ScreenTracker.instance.tab(_tabNames[index]);
       _maybeShowTabIntro(index);
     }
   }
@@ -192,7 +197,6 @@ with TickerProviderStateMixin {
 
   void _openProfile() {
     _stopMixerSoundsOnNavigation();
-    AnalyticsService.instance.logScreenView('profile');
     Navigator.of(context).push(EvPageRoute(builder: (_) => const EvenlyProfileScreen()));
   }
 

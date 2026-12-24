@@ -172,7 +172,7 @@ class CoachSetupScreen extends StatelessWidget {
   Future<void> _open(BuildContext context) async {
     if (!await ensureCameraPermission(context) || !context.mounted) return;
     await Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (_) => LiveCoachScreen(exercise: exercise, spec: spec, beta: beta, creditSessionId: creditSessionId)));
+        EvPageRoute(builder: (_) => LiveCoachScreen(exercise: exercise, spec: spec, beta: beta, creditSessionId: creditSessionId)));
   }
 
   @override
@@ -414,7 +414,7 @@ class _LiveCoachScreenState extends State<LiveCoachScreen> with WidgetsBindingOb
     if (s.activeMs > 0) {
       context.read<CoachHistory>().add(CoachSessionRecord.fromSummary(widget.exercise.id, s, beta: widget.beta, plannedReps: _plannedReps));
     }
-    await Navigator.of(context).pushReplacement(MaterialPageRoute(builder: (_) => CoachResultScreen(exercise: widget.exercise, spec: widget.spec, summary: s, beta: widget.beta)));
+    await Navigator.of(context).pushReplacement(EvPageRoute(builder: (_) => CoachResultScreen(exercise: widget.exercise, spec: widget.spec, summary: s, beta: widget.beta)));
   }
 
   /// Kamerasız devam: kamera kapanır, yalnız gerçekten ölçülen kısım saklanır.

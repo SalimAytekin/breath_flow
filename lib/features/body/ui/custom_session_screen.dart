@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/analytics/analytics_service.dart';
 import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/ev_sheet.dart';
@@ -82,6 +83,7 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
     final progress = context.read<BodyProgress>();
     final content = context.read<BodyContent>();
     await progress.saveCustomSession(s);
+    AnalyticsService.instance.logEvent('custom_session_saved', {'items': s.items.length, 'start': play ? 1 : 0});
     if (!mounted) return;
     final nav = Navigator.of(context);
     final built = s.build(content.exercise);

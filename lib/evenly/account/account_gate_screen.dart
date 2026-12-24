@@ -67,7 +67,6 @@ class _AccountGateScreenState extends State<AccountGateScreen> {
   @override
   void initState() {
     super.initState();
-    AnalyticsService.instance.logScreenView('account_gate');
     IntroPaywall.accountStepSeen = true;
     if (widget.prompt case final p?) AnalyticsService.instance.logEvent('account_prompt_shown', {'source': p.id});
   }

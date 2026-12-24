@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/analytics/analytics_service.dart';
 import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
@@ -50,7 +51,10 @@ class ProgramDetailScreen extends StatelessWidget {
                 showEvenlyPremium(context, source: 'program');
                 return;
               }
-              if (p.isPlan && !isActive) await context.read<BodyProgress>().startProgram(p.id);
+              if (p.isPlan && !isActive) {
+                AnalyticsService.instance.logEvent('program_started', {'program': p.id});
+                await context.read<BodyProgress>().startProgram(p.id);
+              }
               // Çift dokunuş aynı seansı iki kez açmasın.
               if (context.mounted && (ModalRoute.of(context)?.isCurrent ?? true)) openSession(context, p, next);
             },

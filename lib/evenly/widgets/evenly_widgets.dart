@@ -804,6 +804,20 @@ class EvCountUp extends StatelessWidget {
 class EvPageRoute<T> extends MaterialPageRoute<T> {
   EvPageRoute({required super.builder, super.settings, super.fullscreenDialog});
 
+  /// Sayfa ilk kez çizilince ekranın türünü bildirir (bkz. ScreenTracker).
+  static void Function(Route<dynamic> route, Type screen)? onOpened;
+  bool _opened = false;
+
+  @override
+  Widget buildContent(BuildContext context) {
+    final page = super.buildContent(context);
+    if (!_opened) {
+      _opened = true;
+      onOpened?.call(this, page.runtimeType);
+    }
+    return page;
+  }
+
   @override
   Duration get transitionDuration => const Duration(milliseconds: 380);
 

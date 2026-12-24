@@ -4,6 +4,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/analytics/analytics_service.dart';
 import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
@@ -82,6 +83,7 @@ class _CheckpointScreenState extends State<CheckpointScreen> {
       pushUpVariant: _values.containsKey(CheckTest.pushUp) ? _variant : null,
     );
     await context.read<BodyProgress>().recordCheckpoint(r);
+    AnalyticsService.instance.logEvent('checkpoint_done', {'week': widget.week, 'tests': _values.length});
     if (!mounted) return;
     setState(() {
       _saved = r;

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../features/body/ui/body_common.dart' show isPremium;
 import '../../../models/sound_item.dart';
 import '../../../providers/audio_provider.dart';
+import '../../../core/analytics/analytics_service.dart';
 import '../../assets/evenly_assets.dart' show SizedAssetImage;
 import '../../glass/evenly_glass.dart';
 import '../../theme/evenly_theme.dart';
@@ -53,6 +54,7 @@ Future<void> saveCurrentMix(BuildContext context, AudioProvider audio) async {
   final name = await showDialog<String>(context: context, builder: (_) => const SaveMixDialog());
   if (name == null || name.trim().isEmpty) return;
   final saved = await SavedMixStore.instance.save(name, {for (final s in sounds) s.id: audio.getVolume(s.id)});
+  if (saved != null) AnalyticsService.instance.logEvent('mix_saved', {'sounds': sounds.length});
   if (saved != null && context.mounted) {
     ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('ev.sound.mixSaved'.tr(args: [saved.name]))));
   }

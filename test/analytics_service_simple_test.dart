@@ -112,7 +112,7 @@ void main() {
           name: 'sound_played',
           parameters: {
             'id': 'ocean_waves',
-            'duration': '180',
+            'duration': 180,
           },
         )).called(1);
       });
@@ -155,7 +155,7 @@ void main() {
     });
 
     group('Parameter Validation', () {
-      test('should convert all parameters to strings', () async {
+      test('should keep numbers numeric', () async {
         // Arrange
         when(mockAnalytics.logEvent(
           name: anyNamed('name'),
@@ -171,12 +171,13 @@ void main() {
           durationSeconds: 300,
         );
 
-        // Assert - Parameters should be strings
+        // Assert - sayılar sayı kalır
         verify(mockAnalytics.logEvent(
           name: 'exercise_completed',
           parameters: {
             'id': 'test_exercise',
-            'duration': '300', // Should be string
+            'duration': 300, // sayı: ortalaması alınabilir
+            'full': 1,
           },
         )).called(1);
       });

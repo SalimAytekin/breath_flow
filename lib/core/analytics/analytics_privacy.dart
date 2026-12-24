@@ -55,10 +55,16 @@ abstract final class AnalyticsPrivacy {
 
   static const maxValueLength = 40;
 
-  static Map<String, String> sanitize(Map<String, dynamic> params) {
-    final out = <String, String>{};
+  /// Sayılar sayı olarak kalır: Analytics yalnız onların ortalamasını ve
+  /// toplamını alabilir (süre, tamamlanan hareket). Gerisi kısa metindir.
+  static Map<String, Object> sanitize(Map<String, dynamic> params) {
+    final out = <String, Object>{};
     params.forEach((key, value) {
       if (value == null || isBlockedKey(key)) return;
+      if (value is num) {
+        if (value.isFinite) out[key] = value;
+        return;
+      }
       final v = value.toString();
       if (_email.hasMatch(v)) return;
       if (v.length > maxValueLength) return; // serbest metin olabilir

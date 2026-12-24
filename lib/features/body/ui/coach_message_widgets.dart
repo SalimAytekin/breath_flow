@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../core/analytics/analytics_service.dart';
 import '../../../evenly/widgets/ev_coach.dart';
 import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
@@ -245,6 +246,7 @@ class _JourneyReminderTileState extends State<JourneyReminderTile> {
     // Gün seçilmemişse planın önerdiği antrenman günleri.
     final withDays = next.weekdays.isEmpty ? next.copyWith(weekdays: context.read<BodyProfile>().weekdays) : next;
     final p = await applyJourneyReminder(context, withDays);
+    AnalyticsService.instance.logEvent('reminder_set', {'on': p.on ? 1 : 0});
     if (next.on && !p.on) messenger?.showSnackBar(SnackBar(content: Text('ev.reminder.failed'.tr())));
     if (mounted) {
       setState(() {
@@ -325,6 +327,7 @@ class _ReminderOfferState extends State<ReminderOffer> {
     setState(() => _busy = true);
     final next = JourneyReminderPrefs(on: true, weekdays: context.read<BodyProfile>().weekdays, hour: _at.hour, minute: _at.minute);
     final p = await applyJourneyReminder(context, next);
+    AnalyticsService.instance.logEvent('reminder_set', {'on': p.on ? 1 : 0});
     if (mounted) setState(() => _result = (p.on ? 'ev.reminder.set' : 'ev.reminder.failed').tr());
   }
 
