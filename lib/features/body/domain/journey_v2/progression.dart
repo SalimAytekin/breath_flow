@@ -59,6 +59,9 @@ class FamilyState {
   /// Daha ağır dambıl yok ya da önerilse de hiç kullanılmadı.
   final bool noHeavier;
 
+  /// Hafifi önerildi ama ağırlık inmedi ve yine ağır geldi.
+  final bool noLighter;
+
   const FamilyState(this.family,
       {this.currentId,
       this.exposures = 0,
@@ -69,7 +72,8 @@ class FamilyState {
       this.ready = false,
       this.regress = false,
       this.discomfort = false,
-      this.noHeavier = false});
+      this.noHeavier = false,
+      this.noLighter = false});
 
   static FamilyState fresh(String f) => FamilyState(f);
 }
@@ -136,6 +140,7 @@ FamilyState familyState(String family, List<ExerciseLog> logs, Map<String, Exerc
   // Daha ağırı önerildi ama aynı ağırlıkla yapılan seanslar (hafif hafta da olabilir).
   var offered = false, ignored = 0;
   bool noHeavier() => ignored >= ClinicalRules.ignoredLoadOffers;
+  var eased = false, noLighter = false;
   for (var i = 0; i < at.length; i++) {
     final l = at[i];
     if (l.style != style) {
@@ -147,6 +152,8 @@ FamilyState familyState(String family, List<ExerciseLog> logs, Map<String, Exerc
     final was = i > 0 ? at[i - 1].loadKg : null;
     final raised = l.loadKg == null || was == null || l.loadKg! > was + 0.01;
     if (raised) ignored = 0;
+    final lowered = l.loadKg != null && was != null && l.loadKg! < was - 0.01;
+    if (lowered) eased = noLighter = false;
     if (offered && !raised) ignored++;
     final room = roomOf?.call(cur, l.loadKg, noHeavier()) ?? const Headroom();
     final (lo, hi) = rangeOf(cur, style, room.reach);
@@ -173,7 +180,11 @@ FamilyState familyState(String family, List<ExerciseLog> logs, Map<String, Exerc
       continue;
     }
     offered = false;
-    regress = l.discomfort || (i > 0 && _fail(l) && _fail(at[i - 1]) && !_choseHeavier(at, i - 1));
+    // "Zordu" hedefi bir çentik indirir. Daha kolay harekete ya da daha hafif ağırlığa
+    // ancak hedef en alttayken iki kez üst üste ağır gelirse geçilir.
+    final hard = l.effort == ItemEffort.hard;
+    final again = i > 0 && !lowered && _fail(l) && _fail(at[i - 1]) && !_choseHeavier(at, i - 1);
+    regress = l.discomfort || (again && (rule.step == 0 || goal <= lo || (l.done < l.target && l.done < lo)));
     if (regress) {
       // Yavaş ya da beklemeli hâli ağır geldiyse önceki biçime dönülür, hareket değişmez.
       if (!l.discomfort && style != RepStyle.normal) {
@@ -183,16 +194,15 @@ FamilyState familyState(String family, List<ExerciseLog> logs, Map<String, Exerc
         regress = false;
       } else {
         if (l.discomfort) style = RepStyle.normal;
-        // Yapabildiği sayı biliniyor ve aralığın içindeyse hedef oraya iner, hareket
-        // değişmez; aralığın altına düşen ya da "zor" diyen eskisi gibi geriler.
-        final able = !l.discomfort && l.effort != ItemEffort.hard && at[i - 1].effort != ItemEffort.hard && l.done < l.target && l.done >= lo;
-        goal = able ? l.done : lo;
-        if (able) regress = false;
+        noLighter = eased;
+        eased = true;
+        goal = lo;
       }
     } else if (_success(l) || l.exceeded) {
       // Hedeften fazla yapan yaptığı sayıdan sürer; "kolaydı" artışı iki katına çıkarır.
-      final reached = l.exceeded ? l.done : l.target;
-      final step = l.effort == ItemEffort.hard ? 0 : rule.step * (l.effort == ItemEffort.easy ? 2 : 1);
+      // Fazlasını yapıp "zordu" diyenin hedefi yaptığının bir çentik altıdır.
+      final reached = l.exceeded ? l.done - (hard ? rule.step : 0) : l.target;
+      final step = hard ? 0 : rule.step * (l.effort == ItemEffort.easy ? 2 : 1);
       if (l.target >= goal || reached > goal) goal = l.exceeded ? _max(l.target + step, reached) : l.target + step;
       goal = goal.clamp(lo, hi);
       final from = i - 2 < i - since + 1 ? i - since + 1 : i - 2;
@@ -207,8 +217,10 @@ FamilyState familyState(String family, List<ExerciseLog> logs, Map<String, Exerc
         offered = true;
       }
     } else {
-      final t = l.target < goal && !_fail(l) ? goal : l.target;
-      goal = (t - (l.effort == ItemEffort.hard ? rule.step : 0)).clamp(lo, hi);
+      // Hafif günde hedefin altında çalışılmıştır; çentik kişinin kendi hedefinden iner.
+      if (hard || (again && l.done >= l.target)) goal -= rule.step;
+      if (again && l.done < goal) goal = l.done;
+      goal = goal.clamp(lo, hi);
     }
   }
   final room = roomOf?.call(cur, last.loadKg, noHeavier()) ?? const Headroom();
@@ -225,7 +237,8 @@ FamilyState familyState(String family, List<ExerciseLog> logs, Map<String, Exerc
       ready: ready,
       regress: regress,
       discomfort: last.discomfort,
-      noHeavier: noHeavier());
+      noHeavier: noHeavier(),
+      noLighter: noLighter);
 }
 
 int _max(int a, int b) => a > b ? a : b;
@@ -272,6 +285,16 @@ double? suggestedLoad(Exercise e, FamilyState s, [List<double> dumbbells = const
     // +2,5 kg yalnızca son yükün %10'unu aşmıyorsa (≥25 kg); hafifte aynı yük, tekrar artar.
     return inc <= last * ClinicalRules.maxLoadIncreaseShare ? last + inc : last;
   }
-  if (s.loadAdvice == LoadAdvice.lighter && !barbell) return prevDumbbell(dumbbells, last) ?? last;
+  if (s.loadAdvice == LoadAdvice.lighter) return lighterLoad(e, s, dumbbells) ?? last;
   return last;
+}
+
+/// Bir hafif ağırlık: evdeki bir önceki dambıl; halterde −2,5 kg. Yoksa ya da
+/// bilinmiyorsa null.
+double? lighterLoad(Exercise e, FamilyState s, [List<double> dumbbells = const []]) {
+  final last = s.lastLoad;
+  if (last == null) return null;
+  if (!e.equipment.contains(Equipment.barbell)) return prevDumbbell(dumbbells, last);
+  const inc = ClinicalRules.barbellIncrementKg;
+  return last > 4 * inc ? last - inc : null;
 }

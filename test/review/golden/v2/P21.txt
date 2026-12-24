@@ -73,41 +73,41 @@ P21 · Yeni başlayan, 3 hedef, 10 dk × 6 gün, ekipmansız
     soğuma: standing_quad_stretch(L1 1x30sn/t r5), box_breathing(L1 1x60sn r5)
     süre ≈ 9.3 dk · notlar: v2.note.limitedTime
   #13
-    Tüm vücut (bacak, göğüs ve sırt) · hf 3 gün 1 · TOPARLANMA
+    Tüm vücut (bacak, göğüs ve sırt) · hf 3 gün 1
     ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
     ana: supported_partial_squat(L1 2x10tk r45 primary), wall_push_up(L1 2x10tk r45 primary), glute_bridge(L1 2x12tk r45 primary)
     soğuma: calf_stretch(L1 1x30sn/t r5)
-    süre ≈ 10.4 dk · notlar: v2.note.adaptiveDeload; v2.note.goalsTrimmed(conditioning)
+    süre ≈ 10.4 dk · notlar: v2.note.goalsTrimmed(conditioning)
   #14
-    Tüm vücut kuvvet devresi · hf 3 gün 2 · TOPARLANMA
+    Tüm vücut kuvvet devresi · hf 3 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5), skater_step(L1 1x30sn r5)
-    ana: supported_partial_squat(L1 2x10tk r15 primary), wall_push_up(L1 2x10tk r15 primary), shadow_boxing(L1 2x20sn r40 conditioning), glute_bridge(L1 2x12tk r15 primary)
+    ana: supported_partial_squat(L1 2x12tk r15 primary), wall_push_up(L1 2x12tk r15 primary), shadow_boxing(L1 2x20sn r40 conditioning), glute_bridge(L1 2x16tk r15 primary)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 9.7 dk · notlar: v2.note.adaptiveDeload; v2.note.limitedTime
+    süre ≈ 10.5 dk · notlar: v2.note.limitedTime
   #15
-    Tüm vücut (bacak, sırt ve omuz) · hf 3 gün 3 · TOPARLANMA
+    Tüm vücut (bacak, sırt ve omuz) · hf 3 gün 3
     ısınma: pelvic_tilt(L1 1x12tk r5)
     ana: split_squat(L1 2x8tk/t r45 primary), towel_pull_apart(L1 2x8tk r45 primary)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
-    süre ≈ 8.1 dk · notlar: v2.note.adaptiveDeload; v2.note.goalsTrimmed(conditioning); v2.note.shortened(1)
+    süre ≈ 8.1 dk · notlar: v2.note.goalsTrimmed(conditioning); v2.note.shortened(1)
   #16
-    Kondisyon aralıkları · hf 3 gün 4 · TOPARLANMA
+    Kondisyon aralıkları · hf 3 gün 4
     ısınma: ankle_circles(L1 1x30sn/t r5), step_jack(L1 1x40sn r5)
     ana: shadow_boxing(L1 2x20sn r40 conditioning), skater_step(L1 2x20sn r40 conditioning), wall_plank(L1 2x20sn r30 core)
     soğuma: childs_pose(L1 1x45sn r5)
-    süre ≈ 8.7 dk · notlar: v2.note.adaptiveDeload; v2.note.goalsTrimmed(buildMuscle)
+    süre ≈ 8.7 dk · notlar: v2.note.goalsTrimmed(buildMuscle)
   #17
-    Tüm vücut kuvvet devresi · hf 3 gün 5 · TOPARLANMA
+    Tüm vücut kuvvet devresi · hf 3 gün 5
     ısınma: arm_circles(L1 1x30sn r5), march_in_place(L1 1x40sn r5)
-    ana: supported_partial_squat(L1 2x10tk r15 primary), wall_push_up(L1 2x10tk r15 primary), skater_step(L1 2x20sn r40 conditioning), glute_bridge(L1 2x12tk r15 primary)
+    ana: supported_partial_squat(L1 2x14tk r15 primary), wall_push_up(L1 2x14tk r15 primary), skater_step(L1 2x20sn r40 conditioning), glute_bridge(L1 2x14tk r15 primary)
     soğuma: childs_pose(L1 1x45sn r5)
-    süre ≈ 9.3 dk · notlar: v2.note.adaptiveDeload; v2.note.limitedTime
+    süre ≈ 10.3 dk · notlar: v2.note.limitedTime
   #18
-    Aktif toparlanma · hf 3 gün 6 · TOPARLANMA
+    Aktif toparlanma · hf 3 gün 6
     ısınma: arm_circles(L1 1x30sn r5)
     ana: single_leg_stand(L1 2x20sn/t r20 skill), hip_circles(L1 2x8tk/t r10 mobility), open_book(L1 2x8tk/t r10 mobility)
     soğuma: side_bend_stretch(L1 1x20sn/t r5), diaphragmatic_breathing(L1 1x60sn r5)
-    süre ≈ 8.6 dk · notlar: v2.note.adaptiveDeload; v2.note.limitedTime
+    süre ≈ 8.6 dk · notlar: v2.note.limitedTime
   #19
     Tüm vücut (bacak, göğüs ve sırt) · hf 4 gün 1
     ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)

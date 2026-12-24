@@ -25,17 +25,17 @@ P05 · Yurtta kalan, sessiz olmalı, günde 10 dk
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
     süre ≈ 9.6 dk
   #5
-    Sırt ve kürek kemiği · hf 3 gün 1 · TOPARLANMA
+    Sırt ve kürek kemiği · hf 3 gün 1
     ısınma: neck_rotation(L1 1x6tk/t r5)
     ana: towel_pull_apart(L1 2x8tk r45 primary), glute_bridge(L1 2x12tk r45 primary), bird_dog(L1 2x8tk/t r30 core)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
-    süre ≈ 10.4 dk · notlar: v2.note.adaptiveDeload
+    süre ≈ 10.4 dk
   #6
-    Boyun, göğüs kafesi ve core · hf 3 gün 2 · TOPARLANMA
+    Boyun, göğüs kafesi ve core · hf 3 gün 2
     ısınma: open_book(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)
-    ana: towel_pull_apart(L1 2x8tk r45 primary), scapular_retraction(L1 2x12tk r45 secondary), chin_tuck(L1 1x10tk r10 mobility)
+    ana: towel_pull_apart(L1 2x10tk r45 primary), scapular_retraction(L1 2x12tk r45 secondary), chin_tuck(L1 1x10tk r10 mobility)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 9.5 dk · notlar: v2.note.adaptiveDeload
+    süre ≈ 9.9 dk
   #7
     Sırt ve kürek kemiği · hf 4 gün 1
     ısınma: neck_rotation(L1 1x6tk/t r5)

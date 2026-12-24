@@ -81,7 +81,6 @@ class ClinicalRules {
   // ── K-30 / K-31: toparlanma ──
   static const plannedDeloadEvery = 5; // hafta
   static const adaptiveWindow = 6; // seans
-  static const adaptiveHardShare = 0.5;
   static const adaptiveCompletion = 0.7;
 
   // ── K-33: yük ──

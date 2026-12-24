@@ -5,7 +5,6 @@ import '../checkpoint.dart';
 import 'capacity.dart';
 import 'clinical_rules.dart';
 import 'engine.dart';
-import 'performance.dart';
 
 class RecoveryState {
   /// Faz takviminde geri gidilen hafta (14+ gün ara, kontrol testinde gerileme).
@@ -87,11 +86,10 @@ RecoveryState recoveryFor({
     final before = h.sessions.where((s) => s.index >= from && s.index < to).toList();
     if (before.length < 4) return false;
     final win = before.length > ClinicalRules.adaptiveWindow ? before.sublist(before.length - ClinicalRules.adaptiveWindow) : before;
-    final hard = win.where((s) => s.effort == ItemEffort.hard).length / win.length;
     final idx = {for (final s in win) s.index};
     final logs = h.log.where((l) => idx.contains(l.index) && !l.lowEnergy).toList();
     final completion = logs.isEmpty ? 1.0 : logs.fold(0.0, (a, l) => a + (l.skipped ? 0 : l.completion.clamp(0, 1))) / logs.length;
-    return hard >= ClinicalRules.adaptiveHardShare || completion < ClinicalRules.adaptiveCompletion;
+    return completion < ClinicalRules.adaptiveCompletion;
   }
 
   var lastDeload = -99;

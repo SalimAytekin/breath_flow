@@ -84,13 +84,35 @@ void main() {
       expect(_state([_log('push_up', 0, 10, done: 9, effort: ItemEffort.easy)]).nextTarget, 10);
     });
 
-    test('hedeften fazlasını yapıp "zordu" diyen gerilemez', () {
+    test('"zordu" hedefi bir çentik indirir, hareket değişmez', () {
+      final one = _state([_log('push_up', 0, 12, effort: ItemEffort.hard)]);
+      expect((one.nextTarget, one.regress), (10, false));
+      final two = _state([_log('push_up', 0, 12, effort: ItemEffort.hard), _log('push_up', 2, 10, effort: ItemEffort.hard)]);
+      expect((two.nextTarget, two.regress), (8, false));
+    });
+
+    test('daha kolay harekete ancak en alttayken üst üste ağır gelirse geçilir', () {
+      expect(_state([_log('push_up', 0, 8, effort: ItemEffort.hard)]).regress, isFalse);
+      expect(_state([for (var i = 0; i < 2; i++) _log('push_up', i, 8, effort: ItemEffort.hard)]).regress, isTrue);
+      // Arada "tam bana göre" diyen gerilemez.
+      expect(_state([_log('push_up', 0, 8, effort: ItemEffort.hard), _log('push_up', 2, 8), _log('push_up', 4, 10, effort: ItemEffort.hard)]).regress, isFalse);
+    });
+
+    test('hafif haftada "zordu" kişinin kendi hedefinden bir çentik indirir', () {
+      final before = [_log('push_up', 0, 8), _log('push_up', 2, 10), _log('push_up', 4, 12)];
+      expect(_state([...before, _log('push_up', 7, 8, sets: 2, effort: ItemEffort.hard)]).nextTarget, 10);
+      final hard = _log('push_up', 5, 12, effort: ItemEffort.hard);
+      final s = _state([...before, hard, _log('push_up', 7, 8, sets: 2, effort: ItemEffort.hard)]);
+      expect((s.nextTarget, s.regress), (8, false));
+    });
+
+    test('hedeften fazlasını yapıp "zordu" diyenin hedefi yaptığının bir çentik altı', () {
       final s = _state([
         _log('push_up', 0, 8, done: 10, effort: ItemEffort.hard),
         _log('push_up', 2, 10, done: 11, effort: ItemEffort.hard),
       ]);
       expect(s.regress, isFalse);
-      expect(s.nextTarget, 11);
+      expect(s.nextTarget, 10);
     });
 
     test('hafif hafta ya da süreye sığmayan gün hedefi geriye almaz', () {
@@ -217,6 +239,14 @@ void main() {
       expect(suggestedLoad(uxContent.exercise('dumbbell_shoulder_press')!, s, const [8, 10, 12]), 10);
     });
 
+    test('dambıllar bilinmiyorsa önce hafifi denenir; ağırlık inmezse hafifi yok sayılır', () {
+      ExerciseLog hard(int day, {double kg = 12}) => _log('dumbbell_shoulder_press', day, 8, effort: ItemEffort.hard, kg: kg);
+      final first = _state([hard(0), hard(2)]);
+      expect((first.loadAdvice, first.noLighter), (LoadAdvice.lighter, false));
+      expect(_state([hard(0), hard(2), hard(4)]).noLighter, isTrue);
+      expect(_state([hard(0), hard(2), hard(4, kg: 10), hard(6, kg: 10)]).noLighter, isFalse);
+    });
+
     test('evdeki dambıllar kaydedilir, yedeğe girer, yeni kullanılan eklenir', () async {
       SharedPreferences.setMockInitialValues({});
       final p = BodyProfile();
@@ -276,6 +306,56 @@ void main() {
     test('deneyimli kişi faz tavanını beklemeden üst basamağa geçer; yeni başlayan ilk 4 hafta geçmez', () {
       expect(top(Experience.regular, 11), 3);
       expect(top(Experience.newcomer, 11), lessThan(3));
+    });
+  });
+
+  group('"zordu" diyen dambıllı kişi', () {
+    /// Hep tamamlayıp "zordu" diyen kişinin omuz hareketleri: (hareket, tekrar, kilo).
+    List<(String, int, double?)> press(List<double> have, double kg, {int n = 9}) {
+      final u = JourneyUser(goals: const [Goal.buildMuscle], experience: Experience.regular, activeDays: 3, minutes: 45, daysPerWeek: 3, equipment: const {Equipment.dumbbell, Equipment.chair, Equipment.wall, Equipment.mat}, dumbbells: have);
+      final eng = V2JourneyEngine(uxContent.exercises);
+      var h = JourneyHistory(startedAt: _t0);
+      final out = <(String, int, double?)>[];
+      for (var i = 0; i < n; i++) {
+        final at = _t0.add(Duration(days: i * 7 ~/ 3));
+        final s = eng.session(u, h, i, now: at);
+        final logs = <ExerciseLog>[];
+        for (final it in s.built.block(BlockKind.main)) {
+          final info = s.infoFor(it.exercise.id);
+          final w = it.exercise.equipment.contains(Equipment.dumbbell) ? (info?.loadKg ?? kg) : null;
+          if (it.exercise.id == 'dumbbell_shoulder_press') out.add((it.exercise.id, it.dosage.amount, w));
+          logs.add(ExerciseLog(
+            exerciseId: it.exercise.id,
+            family: info?.family ?? it.exercise.family,
+            at: at,
+            index: i,
+            setsPlanned: it.sets,
+            setsDone: it.sets,
+            target: it.dosage.amount,
+            done: it.dosage.amount,
+            timed: it.dosage.type == DosageType.time,
+            style: it.dosage.style,
+            effort: ItemEffort.hard,
+            loadKg: w,
+          ));
+        }
+        h = h.copyWith(sessions: [...h.sessions, SessionOutcome(at: at, index: i, effort: ItemEffort.hard)], log: [...h.log, ...logs]);
+      }
+      return out;
+    }
+
+    test('tekrar birer iner, sonra evdeki bir hafif ağırlıkla sürer; hareket düşmez', () {
+      final p = press(const [6, 8, 10], 10);
+      expect(p.take(3).map((x) => (x.$2, x.$3)), [(10, 10.0), (9, 10.0), (8, 10.0)]);
+      final next = p.firstWhere((x) => x.$3 != 10);
+      expect(next.$3, 8);
+      expect(next.$2, greaterThan(8));
+    });
+
+    test('dambılları bilinmeyene hafifi söylenir, aynı ağırlıkta tekrar artmaz', () {
+      final p = press(const [], 10, n: 5);
+      expect(p.length, greaterThan(3));
+      expect(p.last.$2, 8);
     });
   });
 

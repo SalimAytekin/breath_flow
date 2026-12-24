@@ -337,6 +337,15 @@ class V2JourneyEngine implements JourneyEngine {
               return (d.lo, d.hi);
             }, (e, load, none) => roomOf(e, s, load, none)));
 
+    /// Ağırlık fazla geldiyse hareket değişmeden ağırlık inebilir mi. Evdeki dambıllar
+    /// bilinmiyorsa önce hafifi denenir; inmezse daha kolay harekete geçilir.
+    bool canLighten(Exercise e, FamilyState st) =>
+        st.regress &&
+        !st.discomfort &&
+        isWeighted(e) &&
+        st.lastLoad != null &&
+        (lighterLoad(e, st, u.dumbbells) != null || (u.dumbbells.isEmpty && !st.noLighter && !e.equipment.contains(Equipment.barbell)));
+
     // Kullanıcı genel olarak ilerlediyse yeni gelen aile de bir basamak yukarıdan başlar.
     final curLevels = [for (final id in lastByFam.values) if (exercises[id] != null) exercises[id]!.level];
     var freshLevel = cap.startLevel;
@@ -371,7 +380,10 @@ class V2JourneyEngine implements JourneyEngine {
       if (cur != null) {
         if (ok.contains(cur)) {
           // Zor gelen ve ailede daha kolay basamağı olmayan hareket: önce başka aile denenir.
-          if (strict && (hardHeavy || stateOf(fam, s).regress) && !ok.any((e) => e.level < cur.level) && cur.level > freshLevel) return null;
+          // Ağırlıklı hareket yerinde kalır, ağırlığı iner.
+          final st = stateOf(fam, s);
+          final tooHard = st.regress ? !canLighten(cur, st) : hardHeavy && !isWeighted(cur);
+          if (strict && tooHard && !ok.any((e) => e.level < cur.level) && cur.level > freshLevel) return null;
           if (compoundRole.contains(s.role)) return cur;
           // Yardımcı/core/kondisyon: aynı seviyedeki kardeş varyant 4 haftada bir döner.
           // Aynı merdivenin daha kolay ya da daha zor basamağı kardeş sayılmaz: dönüş
@@ -857,9 +869,7 @@ class V2JourneyEngine implements JourneyEngine {
         return lowerL.isEmpty ? null : lowerL.reduce((a, c) => c.level > a.level ? c : a);
       }
 
-      // Ağırlık fazla geldiyse ve evde daha hafifi varsa hareket değişmez, ağırlık iner.
-      final lighten = st.regress && !st.discomfort && st.lastLoad != null && p.base.equipment.contains(Equipment.dumbbell) &&
-          prevDumbbell(u.dumbbells, st.lastLoad!) != null;
+      final lighten = canLighten(p.base, st);
       if (mine && ((st.regress && !lighten) || rec.levelShift < 0)) {
         final ez = easierOf(p.base);
         if (ez != null) {
@@ -888,6 +898,10 @@ class V2JourneyEngine implements JourneyEngine {
           style: same ? st.style : RepStyle.normal,
           reach: same ? roomOf(e, p.slot, st.lastLoad, st.noHeavier).reach : null);
       if (change != 0) d = d.copyWith(target: d.lo); // K-26: yeni basamak aralığın altından
+      // Ağır geldiği için inen, daha kolayında en baştan değil aralığın ortasından sürer.
+      if (mine && st.regress && !st.discomfort && !cap.conservative && rec.levelShift == 0 && (change < 0 || (lighten && lighterLoad(e, st, u.dumbbells) != null))) {
+        d = d.copyWith(target: (d.lo + d.hi) ~/ 2);
+      }
       if (rec.deload) d = d.copyWith(target: d.lo);
       var sets = p.sets;
       // Toparlanma: 3+ setli hareketlerde bir set az, hepsinde aralığın altı (K-30).

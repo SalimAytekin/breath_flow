@@ -33,8 +33,9 @@ JourneyHistory historyBefore(List<SimStep> steps, int k, JourneyHistory base) =>
       log: [for (final s in steps.take(k)) ...s.logs],
     );
 
-/// [a] seansı [b]'den kolay değil mi: aynı sıradaki hareket aynıysa set×doz
-/// azalmaz; farklıysa seviye düşmez (üst basamağa ya da yavaş/beklemeli biçime
+/// [a] seansı [b]'den kolay değil mi: aynı sıradaki hareket aynıysa set başına doz
+/// ve set×doz birlikte azalmaz (2×14 yerine 3×10 daha zor sayılmaz; seansın toplam
+/// hacmine ayrıca bakılır); farklıysa seviye düşmez (üst basamağa ya da yavaş/beklemeli biçime
 /// geçişte doz aralığın altından başladığı için toplam tekrar düşebilir, bu
 /// kolaylaşma değildir).
 bool notEasier(JourneySession a, JourneySession b) {
@@ -44,7 +45,7 @@ bool notEasier(JourneySession a, JourneySession b) {
     if (p.exercise.id == q.exercise.id) {
       if (p.dosage.style.index > q.dosage.style.index) continue;
       if (p.dosage.style.index < q.dosage.style.index) return false;
-      if (p.sets * p.dosage.amount < q.sets * q.dosage.amount) return false;
+      if (p.dosage.amount < q.dosage.amount && p.sets * p.dosage.amount < q.sets * q.dosage.amount) return false;
     } else if (p.exercise.level < q.exercise.level) {
       return false;
     }

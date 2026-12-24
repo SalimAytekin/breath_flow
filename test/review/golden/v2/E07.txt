@@ -25,23 +25,23 @@ E07 · Esneklik birincil, denge ikincil, 45 dk × 2
     soğuma: childs_pose(L1 1x45sn r5), calf_stretch(L1 1x30sn/t r5)
     süre ≈ 24.9 dk · notlar: v2.note.short(25)
   #5
-    Hareketlilik ve esneme · hf 3 gün 1 · TOPARLANMA
+    Hareketlilik ve esneme · hf 3 gün 1
     ısınma: chin_tuck(L1 1x10tk r5), scapular_retraction(L1 1x12tk r5)
-    ana: heel_toe_walk(L1 2x10tk r20 skill), single_leg_stand(L1 2x20sn/t r20 skill), standing_pelvic_tilt(L1 2x12tk r10 mobility), open_book(L1 2x8tk/t r10 mobility), shoulder_roll(L1 2x30sn r10 mobility), hip_flexor_stretch(L1 2x30sn/t r10 flexibility), doorway_chest_stretch(L1 2x30sn/t r10 flexibility), childs_pose(L1 2x30sn r10 flexibility)
+    ana: heel_toe_walk(L1 2x15tk r20 skill), single_leg_stand(L1 2x30sn/t r20 skill), standing_pelvic_tilt(L1 2x12tk r10 mobility), open_book(L1 2x8tk/t r10 mobility), shoulder_roll(L1 2x30sn r10 mobility), hip_flexor_stretch(L1 2x30sn/t r10 flexibility), doorway_chest_stretch(L1 2x30sn/t r10 flexibility), childs_pose(L1 2x30sn r10 flexibility)
     soğuma: standing_quad_stretch(L1 1x30sn/t r5), calf_stretch(L1 1x30sn/t r5), extended_exhale(L1 1x60sn r5)
-    süre ≈ 19.9 dk · notlar: v2.note.adaptiveDeload
+    süre ≈ 21.1 dk · notlar: v2.note.short(21)
   #6
-    Hareketlilik + hafif kuvvet · hf 3 gün 2 · TOPARLANMA
+    Hareketlilik + hafif kuvvet · hf 3 gün 2
     ısınma: pelvic_tilt(L1 1x12tk r5), hip_hinge_drill(L1 1x10tk r5), march_in_place(L1 1x40sn r5)
-    ana: single_leg_stand(L1 2x20sn/t r20 skill), squat(L1 2x10tk r45 primary), prone_elbow_row(L1 2x8tk r45 primary), standing_hip_extension(L1 2x8tk/t r45 primary), knee_push_up(L1 2x8tk r45 secondary), hip_circles(L1 1x8tk/t r10 mobility), side_bend_stretch(L1 2x30sn/t r10 flexibility), childs_pose(L1 2x30sn r10 flexibility)
+    ana: single_leg_stand(L1 2x25sn/t r20 skill), squat(L1 2x15tk r45 primary), prone_elbow_row(L1 2x13tk r45 primary), standing_hip_extension(L1 2x13tk/t r45 primary), knee_push_up(L1 2x13tk r45 secondary), hip_circles(L1 1x8tk/t r10 mobility), side_bend_stretch(L1 2x30sn/t r10 flexibility), childs_pose(L1 2x30sn r10 flexibility)
     soğuma: standing_quad_stretch(L1 1x30sn/t r5), hip_flexor_stretch(L1 1x30sn/t r5)
-    süre ≈ 21.9 dk · notlar: v2.note.adaptiveDeload
+    süre ≈ 24.8 dk · notlar: v2.note.short(25)
   #7
     Hareketlilik ve esneme · hf 4 gün 1
     ısınma: chin_tuck(L1 1x10tk r5), scapular_retraction(L1 1x12tk r5)
-    ana: heel_toe_walk(L1 2x15tk r20 skill), single_leg_stand(L1 2x30sn/t r20 skill), pelvic_tilt(L1 2x12tk r10 mobility), open_book(L1 2x8tk/t r10 mobility), arm_circles(L1 2x30sn r10 mobility), hip_flexor_stretch(L1 2x30sn/t r10 flexibility), doorway_chest_stretch(L1 2x30sn/t r10 flexibility), childs_pose(L1 2x30sn r10 flexibility)
+    ana: heel_toe_walk(L1 2x14tk r20 skill), single_leg_stand(L1 2x30sn/t r20 skill), pelvic_tilt(L1 2x12tk r10 mobility), open_book(L1 2x8tk/t r10 mobility), arm_circles(L1 2x30sn r10 mobility), hip_flexor_stretch(L1 2x30sn/t r10 flexibility), doorway_chest_stretch(L1 2x30sn/t r10 flexibility), childs_pose(L1 2x30sn r10 flexibility)
     soğuma: standing_quad_stretch(L1 1x30sn/t r5), calf_stretch(L1 1x30sn/t r5), box_breathing(L1 1x60sn r5)
-    süre ≈ 21.1 dk · notlar: v2.note.short(21)
+    süre ≈ 21.0 dk · notlar: v2.note.short(21)
   #8
     Hareketlilik + hafif kuvvet · hf 4 gün 2
     ısınma: pelvic_tilt(L1 1x12tk r5), hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
