@@ -22,6 +22,7 @@ import 'body_common.dart' show coachNextFreeText, isPremium, journeyEngineV2, jo
 import 'journey_v2_widgets.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
+import '../../coach/application/coach_speech.dart';
 import '../../coach/application/live_coach_controller.dart';
 import '../../coach/engine/cue_manager.dart';
 import '../../coach/engine/movement_analyzer.dart';
@@ -67,6 +68,14 @@ class SessionPlayerScreen extends StatefulWidget {
 
   /// Kişi bu kadar süre görünmezse antrenman kendini duraklatır.
   static const lostGrace = Duration(seconds: 6);
+
+  /// Koç takılırsa (sn): kamera bu kadar açılmazsa kamerasız, kişi görüldüğü hâlde set
+  /// bu kadar ilerlemezse tempoyla sürülür; hiç kimse gelmezse antrenman durur.
+  static const cameraGrace = 10, countGrace = 20, absentGrace = 60;
+
+  /// Testte konuşma sırasının saati (ms).
+  @visibleForTesting
+  static int Function()? debugNow;
 
   const SessionPlayerScreen({super.key, required this.session, this.coach = false, this.journey, this.lowEnergy = false, this.resume, this.reported = const {}});
 
@@ -193,10 +202,29 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   CameraView? _lastView;
   int _repBase = 0;
 
-  /// Koçun son tekrar saydığı an: süreli setlerde süre ancak hareket
-  /// gerçekten yapılırken işler.
-  DateTime? _lastRepAt;
+  /// Koçun son tekrar saydığı an (antrenman saniyesi): süreli setlerde süre ancak
+  /// hareket gerçekten yapılırken işler.
+  int? _lastRepAt;
+  int _workStartedAt = 0;
   int _lastReps = 0;
+
+  /// Kameranın sayamadığı hareketler: bu seansta tempoyla sayılır, set takılmaz.
+  /// true: kişi hiç yerini alamamıştı; koç onu görürse sonraki sette yeniden sayar.
+  final Map<String, bool> _byTempo = {};
+
+  /// Sayaç ne zamandır yerinde sayıyor (antrenman saniyesi).
+  int? _stuckSince;
+
+  /// Kamera ne zamandır açılamıyor ya da görüntü göndermiyor.
+  int? _cameraBadSince;
+
+  /// Bu sete başlarken görülen form hataları: set bitince yenileri ayrılır.
+  Map<String, int> _faultsBefore = const {};
+
+  /// Koçun konuşma sırası: sayı ile uyarı birbirini yarıda kesmez.
+  late final CoachSpeech _speech = CoachSpeech((text, {required interrupt}) => _voice.say(text, interrupt: interrupt));
+  final _clock = Stopwatch()..start();
+  int get _now => SessionPlayerScreen.debugNow?.call() ?? _clock.elapsedMilliseconds;
 
   /// Bu seansın kamera oturum kimliği: ücretsiz hak seans başına bir kez,
   /// kamera kişiyi ilk kez takip ettiğinde harcanır (bkz. [CoachAccess]).
@@ -206,6 +234,9 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
 
   /// Şu anki hareket kamerayla izleniyor mu?
   bool get _tracked => _coach != null && _coachExId == _c.item.exercise.id;
+
+  /// Sayaç kameradan mı ilerliyor? Kameranın sayamadığı harekette tempo sürer.
+  bool get _byCamera => _tracked && !_byTempo.containsKey(_c.item.exercise.id);
 
   @override
   void initState() {
@@ -237,12 +268,15 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       _lang = evLang(context);
       await _voice.init(_lang);
       if (!mounted) return;
-      if (!_c.paused) _voice.say('ev.voice.getReady'.tr(args: [_c.item.exercise.name.of(_lang)]));
+      if (!_c.paused) {
+        final place = _placeText();
+        _say(['ev.voice.getReady'.tr(args: [_c.item.exercise.name.of(_lang)]), if (place != null) place].join('. '), priority: 6);
+      }
       _c.start();
     });
   }
 
-  void _enableCoach() {
+  void _enableCoach({bool announce = false}) {
     final first = widget.session.items.map((it) => _specFor(it.exercise)).whereType<MovementSpec>().first;
     _coach = LiveCoachController(spec: first, source: MethodChannelPoseSource(), onSpeak: _onCoachSpeak)..addListener(_onCoachChange);
     _c
@@ -250,7 +284,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       ..canCountWork = _coachInPosition;
     _coachExId = null;
     _lastView = null;
-    _syncCoach(announce: false);
+    _syncCoach(announce: announce);
   }
 
 
@@ -262,14 +296,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
 
   Future<void> _toggleCoach() async {
     if (_coach != null) {
-      final old = _coach!;
-      setState(() => _coach = null);
-      _c.setCameraMode(false);
-      _c
-        ..canStartWork = null
-        ..canCountWork = null;
-      old.removeListener(_onCoachChange);
-      old.dispose();
+      _dropCoach();
       _log('coach_toggle', {'on': 0});
       return;
     }
@@ -286,7 +313,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     _askingPermission = false;
     if (!mounted) return;
     if (ok) {
-      setState(_enableCoach);
+      setState(() => _enableCoach(announce: true));
       _log('coach_toggle', {'on': 1});
     }
     // İzin sorulurken uygulamadan çıkıldıysa (ayarlar, arama) kendiliğinden sürmez.
@@ -304,49 +331,160 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     if (coach == null) return;
     final ex = _c.item.exercise;
     final spec = _specFor(ex);
-    _c.setCameraMode(spec != null);
     if (spec == null) {
+      _c.setCameraMode(false);
       _coachExId = null;
       return;
     }
+    // Duruş ve genel hareketlilik izlenen harekette tekrar sayılmaz: tempo sayar,
+    // kişi hareketi bırakınca durur.
+    if (_byTempo[ex.id] == true && _coachExId == ex.id && coach.output?.state == CoachState.active) _byTempo.remove(ex.id);
+    _c.setCameraMode(countsReps(spec) && !_byTempo.containsKey(ex.id));
     if (_coachExId != ex.id) {
-      coach.switchSpec(spec, targetHoldMs: _c.isReps ? null : _c.dosage.amount * 1000);
+      coach.switchSpec(
+        spec,
+        targetHoldMs: _c.isReps ? null : _c.dosage.amount * 1000,
+        prescribedRepMs: _c.isReps ? _c.dosage.secondsPerRep * 1000 : null,
+      );
       _coachExId = ex.id;
-      _repBase = 0;
+      // Set ortasında açıldıysa kamera kalınan tekrardan sayar.
+      _repBase = _c.phase == PlayerPhase.work ? -_c.reps : 0;
       _lastReps = 0;
       _lastRepAt = null;
-      if (announce && _lastView != spec.view) _voice.say('ev.view.${spec.view.name}'.tr(), interrupt: false);
-      _lastView = spec.view;
+      _stuckSince = null;
+      _faultsBefore = const {};
+      _placeDue = announce;
     }
   }
 
+  /// Yeni harekette kameraya göre duruş, sayaç başlamadan hemen önce söylenir.
+  bool _placeDue = false;
+
+  /// Yerini alma cümlesinin söylendiği an (kalan saniye): 3-2-1'den önce biter.
+  static const _placeAt = 9;
+
+  void _announcePlace() {
+    if (!_placeDue || !_tracked || _c.phase == PlayerPhase.work || _c.phase == PlayerPhase.done || _c.remaining > _placeAt || _speech.busy(_now)) return;
+    _say(_placeText()!, priority: 6);
+  }
+
+  /// "Kameraya yan dön. Sırtüstü uzan"; açı değişmediyse yalnız duruş.
+  String? _placeText() {
+    if (!_tracked) return null;
+    _placeDue = false;
+    final spec = _coach!.spec, turn = _lastView != spec.view;
+    _lastView = spec.view;
+    return [if (turn) 'ev.view.${spec.view.name}'.tr(), 'ev.cue.${spec.startCue}'.tr()].join('. ');
+  }
+
+  /// Kamera bu deseni sayar mı? (Duruş ve genel hareketlilik sayılmaz.)
+  static bool countsReps(MovementSpec s) => s.pattern is! HoldPattern && s.pattern is! ActivityPattern;
+
+  /// Kameranın toplam sayımı. İki yana birden yapılan eğilmede her taraf bir sayılır.
+  /// [newSet]: yarım kalan eğilme yeni sete taşınmaz.
+  static int _countOf(MovementSpec s, AnalyzerOutput o, {bool newSet = false}) =>
+      s.pattern is AlternatingHoldPattern ? o.reps * 2 + (newSet ? 0 : o.doneSides.length) : o.reps;
+
+  /// Son tekrar az önce söylendi mi: set kapanırken "10" yarıda kesilmez.
+  int _countedAt = -1000;
+  bool get _justCounted => _now - _countedAt < 300;
+
+  /// Oynatıcının kendi cümlesi: koçun bekleyen sözlerini düşürür.
+  void _say(String text, {bool interrupt = true, int priority = 3}) {
+    if (_voice.enabled) _speech.announce(text, _now, interrupt: interrupt, priority: priority);
+  }
+
+  void _speakCue(Cue cue, String text) {
+    if (_voice.enabled) _speech.speak(cue, text, _now);
+  }
+
   /// Koç kişiyi görüp kalibre oldu mu? Kamerasız harekette beklenmez.
-  bool _coachSeesYou() => !_tracked || (_coach?.output?.state == CoachState.active && !identical(_coach?.output, _stale));
+  bool _coachSeesYou() => !_byCamera || (_coach?.output?.state == CoachState.active && !identical(_coach?.output, _stale));
 
   /// Süreli sette süre işlesin mi: tutuşta pozisyondayken, kardiyoda hareket
   /// sürerken, diğerlerinde kişi takip edilirken.
   bool _coachInPosition() {
-    if (!_tracked) return true;
+    if (!_byCamera) return true;
     final out = _coach?.output;
     if (out == null || identical(out, _stale) || out.state != CoachState.active) return false;
-    final sinceRep = _lastRepAt == null ? null : DateTime.now().difference(_lastRepAt!);
+    // Başlarken ilk tekrar tamamlanana kadar da süre işler.
+    final sinceRep = _c.totalSeconds - (_lastRepAt ?? _workStartedAt);
     return switch (_coach!.spec.pattern) {
       HoldPattern() => out.phase == 'holding',
       ActivityPattern() => out.phase == 'moving',
       // Tekrarlı desen ama süreli doz (ör. ayak bileği çevirme 30 sn): süre,
       // koç son birkaç saniyede bir tekrar saydıysa işler.
-      AlternatingHoldPattern() => sinceRep != null && sinceRep < const Duration(seconds: 10),
-      _ => sinceRep != null && sinceRep < const Duration(seconds: 6),
+      AlternatingHoldPattern() => sinceRep < 10,
+      _ => sinceRep < 6,
     };
   }
 
   void _onCoachSpeak(Cue cue) {
     // Tekrar sayısını oynatıcı söyler; koç çalışma sırasında, başlamayı
     // beklerken de yalnız konum ipuçlarını söyler.
-    final waiting = _c.waitingForCoach && cue.kind == CueKind.positioning;
-    if (!_tracked || (_c.phase != PlayerPhase.work && !waiting) || cue.kind == CueKind.rep || !_voice.enabled) return;
-    _voice.say(cueText(cue), interrupt: cue.kind == CueKind.safety);
+    // Tempoyla sürerken susar: göremediği kişiye konum söylemez.
+    if (!_byCamera || cue.kind == CueKind.rep) return;
+    if (_c.phase != PlayerPhase.work && !(cue.kind == CueKind.positioning && _c.waitingForCoach)) return;
+    // "Güzel. Yavaşça indir" yalnız ilk setin ilk iki tekrarında: yolu gösterir, sonra susar.
+    if (cue.key == 'reached' && (_c.setIndex > 0 || _c.reps >= 2)) return;
+    _speakCue(cue, cueText(cue));
   }
+
+  /// Koç takılıp antrenmanı bekletmesin: kamera açılmazsa kamerasız, kişi görüldüğü
+  /// hâlde hareket sayılamazsa tempoyla sürülür. Her saniye bakılır.
+  void _watchCoach() {
+    final coach = _coach;
+    if (coach == null || _c.paused || _c.phase == PlayerPhase.done) {
+      _stuckSince = _cameraBadSince = null;
+      return;
+    }
+    final now = _c.totalSeconds;
+    final bad = !coach.suspended && (coach.phase == LiveCoachPhase.error || coach.phase == LiveCoachPhase.starting || coach.stalled);
+    if (!bad) _cameraBadSince = null;
+    if (bad && now - (_cameraBadSince ??= now) >= (coach.phase == LiveCoachPhase.error ? 2 : SessionPlayerScreen.cameraGrace)) {
+      _cameraBadSince = null;
+      _dropCoach();
+      _say('ev.voice.cameraOff'.tr());
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('ev.voice.cameraOff'.tr())));
+      return;
+    }
+    final out = coach.output;
+    final idle = _byCamera && (_c.waitingForCoach || (_c.phase == PlayerPhase.work && _c.workProgress == 0));
+    if (!idle) {
+      _stuckSince = null;
+      return;
+    }
+    final waited = now - (_stuckSince ??= now);
+    final seen = out?.frame != null;
+    if (seen && waited >= SessionPlayerScreen.countGrace) {
+      _byTempo[_c.item.exercise.id] = _c.waitingForCoach;
+      _stuckSince = null;
+      if (_c.phase == PlayerPhase.work) {
+        if (_c.cameraReps) _c.continueByTempo();
+        _say('ev.voice.tempoNow'.tr());
+      }
+      _log('coach_tempo_fallback', {'exercise': coach.spec.id});
+    } else if (!seen && _c.waitingForCoach && waited >= SessionPlayerScreen.absentGrace) {
+      // Kimse gelmedi: koç boş odaya konuşup durmaz.
+      _stuckSince = null;
+      _pauseNote = 'ev.player.lostPaused'.tr();
+      _autoPause();
+    }
+  }
+
+  /// Form hatası çoğaldıysa sonraki sette neye dikkat edileceği söylenir.
+  String? _nextSetCare() {
+    if (!_byCamera) return null;
+    final low = _coach!.analyzer.summary().lowConfidenceFaults;
+    final top =
+        _setFaults().entries.where((e) => e.value >= 2 && !low.contains(e.key)).toList()
+          ..sort((a, b) => b.value.compareTo(a.value));
+    return top.isEmpty ? null : 'ev.cue.${top.first.key}'.tr();
+  }
+
+  Map<String, int> _setFaults() => {
+    for (final e in (_coach?.analyzer.summary().faultCounts ?? const <String, int>{}).entries) e.key: e.value - (_faultsBefore[e.key] ?? 0),
+  };
 
   void _onCoachChange() {
     _watchCamera();
@@ -358,9 +496,11 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       final access = context.read<CoachAccess>();
       if (!access.claimed(_coachSessionId)) access.claim(_coachSessionId, isPremium: isPremium(context));
     }
-    if (out.reps > _lastReps) _lastRepAt = DateTime.now();
-    _lastReps = out.reps;
-    _c.setCameraReps(out.reps - _repBase);
+    final n = _countOf(_coach!.spec, out);
+    if (n > _lastReps) _lastRepAt = _c.totalSeconds;
+    _lastReps = n;
+    _c.setCameraReps(n - _repBase);
+    _speech.pump(_now);
   }
 
   /// Arka plan: kalınan yer yazılır, antrenman durur, kamera serbest bırakılır.
@@ -435,7 +575,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       _pauseNote = 'ev.player.lostPaused'.tr();
       _autoPause();
       if (_pauseOpen) {
-        _voice.say('ev.player.lostPaused'.tr());
+        _say('ev.player.lostPaused'.tr());
       } else {
         _pauseNote = null;
       }
@@ -444,11 +584,29 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
 
   Future<void> _switchCamera() async {
     final coach = _coach;
-    if (coach == null) return;
+    if (coach == null || coach.phase != LiveCoachPhase.running) return;
     _front = !_front;
-    await coach.source.stop();
     coach.phase = LiveCoachPhase.idle;
+    // Açı ve uzaklık değişti: kişi yeniden ölçülür, sayılmış tekrarlar kalır.
+    coach.recalibrate();
+    await coach.source.stop();
     await _afterStart(coach, coach.start(front: _front));
+  }
+
+  /// Kamerayı kapatır; antrenman kaldığı tekrardan ve saniyeden kamerasız sürer.
+  void _dropCoach() {
+    final old = _coach;
+    if (old == null) return;
+    setState(() => _coach = null);
+    _coachExId = null;
+    _speech.reset();
+    _c
+      ..canStartWork = null
+      ..canCountWork = null
+      ..setCameraMode(false);
+    old.removeListener(_onCoachChange);
+    old.dispose();
+    _watchCamera();
   }
 
   void _onEvent(PlayerEvent e, SessionPlayerController c) {
@@ -459,30 +617,77 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     switch (e) {
       case PlayerEvent.workStarted:
         HapticFeedback.mediumImpact();
-        _repBase = _coach?.output?.reps ?? 0;
-        final cue = c.setIndex == 0 && c.side == 0 ? styleCue(c.item.exercise, c.dosage.style) : null;
-        final go = c.isReps ? 'ev.voice.goReps'.tr(args: ['${c.dosage.amount}']) : 'ev.voice.go'.tr();
-        _voice.say(cue == null ? go : '$go $cue');
+        _placeDue = false;
+        _stuckSince = null;
+        _lastRepAt = null;
+        _workStartedAt = c.totalSeconds;
+        final coach = _tracked ? _coach : null;
+        if (coach != null) {
+          coach.newSet();
+          final out = coach.output;
+          _lastReps = out == null ? 0 : _countOf(coach.spec, out, newSet: true);
+          _repBase = _lastReps;
+          _faultsBefore = coach.analyzer.summary().faultCounts;
+        }
+        final ex = c.item.exercise;
+        // İlk sette nasıl yapılacağı: önce tempo biçimi, yoksa hareketin kısa ipucu.
+        final cue = c.setIndex > 0 || c.side > 0 || c.item.block != BlockKind.main ? null : styleCue(ex, c.dosage.style) ?? ex.cue.of(_lang);
+        final go = !c.isReps
+            ? 'ev.voice.go'.tr()
+            : (c.target > c.dosage.amount ? 'ev.voice.goAlternate' : 'ev.voice.goReps').tr(args: ['${c.target}']);
+        final tempo = _tracked && _byTempo.containsKey(ex.id) && c.setIndex == 0 && c.side == 0 ? '${'ev.voice.tempoNow'.tr()}. ' : '';
+        _say('$tempo$go${cue == null || cue.isEmpty ? '' : '. $cue'}', priority: 6);
       case PlayerEvent.rep:
-        _voice.say('${c.reps}');
+        final left = c.target - c.reps;
+        final note = left == 3 && c.target >= 8 ? 'ev.voice.last3'.tr() : (left == 1 && c.target >= 5 ? 'ev.voice.lastOne'.tr() : null);
+        _speakCue(const Cue('rep', CueKind.rep), note == null ? '${c.reps}' : '${c.reps}. $note');
+        _countedAt = _now;
       case PlayerEvent.targetMet:
         HapticFeedback.mediumImpact();
-        _voice.say('ev.voice.targetMet'.tr(), interrupt: false);
+        _say('ev.voice.targetMet'.tr(), interrupt: false);
       case PlayerEvent.countdown:
-        if (c.remaining <= 3) _voice.say('${c.remaining}');
+        // Kamerayla başlarken geri sayım yok: başlatan, kişinin yerini alması.
+        if (c.phase == PlayerPhase.ready && _byCamera) return;
+        _say('${c.remaining}');
       case PlayerEvent.sideSwitch:
         HapticFeedback.lightImpact();
-        _voice.say('ev.voice.switchSide'.tr());
+        _say('ev.voice.switchSide'.tr(), interrupt: !_justCounted);
       case PlayerEvent.restStarted:
         HapticFeedback.lightImpact();
-        _voice.say(c.setIndex > 0 ? 'ev.voice.restSet'.tr() : 'ev.voice.restNext'.tr(args: [name]));
+        final care = c.setIndex > 0 ? _nextSetCare() : null;
+        _say(care != null ? 'ev.voice.nextSetCare'.tr(args: [care]) : (c.setIndex > 0 ? 'ev.voice.restSet'.tr() : 'ev.voice.restNext'.tr(args: [name])), interrupt: !_justCounted);
       case PlayerEvent.finished:
         HapticFeedback.heavyImpact();
-        _voice.say('ev.voice.done'.tr());
+        _say('ev.voice.done'.tr());
     }
   }
 
+  /// Süreli sette yarı ve son on saniye.
+  void _timeNotes() {
+    if (_c.phase != PlayerPhase.work || _c.isReps || _c.workTimePaused || _c.remaining == _notedAt || _c.item.exercise.isBreathing) return;
+    final note =
+        _c.target >= 30 && _c.remaining == 10
+            ? 'ev.voice.last10'.tr()
+            : _c.target >= 40 && _c.remaining == _c.target ~/ 2
+            ? 'ev.voice.half'.tr()
+            : null;
+    if (note == null) return;
+    _notedAt = _c.remaining;
+    _speakCue(const Cue('time', CueKind.progress, priority: 1), note);
+  }
+
+  int? _notedAt;
+  bool _waited = false;
+
   void _onChange() {
+    if (_c.phase != PlayerPhase.work) _notedAt = null;
+    // Dinlenirken söylenmeyen konum uyarısı, beklemeye geçince hemen söylenebilsin.
+    if (_c.waitingForCoach && !_waited) _coach?.analyzer.cues.reset();
+    _waited = _c.waitingForCoach;
+    _speech.pump(_now);
+    _announcePlace();
+    _timeNotes();
+    _watchCoach();
     if (_c.phase == PlayerPhase.done && !_navigated) {
       _navigated = true;
       if (!_mine) return; // hesap değişti: kimsenin geçmişine yazılmaz
@@ -621,7 +826,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   /// Oynatıcı ve kamera koçu birlikte durur: duraklatmada görülen hareket ne
   /// sayılır ne de devamda eklenir, koç konuşmaz. (Kamera açık kalır.)
   void _setPaused(bool v) {
-    debugPrint('[PAUSE-DBG] setPaused($v) faz=${_c.phase.name} kalan=${_c.remaining}');
+    if (v) _speech.reset(); // yarıda kesilen cümle, devamda söylenecekleri bekletmesin
     final coach = _coach;
     if (coach != null && coach.paused != v) coach.togglePause();
     if (!v && _recalibrate) {
@@ -671,7 +876,6 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
 
   Future<void> _openPause() async {
     if (_c.phase == PlayerPhase.done || _pauseOpen) return;
-    debugPrint('[PAUSE-DBG] akış açıldı, sürüm=sonucsuz-kapanis-1');
     _pauseOpen = true;
     _setPaused(true);
     _voice.stop();
@@ -703,13 +907,12 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
         endNote: _endNote(),
         note: _pauseNote,
       );
-      debugPrint('[PAUSE-DBG] panel sonucu=$action mounted=$mounted');
       if (!mounted) return false;
       if (action != null && action != PauseAction.resume && action != PauseAction.pain) _log('workout_action', {'action': action.name});
       switch (action) {
         case PauseAction.easier:
           _c.makeEasier();
-          _voice.say('ev.voice.getReady'.tr(args: [_c.item.exercise.name.of(_lang)]));
+          _say('ev.voice.getReady'.tr(args: [_c.item.exercise.name.of(_lang)]));
         case PauseAction.skipItem:
           _c.skipItem();
         case PauseAction.swap:
@@ -775,7 +978,6 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       options: _alternatives(from.id),
       currentDose: '${_c.item.sets} × ${dosageLabel(_c.dosage)}',
     );
-    debugPrint('[PAUSE-DBG] değiştirme sonucu=${c == null ? 'null' : 'skip=${c.skip} reset=${c.reset} option=${c.option?.exercise.id}'} mounted=$mounted');
     if (!mounted) return true;
     if (c == null) return false;
     final progress = context.read<BodyProgress>();
@@ -793,7 +995,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       await progress.setExercisePrefs(prefsAfterSwap(progress.exercisePrefs, from, o.exercise, c.scope, DateTime.now()));
     }
     _c.replaceCurrent(_itemOf(o));
-    _voice.say('ev.voice.getReady'.tr(args: [o.exercise.name.of(_lang)]));
+    _say('ev.voice.getReady'.tr(args: [o.exercise.name.of(_lang)]));
     return true;
   }
 
@@ -817,7 +1019,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       default:
         final o = alt.firstWhere((x) => 'alt:${x.exercise.id}' == choice);
         _c.reportDiscomfort(replacement: _itemOf(o));
-        _voice.say('ev.voice.getReady'.tr(args: [o.exercise.name.of(_lang)]));
+        _say('ev.voice.getReady'.tr(args: [o.exercise.name.of(_lang)]));
     }
     return true;
   }
@@ -890,7 +1092,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     final it = c.item;
     final parts = <String>[];
     if (it.sets > 1) parts.add('ev.player.setOf'.tr(args: ['${c.setIndex + 1}', '${it.sets}']));
-    if (it.dosage.perSide) parts.add('ev.player.side'.tr(args: ['${c.side + 1}']));
+    if (c.sided) parts.add('ev.player.side'.tr(args: ['${c.side + 1}']));
     if (parts.isEmpty) parts.add(dosageLabel(it.dosage));
     return parts.join(' · ');
   }

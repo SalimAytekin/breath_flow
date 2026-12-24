@@ -154,6 +154,9 @@ class Exercise {
   final bool highImpact;
   final int level; // 1 başlangıç, 2 orta, 3 ileri
   final Dosage dosage;
+
+  /// Her tekrarda taraf değişir (ör. ölü böcek): iki taraf tek sette, sırayla yapılır.
+  final bool alternates;
   final LTextList steps;
   final LText cue;
   final LText feel;
@@ -201,6 +204,7 @@ class Exercise {
     required this.highImpact,
     required this.level,
     required this.dosage,
+    this.alternates = false,
     required this.steps,
     required this.cue,
     required this.feel,
@@ -243,6 +247,7 @@ class Exercise {
       highImpact: j['impact'] == 'high',
       level: (j['level'] as num?)?.toInt() ?? 1,
       dosage: Dosage.fromJson(j['dosage']),
+      alternates: (j['dosage'] as Map)['alternate'] == true,
       steps: LTextList.fromJson(j['steps']),
       cue: LText.fromJson(j['cue']),
       feel: LText.fromJson(j['feel']),

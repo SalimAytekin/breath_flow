@@ -308,7 +308,8 @@ class _LiveCoachScreenState extends State<LiveCoachScreen> with WidgetsBindingOb
     c = LiveCoachController(
       spec: widget.spec,
       source: widget.source ?? MethodChannelPoseSource(),
-      onSpeak: (cue) => speech.speak(cue, cueText(cue), _clock.elapsedMilliseconds),
+      // "Güzel. Yavaşça indir" yalnız ilk iki tekrarda: yolu gösterir, sonra susar.
+      onSpeak: (cue) => cue.key == 'reached' && (c.output?.reps ?? 0) >= 2 ? null : speech.speak(cue, cueText(cue), _clock.elapsedMilliseconds),
       prescribedRepMs: d.type == DosageType.reps ? d.secondsPerRep * 1000 : null,
       // Süreli harekette tutma hedefi (seans oynatıcısındaki gibi); verilmezse
       // tutma göstergesi ve sayaç ilerlemiyordu (cihaz testi 2026-12-12, plank).

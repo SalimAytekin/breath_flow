@@ -105,6 +105,9 @@ class EvenlyVoice {
       final prefs = await SharedPreferences.getInstance();
       final chosen = resolveVoice(await voices(), prefs.getString(prefKey(languageCode)), languageCode);
       if (chosen != null) await _tts.setVoice(chosen.asMap);
+      // Android'de sıradaki cümle, söylenmekte olanı kesmesin ([say] interrupt: false);
+      // kesmek gerektiğinde önce susturulur.
+      if (!kIsWeb && Platform.isAndroid) await _tts.setQueueMode(1);
       await _tts.setSpeechRate(0.5);
       await _tts.setVolume(1.0);
       await _tts.setPitch(1.0);
@@ -156,17 +159,24 @@ class EvenlyVoice {
   static Future<String?> savedChoice(String languageCode) async =>
       (await SharedPreferences.getInstance()).getString(prefKey(languageCode));
 
-  /// [stop] çağrılınca, söylenmek üzere bekleyen cümle de düşer.
+  /// [stop] ya da araya giren yeni cümle, söylenmek üzere bekleyenleri düşürür.
   int _turn = 0;
 
-  Future<void> say(String text, {bool interrupt = true}) async {
-    if (!enabled || !_ready || text.isEmpty) return;
+  /// Motora giden çağrılar sırayla yapılır: susturma beklenirken arkadan gelen cümle öne geçmez.
+  Future<void> _last = Future.value();
+
+  Future<void> say(String text, {bool interrupt = true}) {
+    if (!enabled || !_ready || text.isEmpty) return Future.value();
+    if (interrupt) _turn++;
     final turn = _turn;
-    try {
-      if (interrupt) await _tts.stop();
+    return _last = _last.then((_) async {
       if (turn != _turn) return;
-      await _tts.speak(text);
-    } catch (_) {}
+      try {
+        if (interrupt) await _tts.stop();
+        if (turn != _turn) return;
+        await _tts.speak(text);
+      } catch (_) {}
+    });
   }
 
   Future<void> stop() async {

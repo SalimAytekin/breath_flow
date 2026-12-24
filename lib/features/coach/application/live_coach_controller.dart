@@ -63,7 +63,7 @@ class LiveCoachController extends ChangeNotifier {
   /// Landmark kaydı (yalnız geliştirici modunda, açıkça başlatılınca).
   CoachRecordingSink? recorder;
 
-  final int? prescribedRepMs;
+  int? prescribedRepMs;
   int? _targetHoldMs;
 
   LiveCoachController({
@@ -84,10 +84,11 @@ class LiveCoachController extends ChangeNotifier {
 
   /// Seans içinde hareket değişince: kamera açık kalır, yeni hareketin
   /// analizörü sıfırdan (kalibrasyonla) başlar.
-  void switchSpec(MovementSpec next, {int? targetHoldMs}) {
+  void switchSpec(MovementSpec next, {int? targetHoldMs, int? prescribedRepMs}) {
     _reportSegment('next');
     spec = next;
     _targetHoldMs = targetHoldMs;
+    this.prescribedRepMs = prescribedRepMs;
     analyzer = MovementAnalyzer(next, targetHoldMs: targetHoldMs, prescribedRepMs: prescribedRepMs, debug: debug);
     if (paused) analyzer.pause();
     output = null;
@@ -272,6 +273,14 @@ class LiveCoachController extends ChangeNotifier {
     needsHelp = false;
     _troubleSince = _lastT;
     notifyListeners();
+  }
+
+  /// Seansta yeni set (ya da diğer taraf) başlıyor: sayım sürer, kişinin yeni duruşu
+  /// sessizce ölçülür, ipuçları yeniden söylenebilir.
+  void newSet() {
+    analyzer.newSet();
+    _troubleSince = null;
+    needsHelp = false;
   }
 
   /// Yeniden kalibrasyon: sayılmış tekrarlar korunur.

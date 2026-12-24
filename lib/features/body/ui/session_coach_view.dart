@@ -226,7 +226,7 @@ class SessionCoachView extends StatelessWidget {
         c.waitingForCoach
             ? ExcludeSemantics(child: Icon(Icons.accessibility_new_rounded, size: number * 0.82, color: GlassColors.amber))
             : reps
-            ? PlayerNumber('${c.reps}', number, unit: '/ ${c.dosage.amount}')
+            ? PlayerNumber('${c.reps}', number, unit: '/ ${c.target}')
             : PlayerNumber(
               playerClock(c.remaining),
               number,

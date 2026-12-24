@@ -29,6 +29,18 @@ class CoachSpeech {
 
   bool _speakingWarning(int now) => now < _busyUntil && _current != null && _current!.kind != CueKind.rep;
 
+  bool busy(int now) => now < _busyUntil;
+
+  /// Oynatıcının duyurusu ("Dinlen", "Taraf değiştir"): bekleyen sayıyı düşürür. Süresi
+  /// boyunca [priority]'den önemsiz koç sözleri araya girmez.
+  void announce(String text, int now, {bool interrupt = true, int priority = 3}) {
+    if (text.isEmpty) return;
+    _pendingRep = null;
+    _current = Cue('announce', CueKind.info, priority: priority);
+    _busyUntil = (interrupt || _busyUntil < now ? now : _busyUntil) + estimateMs(text);
+    say(text, interrupt: interrupt);
+  }
+
   void speak(Cue cue, String text, int now) {
     if (text.isEmpty) return;
     if (cue.kind == CueKind.rep) {

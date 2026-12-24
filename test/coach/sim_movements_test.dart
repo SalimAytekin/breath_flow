@@ -51,6 +51,12 @@ const _notSimulated = {'chin_tuck', 'pelvic_tilt', 'standing_pelvic_tilt', 'ankl
 /// Yalnız kadrajda olduğu izlenen (bilerek ölçülmeyen) hareketler.
 bool _presenceOnly(MovementSpec s) => s.pattern is HoldPattern && s.pattern.metric == 'tracked';
 
+/// Hata sayılmalı ve (güvenilir kuralsa) sesle söylenmeli.
+void _warned(SimResult r, String fault) {
+  expect(r.summary.faultCounts.keys, contains(fault), reason: '${r.summary.faultCounts} ${r.issues} ${r.reps}');
+  if (!r.summary.lowConfidenceFaults.contains(fault)) expect(r.spoken.map((c) => c.key), contains(fault), reason: '${r.spoken}');
+}
+
 void main() {
   test('kameralı her hareketin benzetimi var', () {
     expect(CoachSpecs.all.keys.toSet().difference(motions.keys.toSet()), _notSimulated);
@@ -146,14 +152,14 @@ void main() {
     for (final (id, fault, what, f) in rows) {
       test('$id · $what', () {
         final r = simulate(CoachSpecs.all[id]!, motions[id]!, tweak: f);
-        expect(r.summary.faultCounts.keys, contains(fault), reason: '${r.summary.faultCounts} ${r.issues} ${r.reps}');
+        _warned(r, fault);
       });
     }
 
     void poses(String id, String fault, String what, Motion m) {
       test('$id · $what', () {
         final r = simulate(CoachSpecs.all[id]!, m);
-        expect(r.summary.faultCounts.keys, contains(fault), reason: '${r.summary.faultCounts} ${r.issues} ${r.reps}');
+        _warned(r, fault);
       });
     }
 

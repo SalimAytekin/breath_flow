@@ -125,16 +125,20 @@ class SessionPlayerController extends ChangeNotifier {
   /// sayacı durur. Kullanıcı yine "Bitti" ile seti kapatabilir.
   bool cameraReps = false;
 
+  /// Taraf başına yapılan sette ilk tarafta kameranın saydığı tekrar.
+  int? _firstSideReps;
+
   /// Kamera koçu açıkken: hazırlık/dinlenme bitince çalışmaya geçiş koçun
-  /// kişiyi görüp kalibre olmasını bekler ([canStartWork]); süreli setlerde
-  /// süre yalnız kişi pozisyondayken işler ([canCountWork]). null = beklemez.
+  /// kişiyi görüp kalibre olmasını bekler ([canStartWork]); kameranın saymadığı
+  /// setlerde (süre, tempo) sayaç yalnız kişi hareketteyken işler
+  /// ([canCountWork]). null = beklemez.
   bool Function()? canStartWork;
   bool Function()? canCountWork;
 
   /// Sayaç bitti ama koç henüz kişiyi görmedi.
   bool waitingForCoach = false;
 
-  /// Süreli sette kişi pozisyonda değil, süre duruyor.
+  /// Kişi pozisyonda değil, sayaç duruyor.
   bool workTimePaused = false;
 
   /// Dinlenme bir taraf değişimi mi?
@@ -146,11 +150,18 @@ class SessionPlayerController extends ChangeNotifier {
   Dosage get dosage => item.dosage;
   bool get isReps => dosage.type == DosageType.reps;
 
+  /// İki taraf ayrı ayrı mı yapılıyor (arada taraf değişimi var mı)? Sırayla yapılan
+  /// harekette iki taraf tek settedir.
+  bool get sided => dosage.perSide && !item.exercise.alternates;
+
+  /// Setin hedefi: sırayla yapılan harekette iki tarafın toplamı.
+  int get target => dosage.perSide && item.exercise.alternates ? dosage.amount * 2 : dosage.amount;
+
   /// Şu anki seti kişi mi bitiriyor.
   bool get userEnds => userEndsSet(item);
 
   /// Tempo hedefe ulaştı, kişi hâlâ yapıyor olabilir: "Bitti" bekleniyor.
-  bool get targetMet => phase == PlayerPhase.work && userEnds && !cameraReps && reps >= dosage.amount;
+  bool get targetMet => phase == PlayerPhase.work && userEnds && !cameraReps && reps >= target;
 
   /// Hareketin ağırlığı: kişinin seçtiği, yoksa önerilen, yoksa geçen seferki.
   double? get load => loadAt(itemIndex);
@@ -195,8 +206,8 @@ class SessionPlayerController extends ChangeNotifier {
   /// Çalışma fazında 0..1.
   double get workProgress {
     if (phase != PlayerPhase.work) return 0;
-    if (isReps) return dosage.amount == 0 ? 1 : reps / dosage.amount;
-    return dosage.amount == 0 ? 1 : 1 - remaining / dosage.amount;
+    if (target == 0) return 1;
+    return isReps ? reps / target : 1 - remaining / target;
   }
 
   void start() {
@@ -224,7 +235,7 @@ class SessionPlayerController extends ChangeNotifier {
           }
         }
       case PlayerPhase.work:
-        if (!isReps && !(canCountWork?.call() ?? true)) {
+        if (!(isReps && cameraReps) && !(canCountWork?.call() ?? true)) {
           workTimePaused = true;
           break;
         }
@@ -232,18 +243,18 @@ class SessionPlayerController extends ChangeNotifier {
         workElapsed++;
         final spr = dosage.secondsPerRep < 1 ? 1 : dosage.secondsPerRep;
         // Telefon unutulursa bekleyen set çalışma süresini (ve kaloriyi) şişirmez.
-        if (!isReps || workElapsed <= dosage.amount * spr * 3) workSeconds++;
+        if (!isReps || workElapsed <= target * spr * 3) workSeconds++;
         if (isReps && cameraReps) {
           // sayım kameradan gelir
         } else if (isReps) {
           // İlk taraf bitince karşıya geçilir; setin kendisini kişi bitirir.
-          final waits = userEnds && !(dosage.perSide && side == 0);
-          if (workElapsed % spr == 0 && reps < dosage.amount) {
+          final waits = userEnds && !(sided && side == 0);
+          if (workElapsed % spr == 0 && reps < target) {
             reps++;
             _emit(PlayerEvent.rep);
-            if (waits && reps == dosage.amount) _emit(PlayerEvent.targetMet);
+            if (waits && reps == target) _emit(PlayerEvent.targetMet);
           }
-          if (reps >= dosage.amount && !waits) _completeWork();
+          if (reps >= target && !waits) _completeWork();
         } else {
           remaining--;
           if (remaining > 0 && remaining <= 3) _emit(PlayerEvent.countdown);
@@ -262,7 +273,8 @@ class SessionPlayerController extends ChangeNotifier {
     lastSet = null;
     workElapsed = 0;
     reps = 0;
-    remaining = isReps ? 0 : dosage.amount;
+    remaining = isReps ? 0 : target;
+    if (side == 0) _firstSideReps = null;
     restIsSideSwitch = false;
     _emit(PlayerEvent.workStarted);
   }
@@ -274,8 +286,20 @@ class SessionPlayerController extends ChangeNotifier {
     _emit(sideSwitch ? PlayerEvent.sideSwitch : PlayerEvent.restStarted);
   }
 
+  /// Biten sette yazılan sonuç (taraf başına). Kamera sayıyorsa ve set hedeften önce
+  /// bitirildiyse gerçekten sayılan yazılır; kamera hiç sayamadıysa hedef yazılır, kişi düzeltir.
+  int _doneAmount() {
+    if (!isReps) return dosage.amount - remaining.clamp(0, dosage.amount);
+    final counted = [
+      if (cameraReps && reps > 0) sided || !dosage.perSide ? reps : (reps / 2).ceil(),
+      if (_firstSideReps != null) _firstSideReps!,
+    ];
+    return counted.fold(dosage.amount, (a, b) => b < a ? b : a);
+  }
+
   void _completeWork() {
-    if (dosage.perSide && side == 0) {
+    if (sided && side == 0) {
+      if (isReps && cameraReps && reps > 0) _firstSideReps = reps;
       side = 1;
       _rest(sideSwitchSeconds, sideSwitch: true);
       return;
@@ -284,7 +308,7 @@ class SessionPlayerController extends ChangeNotifier {
     setsDoneAt[itemIndex] = (setsDoneAt[itemIndex] ?? 0) + 1;
     if (item.block == BlockKind.main) {
       final list = results.putIfAbsent(itemIndex, () => []);
-      list.add(SetResult(isReps ? dosage.amount : dosage.amount - remaining.clamp(0, dosage.amount), kg: load));
+      list.add(SetResult(_doneAmount(), kg: load));
       lastSet = (itemIndex, list.length - 1);
     }
     if (setIndex < item.sets - 1) {
@@ -323,14 +347,26 @@ class SessionPlayerController extends ChangeNotifier {
   /// Kameranın bu sette saydığı tekrar sayısı. Hedefe ulaşınca set biter.
   void setCameraReps(int n) {
     if (!cameraReps || !isReps || phase != PlayerPhase.work || paused || n <= reps) return;
-    reps = n;
+    reps = n > target ? target : n;
     _emit(PlayerEvent.rep);
-    if (reps >= dosage.amount) _completeWork();
+    if (reps >= target) _completeWork();
     notifyListeners();
   }
 
   void setCameraMode(bool on) {
     cameraReps = on;
+    notifyListeners();
+  }
+
+  /// Kamera bu sette hiç sayamadı: geçen çalışma süresi kadar tekrar yapılmış sayılır,
+  /// gerisi tempoyla sürer. Hedef tamamlanmaz; son sözü kişi ya da tempo söyler.
+  void continueByTempo() {
+    cameraReps = false;
+    if (phase == PlayerPhase.work && isReps) {
+      final spr = dosage.secondsPerRep < 1 ? 1 : dosage.secondsPerRep;
+      final done = (workElapsed ~/ spr).clamp(0, target - 1);
+      if (done > reps) reps = done;
+    }
     notifyListeners();
   }
 

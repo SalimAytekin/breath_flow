@@ -193,7 +193,7 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
 /// "Set 2 / 3 · 1. taraf · 10 kg". Tek setlik, tek taraflı harekette boştur: hedef zaten sayaçta.
 String playerSetLine(SessionPlayerController c, String lang) => [
   if (c.item.sets > 1) 'ev.player.setOf'.tr(args: ['${c.setIndex + 1}', '${c.item.sets}']),
-  if (c.item.dosage.perSide) 'ev.player.side'.tr(args: ['${c.side + 1}']),
+  if (c.sided) 'ev.player.side'.tr(args: ['${c.side + 1}']) else if (c.item.dosage.perSide) 'ev.player.alternating'.tr(),
   if (c.phase == PlayerPhase.work && c.load != null) kgLabel(c.load!, lang),
 ].join(' · ');
 
@@ -437,8 +437,8 @@ class _Move extends StatelessWidget {
                       (context, g) =>
                           reps
                               ? PlayerGauge(
-                                value: c.reps / math.max(1, c.dosage.amount),
-                                segments: PlayerGauge.segmentsFor(c.dosage.amount, g.maxHeight),
+                                value: c.reps / math.max(1, c.target),
+                                segments: PlayerGauge.segmentsFor(c.target, g.maxHeight),
                               )
                               : PlayerGauge(
                                 value: _ahead(c.workElapsed, c.dosage.amount, evReduceMotion(context) ? 0 : 1),
@@ -466,7 +466,7 @@ class _Move extends StatelessWidget {
                   ],
                   SizedBox(height: gap),
                   if (reps)
-                    PlayerNumber('${c.reps}', big, unit: '/ ${c.dosage.amount}')
+                    PlayerNumber('${c.reps}', big, unit: '/ ${c.target}')
                   else
                     PlayerNumber(
                       playerClock(c.remaining),

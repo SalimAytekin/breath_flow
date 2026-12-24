@@ -115,7 +115,8 @@ Set<String> _usedKeys() {
     'ev.cue.': {
       'partial', 'hold', 'holdLost', 'otherSide', 'backToCenter', 'begin', 'backInView', 'holdStill',
       ...PositionIssue.values.map((e) => 'issue.${e.name}'),
-      for (final s in CoachSpecs.all.values) ...[s.startCue, ...s.faults.map((f) => f.id)],
+      'issue.wrongViewFront', 'issue.wrongViewSide', 'corrected', 'reached', 'repTooSlow', 'repBodyMoved', 'personChanged',
+      for (final s in CoachSpecs.all.values) ...[s.startCue, s.partialCue, ...s.faults.map((f) => f.id)],
       // adım adım yönlendirme (coach_guide.dart)
       'guide.tilt.right', 'guide.tilt.left', 'guide.other.right', 'guide.other.left',
       'guide.hold', 'guide.center', 'guide.centerDone', 'guide.down', 'guide.up',

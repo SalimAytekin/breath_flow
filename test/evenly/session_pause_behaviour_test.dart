@@ -91,6 +91,7 @@ BuiltSession _session([List<String> ids = const ['squat', 'glute_bridge', 'calf_
 );
 
 Future<void> _open(WidgetTester t, {bool coach = false, BuiltSession? session, bool journey = false}) async {
+  SessionPlayerScreen.debugNow = () => t.binding.clock.now().millisecondsSinceEpoch;
   final s = session ?? _session();
   final js = journey ? JourneySession(built: s, week: 1, day: 1, title: s.title) : null;
   await pumpUx(t, SessionPlayerScreen(session: s, coach: coach, journey: js), access: EvenlyAccess(premium: true));
@@ -141,7 +142,10 @@ void main() {
     _t = 0;
     _phone();
   });
-  tearDown(() => CoachLauncher.debugPlatform = null);
+  tearDown(() {
+    CoachLauncher.debugPlatform = null;
+    SessionPlayerScreen.debugNow = null;
+  });
 
   testWidgets('yarım seansa devamda adım numarası asıl seansınkidir (3/5, 1/3 değil)', (t) async {
     final s = _session(['squat', 'glute_bridge', 'calf_raise', 'squat', 'glute_bridge']);

@@ -28,6 +28,13 @@ REVIEWED = {
     "sumo_squat", "neck_side_bend", "side_bend_stretch", "hip_flexor_stretch",
 }
 
+# Her tekrarda taraf değişen hareketler: oynatıcı iki tarafı tek sette, "taraf değiştir"
+# demeden sayar (doz yine taraf başınadır).
+ALTERNATING = {
+    "dead_bug", "bird_dog", "standing_bird_dog", "bicycle_crunch", "shoulder_tap",
+    "neck_side_bend", "neck_rotation", "seated_thoracic_rotation", "standing_trunk_rotation",
+}
+
 EX = []
 
 
@@ -58,6 +65,8 @@ def E(id, cat, lvl, pos, eq, goals, areas, dosage, name, steps, cue, feel, mista
         "mistakes": {"tr": mistake[0].split(" / "), "en": mistake[1].split(" / ")},
         "reviewed": id in REVIEWED,
     }
+    if id in ALTERNATING:
+        ex["dosage"]["alternate"] = True
     if tempo:
         ex["dosage"]["tempo"] = tempo
     if easier: ex["easier"] = easier

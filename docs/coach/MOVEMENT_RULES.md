@@ -94,3 +94,24 @@ Seans içinde (`SessionPlayerScreen(coach: true)`): kamera seans boyunca açık 
 analizör yeniden kurulup kalibre edilir. Tekrarlı setlerde sayım kameradan gelir, "Bitti" her zaman yedektir.
 Süreli setlerde süre saatle işler; koç yalnız pozisyon ve form ipucu verir.
 Hepsi **beta**: gerçek kişilerle doğrulanmadan `validated` yapılmaz (bkz. bölüm 5).
+
+## 8. Motor 3.0 (2026-12-24)
+
+Kameranın izlediği bütün hareketler üç boyutlu bir iskelet benzetimiyle denendi (`test/coach/sim/`, `test/coach/sim_movements_test.dart`). Her hareket 12 ayrı koşulda yapıldı: yavaş, hızlı, düşük kare hızı, titreyen algılama, 15° dönük duruş, kısa ve uzun kişi, telefonun yüksek ya da alçak olması, diğer yan. Aranan: tam tekrar sayılsın, yarım tekrar sayılmasın, doğru yapana uyarı gelmesin, ayakta duran kişi yer hareketini başlatmasın, yanlış yapana doğru uyarı gelsin.
+
+Eski motorda 114 hareketin yaklaşık 35'i ya hiç sayılmıyor ya da başlamıyordu. Değişenler:
+
+- **Yer hareketleri:** gövde yere paralel değilse (35°'den dik) başlamaz; sırtüstü yatmak plank sayılmaz.
+- **Hız ve uzaklık:** hızlı hareket "ani sıçrama" diye atılmaz; "çok yakın/uzak" uyarısı yalnız başlamadan önce verilir. Kollar kalkınca kadraj dışına çıkacaksa önceden "geri git" denir.
+- **Hareketlilik:** (kol çevirme, gölge boksu) hız yerine son bir saniyede gezilen genişlikle ölçülür.
+- **Kalça çizgisi:** düşen ve havada kalan kalça ayrı uyarılır.
+- **Yarım tekrar:** "biraz daha ilerle" yerine o harekete özgü cümle söylenir (`ev.cue.more.*`).
+
+Seansın içinde (`session_player_screen.dart`, `test/evenly/coach_in_session_test.dart`):
+
+- Koç bir hareketi sayamıyorsa set takılmaz: kişi görüldüğü hâlde 20 sn ilerleme yoksa tempo sayar; kamera açılmazsa antrenman kamerasız sürer.
+- Kamera set ortasında açılınca kalınan tekrardan sayar, kapanınca tempo kaldığı yerden sürer.
+- Hata düzelince bir kez "şimdi oldu" denir; sette iki kez görülen hata sonraki setten önce hatırlatılır.
+- Sırayla yapılan hareketlerde (Dead Bug, Bird Dog, boyun eğme…) iki taraf tek settir.
+
+**Sınır:** benzetim gerçek insan değildir. Işık, bol giysi, mobilya ve gerçek ML Kit hataları ancak telefonda görülür.

@@ -12,6 +12,7 @@ import 'package:breathe_flow/features/coach/engine/pose_frame.dart';
 import 'package:breathe_flow/features/coach/engine/specs/specs.dart';
 import 'package:breathe_flow/features/coach/platform/pose_stream.dart';
 import 'package:breathe_flow/features/coach/ui/live_coach_screen.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -43,8 +44,17 @@ AnalyzerOutput _out(CoachState state, {Cue? show}) => AnalyzerOutput(
   calibrationProgress: 0.4,
 );
 
-/// Ekranda çıkabilecek en uzun komutlar ve uyarılar.
-const _cues = ['personChanged', 'bodyLine', 'repTooSlow', 'repBodyMoved', 'hipsBack', 'chestUp'];
+/// Ekranda çıkabilecek en uzun komutlar ve uyarılar: sabitler ile bütün hareketlerin
+/// bu dildeki en uzun altı ipucu.
+List<String> _cues() {
+  final all = {
+    for (final s in CoachSpecs.all.values) ...[s.startCue, s.partialCue, s.guideGo, s.guideBack, for (final f in s.faults) f.id],
+    'issue.needRoom',
+    'issue.wrongViewFront',
+    'issue.wrongViewSide',
+  }.toList()..sort((a, b) => 'ev.cue.$b'.tr().length.compareTo('ev.cue.$a'.tr().length));
+  return ['personChanged', 'repTooSlow', 'repBodyMoved', ...all.take(6)];
+}
 
 void main() {
   setUpAll(() async {
@@ -143,7 +153,7 @@ void main() {
           await check('kayıp', () => coach.output = _out(CoachState.lost));
           coach.guide = const GuideStep('guide.tilt.right', progress: 0.6, arrow: 1, sides: {'right'});
           await check('yönerge', () => coach.output = _out(CoachState.active));
-          for (final cue in _cues) {
+          for (final cue in _cues()) {
             await check('uyarı $cue', () => coach.output = _out(CoachState.active, show: Cue(cue, CueKind.form)));
           }
           await t.pumpWidget(const SizedBox());

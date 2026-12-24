@@ -318,6 +318,10 @@ class MovementAnalyzer {
   final Map<String, int> _faultCounts = {};
   final Map<String, int> _faultSince = {};
   final Set<String> _faultCountedThisRep = {};
+  /// Son sesli uyarılan form hatası; düzelince bir kez övülür.
+  String? _toldFault;
+  int? _fixedSince;
+  static const correctedAfterMs = 2500;
   bool _pausedFlag = false;
   bool _everActive = false;
   final Map<String, int> _rejected = {};
@@ -378,6 +382,8 @@ class MovementAnalyzer {
   void newSet() {
     _heldBase = switch (detector) { HoldDetector h => h.heldMs, _ => 0 };
     detector.resetPhase();
+    cues.reset();
+    _toldFault = null;
     if (spec.calibrationMetrics.isEmpty || baseline.isEmpty) return;
     _rebase = true;
     _rebaseSince = null;
@@ -602,6 +608,11 @@ class MovementAnalyzer {
       switch (e.type) {
         case PatternEventType.repCompleted:
           _reps.add(e.rep!);
+          // Uyarılan hata bu tekrarda yok: düzeldiği söylenir.
+          if (_toldFault != null && !_faultCountedThisRep.contains(_toldFault)) {
+            _toldFault = null;
+            candidates.add(const Cue('corrected', CueKind.progress, priority: 2));
+          }
           _faultCountedThisRep.clear();
           _lastRepDecision = 'accepted #${detector.reps} · ${e.rep!.durationMs} ms';
           _event(t, 'repAccepted', {'n': detector.reps, 'ms': e.rep!.durationMs, 'extreme': _r(e.rep!.extreme), if (e.side != null) 'side': e.side});
@@ -673,11 +684,22 @@ class MovementAnalyzer {
         dbg?.add(FaultDebug(r.id, r.metric, m, r.threshold, r.above, 'pending'));
       }
     }
+    // Tekrarı olmayan harekette (tutuş): hata bir süredir yoksa düzelmiştir.
+    if (_toldFault != null && (spec.pattern is HoldPattern || spec.pattern is ActivityPattern)) {
+      if (active.contains(_toldFault)) {
+        _fixedSince = null;
+      } else if (t - (_fixedSince ??= t) >= correctedAfterMs) {
+        _toldFault = null;
+        _fixedSince = null;
+        _faultCountedThisRep.clear();
+        candidates.add(const Cue('corrected', CueKind.progress, priority: 2));
+      }
+    }
     return _out(t, metrics: metrics, frame: f, cues: candidates, faults: active, faultDebug: dbg);
   }
 
   AnalyzerOutput _missing(int t, PositionIssue issue, {PoseFrame? frame, String? key}) {
-    final cueKey = key ?? switch (issue) { PositionIssue.wrongView => 'issue.wrongView.${spec.view.name}', _ => 'issue.${issue.name}' };
+    final cueKey = key ?? switch (issue) { PositionIssue.wrongView => 'issue.wrongView${spec.view == CameraView.side ? 'Side' : 'Front'}', _ => 'issue.${issue.name}' };
     _okSince = null;
     _lostReason = issue.name;
     if (state == CoachState.active || state == CoachState.lost) {
@@ -713,6 +735,10 @@ class MovementAnalyzer {
       double calibration = 0}) {
     final list = [if (cue != null) cue, ...?cues];
     final spoken = cues == null && cue == null ? null : this.cues.offer(list, t);
+    if (spoken != null && spec.faults.any((r) => r.id == spoken.key)) {
+      _toldFault = spoken.key;
+      _fixedSince = null;
+    }
     final d = detector;
     final hp = switch (d) {
       AlternatingHoldDetector a => a.holdProgress,

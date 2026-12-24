@@ -30,6 +30,11 @@ class CueManager {
   final int sameKeyCooldownMs;
   final Map<String, int> _lastByKey = {};
   int _lastSpokenMs = -1 << 30;
+  int _lastRepMs = -1 << 30;
+  int _lastPriority = 0;
+
+  /// Daha önemli bir uyarı, kendinden önemsiz sözün ardından bu kadar bekler (ms).
+  static const urgentGapMs = 700;
   Cue? _visible;
   int _visibleUntil = 0;
 
@@ -65,15 +70,22 @@ class CueManager {
         _visibleUntil = t + 2500;
       }
       if (!cooledDown) continue;
-      // tekrar sayısı her zaman söylenir (kendi kısa aralığıyla)
-      final gapOk = c.kind == CueKind.rep ? t - _lastSpokenMs >= 400 : t - _lastSpokenMs >= minGapMs;
+      // Tekrar sayısı her zaman söylenir (kendi kısa aralığıyla) ve uyarıyı bekletmez:
+      // hızlı harekette sayılar arasında uyarıya hiç sıra gelmiyordu.
+      final gap = c.kind == CueKind.rep ? 400 : (c.priority > _lastPriority ? urgentGapMs : minGapMs);
+      final gapOk = t - _lastRepMs >= 400 && t - _lastSpokenMs >= gap;
       if (!gapOk) {
         if (c.priority >= 4) continue; // güvenlik/konumlandırma: sonraki karede tekrar denenir
         continue;
       }
       if (!c.speak) return null;
       _lastByKey[_group(c)] = t;
-      _lastSpokenMs = t;
+      if (c.kind == CueKind.rep) {
+        _lastRepMs = t;
+      } else {
+        _lastSpokenMs = t;
+        _lastPriority = c.priority;
+      }
       return c;
     }
     return null;
@@ -82,6 +94,7 @@ class CueManager {
   void reset() {
     _lastByKey.clear();
     _lastSpokenMs = -1 << 30;
+    _lastRepMs = -1 << 30;
     _visible = null;
     _visibleUntil = 0;
   }
