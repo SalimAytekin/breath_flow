@@ -1,6 +1,6 @@
 # Yapılacaklar
 
-Tek liste budur; öncelik sırasıyla. Son güncelleme: 23 Aralık 2026, dal `feat/journey`.
+Tek liste budur; öncelik sırasıyla. Son güncelleme: 24 Aralık 2026, dal `feat/journey`.
 
 ## Kalan işler
 
@@ -39,6 +39,16 @@ Tek liste budur; öncelik sırasıyla. Son güncelleme: 23 Aralık 2026, dal `fe
 | 20 | Kullanılmayan `coach_hero.webp` ve onu çağıran hazırlık kodunu kaldırmak |
 | 21 | Yatay telefon desteği |
 | 22 | Gerçek ara pozlarla hareket animasyonu; 6'dan sonra. Yapay ara kare denendi, önerilmiyor |
+
+### 4. Yayından sonra: sosyal özellikler
+
+Not edildi (24 Aralık 2026). Düzeltmeler ve yayın bitmeden başlanmaz.
+
+| # | İş | Önce ne gerekir |
+|---|---|---|
+| 23 | Paylaşılabilir gelişim kartı ("8 haftada 8 → 14 şınav") | Yapılan tekrarın gerçekten kaydedilmesi |
+| 24 | Arkadaşla kameralı şınav yarışması | Kameranın farklı kişilerle doğrulanması |
+| 25 | Arkadaş listesi ve sosyal akış | Yeterli sayıda etkin kullanıcı |
 
 ## Karar bekleyen konular
 
