@@ -13,7 +13,7 @@ String pattern(RepPattern p) => switch (p) {
       AlternatingHoldPattern() => 'Sağ/sol tutuş · `${p.metric}` giriş ${n(p.enter)}, çıkış ${n(p.exit)}, ${p.holdMs} ms',
       HoldPattern() => 'Tutuş · `${p.metric}` ${n(p.min)}–${n(p.max)} (tolerans ${p.graceMs} ms)',
       AlternatingCyclicPattern() => 'Sırayla sağ/sol · `${p.metric}` dinlenme ${n(p.rest)}, hedef ${n(p.target)}',
-      ActivityPattern() => 'Hareket izleme · `${p.metric}` hız ≥ ${n(p.minSpeed)}/sn, ${p.idleMs} ms durunca uyarı',
+      ActivityPattern() => 'Hareket izleme · `${p.metric}` genlik ≥ ${n(p.minRange)} gövde, ${p.idleMs} ms durunca uyarı',
       _ => p.runtimeType.toString(),
     };
 

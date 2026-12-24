@@ -334,7 +334,7 @@ void main() {
       }
 
       final far = MovementAnalyzer(CoachSpecs.squat);
-      expect(run(far, still((t) => scaled(t, 0.5), 0, 500)).$1.issue, PositionIssue.tooFar);
+      expect(run(far, still((t) => scaled(t, 0.35), 0, 500)).$1.issue, PositionIssue.tooFar);
       final near = MovementAnalyzer(CoachSpecs.squat);
       expect(run(near, still((t) => scaled(t, 1.35), 0, 500)).$1.issue, anyOf(PositionIssue.tooClose, PositionIssue.notVisible));
     });

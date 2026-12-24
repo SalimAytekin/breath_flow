@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'cue_manager.dart';
+import 'geometry.dart';
 import 'movement_spec.dart';
 import 'pose_filter.dart';
 import 'pose_frame.dart';
@@ -9,7 +10,7 @@ import 'rep_patterns.dart';
 
 /// Ortak Dart analiz motorunun sürümü. Landmark kayıtlarına yazılır; kayıt
 /// oynatma testlerinde eski/yeni algoritma karşılaştırması bununla ayrılır.
-const coachEngineVersion = '2.0.0';
+const coachEngineVersion = '3.0.0';
 
 /// Motorun karar olayları: kayıt dosyasına ve hata ayıklama paneline gider.
 class AnalysisEvent {
@@ -81,7 +82,18 @@ enum CoachState {
 }
 
 /// Konumlandırma sorunları (öncelik sırasıyla).
-enum PositionIssue { notVisible, tooClose, tooFar, wrongView, lowVisibility, notStill, notInStartPosition }
+enum PositionIssue {
+  notVisible,
+  tooClose,
+  tooFar,
+
+  /// Kişi görünüyor ama kollarını kaldırınca elleri kadrajdan çıkacak.
+  needRoom,
+  wrongView,
+  lowVisibility,
+  notStill,
+  notInStartPosition,
+}
 
 class AnalyzerOutput {
   final CoachState state;
@@ -246,6 +258,15 @@ class MovementAnalyzer {
   /// Hareketsizlik eşiği: gerekli noktaların ortalama hızı (boy/sn).
   final double stillSpeed;
 
+  /// Hareket sırasında yanlış açı bu süreden uzun sürerse söylenir (ms).
+  final int wrongViewAfterMs;
+
+  /// Yandan çekimde kameraya uzak (örtülen) noktalar için aranan güven.
+  static const farVisibility = 0.35;
+
+  /// Setler arasında yer değiştiren kişinin ölçüleri bu kadar durunca yenilenir (ms).
+  static const rebaseMs = 700;
+
   /// Tutuşlu hareketlerde seansın süre hedefi (ms); tutma göstergesi buna göre dolar.
   final int? targetHoldMs;
 
@@ -260,13 +281,14 @@ class MovementAnalyzer {
       this.edgeToleranceRatio = 0.04,
       this.settleMs = 600,
       this.stillSpeed = 0.06,
+      this.wrongViewAfterMs = 1500,
       this.targetHoldMs,
       int? prescribedRepMs,
       this.debug = false,
       this.phaseResetAfterMs = 700,
       this.sideFlipMs = 1000,
       this.bodyMoveTorso = 1.2})
-      : filter = filter ?? PoseFilter(),
+      : filter = filter ?? PoseFilter(tauMs: spec.filterMs),
         guard = guard ?? PoseGuard(),
         cues = cues ?? CueManager(),
         detector = RepDetector.forPattern(spec.pattern, maxRepMs: prescribedRepMs == null ? null : prescribedRepMs * 3) {
@@ -289,6 +311,9 @@ class MovementAnalyzer {
   /// Durgunluk penceresi: son [stillWindowMs] içindeki filtrelenmiş kareler.
   final List<PoseFrame> _recent = [];
   static const stillWindowMs = 500;
+
+  /// [ActivityPattern] için son bir saniyenin kareleri.
+  final List<PoseFrame> _track = [];
   final List<RepRecord> _reps = [];
   final Map<String, int> _faultCounts = {};
   final Map<String, int> _faultSince = {};
@@ -307,6 +332,10 @@ class MovementAnalyzer {
   // tekrar boyunca vücut kayması
   double? _repStartX;
   double _repMaxShift = 0;
+  int? _viewBadSince;
+  bool _rebase = false;
+  int? _rebaseSince;
+  final Map<String, List<double>> _rebaseSamples = {};
   final Map<BodySide, Map<String, Set<Lm>>> _metricNeeds = {};
 
   /// Son çağrıdan beri oluşan karar olayları (kayıt için); çağrınca boşalır.
@@ -343,8 +372,58 @@ class MovementAnalyzer {
     _setState(CoachState.searching, tMs);
   }
 
+  /// Yeni set: sayılmış tekrarlar kalır, tutuş göstergesi sıfırdan dolar. Kişi
+  /// dinlenirken yer değiştirmiş olabileceği için başlangıç ölçüleri, kişi
+  /// başlangıçta kısa bir an durunca sessizce yenilenir; beklenmez.
+  void newSet() {
+    _heldBase = switch (detector) { HoldDetector h => h.heldMs, _ => 0 };
+    detector.resetPhase();
+    if (spec.calibrationMetrics.isEmpty || baseline.isEmpty) return;
+    _rebase = true;
+    _rebaseSince = null;
+    _rebaseSamples.clear();
+  }
+
+  int _heldBase = 0;
+
+  /// [newSet] sonrası: kişi başlangıçta duruyorsa ölçüleri toplar, dolunca yeniler.
+  void _rebaseIfStill(PoseFrame f, int t, Map<String, double> metrics, double speed) {
+    if (!_rebase) return;
+    // Başlangıç şartı, eski ölçülere bağlı metriklerle değil ham değerlerle denetlenir.
+    final raw = _computeRaw(f);
+    if (speed > stillSpeed || !(spec.startPosition?.call({...metrics, ...raw}) ?? true)) {
+      _rebaseSince = null;
+      _rebaseSamples.clear();
+      return;
+    }
+    _rebaseSince ??= t;
+    for (final e in raw.entries) {
+      if (!e.value.isNaN) (_rebaseSamples[e.key] ??= []).add(e.value);
+    }
+    if (t - _rebaseSince! < rebaseMs) return;
+    _rebase = false;
+    for (final e in _rebaseSamples.entries) {
+      baseline[e.key] = _median(e.value);
+    }
+    _rebaseSamples.clear();
+    _smooth.clear();
+    detector.resetPhase();
+    _event(t, 'rebased', {'baseline': Map<String, double>.of(baseline)});
+  }
+
+  /// Kalibrasyon metriklerinin tabansız (ham) değerleri.
+  Map<String, double> _computeRaw(PoseFrame f) {
+    final ctx = MetricContext(side: side);
+    return {for (final k in spec.calibrationMetrics) k: _visible(spec.metrics[k]!, f) ? spec.metrics[k]!.fn(f, ctx) : double.nan};
+  }
+
+  static double _median(List<double> v) {
+    final s = [...v]..sort();
+    return s[s.length ~/ 2];
+  }
+
   String? _vetoRep(RepRecord r) {
-    if (_repStartX != null) {
+    if (_repStartX != null && !spec.travels) {
       final torso = guard.torsoLength;
       if (torso != null && _repMaxShift > bodyMoveTorso * torso) return RepReject.bodyMoved;
     }
@@ -428,6 +507,10 @@ class MovementAnalyzer {
 
     if (state == CoachState.active || state == CoachState.lost) _activeMs += dt;
 
+    if (issue == PositionIssue.notInStartPosition) {
+      // Gövde dik: yerde yapılan harekette ne başlangıç ne tekrar.
+      return _missing(t, issue!, frame: f, key: spec.startCue);
+    }
     if (issue != null) {
       return _missing(t, issue, frame: f);
     }
@@ -477,8 +560,7 @@ class MovementAnalyzer {
         final prog = ((t - _calibStart!) / spec.calibrationMs).clamp(0.0, 1.0);
         if (prog >= 1) {
           for (final e in _calibSamples.entries) {
-            final s = [...e.value]..sort();
-            baseline[e.key] = s[s.length ~/ 2]; // medyan: ani sıçramalara dayanıklı
+            baseline[e.key] = _median(e.value); // ani sıçramalara dayanıklı
           }
           _sideLocked = true;
           guard.lockCalibration();
@@ -495,6 +577,7 @@ class MovementAnalyzer {
         _setState(CoachState.active, t);
         return _active(f, t, metrics, dt, extraCue: const Cue('backInView', CueKind.info, priority: 2, speak: false));
       case CoachState.active:
+        _rebaseIfStill(f, t, metrics, speed);
         return _active(f, t, metrics, dt);
       case CoachState.paused:
         return _out(t, metrics: metrics, frame: f);
@@ -505,7 +588,8 @@ class MovementAnalyzer {
     _trackedMs += dt;
     final candidates = <Cue>[];
     if (extraCue != null) candidates.add(extraCue);
-    final value = metrics[spec.pattern.metric] ?? double.nan;
+    final measured = metrics[spec.pattern.metric] ?? double.nan;
+    final value = switch (spec.pattern) { ActivityPattern p => measured.isNaN ? measured : _pointRange(f, p), _ => measured };
     final restPhase = _isRestPhase(detector.phase);
     final x = _bodyX(f);
     if (_repStartX != null && x != null) _repMaxShift = math.max(_repMaxShift, (x - _repStartX!).abs());
@@ -531,7 +615,7 @@ class MovementAnalyzer {
           if (why == RepReject.bodyMoved) candidates.add(const Cue('repBodyMoved', CueKind.form, priority: 2));
         case PatternEventType.partialAttempt:
           _event(t, 'partial');
-          candidates.add(const Cue('partial', CueKind.form, priority: 2));
+          candidates.add(Cue(spec.partialCue, CueKind.form, priority: 2));
         case PatternEventType.holdStarted:
           candidates.add(const Cue('hold', CueKind.progress, priority: 2));
         case PatternEventType.holdLost:
@@ -592,7 +676,8 @@ class MovementAnalyzer {
     return _out(t, metrics: metrics, frame: f, cues: candidates, faults: active, faultDebug: dbg);
   }
 
-  AnalyzerOutput _missing(int t, PositionIssue issue, {PoseFrame? frame}) {
+  AnalyzerOutput _missing(int t, PositionIssue issue, {PoseFrame? frame, String? key}) {
+    final cueKey = key ?? switch (issue) { PositionIssue.wrongView => 'issue.wrongView.${spec.view.name}', _ => 'issue.${issue.name}' };
     _okSince = null;
     _lostReason = issue.name;
     if (state == CoachState.active || state == CoachState.lost) {
@@ -610,11 +695,11 @@ class MovementAnalyzer {
       // Kısa kayıplar (bir iki saniyelik kadraj kenarı, örtüşme) sesli
       // söylenmez; yalnız ekranda görünür.
       final speakIt = t - _badSince! >= speakIssueAfterMs;
-      return _out(t, metrics: const {}, issue: issue, frame: frame, cue: Cue('issue.${issue.name}', CueKind.positioning, priority: 5, speak: speakIt));
+      return _out(t, metrics: const {}, issue: issue, frame: frame, cue: Cue(cueKey, CueKind.positioning, priority: 5, speak: speakIt));
     }
     if (state == CoachState.calibrating) _calibSamples.clear();
     _setState(frame == null ? CoachState.searching : CoachState.positioning, t);
-    return _out(t, metrics: const {}, issue: issue, frame: frame, cue: Cue('issue.${issue.name}', CueKind.positioning, priority: 5));
+    return _out(t, metrics: const {}, issue: issue, frame: frame, cue: Cue(cueKey, CueKind.positioning, priority: 5));
   }
 
   AnalyzerOutput _out(int t,
@@ -631,13 +716,13 @@ class MovementAnalyzer {
     final d = detector;
     final hp = switch (d) {
       AlternatingHoldDetector a => a.holdProgress,
-      HoldDetector h => targetHoldMs == null || targetHoldMs! <= 0 ? 0.0 : (h.heldMs / targetHoldMs!).clamp(0.0, 1.0),
+      HoldDetector h => targetHoldMs == null || targetHoldMs! <= 0 ? 0.0 : ((h.heldMs - _heldBase) / targetHoldMs!).clamp(0.0, 1.0),
       _ => 0.0,
     };
     return AnalyzerOutput(
       state: state,
       reps: detector.reps,
-      partials: detector is CyclicRepDetector ? (detector as CyclicRepDetector).partials : 0,
+      partials: _partials,
       phase: detector.phase,
       progress: state == CoachState.active ? detector.progress : 0,
       holdProgress: hp,
@@ -678,6 +763,8 @@ class MovementAnalyzer {
     );
   }
 
+  int get _partials => switch (detector) { CyclicRepDetector d => d.partials, AlternatingCyclicDetector d => d.partials, _ => 0 };
+
   static bool _isRestPhase(String p) => p == 'rest' || p == 'neutral' || p == 'out' || p == 'still';
   static double? _r(double v) => v.isNaN ? null : (v * 100).roundToDouble() / 100;
 
@@ -702,8 +789,7 @@ class MovementAnalyzer {
     final out = <String, double>{};
     for (final m in spec.metrics.values) {
       // Her metrik kendi okuduğu noktaların görünürlüğüyle ayrı denetlenir.
-      final visOk = _needsOf(m, f).every((l) => f.vis(l) >= m.minVisibility);
-      if (!visOk) {
+      if (!_visible(m, f)) {
         out[m.id] = double.nan;
         continue;
       }
@@ -711,6 +797,36 @@ class MovementAnalyzer {
       out[m.id] = m.smoothMs <= 0 ? raw : (_smooth[m.id] ??= ScalarEma(m.smoothMs)).update(raw, t);
     }
     return out;
+  }
+
+  bool _visible(MetricDef m, PoseFrame f) =>
+      m.checksItself || _needsOf(m, f).every((l) => f.vis(l) >= (_isFar(l) ? math.min(m.minVisibility, farVisibility) : m.minVisibility));
+
+  /// Yandan çekimde kameraya uzak taraftaki nokta (gövde kısmen örter).
+  bool _isFar(Lm l) => spec.view == CameraView.side && l.name.startsWith(side == BodySide.left ? 'right' : 'left');
+
+  /// [ActivityPattern] noktalarının son pencerede gezdiği genişlik (gövde boyu).
+  double _pointRange(PoseFrame f, ActivityPattern p) {
+    if (_track.isNotEmpty && f.timestampMs - _track.last.timestampMs > 400) _track.clear();
+    _track.add(f);
+    while (f.timestampMs - _track.first.timestampMs > p.windowMs) {
+      _track.removeAt(0);
+    }
+    final torso = guard.torsoLength;
+    if (torso == null || _track.length < 3) return 0;
+    var sum = 0.0;
+    for (final l in p.points) {
+      var minX = double.infinity, maxX = double.negativeInfinity, minY = double.infinity, maxY = double.negativeInfinity;
+      for (final q in _track) {
+        final v = q.p(l);
+        minX = math.min(minX, v.x);
+        maxX = math.max(maxX, v.x);
+        minY = math.min(minY, v.y);
+        maxY = math.max(maxY, v.y);
+      }
+      sum += math.sqrt((maxX - minX) * (maxX - minX) + (maxY - minY) * (maxY - minY));
+    }
+    return sum / p.points.length / torso;
   }
 
   BodySide _pickSide(PoseFrame f) {
@@ -721,11 +837,12 @@ class MovementAnalyzer {
 
   PositionIssue? _positionIssue(PoseFrame f) {
     final req = spec.requiredFor(side);
+    final running = state == CoachState.active || state == CoachState.lost;
     var minVis = 1.0;
     var outOfFrame = false;
     var minY = 1.0, maxY = 0.0;
     for (final l in req) {
-      final v = f.vis(l);
+      final v = _isFar(l) && f.vis(l) >= farVisibility ? math.max(f.vis(l), spec.minVisibility) : f.vis(l);
       if (v < minVis) minVis = v;
       // Görüntü kenarındaki nokta (ör. kadrajın dibindeki ayak bileği) ML Kit
       // güvenle görüyorsa kabul edilir; kenardan belirgin taşan ya da düşük
@@ -736,7 +853,6 @@ class MovementAnalyzer {
       if (y < minY) minY = y;
       if (y > maxY) maxY = y;
     }
-    if (minVis < spec.minVisibility * 0.6) return PositionIssue.notVisible;
     var h = maxY - minY;
     if (spec.lying) {
       // yatan kişide boy yatay uzanır
@@ -748,12 +864,46 @@ class MovementAnalyzer {
       }
       h = math.max(h, maxX - minX);
     }
-    if (outOfFrame) return h > spec.maxBodyHeight * 0.9 ? PositionIssue.tooClose : PositionIssue.notVisible;
-    if (h > spec.maxBodyHeight) return PositionIssue.tooClose;
-    if (h < spec.minBodyHeight) return PositionIssue.tooFar;
+    if (outOfFrame) {
+      // Gövde görünüyor, uçlardan biri taşıyor: kişi yakın. Gövde de yoksa kişi yok.
+      final core = [sideLm(side, Lm.leftShoulder), if (req.contains(sideLm(side, Lm.leftHip))) sideLm(side, Lm.leftHip)]
+          .every((l) => f.vis(l) >= spec.minVisibility && f.inFrame(l, margin: 0));
+      return core && h > spec.maxBodyHeight * 0.4 ? PositionIssue.tooClose : PositionIssue.notVisible;
+    }
+    if (minVis < spec.minVisibility * 0.6) return PositionIssue.notVisible;
+    // Ölçek hareketin ortasında değişmez: çömelen ya da yere inen kişi "uzakta" değildir.
+    if (!running) {
+      if (h > spec.maxBodyHeight) return PositionIssue.tooClose;
+      if (h < spec.minBodyHeight) return PositionIssue.tooFar;
+    }
     if (minVis < spec.minVisibility) return PositionIssue.lowVisibility;
-    if (spec.viewCheck != null && !spec.viewCheck!(f, side)) return PositionIssue.wrongView;
+    if (spec.viewCheck != null && (!running || spec.viewWhileActive) && !spec.viewCheck!(f, side)) {
+      _viewBadSince ??= f.timestampMs;
+      if (!running || f.timestampMs - _viewBadSince! >= wrongViewAfterMs) return PositionIssue.wrongView;
+    } else {
+      _viewBadSince = null;
+    }
+    if (spec.posture == Posture.flat && !trunkIsFlat(f, side)) return PositionIssue.notInStartPosition;
+    if (!running && !_hasRoom(f)) return PositionIssue.needRoom;
     return null;
+  }
+
+  /// Gövde yatay ya da eğik mi (sandalyeye eğik şınavda dikeyden ≈ 50°).
+  static bool trunkIsFlat(PoseFrame f, BodySide side) =>
+      Geo.angleFromVertical(f.p(sideLm(side, Lm.leftHip)), f.p(sideLm(side, Lm.leftShoulder))) >= 35;
+
+  /// Kollar kalkınca eller kadrajda kalır mı? Kol (omuz–bilek) ≈ 1,1 gövde boyu.
+  bool _hasRoom(PoseFrame f) {
+    if (!spec.reachUp && !spec.reachSide) return true;
+    final torso = PoseGuard.torsoOf(f);
+    if (torso == null) return true;
+    final l = f.p(Lm.leftShoulder), r = f.p(Lm.rightShoulder);
+    if (spec.reachUp && math.min(l.y, r.y) - 1.15 * torso < -edgeToleranceRatio / 2) return false;
+    if (spec.reachSide) {
+      final arm = 1.05 * torso;
+      if (math.min(l.x, r.x) - arm < -edgeToleranceRatio || math.max(l.x, r.x) + arm > f.aspect + edgeToleranceRatio) return false;
+    }
+    return true;
   }
 
   /// Gerekli noktaların ortalama hızı (yükseklik birimi / saniye).
@@ -783,7 +933,7 @@ class MovementAnalyzer {
     return MovementSummary(
       specId: spec.id,
       reps: detector.reps,
-      partialAttempts: detector is CyclicRepDetector ? (detector as CyclicRepDetector).partials : 0,
+      partialAttempts: _partials,
       durationMs: _firstMs == null ? 0 : _lastMs - _firstMs!,
       activeMs: _activeMs,
       trackingCoverage: _activeMs == 0 ? 0 : (_trackedMs / _activeMs).clamp(0.0, 1.0),

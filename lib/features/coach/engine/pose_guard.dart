@@ -103,14 +103,32 @@ class PoseGuard {
 
   double? get torsoLength => _torso;
 
+  /// Gövde boyu. Yandan çekimde örtülen taraf güvenle görünmüyorsa görünen taraftan.
   static double? torsoOf(PoseFrame f) {
-    for (final l in [Lm.leftShoulder, Lm.rightShoulder, Lm.leftHip, Lm.rightHip]) {
-      if (f.vis(l) < _vis) return null;
+    final left = f.vis(Lm.leftShoulder) >= _vis && f.vis(Lm.leftHip) >= _vis;
+    final right = f.vis(Lm.rightShoulder) >= _vis && f.vis(Lm.rightHip) >= _vis;
+    if (!left && !right) return null;
+    final Vec2 s, h;
+    if (left && right) {
+      s = Vec2.mid(f.p(Lm.leftShoulder), f.p(Lm.rightShoulder));
+      h = Vec2.mid(f.p(Lm.leftHip), f.p(Lm.rightHip));
+    } else {
+      s = f.p(left ? Lm.leftShoulder : Lm.rightShoulder);
+      h = f.p(left ? Lm.leftHip : Lm.rightHip);
     }
-    final s = Vec2.mid(f.p(Lm.leftShoulder), f.p(Lm.rightShoulder));
-    final h = Vec2.mid(f.p(Lm.leftHip), f.p(Lm.rightHip));
     final d = (s - h).length;
     return d > 1e-4 ? d : null;
+  }
+
+  /// Uzuvların gövde boyuna oranı (kol 0,55, önkol 0,5, uyluk 0,85, baldır 0,85).
+  /// Kalibrasyonda kameraya uzanan kol ya da bacak kısa görünür; bu alt sınır
+  /// olmasa hareket sırasında açılan sağlam kol "fazla uzun" sayılıp atılıyordu.
+  static const _boneFloor = [0.55, 0.5, 0.85, 0.85];
+
+  /// Alt sınırın ölçeği: gövde kameraya doğru eğikken kısalır, omuz genişliği kısalmaz.
+  static double _bodyScale(PoseFrame f, double torso) {
+    if (f.vis(Lm.leftShoulder) < _vis || f.vis(Lm.rightShoulder) < _vis) return torso;
+    return math.max(torso, 1.3 * (f.p(Lm.leftShoulder) - f.p(Lm.rightShoulder)).length);
   }
 
   /// Omuz ve kalça hattının yatay yönü: +1 sol nokta görüntüde sağda
@@ -237,11 +255,12 @@ class PoseGuard {
     final inconsistent = <Lm>{};
     if (boneRef.isNotEmpty && !personSuspect) {
       final cur = torsoNow ?? _torso;
+      final floor = cur == null ? 0.0 : _bodyScale(f, cur);
       final scale = _torsoRef != null && cur != null ? (cur / _torsoRef!).clamp(0.5, 2.0) : 1.0;
       for (var i = 0; i < _segments.length; i++) {
         final ref = boneRef[i];
-        final r = ref == null ? null : ref * scale;
-        if (r == null || r <= 0) continue;
+        if (ref == null || ref <= 0) continue;
+        final r = math.max(ref * scale, floor * _boneFloor[i % 4]);
         final (a, b) = _segments[i];
         if (v[a.index] < _vis || v[b.index] < _vis) continue;
         final dx = xy[a.index * 2] - xy[b.index * 2], dy = xy[a.index * 2 + 1] - xy[b.index * 2 + 1];

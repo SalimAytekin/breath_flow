@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'dart:io';
 
+import 'package:breathe_flow/features/coach/engine/movement_analyzer.dart';
 import 'package:breathe_flow/features/coach/engine/movement_spec.dart';
 import 'package:breathe_flow/features/coach/engine/pose_frame.dart';
 import 'package:breathe_flow/features/coach/engine/rep_patterns.dart';
@@ -144,12 +145,12 @@ void main() {
     });
 
     test('ActivityDetector hareketi izler, durunca bir kez uyarır', () {
-      final d = ActivityDetector(const ActivityPattern(metric: 'm', minSpeed: 0.15, idleMs: 2500));
+      final d = ActivityDetector(const ActivityPattern(metric: 'm', points: [Lm.leftWrist], minRange: 0.15, idleMs: 2500));
       var t = 0;
       final events = <PatternEventType>[];
       for (var i = 0; i < 40; i++) {
         t += 66;
-        events.addAll(d.update(i.isEven ? 0.0 : 0.1, t).map((e) => e.type));
+        events.addAll(d.update(0.3, t).map((e) => e.type));
       }
       expect(d.phase, 'moving');
       expect(d.movingMs, greaterThan(1500));
@@ -166,9 +167,9 @@ void main() {
     final spec = CoachSpecs.all['plank']!;
     const ctx = MetricContext(side: BodySide.left);
     test('ayakta dik duran kişi plank sayılmaz, başlangıç pozisyonu değildir', () {
-      final line = spec.metrics['line']!.fn(straightBody(0, tiltDeg: 5), ctx);
-      expect(line, lessThan(150));
-      expect(spec.startPosition!({'line': line}), isFalse);
+      expect(spec.posture, Posture.flat);
+      expect(MovementAnalyzer.trunkIsFlat(straightBody(0, tiltDeg: 5), BodySide.left), isFalse);
+      expect(MovementAnalyzer.trunkIsFlat(straightBody(0, tiltDeg: 80), BodySide.left), isTrue);
       expect(spec.startCue, 'plankStart');
     });
     test('yerde düz vücut plank tutuşu ve başlangıç pozisyonudur', () {

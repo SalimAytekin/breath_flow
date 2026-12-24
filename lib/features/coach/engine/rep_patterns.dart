@@ -117,7 +117,12 @@ class CyclicRepDetector with RepGate implements RepDetector {
   int _startMs = 0;
   int _extremeMs = 0;
   bool _counted = false;
+  int _cycles = 0;
   double _last = double.nan;
+
+  /// Hedefte sayılan harekette (sandalyeden kalkma) dinlenmeden hedefe en kısa
+  /// süre: yalnız tek karelik sıçramayı eler. Kalkmak 1 saniyeden kısa sürer.
+  static const _minToTargetMs = 150;
 
   // "dinlenmeden uzak" = hedefe doğru
   bool _beyondRest(double v) => p.targetIsLower ? v < p.rest - p.hysteresis : v > p.rest + p.hysteresis;
@@ -139,9 +144,23 @@ class CyclicRepDetector with RepGate implements RepDetector {
     phase = 'rest';
     reps = 0;
     partials = 0;
+    _cycles = 0;
     _extreme = double.nan;
     _counted = false;
     _last = double.nan;
+  }
+
+  /// Bir gidiş-dönüş tamam: tekrar dolduysa sayılır.
+  void _complete(int t, List<PatternEvent> ev) {
+    final no = vetoed(_record(t));
+    if (no != null) {
+      ev.add(no);
+      return;
+    }
+    if (++_cycles < p.cyclesPerRep) return;
+    _cycles = 0;
+    reps++;
+    ev.add(PatternEvent(PatternEventType.repCompleted, rep: _record(t)));
   }
 
   RepRecord _record(int endMs) =>
@@ -169,16 +188,9 @@ class CyclicRepDetector with RepGate implements RepDetector {
         if (_atTarget(v)) {
           phase = 'atTarget';
           ev.add(const PatternEvent(PatternEventType.targetReached));
-          if (p.countOnTarget && t - _startMs >= p.minRepMs ~/ 2) {
+          if (p.countOnTarget && t - _startMs >= math.min(p.minRepMs ~/ 2, _minToTargetMs)) {
             _counted = true;
-            final r = _record(t);
-            final no = vetoed(r);
-            if (no != null) {
-              ev.add(no);
-            } else {
-              reps++;
-              ev.add(PatternEvent(PatternEventType.repCompleted, rep: _record(t)));
-            }
+            _complete(t, ev);
           }
         } else if (_atRest(v)) {
           // hedefe ulaşmadan geri döndü
@@ -201,13 +213,7 @@ class CyclicRepDetector with RepGate implements RepDetector {
           phase = 'rest';
           final dur = t - _startMs;
           if (!p.countOnTarget && !_counted && dur >= p.minRepMs && dur <= maxRepMs) {
-            final no = vetoed(_record(t));
-            if (no != null) {
-              ev.add(no);
-            } else {
-              reps++;
-              ev.add(PatternEvent(PatternEventType.repCompleted, rep: _record(t)));
-            }
+            _complete(t, ev);
           } else if (!p.countOnTarget && dur < p.minRepMs) {
             // çok hızlı: büyük olasılıkla titreşim/ölçüm hatası; sayma
             partials++;
@@ -434,6 +440,10 @@ class AlternatingCyclicDetector with RepGate implements RepDetector {
   int reps = 0;
   int leftReps = 0;
   int rightReps = 0;
+
+  /// Hedefin yarısını geçip hedefe varmadan dönülen denemeler.
+  int partials = 0;
+  double _try = 0;
   String? _side;
   int _start = 0;
   double _peak = 0;
@@ -447,11 +457,14 @@ class AlternatingCyclicDetector with RepGate implements RepDetector {
     phase = 'rest';
     _side = null;
     _peak = 0;
+    _try = 0;
   }
 
   @override
   void reset() {
     phase = 'rest';
+    partials = 0;
+    _try = 0;
     reps = leftReps = rightReps = 0;
     _side = null;
     _peak = 0;
@@ -472,7 +485,16 @@ class AlternatingCyclicDetector with RepGate implements RepDetector {
           _side = side;
           _start = t;
           _peak = a;
+          _try = 0;
           ev.add(PatternEvent(PatternEventType.targetReached, side: side));
+        } else if (a > _try) {
+          _try = a;
+        } else if (a <= p.rest) {
+          if (_try >= p.rest + (p.target - p.rest) * 0.5) {
+            partials++;
+            ev.add(PatternEvent(PatternEventType.partialAttempt, side: side));
+          }
+          _try = 0;
         }
       case 'atTarget':
         if (a > _peak && side == _side) _peak = a;
@@ -511,7 +533,10 @@ class AlternatingCyclicDetector with RepGate implements RepDetector {
   }
 }
 
-/// Hareketin sürüp sürmediğini izler: metriğin değişim hızı.
+/// Hareketin sürüp sürmediğini izler. Gelen değer noktaların son bir saniyede
+/// gezdiği genişliktir (gövde boyu, motor hesaplar). Kısa duraklar (nefes, yön
+/// değiştirme) hareketi bitirmez: 'moving' ancak [ActivityPattern.idleMs]
+/// sessizlikten sonra düşer.
 class ActivityDetector with RepGate implements RepDetector {
   final ActivityPattern p;
   ActivityDetector(this.p);
@@ -520,9 +545,8 @@ class ActivityDetector with RepGate implements RepDetector {
   String phase = 'still';
   @override
   int get reps => 0;
-  double _prev = double.nan;
   int _prevT = 0;
-  double _speed = 0;
+  double _range = 0;
   int? _stillSince;
   bool _warned = false;
 
@@ -530,24 +554,19 @@ class ActivityDetector with RepGate implements RepDetector {
   int movingMs = 0;
 
   @override
-  double get progress => (_speed / (p.minSpeed * 2)).clamp(0.0, 1.0);
+  double get progress => (_range / (p.minRange * 2)).clamp(0.0, 1.0);
 
   @override
   void resetPhase() {
-    _prev = double.nan;
     _prevT = 0;
-    _speed = 0;
+    _range = 0;
     _stillSince = null;
     phase = 'still';
   }
 
   @override
   void reset() {
-    phase = 'still';
-    _prev = double.nan;
-    _prevT = 0;
-    _speed = 0;
-    _stillSince = null;
+    resetPhase();
     _warned = false;
     movingMs = 0;
   }
@@ -556,27 +575,22 @@ class ActivityDetector with RepGate implements RepDetector {
   List<PatternEvent> update(double v, int t) {
     if (v.isNaN) return const [];
     final ev = <PatternEvent>[];
-    if (!_prev.isNaN && t > _prevT) {
-      final dt = (t - _prevT).clamp(1, 300);
-      final inst = (v - _prev).abs() / (dt / 1000);
-      // ~0.5 sn'lik üstel ortalama
-      final k = (dt / 500).clamp(0.0, 1.0);
-      _speed += (inst - _speed) * k;
-      if (_speed >= p.minSpeed) {
-        phase = 'moving';
-        movingMs += dt;
-        _stillSince = null;
-        _warned = false;
-      } else {
+    _range = v;
+    if (v >= p.minRange) {
+      phase = 'moving';
+      _stillSince = null;
+      _warned = false;
+    } else {
+      _stillSince ??= t;
+      if (t - _stillSince! >= p.idleMs) {
         phase = 'still';
-        _stillSince ??= t;
-        if (!_warned && t - _stillSince! >= p.idleMs) {
+        if (!_warned) {
           _warned = true;
           ev.add(const PatternEvent(PatternEventType.idle));
         }
       }
     }
-    _prev = v;
+    if (phase == 'moving' && _prevT != 0) movingMs += (t - _prevT).clamp(0, 300);
     _prevT = t;
     return ev;
   }

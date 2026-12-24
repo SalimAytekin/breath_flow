@@ -11,6 +11,11 @@ import 'pose_frame.dart';
 
 enum CameraView { front, side }
 
+/// Hareketin yapıldığı duruş. [flat]: yerde ya da sandalyeye eğik (şınav, köprü,
+/// plank). Gövdesi dik duran kişi ne başlangıçta kalibre olur ne de tekrar saydırır:
+/// ayakta kolunu büken şınav, çömelen bacak kaldırma yapmış sayılmaz.
+enum Posture { any, flat }
+
 /// Metriklerin çalışma bağlamı: hangi taraf izleniyor, kalibrasyon değerleri.
 class MetricContext {
   final BodySide side;
@@ -36,7 +41,11 @@ class MetricDef {
   final List<Lm> needs;
   final double minVisibility;
 
-  const MetricDef(this.id, this.fn, {this.unit = 'deg', this.smoothMs = 60, this.needs = const [], this.minVisibility = 0.5});
+  /// Metrik görünürlüğü kendisi denetler (ör. iki koldan görüneni kullanır);
+  /// okuduğu her noktanın görünmesi istenmez, ölçemezse NaN döner.
+  final bool checksItself;
+
+  const MetricDef(this.id, this.fn, {this.unit = 'deg', this.smoothMs = 60, this.needs = const [], this.minVisibility = 0.5, this.checksItself = false});
 }
 
 /// Tekrar deseninin temel sınıfı. Somut desenler `rep_patterns.dart` içinde.
@@ -75,6 +84,9 @@ class CyclicPattern extends RepPattern {
   final int minRepMs;
   final int maxRepMs;
 
+  /// Bir tekrar kaç gidiş-dönüşten oluşur (Y-T-W: üç kaldırma bir tekrar).
+  final int cyclesPerRep;
+
   const CyclicPattern({
     required this.metric,
     required this.targetIsLower,
@@ -85,6 +97,7 @@ class CyclicPattern extends RepPattern {
     this.countOnTarget = false,
     this.minRepMs = 700,
     this.maxRepMs = 30000,
+    this.cyclesPerRep = 1,
   });
 }
 
@@ -126,14 +139,19 @@ class AlternatingCyclicPattern extends RepPattern {
 }
 
 /// Yalnız hareketin sürdüğünü izleme (daireler, gölge boks, hızlı ayak).
-/// Metrik bir konum sinyalidir; değişim hızı eşiğin altında kalırsa
-/// "devam et" uyarısı verilir. Tekrar sayılmaz.
+/// [points] noktalarının son [windowMs] içinde gezdiği alanın genişliği ölçülür
+/// (gövde boyu; gövde ≈ 0,5 m). Hız yerine genlik: hızlı ayakta kareler adımla
+/// çakışınca hız sıfır görünür, yavaş omuz dairesinde hız gürültü kadardır.
+/// Genlik [idleMs] boyunca [minRange]'in altında kalırsa "devam et" uyarısı
+/// verilir. Tekrar sayılmaz.
 class ActivityPattern extends RepPattern {
   @override
   final String metric;
-  final double minSpeed;
+  final List<Lm> points;
+  final double minRange;
+  final int windowMs;
   final int idleMs;
-  const ActivityPattern({required this.metric, this.minSpeed = 0.15, this.idleMs = 2500});
+  const ActivityPattern({required this.metric, required this.points, this.minRange = 0.12, this.windowMs = 1000, this.idleMs = 2500});
 }
 
 /// Ölçülebilir bir form hatası/kompansasyon kuralı.
@@ -216,9 +234,31 @@ class MovementSpec {
   /// boyu yatay uzunluğa göre ölçülür.
   final bool lying;
 
+  final Posture posture;
+
+  /// Kollar hareket sırasında başın üstüne / yanlara uzanır: başlamadan önce
+  /// kadrajda bunun için yer olup olmadığına bakılır.
+  final bool reachUp;
+  final bool reachSide;
+
+  /// Kamera açısı hareket sırasında da denetlensin mi? Gövdenin ya da başın
+  /// döndüğü hareketlerde hayır.
+  final bool viewWhileActive;
+
+  /// Kişi tekrar sırasında yer değiştirir (yana sıçrama, yerden kalkma):
+  /// "yerinden ayrıldın" denetimi uygulanmaz.
+  final bool travels;
+
+  /// Landmark düzeltmesinin zaman sabiti. Hızlı hareketlerde kısadır; uzun
+  /// süzgeç hızlı diz çekişinin tepesini törpüler.
+  final double filterMs;
+
   /// Tekrar yönergesi: hedefe giderken ve dönerken (`ev.cue.<key>`).
   final String guideGo;
   final String guideBack;
+
+  /// Yarım kalan tekrarda söylenecek ipucu (`ev.cue.<key>`).
+  final String partialCue;
 
   /// Ek ipucu anahtarı (`ev.cue.<hintKey>`); yoksa hareketin kendi ipucu gösterilir.
   final String? hintKey;
@@ -243,8 +283,15 @@ class MovementSpec {
     this.romTransform,
     this.romLabelKey = 'rom',
     this.lying = false,
+    this.posture = Posture.any,
+    this.reachUp = false,
+    this.reachSide = false,
+    this.viewWhileActive = true,
+    this.travels = false,
+    this.filterMs = 80,
     this.guideGo = 'guide.down',
     this.guideBack = 'guide.up',
+    this.partialCue = 'partial',
     this.hintKey,
   });
 
