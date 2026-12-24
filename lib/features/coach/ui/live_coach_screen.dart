@@ -184,12 +184,12 @@ class CoachSetupScreen extends StatelessWidget {
     return EvPage(
       title: 'ev.live.title'.tr(),
       behindBar: true,
-      // Güvenlik ve gizlilik satırı kaydırmaya bağlı değil: düğmenin üstünde hep tam okunur.
+      // Gizlilik satırı kaydırmaya bağlı değil: düğmenin üstünde hep tam okunur.
       bottom: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('${'ev.live.setupSafety'.tr()} ${'ev.coach.privacyShort'.tr()}', style: GlassType.soft.copyWith(color: EvenlyColors.text)),
+          Text('ev.coach.privacyShort'.tr(), style: GlassType.soft.copyWith(color: EvenlyColors.text)),
           const SizedBox(height: 10),
           EvButton('ev.live.setupStart'.tr(), icon: Icons.videocam_rounded, onPressed: () => _open(context)),
         ],

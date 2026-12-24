@@ -61,7 +61,7 @@ void main() {
   });
 
   for (final l in const [Locale('tr', 'TR'), Locale('en', 'US'), Locale('de', 'DE'), Locale('es', 'ES')]) {
-    testWidgets('${l.languageCode}: kurulumda güvenlik ve gizlilik satırı kaydırmadan, düğmenin üstünde tam okunur', (t) async {
+    testWidgets('${l.languageCode}: kurulumda gizlilik satırı kaydırmadan, düğmenin üstünde tam okunur', (t) async {
       for (final (size, scale) in const [(Size(320, 640), 1.0), (Size(320, 640), 1.5), (Size(360, 640), 1.0), (Size(412, 915), 1.0), (Size(768, 1024), 1.0)]) {
         t.view.devicePixelRatio = 1;
         t.view.physicalSize = size;
@@ -72,7 +72,7 @@ void main() {
           final ex = uxContent.exercise(id)!;
           await pumpUx(t, CoachSetupScreen(exercise: ex, spec: CoachSpecs.byAnalyzerKey(ex.camera.analyzerKey)!), locale: l, size: size);
           expect(t.takeException(), isNull, reason: '$size x$scale $id');
-          final safety = find.textContaining('ev.live.setupSafety'.tr());
+          final safety = find.text('ev.coach.privacyShort'.tr());
           expect(find.ancestor(of: safety, matching: find.byType(ListView)), findsNothing, reason: 'kaydırmaya bağlı değil');
           expect(t.renderObject<RenderParagraph>(find.descendant(of: safety, matching: find.byType(RichText))).didExceedMaxLines, isFalse);
           final r = t.getRect(safety), b = t.getRect(find.widgetWithText(EvButton, 'ev.live.setupStart'.tr()));

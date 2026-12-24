@@ -7,7 +7,7 @@ import '../widgets/evenly_widgets.dart';
 
 void openSafety(BuildContext context) => Navigator.of(context).push(EvPageRoute(builder: (_) => const SafetyScreen()));
 
-/// Güvenli kullanım: uyarıların tam listesi. Profilden ve seans önizlemesinden açılır.
+/// Güvenli kullanım: uyarıların tam listesi. Profilden açılır.
 class SafetyScreen extends StatelessWidget {
   const SafetyScreen({super.key});
 
@@ -36,36 +36,6 @@ class SafetyScreen extends StatelessWidget {
               ),
             ),
         ],
-      ),
-    );
-  }
-}
-
-/// Kısa uyarı ve tam listeye bağlantı (seans önizlemesi).
-class SafetyLine extends StatelessWidget {
-  const SafetyLine({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      child: InkWell(
-        onTap: () => openSafety(context),
-        borderRadius: BorderRadius.circular(12),
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 48),
-          child: Align(
-            alignment: AlignmentDirectional.centerStart,
-            heightFactor: 1,
-            child: Text.rich(
-              TextSpan(
-                text: '${'ev.ex.safety'.tr()} ',
-                children: [TextSpan(text: 'ev.ex.safetyMore'.tr(), style: const TextStyle(decoration: TextDecoration.underline))],
-              ),
-              style: GlassType.soft,
-            ),
-          ),
-        ),
       ),
     );
   }

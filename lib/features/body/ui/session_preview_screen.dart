@@ -9,7 +9,6 @@ import '../../coach/application/coach_support.dart';
 import '../domain/session_options.dart';
 import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/glass/evenly_glass.dart';
-import '../../../evenly/profile/safety_screen.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/ev_sheet.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
@@ -348,9 +347,7 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                                 ),
                       ),
                   ],
-                const SizedBox(height: 18),
-                const SafetyLine(),
-                if (open) ...[const SizedBox(height: 10), if (kcalShown) EnergyNote(kcal: kcal, showValue: false) else const KcalLockedNote()],
+                if (open) ...[const SizedBox(height: 18), if (kcalShown) EnergyNote(kcal: kcal, showValue: false) else const KcalLockedNote()],
               ],
             ),
           ),

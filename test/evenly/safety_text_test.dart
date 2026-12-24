@@ -1,5 +1,5 @@
-// Sadeleşen güvenlik metinleri (U5–U10): kısa uyarı görünür, tam liste tek dokunuşta
-// açılır; kritik bilgiler kalan ekranlarda durur. Ayrıca gerçek sürüm ve ölçülü metinler.
+// Sağlık bilgisi başta bir kez (tanışma), ağrı penceresinde ve profilde durur;
+// normal antrenman yolunda uyarı yoktur. Ayrıca gerçek sürüm ve ölçülü metinler.
 import 'dart:convert';
 import 'dart:io';
 
@@ -32,41 +32,33 @@ void main() {
   }
 
   for (final l in _locales) {
-    testWidgets('${l.languageCode}: programdan önizlemeye, oradan tam güvenlik listesine', (t) async {
-      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+    testWidgets('${l.languageCode}: antrenman yolunda sağlık uyarısı yok; tam liste profildeki ekranda', (t) async {
       addTearDown(() => t.binding.setSurfaceSize(null));
-      for (final scale in const [1.0, 1.5]) {
-        t.platformDispatcher.textScaleFactorTestValue = scale;
+      const words = {
+        'tr': 'göğüs ağrısı|baş dönmesi|çarpıntı|nefes darlığı|ağrı olursa|tıbbi',
+        'en': 'chest pain|dizz|palpitation|shortness of breath|feel pain|medical',
+        'de': 'brustschmerz|schwindel|herzklopfen|atemnot|wehtut|medizinisch',
+        'es': 'dolor en el pecho|mareo|palpitacion|falta de aire|sientes dolor|médic',
+      };
+      final program = uxContent.programs.firstWhere((p) => p.id == 'active_start');
+      for (final (name, w) in [
+        ('program', ProgramDetailScreen(program: program)),
+        ('önizleme', SessionPreviewScreen(program: program, sessionIndex: 0)),
+        ('hareket', ExerciseDetailScreen(exercise: uxContent.exercise('squat')!)),
+        ('özel seans', const CustomSessionScreen(firstExerciseId: 'squat')),
+      ]) {
         await t.pumpWidget(const SizedBox());
-        final program = uxContent.programs.firstWhere((p) => p.id == 'active_start');
-        await pumpUx(t, ProgramDetailScreen(program: program), locale: l, size: const Size(320, 640));
-        expect(find.byType(SafetyLine, skipOffstage: false), findsNothing, reason: 'U6');
-        openPreview(t, program);
-        await settle(t);
-        expect(find.byType(SessionPreviewScreen), findsOneWidget);
-        await t.scrollUntilVisible(find.byType(SafetyLine), 300, scrollable: find.byType(Scrollable).last);
-        expect(find.textContaining('ev.ex.safety'.tr()), findsOneWidget, reason: 'U5');
-        expect(t.getSize(find.byType(SafetyLine)).height, greaterThanOrEqualTo(48));
-        await t.ensureVisible(find.byType(SafetyLine));
-        await t.pump();
-        await t.tap(find.byType(SafetyLine));
-        await settle(t);
-        expect(find.byType(SafetyScreen), findsOneWidget);
-        expect(find.text('ev.safety.intro'.tr()), findsOneWidget);
-        for (final k in ['s1', 's2', 's3', 's4', 's5']) {
-          await t.scrollUntilVisible(find.text('ev.safety.$k'.tr()), 200, scrollable: find.byType(Scrollable).last);
-        }
+        await pumpUx(t, w, locale: l, size: const Size(412, 6000));
+        final texts = t.widgetList<RichText>(find.byType(RichText)).map((r) => r.text.toPlainText().toLowerCase()).toList();
+        expect(texts.length, greaterThan(5), reason: '$name açıldı');
+        expect(texts.where(RegExp(words[l.languageCode]!).hasMatch), isEmpty, reason: name);
         expect(t.takeException(), isNull);
       }
-    });
-
-    testWidgets('${l.languageCode}: hareket ayrıntısı ve özel seans kısa metni', (t) async {
-      addTearDown(() => t.binding.setSurfaceSize(null));
-      await pumpUx(t, ExerciseDetailScreen(exercise: uxContent.exercise('squat')!), locale: l, size: const Size(412, 6000));
-      expect(find.text('ev.live.setupSafety'.tr()), findsOneWidget, reason: 'U7');
       await t.pumpWidget(const SizedBox());
-      await pumpUx(t, const CustomSessionScreen(firstExerciseId: 'squat'), locale: l, size: const Size(412, 3000));
-      expect(find.text('ev.custom.safety'.tr()), findsOneWidget, reason: 'U8');
+      await pumpUx(t, const SafetyScreen(), locale: l, size: const Size(320, 3000));
+      for (final k in ['intro', 's1', 's2', 's3', 's4', 's5']) {
+        expect(find.text('ev.safety.$k'.tr()), findsOneWidget);
+      }
     });
 
     test('${l.languageCode}: kritik bilgiler ana kaynaklarda duruyor; ölçülü metinler', () {
@@ -77,7 +69,6 @@ void main() {
       for (final s in [d['onb']['safety1'], d['safety']['s1'], d['pain']['redFlags']]) {
         expect('$s'.toLowerCase(), allOf(contains(chest[c]!), contains(dizzy[c]!)));
       }
-      expect('${d['check']['safety']}'.toLowerCase(), contains(dizzy[c]!), reason: 'U12');
       const promise = {'tr': 'güvenli|sağlıklı', 'en': 'safe|healthy', 'de': r'sicher|gesund', 'es': 'segur|sano'};
       for (final s in [
         d['length']['singleNote'],
@@ -113,9 +104,4 @@ void main() {
       expect((jsonDecode(raw) as Map)['version'], isNot(contains(RegExp(r'\d'))));
     }
   });
-}
-
-void openPreview(WidgetTester t, dynamic program) {
-  final c = t.element(find.byType(ProgramDetailScreen));
-  Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => SessionPreviewScreen(program: program, sessionIndex: 0)));
 }

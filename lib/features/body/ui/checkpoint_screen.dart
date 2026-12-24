@@ -178,9 +178,9 @@ class _Intro extends StatelessWidget {
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(Icons.health_and_safety_outlined, color: GlassColors.amber, size: 22),
+                const Icon(Icons.flag_outlined, color: GlassColors.amber, size: 22),
                 const SizedBox(width: 12),
-                Expanded(child: Text('ev.check.safety'.tr(), style: GlassType.body.copyWith(color: EvenlyColors.text))),
+                Expanded(child: Text('ev.check.stopRule'.tr(), style: GlassType.body.copyWith(color: EvenlyColors.text))),
               ],
             ),
             const SizedBox(height: 18),

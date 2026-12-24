@@ -2,6 +2,21 @@
 
 23 Aralık 2026. U5–U10 onaylandı ve **uygulandı**; son metinler `UX_WRITING_AUDIT_FINAL.md` içinde. U1–U4 ve U11–U14 aynı. Kritik bilgi hiçbir yerde tek kopyasını kaybetmez.
 
+## Güncel karar (24 Aralık 2026)
+
+Normal antrenman yapan kişi tanışmadan sonra sağlık uyarısı görmez. Aşağıdaki eski tablolar geçmiş kayıttır; çelişirse bu bölüm geçerlidir.
+
+| Yer | Bugün |
+|---|---|
+| Tanışma (U1, U2) | Kısa not, bir kez; sağlık soruları aynı |
+| İlk antrenman tanıtımı (U3) | Kaldırıldı |
+| Seans önizleme, program, hareket ayrıntısı (U5–U7) | Uyarı yok |
+| Kamera kurulumu (U11) | Yalnız gizlilik satırı |
+| Kondisyon testi (U12) | “Formun bozulunca dur.” (testin bitiş kuralı) |
+| Ağrı penceresi | Aynı; yalnız “Ağrı hissediyorum” düğmesiyle açılır |
+| Profil → Güvenli kullanım (U4) | Tam liste, aynı |
+| Kamera sonucu ve Premium (U13, U14) | Aynı; hukukçu görecek |
+
 ## Bu turda değişenler (istenen sadeleştirme)
 
 | Yer | Ne oldu |
