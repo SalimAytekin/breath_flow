@@ -338,13 +338,13 @@ void main() {
     await _pump(t, _User.regular);
     SemanticsNode orb(String name) => t.getSemantics(find.bySemanticsLabel(RegExp('^$name\\. ')));
     bool on(String name) => orb(name).flagsCollection.isSelected.toBoolOrNull() ?? false;
-    expect((on('Sakinleşmek'), on('Uykuya geçmek')), (true, false));
+    expect((on('Sakinleşmek'), on('Uykuya dalmak')), (true, false));
     expect(find.text('Şu an için öneri'), findsOneWidget);
-    await t.tap(find.text('Uykuya geçmek'));
+    await t.tap(find.text('Uykuya dalmak'));
     await _settle(t);
-    expect((on('Sakinleşmek'), on('Uykuya geçmek')), (false, true));
+    expect((on('Sakinleşmek'), on('Uykuya dalmak')), (false, true));
     expect(find.text('Şu an için öneri'), findsNothing);
-    expect(find.text('Uykuya geçmek'), findsNWidgets(2));
+    expect(find.text('Uykuya dalmak'), findsNWidgets(2));
     expect(t.widget<MindAtmosphere>(find.byType(MindAtmosphere)).scene, MindScenes.of('sleep'));
     expect(find.byType(BreathSetupScreen), findsNothing);
     s.dispose();

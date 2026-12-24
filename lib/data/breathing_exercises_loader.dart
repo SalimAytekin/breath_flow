@@ -240,7 +240,7 @@ class BreathingExercisesLoader {
 
     // =========== ENERJİ VE CANLILIK ===========
     BreathingExercise(
-      type: BreathingType.diaphragmaticBreathing,
+      type: BreathingType.stimulatingBreath,
       name: AppStrings.exerciseEnergizingDiaphragmName,
       description: AppStrings.exerciseEnergizingDiaphragmDesc,
       purpose: AppStrings.exerciseEnergizingDiaphragmPurpose,

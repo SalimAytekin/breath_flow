@@ -108,17 +108,17 @@ class MoodPresets {
     moodKey: 'tukendim',
     defaultExercise: BreathingType.energizing,
     alternativeExercises: [
+      BreathingType.stimulatingBreath,
       BreathingType.vitalizing,
-      BreathingType.boxBreathing,
     ],
     defaultSoundId: 'river',
     exerciseSoundMap: {
       BreathingType.energizing: 'river',
+      BreathingType.stimulatingBreath: 'forest',
       BreathingType.vitalizing: 'meditation_bell',
-      BreathingType.boxBreathing: 'thunder',
     },
     soundTags: ['relaxation', 'focus'],
-    recommendedSoundIds: ['river', 'meditation_bell', 'thunder'],
+    recommendedSoundIds: ['river', 'forest', 'meditation_bell'],
     gradientColors: [Color(0xFF2D1F0E), Color(0xFF4A3520), Color(0xFF6B5030)],
     icon: Icons.battery_charging_full,
   );

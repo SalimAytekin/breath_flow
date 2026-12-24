@@ -130,7 +130,7 @@ void fillWeeks(BodyProgress p, List<int> body, {List<int> mind = const []}) {
       p.history.add(SessionRecord(at: day(i, 18), title: extra ? 'Masa başı molası' : titles[i % 3], programId: extra ? null : BodyProgress.journeyId, sessionIndex: extra ? null : 0, seconds: (16 + (w * 3 + i * 5) % 9) * 60, exercises: 7, kcal: 80));
     }
     for (var i = 0; i < (w < mind.length ? mind[w] : 0); i++) {
-      p.history.add(SessionRecord(at: day(i, 21), title: 'Uzunca Nefes Ver', programId: 'mind', kind: SessionRecord.kindMind, seconds: 180, exercises: 0));
+      p.history.add(SessionRecord(at: day(i, 21), title: 'Uzun Nefes Verme', programId: 'mind', kind: SessionRecord.kindMind, seconds: 180, exercises: 0));
     }
   }
   p.history.sort((a, b) => b.at.compareTo(a.at));

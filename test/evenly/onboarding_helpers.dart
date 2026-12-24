@@ -20,8 +20,8 @@ class FakePrefs extends ChangeNotifier implements UserPreferencesProvider {
 }
 
 /// Gönderilecek Analytics olayları (temizlenmiş hâliyle).
-List<(String, Map<String, String>)> captureEvents() {
-  final out = <(String, Map<String, String>)>[];
+List<(String, Map<String, Object>)> captureEvents() {
+  final out = <(String, Map<String, Object>)>[];
   AnalyticsService.debugSink = (n, p) => out.add((n, p));
   addTearDown(() => AnalyticsService.debugSink = null);
   return out;
