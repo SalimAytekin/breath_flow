@@ -26,6 +26,9 @@ class JourneyUser {
   final int minutes;
   final int daysPerWeek;
   final Set<Equipment> equipment;
+
+  /// Evdeki dambılların kilosu (tek dambıl); boşsa bilinmiyor.
+  final List<double> dumbbells;
   final Set<MovementPreference> preferences;
   final double? weightKg;
   final double? targetWeightKg;
@@ -37,6 +40,7 @@ class JourneyUser {
     required this.minutes,
     required this.daysPerWeek,
     this.equipment = const {Equipment.none},
+    this.dumbbells = const [],
     this.preferences = const {},
     this.weightKg,
     this.targetWeightKg,

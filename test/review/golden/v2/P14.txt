@@ -33,9 +33,9 @@ P14 · Ara vermiş, esneklik, diz hassas, mat
   #6
     Hareketlilik + hafif kuvvet · hf 3 gün 2
     ısınma: pelvic_tilt(L1 1x12tk r5)
-    ana: supported_partial_squat(L1 3x13tk r45 primary), prone_elbow_row(L1 3x13tk r45 primary), standing_hip_extension(L1 2x8tk/t r45 primary), hip_circles(L1 1x8tk/t r10 mobility)
+    ana: supported_partial_squat(L1 3x15tk r45 primary), prone_elbow_row(L1 2x13tk r45 primary), standing_hip_extension(L1 2x13tk/t r45 primary), hip_circles(L1 1x8tk/t r10 mobility)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
-    süre ≈ 14.6 dk
+    süre ≈ 14.5 dk
   #7
     Hareketlilik ve esneme · hf 4 gün 1
     ısınma: chin_tuck(L1 1x10tk r5), scapular_retraction(L1 1x12tk r5)
@@ -45,6 +45,6 @@ P14 · Ara vermiş, esneklik, diz hassas, mat
   #8
     Hareketlilik + hafif kuvvet · hf 4 gün 2
     ısınma: pelvic_tilt(L1 1x12tk r5)
-    ana: supported_partial_squat(L1 3x13tk r45 primary), prone_elbow_row(L1 3x13tk r45 primary), standing_hip_extension(L1 2x10tk/t r45 primary), hip_circles(L1 1x8tk/t r10 mobility)
+    ana: supported_partial_squat(L1 3x17tk r45 primary), prone_elbow_row(L1 2x13tk r45 primary), standing_hip_extension(L1 2x13tk/t r45 primary), hip_circles(L1 1x8tk/t r10 mobility)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
-    süre ≈ 15.0 dk
+    süre ≈ 14.8 dk

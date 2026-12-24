@@ -169,6 +169,16 @@ class V2JourneyEngine implements JourneyEngine {
     return d;
   }
 
+  /// [to], [from]'dan aile içi "daha zor" zinciriyle ulaşılan bir basamak mı.
+  bool _onLadder(Exercise from, Exercise to) {
+    final seen = <String>{from.id};
+    var cur = exercises[from.harder ?? ''];
+    while (cur != null && cur.family == from.family && seen.add(cur.id)) {
+      if (cur.id == to.id) return true;
+      cur = exercises[cur.harder ?? ''];
+    }
+    return false;
+  }
 
   /// Seansın bağlamı: kapasite, takvim, toparlanma, uygunluk ve doz bağlamı.
   _Prep _prepare(JourneyUser u, JourneyHistory h, int index, Readiness today, DateTime at) {
@@ -270,17 +280,64 @@ class V2JourneyEngine implements JourneyEngine {
     final notes = <JourneyNote>[];
 
     // ── Aile durumları (kayıtlardan türetilir)
-    final states = <String, FamilyState>{};
-    FamilyState stateOf(String fam, Role r) => states.putIfAbsent(fam, () => familyState(fam, h.log, exercises, (e) {
-          final d = doseFor(e, r, dctx);
-          return (d.lo, d.hi);
-        }));
-
-    // Kullanıcı genel olarak ilerlediyse yeni gelen aile de bir basamak yukarıdan başlar.
     final lastByFam = <String, String>{};
     for (final l in h.log) {
       if (l.family != null && !l.skipped && !l.lowEnergy) lastByFam[l.family!] = l.exerciseId;
     }
+
+    // Hazır olan fazın açılmasını beklemez (K-41): kendi ailesinde kazandığı basamakta
+    // kalır, hazırsa bir basamak daha çıkar. Yeni başlayanın ilk 4 haftası, son 14 günde
+    // ağrı, uzun ara dönüşü ve muhafazakâr mod hariç.
+    final earned = !cap.conservative &&
+        !(u.experience == Experience.newcomer && week < ClinicalRules.earlyLevelFromWeek) &&
+        rec.levelShift == 0 &&
+        recentDiscomfort(h.log, at).isEmpty;
+    int capOf(String? fam) => earned && fam != null ? math.max(capLevel, exercises[lastByFam[fam] ?? '']?.level ?? 0) : capLevel;
+
+    /// Ailede bir sonraki basamak: içerikte yazılı olan, yoksa seviyesi bir üstteki.
+    Exercise? harderIn(String fam, Exercise b, SlotV2 s, bool Function(Exercise) ok) {
+      final anyPattern = !s.patterns.contains(b.pattern);
+      bool can(Exercise x) =>
+          el.safe(x) && (anyPattern || s.patterns.contains(x.pattern)) && (s.areas.isEmpty || x.areas.any(s.areas.contains)) && ok(x);
+      final hr = b.harder == null ? null : exercises[b.harder!];
+      if (hr != null && hr.family == fam && can(hr)) return hr;
+      final c = [for (final x in _fam[fam] ?? const <Exercise>[]) if (x.level > b.level && can(x)) x]
+        ..sort((a, b) => a.level != b.level ? a.level.compareTo(b.level) : _depth(a).compareTo(_depth(b)));
+      return c.firstOrNull;
+    }
+
+    /// Bugün geçilebilecek en üst seviye; ağırlıklı harekette yalnız yine ağırlıklı
+    /// bir üst basamağa geçilir (kutuya squat → goblet squat).
+    int topOf(Exercise e) => math.max(capOf(e.family), earned ? e.level + 1 : 0);
+    bool weightedStep(Exercise e, Exercise x) => x.id == e.harder && isWeighted(x) && x.level <= topOf(e);
+
+    Headroom roomOf(Exercise e, SlotV2 s, double? load, bool noHeavier) {
+      if (e.equipment.contains(Equipment.dumbbell)) {
+        if (load == null) return const Headroom();
+        final next = noHeavier ? null : u.dumbbells.isEmpty ? load + ClinicalRules.usualDumbbellStep : nextDumbbell(u.dumbbells, load);
+        if (cap.conservative) return Headroom(heavier: next != null);
+        // Yine dambıllı bir üst basamağa geçebilecek olan ağırlık için tekrar biriktirmez.
+        if (e.level == 1 && e.family != null && harderIn(e.family!, e, s, (x) => weightedStep(e, x)) != null) {
+          return Headroom(heavier: next != null);
+        }
+        final top = repCeilingOf(e);
+        final need = next == null ? top + 1 : repsForJump(e, load, next, doseFor(e, s.role, dctx).lo);
+        return Headroom(reach: math.min(need, top), styles: need > top, heavier: next != null);
+      }
+      if (isWeighted(e)) return const Headroom();
+      final topped = !cap.conservative && e.family != null && harderIn(e.family!, e, s, (_) => true) == null;
+      return Headroom(reach: topped ? repCeilingOf(e) : null, styles: topped, heavier: false);
+    }
+
+    final states = <(String, SlotV2), FamilyState>{};
+    FamilyState stateOf(String fam, SlotV2 s) => states.putIfAbsent(
+        (fam, s),
+        () => familyState(fam, h.log, exercises, (e, style, reach) {
+              final d = doseFor(e, s.role, dctx, style: style, reach: reach);
+              return (d.lo, d.hi);
+            }, (e, load, none) => roomOf(e, s, load, none)));
+
+    // Kullanıcı genel olarak ilerlediyse yeni gelen aile de bir basamak yukarıdan başlar.
     final curLevels = [for (final id in lastByFam.values) if (exercises[id] != null) exercises[id]!.level];
     var freshLevel = cap.startLevel;
     if (curLevels.length >= 3 && curLevels.where((l) => l > freshLevel).length * 2 > curLevels.length) freshLevel++;
@@ -298,7 +355,7 @@ class V2JourneyEngine implements JourneyEngine {
 
     bool fits(Exercise e, SlotV2 s, {bool anyPattern = false, String? allow}) =>
         el.safe(e) &&
-        e.level <= capLevel &&
+        e.level <= capOf(e.family) &&
         (e.id == allow || !usedIds.contains(e.id)) &&
         (anyPattern || s.patterns.contains(e.pattern)) &&
         (s.areas.isEmpty || e.areas.any(s.areas.contains));
@@ -314,10 +371,12 @@ class V2JourneyEngine implements JourneyEngine {
       if (cur != null) {
         if (ok.contains(cur)) {
           // Zor gelen ve ailede daha kolay basamağı olmayan hareket: önce başka aile denenir.
-          if (strict && (hardHeavy || stateOf(fam, s.role).regress) && !ok.any((e) => e.level < cur.level) && cur.level > freshLevel) return null;
+          if (strict && (hardHeavy || stateOf(fam, s).regress) && !ok.any((e) => e.level < cur.level) && cur.level > freshLevel) return null;
           if (compoundRole.contains(s.role)) return cur;
           // Yardımcı/core/kondisyon: aynı seviyedeki kardeş varyant 4 haftada bir döner.
-          final sib = ok.where((e) => e.level == cur.level).toList()
+          // Aynı merdivenin daha kolay ya da daha zor basamağı kardeş sayılmaz: dönüş
+          // kazanılan basamağı geri almaz (eğimli plank → duvarda plank olmaz).
+          final sib = ok.where((e) => e.level == cur.level && !_onLadder(e, cur) && !_onLadder(cur, e)).toList()
             ..sort((a, b) => _depth(a) != _depth(b) ? _depth(a).compareTo(_depth(b)) : a.id.compareTo(b.id));
           return sib.length < 2 ? cur : sib[(week ~/ ClinicalRules.mainRotationWeeks) % sib.length];
         }
@@ -621,13 +680,19 @@ class V2JourneyEngine implements JourneyEngine {
     final todayMax = <String, double>{
       for (final g in volumeGroups) g: (today0[g] ?? 0) + (tg(g).max - (others[g] ?? 0) - (today0[g] ?? 0)) / serveOf(g),
     };
+    // Bu hafta gerçekten yapılan setler tahminden fazlaysa eklerken o sayılır.
+    final loggedDays = {for (final l in h.log) if (!l.offPlan && l.index < index && l.index >= index - index % perWeek) l.index};
+    final did = !balancing || loggedDays.isEmpty
+        ? const <String, double>{}
+        : volumeOf([for (final l in h.log) if (!l.offPlan && !l.skipped && loggedDays.contains(l.index) && exercises[l.exerciseId] != null) (exercises[l.exerciseId]!, l.setsDone, Role.primary.name)]);
+    double rest(String g) => math.max(others[g] ?? 0, did[g] ?? 0);
     // Haftalık üst sınır. Açığı olan grup [forGroup] için eklerken yan gruplara %25 pay:
     // diğer günlerin tahmini henüz kesilmemiş yardımcı hareketleri de sayar.
     bool fitsMax(Exercise e, int addSets, {String? forGroup}) {
       final tv = todayVol();
       for (final x in setShare(e).entries) {
         final cap = tg(x.key).max * (forGroup != null && x.key != forGroup ? 1.25 : 1.0);
-        if ((others[x.key] ?? 0) + (tv[x.key] ?? 0) + x.value * addSets > cap + 0.01) return false;
+        if (rest(x.key) + (tv[x.key] ?? 0) + x.value * addSets > cap + 0.01) return false;
       }
       return true;
     }
@@ -780,7 +845,7 @@ class V2JourneyEngine implements JourneyEngine {
     final extraSet = <_Pick>{};
     var slotNo = 0;
     for (final p in picks) {
-      final st = stateOf(p.family, p.slot.role);
+      final st = stateOf(p.family, p.slot);
       var e = p.base;
       var change = 0;
       final mine = st.currentId == p.base.id && h.prefs.preferred[p.family] != p.base.id;
@@ -792,24 +857,23 @@ class V2JourneyEngine implements JourneyEngine {
         return lowerL.isEmpty ? null : lowerL.reduce((a, c) => c.level > a.level ? c : a);
       }
 
-      if (mine && (st.regress || rec.levelShift < 0)) {
+      // Ağırlık fazla geldiyse ve evde daha hafifi varsa hareket değişmez, ağırlık iner.
+      final lighten = st.regress && !st.discomfort && st.lastLoad != null && p.base.equipment.contains(Equipment.dumbbell) &&
+          prevDumbbell(u.dumbbells, st.lastLoad!) != null;
+      if (mine && ((st.regress && !lighten) || rec.levelShift < 0)) {
         final ez = easierOf(p.base);
         if (ez != null) {
           e = ez;
           change = -1;
         }
-      } else if (mine && st.ready && !isWeighted(p.base) && !rec.deload) {
-        final hr = p.base.harder == null ? null : exercises[p.base.harder!];
-        Exercise? up = hr != null && hr.family == p.family && okHere.contains(hr) ? hr : null;
-        if (up == null) {
-          final c = okHere.where((x) => x.level > p.base.level).toList()
-            ..sort((a, b) => a.level != b.level ? a.level.compareTo(b.level) : _depth(a).compareTo(_depth(b)));
-          up = c.isEmpty ? null : c.first;
-        }
+      } else if (mine && st.ready && !rec.deload && (!isWeighted(p.base) || p.base.level == 1)) {
+        final top = topOf(p.base);
+        final up = harderIn(p.family, p.base, p.slot,
+            (x) => x.level <= top && !usedIds.contains(x.id) && (!isWeighted(p.base) || weightedStep(p.base, x)));
         if (up != null) {
           e = up;
           change = 1;
-        } else if (phaseIdx > 0 && compoundRole.contains(p.slot.role) && p.sets < 4) {
+        } else if (!isWeighted(p.base) && phaseIdx > 0 && compoundRole.contains(p.slot.role) && p.sets < 4) {
           extraSet.add(p);
         }
       }
@@ -818,7 +882,11 @@ class V2JourneyEngine implements JourneyEngine {
           ..remove(p.base.id)
           ..add(e.id);
       }
-      var d = doseFor(e, p.slot.role, dctx.copyWithDeload(rec.deload), personalTarget: change == 0 && st.currentId == e.id ? st.nextTarget : null);
+      final same = change == 0 && st.currentId == e.id;
+      var d = doseFor(e, p.slot.role, dctx.copyWithDeload(rec.deload),
+          personalTarget: same ? st.nextTarget : null,
+          style: same ? st.style : RepStyle.normal,
+          reach: same ? roomOf(e, p.slot, st.lastLoad, st.noHeavier).reach : null);
       if (change != 0) d = d.copyWith(target: d.lo); // K-26: yeni basamak aralığın altından
       if (rec.deload) d = d.copyWith(target: d.lo);
       var sets = p.sets;
@@ -831,8 +899,11 @@ class V2JourneyEngine implements JourneyEngine {
       p
         ..base = e
         ..sets = sets
-        ..dose = Dose(sets: sets, lo: d.lo, hi: d.hi, target: amount, timed: d.timed, rest: d.rest);
-      final load = isWeighted(e) && st.currentId == e.id ? suggestedLoad(e, st) : null;
+        ..dose = Dose(sets: sets, lo: d.lo, hi: d.hi, target: amount, timed: d.timed, rest: d.rest, style: d.style);
+      // Hafif haftada ağırlık artmaz; hak kaybolmaz, haftadan sonra önerilir.
+      final lighterWeek = rec.deload && st.loadAdvice == LoadAdvice.heavier;
+      // Dambıllı bir üst basamağa geçen, elindeki ağırlıkla başlar.
+      final load = !isWeighted(e) ? null : (st.currentId == e.id ? (lighterWeek ? st.lastLoad : suggestedLoad(e, st, u.dumbbells)) : (change > 0 && isWeighted(p.base) ? st.lastLoad : null));
       infos.add(ItemInfo(
         exerciseId: e.id,
         role: p.slot.role.name,
@@ -841,27 +912,49 @@ class V2JourneyEngine implements JourneyEngine {
         min: d.lo,
         max: d.hi,
         loadKg: load,
-        loadAdvice: isWeighted(e) && st.currentId == e.id ? st.loadAdvice.name : null,
+        loadAdvice: isWeighted(e) && st.currentId == e.id ? (lighterWeek ? LoadAdvice.same : st.loadAdvice).name : null,
         levelChange: change,
         slot: 'd${day}s${slotNo++}',
       ));
     }
 
-    // Kişiselleştirme süreyi aşarsa: önce ek set, sonra hedefler tabana, sonra setler.
-    for (final p in picks.where(extraSet.contains)) {
-      if (dur() <= limit) break;
+    // Kişiselleştirme süreyi aşarsa set azalır, tekrar değil: kişinin ulaştığı sayı
+    // korunur. Sıra: ek set → denge setleri → en az 2'ye kadar set → en sonda gelen
+    // yardımcı hareket (en az 4 kalır) → hedefler gerektiği kadar → tek set.
+    bool cutSet(bool Function(_Pick) f) {
+      final p = lastWhere(f);
+      if (p == null) return false;
       p.sets--;
       p.dose = p.dose.copyWith(sets: p.sets);
+      return true;
     }
-    for (final p in picks.reversed) {
-      if (dur() <= limit) break;
-      p.dose = Dose(sets: p.sets, lo: p.dose.lo, hi: p.dose.hi, target: math.min(p.dose.target, p.dose.lo), timed: p.dose.timed, rest: p.dose.rest);
+
+    while (dur() > limit && cutSet((p) => extraSet.remove(p))) {}
+    while (dur() > limit &&
+        cutSet((p) {
+          final n = balanceSets[p] ?? 0;
+          if (n <= 0 || p.sets <= 2) return false;
+          balanceSets[p] = n - 1;
+          return true;
+        })) {}
+    while (dur() > limit && cutSet((p) => !compoundRole.contains(p.slot.role) && p.sets > 2)) {}
+    while (dur() > limit && cutSet((p) => p.sets > 2)) {}
+    while (dur() > limit && picks.length > 4) {
+      final p = lastWhere((p) => !compoundRole.contains(p.slot.role) && !servesDeficit(p)) ?? lastWhere((p) => !compoundRole.contains(p.slot.role));
+      if (p == null) break;
+      dropPick(p);
+      infos.removeWhere((i) => i.exerciseId == p.base.id);
     }
-    for (final p in picks.reversed) {
-      while (dur() > limit && p.sets > 1) {
-        p.sets--;
+    while (dur() > limit) {
+      // Tabanın en çok üstünde olandan, gerektiği kadar.
+      _Pick? high;
+      for (final p in picks) {
+        if (p.dose.target > p.dose.lo && (high == null || p.dose.target * high.dose.lo >= high.dose.target * p.dose.lo)) high = p;
       }
+      if (high == null) break;
+      high.dose = high.dose.copyWith(target: high.dose.target - 1);
     }
+    while (dur() > limit && cutSet((p) => p.sets > 1)) {}
     // Düşük enerji en son: aynı hareketler, bir set az; ilerlemeye sayılmaz (K-34).
     if (lowEnergy) {
       for (final p in picks) {

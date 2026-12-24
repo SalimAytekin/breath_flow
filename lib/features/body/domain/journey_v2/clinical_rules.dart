@@ -65,6 +65,9 @@ class ClinicalRules {
   static const minExposuresBalance = 3;
   static const minExposuresPlyo = 6;
 
+  // ── K-41: hazır olan beklemez; yeni başlayan bu haftadan sonra ──
+  static const earlyLevelFromWeek = 4;
+
   // ── K-27 ──
   static const discomfortPauseDays = 14;
   static const discomfortPauseCount = 2;
@@ -84,6 +87,29 @@ class ClinicalRules {
   // ── K-33: yük ──
   static const barbellIncrementKg = 2.5;
   static const maxLoadIncreaseShare = 0.10;
+
+  /// Dambılda bir üst ağırlığa geçmeden önce yapılması gereken tekrar, sıçramanın
+  /// büyüklüğüne göre hesaplanır (Epley: 1TM = yük × (1 + tekrar / 30)). Ayakta ve
+  /// kalçadan yapılan hareketlerde vücudun kaldırılan kısmı da yüktür: orada 6 → 10 kg
+  /// küçük, omuz ya da kolda büyük bir artıştır.
+  static const epley = 30;
+  static const bodyShareSquat = 50.0, bodyShareHinge = 35.0;
+
+  /// Bu kadar öneriye rağmen aynı ağırlıkta kalanın daha ağırı yok sayılır
+  /// (bir hafif haftanın seanslarından fazla).
+  static const ignoredLoadOffers = 4;
+
+  /// Evdeki dambıllar bilinmiyorsa varsayılan sıçrama (kg).
+  static const usualDumbbellStep = 2.0;
+
+  // ── K-40: daha zor basamağı ya da ağırlığı kalmayan harekette sıra ──
+  // 1) tekrar bu sayıya kadar (hareketin kendi dozunun en çok iki katı)
+  // 2) yavaş iniş  3) yavaş iniş + bekleme
+  static const repCeiling = 20, repCeilingPerSide = 15;
+
+  /// Zaten uzun tutuşlu ya da çok yavaş hareket (saniye/tekrar): yavaşlatılmaz.
+  static const holdTempo = 6;
+  static const slowRepSeconds = 5, pauseRepSeconds = 6;
 
   // ── K-15: başlangıç basamağı için test eşikleri ──
   static const pushUpBonus = 15;

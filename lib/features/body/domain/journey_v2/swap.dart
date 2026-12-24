@@ -66,7 +66,7 @@ JourneySession applySwap(JourneySession s, String fromId, SwapOption o, {require
     items[i] = make(dose);
   }
   while (SessionBuilder.durationOf(items) > limitSeconds && dose.sets > 1) {
-    dose = Dose(sets: dose.sets - 1, lo: dose.lo, hi: dose.hi, target: dose.target, timed: dose.timed, rest: dose.rest);
+    dose = dose.copyWith(sets: dose.sets - 1);
     items[i] = make(dose);
   }
   final oldInfo = s.infoFor(fromId);

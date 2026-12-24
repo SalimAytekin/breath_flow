@@ -34,19 +34,40 @@ JourneyHistory historyBefore(List<SimStep> steps, int k, JourneyHistory base) =>
     );
 
 /// [a] seansı [b]'den kolay değil mi: aynı sıradaki hareket aynıysa set×doz
-/// azalmaz; farklıysa seviye düşmez (üst basamağa geçişte doz aralığın altından
-/// başladığı için toplam tekrar düşebilir, bu kolaylaşma değildir).
+/// azalmaz; farklıysa seviye düşmez (üst basamağa ya da yavaş/beklemeli biçime
+/// geçişte doz aralığın altından başladığı için toplam tekrar düşebilir, bu
+/// kolaylaşma değildir).
 bool notEasier(JourneySession a, JourneySession b) {
   final x = mainOf(a), y = mainOf(b);
   for (var i = 0; i < x.length && i < y.length; i++) {
     final p = x[i], q = y[i];
     if (p.exercise.id == q.exercise.id) {
+      if (p.dosage.style.index > q.dosage.style.index) continue;
+      if (p.dosage.style.index < q.dosage.style.index) return false;
       if (p.sets * p.dosage.amount < q.sets * q.dosage.amount) return false;
     } else if (p.exercise.level < q.exercise.level) {
       return false;
     }
   }
   return true;
+}
+
+/// [worse] seansının hacmi [better]'dan fazla mı. Better'da bir üst basamağa ya da
+/// yavaş/beklemeli biçime geçmiş hareket iki taraftan da düşülür: orada tekrar
+/// aralığın altından başlar, toplam sayı karşılaştırılamaz.
+bool moreVolume(JourneySession worse, JourneySession better) {
+  final w = mainOf(worse), b = mainOf(better);
+  var vw = 0, vb = 0;
+  for (var i = 0; i < w.length || i < b.length; i++) {
+    final p = i < w.length ? w[i] : null, q = i < b.length ? b[i] : null;
+    if (p != null && q != null) {
+      final up = q.exercise.id == p.exercise.id ? q.dosage.style.index > p.dosage.style.index : q.exercise.level > p.exercise.level;
+      if (up) continue;
+    }
+    vw += p == null ? 0 : p.sets * p.dosage.amount;
+    vb += q == null ? 0 : q.sets * q.dosage.amount;
+  }
+  return vw > vb;
 }
 
 EngineReport evaluate(JourneyEngine engine, Map<String, Exercise> ex) {
@@ -111,7 +132,7 @@ EngineReport evaluate(JourneyEngine engine, Map<String, Exercise> ex) {
     // Daha zor geri bildirim toplam hacmi, ortak hareketin dozunu ya da seviyeyi artıramaz.
     // Hareket sayısı tek başına ölçüt değildir: zorlanan kullanıcı kolay aileye geçtiğinde
     // hacim fazlası kesilmediği için kısa bir core hareketi kalabilir (hacim yine düşük).
-    final volUp = mainVolume(right) > mainVolume(easy) || mainVolume(hard) > mainVolume(right);
+    final volUp = moreVolume(right, easy) || moreVolume(hard, right);
     if (volUp || !notEasier(easy, right) || !notEasier(right, hard)) {
       mono++;
       r.details.add('Monotonluk ihlali ${p.id}: hareket sayısı kolay/uygun/zor ${mainOf(easy).length}/${mainOf(right).length}/${mainOf(hard).length}, '

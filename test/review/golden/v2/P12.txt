@@ -21,9 +21,9 @@ P12 · Yeni başlayan, kilo + duruş, yere inmek istemiyor
   #4
     Tüm vücut (bacak, göğüs ve sırt) · hf 2 gün 1
     ısınma: ankle_circles(L1 1x30sn/t r5)
-    ana: supported_partial_squat(L1 2x10tk r45 primary), wall_push_up(L1 2x10tk r45 primary), standing_bird_dog(L1 2x6tk/t r30 core)
+    ana: supported_partial_squat(L1 2x10tk r45 primary), wall_push_up(L1 2x10tk r45 primary), standing_bird_dog(L1 2x7tk/t r30 core)
     soğuma: calf_stretch(L1 1x30sn/t r5)
-    süre ≈ 10.0 dk · notlar: v2.note.goalsTrimmed(posture); v2.note.shortened(1)
+    süre ≈ 10.3 dk · notlar: v2.note.goalsTrimmed(posture); v2.note.shortened(1)
   #5
     Tüm vücut kuvvet devresi · hf 2 gün 2
     ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)

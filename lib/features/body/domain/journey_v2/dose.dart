@@ -5,6 +5,8 @@
 /// "6 YTW" ile "15 calf raise" aynı zorlukta değildir.
 library;
 
+import 'dart:math' as math;
+
 import '../body_models.dart';
 import 'capacity.dart';
 import 'clinical_rules.dart';
@@ -18,16 +20,22 @@ class Dose {
   final int target;
   final bool timed;
   final int rest;
-  const Dose({required this.sets, required this.lo, required this.hi, required this.target, required this.timed, required this.rest});
+  final RepStyle style;
+  const Dose({required this.sets, required this.lo, required this.hi, required this.target, required this.timed, required this.rest, this.style = RepStyle.normal});
 
   Dose copyWith({int? sets, int? target, int? rest}) =>
-      Dose(sets: sets ?? this.sets, lo: lo, hi: hi, target: (target ?? this.target).clamp(lo, hi), timed: timed, rest: rest ?? this.rest);
+      Dose(sets: sets ?? this.sets, lo: lo, hi: hi, target: (target ?? this.target).clamp(lo, hi), timed: timed, rest: rest ?? this.rest, style: style);
 
   Dosage dosageOf(Exercise e) => Dosage(
         type: timed ? DosageType.time : DosageType.reps,
         amount: target,
         perSide: e.dosage.perSide,
-        secondsPerRep: e.dosage.secondsPerRep,
+        secondsPerRep: switch (style) {
+          RepStyle.normal => e.dosage.secondsPerRep,
+          RepStyle.slow => math.max(e.dosage.secondsPerRep, ClinicalRules.slowRepSeconds),
+          RepStyle.pause => math.max(e.dosage.secondsPerRep, ClinicalRules.pauseRepSeconds),
+        },
+        style: style,
       );
 }
 
@@ -45,8 +53,18 @@ class DoseContext {
 
 int _r(double v) => v.round() < 1 ? 1 : v.round();
 
+/// Tekrarı, sonra temposu zorlaştırılabilen roller (K-40).
+bool _growsByReps(Role r) => isStrengthRole(r) || r == Role.core;
+
+/// Tekrarın uzayabileceği en üst sayı: hareketin kendi dozunun iki katını aşmaz.
+int repCeilingOf(Exercise e) {
+  final long = e.dosage.perSide || e.dosage.secondsPerRep >= ClinicalRules.holdTempo;
+  return math.min(e.dosage.amount * 2, long ? ClinicalRules.repCeilingPerSide : ClinicalRules.repCeiling);
+}
+
 /// [personalTarget]: ailenin ilerleme durumundan gelen hedef (yoksa başlangıç).
-Dose doseFor(Exercise e, Role role, DoseContext c, {int? personalTarget}) {
+/// [reach]: bir sonraki basamak ya da ağırlık için gereken tekrar; aralık oraya uzar (K-33, K-40).
+Dose doseFor(Exercise e, Role role, DoseContext c, {int? personalTarget, RepStyle style = RepStyle.normal, int? reach}) {
   final base = e.dosage.amount;
   final timed = e.dosage.type == DosageType.time;
   final p = c.phaseIndex.clamp(0, 2);
@@ -98,6 +116,9 @@ Dose doseFor(Exercise e, Role role, DoseContext c, {int? personalTarget}) {
       }
   }
 
+  final firstHi = hi;
+  if (reach != null && !timed && style == RepStyle.normal && _growsByReps(role)) hi = math.max(hi, math.min(reach, repCeilingOf(e)));
+
   // Set (K-23 ve faz yükü)
   final tierRow = switch (c.cap.tier) {
     Tier.c0 => const [2, 2, 3],
@@ -130,8 +151,8 @@ Dose doseFor(Exercise e, Role role, DoseContext c, {int? personalTarget}) {
     Role.mobility || Role.flexibility => ClinicalRules.restMobility,
   };
 
-  final start = (c.cap.tier == Tier.c0 || c.cap.tier == Tier.c1 || timed) ? lo : ((lo + hi) / 2).round();
+  final start = (c.cap.tier == Tier.c0 || c.cap.tier == Tier.c1 || timed || style != RepStyle.normal) ? lo : ((lo + firstHi) / 2).round();
   var target = (personalTarget ?? start).clamp(lo, hi);
   if (c.deload) target = lo;
-  return Dose(sets: sets, lo: lo, hi: hi, target: target, timed: timed, rest: rest);
+  return Dose(sets: sets, lo: lo, hi: hi, target: target, timed: timed, rest: rest, style: style);
 }

@@ -135,6 +135,7 @@ class ResumePoint {
                 'amount': it.dosage.amount,
                 'perSide': it.dosage.perSide,
                 'tempo': it.dosage.secondsPerRep,
+                if (it.dosage.style != RepStyle.normal) 'style': it.dosage.style.name,
               },
               if (it.adaptedFrom != null) 'from': it.adaptedFrom!.id,
             },

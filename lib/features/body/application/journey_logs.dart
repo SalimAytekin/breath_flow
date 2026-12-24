@@ -55,6 +55,7 @@ List<ExerciseLog> logsFromPlayer(
       done: real ? ExerciseLog.averageOf(sets) : (timed && short != null ? short : it.dosage.amount),
       timed: timed,
       loadKg: mainLoad(sets),
+      style: it.dosage.style,
       sets: real || timed ? sets : const [],
       offPlan: offPlan,
       effort: effortFor[it.exercise.id] ?? overall,
@@ -78,6 +79,7 @@ List<ExerciseLog> logsFromPlayer(
       done: ExerciseLog.averageOf(sets),
       timed: it.dosage.type == DosageType.time,
       loadKg: mainLoad(sets),
+      style: it.dosage.style,
       sets: sets,
       offPlan: true,
     ));

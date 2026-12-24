@@ -16,6 +16,7 @@ import '../domain/journey.dart';
 import '../domain/journey_v2/engine.dart';
 import '../domain/journey_v2/performance.dart';
 import '../domain/session_builder.dart';
+import '../domain/set_tracking.dart' show maxLoadKg, minLoadKg;
 
 Map<String, int> _sorted(Map<String, int> m) => {for (final k in m.keys.toList()..sort()) k: m[k]!};
 
@@ -40,6 +41,10 @@ class BodyProfile extends ChangeNotifier {
   /// [daysPerWeek] için önerilen günler kullanılır.
   List<int> trainingDays = [];
   Set<Equipment> equipment = {Equipment.none};
+
+  /// Evdeki dambılların kilosu (tek dambıl), küçükten büyüğe. null: daha sorulmadı;
+  /// boş: soruldu, söylemedi.
+  List<double>? dumbbells;
   Set<MovementPreference> preferences = {};
   bool onboardingDone = false;
   bool voiceGuide = true;
@@ -151,6 +156,8 @@ class BodyProfile extends ChangeNotifier {
     equipment = (j['equipment'] as List? ?? ['none'])
         .map((e) => _byName(Equipment.values, e as String, Equipment.none))
         .toSet();
+    final db = j['dumbbells'];
+    dumbbells = db is List ? _cleanLoads(db.whereType<num>().map((e) => e.toDouble())) : null;
     preferences = (j['preferences'] as List? ?? [])
         .map((e) => _byName(MovementPreference.values, e as String, MovementPreference.noJumping))
         .toSet();
@@ -159,6 +166,26 @@ class BodyProfile extends ChangeNotifier {
     metricsConsent = j['metricsConsent'] == true;
     metricsConsentAt = j['metricsConsentAt'] is String ? DateTime.tryParse(j['metricsConsentAt'] as String) : null;
     updatedAt = j['updatedAt'] is String ? DateTime.tryParse(j['updatedAt'] as String) : null;
+  }
+
+  static List<double> _cleanLoads(Iterable<double> v) =>
+      ({for (final x in v) if (x >= minLoadKg && x <= maxLoadKg) (x * 100).round() / 100}.toList()..sort());
+
+  /// Evdeki dambıllar; hiç seçilmeden kapatılan soru da boş listeyle "soruldu" sayılır.
+  Future<void> setDumbbells(Iterable<double> v) async {
+    dumbbells = _cleanLoads(v);
+    if (dumbbells!.isNotEmpty) equipment = {...equipment.where((e) => e != Equipment.none), Equipment.dumbbell};
+    await save();
+  }
+
+  /// Listesi olan kişi antrenmanda yeni bir ağırlık kullandıysa listeye eklenir.
+  Future<void> learnDumbbells(Iterable<double> used) async {
+    final have = dumbbells;
+    if (have == null || have.isEmpty) return;
+    final all = _cleanLoads([...have, ...used]);
+    if (all.length == have.length) return;
+    dumbbells = all;
+    await save();
   }
 
   /// Antrenman günleri: seçilenler (gün sayısıyla tutarlıysa) ya da önerilen.
@@ -174,6 +201,7 @@ class BodyProfile extends ChangeNotifier {
         'daysPerWeek': daysPerWeek,
         if (trainingDays.isNotEmpty) 'trainingDays': trainingDays,
         'equipment': equipment.map((e) => e.name).toList(),
+        if (dumbbells != null) 'dumbbells': dumbbells,
         'preferences': preferences.map((e) => e.name).toList(),
         'done': onboardingDone,
         'voice': voiceGuide,

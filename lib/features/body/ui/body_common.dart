@@ -89,6 +89,7 @@ JourneyUser journeyUserOf(BodyProfile p) => JourneyUser(
       minutes: p.minutes,
       daysPerWeek: p.daysPerWeek,
       equipment: p.equipment,
+      dumbbells: p.dumbbells ?? const [],
       preferences: p.preferences,
       weightKg: p.weightKg,
       targetWeightKg: p.targetWeightKg,

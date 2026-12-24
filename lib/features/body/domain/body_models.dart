@@ -88,13 +88,17 @@ class LTextList {
 
 enum DosageType { reps, time }
 
+/// Ağırlık eklenemeyen hareket nasıl zorlaşır: yavaş iniş, sonra beklemeli.
+enum RepStyle { normal, slow, pause }
+
 class Dosage {
   final DosageType type;
   final int amount; // tekrar sayısı ya da saniye
   final bool perSide;
   final int secondsPerRep; // tempo: bir tekrarın yaklaşık süresi
+  final RepStyle style;
 
-  const Dosage({required this.type, required this.amount, this.perSide = false, this.secondsPerRep = 3});
+  const Dosage({required this.type, required this.amount, this.perSide = false, this.secondsPerRep = 3, this.style = RepStyle.normal});
 
   factory Dosage.fromJson(dynamic raw) {
     final m = raw as Map;
@@ -103,12 +107,13 @@ class Dosage {
       amount: (m['amount'] as num).toInt(),
       perSide: m['perSide'] == true,
       secondsPerRep: (m['tempo'] as num?)?.toInt() ?? 3,
+      style: RepStyle.values.firstWhere((s) => s.name == m['style'], orElse: () => RepStyle.normal),
     );
   }
 
   Dosage scaled(double factor) {
     final v = (amount * factor).round();
-    return Dosage(type: type, amount: v < 1 ? 1 : v, perSide: perSide, secondsPerRep: secondsPerRep);
+    return Dosage(type: type, amount: v < 1 ? 1 : v, perSide: perSide, secondsPerRep: secondsPerRep, style: style);
   }
 
   /// Tek setin yaklaşık çalışma süresi (saniye).

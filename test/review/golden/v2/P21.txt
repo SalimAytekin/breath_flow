@@ -117,9 +117,9 @@ P21 · Yeni başlayan, 3 hedef, 10 dk × 6 gün, ekipmansız
   #20
     Tüm vücut kuvvet devresi · hf 4 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5), skater_step(L1 1x30sn r5)
-    ana: supported_partial_squat(L1 2x12tk r15 primary), wall_push_up(L1 2x12tk r15 primary), shadow_boxing(L1 2x20sn r40 conditioning), glute_bridge(L1 2x14tk r15 primary)
+    ana: supported_partial_squat(L1 2x12tk r15 primary), wall_push_up(L1 2x12tk r15 primary), shadow_boxing(L1 2x20sn r40 conditioning), glute_bridge(L1 2x16tk r15 primary)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 10.3 dk · notlar: v2.note.limitedTime
+    süre ≈ 10.5 dk · notlar: v2.note.limitedTime
   #21
     Tüm vücut (bacak, sırt ve omuz) · hf 4 gün 3
     ısınma: pelvic_tilt(L1 1x12tk r5)
@@ -135,9 +135,9 @@ P21 · Yeni başlayan, 3 hedef, 10 dk × 6 gün, ekipmansız
   #23
     Tüm vücut kuvvet devresi · hf 4 gün 5
     ısınma: arm_circles(L1 1x30sn r5), march_in_place(L1 1x40sn r5)
-    ana: supported_partial_squat(L1 2x14tk r15 primary), wall_push_up(L1 2x14tk r15 primary), skater_step(L1 2x20sn r40 conditioning), glute_bridge(L1 2x16tk r15 primary)
+    ana: supported_partial_squat(L1 2x14tk r15 primary), wall_push_up(L1 2x14tk r15 primary), skater_step(L1 2x20sn r40 conditioning), glute_bridge(L1 2x14tk r15 primary)
     soğuma: childs_pose(L1 1x45sn r5)
-    süre ≈ 10.5 dk · notlar: v2.note.limitedTime
+    süre ≈ 10.3 dk · notlar: v2.note.limitedTime
   #24
     Aktif toparlanma · hf 4 gün 6
     ısınma: arm_circles(L1 1x30sn r5)

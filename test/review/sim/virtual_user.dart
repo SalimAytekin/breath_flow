@@ -63,7 +63,8 @@ class VirtualUser {
   ExerciseLog perform(BuiltItem it, int index, DateTime at, {ItemEffort? forced, bool lowEnergy = false, double? loadKg, String? family}) {
     final cap = capacity(it.exercise);
     final target = it.dosage.amount;
-    final done = target <= cap ? target : cap.floor().clamp(1, target);
+    // Zorla "kolay" denilen senaryoda hedef tamamlanır: yarım bırakıp kolay demek çelişkidir.
+    final done = target <= cap || forced == ItemEffort.easy ? target : cap.floor().clamp(1, target);
     final ratio = target / cap;
     final effort = forced ?? (ratio < 0.75 ? ItemEffort.easy : (ratio > 1.0 ? ItemEffort.hard : ItemEffort.right));
     _exposures[it.exercise.id] = (_exposures[it.exercise.id] ?? 0) + 1;

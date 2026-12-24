@@ -5,6 +5,7 @@
 /// [discomfort] işareti hassastır ve hesap yedeğine/Analytics'e girmez.
 library;
 
+import '../body_models.dart' show RepStyle;
 import '../set_tracking.dart';
 
 /// Hareketin ne kadar zor geldiği (seans sonu ya da hareket bazlı).
@@ -51,6 +52,9 @@ class ExerciseLog {
   /// seans içinde bırakılan hareket): "geçen sefer" bilgisinde görünür,
   /// yolculuğun hesabına girmez.
   final bool offPlan;
+
+  /// Nasıl yapıldı: normal, yavaş iniş ya da beklemeli.
+  final RepStyle style;
   final ItemEffort? effort;
   final PerfSource source;
 
@@ -79,6 +83,7 @@ class ExerciseLog {
     this.loadKg,
     this.sets = const [],
     this.offPlan = false,
+    this.style = RepStyle.normal,
     this.effort,
     this.source = PerfSource.self,
     this.swappedFrom,
@@ -92,6 +97,9 @@ class ExerciseLog {
     if (setsPlanned <= 0 || target <= 0) return skipped ? 0 : 1;
     return (setsDone * done) / (setsPlanned * target);
   }
+
+  /// Gerçekten yapılan tekrar biliniyor ve hedefin üstünde.
+  bool get exceeded => sets.isNotEmpty && !timed && fullyDone && done > target;
 
   bool get fullyDone => !skipped && setsDone >= setsPlanned && done >= target;
 
@@ -114,6 +122,7 @@ class ExerciseLog {
         loadKg: loadKg ?? this.loadKg,
         sets: sets ?? this.sets,
         offPlan: offPlan,
+        style: style,
         effort: effort ?? this.effort,
         source: source,
         swappedFrom: swappedFrom,
@@ -138,6 +147,7 @@ class ExerciseLog {
         // Ağırlık bütün setlerde aynıysa yalnız 'kg' yazılır.
         if (sets.any((s) => s.kg != loadKg)) 'ks': [for (final s in sets) s.kg],
         if (offPlan) 'op': true,
+        if (style != RepStyle.normal) 'st': style.name,
         if (effort != null) 'e': effort!.name,
         if (source != PerfSource.self) 'src': source.name,
         if (swappedFrom != null) 'sw': swappedFrom,
@@ -169,6 +179,7 @@ class ExerciseLog {
           SetResult(n(r[i]), kg: ks is List ? (i < ks.length && ks[i] is num ? (ks[i] as num).toDouble() : null) : kg),
       ],
       offPlan: j['op'] == true,
+      style: _byName(RepStyle.values, j['st']) ?? RepStyle.normal,
       effort: _byName(ItemEffort.values, j['e']),
       source: _byName(PerfSource.values, j['src']) ?? PerfSource.self,
       swappedFrom: j['sw'] as String?,
