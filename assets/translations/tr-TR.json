@@ -1483,7 +1483,9 @@
       "perSide": "her taraf {}",
       "min": "{} dk",
       "weeks": "{} hafta",
-      "moves": "{} hareket"
+      "moves": "{} hareket",
+      "slowReps": "{} yavaş tekrar",
+      "pauseReps": "{} beklemeli tekrar"
     },
     "media": {
       "placeholder": "Geçici görsel"
@@ -2653,7 +2655,14 @@
       "add": "Ağırlık seç",
       "sheetTitle": "Ağırlık (kg)",
       "dumbbell": "Tek dambılın kilosu. İki dambıl kullanıyorsan toplamı değil, birini yaz.",
-      "barbell": "Bar dahil toplam kilo."
+      "barbell": "Bar dahil toplam kilo.",
+      "tryKg": "Bugün {} ile dene",
+      "ownAsk": "Evde hangi dambıllar var?",
+      "ownWhy": "Böylece hangi kiloya geçeceğini söyleyebiliriz.",
+      "ownTitle": "Evdeki dambılların",
+      "ownSub": "Tek dambılın kilosu. Dambılın ayarlanabiliyorsa kurabildiğin kiloları seç.",
+      "ownOther": "Başka bir kilo",
+      "ownAdd": "Ekle"
     },
     "screen": {
       "title": "Kısa sağlık kontrolü",
@@ -2809,6 +2818,14 @@
       "title": "Vücut bilgilerin",
       "sub": "İsteğe bağlı. Kalori tahmini ve kilo hedefin için kullanılır; girmediğin bilgi kaydedilmez.",
       "empty": "Girilmedi"
+    },
+    "style": {
+      "down": "3 saniyede in",
+      "lower": "3 saniyede indir",
+      "release": "3 saniyede bırak",
+      "bottom": "altta 1 saniye bekle",
+      "top": "yukarıda 1 saniye bekle",
+      "pulled": "çekince 1 saniye bekle"
     }
   },
   "privacyThirdPartyDescIos": "Firebase Auth/Firestore/Analytics/Crashlytics/Remote Config ve abonelikler için Apple App Store uygulama içi satın alma sistemi.",

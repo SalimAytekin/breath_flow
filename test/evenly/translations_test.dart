@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:breathe_flow/evenly/mind/mind_catalog.dart';
 import 'package:breathe_flow/evenly/progress/history_screen.dart' show HistoryKind;
 import 'package:breathe_flow/features/body/domain/body_models.dart';
+import 'package:breathe_flow/features/body/domain/rep_style.dart';
 import 'package:breathe_flow/features/body/domain/checkpoint.dart';
 import 'package:breathe_flow/features/body/domain/coach_messages.dart' show CoachMsg;
 import 'package:breathe_flow/features/body/domain/journey.dart';
@@ -86,7 +87,8 @@ Set<String> _usedKeys() {
     'ev.view.': ['front', 'side'],
     'ev.swap.scope.': SwapScope.values.map((e) => e.name).toList(),
     'ev.screen.q.': ScreeningQ.values.map((e) => e.name).toList(),
-    'ev.load.': ['heavier', 'lighter'],
+    'ev.load.': ['heavier', 'lighter', 'tryKg'],
+    'ev.style.': [...SlowPhase.values.map((e) => e.name), ...PausePoint.values.map((e) => e.name)],
     'ev.swap.why.': ['muscles', 'pattern'],
     'ev.muscleGroup.': volumeGroups,
     'ev.muscle.': {

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../coach/application/coach_support.dart';
 import '../domain/body_models.dart';
+import '../domain/rep_style.dart';
 import '../domain/session_builder.dart' show SessionLength;
 import '../domain/session_options.dart';
 
@@ -159,8 +160,21 @@ extension CameraUi on CameraStatus {
 
 /// "12 tekrar", "40 sn", "her taraf 8 tekrar" gibi doz metni.
 String dosageLabel(Dosage d) {
-  final base = d.type == DosageType.reps ? 'ev.unit.reps'.tr(args: ['${d.amount}']) : 'ev.unit.sec'.tr(args: ['${d.amount}']);
+  final unit = d.type == DosageType.time
+      ? 'ev.unit.sec'
+      : switch (d.style) {
+          RepStyle.normal => 'ev.unit.reps',
+          RepStyle.slow => 'ev.unit.slowReps',
+          RepStyle.pause => 'ev.unit.pauseReps',
+        };
+  final base = unit.tr(args: ['${d.amount}']);
   return d.perSide ? 'ev.unit.perSide'.tr(args: [base]) : base;
+}
+
+/// "3 saniyede in, altta 1 saniye bekle"; normal biçimde null.
+String? styleCue(Exercise e, RepStyle style) {
+  final keys = styleCueKeys(e, style);
+  return keys.isEmpty ? null : keys.map((k) => k.tr()).join(', ');
 }
 
 String minutesLabel(int m) => 'ev.unit.min'.tr(args: ['$m']);

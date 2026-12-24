@@ -1478,7 +1478,9 @@
       "perSide": "{} per side",
       "min": "{} min",
       "weeks": "{} weeks",
-      "moves": "{} exercises"
+      "moves": "{} exercises",
+      "slowReps": "{} slow reps",
+      "pauseReps": "{} paused reps"
     },
     "media": {
       "placeholder": "Placeholder"
@@ -2648,7 +2650,14 @@
       "add": "Choose weight",
       "sheetTitle": "Weight (kg)",
       "dumbbell": "Weight of one dumbbell. If you use two, enter one, not the total.",
-      "barbell": "Total weight, including the bar."
+      "barbell": "Total weight, including the bar.",
+      "tryKg": "Try {} today",
+      "ownAsk": "Which dumbbells do you have?",
+      "ownWhy": "So we can tell you which weight to move up to.",
+      "ownTitle": "Your dumbbells",
+      "ownSub": "Weight of one dumbbell. If yours are adjustable, pick the weights you can set.",
+      "ownOther": "Another weight",
+      "ownAdd": "Add"
     },
     "screen": {
       "title": "Quick health check",
@@ -2804,6 +2813,14 @@
       "title": "Your body info",
       "sub": "Optional. Used for the calorie estimate and your weight goal; anything you leave out is not saved.",
       "empty": "Not added"
+    },
+    "style": {
+      "down": "Lower for 3 seconds",
+      "lower": "Lower for 3 seconds",
+      "release": "Return over 3 seconds",
+      "bottom": "hold 1 second at the bottom",
+      "top": "hold 1 second at the top",
+      "pulled": "hold 1 second at the end of the pull"
     }
   },
   "historyLockedDesc": "The free plan shows the last 3 days. Your full history opens with Premium.",

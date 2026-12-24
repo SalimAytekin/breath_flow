@@ -1465,7 +1465,9 @@
       "perSide": "{} pro Seite",
       "min": "{} Min.",
       "weeks": "{} Wochen",
-      "moves": "{} Übungen"
+      "moves": "{} Übungen",
+      "slowReps": "{} langsame Wdh.",
+      "pauseReps": "{} Wdh. mit Halten"
     },
     "media": {
       "placeholder": "Platzhalter"
@@ -2635,7 +2637,14 @@
       "add": "Gewicht wählen",
       "sheetTitle": "Gewicht (kg)",
       "dumbbell": "Gewicht einer Hantel. Bei zwei Hanteln trägst du eine ein, nicht beide zusammen.",
-      "barbell": "Gesamtgewicht mit der Stange."
+      "barbell": "Gesamtgewicht mit der Stange.",
+      "tryKg": "Nimm heute {}",
+      "ownAsk": "Welche Hanteln hast du?",
+      "ownWhy": "So können wir dir sagen, welches Gewicht als Nächstes dran ist.",
+      "ownTitle": "Deine Hanteln",
+      "ownSub": "Gewicht einer Hantel. Wenn deine verstellbar sind, wähle die Gewichte, die du einstellen kannst.",
+      "ownOther": "Anderes Gewicht",
+      "ownAdd": "Hinzufügen"
     },
     "screen": {
       "title": "Kurzer Gesundheitscheck",
@@ -2791,6 +2800,14 @@
       "title": "Deine Körperdaten",
       "sub": "Freiwillig. Für die Kalorienschätzung und dein Gewichtsziel; was du nicht angibst, wird nicht gespeichert.",
       "empty": "Nicht angegeben"
+    },
+    "style": {
+      "down": "3 Sekunden absenken",
+      "lower": "3 Sekunden absenken",
+      "release": "3 Sekunden zurückführen",
+      "bottom": "unten 1 Sekunde halten",
+      "top": "oben 1 Sekunde halten",
+      "pulled": "am Ende des Zugs 1 Sekunde halten"
     }
   },
   "authEmailAlreadyInUse": "Diese E-Mail-Adresse wird bereits verwendet.",

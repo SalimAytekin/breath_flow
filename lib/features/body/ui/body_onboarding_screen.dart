@@ -9,6 +9,7 @@ import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/onboarding/welcome_media.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/glass/evenly_glass.dart';
+import '../../../evenly/widgets/ev_sheet.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../providers/user_preferences_provider.dart';
 import '../application/body_state.dart';
@@ -23,6 +24,7 @@ import 'journey_v2_widgets.dart' show ScreeningQuestions, SeenToEnd, screeningCo
 import '../../../core/analytics/analytics_service.dart';
 import 'journey_widgets.dart';
 import 'body_labels.dart';
+import 'dumbbell_sheet.dart';
 import 'plan_ready_view.dart';
 import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
@@ -60,6 +62,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   bool _daysTouched = false;
   int get _days => _weekdays.length;
   final Set<Equipment> _eq = {Equipment.none};
+  List<double>? _dumbbells;
   final Set<MovementPreference> _prefs = {};
 
   /// Uygunluk taraması: "evet" denen sorular. Cevaplar saklanmaz; yalnızca sonuç cihazda tutulur.
@@ -97,6 +100,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
       _eq
         ..clear()
         ..addAll(p.equipment);
+      _dumbbells = p.dumbbells;
       _prefs.addAll(p.preferences);
     }
   }
@@ -171,6 +175,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
       ..daysPerWeek = _days
       ..trainingDays = List.of(_weekdays)
       ..equipment = Set.of(_eq)
+      ..dumbbells = _dumbbells
       ..preferences = Set.of(_prefs);
     // Herkes kişisel yolculuğuyla başlar; hazır programlar kütüphanede kalır.
     await progress.startJourney();
@@ -535,6 +540,19 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
             ),
         ],
       ),
+      if (_eq.contains(Equipment.dumbbell)) ...[
+        const SizedBox(height: 12),
+        EvSheetOption(
+          icon: Icons.fitness_center_rounded,
+          title: 'ev.load.ownAsk'.tr(),
+          subtitle: _dumbbells?.isNotEmpty ?? false ? dumbbellsLabel(_dumbbells!, evLang(context)) : 'ev.load.ownWhy'.tr(),
+          trailing: const Icon(Icons.chevron_right_rounded, color: GlassColors.textSoft, size: 22),
+          onTap: () async {
+            final v = await showDumbbellSheet(context, lang: evLang(context), selected: _dumbbells ?? usedDumbbells(context));
+            if (v != null && mounted) setState(() => _dumbbells = v);
+          },
+        ),
+      ],
       const SizedBox(height: 28),
       WordText('ev.onb.prefTitle'.tr(), style: GlassType.section),
       const SizedBox(height: 4),

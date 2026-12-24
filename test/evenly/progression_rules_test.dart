@@ -1,0 +1,371 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:breathe_flow/features/body/application/body_state.dart';
+import 'package:breathe_flow/features/body/application/journey_logs.dart';
+import 'package:breathe_flow/features/body/application/session_player_controller.dart';
+import 'package:breathe_flow/features/body/domain/body_models.dart';
+import 'package:breathe_flow/features/body/domain/journey_v2/engine.dart';
+import 'package:breathe_flow/features/body/domain/journey_v2/performance.dart';
+import 'package:breathe_flow/features/body/domain/journey_v2/progression.dart';
+import 'package:breathe_flow/features/body/domain/journey_v2/v2_engine.dart';
+import 'package:breathe_flow/features/body/domain/rep_style.dart';
+import 'package:breathe_flow/features/body/domain/session_builder.dart';
+import 'package:breathe_flow/features/body/domain/set_tracking.dart';
+import 'package:breathe_flow/features/body/ui/body_common.dart';
+import 'package:breathe_flow/features/body/ui/body_labels.dart';
+import 'package:breathe_flow/features/body/ui/session_preview_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'ux_harness.dart';
+
+/// İlerleme kuralları (24 Aralık 2026, fizyoterapist onayı): fazla yapan yaptığı
+/// sayıdan sürer, "kolaydı" artışı büyütür, hazır olan beklemez, basamağı biten
+/// harekette tekrar → yavaş iniş → bekleme, dambılda evdeki ağırlıklar.
+final _t0 = DateTime(2026, 12, 1, 18);
+
+ExerciseLog _log(
+  String id,
+  int day,
+  int target, {
+  int? done,
+  int sets = 3,
+  ItemEffort effort = ItemEffort.right,
+  double? kg,
+  RepStyle style = RepStyle.normal,
+  bool pain = false,
+}) {
+  final e = uxContent.exercise(id)!;
+  final d = done ?? target;
+  return ExerciseLog(
+    exerciseId: id,
+    family: e.family,
+    at: _t0.add(Duration(days: day)),
+    index: day,
+    setsPlanned: sets,
+    setsDone: sets,
+    target: target,
+    done: d,
+    loadKg: kg,
+    sets: [for (var i = 0; i < sets; i++) SetResult(d, kg: kg)],
+    effort: effort,
+    style: style,
+    discomfort: pain,
+  );
+}
+
+/// Aralık: normalde 8–12, uzayınca 8–20.
+FamilyState _state(List<ExerciseLog> logs, {int? reach, bool styles = false, bool heavier = true}) {
+  final e = uxContent.exercise(logs.last.exerciseId)!;
+  return familyState(e.family!, logs, uxContent.exercises, (e, style, r) => (8, r != null && style == RepStyle.normal ? r : 12),
+      (_, _, none) => none ? const Headroom(reach: 20, styles: true, heavier: false) : Headroom(reach: reach, styles: styles, heavier: heavier));
+}
+
+void main() {
+  setUpAll(uxSetUpAll);
+
+  group('hedef', () {
+    test('hedefi yapan artış kadar, fazlasını yapan yaptığı sayıdan sürer; üst sınır aşılmaz', () {
+      expect(_state([_log('push_up', 0, 8)]).nextTarget, 10);
+      expect(_state([_log('push_up', 0, 8, done: 11)]).nextTarget, 11);
+      expect(_state([_log('push_up', 0, 8, done: 30)]).nextTarget, 12);
+    });
+
+    test('"kolaydı" artışı ikiye katlar ama tek başına seviye atlatmaz', () {
+      final s = _state([_log('push_up', 0, 8, effort: ItemEffort.easy)]);
+      expect(s.nextTarget, 12);
+      expect(s.ready, isFalse);
+      expect(_state([_log('push_up', 0, 8, effort: ItemEffort.easy), _log('push_up', 2, 12, effort: ItemEffort.easy)]).ready, isFalse);
+    });
+
+    test('hedefi yarım bırakan "kolaydı" derse hedef artmaz', () {
+      expect(_state([_log('push_up', 0, 10, done: 9, effort: ItemEffort.easy)]).nextTarget, 10);
+    });
+
+    test('hedeften fazlasını yapıp "zordu" diyen gerilemez', () {
+      final s = _state([
+        _log('push_up', 0, 8, done: 10, effort: ItemEffort.hard),
+        _log('push_up', 2, 10, done: 11, effort: ItemEffort.hard),
+      ]);
+      expect(s.regress, isFalse);
+      expect(s.nextTarget, 11);
+    });
+
+    test('hafif hafta ya da süreye sığmayan gün hedefi geriye almaz', () {
+      final before = [_log('push_up', 0, 8), _log('push_up', 2, 10), _log('push_up', 4, 11)];
+      expect(_state(before).nextTarget, 12);
+      expect(_state([...before, _log('push_up', 7, 8, sets: 2)]).nextTarget, 12);
+    });
+
+    test('uzun aradan sonra düşük başlayan oradan sürer', () {
+      expect(_state([_log('push_up', 0, 12), _log('push_up', 20, 8)]).nextTarget, 10);
+    });
+
+    test('iki kez yetişemeyen, yapabildiği sayıya iner; hareketi değişmez', () {
+      final s = _state([_log('push_up', 0, 12, done: 9), _log('push_up', 2, 12, done: 9)]);
+      expect(s.regress, isFalse);
+      expect(s.nextTarget, 9);
+    });
+
+    test('ağrı bildiren eskisi gibi geri alınır', () {
+      final s = _state([_log('push_up', 0, 12), _log('push_up', 2, 12, pain: true)]);
+      expect(s.regress, isTrue);
+      expect(s.nextTarget, 8);
+    });
+  });
+
+  group('basamağı biten hareket', () {
+    test('sırayla 20 tekrar → yavaş iniş → bekleme', () {
+      final logs = <ExerciseLog>[];
+      final seen = <String>[];
+      for (var day = 0; day < 60; day += 2) {
+        final s = logs.isEmpty ? null : _state(logs, reach: 20, styles: true);
+        logs.add(_log('decline_push_up', day, s?.nextTarget ?? 8, style: s?.style ?? RepStyle.normal));
+        seen.add('${logs.last.style.name}${logs.last.target}');
+      }
+      expect(seen.indexOf('normal20'), greaterThan(0));
+      expect(seen.indexOf('slow8'), greaterThan(seen.indexOf('normal20')));
+      expect(seen.indexOf('slow12'), greaterThan(seen.indexOf('slow8')));
+      expect(seen.indexOf('pause8'), greaterThan(seen.indexOf('slow12')));
+      expect(seen.last, 'pause12');
+    });
+
+    test('yavaş hâli iki kez ağır gelirse önceki biçime dönülür', () {
+      final s = _state([
+        for (var i = 0; i < 3; i++) _log('decline_push_up', i, 20),
+        _log('decline_push_up', 4, 8, done: 4, effort: ItemEffort.hard, style: RepStyle.slow),
+        _log('decline_push_up', 6, 8, done: 4, effort: ItemEffort.hard, style: RepStyle.slow),
+      ], reach: 20, styles: true);
+      expect(s.style, RepStyle.normal);
+      expect(s.regress, isFalse);
+      expect(s.nextTarget, 12);
+    });
+
+    test('yavaş harekette süre uzar, ses ve plan aynı biçimi taşır', () {
+      final it = _styled('decline_push_up', RepStyle.slow);
+      final c = SessionPlayerController(items: [it], library: uxContent.exercises);
+      final logs = logsFromPlayer(c, index: 0, at: _t0);
+      expect(logs, hasLength(1));
+      expect(logs.every((l) => l.style == RepStyle.slow), isTrue);
+      final back = ExerciseLog.fromJson(_log('push_up', 0, 8, style: RepStyle.pause).toJson())!;
+      expect(back.style, RepStyle.pause);
+      expect(Dosage.fromJson({'type': 'reps', 'amount': 8, 'style': 'slow'}).style, RepStyle.slow);
+    });
+  });
+
+  group('dambıl', () {
+    late final press = [for (var i = 0; i < 4; i++) _log('dumbbell_shoulder_press', i * 2, 9 + i, kg: 10)];
+
+    test('hazır olunca evdeki bir sonraki ağırlık, tekrar aralığın altından', () {
+      final s = _state(press);
+      expect(s.loadAdvice, LoadAdvice.heavier);
+      expect(s.nextTarget, 8);
+      final e = uxContent.exercise('dumbbell_shoulder_press')!;
+      expect(suggestedLoad(e, s, const [6, 10, 12, 16]), 12);
+      expect(suggestedLoad(e, s), 10, reason: 'evdeki dambıllar bilinmiyorsa kilo uydurulmaz');
+    });
+
+    test('geçiş anı sıçramaya göre: bacakta 12 tekrar yeter, omuzda daha çok gerekir', () {
+      final squat = uxContent.exercise('goblet_squat')!, shoulder = uxContent.exercise('dumbbell_shoulder_press')!;
+      expect(repsForJump(squat, 6, 10, 8), lessThanOrEqualTo(12));
+      expect(repsForJump(shoulder, 10, 12, 8), 16);
+      expect(repsForJump(shoulder, 6, 10, 8), greaterThan(20), reason: 'çok uzak: önce yavaş iniş ve bekleme');
+      expect(_state(press, reach: 16).loadAdvice, LoadAdvice.same);
+      final s = _state([...press, for (final (i, r) in [13, 14, 15, 16].indexed) _log('dumbbell_shoulder_press', 10 + i * 2, r, kg: 10)], reach: 16);
+      expect(s.loadAdvice, LoadAdvice.heavier);
+      expect(s.nextTarget, 8);
+    });
+
+    test('daha ağır dambıl yoksa ağırlık önerilmez, tekrar uzar', () {
+      final s = _state(press, reach: 20, styles: true, heavier: false);
+      expect(s.loadAdvice, LoadAdvice.same);
+      expect(s.nextTarget, 13);
+    });
+
+    test('hafif haftada aynı ağırlıkla yapan hakkını kaybetmez', () {
+      final s = _state([...press, for (var i = 0; i < 3; i++) _log('dumbbell_shoulder_press', 8 + i * 2, 8, sets: 2, kg: 10)]);
+      expect(s.loadAdvice, LoadAdvice.heavier);
+      expect(s.nextTarget, 8);
+    });
+
+    test('öneriye rağmen hep aynı ağırlıkta kalan, tekrar ve tempoyla ilerler', () {
+      final logs = [...press];
+      for (var i = 0; i < 20; i++) {
+        final s = _state(logs);
+        logs.add(_log('dumbbell_shoulder_press', 8 + i * 2, s.nextTarget!, kg: 10, style: s.style));
+      }
+      final s = _state(logs);
+      expect(s.loadAdvice, isNot(LoadAdvice.heavier));
+      expect(logs.map((l) => l.target).reduce((a, b) => a > b ? a : b), 20);
+      expect(s.style, isNot(RepStyle.normal));
+    });
+
+    test('kendi isteğiyle ağırlığı artıranın tekrarı düşerse gerileme sayılmaz', () {
+      final s = _state([...press, _log('dumbbell_shoulder_press', 10, 12, done: 9, kg: 12)]);
+      expect(s.regress, isFalse);
+      expect(s.nextTarget, 9);
+      expect(s.lastLoad, 12);
+    });
+
+    test('ağırlık iki kez fazla gelirse evdeki bir hafifi', () {
+      final s = _state([
+        for (var i = 0; i < 2; i++) _log('dumbbell_shoulder_press', i, 8, done: 4, effort: ItemEffort.hard, kg: 12),
+      ]);
+      expect(s.loadAdvice, LoadAdvice.lighter);
+      expect(suggestedLoad(uxContent.exercise('dumbbell_shoulder_press')!, s, const [8, 10, 12]), 10);
+    });
+
+    test('evdeki dambıllar kaydedilir, yedeğe girer, yeni kullanılan eklenir', () async {
+      SharedPreferences.setMockInitialValues({});
+      final p = BodyProfile();
+      await p.ready;
+      expect(p.dumbbells, isNull);
+      await p.learnDumbbells([8]);
+      expect(p.dumbbells, isNull, reason: 'sorulmamış kişiye liste uydurulmaz');
+      await p.setDumbbells([12, 8, 8, 0.1]);
+      expect(p.dumbbells, [8, 12]);
+      expect(p.equipment, contains(Equipment.dumbbell));
+      await p.learnDumbbells([10, 12]);
+      final q = BodyProfile();
+      await q.ready;
+      expect(q.dumbbells, [8, 10, 12]);
+      expect(journeyUserOf(q).dumbbells, [8, 10, 12]);
+      await q.setDumbbells(const []);
+      expect(q.dumbbells, isEmpty);
+      await q.clearAll();
+      expect(q.dumbbells, isNull);
+    });
+  });
+
+  group('hazır olan beklemez', () {
+    late final eng = V2JourneyEngine(uxContent.exercises);
+
+    /// [exp] kişisinin ilk [n] seansı, hedefleri tutturarak; en yüksek seviye.
+    int top(Experience exp, int sessions) {
+      final u = JourneyUser(goals: const [Goal.buildMuscle], experience: exp, activeDays: 3, minutes: 30, daysPerWeek: 3, equipment: const {Equipment.none, Equipment.chair});
+      final log = <ExerciseLog>[], out = <SessionOutcome>[];
+      var level = 0;
+      for (var i = 0; i <= sessions; i++) {
+        final at = _t0.add(Duration(days: i * 7 ~/ 3));
+        final h = JourneyHistory(log: List.of(log), sessions: List.of(out), startedAt: _t0);
+        final s = eng.session(u, h, i, now: at);
+        for (final it in s.built.block(BlockKind.main)) {
+          final d = it.dosage, timed = d.type == DosageType.time;
+          if (i == sessions && it.exercise.level > level) level = it.exercise.level;
+          log.add(ExerciseLog(
+            exerciseId: it.exercise.id,
+            family: it.exercise.family,
+            at: at,
+            index: i,
+            setsPlanned: it.sets,
+            setsDone: it.sets,
+            target: d.amount,
+            done: d.amount,
+            timed: timed,
+            style: d.style,
+            effort: ItemEffort.easy,
+          ));
+        }
+        out.add(SessionOutcome(at: at, index: i, effort: ItemEffort.easy));
+      }
+      return level;
+    }
+
+    test('deneyimli kişi faz tavanını beklemeden üst basamağa geçer; yeni başlayan ilk 4 hafta geçmez', () {
+      expect(top(Experience.regular, 11), 3);
+      expect(top(Experience.newcomer, 11), lessThan(3));
+    });
+  });
+
+  group('ekran', () {
+    testWidgets('dambıllar bir kez sorulur; kapatılınca ya da kaydedilince bir daha gelmez', (t) async {
+      SharedPreferences.setMockInitialValues({});
+      final profile = BodyProfile();
+      final progress = BodyProgress(persist: false);
+      await t.runAsync(() async {
+        await profile.ready;
+        profile
+          ..goals = [Goal.buildMuscle]
+          ..experience = Experience.regular
+          ..activeDays = 3
+          ..minutes = 30
+          ..equipment = {Equipment.dumbbell}
+          ..onboardingDone = true;
+        await progress.startJourney();
+        await progress.setScreening('ok');
+      });
+      await pumpUx(t, const SessionPreviewScreen.journey(), progress: progress, profile: profile);
+      const ask = 'Evde hangi dambıllar var?';
+      await t.scrollUntilVisible(find.text(ask), 200, scrollable: find.byType(Scrollable).first);
+      await Scrollable.ensureVisible(t.element(find.text(ask)), alignment: 0.4);
+      await t.pump(const Duration(milliseconds: 300));
+      await t.tap(find.text(ask));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 600));
+      expect(find.text('Evdeki dambılların'), findsOneWidget);
+      await t.tap(find.text('10 kg'));
+      await t.tap(find.text('12 kg'));
+      await t.enterText(find.byType(TextField), '7,5');
+      await t.pump();
+      await t.tap(find.text('Kaydet'));
+      await t.pump();
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
+      await t.pump(const Duration(milliseconds: 600));
+      expect(profile.dumbbells, [7.5, 10, 12], reason: 'yazılıp eklenmeden bırakılan da sayılır');
+      expect(find.text(ask), findsNothing);
+    });
+
+    testWidgets('yavaş ve beklemeli tekrar dört dilde yazılır', (t) async {
+      final e = uxContent.exercise('decline_push_up')!;
+      Dosage d(RepStyle s) => Dosage(type: DosageType.reps, amount: 8, style: s);
+      await pumpUx(t, const SizedBox());
+      expect(styleCue(e, RepStyle.normal), isNull);
+      expect(styleCue(e, RepStyle.slow), '3 saniyede in');
+      expect(styleCue(e, RepStyle.pause), '3 saniyede in, altta 1 saniye bekle');
+      expect(dosageLabel(d(RepStyle.normal)), '8 tekrar');
+      expect(dosageLabel(d(RepStyle.slow)), '8 yavaş tekrar');
+      for (final f in ['en-US', 'de-DE', 'es-ES', 'tr-TR']) {
+        final ev = (jsonDecode(File('assets/translations/$f.json').readAsStringSync()) as Map)['ev'] as Map;
+        for (final k in ['down', 'lower', 'release', 'bottom', 'top', 'pulled']) {
+          expect((ev['style'] as Map)[k], isNotEmpty, reason: '$f $k');
+        }
+        for (final k in ['tryKg', 'ownAsk', 'ownWhy', 'ownTitle', 'ownSub', 'ownOther', 'ownAdd']) {
+          expect((ev['load'] as Map)[k], isNotEmpty, reason: '$f $k');
+        }
+        expect((ev['unit'] as Map)['slowReps'], contains('{}'));
+        expect((ev['unit'] as Map)['pauseReps'], contains('{}'));
+      }
+    });
+  });
+
+  group('ipucu', () {
+    test('inişin ve beklemenin yeri harekete göre', () {
+      expect(slowPhaseOf(uxContent.exercise('decline_push_up')!), SlowPhase.down);
+      expect(slowPhaseOf(uxContent.exercise('dumbbell_biceps_curl')!), SlowPhase.lower);
+      expect(slowPhaseOf(uxContent.exercise('dumbbell_shoulder_press')!), SlowPhase.lower);
+      expect(slowPhaseOf(uxContent.exercise('band_row')!), SlowPhase.release);
+      expect(pausePointOf(uxContent.exercise('bulgarian_split_squat')!), PausePoint.bottom);
+      expect(pausePointOf(uxContent.exercise('single_leg_glute_bridge')!), PausePoint.top);
+      expect(pausePointOf(uxContent.exercise('dumbbell_row')!), PausePoint.pulled);
+    });
+
+    test('normal biçimde ipucu yok; beklemede iki parça', () {
+      final e = uxContent.exercise('decline_push_up')!;
+      expect(styleCueKeys(e, RepStyle.normal), isEmpty);
+      expect(styleCueKeys(e, RepStyle.pause), ['ev.style.down', 'ev.style.bottom']);
+    });
+  });
+}
+
+BuiltItem _styled(String id, RepStyle style) {
+  final e = uxContent.exercise(id)!;
+  return BuiltItem(
+    exercise: e,
+    block: BlockKind.main,
+    sets: 3,
+    dosage: Dosage(type: DosageType.reps, amount: 8, secondsPerRep: 5, style: style),
+    restSeconds: 40,
+  );
+}

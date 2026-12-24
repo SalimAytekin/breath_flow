@@ -131,12 +131,14 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   ExerciseLog? _lastTime(Exercise e) => _last.putIfAbsent(e.id, () => _progress.lastResult(e.id));
   final Map<String, ExerciseLog?> _last = {};
 
-  /// Motorun ağırlık tavsiyesi hareketten önce söylenir. Önerilen kilo zaten
-  /// artırılmışsa (halter) ayrıca "bir üst ağırlık" denmez.
+  /// Motorun ağırlık tavsiyesi hareketten önce söylenir. Önerilen kilo belliyse
+  /// (halter ya da evdeki dambıllar) "Bugün 12 kg ile dene" ('tryKg') denir; kişi
+  /// başka ağırlık seçtiyse söylenmez.
   String? _loadAdvice(Exercise e) {
     final info = widget.journey?.infoFor(e.id);
-    final raised = info?.loadKg != null && info!.loadKg != _lastTime(e)?.loadKg;
-    return const ['heavier', 'lighter'].contains(info?.loadAdvice) && !raised ? info!.loadAdvice : null;
+    if (!const ['heavier', 'lighter'].contains(info?.loadAdvice)) return null;
+    final changed = info!.loadKg != null && info.loadKg != _lastTime(e)?.loadKg;
+    return !changed ? info.loadAdvice : (_c.load == info.loadKg ? 'tryKg' : null);
   }
 
   /// Bu seansın hareket kayıtları; [before] verilirse yalnız bitmiş hareketler.
@@ -458,7 +460,9 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       case PlayerEvent.workStarted:
         HapticFeedback.mediumImpact();
         _repBase = _coach?.output?.reps ?? 0;
-        _voice.say(c.isReps ? 'ev.voice.goReps'.tr(args: ['${c.dosage.amount}']) : 'ev.voice.go'.tr());
+        final cue = c.setIndex == 0 && c.side == 0 ? styleCue(c.item.exercise, c.dosage.style) : null;
+        final go = c.isReps ? 'ev.voice.goReps'.tr(args: ['${c.dosage.amount}']) : 'ev.voice.go'.tr();
+        _voice.say(cue == null ? go : '$go $cue');
       case PlayerEvent.rep:
         _voice.say('${c.reps}');
       case PlayerEvent.targetMet:
@@ -647,6 +651,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     if (_c.phase == PlayerPhase.done || _pauseOpen) return;
     final last = done ? _c.editable : null;
     final ex = last?.$1.exercise ?? _c.item.exercise;
+    final owned = context.read<BodyProfile>().dumbbells ?? const <double>[];
     bool barbell(Exercise? e) => e?.equipment.contains(Equipment.barbell) ?? false;
     _pauseOpen = true;
     _setPaused(true);
@@ -655,7 +660,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       exercise: ex,
       lang: _lang,
       current: last == null ? _c.load : last.$3.kg,
-      recent: _progress.recentLoads(where: (id) => barbell(_c.library[id]) == barbell(ex)),
+      recent: !barbell(ex) && owned.isNotEmpty ? owned : _progress.recentLoads(where: (id) => barbell(_c.library[id]) == barbell(ex)),
     );
     _pauseOpen = false;
     if (!mounted) return;

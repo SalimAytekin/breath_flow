@@ -398,7 +398,7 @@ class _Load extends StatelessWidget {
           const SizedBox(height: 4),
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text('ev.load.$advice'.tr(), style: GlassType.strong(15).copyWith(color: GlassColors.amber, height: 1.25), maxLines: 1),
+            child: Text('ev.load.$advice'.tr(args: [if (advice == 'tryKg') kgLabel(c.load!, lang)]), style: GlassType.strong(15).copyWith(color: GlassColors.amber, height: 1.25), maxLines: 1),
           ),
         ],
       ],
@@ -493,7 +493,8 @@ class _Move extends StatelessWidget {
                   // Hazırlıkta ağırlık düğmesi varsa ve yer darsa ipucu hareket başlayınca görünür.
                   if (work || !tracksLoad(ex) || (h >= 600 && MediaQuery.textScalerOf(context).scale(10) <= 12)) ...[
                     SizedBox(height: gap),
-                    _Cue(ex.cue.of(lang), h),
+                    // Hareketi bilen kişiye bugünkü yenilik söylenir: yavaş iniş ya da bekleme.
+                    _Cue(styleCue(ex, it.dosage.style) ?? ex.cue.of(lang), h),
                   ],
                   // Uyarlama notu bir kez, hareket başlamadan görünür.
                   if (it.adaptedFrom != null && !work) ...[

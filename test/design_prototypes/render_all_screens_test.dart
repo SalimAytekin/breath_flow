@@ -546,6 +546,15 @@ final _cases = <String, _Case>{
   'onb_start': _Case(() => const BodyOnboardingScreen(root: true), fresh: true),
   for (var n = 1; n <= 6; n++)
     'onb_step$n': _Case(() => const BodyOnboardingScreen(root: true), fresh: true, act: (t) => _onbStep(t, n)),
+  'onb_dumbbells': _Case(
+    () => const BodyOnboardingScreen(root: true),
+    fresh: true,
+    act: (t) async {
+      await _onbStep(t, 4);
+      await t.tap(find.text('ev.eq.dumbbell'.tr()));
+      await t.pump(const Duration(milliseconds: 300));
+    },
+  ),
   'onb_intro_mind': _Case(() => Builder(builder: (_) => EvIntroScreen(spec: EvTabIntros.forTab(EvenlyTabs.mind)!)), fresh: true),
 };
 

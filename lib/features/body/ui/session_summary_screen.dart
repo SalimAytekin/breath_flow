@@ -110,7 +110,12 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
   Future<void> _saveLogs() async {
     if (_logs.isEmpty || !_mine) return;
     _logs = _resolved();
+    final profile = context.read<BodyProfile>(), library = context.read<BodyContent>().exercises;
     await context.read<BodyProgress>().updateExerciseLogs(_logs);
+    await profile.learnDumbbells([
+      for (final l in _logs)
+        if (library[l.exerciseId]?.equipment.contains(Equipment.dumbbell) ?? false) ...l.sets.map((s) => s.kg).whereType<double>(),
+    ]);
   }
 
   /// Yolculuk seansıysa koçun satırı (kayıttan önce, seansın sırasından hesaplanır).
@@ -243,7 +248,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
   void _editSet(ExerciseLog l, int i, SetResult r) => _replace(l, l.withSets(List.of(l.sets)..[i] = r));
 
   static Dosage _dosageOf(ExerciseLog l, Exercise e) =>
-      Dosage(type: l.timed ? DosageType.time : DosageType.reps, amount: l.target, perSide: e.dosage.perSide, secondsPerRep: e.dosage.secondsPerRep);
+      Dosage(type: l.timed ? DosageType.time : DosageType.reps, amount: l.target, perSide: e.dosage.perSide, secondsPerRep: e.dosage.secondsPerRep, style: l.style);
 
   /// Seansın son seti: ardından dinlenme ekranı gelmediği için burada düzeltilir.
   Widget _lastSet(BuildContext context) {

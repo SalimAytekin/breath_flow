@@ -11,9 +11,11 @@ import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/application/session_player_controller.dart';
 import 'package:breathe_flow/features/body/application/session_resume.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
+import 'package:breathe_flow/features/body/domain/journey_v2/engine.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/performance.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
 import 'package:breathe_flow/features/body/domain/set_tracking.dart';
+import 'package:breathe_flow/features/body/ui/dumbbell_sheet.dart';
 import 'package:breathe_flow/features/body/ui/session_player_screen.dart';
 import 'package:breathe_flow/features/body/ui/session_player_view.dart';
 import 'package:breathe_flow/features/body/ui/session_preview_screen.dart';
@@ -507,6 +509,92 @@ void main() {
     }
     await _frames(t, [(300, 178)]);
     await _tick(t, 2);
+  });
+
+  // 5b. İlerleme: evdeki dambıllar, önerilen ağırlık, yavaş ve beklemeli tekrar
+  Future<TodayFixture> gear(WidgetTester t, {List<double>? have}) async {
+    final f = todayFixture(TodayCase.planned);
+    f.profile
+      ..goals = [Goal.buildMuscle]
+      ..experience = Experience.regular
+      ..activeDays = 3
+      ..minutes = 30
+      ..equipment = {Equipment.dumbbell}
+      ..dumbbells = have;
+    return f;
+  }
+
+  shot('5_dumbbell_ask', (t) async {
+    await _open(t, preview(), f: await gear(t), premium: true);
+    await t.drag(find.byType(ListView).first, const Offset(0, -260));
+    await _tick(t, 1);
+  });
+  for (final (name, size, scale) in const [('5_dumbbell_sheet', protoSize, 1.0), ('5_dumbbell_sheet_small', Size(360, 640), 1.3)]) {
+    shot(name, wholeScreen: true, (t) async {
+      t.platformDispatcher.textScaleFactorTestValue = scale;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      await _open(t, _Host((c) => showDumbbellSheet(c, lang: 'tr', selected: const [8, 10, 12.5])), size: size);
+      await _tick(t, 1);
+    });
+  }
+  BuiltItem styled(String id, RepStyle style, {int amount = 10}) {
+    final e = uxContent.exercise(id)!;
+    return BuiltItem(
+      exercise: e,
+      block: BlockKind.main,
+      sets: 3,
+      dosage: Dosage(type: DosageType.reps, amount: amount, perSide: e.dosage.perSide, secondsPerRep: 5, style: style),
+      restSeconds: 40,
+    );
+  }
+
+  for (final (name, size) in const [('5_try_kg', protoSize), ('5_try_kg_small', Size(360, 640))]) {
+    shot(name, (t) async {
+      final s = BuiltSession(programId: 'journey', title: _session().title, items: [_it('dumbbell_shoulder_press'), _it('squat')]);
+      final js = JourneySession(
+        built: s,
+        week: 3,
+        day: 0,
+        title: s.title,
+        info: const [
+          ItemInfo(exerciseId: 'dumbbell_shoulder_press', role: 'primary', family: 'vertical_push', slot: 'a', min: 8, max: 12, loadKg: 12, loadAdvice: 'heavier'),
+        ],
+      );
+      final f = await gear(t, have: [10, 12]);
+      f.progress.exerciseLog.add(ExerciseLog(
+        exerciseId: 'dumbbell_shoulder_press',
+        family: 'vertical_push',
+        at: DateTime.now().subtract(const Duration(days: 3)),
+        index: 0,
+        setsPlanned: 3,
+        setsDone: 3,
+        target: 12,
+        done: 12,
+        loadKg: 10,
+        sets: const [SetResult(12, kg: 10), SetResult(12, kg: 10), SetResult(12, kg: 10)],
+      ));
+      await _open(t, _Host((_) {}), f: f, size: size);
+      t.state<NavigatorState>(find.byType(Navigator).last).push(MaterialPageRoute<void>(builder: (_) => SessionPlayerScreen(session: s, journey: js)));
+      await t.pump();
+      await _tick(t, 1);
+    });
+  }
+  for (final (name, style, size) in const [
+    ('5_slow', RepStyle.slow, protoSize),
+    ('5_pause', RepStyle.pause, protoSize),
+    ('5_pause_small', RepStyle.pause, Size(360, 640)),
+  ]) {
+    shot(name, (t) async {
+      final s = BuiltSession(title: _session().title, items: [styled('decline_push_up', style), styled('single_leg_glute_bridge', style)]);
+      await _open(t, SessionPlayerScreen(session: s), size: size);
+      await _tick(t, 9);
+    });
+  }
+  shot('5_pause_next', (t) async {
+    final s = BuiltSession(title: _session().title, items: [styled('decline_push_up', RepStyle.pause), _it('squat')]);
+    await _open(t, SessionPlayerScreen(session: s));
+    await _tap(t, 'ev.player.doneSet');
+    await _tick(t, 6);
   });
 
   // 6. Duraklatma, ağrı ve çıkış

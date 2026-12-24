@@ -1465,7 +1465,9 @@
       "perSide": "{} por lado",
       "min": "{} min",
       "weeks": "{} semanas",
-      "moves": "{} ejercicios"
+      "moves": "{} ejercicios",
+      "slowReps": "{} rep. lentas",
+      "pauseReps": "{} rep. con pausa"
     },
     "media": {
       "placeholder": "Provisional"
@@ -2635,7 +2637,14 @@
       "add": "Elegir peso",
       "sheetTitle": "Peso (kg)",
       "dumbbell": "Peso de una mancuerna. Si usas dos, escribe el de una, no la suma.",
-      "barbell": "Peso total, con la barra."
+      "barbell": "Peso total, con la barra.",
+      "tryKg": "Hoy prueba con {}",
+      "ownAsk": "¿Qué mancuernas tienes?",
+      "ownWhy": "Así podemos decirte a qué peso pasar.",
+      "ownTitle": "Tus mancuernas",
+      "ownSub": "Peso de una mancuerna. Si son ajustables, elige los pesos que puedes montar.",
+      "ownOther": "Otro peso",
+      "ownAdd": "Añadir"
     },
     "screen": {
       "title": "Control de salud rápido",
@@ -2791,6 +2800,14 @@
       "title": "Tus datos corporales",
       "sub": "Opcional. Se usa para estimar las calorías y para tu objetivo de peso; lo que no indiques no se guarda.",
       "empty": "Sin indicar"
+    },
+    "style": {
+      "down": "Baja en 3 segundos",
+      "lower": "Baja en 3 segundos",
+      "release": "Vuelve en 3 segundos",
+      "bottom": "aguanta 1 segundo abajo",
+      "top": "aguanta 1 segundo arriba",
+      "pulled": "aguanta 1 segundo al final del tirón"
     }
   },
   "authEmailAlreadyInUse": "Este correo ya está en uso.",

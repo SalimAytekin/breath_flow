@@ -19,6 +19,7 @@ import '../domain/session_builder.dart';
 import '../domain/set_tracking.dart';
 import 'body_common.dart';
 import 'body_labels.dart';
+import 'dumbbell_sheet.dart';
 import '../domain/journey_v2/clinical_rules.dart';
 import '../domain/journey_v2/engine.dart';
 import '../domain/journey_v2/readiness.dart';
@@ -117,6 +118,13 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
       await progress.setExercisePrefs(prefsAfterSwap(progress.exercisePrefs, it.exercise, o.exercise, c.scope, DateTime.now()));
     }
     setState(() => _ops.add((key, o.exercise.id)));
+  }
+
+  /// Dambıllı ilk antrenmanda bir kez sorulur; yanıtlanmadan da başlanabilir.
+  Future<void> _askDumbbells(String lang) async {
+    final profile = context.read<BodyProfile>();
+    final v = await showDumbbellSheet(context, lang: lang, selected: usedDumbbells(context));
+    if (v != null) await profile.setDumbbells(v);
   }
 
   /// "Geçen sefer: 10 kg × 12 · 12 · 9".
@@ -314,6 +322,23 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                   const SizedBox(height: 20),
                   ReadinessRow(today: _today, gear: context.watch<BodyProfile>().equipment, onChanged: (r) => setState(() => _today = r)),
                 ],
+                if (js != null &&
+                    !blocked &&
+                    context.watch<BodyProfile>().dumbbells == null &&
+                    s.items.any((i) => i.exercise.equipment.contains(Equipment.dumbbell))) ...[
+                  const SizedBox(height: 12),
+                  EvSheetOption(
+                    icon: Icons.fitness_center_rounded,
+                    title: 'ev.load.ownAsk'.tr(),
+                    subtitle: 'ev.load.ownWhy'.tr(),
+                    trailing: IconButton(
+                      tooltip: 'ev.common.close'.tr(),
+                      icon: const Icon(Icons.close_rounded, color: GlassColors.textSoft, size: 22),
+                      onPressed: () => context.read<BodyProfile>().setDumbbells(const []),
+                    ),
+                    onTap: () => _askDumbbells(lang),
+                  ),
+                ],
                 if (!locked && withCoach) ...[const SizedBox(height: 12), _CameraLine(session: s, allowance: coachText)],
                 if (js != null && !blocked && js.notes.isNotEmpty) ...[const SizedBox(height: 10), JourneyNotesCard(notes: js.notes)],
                 // Motor önceki seanslara göre gerçekten basamak değiştirdiyse (yalnız o zaman).
@@ -343,7 +368,7 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                                 : switch (js?.infoFor(it.exercise.id)?.levelChange ?? 0) {
                                   > 0 => 'ev.v2.levelUp'.tr(),
                                   < 0 => 'ev.v2.levelDown'.tr(),
-                                  _ => userEndsSet(it) ? _lastTime(progress, it.exercise.id, lang) : null,
+                                  _ => styleCue(it.exercise, it.dosage.style) ?? (userEndsSet(it) ? _lastTime(progress, it.exercise.id, lang) : null),
                                 },
                         trailingText: _dose(it),
                         trailing:
