@@ -67,12 +67,12 @@ Hiçbiri uygulanmadı.
 
 ### İlerleme kuralları (fizyoterapist)
 
-İ1–İ5 uygulandı (aşağıda, `docs/journey/V2_DECISIONS.md` K-25, K-33, K-40, K-41). Uygularken çıkan iki konu:
+İ1–İ6 uygulandı (aşağıda, `docs/journey/V2_DECISIONS.md` K-25, K-30, K-33, K-40, K-41). Kalan:
 
 | # | Konu | Bugün | Öneri |
 |---|---|---|---|
-| İ6 | "Zordu" cevabı | Bütün tekrarları tamamlasa da başarısız sayılır: art arda iki kez olursa hedef ve hareket geriler, son 6 antrenmanın yarısı "zordu" ise hafif hafta gelir | Tekrarları tamamlayana gerileme olmasın, hedef aynı kalsın; hafif hafta yalnız tekrarlar da eksik kalırsa gelsin |
-| İ7 | Yeni başlayan dambıllı kişi | Göğüs ve bacakta hâlâ şınav ve ağırlıksız lunge ile ilerler; `dumbbell_floor_press` ve `dumbbell_split_squat` hiç gelmez | Aynı basamakta dambıllısı varsa ona geçsin |
+| İ7 | "Düzenli egzersiz yapıyorum" + haftada 1–2 gün | Yeni başlayan gibi başlar (dizüstü şınav, sandalyeye squat); şınava 2., goblet squat'a 3. haftada gelir. 3 gün ve üstünde ilk günden sporcu programı gelir | 1–2 gün diyen de sporcu seviyesinden başlasın; "neredeyse hiç" diyen bugünkü gibi kalsın |
+| İ8 | Ekipmansız squat'ın sonu | En zor squat Tempo Squat; düzenli çalışan 8–11. haftada üst sınıra varır, sonrası yalnız lunge ve tek bacak hareketleriyle sürer | İçeriğe daha zor bir ekipmansız squat eklenebilir |
 
 ### Klinik (fizyoterapist)
 
@@ -135,6 +135,7 @@ Hiçbiri uygulanmadı.
 - [x] Ağırlık tavsiyesi ("bir üst ağırlığı dene") artık doğru günde, setten önce görünür; önceden seans bitince çıkıyordu
 - [x] Üst vücut gününün fotoğrafı şınav fotoğrafı
 - [x] İlerleme kuralları (İ1–İ5): fazlasını yapan yaptığı sayıdan sürer, "kolaydı" artışı iki katına çıkarır, hazır olan zor harekete beklemeden geçer, daha zoru olmayan harekette 20 tekrar → 3 saniyede iniş → 1 saniye bekleme, "Bugün 12 kg ile dene"
+- [x] "Zordu" ve "Kolaydı" (İ6): zordu diyenin sonraki hedefi bir tık iner, kolaydı diyenin bir tık çıkar. Birkaç "zordu" artık hareketi birden değiştirmez ve hafif hafta başlatmaz; dambıllıda önce ağırlık hafifler
 - [x] Evdeki dambıllar bir kez sorulur (önizlemede ve ekipman adımında); antrenmanda kullanılan yeni ağırlık listeye eklenir
 - [x] Hata: hafif haftada ve süreye sığmayan günde hedef en başa dönüyordu; kişi aylarca aynı yerde kalabiliyordu. Artık kaldığı yerden sürer, süre dolarsa tekrar değil set azalır
 
