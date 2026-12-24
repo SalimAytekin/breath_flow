@@ -67,15 +67,12 @@ Hiçbiri uygulanmadı.
 
 ### İlerleme kuralları (fizyoterapist)
 
-Gerçek tekrar ve kilo artık kaydediliyor; motorun ilerleme kuralları değişmedi. Öneriler:
+İ1–İ5 uygulandı (aşağıda, `docs/journey/V2_DECISIONS.md` K-25, K-33, K-40, K-41). Uygularken çıkan iki konu:
 
 | # | Konu | Bugün | Öneri |
 |---|---|---|---|
-| İ1 | Hedeften fazlasını yapan | Sonraki hedef yine 1–2 tekrar artar | Hedef, yaptığı sayıdan başlasın (hareketin üst sınırını geçmeden) |
-| İ2 | "Kolaydı" cevabı | "Tam kararındaydı" ile aynı; hiçbir şeyi değiştirmez | Hedefi tamamladıysa artış iki katı olsun; tek başına seviye atlatmasın |
-| İ3 | Ekipmansız zor harekete geçiş | Hazır olsa da programın sonraki dönemini bekler | Harekete hazır olan beklemeden geçsin; ilk 4 hafta yeni başlayan, 14 gün içinde ağrı ve temkinli mod hariç |
-| İ4 | Daha zoru olmayan hareketler (yavaş squat, tek bacak köprü, sandalye dips, havluyla çekiş, eğilme) | Üst sınırda takılır; bazen bir set eklenir | Sırayla: 20 tekrara kadar, sonra 3 saniyede iniş, sonra altta 1 saniye bekleme |
-| İ5 | Dambıl kilosu | "Bir üst ağırlığı dene" der, kaç kilo olduğunu bilmez | Evdeki dambıllar bir kez sorulsun; "Bugün 12 kg ile dene" desin, tekrar aralığın altından başlasın |
+| İ6 | "Zordu" cevabı | Bütün tekrarları tamamlasa da başarısız sayılır: art arda iki kez olursa hedef ve hareket geriler, son 6 antrenmanın yarısı "zordu" ise hafif hafta gelir | Tekrarları tamamlayana gerileme olmasın, hedef aynı kalsın; hafif hafta yalnız tekrarlar da eksik kalırsa gelsin |
+| İ7 | Yeni başlayan dambıllı kişi | Göğüs ve bacakta hâlâ şınav ve ağırlıksız lunge ile ilerler; `dumbbell_floor_press` ve `dumbbell_split_squat` hiç gelmez | Aynı basamakta dambıllısı varsa ona geçsin |
 
 ### Klinik (fizyoterapist)
 
@@ -137,6 +134,9 @@ Gerçek tekrar ve kilo artık kaydediliyor; motorun ilerleme kuralları değişm
 - [x] Gerçek takip, bütün antrenmanlarda: ana hareketlerde seti kişi bitirir, yaptığı tekrar ve kilo set set yazılır, "Geçen sefer" gösterilir; eski kayıtlar olduğu gibi okunur
 - [x] Ağırlık tavsiyesi ("bir üst ağırlığı dene") artık doğru günde, setten önce görünür; önceden seans bitince çıkıyordu
 - [x] Üst vücut gününün fotoğrafı şınav fotoğrafı
+- [x] İlerleme kuralları (İ1–İ5): fazlasını yapan yaptığı sayıdan sürer, "kolaydı" artışı iki katına çıkarır, hazır olan zor harekete beklemeden geçer, daha zoru olmayan harekette 20 tekrar → 3 saniyede iniş → 1 saniye bekleme, "Bugün 12 kg ile dene"
+- [x] Evdeki dambıllar bir kez sorulur (önizlemede ve ekipman adımında); antrenmanda kullanılan yeni ağırlık listeye eklenir
+- [x] Hata: hafif haftada ve süreye sığmayan günde hedef en başa dönüyordu; kişi aylarca aynı yerde kalabiliyordu. Artık kaldığı yerden sürer, süre dolarsa tekrar değil set azalır
 
 **23 Aralık 2026**
 - [x] Onaylanan 87 Türkçe hareket adı; eski adlarla arama sürüyor
