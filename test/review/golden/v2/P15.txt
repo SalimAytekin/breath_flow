@@ -57,9 +57,9 @@ P15 · Masa başı, duruş, bel hassas, sandalye + mat
   #10
     Boyun, göğüs kafesi ve core · hf 3 gün 2
     ısınma: thoracic_extension_chair(L1 1x8tk r5), open_book(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)
-    ana: towel_pull_apart(L1 2x10tk r45 primary), scapular_retraction(L1 2x12tk r45 secondary), incline_plank(L1 2x30sn r30 core), chin_tuck(L1 1x10tk r10 mobility), cat_cow(L1 1x10tk r10 mobility)
+    ana: towel_pull_apart(L1 2x10tk r45 primary), scapular_retraction(L1 2x12tk r45 secondary), incline_plank(L1 2x30sn r30 core), chin_tuck(L1 1x10tk r10 mobility), cat_cow(L1 1x10tk r10 mobility), arm_circles(L1 1x30sn r10 mobility)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5), doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 14.5 dk · notlar: v2.note.short(14)
+    süre ≈ 15.2 dk · notlar: v2.note.short(15)
   #11
     Tüm vücut (bacak, göğüs ve sırt) · hf 3 gün 3
     ısınma: pelvic_tilt(L1 1x12tk r5), hip_hinge_drill(L1 1x10tk r5), incline_mountain_climber(L1 1x30sn r5)

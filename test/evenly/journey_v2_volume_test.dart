@@ -70,12 +70,19 @@ void main() {
       }
     });
 
-    test('diz rehabilitasyonu aktivasyonları yalnız diz hassasiyetinde ya da C0', () {
+    test('diz rehabilitasyonu aktivasyonları yalnız diz hassasiyetinde', () {
       const regular = JourneyUser(goals: [Goal.buildMuscle], experience: Experience.regular, activeDays: 3, minutes: 45, daysPerWeek: 4, equipment: {Equipment.dumbbell});
       for (var i = 0; i < 12; i++) {
         final s = eng.session(regular, JourneyHistory.empty, i, now: start);
         for (final it in s.built.items) {
           expect(rehabFamilies.contains(it.exercise.family), isFalse, reason: '#$i ${it.exercise.id}');
+        }
+      }
+      const fresh = JourneyUser(goals: [Goal.loseWeight], experience: Experience.newcomer, minutes: 30, daysPerWeek: 4, equipment: {Equipment.mat});
+      for (var i = 0; i < 12; i++) {
+        final s = eng.session(fresh, JourneyHistory.empty, i, now: start);
+        for (final it in s.built.items) {
+          expect(rehabFamilies.contains(it.exercise.family), isFalse, reason: 'yeni #$i ${it.exercise.id}');
         }
       }
     });

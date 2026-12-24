@@ -28,8 +28,9 @@ class Capacity {
       // Yeni başlayan: aktifse hacim artar, beceri seviyesi 1 kalır.
       Experience.newcomer => Capacity(const [Tier.c0, Tier.c1, Tier.c2][active], 1),
       Experience.returning => Capacity(const [Tier.c1, Tier.c2, Tier.c2][active], 1),
+      // Haftada 1–2 gün de olsa düzenli çalışan sporcu hareketlerinden başlar (K-42).
       // "Düzenli" ama hareketsiz: çelişki, bir kademe aşağı (eskiden düzenliydi).
-      Experience.regular => Capacity(const [Tier.c2, Tier.c2, Tier.c3][active], active == 2 ? 2 : 1),
+      Experience.regular => Capacity(const [Tier.c2, Tier.c2, Tier.c3][active], active >= 1 ? 2 : 1),
     };
   }
 }

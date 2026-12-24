@@ -58,6 +58,10 @@ class ClinicalRules {
   /// Altında kalan seansta açıklama notu gösterilir.
   static const durationLowerShare = 0.8;
 
+  // ── K-43: bitiriş bölümü. Hiç hareket etmeyenin Temel fazında, muhafazakâr modda ve
+  // toparlanma gününde seçilen sürenin bu kadarı yeter; diğerlerinde [durationLowerShare].
+  static const gentleFillShare = 0.6, recoveryFillShare = 0.5;
+
   // ── K-25: ilerleme için en az maruziyet (aileye göre) ──
   static const minExposuresIsolation = 3;
   static const minExposuresBodyweight = 4;

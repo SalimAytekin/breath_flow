@@ -8,10 +8,10 @@ P17 · Yeniden başlayan, kilo + kas, diz ve bel hassas, dambıl
     süre ≈ 24.5 dk
   #2
     Tüm vücut kuvvet devresi · hf 1 gün 2
-    ısınma: hip_hinge_drill(L1 1x10tk r5), arm_circles(L1 1x30sn r5), march_in_place(L1 1x40sn r5)
-    ana: supported_partial_squat(L1 3x15tk r15 primary), knee_push_up(L1 3x15tk r15 primary), shadow_boxing(L1 3x30sn r30 conditioning), dumbbell_glute_bridge(L1 2x16tk r15 primary), prone_elbow_row(L1 3x15tk r15 primary), wall_plank(L1 2x20sn r30 core), step_jack(L1 3x30sn r30 conditioning)
-    soğuma: childs_pose(L1 1x45sn r5), calf_stretch(L1 1x30sn/t r5)
-    süre ≈ 23.4 dk · notlar: v2.note.short(23)
+    ısınma: hip_hinge_drill(L1 1x10tk r5), march_in_place(L1 1x40sn r5)
+    ana: supported_partial_squat(L1 3x15tk r15 primary), knee_push_up(L1 3x15tk r15 primary), shadow_boxing(L1 3x30sn r30 conditioning), dumbbell_glute_bridge(L1 2x16tk r15 primary), prone_elbow_row(L1 3x15tk r15 primary), wall_plank(L1 2x20sn r30 core), step_jack(L1 3x30sn r30 conditioning), standing_side_crunch(L1 2x13tk/t r30 core)
+    soğuma: calf_stretch(L1 1x30sn/t r5)
+    süre ≈ 25.5 dk
   #3
     Tüm vücut (bacak, sırt ve omuz) · hf 1 gün 3
     ısınma: hip_circles(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)

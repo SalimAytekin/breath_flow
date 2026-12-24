@@ -97,7 +97,7 @@ Set<String> _usedKeys() {
     }.toList(),
     // V2 motorunun not anahtarları (JourneyNote.key)
     'ev.': [
-      for (final k in ['conservative', 'deload', 'adaptiveDeload', 'comeback', 'lowEnergy', 'slotSkipped', 'goalsTrimmed', 'shortened', 'limitedTime', 'short', 'screeningBlocked', 'volumeLimited', 'volumeLimitedDays', 'screeningMissing'])
+      for (final k in ['conservative', 'deload', 'adaptiveDeload', 'comeback', 'lowEnergy', 'slotSkipped', 'goalsTrimmed', 'shortened', 'limitedTime', 'short', 'screeningBlocked', 'volumeLimited', 'volumeLimitedGear', 'volumeLimitedDays', 'screeningMissing'])
         'v2.note.$k'
     ],
     // sekme ve kamera tanıtımları: ev_intros.dart içindeki _t('…') çağrıları

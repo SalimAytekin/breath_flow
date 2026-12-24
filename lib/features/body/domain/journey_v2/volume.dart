@@ -131,7 +131,7 @@ Set<String> dayGroups(DayType t) => switch (t) {
       _ => const {},
     };
 
-/// Diz rehabilitasyonuna özgü aktivasyon aileleri (yalnız diz hassasiyeti, C0, muhafazakâr).
+/// Diz rehabilitasyonuna özgü aktivasyon aileleri (yalnız diz hassasiyeti, muhafazakâr).
 const rehabFamilies = {'knee_extension', 'straight_leg_raise'};
 
 /// Çok eklemli kalıplar (hacim dengesinde eklenen hareket "ikincil" rolüyle dozlanır).

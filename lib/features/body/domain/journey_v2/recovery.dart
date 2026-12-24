@@ -1,6 +1,7 @@
 /// Ara verme, uyarlanabilir toparlanma ve kontrol testi kapısı (plan §4.10; K-28–K-31).
 library;
 
+import '../../../../core/calendar.dart';
 import '../checkpoint.dart';
 import 'capacity.dart';
 import 'clinical_rules.dart';
@@ -23,8 +24,6 @@ class RecoveryState {
   const RecoveryState({this.weekOffset = 0, this.volumeFactor = 1, this.levelShift = 0, this.deload = false, this.adaptiveDeload = false, this.gapDays = 0});
 }
 
-int _days(DateTime a, DateTime b) => DateTime(b.year, b.month, b.day).difference(DateTime(a.year, a.month, a.day)).inDays;
-
 /// [index] bu seansın yolculuk sırası, [perWeek] haftalık seans sayısı.
 RecoveryState recoveryFor({
   required JourneyHistory h,
@@ -40,7 +39,7 @@ RecoveryState recoveryFor({
   var lastGap = 0;
   var lastGapAt = -1; // aradan sonraki ilk seansın sırası
   for (var i = 1; i < dates.length; i++) {
-    final g = _days(dates[i - 1], dates[i]);
+    final g = daysBetween(dates[i - 1], dates[i]);
     if (g >= ClinicalRules.gapLong) {
       offset += 2;
     } else if (g >= ClinicalRules.gapMedium) {

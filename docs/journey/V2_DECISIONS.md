@@ -1,6 +1,6 @@
 # Exercise Journey V2 — Karar kaydı
 
-> `EXERCISE_JOURNEY_V2_PLAN.md`'nin onaylı hâline yapılan değişiklikler ve plan §9'daki K-01…K-39 ve sonradan eklenen K-40, K-41 için **uygulanan** varsayılanlar.
+> `EXERCISE_JOURNEY_V2_PLAN.md`'nin onaylı hâline yapılan değişiklikler ve plan §9'daki K-01…K-39 ve sonradan eklenen K-40…K-44 için **uygulanan** varsayılanlar.
 > Evenly bir wellness/fitness uygulamasıdır; rehabilitasyon ya da tedavi uygulaması değildir. Hassasiyet kuralları **muhafazakâr uygunluk tercihleridir**, tedavi protokolü değildir.
 > Kodda tek kaynak: `lib/features/body/domain/journey_v2/clinical_rules.dart`.
 
@@ -89,6 +89,9 @@ Bu bulgular "katı tekrar → set → yük sırası" yerine **esnek progresyon**
 | K-39 | Diz hassasiyetinde squat/sumo/skater: K-19 | — |
 | K-40 | Daha zor basamağı ya da uygun ağırlığı kalmayan ana ve yardımcı harekette sıra: tekrar 20'ye kadar (her taraf ayrıysa 15; hareketin kendi dozunun en çok iki katı) → 3 saniyede iniş → iniş ve 1 saniye bekleme. Her biçim aralığın altından başlar; iki kez ağır gelirse önceki biçime dönülür. Core, süreli, darbeli ve zaten yavaş (≥6 sn) hareketlerde ve muhafazakâr modda uygulanmaz (core'da yalnız tekrar uzar) | Fizyoterapist onayı, 24 Aralık 2026 |
 | K-41 | Hazır olan (K-25) fazın seviye tavanını beklemeden kendi ailesinde bir basamak çıkar ve orada kalır. Hariç: yeni başlayanın ilk 4 haftası, son 14 günde ağrı bildirimi, uzun ara dönüşü, muhafazakâr mod. Güvenlik elemesi (K-19 vb.) her zaman önce gelir | Fizyoterapist onayı, 24 Aralık 2026 |
+| K-42 | "Düzenli egzersiz yapıyorum" + haftada 1–2 gün: sporcu kademesinden (C2) başlar; "neredeyse hiç" diyen önceki gibi. Hiç hareket etmeyenin ilk haftalarında quad set ve düz bacak kaldırma yalnız diz hassasiyetinde ya da muhafazakâr modda gelir | Kullanıcının verdiği yetkiyle, 25 Aralık 2026; fizyoterapist gözden geçirecek |
+| K-43 | Bitiriş bölümü: haftalık kas hacmi sınıra dayandığı için seans, seçilen sürenin %80'ine varmıyorsa kalan süre gövde, sıçramasız tempo ve esneme ile dolar (hedefe göre sıra; kas hedefinde önce kol, omuz yanı ve baldıra birer set). Hiç hareket etmeyenin Temel fazında ve muhafazakâr modda %60, toparlanma gününde %50 yeter. Son seansları zor bulana eklenmez; süre aşılırsa ilk bu bölüm kısalır; ilerleme testine ve haftalık yapı tahminine girmez | Kullanıcının verdiği yetkiyle, 25 Aralık 2026; fizyoterapist gözden geçirecek |
+| K-44 | Yolculuk sonraki seansa yalnız seansın en az yarısı yapıldıysa geçer; daha azı yarım seans olarak geçmişe yazılır ve aynı seans yeniden gelir | Kullanıcının verdiği yetkiyle, 25 Aralık 2026 |
 
 ## Bayraklar (varsayılanlar)
 
@@ -130,7 +133,7 @@ Kod: `lib/features/body/domain/journey_v2/` (`v2_engine.dart`, `day_types.dart`,
 ## Uygulama notları (A5–A11)
 
 - Yeni yolculuklar `journey.engine = v2` ile başlar; bayrağı olmayan (devam eden) yolculuklar V1'de kalır.
-- Hareket kaydı (`xlog`, 600 sınırı) ve tercihler (`xprefs`) hesap yedeğine gider; rahatsızlık işareti ve tarama sonucu yalnızca cihazda kalır, geri yüklemede korunur.
+- Hareket kaydı (`xlog`, 2000 sınırı) ve tercihler (`xprefs`) hesap yedeğine gider; rahatsızlık işareti ve tarama sonucu yalnızca cihazda kalır, geri yüklemede korunur.
 - Tarama: ciddi cevap → onay beyanına kadar seans yok; beyan sonrası ve diğer evetlerde muhafazakâr mod. Soru cevapları saklanmaz.
 - Seans içi ağrı: ciddi belirti → seans güvenlik mesajıyla biter; olağan → başka aileden, daha zor olmayan alternatif ya da çıkarma.
 - Değiştirme: ilk 5 + tümü; kapsamlar bugün / tercih / daha sık / çıkar; atla; sıfırla. Doz yeni harekete göre yeniden hesaplanır ve süre sınırına sığdırılır.

@@ -67,11 +67,11 @@ Hiçbiri uygulanmadı.
 
 ### İlerleme kuralları (fizyoterapist)
 
-İ1–İ6 uygulandı (aşağıda, `docs/journey/V2_DECISIONS.md` K-25, K-30, K-33, K-40, K-41). Kalan:
+İ1–İ7 uygulandı (aşağıda, `docs/journey/V2_DECISIONS.md` K-25, K-30, K-33, K-40…K-44). Kalan:
 
 | # | Konu | Bugün | Öneri |
 |---|---|---|---|
-| İ7 | "Düzenli egzersiz yapıyorum" + haftada 1–2 gün | Yeni başlayan gibi başlar (dizüstü şınav, sandalyeye squat); şınava 2., goblet squat'a 3. haftada gelir. 3 gün ve üstünde ilk günden sporcu programı gelir | 1–2 gün diyen de sporcu seviyesinden başlasın; "neredeyse hiç" diyen bugünkü gibi kalsın |
+| İ9 | Gece yetkisiyle eklenen K-42 ve K-43 | Uygulanıyor | Bir kez gözden geçir: 1–2 gün düzenli çalışan sporcu kademesinden başlıyor; kısa kalan seans gövde, tempo ve esneme ile doluyor |
 | İ8 | Ekipmansız squat'ın sonu | En zor squat Tempo Squat; düzenli çalışan 8–11. haftada üst sınıra varır, sonrası yalnız lunge ve tek bacak hareketleriyle sürer | İçeriğe daha zor bir ekipmansız squat eklenebilir |
 
 ### Klinik (fizyoterapist)

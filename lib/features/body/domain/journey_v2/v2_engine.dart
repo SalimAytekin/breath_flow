@@ -356,14 +356,16 @@ class V2JourneyEngine implements JourneyEngine {
     if (hardHeavy) freshLevel = 1;
 
     const compoundRole = {Role.primary, Role.secondary};
-    // Diz rehabilitasyon tarzı aktivasyonlar yalnız diz hassasiyetinde, C0'da ya da muhafazakâr modda.
-    final rehabOk = prefs.contains(MovementPreference.kneeFriendly) || cap.tier == Tier.c0 || cap.conservative;
+    // Diz rehabilitasyon tarzı aktivasyonlar yalnız diz hassasiyetinde ya da muhafazakâr modda (K-19).
+    final rehabOk = prefs.contains(MovementPreference.kneeFriendly) || cap.conservative;
     final usedFam = <String>{};
     final usedIds = <String>{};
     final moreOftenFams = {for (final id in h.prefs.moreOften) if (exercises[id]?.family != null) exercises[id]!.family!};
 
+    var finishing = false; // kas hedefinin bitiriş bölümü: sıçramalı hareket yok (K-43)
     bool fits(Exercise e, SlotV2 s, {bool anyPattern = false, String? allow}) =>
         el.safe(e) &&
+        !(finishing && e.highImpact) &&
         e.level <= capOf(e.family) &&
         (e.id == allow || !usedIds.contains(e.id)) &&
         (anyPattern || s.patterns.contains(e.pattern)) &&
@@ -821,11 +823,68 @@ class V2JourneyEngine implements JourneyEngine {
     }
     // Ek set: Temel fazda yalnızca deneyimli kademelerde (C2–C3), K-23.
     if (dur() < lower && (phaseIdx > 0 || cap.tier.index >= Tier.c2.index) && !cap.conservative && !t.light) {
-      for (final p in [...picks.where((p) => compoundRole.contains(p.slot.role))]) {
+      // Kas hedefinde kol, omuz yanı ve baldır da payını alır; diğerlerinde yalnız ana hareketler.
+      final grow = [
+        ...picks.where((p) => compoundRole.contains(p.slot.role)),
+        if (u.primary == Goal.buildMuscle && mayAddSets) ...picks.where((p) => p.slot.role == Role.accessory),
+      ];
+      for (final p in grow) {
         if (dur() >= lower || p.sets >= p.dose.sets + 1 || p.sets >= (phaseIdx == 0 ? 3 : 4) || !fitsMax(p.base, 1)) continue;
         p.sets++;
         if (dur() > limit) p.sets--;
       }
+    }
+    // Bitiriş bölümü (K-43): kas hacmi haftalık sınıra dayandığı için boş kalan süre,
+    // kasa yük bindirmeyen işle dolar: gövde, tempolu hareket, esneme. 45 dakika seçene
+    // 15 dakikalık seans gelmez. Hiç hareket etmeyenin ilk haftaları ve toparlanma günü
+    // bilerek kısadır.
+    final fillTo = type == DayType.recovery
+        ? minutes * 60 * ClinicalRules.recoveryFillShare
+        : cap.conservative || (phaseIdx == 0 && cap.tier == Tier.c0)
+            ? minutes * 60 * ClinicalRules.gentleFillShare
+            : lower;
+    // Son seansları zor bulana ekleme yapılmaz; haftanın yapı tahminine girmez.
+    if (balance && !hardHeavy && dur() < fillTo) {
+      const core = SlotV2(Role.core, {MovementPattern.coreAntiExt, MovementPattern.coreAntiRot, MovementPattern.coreFlex}, optional: true);
+      const cardio = SlotV2(Role.conditioning, {MovementPattern.cardio}, optional: true);
+      const steady = SlotV2(Role.skill, {MovementPattern.balance}, optional: true);
+      final move = SlotV2(Role.mobility, const {MovementPattern.mobility}, areas: t.warmAreas, optional: true);
+      final stretch = SlotV2(Role.flexibility, const {MovementPattern.flexibility}, areas: t.coolAreas, optional: true);
+      final gentle = t.light || cap.conservative;
+      final finish = gentle
+          ? [move, stretch, steady, stretch, move, stretch, move]
+          : switch (u.primary) {
+              Goal.loseWeight || Goal.conditioning => [cardio, core, cardio, core, cardio],
+              Goal.buildMuscle => [core, cardio, core, cardio, stretch, move, stretch],
+              Goal.posture || Goal.flexibility || Goal.balance => [core, move, steady, cardio, stretch, cardio],
+            };
+      final most = maxMain + (gentle ? 3 : 1);
+      finishing = u.primary == Goal.buildMuscle;
+      for (var i = 0; i < finish.length && dur() < fillTo && picks.length < most; i++) {
+        final p = fill(finish[i], 3, day + i + 13, finisherRank);
+        if (p == null) continue;
+        picks.add(p);
+        if (dur() > limit || !fitsMax(p.base, 0)) dropPick(p);
+      }
+      int mostSets(_Pick p) => switch (p.slot.role) {
+            Role.conditioning => u.primary == Goal.buildMuscle ? 3 : (cap.tier.index >= Tier.c2.index ? 5 : 4),
+            Role.core || Role.skill => 3,
+            Role.mobility || Role.flexibility => gentle && type != DayType.recovery ? 3 : 2,
+            _ => 0,
+          };
+      for (var more = true; more && dur() < fillTo;) {
+        more = false;
+        for (final p in picks) {
+          if (dur() >= fillTo || p.sets >= mostSets(p) || !fitsMax(p.base, 1)) continue;
+          p.sets++;
+          if (dur() > limit) {
+            p.sets--;
+          } else {
+            more = true;
+          }
+        }
+      }
+      finishing = false;
     }
     // Hâlâ kısaysa ısınma ve soğuma birer hareket uzar (dolgu değil, günün bölgesi).
     if (dur() < lower && warmN == warm.length) {
@@ -943,6 +1002,14 @@ class V2JourneyEngine implements JourneyEngine {
       return true;
     }
 
+    // Bitiriş bölümü her şeyden önce kısalır: ana iş ondan yer kaybetmez.
+    while (dur() > limit) {
+      if (cutSet((p) => p.rank == finisherRank && p.sets > 2)) continue;
+      final p = lastWhere((p) => p.rank == finisherRank);
+      if (p == null) break;
+      dropPick(p);
+      infos.removeWhere((i) => i.exerciseId == p.base.id);
+    }
     while (dur() > limit && cutSet((p) => extraSet.remove(p))) {}
     while (dur() > limit &&
         cutSet((p) {
@@ -998,8 +1065,12 @@ class V2JourneyEngine implements JourneyEngine {
       // Kullanıcının yapabileceği bir şey yoksa not gösterilmez: profildeki süre
       // zaten en uzun seçenekteyse yalnız gün eklemesi önerilir; gün de en
       // fazlaysa not hiç çıkmaz (eylemsiz uyarı kafa karıştırır).
+      // Seans zaten süresini doldurmuyorsa eksik olan süre değil ekipmandır (K-43).
       final moreTime = u.minutes < maxProfileMinutes, moreDays = perWeek < 6;
-      if (low.isNotEmpty && (moreTime || moreDays)) notes.add(JourneyNote(moreTime ? 'v2.note.volumeLimited' : 'v2.note.volumeLimitedDays', low));
+      final spare = SessionBuilder.durationOf(items(picks)) < lower;
+      if (low.isNotEmpty && spare) {
+        if (!hasLoadedGear) notes.add(JourneyNote('v2.note.volumeLimitedGear', low));
+      } else if (low.isNotEmpty && (moreTime || moreDays)) notes.add(JourneyNote(moreTime ? 'v2.note.volumeLimited' : 'v2.note.volumeLimitedDays', low));
     }
     final built = BuiltSession(programId: 'journey', sessionIndex: index, title: dayTypeNames[type]!, items: items(picks));
     if (built.totalSeconds < lower && notes.isEmpty) notes.add(JourneyNote('v2.note.short', ['${(built.totalSeconds / 60).round()}']));
@@ -1135,6 +1206,9 @@ class V2JourneyEngine implements JourneyEngine {
 
   /// K-20: beceri → ana → ikincil → kondisyon → yardımcı → core → mobilite → esneme.
   /// Devre günlerinde şablon sırası korunur (dönüşümlü kas grupları).
+  /// Bitiriş bölümü yuvalarının (K-43) kesme sırası.
+  static const finisherRank = 7;
+
   static List<_Pick> _ordered(List<_Pick> main, bool circuit) {
     if (circuit) return main;
     const rank = {
@@ -1148,6 +1222,8 @@ class V2JourneyEngine implements JourneyEngine {
       Role.flexibility: 7,
     };
     final idx = {for (var i = 0; i < main.length; i++) main[i]: i};
-    return [...main]..sort((a, b) => rank[a.slot.role] != rank[b.slot.role] ? rank[a.slot.role]!.compareTo(rank[b.slot.role]!) : idx[a]!.compareTo(idx[b]!));
+    // Bitiriş bölümünün temposu kuvvetin arasına girmez: gövdeden sonra gelir.
+    double at(_Pick p) => p.rank == finisherRank && p.slot.role == Role.conditioning ? 5.5 : rank[p.slot.role]!.toDouble();
+    return [...main]..sort((a, b) => at(a) != at(b) ? at(a).compareTo(at(b)) : idx[a]!.compareTo(idx[b]!));
   }
 }
