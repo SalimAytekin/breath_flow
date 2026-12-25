@@ -58,6 +58,10 @@ hesabını yapmaz.
   yapılan en iyi set gösterilir. Kişi adın hemen altında başlar (`PlayerPicture.stillTop`).
 - Hareket satırı "8 → 14 kg" yazar; dokununca `MoveScreen`: ağırlık ve tekrar ayrı
   çizilir, bütün setler görünür, amber set o güne kadarki en iyisidir.
+- Gelişim fotoğrafları (`progress/photos/`): İlerleme'nin son grubunda bir satır. Ayda bir
+  yeter; bir ay dolmadan çekim düğmesi öne çıkmaz. Çekimde kişi uzaktadır: sayı büyük
+  yazılır ve söylenir, aynı duruşun son fotoğrafı üstte soluk durur. Örnek duruşlar
+  uygulamanın kendi stüdyo kareleridir. "Yalnız bu telefonda" yazısı hep görünür.
 - Kaslar (`MuscleGrid`) yalnız yapılan seti gösterir, hedef çizgisi yoktur: planına uyan
   kişi geride görünmesin (YAPILACAKLAR İ10).
 - Kilo kartında büyük sayı son tartıdır; çizgi ve haftalık değişim ortalamadan gelir.

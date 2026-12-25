@@ -14,6 +14,7 @@ Tek liste budur; öncelik sırasıyla. Son güncelleme: 25 Aralık 2026, dal `fe
 | 5 | **Egzersiz onayı.** 86 hareket onaysız. Onaylı 48 hareketin de metni değişti, yeniden okunmalı. Karşılama ve Premium "Fizyoterapist tarafından tasarlandı" diyor | Fizyoterapist | `EXERCISE_CONTENT_AUDIT_FINAL.md`, E2 |
 | 6 | **25 hareketin görselini yenilemek**; önce 6 kritik, sonra 19 orta. Promptlar hazır | Sen + Claude | `EXERCISE_IMAGE_FIXES_FINAL.md` |
 | 7 | **Hukuki metinler ve rızalar** (25 madde) | Hukukçu + sen | `docs/legal/HESAPSIZ_KULLANIM_DEGISIKLIK_RAPORU.md` |
+| 7b | **Gizlilik metnine kamera ve gelişim fotoğrafı cümlesi.** Bugünkü metinde kamera hiç geçmiyor. Öneri: "Kamera koçunun görüntüsü yalnızca telefonunuzda işlenir, kaydedilmez. İsteğe bağlı gelişim fotoğrafları yalnızca telefonunuzda saklanır; hesabınıza, sunucularımıza ya da galerinize gönderilmez, uygulama silinince silinir." | Sen (hukukçuyla) | `assets/legal`, `docs/legal` |
 | 8 | **Analytics ve reklam izni, dönüşüm ölçümü** | Senin kararın | `docs/analytics/REKLAM_VE_DONUSUM_INCELEMESI.md` |
 | 9 | **Gerçek telefon testleri** (aşağıdaki liste) | Sen | bu belge |
 | 10 | **Almanca ve İspanyolca metinler** çevrildi; ağrı ve güvenlik metinlerini o dili bilen bir sağlık uzmanı, kalanını anadili olan biri okumalı | Uzman okuması | `LOCALIZATION_AUDIT.md` |
@@ -24,7 +25,7 @@ Tek liste budur; öncelik sırasıyla. Son güncelleme: 25 Aralık 2026, dal `fe
 |---|---|---|
 | 11 | Apple ile giriş | Developer yeteneği, Firebase sağlayıcısı, paket, hesap silmede belirteç iptali |
 | 12 | Kaldırılan izinlerin Mac'te doğrulanması | Mikrofon ve fotoğraf izinleri ile `image_picker` kalktı (25 Aralık). `pod install` ve derleme Mac'te denenmeli |
-| 13 | iOS derlemesi ve iPhone testi | Mac gerekir. `MediaPipeTasksVision` podu yeni; sorun çıkarırsa Podfile'daki satır silinince uygulama ML Kit ile derlenir |
+| 13 | iOS derlemesi ve iPhone testi | Mac gerekir. Gelişim fotoğrafının kamerası (`EvenlyPhotoCamera.swift`) da yeni, henüz hiç derlenmedi. `MediaPipeTasksVision` podu yeni; sorun çıkarırsa Podfile'daki satır silinince uygulama ML Kit ile derlenir |
 
 ### 3. Yayına engel değil
 
@@ -37,7 +38,6 @@ Tek liste budur; öncelik sırasıyla. Son güncelleme: 25 Aralık 2026, dal `fe
 | 26 | Eski, artık açılmayan ekranların kodu (57 dosya: eski AI fitness, giriş, karşılama, Premium pencereleri) ve yalnız onların kullandığı `lottie`, `animate_do`, `vibration`, `firebase_remote_config` paketleri. Uygulamaya girmiyor; temizlik işi |
 | 22 | Gerçek ara pozlarla hareket animasyonu; 6'dan sonra. Yapay ara kare denendi, önerilmiyor |
 
-| 27 | Gelişim fotoğrafı: ayda bir aynı duruşla, yalnız telefonda, hesaba ve galeriye gitmeden. Kamera zaten var; gizlilik metnine bir cümle gerekir |
 | 28 | Koçun form uyarılarını hareket sayfasında göstermek ("Squat'ta son iki antrenmanda diz içe kaydı"). Önce kameranın gerçek telefonda doğru saydığı görülmeli (O5, O16) |
 | 29 | Bel ölçüsü: kilo sabitken yağ azalmasını gösterir; kilo vermek isteyenler için |
 | 30 | Uyku ve günlük kayıtlarının her açılışta baştan okunması: yalnız değişenler okunursa Firebase okuması küçülür. Kullanıcı sayısı az iken sorun değil |
@@ -145,11 +145,14 @@ Hiçbiri uygulanmadı.
 | O15 | İkisi | Ses çalarken arama gelmesi; kulaklığı çıkarma; Spotify açma | Aramadan sonra sürer; kulaklık ve Spotify'da durur, ekran da "duraklatıldı" der |
 | O16 | İkisi | Kameralı antrenman: her hareket ailesinden en az biri, iki farklı kişi | Sayı doğru; koç üst üste konuşmaz; müzik kısılıp geri açılır |
 | O18 | İkisi | Profil → Kamera koçu · geliştirici: aynı squat, şınav, plank ve bir yer hareketi dört modelle | Kamera köşesinde modelin adı yazar; hangisi doğru saydı, kare hızı ve telefonun ısınması not edilir |
+| O19 | İkisi | Gelişim fotoğrafı: ön ve arka kamerayla çek, sakla, ikinci kez aynı duruşu çek; galeriye bak; telefonu yeniden başlat | Görüntü dik, yazılar ters değil; soluk önceki fotoğraf doğru yönde; galeride yok; yeniden başlatınca duruyor |
+| O20 | İkisi | Gelişim fotoğrafı çek → çıkış → başka hesap → ilk hesap | Başka hesapta görünmez, ilk hesapta geri gelir |
 | O17 | İkisi | Planı düzenle (gün ya da süre) | Hafta ve sonuçlar kalır; yalnız ana hedef değişirse baştan başlar |
 
 ## Tamamlananlar
 
 **25 Aralık 2026**
+- [x] Gelişim fotoğrafı: önden, yandan, arkadan; geri sayımlı ve sesli çekim, önceki fotoğraf üstte soluk durur, ilk ve son hal yan yana ya da kaydırarak. Yalnız telefonda durur, hesaplar arasında karışmaz
 - [x] İlerleme ekranı yenilendi: en çok gelişen hareket (8 → 14 kg), hareket sayfaları, her antrenmanın setleri, kasların haftalık seti, kilonun asıl gidişi; kilo artık 100 gram adımla yazılır
 - [x] MediaPipe Full ve Heavy geliştirici menüsünde; seçilen model artık antrenmanlarda da geçerli; menü release derlemesinde de açılır (sürüme 7 dokunuş)
 - [x] Kamera ve koç: kameranın izlediği 114 hareket üç boyutlu iskelet benzetimiyle tek tek denendi, sayım ve form kuralları düzeltildi; kamera açılmazsa ya da kişi görünmezse antrenman beklemeden sürer; koç üst üste konuşmaz

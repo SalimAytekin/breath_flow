@@ -10,7 +10,8 @@ Durum: kod `feat/journey` dalında. Sürüm `1.1.2+10` (pubspec). Android önce.
    (`docs/PROGRESS.md` §10). Emülatörün kamerası algılama için yetersiz.
 3. **Satın alma:** Play Console'da abonelik ürünleri, test hesabıyla satın alma/geri yükleme denemesi.
 4. **Gizlilik politikası:** reklamsız sürüm metni `breathflow-privacy` reposunda `no-ads` dalında
-   bekliyor; yayınla birlikte canlıya alınmalı. Kamera: görüntüler cihazdan çıkmıyor, bu yazmalı.
+   bekliyor; yayınla birlikte canlıya alınmalı. Kamera: görüntüler cihazdan çıkmıyor, bu yazmalı;
+   gelişim fotoğrafları da yalnız telefonda durur (YAPILACAKLAR 7b).
 5. **Ön plan hizmeti beyanı (yeni, 2026-12-25):** Uygulama içeriği → Ön plan hizmeti izinleri → *Medya oynatma*.
    Kullanım: uyku ve ortam sesleri ekran kapalıyken de çalar. Kısa bir ekran videosu istenir (ses aç → ekranı kilitle → bildirim).
 6. **Play Console formları:** Veri güvenliği (hesap, sağlık/fitness verisi, kilo yalnız cihazda,
