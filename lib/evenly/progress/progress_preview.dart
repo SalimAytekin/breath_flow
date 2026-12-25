@@ -13,7 +13,7 @@ import '../widgets/word_text.dart';
 import 'move_progress.dart' show SparkPainter;
 import 'muscle_grid.dart';
 import 'photos/photos_screen.dart';
-import 'photos/progress_photos.dart';
+import 'photos/progress_photos.dart' show PhotoPose;
 import 'progress_tab.dart' show ProgressTab;
 import 'weight_card.dart';
 
@@ -21,19 +21,8 @@ import 'weight_card.dart';
 /// görür. Örnek sayılar "Örnek" diye işaretlidir ve ekran okuyucuya okunmaz. Kilo ve
 /// ilk fotoğraf antrenman beklemez; kişi onları bugün başlatabilir, başlattığında
 /// örneğin yerine kendi kaydı gelir.
-class ProgressPreview extends StatefulWidget {
+class ProgressPreview extends StatelessWidget {
   const ProgressPreview({super.key});
-
-  @override
-  State<ProgressPreview> createState() => _ProgressPreviewState();
-}
-
-class _ProgressPreviewState extends State<ProgressPreview> {
-  @override
-  void initState() {
-    super.initState();
-    ProgressPhotos.instance.load();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,23 +57,20 @@ class _ProgressPreviewState extends State<ProgressPreview> {
             onAction: () => showWeightSheet(context),
           ),
         if (profile.weightLog.isNotEmpty || ProgressTab.weightRelevant(profile)) const SizedBox(height: 12),
-        ListenableBuilder(
-          listenable: ProgressPhotos.instance,
-          builder: (context, _) => ProgressPhotos.instance.mine.isNotEmpty
-              ? const GlassGroup(dividerInset: 18, children: [PhotosRow()])
-              : _Peek(
-                tagged: false,
-                title: 'ev.progress.peekPhoto'.tr(),
-                note: 'ev.progress.peekPhotoNote'.tr(),
-                example: Row(
-                  children: [
-                    for (final p in PhotoPose.values) ...[if (p != PhotoPose.front) const SizedBox(width: 8), Expanded(child: PosePicture(p, radius: 14))],
-                  ],
-                ),
-                action: 'ev.photo.takeFirst'.tr(),
-                icon: Icons.photo_camera_rounded,
-                onAction: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const PhotosScreen())),
-              ),
+        PhotosOrInvite(
+          empty: _Peek(
+            tagged: false,
+            title: 'ev.progress.peekPhoto'.tr(),
+            note: 'ev.progress.peekPhotoNote'.tr(),
+            example: Row(
+              children: [
+                for (final p in PhotoPose.values) ...[if (p != PhotoPose.front) const SizedBox(width: 8), Expanded(child: PosePicture(p, radius: 14))],
+              ],
+            ),
+            action: 'ev.photo.takeFirst'.tr(),
+            icon: Icons.photo_camera_rounded,
+            onAction: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const PhotosScreen())),
+          ),
         ),
       ],
     );

@@ -79,6 +79,29 @@ class _PhotosRowState extends State<PhotosRow> {
   );
 }
 
+/// Fotoğraf varsa [PhotosRow], henüz yoksa [empty].
+class PhotosOrInvite extends StatefulWidget {
+  final Widget empty;
+  const PhotosOrInvite({super.key, required this.empty});
+
+  @override
+  State<PhotosOrInvite> createState() => _PhotosOrInviteState();
+}
+
+class _PhotosOrInviteState extends State<PhotosOrInvite> {
+  @override
+  void initState() {
+    super.initState();
+    ProgressPhotos.instance.load();
+  }
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: ProgressPhotos.instance,
+    builder: (context, _) => ProgressPhotos.instance.mine.isEmpty ? widget.empty : const GlassGroup(dividerInset: 18, children: [PhotosRow()]),
+  );
+}
+
 /// Gelişim fotoğrafları: seçilen duruşun ilk ve son hali yan yana, altında hepsi.
 class PhotosScreen extends StatefulWidget {
   final PhotoCamera camera;

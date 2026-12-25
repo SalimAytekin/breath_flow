@@ -9,6 +9,7 @@ import 'package:breathe_flow/evenly/progress/history_screen.dart';
 import 'package:breathe_flow/evenly/progress/meadow_guide.dart';
 import 'package:breathe_flow/evenly/progress/progress_growth.dart';
 import 'package:breathe_flow/evenly/progress/photos/photos_screen.dart';
+import 'package:breathe_flow/evenly/progress/photos/progress_photos.dart' show PhotoPose;
 import 'package:breathe_flow/evenly/progress/progress_meadow.dart';
 import 'package:breathe_flow/evenly/progress/progress_preview.dart';
 import 'package:breathe_flow/evenly/shell/evenly_shell.dart';
@@ -303,6 +304,17 @@ void main() {
     expect(find.text('Kilon nereye gidiyor?'), findsNothing);
     expect(find.byType(WeightCard), findsOneWidget);
     expect(find.text('92'), findsOneWidget);
+  });
+
+  testWidgets('ilk fotoğrafını çeken yeni kullanıcı davet yerine kendi satırını görür', (t) async {
+    photoStore([(PhotoPose.front, 0)]);
+    await _pump(t, ProgressCase.fresh);
+    for (var i = 0; i < 20 && find.byType(PhotosRow).evaluate().isEmpty; i++) {
+      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+      await t.pump();
+    }
+    expect(find.byType(PhotosRow), findsOneWidget);
+    expect(find.text('İlk fotoğrafını çek'), findsNothing);
   });
 
   testWidgets('antrenman yapan kullanıcıda örnek kalmaz', (t) async {
