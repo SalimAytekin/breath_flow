@@ -70,7 +70,10 @@ class Phone {
 
   /// Kurulu hatırlatma bildirimi var mı; kaç kez kapatıldı.
   bool reminderSet = false;
-  Phone(this.cloud);
+
+  /// Yalnız o testin izlediği kümeler (ör. gelişim fotoğrafları).
+  final List<AccountScope> extraScopes;
+  Phone(this.cloud, {this.extraScopes = const []});
 
   Future<void> open() async {
     SharedPreferences.setMockInitialValues(prefs);
@@ -97,6 +100,7 @@ class Phone {
         AccountScope(sync: () async {}, clear: () async => {diary.rows = [], diary.clears++}, hasData: () => diary.rows.isNotEmpty),
         AccountScope(sync: sleep.performFullSync, clear: sleep.clearAllDataOnLogout, hasData: () => sleep.sleepEntries.isNotEmpty, ready: () => sleep.ready, key: 'sleep', unsent: () => sleep.unsent, addUnsent: sleep.addUnsent),
         AccountScope(sync: journal.performFullSync, clear: journal.clearAllDataOnLogout, hasData: () => journal.entries.isNotEmpty, ready: () => journal.ready, key: 'journal', unsent: () => journal.unsent, addUnsent: journal.addUnsent),
+        ...extraScopes,
       ],
     );
     await sync.ready;

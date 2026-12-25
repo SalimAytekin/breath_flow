@@ -15,6 +15,10 @@ class AccountScope {
   /// Cihazdaki kopyayı siler.
   final Future<void> Function() clear;
 
+  /// Hesap silinince [clear] yerine çalışır: telefonda o hesap için bekleyen
+  /// kayıtlar da silinir. Yoksa [clear].
+  final Future<void> Function()? erase;
+
   /// Cihazda kişiye ait kayıt var mı.
   final bool Function()? hasData;
 
@@ -26,7 +30,7 @@ class AccountScope {
   final String? key;
   final Map<String, dynamic>? Function()? unsent;
   final Future<void> Function(Map<String, dynamic> kept)? addUnsent;
-  const AccountScope({required this.sync, required this.clear, this.hasData, this.ready, this.key, this.unsent, this.addUnsent});
+  const AccountScope({required this.sync, required this.clear, this.erase, this.hasData, this.ready, this.key, this.unsent, this.addUnsent});
 }
 
 enum AccountPhase {
@@ -263,7 +267,7 @@ class AccountSync extends ChangeNotifier {
     await Future.wait([
       deleted ? backup.onAccountDeleted(_claimed) : (_claimed == null ? backup.clearDevice() : backup.onLogout(_claimed)),
       personal.clear(deleted: deleted),
-      for (final s in scopes) s.clear(),
+      for (final s in scopes) (deleted ? s.erase ?? s.clear : s.clear)(),
     ]);
     if (!deleted) backup.profile.pendingMetricsConsent = consent;
     final p = await SharedPreferences.getInstance();

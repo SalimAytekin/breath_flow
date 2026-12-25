@@ -15,7 +15,8 @@ import 'package:path_provider/path_provider.dart';
 ///   yedekleri). Native: AppDelegate `evenly/device` kanalı.
 ///
 /// Burada tutulanlar: ağrı/rahatsızlık bildirimleri, uygunluk taraması
-/// sonucu, vücut ölçüleri (kilo, boy, doğum yılı, cinsiyet), hesap kasaları, ayrıntılı kamera koçu geçmişi, geliştirici landmark kayıtları.
+/// sonucu, vücut ölçüleri (kilo, boy, doğum yılı, cinsiyet), hesap kasaları, ayrıntılı kamera koçu geçmişi, geliştirici landmark kayıtları, gelişim
+/// fotoğrafları (`progress_photos/`).
 /// SharedPreferences (NSUserDefaults / FlutterSharedPreferences.xml) her iki
 /// platformda yedeğe girdiği için bunlar orada TUTULMAZ.
 ///
@@ -73,6 +74,13 @@ class DeviceOnlyStore {
       if (kDebugMode) debugPrint('DeviceOnlyStore read $name: $e');
       return null;
     }
+  }
+
+  /// Dosya var mı; [readJson] null döndüğünde "hiç yok" ile "okunamadı" ayrılır.
+  static Future<bool> hasJson(String name) async {
+    if (memory != null) return memory!.containsKey('$name.json');
+    final d = await dir();
+    return d != null && File('${d.path}/$name.json').existsSync();
   }
 
   /// [value] null ise dosya silinir. Başarılıysa true.
