@@ -6,10 +6,8 @@ import '../../constants/count_text.dart';
 import '../../features/body/application/body_state.dart';
 import '../../features/body/data/body_content.dart';
 import '../../features/body/domain/body_models.dart' show Goal;
-import '../../features/body/domain/journey_v2/volume.dart' show volumeGroups;
-import '../../features/body/domain/session_builder.dart' show BlockKind;
 import '../../features/body/domain/strength.dart' show weeklyMuscleSets;
-import '../../features/body/ui/body_common.dart' show buildJourneySession, openJourneySession, showWeightSheet;
+import '../../features/body/ui/body_common.dart' show openJourneySession, showWeightSheet;
 import '../../features/body/ui/checkpoint_screen.dart' show dueCheckpointWeek, openCheckpoint;
 import '../../features/body/ui/gains_widgets.dart';
 import '../../features/body/ui/programs_screen.dart';
@@ -18,13 +16,10 @@ import '../glass/evenly_glass.dart';
 import '../shell/evenly_shell.dart';
 import '../widgets/evenly_widgets.dart';
 import '../widgets/glass_header.dart';
-import '../widgets/word_text.dart';
 import 'history_screen.dart';
 import 'meadow_guide.dart';
 import 'move_progress.dart';
 import 'muscle_grid.dart';
-import 'muscle_map.dart';
-import 'muscle_sheet.dart';
 import 'photos/photos_screen.dart';
 import 'progress_growth.dart';
 import 'progress_meadow.dart';
@@ -34,9 +29,8 @@ import 'weight_card.dart';
 
 /// İlerleme, sırasıyla dört soruya cevap verir: güçleniyor muyum (en çok gelişen
 /// hareket ve hareketler), düzenli miyim (çayır), bütün vücudum çalışıyor mu
-/// (kaslar), kilom nereye gidiyor. Yeni kullanıcı boş panolar yerine ilk
-/// antrenmanında çalışacak kasları beden üstünde ([ProgressFirstStep]) ve birkaç
-/// hafta sonra göreceklerini ([ProgressPreview]) görür. Takvim, filtreler, haftalık enerji ve tüm
+/// (kaslar), kilom nereye gidiyor. Yeni kullanıcı boş panolar yerine filizi, ilk
+/// adımı ve neleri takip edeceğini örnekleriyle görür ([ProgressPreview]). Takvim, filtreler, haftalık enerji ve tüm
 /// geçmiş [HistoryScreen]'de. (docs/design/EVENLY_GLASS.md)
 class ProgressTab extends StatelessWidget {
   const ProgressTab({super.key});
@@ -161,7 +155,8 @@ class ProgressTab extends StatelessWidget {
                     ? body()
                     : [
                       header,
-                      page(ProgressFirstStep(due: due), top: 18),
+                      ProgressSprout(breaths: progress.mindSessions),
+                      page(ProgressFirstStep(due: due), top: 4),
                       if (progress.mindSessions > 0) ...[GlassSection('ev.progress.breathTitle'.tr()), page(ProgressTotals(progress: progress))],
                       ...recent(),
                       GlassSection('ev.progress.peekTitle'.tr(), subtitle: 'ev.progress.peekSub'.tr()),
@@ -199,9 +194,8 @@ class _Headline extends StatelessWidget {
   );
 }
 
-/// Yeni kullanıcı: ilk antrenmanında çalışacak kaslar beden üstünde parlar,
-/// altında o antrenmana giden bağlantı ve ilk ulaşılabilir rozet. Kişisel plan yoksa
-/// (ya da seans henüz açılmıyorsa) beden sönüktür; dokunulan kas yine anlatılır.
+/// Yeni kullanıcı: filizin altında kısa açıklama, sıradaki seansa giden doğru
+/// bağlantı ve ilk ulaşılabilir rozet.
 class ProgressFirstStep extends StatelessWidget {
   final int? due;
   const ProgressFirstStep({super.key, required this.due});
@@ -209,32 +203,17 @@ class ProgressFirstStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final journey = context.watch<BodyProgress>().onJourney;
-    final work = [
-      if (journey)
-        for (final i in buildJourneySession(context).block(BlockKind.main)) (i.exercise, i.sets),
-    ];
-    final groups = MuscleMap.groupsOf(work);
     final (_, next) = badgeHighlights(milestonesOf(context));
     final week = due;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        WordText((groups.isEmpty ? 'ev.progress.startPick' : 'ev.progress.startTitle').tr(), style: GlassType.hero),
+        Text('ev.progress.startTitle'.tr(), style: GlassType.hero),
         const SizedBox(height: 8),
         Text('ev.progress.startBody'.tr(), style: GlassType.body),
-        const SizedBox(height: 18),
-        MuscleMap(height: 360, glow: MuscleMap.ofExercises(work.map((w) => w.$1)), onGroup: (g) => showMuscleSheet(context, g)),
         const SizedBox(height: 16),
-        Wrap(
-          alignment: WrapAlignment.center,
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final g in groups.isEmpty ? volumeGroups : groups)
-              EvChip('ev.progress.muscle.$g'.tr(), selected: false, onTap: () => showMuscleSheet(context, g)),
-          ],
-        ),
-        const SizedBox(height: 22),
+        MeadowLegend.goalLine(context.read<BodyProfile>().daysPerWeek),
+        const SizedBox(height: 20),
         GlassButton(
           (journey ? 'ev.progress.openNext' : 'ev.progress.pickProgram').tr(),
           icon: Icons.arrow_forward_rounded,

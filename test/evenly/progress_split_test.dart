@@ -104,10 +104,10 @@ void main() {
   });
 
   testWidgets('yeni kullanıcı: sıfır dolu pano yok, örnekler ve doğru bağlantı', (tester) async {
-    await pumpUx(tester, const Scaffold(body: ProgressTab()), size: const Size(412, 2600));
-    // Kişisel planı yok: beden sönüktür, kas seçmeye davet eder.
-    expect(find.text('Hangi kasını güçlendirmek istersin?'), findsOneWidget);
-    expect(find.text('Birkaç hafta sonra burada'), findsOneWidget);
+    await pumpUx(tester, const Scaffold(body: ProgressTab()));
+    expect(find.text('Gelişimin bugün başlıyor'), findsOneWidget);
+    expect(find.text('Neleri takip edeceksin'), findsOneWidget);
+    expect(find.text('Bir program seç'), findsOneWidget);
     expect(find.text('antrenman'), findsNothing);
     await tester.tap(find.text('Bir program seç'));
     await tester.pump();
@@ -117,10 +117,10 @@ void main() {
 
   testWidgets('yalnız Mind geçmişi: nefes verisi görünür, antrenman panosu yok', (tester) async {
     final p = BodyProgress(persist: false)..history.add(_mind(DateTime.now(), 300));
-    await pumpUx(tester, const Scaffold(body: ProgressTab()), progress: p, size: const Size(412, 2600));
+    await pumpUx(tester, const Scaffold(body: ProgressTab()), progress: p);
     expect(find.text('nefes seansı'), findsOneWidget);
     expect(find.textContaining('0 antrenman'), findsNothing);
-    expect(find.text('Hangi kasını güçlendirmek istersin?'), findsOneWidget);
+    expect(find.text('Gelişimin bugün başlıyor'), findsOneWidget);
     expect(find.text('Son seanslar'), findsOneWidget);
   });
 }

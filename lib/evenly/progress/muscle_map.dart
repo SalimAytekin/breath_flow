@@ -3,8 +3,7 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
 
-import '../../features/body/domain/body_models.dart' show Exercise;
-import '../../features/body/domain/journey_v2/volume.dart' show setShare, volumeGroup;
+import '../../features/body/domain/journey_v2/volume.dart' show volumeGroup;
 import '../glass/evenly_glass.dart';
 import 'anatomy_shapes.dart';
 
@@ -69,20 +68,6 @@ class MuscleMap extends StatelessWidget {
   final ValueChanged<String>? onGroup;
   const MuscleMap({super.key, required this.glow, this.front = true, this.back = true, this.height = 300, this.onGroup});
 
-  /// Bir antrenmanın kasları: ana kaslar tam, yardımcılar yarı parlak.
-  static double Function(String) ofExercises(Iterable<Exercise> moves) {
-    final v = <String, double>{};
-    for (final e in moves) {
-      for (final m in e.primaryMuscles) {
-        v[m] = 1;
-      }
-      for (final m in e.secondaryMuscles) {
-        v.putIfAbsent(m, () => 0.45);
-      }
-    }
-    return (m) => v[m] ?? 0;
-  }
-
   /// Grup başına set sayısı; en çok çalışan grup tam parlar.
   static double Function(String) ofSets(Map<String, double> sets) {
     final most = sets.values.fold<double>(0, math.max);
@@ -97,15 +82,6 @@ class MuscleMap extends StatelessWidget {
   /// Grubun göründüğü yüzler (ön, arka).
   static (bool, bool) sidesOf(String group) =>
       (_Side.front.muscles.any((m) => m.group == group && m.key != 'upper_back'), _Side.back.muscles.any((m) => m.group == group && m.key != 'side_delts'));
-
-  /// Egzersizlerin ana kas grupları, en çok set alandan başlayarak.
-  static List<String> groupsOf(Iterable<(Exercise, int)> moves) {
-    final v = <String, double>{};
-    for (final (e, sets) in moves) {
-      setShare(e).forEach((g, w) => v[g] = (v[g] ?? 0) + w * sets);
-    }
-    return (v.entries.toList()..sort((a, b) => b.value.compareTo(a.value))).map((e) => e.key).toList();
-  }
 
   @override
   Widget build(BuildContext context) => ExcludeSemantics(

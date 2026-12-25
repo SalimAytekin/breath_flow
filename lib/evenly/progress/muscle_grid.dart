@@ -9,26 +9,41 @@ import 'muscle_map.dart';
 import 'muscle_sheet.dart';
 
 /// Kasların haftası: beden üstünde (çok çalışan daha parlak) ve satır satır.
+/// Kasa ya da satırına dokununca kas anlatılır.
 class MuscleOverview extends StatelessWidget {
   final Map<String, double> sets;
-  const MuscleOverview({super.key, required this.sets});
+
+  /// Gösterilecek satırlar; null ise bütün kaslar.
+  final List<String>? groups;
+
+  /// Sayılar örnek: açılan pencerede kişinin haftası gibi yazılmaz.
+  final bool example;
+  final double height;
+  const MuscleOverview({super.key, required this.sets, this.groups, this.example = false, this.height = 320});
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      MuscleMap(height: 320, glow: MuscleMap.ofSets(sets), onGroup: (g) => showMuscleSheet(context, g, sets: sets[g])),
-      const SizedBox(height: 18),
-      MuscleGrid(sets: sets),
-    ],
-  );
+  Widget build(BuildContext context) {
+    void open(String g) => showMuscleSheet(context, g, sets: example ? null : sets[g]);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        MuscleMap(height: height, glow: MuscleMap.ofSets(sets), onGroup: open),
+        const SizedBox(height: 14),
+        MuscleGrid(sets: sets, groups: groups, onTap: open),
+      ],
+    );
+  }
 }
 
-/// Kas gruplarının haftalık seti; satıra dokununca kas anlatılır. Çubuk, en çok çalışan kasa göredir. Hedef çizgisi
+/// Kas gruplarının haftalık seti; çubuk, en çok çalışan kasa göredir. Hedef çizgisi
 /// bilerek yok: kısa seansla çalışan kişiyi, planına uyduğu halde geride gösterir.
 class MuscleGrid extends StatelessWidget {
   final Map<String, double> sets;
-  const MuscleGrid({super.key, required this.sets});
+
+  /// Gösterilecek kaslar; null ise hepsi.
+  final List<String>? groups;
+  final ValueChanged<String> onTap;
+  const MuscleGrid({super.key, required this.sets, this.groups, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -41,12 +56,12 @@ class MuscleGrid extends StatelessWidget {
           spacing: 26,
           runSpacing: 2,
           children: [
-            for (final g in volumeGroups)
+            for (final g in groups ?? volumeGroups)
               SizedBox(
                 width: w,
                 child: GlassTouch(
                   borderRadius: BorderRadius.circular(12),
-                  onTap: () => showMuscleSheet(context, g, sets: sets[g]),
+                  onTap: () => onTap(g),
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 10),
                     child: Column(

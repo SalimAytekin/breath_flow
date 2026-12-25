@@ -263,35 +263,33 @@ void main() {
 
   // ── Durumlar ──
 
-  testWidgets('yeni kullanıcı: ilk antrenmanın kasları beden üstünde; boş çayır ve panolar yok', (t) async {
+  testWidgets('yeni kullanıcı: tek filiz ve ilk adım; boş çayır ve panolar yok', (t) async {
     await _pump(t, ProgressCase.fresh);
-    expect(find.byType(MuscleMap), findsOneWidget);
+    expect(find.byType(ProgressSprout), findsOneWidget);
     expect(find.byType(ProgressMeadow), findsNothing);
-    for (final s in ['İlk antrenmanında bu kaslar çalışacak', 'Sıradaki seansı önizle']) {
+    for (final s in ['Gelişimin bugün başlıyor', 'Haftalık hedefin: 3 antrenman', 'Sıradaki seansı önizle']) {
       expect(find.text(s), findsOneWidget, reason: s);
     }
     expect(find.textContaining(RegExp(r'^0|\b0 (?!/)')), findsNothing);
     for (final s in ['Kontrol testleri', 'Rozetlerin', 'Son seanslar']) {
       expect(find.text(s), findsNothing, reason: s);
     }
-    await t.ensureVisible(find.text('Başlangıç testini yap'));
     await t.tap(find.text('Başlangıç testini yap'));
     await _settle(t);
     expect(find.byType(CheckpointScreen), findsOneWidget);
   });
 
-  testWidgets('yeni kullanıcı birkaç hafta sonrasını örnekle görür; kilo ve fotoğraf bugün başlar', (t) async {
+  testWidgets('yeni kullanıcı neleri takip edeceğini örnekle görür; kilo ve fotoğraf bugün başlar', (t) async {
     photoStore(const []);
     await _pump(t, ProgressCase.fresh, edit: (f) => f.profile.goals = [Goal.loseWeight]);
-    for (final s in ['Birkaç hafta sonra burada', 'Ne kadar güçlendiğini görürsün', 'İlk gün', '8. hafta', 'Kilonun nereye gittiğini görürsün', 'Vücudundaki farkı görürsün']) {
+    for (final s in ['Neleri takip edeceksin', 'Güçleniyor musun?', 'Her kasın çalışıyor mu?', 'Kilon nereye gidiyor?', 'Farkı görüyor musun?']) {
       expect(find.text(s), findsOneWidget, reason: s);
     }
-    // Çizgi işaretli, hareket adıyla "Örnek: …" yazar; ekran okuyucu örnek sayıyı okumaz.
-    expect(find.text('Örnek'), findsOneWidget);
-    expect(find.textContaining('Örnek: '), findsOneWidget);
+    // Sayı ya da çizgi gösteren üç örnek işaretlidir; ekran okuyucu örnek sayıyı okumaz.
+    expect(find.text('Örnek'), findsNWidgets(3));
     final s = t.ensureSemantics();
     await t.pump();
-    expect(find.bySemanticsLabel(RegExp(r'8\. hafta')), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('Göğüs')), findsNothing);
     s.dispose();
 
     await t.tap(find.text('İlk fotoğrafını çek'));
@@ -307,7 +305,7 @@ void main() {
   testWidgets('kilosunu yazan yeni kullanıcı örnek yerine kendi kaydını görür', (t) async {
     photoStore(const []);
     await _pump(t, ProgressCase.fresh, edit: (f) => f.profile.weightLog.add(WeightEntry(DateTime.now(), 92)));
-    expect(find.text('Kilonun nereye gittiğini görürsün'), findsNothing);
+    expect(find.text('Kilon nereye gidiyor?'), findsNothing);
     expect(find.byType(WeightCard), findsOneWidget);
     expect(find.text('92'), findsOneWidget);
   });
@@ -323,18 +321,24 @@ void main() {
     expect(find.text('İlk fotoğrafını çek'), findsNothing);
   });
 
-  testWidgets('kasa dokununca adı, işi ve hareketleri açılır', (t) async {
-    await _pump(t, ProgressCase.fresh);
-    final map = t.getRect(find.byType(MuscleMap));
-    // Öndeki figürün göğsü: figür 340 × 736, göğüs (205, 175) civarı.
-    final k = map.height / 736;
-    await t.tapAt(Offset(map.center.dx - 340 * k + 205 * k, map.top + 175 * k));
-    await _settle(t);
-    expect(find.text('Pectoralis major'), findsOneWidget);
-    expect(find.text('Bu bölgeyi çalıştıran hareketler'), findsOneWidget);
-    expect(find.byType(ExerciseTile), findsWidgets);
-    expect(t.takeException(), isNull);
-  });
+  for (final c in [ProgressCase.fresh, ProgressCase.trained]) {
+    testWidgets('kasa dokununca adı, işi ve hareketleri açılır: ${c.name}', (t) async {
+      photoStore(const []);
+      await _pump(t, c);
+      await t.ensureVisible(find.byType(MuscleMap));
+      await t.pump();
+      final map = t.getRect(find.byType(MuscleMap));
+      // Öndeki figürün göğsü: figür 340 × 736, göğüs (205, 175) civarı.
+      final k = map.height / 736;
+      await t.tapAt(Offset(map.center.dx - 340 * k + 205 * k, map.top + 175 * k));
+      await _settle(t);
+      expect(find.text('Pectoralis major'), findsOneWidget);
+      expect(find.byType(ExerciseTile), findsWidgets);
+      // Örnek sayı kişinin kendi haftası gibi yazılmaz.
+      expect(find.textContaining('Haftada ortalama'), c == ProgressCase.fresh ? findsNothing : findsOneWidget);
+      expect(t.takeException(), isNull);
+    });
+  }
 
   test('her kas grubunun çizimi, anatomik adı ve hareketi var', () {
     for (final g in volumeGroups) {
@@ -706,13 +710,13 @@ void main() {
     expect(find.text(mark), findsNothing);
   });
 
-  testWidgets('yeni kullanıcının ekranında çayır anlatılmaz ve açılış sayılmaz', (t) async {
+  testWidgets('yeni kullanıcının filiz ekranı değişmez ve açılış saymaz', (t) async {
     final tab = await shell(t, c: ProgressCase.fresh);
     await reopen(t, tab);
     await reopen(t, tab);
     // Henüz sap yok: işaretler ilk antrenmandan sonra anlatılır.
     expect(find.text(mark), findsNothing);
-    expect(find.text(goal), findsNothing);
+    expect(find.text(goal), findsOneWidget);
     expect(info, findsNothing);
     expect((await SharedPreferences.getInstance()).getInt(MeadowGuide.openingsKey), isNull);
   });

@@ -10,13 +10,15 @@ import '../glass/evenly_glass.dart';
 import '../theme/evenly_theme.dart';
 import '../widgets/evenly_widgets.dart';
 import '../widgets/word_text.dart';
+import 'move_progress.dart' show SparkPainter;
+import 'muscle_grid.dart';
 import 'photos/photos_screen.dart';
 import 'photos/progress_photos.dart' show PhotoPose;
 import 'progress_tab.dart' show ProgressTab;
 import 'weight_card.dart';
 
-/// İlk antrenmandan önce İlerleme: kişi birkaç hafta sonra ne göreceğini örnekle
-/// görür. Örnekler "Örnek" diye işaretlidir ve ekran okuyucuya okunmaz. Kilo ve
+/// İlk antrenmandan önce İlerleme: kişi neleri takip edeceğini örnek sayılarla
+/// görür. Örnek sayılar "Örnek" diye işaretlidir ve ekran okuyucuya okunmaz. Kilo ve
 /// ilk fotoğraf antrenman beklemez; kişi onları bugün başlatabilir, başlattığında
 /// örneğin yerine kendi kaydı gelir.
 class ProgressPreview extends StatelessWidget {
@@ -33,10 +35,19 @@ class ProgressPreview extends StatelessWidget {
       children: [
         _Peek(
           title: 'ev.progress.peekStrength'.tr(),
-          // Örneğin hangi hareket olduğu burada yazar; ayrıca etiket gerekmez.
-          note: 'ev.progress.peekStrengthNote'.tr(args: [move?.name.of(evLang(context)) ?? '']),
-          tagged: false,
+          note: 'ev.progress.peekStrengthNote'.tr(),
           example: _Strength(move: move, loaded: loaded),
+        ),
+        const SizedBox(height: 12),
+        _Peek(
+          title: 'ev.progress.peekMuscles'.tr(),
+          note: 'ev.progress.peekMusclesNote'.tr(),
+          example: const MuscleOverview(
+            height: 270,
+            example: true,
+            sets: {'chest': 8, 'back': 7, 'quads': 10, 'core': 6},
+            groups: ['chest', 'back', 'quads', 'core'],
+          ),
         ),
         const SizedBox(height: 12),
         if (profile.weightLog.isNotEmpty)
@@ -119,7 +130,7 @@ class _ExampleTag extends StatelessWidget {
   );
 }
 
-/// "İlk gün 8 kg → 8. hafta 14 kg": dambılı olana ağırlıkla, olmayana tekrarla.
+/// "8 → 14 kg": dambılı olana ağırlıkla, olmayana tekrarla.
 class _Strength extends StatelessWidget {
   final Exercise? move;
   final bool loaded;
@@ -127,22 +138,11 @@ class _Strength extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final big = EvenlyText.display.copyWith(fontSize: 40, height: 1, letterSpacing: -1.5, color: GlassColors.mintText);
+    final big = EvenlyText.display.copyWith(fontSize: 44, height: 1, letterSpacing: -1.5, color: GlassColors.mintText);
     final (from, to, unit) = loaded ? ('8', '14', 'kg') : ('5', '12', 'ev.unit.reps'.tr(args: ['']).trim());
-    Widget point(String when, String value, TextStyle style) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: [Text(value, style: style), const SizedBox(width: 6), Text(unit, style: GlassType.strong(14))],
-        ),
-        const SizedBox(height: 4),
-        Text(when, style: GlassType.soft),
-      ],
-    );
+    // Sayının altında hangi gün olduğu yazar: örnek kendi başına anlaşılır.
+    Widget point(String when, Widget value) =>
+        Column(crossAxisAlignment: CrossAxisAlignment.start, children: [value, const SizedBox(height: 4), Text(when, style: GlassType.soft)]);
     return Row(
       children: [
         if (move case final m?) ...[ExerciseThumb(m), const SizedBox(width: 14)],
@@ -153,9 +153,17 @@ class _Strength extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                point('ev.progress.peekFrom'.tr(), from, big.copyWith(fontSize: 28, color: const Color(0xFFB3C5B9))),
-                const Padding(padding: EdgeInsets.fromLTRB(12, 0, 12, 30), child: Icon(Icons.arrow_forward_rounded, size: 20, color: GlassColors.textSoft)),
-                point('ev.progress.peekTo'.tr(), to, big),
+                point('ev.progress.peekFrom'.tr(), Text(from, style: big.copyWith(fontSize: 28, color: const Color(0xFFB3C5B9)))),
+                const Padding(padding: EdgeInsets.fromLTRB(8, 0, 8, 27), child: Icon(Icons.arrow_forward_rounded, size: 18, color: GlassColors.textSoft)),
+                point(
+                  'ev.progress.peekTo'.tr(),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [Text(to, style: big), Padding(padding: const EdgeInsets.only(left: 6, bottom: 4), child: Text(unit, style: GlassType.strong(16)))],
+                  ),
+                ),
+                const SizedBox(width: 16),
+                const SizedBox(width: 64, height: 58, child: CustomPaint(painter: SparkPainter([1, 1.3, 1.2, 1.7, 2.1, 2.0, 2.6, 3], strong: true))),
               ],
             ),
           ),
