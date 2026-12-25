@@ -6,6 +6,7 @@ import 'evenly/analytics/screen_tracker.dart';
 import 'evenly/account/account_gate_screen.dart';
 import 'evenly/account/account_restore_screen.dart';
 import 'evenly/account/owner_change_guard.dart';
+import 'evenly/progress/photos/progress_photos.dart';
 import 'evenly/sync/account_sync.dart';
 import 'evenly/assets/evenly_assets.dart';
 import 'features/coach/application/coach_dev.dart';
@@ -246,7 +247,10 @@ class MyApp extends StatelessWidget {
                   await applyJourneyReminder(context, await JourneyReminderPrefs.load());
                 },
               ),
-              onClaim: (uid) => UserDataSyncService.claimedUid = uid,
+              onClaim: (uid) {
+                UserDataSyncService.claimedUid = uid;
+                ProgressPhotos.instance.ownerChanged();
+              },
               backup: EvenlyCloudBackup(
                 cloud: () => UserDataSyncService(),
                 progress: context.read<BodyProgress>(),
@@ -264,6 +268,7 @@ class MyApp extends StatelessWidget {
                   },
                   clear: premium.clearAllDataOnLogout,
                 ),
+                ProgressPhotos.instance.accountScope,
               ],
             );
           },

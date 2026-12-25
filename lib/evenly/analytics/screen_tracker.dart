@@ -34,6 +34,8 @@ import '../profile/evenly_profile_screen.dart';
 import '../profile/safety_screen.dart';
 import '../progress/history_screen.dart';
 import '../progress/move_progress.dart';
+import '../progress/photos/photo_capture_screen.dart';
+import '../progress/photos/photos_screen.dart';
 import '../progress/progress_growth.dart';
 import '../progress/session_detail.dart';
 import '../progress/weight_card.dart';
@@ -72,6 +74,10 @@ class ScreenTracker extends NavigatorObserver {
     MindFavoritesScreen: 'mind_favorites',
     MindSummaryScreen: 'breath_result',
     MoveScreen: 'move_progress',
+    PhotoCaptureScreen: 'photo_capture',
+    PhotoCompareScreen: 'photo_compare',
+    PhotoViewScreen: 'photo_view',
+    PhotosScreen: 'progress_photos',
     ProgramDetailScreen: 'program_detail',
     ProgramsScreen: 'programs',
     SafetyScreen: 'safety',

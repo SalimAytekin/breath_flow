@@ -52,24 +52,30 @@ String cueText(Cue c) => switch (c) {
 /// Uzaktan okunacak kısa hâl: uzun ipucunun yalnız yapılacak iş cümlesi.
 String cueAction(Cue c) => c.key == 'personChanged' ? cueText(c).split('. ').last : cueText(c);
 
-/// Kamera iznini ister; reddedilirse [CameraDeniedScreen] açılır.
-Future<bool> ensureCameraPermission(BuildContext context) async {
+/// Kamera iznini ister; reddedilirse [CameraDeniedScreen] açılır. [body] ve
+/// [skip]: kameranın koçtan başka bir iş için istendiği yerlerin metinleri.
+Future<bool> ensureCameraPermission(BuildContext context, {String body = 'ev.live.permissionBody', String skip = 'ev.live.noCamera'}) async {
   var status = await Permission.camera.status;
   if (!status.isGranted) {
     status = await Permission.camera.request();
-    CoachTelemetry.event('coach_permission', {
-      'result': status.isGranted ? 'granted' : (status.isPermanentlyDenied ? 'blocked' : 'denied'),
-    });
+    // Yalnız koçun izni ölçülür; fotoğraf çekimi bu sayıya karışmaz.
+    if (body == 'ev.live.permissionBody') {
+      CoachTelemetry.event('coach_permission', {
+        'result': status.isGranted ? 'granted' : (status.isPermanentlyDenied ? 'blocked' : 'denied'),
+      });
+    }
   }
   if (status.isGranted) return context.mounted;
   if (!context.mounted) return false;
-  return await Navigator.of(context).push<bool>(EvPageRoute(fullscreenDialog: true, builder: (_) => const CameraDeniedScreen())) ?? false;
+  return await Navigator.of(context).push<bool>(EvPageRoute(fullscreenDialog: true, builder: (_) => CameraDeniedScreen(body: body, skip: skip))) ?? false;
 }
 
 /// Kamera izni kapalıyken: neden gerektiği, nasıl açılacağı ve kamerasız yol.
 /// Ayarlardan dönünce izin yeniden okunur; açıldıysa akış kaldığı yerden sürer.
 class CameraDeniedScreen extends StatefulWidget {
-  const CameraDeniedScreen({super.key});
+  final String body;
+  final String skip;
+  const CameraDeniedScreen({super.key, this.body = 'ev.live.permissionBody', this.skip = 'ev.live.noCamera'});
 
   @override
   State<CameraDeniedScreen> createState() => _CameraDeniedScreenState();
@@ -133,7 +139,7 @@ class _CameraDeniedScreenState extends State<CameraDeniedScreen> with WidgetsBin
             ? EvButton('ev.live.openSettings'.tr(), icon: Icons.settings_outlined, onPressed: openAppSettings)
             : EvButton('ev.live.permissionButton'.tr(), icon: Icons.videocam_rounded, onPressed: _ask),
         const SizedBox(height: 4),
-        EvTextButton('ev.live.noCamera'.tr(), onPressed: () => Navigator.of(context).pop(false)),
+        EvTextButton(widget.skip.tr(), onPressed: () => Navigator.of(context).pop(false)),
       ],
     ),
     child: Center(
@@ -145,7 +151,7 @@ class _CameraDeniedScreenState extends State<CameraDeniedScreen> with WidgetsBin
             const SizedBox(height: 22),
             WordText('ev.live.permissionTitle'.tr(), style: GlassType.hero, textAlign: TextAlign.center),
             const SizedBox(height: 12),
-            Text('ev.live.permissionBody'.tr(), style: GlassType.body.copyWith(fontSize: 16), textAlign: TextAlign.center),
+            Text(widget.body.tr(), style: GlassType.body.copyWith(fontSize: 16), textAlign: TextAlign.center),
             if (_blocked) ...[
               const SizedBox(height: 16),
               Text('ev.live.permissionHow'.tr(), style: GlassType.strong(15).copyWith(color: GlassColors.amber), textAlign: TextAlign.center),

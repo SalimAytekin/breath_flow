@@ -20,6 +20,7 @@ import 'history_screen.dart';
 import 'meadow_guide.dart';
 import 'move_progress.dart';
 import 'muscle_grid.dart';
+import 'photos/photos_screen.dart';
 import 'progress_growth.dart';
 import 'progress_meadow.dart';
 import 'session_detail.dart';
@@ -122,6 +123,7 @@ class ProgressTab extends StatelessWidget {
           GlassGroup(
             dividerInset: 18,
             children: [
+              const PhotosRow(),
               ProgressRow(
                 'ev.progress.tests'.tr(),
                 value: due != null ? 'ev.progress.testsDue'.tr() : (better > 0 ? countText('ev.progress.testsBetter', better) : null),
@@ -155,6 +157,8 @@ class ProgressTab extends StatelessWidget {
                       ProgressSprout(breaths: progress.mindSessions),
                       page(ProgressFirstStep(due: due), top: 4),
                       if (progress.mindSessions > 0) ...[GlassSection('ev.progress.breathTitle'.tr()), page(ProgressTotals(progress: progress))],
+                      // Karşılaştırmanın ilk hali, antrenmana başlamadan çekilendir.
+                      page(const GlassGroup(dividerInset: 18, children: [PhotosRow()]), top: GlassSpace.section),
                       ...recent(),
                     ],
               ),
