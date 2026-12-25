@@ -3,6 +3,8 @@ import 'dart:io';
 import 'package:breathe_flow/evenly/access/evenly_access.dart';
 import 'package:breathe_flow/evenly/glass/evenly_glass.dart';
 import 'package:breathe_flow/evenly/progress/move_progress.dart';
+import 'package:breathe_flow/evenly/progress/muscle_map.dart';
+import 'package:breathe_flow/evenly/progress/muscle_sheet.dart';
 import 'package:breathe_flow/evenly/progress/session_detail.dart';
 import 'package:breathe_flow/evenly/progress/weight_card.dart';
 import 'package:breathe_flow/evenly/progress/history_screen.dart';
@@ -19,7 +21,9 @@ import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/application/session_resume.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart' show Goal;
 import 'package:breathe_flow/features/body/domain/checkpoint.dart';
+import 'package:breathe_flow/features/body/domain/journey_v2/volume.dart' show setShare, volumeGroups;
 import 'package:breathe_flow/features/body/domain/strength.dart';
+import 'package:breathe_flow/features/body/ui/body_common.dart' show ExerciseTile;
 import 'package:breathe_flow/features/body/ui/checkpoint_screen.dart';
 import 'package:breathe_flow/features/body/ui/gains_widgets.dart';
 import 'package:flutter/material.dart';
@@ -259,33 +263,35 @@ void main() {
 
   // ── Durumlar ──
 
-  testWidgets('yeni kullanıcı: tek filiz ve ilk adım; boş çayır ve panolar yok', (t) async {
+  testWidgets('yeni kullanıcı: ilk antrenmanın kasları beden üstünde; boş çayır ve panolar yok', (t) async {
     await _pump(t, ProgressCase.fresh);
-    expect(find.byType(ProgressSprout), findsOneWidget);
+    expect(find.byType(MuscleMap), findsOneWidget);
     expect(find.byType(ProgressMeadow), findsNothing);
-    for (final s in ['Gelişimin bugün başlıyor', 'Haftalık hedefin: 3 antrenman', 'Sıradaki seansı önizle']) {
+    for (final s in ['İlk antrenmanında bu kaslar çalışacak', 'Sıradaki seansı önizle']) {
       expect(find.text(s), findsOneWidget, reason: s);
     }
     expect(find.textContaining(RegExp(r'^0|\b0 (?!/)')), findsNothing);
     for (final s in ['Kontrol testleri', 'Rozetlerin', 'Son seanslar']) {
       expect(find.text(s), findsNothing, reason: s);
     }
+    await t.ensureVisible(find.text('Başlangıç testini yap'));
     await t.tap(find.text('Başlangıç testini yap'));
     await _settle(t);
     expect(find.byType(CheckpointScreen), findsOneWidget);
   });
 
-  testWidgets('yeni kullanıcı neleri takip edeceğini örnekle görür; kilo ve fotoğraf bugün başlar', (t) async {
+  testWidgets('yeni kullanıcı birkaç hafta sonrasını örnekle görür; kilo ve fotoğraf bugün başlar', (t) async {
     photoStore(const []);
     await _pump(t, ProgressCase.fresh, edit: (f) => f.profile.goals = [Goal.loseWeight]);
-    for (final s in ['Neleri takip edeceksin', 'Güçleniyor musun?', 'Her kasın çalışıyor mu?', 'Kilon nereye gidiyor?', 'Farkı görüyor musun?']) {
+    for (final s in ['Birkaç hafta sonra burada', 'Ne kadar güçlendiğini görürsün', 'İlk gün', '8. hafta', 'Kilonun nereye gittiğini görürsün', 'Vücudundaki farkı görürsün']) {
       expect(find.text(s), findsOneWidget, reason: s);
     }
-    // Sayı ya da çizgi gösteren üç örnek işaretlidir; ekran okuyucu örnek sayıyı okumaz.
-    expect(find.text('Örnek'), findsNWidgets(3));
+    // Çizgi işaretli, hareket adıyla "Örnek: …" yazar; ekran okuyucu örnek sayıyı okumaz.
+    expect(find.text('Örnek'), findsOneWidget);
+    expect(find.textContaining('Örnek: '), findsOneWidget);
     final s = t.ensureSemantics();
     await t.pump();
-    expect(find.bySemanticsLabel(RegExp('Göğüs')), findsNothing);
+    expect(find.bySemanticsLabel(RegExp(r'8\. hafta')), findsNothing);
     s.dispose();
 
     await t.tap(find.text('İlk fotoğrafını çek'));
@@ -301,7 +307,7 @@ void main() {
   testWidgets('kilosunu yazan yeni kullanıcı örnek yerine kendi kaydını görür', (t) async {
     photoStore(const []);
     await _pump(t, ProgressCase.fresh, edit: (f) => f.profile.weightLog.add(WeightEntry(DateTime.now(), 92)));
-    expect(find.text('Kilon nereye gidiyor?'), findsNothing);
+    expect(find.text('Kilonun nereye gittiğini görürsün'), findsNothing);
     expect(find.byType(WeightCard), findsOneWidget);
     expect(find.text('92'), findsOneWidget);
   });
@@ -315,6 +321,28 @@ void main() {
     }
     expect(find.byType(PhotosRow), findsOneWidget);
     expect(find.text('İlk fotoğrafını çek'), findsNothing);
+  });
+
+  testWidgets('kasa dokununca adı, işi ve hareketleri açılır', (t) async {
+    await _pump(t, ProgressCase.fresh);
+    final map = t.getRect(find.byType(MuscleMap));
+    // Öndeki figürün göğsü: figür 340 × 736, göğüs (205, 175) civarı.
+    final k = map.height / 736;
+    await t.tapAt(Offset(map.center.dx - 340 * k + 205 * k, map.top + 175 * k));
+    await _settle(t);
+    expect(find.text('Pectoralis major'), findsOneWidget);
+    expect(find.text('Bu bölgeyi çalıştıran hareketler'), findsOneWidget);
+    expect(find.byType(ExerciseTile), findsWidgets);
+    expect(t.takeException(), isNull);
+  });
+
+  test('her kas grubunun çizimi, anatomik adı ve hareketi var', () {
+    for (final g in volumeGroups) {
+      final (front, back) = MuscleMap.sidesOf(g);
+      expect(front || back, isTrue, reason: g);
+      expect(muscleLatin[g], isNotEmpty, reason: g);
+      expect(uxContent.exerciseList.any((e) => setShare(e)[g] == 1), isTrue, reason: g);
+    }
   });
 
   testWidgets('antrenman yapan kullanıcıda örnek kalmaz', (t) async {
@@ -678,13 +706,13 @@ void main() {
     expect(find.text(mark), findsNothing);
   });
 
-  testWidgets('yeni kullanıcının filiz ekranı değişmez ve açılış saymaz', (t) async {
+  testWidgets('yeni kullanıcının ekranında çayır anlatılmaz ve açılış sayılmaz', (t) async {
     final tab = await shell(t, c: ProgressCase.fresh);
     await reopen(t, tab);
     await reopen(t, tab);
     // Henüz sap yok: işaretler ilk antrenmandan sonra anlatılır.
     expect(find.text(mark), findsNothing);
-    expect(find.text(goal), findsOneWidget);
+    expect(find.text(goal), findsNothing);
     expect(info, findsNothing);
     expect((await SharedPreferences.getInstance()).getInt(MeadowGuide.openingsKey), isNull);
   });

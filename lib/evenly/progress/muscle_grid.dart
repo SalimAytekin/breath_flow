@@ -5,15 +5,30 @@ import 'package:flutter/material.dart';
 
 import '../../features/body/domain/journey_v2/volume.dart' show volumeGroups;
 import '../glass/evenly_glass.dart';
+import 'muscle_map.dart';
+import 'muscle_sheet.dart';
 
-/// Kas gruplarının haftalık seti; çubuk, en çok çalışan kasa göredir. Hedef çizgisi
+/// Kasların haftası: beden üstünde (çok çalışan daha parlak) ve satır satır.
+class MuscleOverview extends StatelessWidget {
+  final Map<String, double> sets;
+  const MuscleOverview({super.key, required this.sets});
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      MuscleMap(height: 320, glow: MuscleMap.ofSets(sets), onGroup: (g) => showMuscleSheet(context, g, sets: sets[g])),
+      const SizedBox(height: 18),
+      MuscleGrid(sets: sets),
+    ],
+  );
+}
+
+/// Kas gruplarının haftalık seti; satıra dokununca kas anlatılır. Çubuk, en çok çalışan kasa göredir. Hedef çizgisi
 /// bilerek yok: kısa seansla çalışan kişiyi, planına uyduğu halde geride gösterir.
 class MuscleGrid extends StatelessWidget {
   final Map<String, double> sets;
-
-  /// Gösterilecek kaslar; null ise hepsi.
-  final List<String>? groups;
-  const MuscleGrid({super.key, required this.sets, this.groups});
+  const MuscleGrid({super.key, required this.sets});
 
   @override
   Widget build(BuildContext context) {
@@ -24,24 +39,30 @@ class MuscleGrid extends StatelessWidget {
         final w = (c.maxWidth - 26 * (cols - 1)) / cols;
         return Wrap(
           spacing: 26,
-          runSpacing: 16,
+          runSpacing: 2,
           children: [
-            for (final g in groups ?? volumeGroups)
+            for (final g in volumeGroups)
               SizedBox(
                 width: w,
-                child: MergeSemantics(
-                  child: Column(
+                child: GlassTouch(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () => showMuscleSheet(context, g, sets: sets[g]),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 10),
+                    child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Row(
                         children: [
                           Expanded(child: Text('ev.progress.muscle.$g'.tr(), style: GlassType.strong(14))),
                           Text('${(sets[g] ?? 0).round()}', style: (sets[g] ?? 0).round() == 0 ? GlassType.soft : GlassType.strong(16)),
+                          const Icon(Icons.chevron_right_rounded, size: 20, color: GlassColors.textSoft),
                         ],
                       ),
                       const SizedBox(height: 6),
                       SizedBox(height: 8, child: CustomPaint(painter: _MusclePainter((sets[g] ?? 0) / most))),
                     ],
+                    ),
                   ),
                 ),
               ),
