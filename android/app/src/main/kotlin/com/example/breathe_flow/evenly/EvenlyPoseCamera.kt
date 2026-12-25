@@ -173,7 +173,7 @@ class EvenlyPoseCamera(
         executor: ExecutorService? = null,
     ) {
         if (running.get() || mediaPipe != null) stop()
-        val g = generation
+        val g = ++generation
         mediaPipe = mp
         analysisExecutor = executor
         frontCamera = front

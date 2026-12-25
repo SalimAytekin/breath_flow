@@ -24,7 +24,8 @@ Tarih: 2026-12-12, MediaPipe eklendi 2026-12-25. Varsayılan model değişmedi: 
   - `v` olarak `presence` kullanılır, `visibility` değil. Hareket fotoğraflarında ölçüldü: vücudun arkasında kalan dirsek ve dizde `visibility` 0,1'in altına iniyor, `presence` 1,0 kalıyor; kadraj dışında `presence` düşüyor. Yani ML Kit `inFrameLikelihood`'un karşılığı `presence`.
   - Video kipi, tek kişi, yalnız CPU (ML Kit'in GPU seçimi Samsung A26'da çökmüştü). Yavaş kalırsa sıradaki deneme GPU.
   - Kalçadan metre cinsinden 3B noktalar (`worldLandmarks`) da gelir; motor şimdilik kullanmıyor.
-  - iOS: 1.x sürümleri yalnız Swift Package Manager ile sürüyor; CocoaPods'taki son kullanımdan kalkmamış sürüm 0.10.35. ML Kit ile bağlanan tek ortak güçlü sembol `farmhash`; ML Kit tarafındaki nesneyi isteyen yok, bu yüzden bağlama çakışması beklenmiyor. **Mac'te derlenmedi.**
+  - iOS: 1.x sürümleri yalnız Swift Package Manager ile sürüyor; CocoaPods'taki son kullanımdan kalkmamış sürüm 0.10.35. ML Kit ile bağlanan tek ortak güçlü sembol `farmhash`; ML Kit tarafındaki nesneyi isteyen yok, bu yüzden bağlama çakışması beklenmiyor. `pod install` burada çalıştırıldı (74 pod, hatasız). **Mac'te derlenmedi, telefonda denenmedi.**
+  - Android: paket ortak protobuf kütüphanesini 3.25'ten 4.26.1'e yükseltir. Firestore'un ona yaptığı 10.480 çağrının hepsi yeni sürümde var ve kayıtlar aynı baytları üretiyor (25 Aralık'ta denetlendi). Uygulama yaklaşık 10 MB büyür.
   - Android'de paket, ML Kit gibi Google'a kullanım ve hız istatistiği gönderir (görüntü değil). Varsayılan model olursa gizlilik metni ve mağaza beyanı gözden geçirilmeli.
 
 ## 2. Karşılaştırma
