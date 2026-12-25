@@ -102,7 +102,7 @@ Hiçbiri uygulanmadı.
 | E12 | Kolay ve zor sıralaması | Aynı belge, bölüm 4 |
 | E13 | Program içeriği; en önemlisi `strength_start` ve `bodyweight_strength` içinde çekme eksikliği | Aynı belge, bölüm 5 |
 | M1 | “Fizyoterapist tarafından tasarlandı” ifadesi; şimdilik kalıyor, onaylarla birlikte yeniden bakılacak | `UX_WRITING_AUDIT_FINAL.md` |
-| Kamera | Kamera ve sesli koç denetimi | Ayrı iş; başlanmadı |
+| Kamera | Kamera ve sesli koç denetimi | Kodda ve benzetimde yapıldı (25 Aralık 2026); gerçek kişilerle telefon testi kaldı (O5, O16) |
 
 ### Güvenlik uyarıları
 
@@ -140,6 +140,16 @@ Hiçbiri uygulanmadı.
 | O17 | İkisi | Planı düzenle (gün ya da süre) | Hafta ve sonuçlar kalır; yalnız ana hedef değişirse baştan başlar |
 
 ## Tamamlananlar
+
+**25 Aralık 2026**
+- [x] Kamera ve koç: kameranın izlediği 114 hareket üç boyutlu iskelet benzetimiyle tek tek denendi, sayım ve form kuralları düzeltildi; kamera açılmazsa ya da kişi görünmezse antrenman beklemeden sürer; koç üst üste konuşmaz
+- [x] Yolculuk motoru bütün seçim birleşimlerinde denendi; kısa kalan seanslar doldurulur, sporcu doğru yerden başlar (K-42…K-45)
+- [x] Kayıtlar: uygulama ortada kapansa da yapılan kısım yazılır; geçmiş yaklaşık iki yıl; bozuk tek kayıt gerisini düşürmez
+- [x] Hatırlatma Android'de hiç gelmiyordu; artık planın günlerinde ve seçilen dilde gelir
+- [x] Uyku sesleri ekran kapalıyken de sürer, zamanlayıcı sesi kısarak kapatır
+- [x] Ekran ve olay ölçümü; günlük ve uyku içeriği ölçüme girmez
+- [x] Mind metinleri, Premium ekranı (kişinin kendi planı), yabancı dillerde tekil sayılar
+- [x] Kullanılmayan mikrofon ve fotoğraf izinleri kalktı; açık kaynak lisansları eklendi
 
 **24 Aralık 2026**
 - [x] Gerçek takip, bütün antrenmanlarda: ana hareketlerde seti kişi bitirir, yaptığı tekrar ve kilo set set yazılır, "Geçen sefer" gösterilir; eski kayıtlar olduğu gibi okunur
