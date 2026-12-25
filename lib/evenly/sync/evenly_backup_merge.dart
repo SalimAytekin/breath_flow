@@ -10,6 +10,7 @@
 ///   zamanı olmayan (eski sürüm) en eski sayılır, eşitlikte cihaz kalır.
 library;
 
+import '../../features/body/domain/strength.dart' show trimLogs;
 import '../access/free_tier.dart';
 
 const progressHistoryCap = 1200;
@@ -116,7 +117,12 @@ Map<String, dynamic> mergeProgress(Map<String, dynamic> local, Map<String, dynam
   final fav = _newerOrSame(local['favoritesAt'], remote['favoritesAt']) ? local : remote;
   final custom = _newerOrSame(local['customAt'], remote['customAt']) ? local : remote;
   // V2 hareket kayıtları birleşir (aynı an + hareket tek kayıt); tercihler: son değişen kazanır.
-  final xlog = _union(_maps(local['xlog']), _maps(remote['xlog']), _coachKey, exerciseLogCap);
+  final xlog = trimLogs(
+    _union(_maps(local['xlog']), _maps(remote['xlog']), _coachKey, 1 << 30).reversed.toList(),
+    exerciseLogCap,
+    exercise: (l) => '${l['ex']}',
+    hasSets: (l) => l['r'] is List && (l['r'] as List).isNotEmpty,
+  ).reversed.toList();
   final lp = local['xprefs'], rp = remote['xprefs'];
   final xprefs = lp is Map && (rp is! Map || _newerOrSame(lp['at'], rp['at'])) ? lp : rp;
   // Kamera koçu hakları: oturum kimliğine göre birleşim (iki cihazda aynı anda

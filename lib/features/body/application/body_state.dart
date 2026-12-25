@@ -18,6 +18,7 @@ import '../domain/journey_v2/engine.dart';
 import '../domain/journey_v2/performance.dart';
 import '../domain/session_builder.dart';
 import '../domain/set_tracking.dart' show maxLoadKg, minLoadKg;
+import '../domain/strength.dart' show trimLogs;
 
 Map<String, int> _sorted(Map<String, int> m) => {for (final k in m.keys.toList()..sort()) k: m[k]!};
 
@@ -564,7 +565,8 @@ class BodyProgress extends ChangeNotifier {
   static const engineV2 = 'v2';
   bool get journeyIsV2 => journeyEngine == engineV2;
 
-  /// Hareket bazında performans kaydı (eskiden yeniye, en çok [exerciseLogCap]).
+  /// Hareket bazında performans kaydı (eskiden yeniye, en çok [exerciseLogCap]; dolunca
+  /// en eskiler gider ama her hareketin ilk kaydı kalır, bkz. [trimLogs]).
   /// Hesap yedeğine rahatsızlık işareti olmadan girer; işaret yalnızca cihazda kalır.
   final List<ExerciseLog> exerciseLog = [];
   static const exerciseLogCap = 2000;
@@ -889,8 +891,16 @@ class BodyProgress extends ChangeNotifier {
       ..removeWhere((l) => keys.contains(l.key))
       ..addAll(logs)
       ..sort((a, b) => a.at.compareTo(b.at));
-    if (exerciseLog.length > exerciseLogCap) exerciseLog.removeRange(0, exerciseLog.length - exerciseLogCap);
+    _trimLogs();
     await _save();
+  }
+
+  void _trimLogs() {
+    if (exerciseLog.length <= exerciseLogCap) return;
+    final kept = trimLogs(exerciseLog, exerciseLogCap, exercise: (l) => l.exerciseId, hasSets: (l) => l.sets.isNotEmpty);
+    exerciseLog
+      ..clear()
+      ..addAll(kept);
   }
 
   /// Bu hareketin gerçek sonucu yazılmış son kaydı ("geçen sefer"): hangi
@@ -932,7 +942,7 @@ class BodyProgress extends ChangeNotifier {
       i < 0 ? exerciseLog.add(l) : exerciseLog[i] = exerciseLog[i].copyWith(discomfort: true);
     }
     exerciseLog.sort((a, b) => a.at.compareTo(b.at));
-    if (exerciseLog.length > exerciseLogCap) exerciseLog.removeRange(0, exerciseLog.length - exerciseLogCap);
+    _trimLogs();
     await _save();
   }
 
