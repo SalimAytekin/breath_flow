@@ -61,19 +61,14 @@ class _BodyTabState extends State<BodyTab> {
                   SliverList.list(
                     children: [
                       EvFadeIn(child: GlassHeader(overline: 'ev.nav.body'.tr(), title: 'ev.body.title'.tr())),
-                      // 1) Arama
-                      page(
-                        BodySearchEntry(onTap: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const LibraryScreen(autofocusSearch: true)))),
-                        top: 16,
-                      ),
                       if (!profile.onboardingDone && profile.loaded) page(BodyMeetCard(onTap: () => openBodyOnboarding(context)), top: GlassSpace.block),
-                      // 2) Kayıtlı seanslar ve seans oluştur
+                      // 1) Kayıtlı seanslar ve seans oluştur
                       GlassSection('ev.custom.section'.tr()),
                       const CustomSessionRow(),
-                      // 3) Hazır programlar (aktif program burada yönetilir; günün ana kartı kopyalanmaz)
+                      // 2) Hazır programlar (aktif program burada yönetilir; günün ana kartı kopyalanmaz)
                       EvFadeIn(
                         delay: 120,
-                        child: GlassSection('ev.body.morePrograms'.tr(), subtitle: progress.onJourney ? 'ev.body.moreSub'.tr() : null),
+                        child: GlassSection('ev.body.morePrograms'.tr(), subtitle: (progress.onJourney ? 'ev.body.moreSub' : 'ev.body.moreSubSolo').tr()),
                       ),
                       if (active != null) ...[page(BodyActiveProgram(program: active)), const SizedBox(height: GlassSpace.block)],
                       GlassChoiceRail<Goal?>(
@@ -83,9 +78,9 @@ class _BodyTabState extends State<BodyTab> {
                       ),
                       const SizedBox(height: 16),
                       BodyProgramStrip(key: ValueKey(_goal), programs: plans),
-                      // 4) Favoriler
+                      // 3) Favoriler
                       if (favs.isNotEmpty) ...[GlassSection('ev.body.favorites'.tr()), BodyFavoriteStrip(exercises: favs)],
-                      // 5) Kütüphane
+                      // 4) Kütüphane (arama da orada)
                       GlassSection(
                         'ev.body.categories'.tr(),
                         subtitle: 'ev.body.librarySub'.tr(),

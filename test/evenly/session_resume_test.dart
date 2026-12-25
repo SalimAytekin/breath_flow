@@ -43,7 +43,7 @@ final _lib = {for (final it in _items) it.exercise.id: it.exercise};
 // Sabit test zamanı: cihaz saati kullanılmaz.
 final _at = DateTime(2026, 12, 16, 18, 0);
 
-ResumePoint _point({int index = 3, DateTime? at, Set<String> discomfort = const {}, DateTime? recordAt}) => ResumePoint(
+ResumePoint _point({int index = 3, DateTime? at, Set<String> discomfort = const {}, DateTime? recordAt, bool offered = true}) => ResumePoint(
       key: 'journey|4|w1,w2',
       programId: BodyProgress.journeyId,
       sessionIndex: 4,
@@ -56,6 +56,7 @@ ResumePoint _point({int index = 3, DateTime? at, Set<String> discomfort = const 
       discomfortIds: discomfort,
       savedAt: at ?? _at,
       recordAt: recordAt,
+      offered: offered,
     );
 
 void main() {
@@ -103,6 +104,14 @@ void main() {
       expect(ids, isNot(contains('m5')));
       expect(ids.first, 'm2');
     });
+  });
+
+  test('kısa mola ve tek seans: devam teklif edilmez, bilgi kayıtta korunur', () {
+    final p = _point(offered: false);
+    expect(resumeModeFor(p, _at.add(const Duration(minutes: 1))), ResumeMode.none);
+    expect(ResumeRun.build(p, _at.add(const Duration(minutes: 1))), isNull);
+    expect(ResumePoint.fromJson(p.toJson(), _lib)!.offered, isFalse);
+    expect(ResumePoint.fromJson(_point().toJson(), _lib)!.offered, isTrue);
   });
 
   test('yalnız tamamlanan asıl adımlar sayılır (devamdaki ısınma sayılmaz)', () {

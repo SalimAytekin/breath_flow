@@ -10,7 +10,6 @@ import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
 import '../data/body_content.dart';
 import '../domain/custom_session.dart';
-import '../../../evenly/access/evenly_access.dart';
 import '../../../evenly/access/free_tier.dart';
 import 'body_common.dart' show isPremium, showEvenlyPremium;
 import 'body_labels.dart';
@@ -67,7 +66,6 @@ class _CustomSessionRowState extends State<CustomSessionRow> {
   @override
   Widget build(BuildContext context) {
     final sessions = context.watch<BodyProgress>().customSessions;
-    final premium = context.watch<EvenlyAccess>().isPremium;
     final more = !_all && sessions.length > CustomSessionRow.collapsed + 1;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: GlassSpace.page),
@@ -100,15 +98,6 @@ class _CustomSessionRowState extends State<CustomSessionRow> {
               ),
             ],
           ),
-          // Değer ve ücret koşulu önceden söylenir (sayı ücretsiz katman kuralından gelir).
-          if (!premium)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 10, 4, 0),
-              child: Text(
-                FreeTier.customSessions == 1 ? 'ev.custom.freeNote1'.tr() : 'ev.custom.freeNote'.tr(args: ['${FreeTier.customSessions}']),
-                style: GlassType.soft.copyWith(fontSize: 12),
-              ),
-            ),
         ],
       ),
     );

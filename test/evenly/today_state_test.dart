@@ -116,7 +116,14 @@ void main() {
         ..history.add(SessionRecord(at: wed, title: 'n', seconds: 300, exercises: 1, kind: SessionRecord.kindMind));
       expect(fullToday(p, wed), isFalse);
       expect(partialToday(p, wed), isFalse);
-      p.history.add(SessionRecord(at: wed, title: 't', seconds: 300, exercises: 5, full: false));
+      // Yarım kalan mola, tek seans ya da kendi kurduğu seans ana kartı değiştirmez.
+      p.history.add(SessionRecord(at: wed, title: 'm', programId: 'desk_break', seconds: 90, exercises: 1, full: false));
+      p.history.add(SessionRecord(at: wed, title: 'k', seconds: 300, exercises: 5, full: false));
+      expect(partialToday(p, wed), isFalse);
+      // Tamamlanan mola günün antrenmanı sayılmaz.
+      p.history.add(SessionRecord(at: wed, title: 'm', programId: 'desk_break', seconds: 240, exercises: 4));
+      expect(fullToday(p, wed), isFalse);
+      p.history.add(SessionRecord(at: wed, title: 't', programId: BodyProgress.journeyId, seconds: 300, exercises: 5, full: false));
       expect(partialToday(p, wed), isTrue);
       p.history.add(SessionRecord(at: wed, title: 't', seconds: 1200, exercises: 5));
       expect(fullToday(p, wed), isTrue);

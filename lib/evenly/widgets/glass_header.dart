@@ -12,33 +12,58 @@ class GlassHeader extends StatelessWidget {
   final VoidCallback? onProfile;
   const GlassHeader({super.key, required this.overline, required this.title, this.onProfile});
 
+  /// Tarih ve başlık [width] genişliğe sığıyor mu (en çok [lines] satır başlık).
+  bool _fits(BuildContext context, double width, {int lines = 1}) {
+    if (width <= 0) return false;
+    bool ok(String text, TextStyle style, int max) {
+      final p = TextPainter(
+        text: TextSpan(text: text, style: DefaultTextStyle.of(context).style.merge(style)),
+        textDirection: Directionality.of(context),
+        textScaler: MediaQuery.textScalerOf(context),
+      )..layout(maxWidth: width);
+      final fits = p.computeLineMetrics().length <= max && p.minIntrinsicWidth <= width;
+      p.dispose();
+      return fits;
+    }
+
+    return ok(title, GlassType.greeting, lines) && ok(overline, GlassType.soft, lines);
+  }
+
   @override
   Widget build(BuildContext context) {
     final titles = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [Text(overline, style: GlassType.soft), const SizedBox(height: 2), Text(title, style: GlassType.greeting)],
     );
-    final actions = Row(
+    Widget actions({bool compact = false}) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        const EvPremiumButton(glass: true),
+        EvPremiumButton(glass: true, compact: compact),
         if (onProfile != null) ...[
           const SizedBox(width: 8),
           GlassIconButton(icon: Icons.person_outline_rounded, label: 'ev.nav.profile'.tr(), onTap: onProfile!),
         ],
       ],
     );
+    final profile = onProfile == null ? 0.0 : GlassSpace.touch + 8;
     return Padding(
       padding: const EdgeInsets.fromLTRB(GlassSpace.page, 12, GlassSpace.page, 0),
       child: LayoutBuilder(
-        builder:
-            (context, c) =>
-                glassRoomy(context, c.maxWidth, 330)
-                    ? Row(children: [Expanded(child: titles), actions])
-                    : Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [Align(alignment: Alignment.centerRight, child: actions), const SizedBox(height: 8), titles],
-                    ),
+        builder: (context, c) {
+          // Başlık düğmelerle aynı satırda durur. Yer daralınca önce Premium yalnız
+          // simgeye iner, sonra başlık iki satıra bölünür; alta inmesi son çaredir.
+          final full = c.maxWidth - profile - EvPremiumButton.width(context) - 8;
+          final small = c.maxWidth - profile - EvPremiumButton.width(context, compact: true) - 8;
+          Widget beside({bool compact = false}) =>
+              Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: titles), const SizedBox(width: 8), actions(compact: compact)]);
+          if (_fits(context, full)) return beside();
+          if (_fits(context, small)) return beside(compact: true);
+          if (_fits(context, small, lines: 2)) return beside(compact: true);
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [Align(alignment: Alignment.centerRight, child: actions()), const SizedBox(height: 8), titles],
+          );
+        },
       ),
     );
   }

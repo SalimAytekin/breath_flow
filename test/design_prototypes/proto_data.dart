@@ -1,5 +1,4 @@
 import 'package:breathe_flow/evenly/access/evenly_access.dart';
-import 'package:breathe_flow/evenly/access/free_tier.dart';
 import 'package:breathe_flow/evenly/assets/evenly_assets.dart';
 import 'package:breathe_flow/evenly/mind/mind_catalog.dart';
 import 'package:breathe_flow/evenly/premium/evenly_paywall.dart';
@@ -337,7 +336,7 @@ BodyModel bodyModel(BuildContext context) {
     goal: goal,
     programs: [for (final p in plans) programItem(context, p)],
     sessions: progress.customSessions,
-    freeNote: premium ? null : (FreeTier.customSessions == 1 ? 'ev.custom.freeNote1'.tr() : 'ev.custom.freeNote'.tr(args: ['${FreeTier.customSessions}'])),
+    freeNote: null,
     favorites: [for (final id in progress.favorites.reversed) content.exercise(id)].whereType<Exercise>().toList(),
     categories: [
       for (final c in bodyCategories)

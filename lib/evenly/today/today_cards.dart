@@ -24,7 +24,11 @@ class TodayWeek extends StatelessWidget {
   final int goal;
   const TodayWeek({super.key, required this.progress, required this.planned, required this.goal});
 
-  static const _dot = 30.0, _gap = 5.0;
+  /// Günler kutunun tamamına yayılır; daire yer kadar büyür.
+  static const _maxDot = 40.0, _gap = 4.0;
+
+  /// "Pzt", "Mon", "Mo", "lun": Pazartesi ile Pazar karışmasın diye üç harf.
+  static String _day(DateTime d, String locale) => DateFormat('E', locale).format(d).replaceAll('.', '').characters.take(3).toString();
 
   @override
   Widget build(BuildContext context) {
@@ -35,59 +39,54 @@ class TodayWeek extends StatelessWidget {
     final locale = context.locale.toString();
     final met = count >= goal && goal > 0;
     final label = 'ev.today.weekGoal'.tr(args: ['$count', '$goal']);
-    // Sayı ile birimi aynı satırda kalsın: "Bu hafta / 1 / 3 antrenman".
+    // Sayı ve birimi öne çıkar: "Bu hafta **1 / 3 antrenman**".
     final cut = label.startsWith(RegExp(r'\d')) ? 0 : label.indexOf(RegExp(r' \d'));
-    TextSpan span(bool stacked) => TextSpan(
-      style: EvenlyText.small.copyWith(color: GlassColors.textSoft),
-      children: [
-        if (cut > 0) TextSpan(text: '${label.substring(0, cut)}${stacked ? '\n' : ' '}'),
-        TextSpan(text: cut > 0 ? label.substring(cut + 1) : label, style: GlassType.strong(12)),
-      ],
-    );
     return Semantics(
       container: true,
       label: met ? '$label. ${'ev.today.goalMet'.tr()}' : label,
       excludeSemantics: true,
       child: GlassPanel(
         radius: 26,
-        padding: const EdgeInsets.fromLTRB(11, 11, 14, 11),
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 11),
         shadow: false,
         child: LayoutBuilder(
           builder: (context, c) {
-            final dots = Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (var i = 0; i < 7; i++) ...[
-                  if (i > 0) const SizedBox(width: _gap),
-                  _WeekDot(
-                    label: DateFormat('E', locale).format(addDays(start, i)).characters.take(2).toString(),
-                    done: days[i],
-                    today: i == now.weekday - 1,
-                    planned: planned.contains(i + 1),
-                  ),
-                ],
-              ],
-            );
-            final room = c.maxWidth - 7 * _dot - 6 * _gap - 10;
-            final beside = room > 0 && _fits(context, span(true), room - 1);
-            final tag = met ? _GoalMet() : null;
-            if (beside) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(children: [dots, const SizedBox(width: 10), Expanded(child: Text.rich(span(true), textAlign: TextAlign.right))]),
-                  if (tag != null) Padding(padding: const EdgeInsets.only(left: 6, top: 8, bottom: 1), child: tag),
-                ],
-              );
-            }
+            final dot = ((c.maxWidth - 6 * _gap) / 7).clamp(24.0, _maxDot);
             return Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                // 320 dp'de yedi gün her zaman sığar.
-                FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: dots),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    for (var i = 0; i < 7; i++)
+                      _WeekDot(
+                        size: dot,
+                        label: _day(addDays(start, i), locale),
+                        done: days[i],
+                        today: i == now.weekday - 1,
+                        planned: planned.contains(i + 1),
+                      ),
+                  ],
+                ),
                 Padding(
-                  padding: const EdgeInsets.only(left: 6, top: 8, bottom: 2),
-                  child: Wrap(spacing: 12, runSpacing: 4, children: [Text.rich(span(false)), if (tag != null) tag]),
+                  padding: const EdgeInsets.fromLTRB(4, 9, 4, 1),
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    spacing: 12,
+                    runSpacing: 4,
+                    children: [
+                      Text.rich(
+                        TextSpan(
+                          style: EvenlyText.small.copyWith(color: GlassColors.textSoft),
+                          children: [
+                            if (cut > 0) TextSpan(text: '${label.substring(0, cut)} '),
+                            TextSpan(text: cut > 0 ? label.substring(cut + 1) : label, style: GlassType.strong(12)),
+                          ],
+                        ),
+                      ),
+                      if (met) _GoalMet(),
+                    ],
+                  ),
                 ),
               ],
             );
@@ -95,19 +94,6 @@ class TodayWeek extends StatelessWidget {
         ),
       ),
     );
-  }
-
-  static bool _fits(BuildContext context, TextSpan s, double width) {
-    final p = TextPainter(
-      text: s,
-      textDirection: Directionality.of(context),
-      textScaler: MediaQuery.textScalerOf(context),
-      textAlign: TextAlign.right,
-    );
-    p.layout(maxWidth: width);
-    final ok = p.computeLineMetrics().length <= 2 && p.minIntrinsicWidth <= width;
-    p.dispose();
-    return ok;
   }
 }
 
@@ -126,11 +112,12 @@ class _GoalMet extends StatelessWidget {
 /// Gün dairesi. Gün tamamlanınca (ekran görünür olduğunda) içten dolar,
 /// ardından köşesinde onay işareti çizilir ve bir kez hafif titrer.
 class _WeekDot extends StatelessWidget {
+  final double size;
   final String label;
   final bool done;
   final bool today;
   final bool planned;
-  const _WeekDot({required this.label, required this.done, required this.today, required this.planned});
+  const _WeekDot({required this.size, required this.label, required this.done, required this.today, required this.planned});
 
   @override
   Widget build(BuildContext context) => GlassReveal(
@@ -143,7 +130,7 @@ class _WeekDot extends StatelessWidget {
       final badge = Curves.easeOutBack.transform(((t - 0.45) / 0.35).clamp(0, 1));
       final tick = Curves.easeOut.transform(((t - 0.65) / 0.35).clamp(0, 1));
       return SizedBox.square(
-        dimension: TodayWeek._dot,
+        dimension: size,
         child: Stack(
           clipBehavior: Clip.none,
           alignment: Alignment.center,
@@ -171,12 +158,19 @@ class _WeekDot extends StatelessWidget {
             // Onay rozeti harfin üstüne binmesin.
             Transform.translate(
               offset: Offset(-1.5, -1.5) * badge.clamp(0, 1),
-              child: Text(
-                label,
-                textScaler: TextScaler.noScaling,
-                style: (done || today ? GlassType.strong(12) : EvenlyText.small).copyWith(
-                  height: 1,
-                  color: Color.lerp(today ? EvenlyColors.text : GlassColors.textSoft, GlassColors.onMint, fill),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    textScaler: TextScaler.noScaling,
+                    style: (done || today ? GlassType.strong(12.5) : EvenlyText.small).copyWith(
+                      height: 1,
+                      color: Color.lerp(today ? EvenlyColors.text : GlassColors.textSoft, GlassColors.onMint, fill),
+                    ),
+                  ),
                 ),
               ),
             ),

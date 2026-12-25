@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/calendar.dart';
 import '../../features/body/application/body_state.dart';
 import '../../features/body/domain/coach_messages.dart';
+import 'quick_breaks.dart';
 
 /// Bugün sekmesinin TEK ana görevi (UX V2 §4).
 ///
@@ -91,12 +92,14 @@ bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month 
 /// Bugünün antrenman kayıtları (nefes hariç).
 Iterable<SessionRecord> bodyToday(BodyProgress p, DateTime now) => p.history.where((r) => !r.isMind && _sameDay(r.at, now));
 
-bool fullToday(BodyProgress p, DateTime now) => bodyToday(p, now).any((r) => r.full);
+/// Günün antrenmanı bitti mi. Kısa mola günün antrenmanı değildir: tamamlanınca
+/// planın seansını gizlemez.
+bool fullToday(BodyProgress p, DateTime now) => bodyToday(p, now).any((r) => r.full && !QuickBreaks.all.contains(r.programId));
 
-bool partialToday(BodyProgress p, DateTime now) {
-  final t = bodyToday(p, now);
-  return t.isNotEmpty && !t.any((r) => r.full);
-}
+/// Planın seansı bugün yarım mı kaldı. Yarım mola, tek seans ya da kendi kurduğu
+/// seans ana kartı değiştirmez.
+bool partialToday(BodyProgress p, DateTime now) =>
+    !fullToday(p, now) && bodyToday(p, now).any((r) => !r.full && (r.programId == BodyProgress.journeyId || (r.programId != null && r.programId == p.activeProgramId)));
 
 /// Bu hafta bugünden önceki planlı günlerden biri boş kaldı mı.
 bool missedThisWeek(BodyProgress p, List<int> weekdays, DateTime now) {

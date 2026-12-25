@@ -15,35 +15,6 @@ import 'body_labels.dart';
 import 'exercise_media.dart';
 import 'library_screen.dart';
 
-/// Body'nin üstündeki arama girişi: kütüphaneyi arama odaklı açar.
-class BodySearchEntry extends StatelessWidget {
-  final VoidCallback onTap;
-  const BodySearchEntry({super.key, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    button: true,
-    label: 'ev.lib.search'.tr(),
-    excludeSemantics: true,
-    onTap: onTap,
-    child: GlassPanel(
-      radius: 26,
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
-      onTap: onTap,
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(minHeight: 28),
-        child: Row(
-          children: [
-            const Icon(Icons.search_rounded, color: GlassColors.mintText, size: 22),
-            const SizedBox(width: 12),
-            Expanded(child: Text('ev.lib.search'.tr(), style: GlassType.body.copyWith(color: GlassColors.textSoft))),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
 /// Koçla tanışmamış kullanıcıya kısa davet.
 class BodyMeetCard extends StatelessWidget {
   final VoidCallback onTap;
@@ -51,7 +22,6 @@ class BodyMeetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => GlassPanel(
-    tone: GlassTone.mint,
     padding: EdgeInsets.zero,
     child: GlassRow(
       leading: DecoratedBox(

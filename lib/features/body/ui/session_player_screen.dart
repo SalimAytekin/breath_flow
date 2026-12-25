@@ -761,24 +761,36 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   bool get _mine => _epoch == LocalOwner.epoch.value;
 
   /// Hesap değişmeden hemen önce (bkz. [LocalOwner.saveOpen]).
-  Future<void> _saveOpen() async => _navigated ? null : await _saveResume();
+  Future<void> _saveOpen() async => _navigated ? null : await _saveResume(closing: true);
 
   /// Kalınan yeri cihaza yazar.
   ///
   /// Başka bir seansın bugün devam edilebilir kaydı, bu seans sürerken ezilmez
   /// ([auto], kısa molalar); bu seans yarım kalırsa önce o geçmişe yazılır.
-  Future<void> _saveResume({bool auto = false}) async {
+  /// [closing]: oynatıcı kapanıyor, bu seansa dönülmeyecek.
+  Future<void> _saveResume({bool auto = false, bool closing = false}) async {
     final p = _mine ? _resumePoint() : null;
     if (p == null) return;
     final store = ResumeStore.instance, other = store.point(_library);
     if (other != null && other.key != p.key) {
       final waiting = resumeModeFor(other, DateTime.now()) != ResumeMode.none;
       if (waiting && (auto || p.items.length < ResumePoint.minItems)) return;
+      // Yarım kalan mola, planın bekleyen seansının yerini almaz: doğrudan geçmişe yazılır.
+      if (waiting && !p.offered) {
+        if (closing) await ResumeStore.writeUnfinished(p, _progress, basis: _profile.energyBasis, lang: _lang);
+        return;
+      }
       final old = store.settle(_progress, _library, basis: _profile.energyBasis, lang: _lang, force: true);
       await Future.wait([store.save(p), old]);
       return;
     }
     await store.save(p);
+  }
+
+  /// Kişinin planındaki seans: yolculuk ya da başlattığı haftalık program.
+  bool get _inPlan {
+    final id = widget.session.programId;
+    return id != null && (id == BodyProgress.journeyId || id == _progress.activeProgramId);
   }
 
   /// Şu an bırakılırsa saklanacak nokta.
@@ -809,6 +821,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       savedAt: DateTime.now(),
       recordAt: run?.point.recordAt,
       logs: closed,
+      offered: _inPlan,
       open: _logs(before: _c.itemIndex + 1).where((l) => l.exerciseId == _c.item.exercise.id && l.setsDone > 0 && !l.discomfort && !closed.any((x) => x.exerciseId == l.exerciseId)).firstOrNull,
     );
   }
@@ -827,7 +840,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   void dispose() {
     LocalOwner.removeOpen(_saveOpen);
     if (!_navigated && _mine) {
-      _saveResume();
+      _saveResume(closing: true);
       if (_isWorkout) FirstWorkout.ended(_progress, full: false, seconds: _c.totalSeconds, guest: _guest);
       // Seans bitmeden çıkıldı (geri tuşu ya da "bitir" değil).
       _log('workout_exit', {

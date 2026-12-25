@@ -19,7 +19,9 @@ import 'package:flutter_test/flutter_test.dart';
 import '../support/phone.dart';
 import 'ux_harness.dart';
 
-BuiltSession _session() => BuiltSession(
+BuiltSession _session({String? programId = BodyProgress.journeyId}) => BuiltSession(
+  programId: programId,
+  sessionIndex: programId == null ? null : 0,
   title: const LText({'tr': 'Alt vücut', 'en': 'Lower body'}),
   items: [
     for (final id in const ['squat', 'glute_bridge', 'calf_raise'])
@@ -96,6 +98,21 @@ void main() {
       await t.pumpWidget(const SizedBox());
     });
   }
+
+  testWidgets('yarım mola hesap değişince devam teklif etmez, sahibinin geçmişinde kalır', (t) async {
+    final phone = await _start(t, SessionPlayerScreen(session: _session(programId: 'desk_break')));
+    for (var i = 0; i < 60; i++) {
+      await t.pump(const Duration(seconds: 1));
+    }
+    await _switchTo(t, phone, 'b');
+    expect(ResumeStore.instance.raw, isNull);
+    expect(phone.progress.history, isEmpty);
+    await _switchTo(t, phone, 'a');
+    expect(run(), isNull);
+    await t.runAsync(() => ResumeStore.instance.settle(phone.progress, uxContent.exercises));
+    expect(phone.progress.history, hasLength(1));
+    await t.pumpWidget(const SizedBox());
+  });
 
   testWidgets('sonuç ekranı açıkken hesap değişirse değerlendirme sonraki kişiye yazılmaz', (t) async {
     final s = _session();

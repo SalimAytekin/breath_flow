@@ -72,10 +72,9 @@ void main() {
   testWidgets('bütün bölümler yerinde; Body içinde bulanıklık yok', (t) async {
     await _pump(t, TodayCase.program, sessions: 1, favorites: true);
     for (final s in [
-      'Hareket ara',
       'Seanslarım',
       'Kendi seansını oluştur',
-      'Antrenman programları',
+      'Hazır programlar',
       'Aktif programın',
       'Favori hareketlerin',
       'Hareket kütüphanesi',

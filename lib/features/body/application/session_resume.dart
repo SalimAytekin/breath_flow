@@ -27,6 +27,9 @@ import 'session_player_controller.dart';
 /// - Ağrı/rahatsızlık işaretlenen hareket kalan listeden çıkarılır (yerine
 ///   alternatif seçildiyse alternatif listede zaten durur).
 /// - Kullanıcı her zaman "Baştan başla" diyebilir.
+/// - Devam yalnız kişinin planında teklif edilir ([ResumePoint.offered]): yolculuk ve
+///   Body'den başlattığı haftalık program. Yarım kalan kısa mola, tek seans ya da
+///   kendi kurduğu seans yalnız geçmişe yazılır (2026-12-26 kararı).
 ///
 /// Kayıt YALNIZ cihazda tutulur (sunucuya, yedeğe gitmez) ve gün bitince
 /// geçersiz olur. Kamera koçu devamda açılmaz (yeni bir kamera hakkı harcamasın).
@@ -80,6 +83,9 @@ class ResumePoint {
   /// başladığı için kullanılmaz; edilmezse geçmişe yazılır ([ResumeStore.settle]).
   final ExerciseLog? open;
 
+  /// Yarım kalırsa Bugün'de "devam et" denir mi (yalnız planın seansı).
+  final bool offered;
+
   const ResumePoint({
     required this.key,
     this.programId,
@@ -97,6 +103,7 @@ class ResumePoint {
     this.recordAt,
     this.logs = const [],
     this.open,
+    this.offered = true,
   });
 
   static String keyOf(BuiltSession s) =>
@@ -144,6 +151,7 @@ class ResumePoint {
         recordAt: recordAt ?? this.recordAt,
         logs: logs,
         open: open,
+        offered: offered,
       );
 
   Map<String, dynamic> toJson() => {
@@ -180,6 +188,7 @@ class ResumePoint {
         if (recordAt != null) 'recordAt': recordAt!.toIso8601String(),
         if (logs.isNotEmpty) 'logs': [for (final l in logs) l.toJson(withSensitive: false)],
         if (open != null) 'open': open!.toJson(withSensitive: false),
+        if (!offered) 'offered': false,
       };
 
   /// Kütüphanede artık olmayan bir hareket varsa null (eski içerik): devam
@@ -217,6 +226,7 @@ class ResumePoint {
         recordAt: j['recordAt'] == null ? null : DateTime.tryParse(j['recordAt'] as String),
         logs: [for (final l in (j['logs'] as List? ?? const [])) ExerciseLog.fromJson(Map<String, dynamic>.from(l as Map))].whereType<ExerciseLog>().toList(),
         open: j['open'] == null ? null : ExerciseLog.fromJson(Map<String, dynamic>.from(j['open'] as Map)),
+        offered: j['offered'] != false,
       );
       return p.valid ? p : null;
     } catch (_) {
@@ -234,7 +244,7 @@ bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month 
 
 /// Aradan geçen süreye göre devam biçimi.
 ResumeMode resumeModeFor(ResumePoint p, DateTime now) {
-  if (!p.valid || p.items.length < ResumePoint.minItems || !_sameDay(p.savedAt, now)) return ResumeMode.none;
+  if (!p.valid || !p.offered || p.items.length < ResumePoint.minItems || !_sameDay(p.savedAt, now)) return ResumeMode.none;
   final gap = now.difference(p.savedAt);
   if (gap.isNegative) return ResumeMode.none; // saat geri alınmış
   return gap <= ResumePoint.directWindow ? ResumeMode.direct : ResumeMode.warmup;
@@ -378,6 +388,12 @@ class ResumeStore extends ChangeNotifier {
     // Buraya kadar bekleme yok: ikinci çağrı aynı kaydı bulmaz, başlayan seans kendi kaydını hemen koyabilir.
     _raw = null;
     notifyListeners();
+    await writeUnfinished(p, progress, basis: basis, lang: lang);
+    await _write();
+  }
+
+  /// [p]'nin yapılan kısmını geçmişe yarım seans olarak yazar; bekleyen kayda dokunmaz.
+  static Future<void> writeUnfinished(ResumePoint p, BodyProgress progress, {EnergyBasis basis = const EnergyBasis(), String lang = 'tr'}) async {
     await progress.ready;
     if (p.recordAt == null && !progress.history.any((r) => r.at == p.savedAt)) {
       final counts = p.workSeconds >= ResumePoint.minRecordSeconds;
@@ -397,7 +413,6 @@ class ResumeStore extends ChangeNotifier {
         ));
       }
     }
-    await _write();
   }
 
   /// [key] verilirse yalnız o seansın kaydı silinir.
