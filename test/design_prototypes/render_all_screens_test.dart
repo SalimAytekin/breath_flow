@@ -385,6 +385,15 @@ final _cases = <String, _Case>{
   'tab_progress_week1': _Case(() => const ProgressTab(), beginner: true),
   'tab_progress_nosets': _Case(() => const ProgressTab(), veteran: true),
   'tab_progress_fresh': _Case(() => const ProgressTab(), fresh: true),
+  'tab_progress_fresh_goal': _Case(
+    () => ChangeNotifierProvider(
+      create: (_) => BodyProfile()
+        ..goals = [Goal.loseWeight]
+        ..equipment = {Equipment.dumbbell},
+      child: const ProgressTab(),
+    ),
+    fresh: true,
+  ),
   // Aşama 3
   'cam_setup': _Case(() => CoachSetupScreen(exercise: _ex('squat'), spec: CoachSpecs.squat)),
   'cam_setup_front': _Case(() => CoachSetupScreen(exercise: _ex('jumping_jack'), spec: CoachSpecs.byAnalyzerKey('jumping_jack')!)),

@@ -277,7 +277,7 @@ void main() {
   testWidgets('yeni kullanıcı neleri takip edeceğini örnekle görür; kilo ve fotoğraf bugün başlar', (t) async {
     photoStore(const []);
     await _pump(t, ProgressCase.fresh, edit: (f) => f.profile.goals = [Goal.loseWeight]);
-    for (final s in ['Neleri takip edeceksin', 'Güçleniyor musun?', 'Bütün vücudun çalışıyor mu?', 'Kilon nereye gidiyor?', 'Farkı görüyor musun?']) {
+    for (final s in ['Neleri takip edeceksin', 'Güçleniyor musun?', 'Her kasın çalışıyor mu?', 'Kilon nereye gidiyor?', 'Farkı görüyor musun?']) {
       expect(find.text(s), findsOneWidget, reason: s);
     }
     // Sayı ya da çizgi gösteren üç örnek işaretlidir; ekran okuyucu örnek sayıyı okumaz.
