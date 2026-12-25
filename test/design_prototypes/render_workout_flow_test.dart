@@ -327,6 +327,49 @@ void main() {
     await _tick(t, wait);
   }
 
+  // Geçmişteki senle yarış: sette çizgi, dinlenmede sonuç, özette fark.
+  for (final step in const ['set', 'dinlenme', 'ozet', 'ozet_gecti']) {
+    shot('3_yaris_$step', wholeScreen: step.startsWith('ozet'), (t) async {
+      final f = todayFixture(TodayCase.planned);
+      ExerciseLog log(String id, int days, List<SetResult> sets) => ExerciseLog(
+        exerciseId: id,
+        at: DateTime.now().subtract(Duration(days: days)),
+        index: 0,
+        setsPlanned: sets.length,
+        setsDone: sets.length,
+        target: sets.first.amount,
+        done: sets.first.amount,
+        sets: sets,
+        loadKg: mainLoad(sets),
+        offPlan: true,
+      );
+      final n = uxContent.exercise('push_up')!.dosage.amount;
+      f.progress.exerciseLog.addAll([
+        if (step == 'ozet_gecti') log('push_up', 9, [SetResult(n + 6)]),
+        if (step == 'ozet_gecti') log('dumbbell_biceps_curl', 9, const [SetResult(12, kg: 14)]),
+        log('push_up', 3, [SetResult(n - 3), SetResult(n - 4)]),
+        log('dumbbell_biceps_curl', 3, const [SetResult(12, kg: 8), SetResult(10, kg: 8)]),
+      ]);
+      await _open(t, SessionPlayerScreen(session: BuiltSession(title: _session().title, items: [_it('push_up', sets: 2), _it('dumbbell_biceps_curl', sets: 1)])), f: f, premium: true);
+      Future<void> set({bool rest = true, double? kg}) async {
+        final now = find.text('ev.player.startNow'.tr());
+        if (now.evaluate().isNotEmpty) await t.tap(now.last);
+        await _tick(t, 1);
+        if (kg != null) t.widget<SessionPlayerView>(find.byType(SessionPlayerView)).player.setLoad(kg);
+        await _tick(t, 3 * n - 4);
+        if (!rest) return;
+        await t.tap(find.text('ev.player.doneSet'.tr()).last);
+        await _tick(t, 2);
+      }
+
+      await set(rest: step != 'set');
+      if (!step.startsWith('ozet')) return;
+      await set();
+      await set(kg: 10);
+      await _tick(t, 2);
+    });
+  }
+
   for (final (tag, size, text) in const [
     ('412x915', protoSize, 1.0),
     ('360x800', Size(360, 800), 1.0),

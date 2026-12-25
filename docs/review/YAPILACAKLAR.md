@@ -38,8 +38,8 @@ Tek liste budur; öncelik sırasıyla. Son güncelleme: 25 Aralık 2026, dal `fe
 | 26 | Eski, artık açılmayan ekranların kodu (57 dosya: eski AI fitness, giriş, karşılama, Premium pencereleri) ve yalnız onların kullandığı `lottie`, `animate_do`, `vibration`, `firebase_remote_config` paketleri. Uygulamaya girmiyor; temizlik işi |
 | 22 | Gerçek ara pozlarla hareket animasyonu; 6'dan sonra. Yapay ara kare denendi, önerilmiyor |
 
-| 27 | **"Heykelin" önerisi:** haftalık sapların ve antrenman sonunun yerine, her sette taştan biraz daha çıkan heykel. Onay bekliyor: `docs/design/heykel/README.md`. Önceki "Ağacın" önerisi rafta (`docs/design/agac`) |
-| 32 | **Ödül ve bildirim planı.** Onay bekliyor: `docs/review/ALISKANLIK_VE_BILDIRIM.md`. Bilinen kusur: antrenmanını yapmış kişiye de o gün "Bugün antrenman günü" bildirimi gelir |
+| 27 | **İlerleme'nin ana görseli seçilmedi.** Adaylar: salonun (boş oda antrenmanla dolar), heykel (`docs/design/heykel/README.md`), takımyıldız, zırh, dönüşüm filmi (kendi fotoğrafların). "Ağacın" önerisi rafta (`docs/design/agac`) |
+| 32 | **Ödül planının kalanı.** Günlük bildirim ve geçmişteki kendinle yarış uygulandı; ana görsele bağlı ödüller 27'nin kararını bekliyor: `docs/review/ALISKANLIK_VE_BILDIRIM.md` |
 | 31 | Gelişim fotoğraflarını dışa aktarma ve geri alma; telefon değiştiren kaybetmesin. Sunucumuza yükleme önerilmiyor. İstek gelirse kişinin kendi Google Drive'ına ya da iCloud'una yedek |
 | 28 | Koçun form uyarılarını hareket sayfasında göstermek ("Squat'ta son iki antrenmanda diz içe kaydı"). Önce kameranın gerçek telefonda doğru saydığı görülmeli (O5, O16) |
 | 29 | Bel ölçüsü: kilo sabitken yağ azalmasını gösterir; kilo vermek isteyenler için |
@@ -150,6 +150,8 @@ Hiçbiri uygulanmadı.
 | O18 | İkisi | Profil → Kamera koçu · geliştirici: aynı squat, şınav, plank ve bir yer hareketi dört modelle | Kamera köşesinde modelin adı yazar; hangisi doğru saydı, kare hızı ve telefonun ısınması not edilir |
 | O19 | İkisi | Gelişim fotoğrafı: ön ve arka kamerayla çek, sakla, ikinci kez aynı duruşu çek; galeriye bak; telefonu yeniden başlat | Görüntü dik, yazılar ters değil; soluk önceki fotoğraf doğru yönde; galeride yok; yeniden başlatınca duruyor |
 | O20 | İkisi | Gelişim fotoğrafı çek → çıkış → başka hesap → ilk hesap | Başka hesapta görünmez, ilk hesapta geri gelir |
+| O21 | İkisi | Hatırlatmayı aç, saati 5 dakika sonraya kur, uygulamayı kapat. Ertesi gün antrenman yap, akşam bekle. Bildirime dokun | Bildirim gelir; antrenman yapılan gün gelmez; dokununca doğru sekme açılır |
+| O22 | İkisi | Aynı hareketi ikinci kez yap, bir tekrar fazla yaz | Sayaçta amber çizgi, dinlenirken "Yeni rekor", sonunda "Bugünün rekoru" |
 | O17 | İkisi | Planı düzenle (gün ya da süre) | Hafta ve sonuçlar kalır; yalnız ana hedef değişirse baştan başlar |
 
 ## Tamamlananlar

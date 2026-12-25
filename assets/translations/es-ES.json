@@ -1650,6 +1650,13 @@
       "pacedUser": "tempo guía · toca Hecho al terminar",
       "targetMet": "Objetivo cumplido · sigue si quieres",
       "lastTime": "Última vez: {}",
+      "youYesterday": "Tú, ayer: {}",
+      "youDays": "Tú, hace {} días: {}",
+      "youWeeks": "Tú, hace {} semanas: {}",
+      "passed": "Has superado tu última vez",
+      "better": "{} respecto a la última vez",
+      "record": "Nuevo récord: {}",
+      "recordOnly": "Nuevo récord",
       "justDone": "Ahora mismo: {} · Serie {}",
       "alternating": "alternando lados"
     },
@@ -1661,6 +1668,7 @@
       "restNext": "Descansa. A continuación: {}",
       "switchSide": "Cambia de lado",
       "done": "Muy bien. Sesión completada.",
+      "doneRecord": "Muy bien. Hoy has logrado un nuevo récord.",
       "title": "Voz del coach",
       "intro": "Elige una de las voces de tu teléfono. Toca para oír una muestra.",
       "default": "Voz predeterminada",
@@ -1703,7 +1711,12 @@
       "safetyTitle": "Sesión detenida",
       "did": "Lo que hiciste",
       "didSub": "Si un número no es correcto, tócalo y cámbialo.",
-      "itemEffort": "¿Qué tal este ejercicio?"
+      "itemEffort": "¿Qué tal este ejercicio?",
+      "win": {
+        "record": "Récord de hoy",
+        "records": "Récords de hoy",
+        "better": "Mejor que la última vez"
+      }
     },
     "effort": {
       "easy": "Fácil",

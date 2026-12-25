@@ -1668,6 +1668,13 @@
       "pacedUser": "tempo sayısı · bitirince Bitti'ye dokun",
       "targetMet": "Hedef tamam · istersen devam et",
       "lastTime": "Geçen sefer: {}",
+      "youYesterday": "Dünkü sen: {}",
+      "youDays": "{} gün önceki sen: {}",
+      "youWeeks": "{} hafta önceki sen: {}",
+      "passed": "Geçen seferki seni geçtin",
+      "better": "Geçen sefere göre {}",
+      "record": "Yeni rekor: {}",
+      "recordOnly": "Yeni rekor",
       "justDone": "Az önce: {} · Set {}",
       "alternating": "sırayla sağ ve sol"
     },
@@ -1679,6 +1686,7 @@
       "restNext": "Dinlen. Sıradaki: {}",
       "switchSide": "Taraf değiştir",
       "done": "Güzel iş çıkardın. Seans tamamlandı.",
+      "doneRecord": "Güzel iş çıkardın. Bugün rekor kırdın.",
       "title": "Koç sesi",
       "intro": "Telefonundaki seslerden birini seç. Dokununca örnek cümleyi duyarsın.",
       "default": "Telefonun varsayılanı",
@@ -1721,7 +1729,12 @@
       "safetyTitle": "Seans durduruldu",
       "did": "Yaptıkların",
       "didSub": "Yanlış bir sayı varsa dokunup düzelt.",
-      "itemEffort": "Bu hareket nasıldı?"
+      "itemEffort": "Bu hareket nasıldı?",
+      "win": {
+        "record": "Bugünün rekoru",
+        "records": "Bugünün rekorları",
+        "better": "Geçen seferki seni geçtin"
+      }
     },
     "effort": {
       "easy": "Kolaydı",

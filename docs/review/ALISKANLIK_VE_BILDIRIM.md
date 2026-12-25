@@ -1,6 +1,7 @@
 # Alışkanlık, ödül ve bildirim
 
-25 Aralık 2026. Durum: bildirimler ve geçen seferki kendinle yarış uygulandı; heykel ve ana görsel onay bekliyor.
+25 Aralık 2026. Durum: günlük bildirim ve geçmişteki kendinle yarış uygulandı. İlerleme'nin ana görseli (heykel
+ya da başka bir fikir) seçilmedi; aşağıda ona bağlı satırlar öneridir.
 "Bugün ne var" tablosu değişiklikten önceki hâli anlatır.
 
 ## Bugün ne var (kod)
@@ -44,14 +45,30 @@ eleştirisi. Fazla kilolu kişilerde utanç, spordan kaçmayla birlikte görül�
 
 | Ne zaman | Ne olur |
 |---|---|
-| Set biter | Geçen seferi geçtiyse o anda: ses, titreşim, "En iyin" |
-| Antrenman biter | Heykel: her set bir vuruş (`docs/design/heykel`) |
+| Set biter | Geçen seferi ya da rekoru geçtiyse o anda yazar (**uygulandı**, aşağıda) |
+| Antrenman biter | Bugünün rekorları (**uygulandı**). Öneri: heykelde her set bir vuruş (`docs/design/heykel`) |
 | Beklenmedik | Rekor, yeni açılan bölge, "ilk günkünün iki katı" gibi gerçek sayılar. Yalnız gerçekten olduysa |
 | Hafta tamam | Heykelin çevresi aydınlanır, hafta özeti |
 | Ara verip dönen | Dönüş antrenmanında vuruşlar iki kat |
 | Heykel biter | Yenisi başlar; bitenler sergide durur |
 
-İlk antrenmanda heykelin yüzü açılır: kişi ilk gün somut bir şey kazanır.
+İlk antrenmanda heykelin yüzü açılır: kişi ilk gün somut bir şey kazanır (öneri).
+
+## Geçmişteki kendinle yarış (uygulandı, 25 Aralık 2026)
+
+Kod: `strength.dart` (`SetRace`, `sessionWins`), oynatıcı, `set_entry.dart`, seans özeti.
+
+| Nerede | Ne görünür |
+|---|---|
+| Set sırasında | "3 gün önceki sen: 8 tekrar" ve sayaçta geçen seferin yerini gösteren amber çizgi. Çizgi geçilince hafif titreşim |
+| Dinlenirken | "Yeni rekor: +2 tekrar" ya da "Geçen sefere göre +2 kg". Kişi sayıyı düzeltince yeniden hesaplanır |
+| Antrenman bitince | "Bugünün rekorları: Şınav 11 → 14 tekrar". Rekor yoksa geçen seferi geçenler |
+| Ses | Rekor varsa "Güzel iş çıkardın. Bugün rekor kırdın." |
+
+- Kötü gün hiçbir yerde söylenmez. İlk kez yapılan harekette yarış yoktur.
+- Yalnız aynı biçimde yapılanlar karşılaştırılır: yavaş tekrar normalle, kilolu set kilosuzla yarışmaz.
+- "Geçen seferki seni geçtin" set sırasında yalnız kamera saydıysa yazar; tempo sayacı kişiyi görmez.
+- Süreler, hedefler ve kayıtlar değişmedi.
 
 ## Bildirimler (uygulandı, 25 Aralık 2026)
 

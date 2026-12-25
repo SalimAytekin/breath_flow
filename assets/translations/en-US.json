@@ -1663,6 +1663,13 @@
       "pacedUser": "tempo count · tap Done when you finish",
       "targetMet": "Target reached · keep going if you like",
       "lastTime": "Last time: {}",
+      "youYesterday": "You yesterday: {}",
+      "youDays": "You {} days ago: {}",
+      "youWeeks": "You {} weeks ago: {}",
+      "passed": "You've passed your last time",
+      "better": "{} vs last time",
+      "record": "New record: {}",
+      "recordOnly": "New record",
       "justDone": "Just done: {} · Set {}",
       "alternating": "alternating sides"
     },
@@ -1674,6 +1681,7 @@
       "restNext": "Rest. Up next: {}",
       "switchSide": "Switch sides",
       "done": "Great work. Session complete.",
+      "doneRecord": "Great work. You set a new record today.",
       "title": "Coach voice",
       "intro": "Pick one of the voices on your phone. Tap to hear a sample.",
       "default": "Phone default",
@@ -1716,7 +1724,12 @@
       "safetyTitle": "Session stopped",
       "did": "What you did",
       "didSub": "If a number is wrong, tap it to fix it.",
-      "itemEffort": "How was this exercise?"
+      "itemEffort": "How was this exercise?",
+      "win": {
+        "record": "Today's record",
+        "records": "Today's records",
+        "better": "Better than last time"
+      }
     },
     "effort": {
       "easy": "Easy",

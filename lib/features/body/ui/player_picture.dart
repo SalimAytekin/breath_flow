@@ -174,6 +174,8 @@ class PlayerPictureState extends State<PlayerPicture> with SingleTickerProviderS
         i.dispose();
       }
     }
+    // Kare yüklenemeyip döngü yarıda kesildiyse de ekran kapanmış ya da hareket değişmiş olabilir.
+    if (!mounted || _want != key) return;
     _allReady = true;
     _sync();
   }

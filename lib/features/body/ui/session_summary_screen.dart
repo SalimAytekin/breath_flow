@@ -23,6 +23,7 @@ import '../domain/journey_v2/engine.dart';
 import '../domain/body_models.dart';
 import '../domain/journey_v2/performance.dart';
 import '../domain/set_tracking.dart';
+import '../domain/strength.dart';
 import '../domain/energy.dart';
 import '../domain/session_builder.dart';
 import '../domain/coach_messages.dart';
@@ -120,6 +121,12 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
   /// Yolculuk seansıysa koçun satırı (kayıttan önce, seansın sırasından hesaplanır).
   CoachMessage? _coach;
 
+  /// Bugünden önceki kayıtlar (seans yazılmadan alınır): rekorlar bunlara göre.
+  late final List<ExerciseLog> _past = () {
+    final keys = {for (final l in widget.exerciseLogs) l.key};
+    return context.read<BodyProgress>().exerciseLog.where((l) => !keys.contains(l.key)).toList();
+  }();
+
   /// Bu seansla yeni kazanılan rozetler.
   List<MilestoneState> _newBadges = const [];
 
@@ -175,7 +182,9 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
   @override
   void initState() {
     super.initState();
-    _kcalShown; // kayıttan ÖNCE hesaplanır
+    // kayıttan ÖNCE hesaplanır
+    _kcalShown;
+    _past;
     if (_paywallEligible) IntroPaywall.markFirstFullResult();
     if (GuestMode.isWorkout(context, widget.session)) {
       // Seans geçmişe yazılmadan önce: "ilk" olup olmadığı geçmişten anlaşılır.
@@ -268,6 +277,57 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
           const SizedBox(height: 8),
           SetEntry(exercise: ex, dosage: _dosageOf(l, ex), result: l.sets[n], lang: lang, onChanged: (r) => _editSet(l, n, r)),
         ],
+      ),
+    );
+  }
+
+  /// Bugün geçilen sayılar: rekor varsa yalnız rekorlar, yoksa geçen seferi geçenler.
+  /// Hiçbiri yoksa bir şey yazmaz.
+  Widget _wins(BuildContext context) {
+    final library = context.read<BodyContent>().exercises, lang = evLang(context);
+    final all = sessionWins(_logs, _past, library), record = all.any((w) => w.$2.record);
+    final shown = all.where((w) => w.$2.record == record).take(3).toList();
+    if (shown.isEmpty) return const SizedBox.shrink();
+    final color = record ? GlassColors.amber : GlassColors.mintText;
+    return Padding(
+      padding: const EdgeInsets.only(top: 26),
+      child: _Pop(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(record ? Icons.emoji_events_rounded : Icons.trending_up_rounded, size: 20, color: color),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(
+                      (!record ? 'ev.summary.win.better' : (shown.length == 1 ? 'ev.summary.win.record' : 'ev.summary.win.records')).tr(),
+                      style: GlassType.strong(15).copyWith(color: color),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            for (final (l, w) in shown)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: MergeSemantics(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(library[l.exerciseId]!.name.of(lang), style: GlassType.body.copyWith(fontSize: 16)),
+                      Text(
+                        w.change == null ? setLabel(w.to, lang, timed: l.timed) : fromToLabel(w.from, w.to, lang, timed: l.timed),
+                        style: GlassType.strong(26).copyWith(height: 1.2),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -423,6 +483,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
                   Text(countText('ev.summary.easierNote', widget.easierSwaps), style: GlassType.body),
                 ],
                 _saved(context),
+                if (_counts) _wins(context),
                 if (_counts) _lastSet(context),
                 for (final b in _newBadges.take(3)) _Pop(child: _NewBadge(b)),
                 if (_counts && hasProgram) ..._feeling(context),

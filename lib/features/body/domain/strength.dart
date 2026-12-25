@@ -38,6 +38,91 @@ class SetChange {
           : SetChange((to.amount - from.amount).toDouble(), isKg: false);
 }
 
+/// "Geçmişteki sen": bugünkü setin yarıştığı sayılar. Yalnız aynı biçimde yapılmış
+/// (yavaş ya da beklemeli tekrar normal tekrarla yarışmaz) ve ağırlığı da onun gibi
+/// yazılmış ya da yazılmamış setlere bakar.
+class SetRace {
+  /// Geçen seferki aynı set; o kadar set yapılmadıysa sonuncusu.
+  final SetResult last;
+
+  /// Geçen seferin en iyi seti ve bugüne kadarki en iyi set.
+  final SetResult lastTop, best;
+  final DateTime at;
+  const SetRace({required this.last, required this.lastTop, required this.best, required this.at});
+
+  /// [before]: bugünden önceki kayıtlar, eskiden yeniye.
+  static SetRace? of(
+    Iterable<ExerciseLog> before,
+    String exerciseId, {
+    int set = 0,
+    required RepStyle style,
+    required bool timed,
+    required bool loaded,
+  }) {
+    ExerciseLog? log;
+    SetResult? best;
+    List<SetResult> comparable(ExerciseLog l) => [for (final s in l.sets) if ((s.kg != null) == loaded) s];
+    for (final l in before) {
+      if (l.exerciseId != exerciseId || l.skipped || l.discomfort || l.style != style || l.timed != timed) continue;
+      final sets = comparable(l);
+      if (sets.isEmpty) continue;
+      log = l;
+      best = strongest([if (best != null) best, ...sets]);
+    }
+    if (log == null) return null;
+    final sets = comparable(log);
+    return SetRace(last: sets[set.clamp(0, sets.length - 1)], lastTop: strongest(sets), best: best!, at: log.at);
+  }
+
+  /// En güçlü set; eşitse ilki.
+  static SetResult strongest(List<SetResult> s) => s.reduce((a, b) => strengthOf(b) > strengthOf(a) ? b : a);
+
+  /// [now] bir şeyi geçti mi: önce rekor ([earlier]: aynı antrenmanın önceki setleri de
+  /// geçilmiş olmalı), değilse [from] (geçen seferin aynı seti). Geçmediyse null:
+  /// kötü gün söylenmez.
+  SetWin? win(SetResult now, {Iterable<SetResult> earlier = const [], SetResult? from}) {
+    final top = strongest([best, ...earlier.where((s) => (s.kg != null) == (now.kg != null))]);
+    if (strengthOf(now) > strengthOf(top)) return SetWin(top, now, record: true);
+    final rival = from ?? last;
+    if (strengthOf(now) > strengthOf(rival) && SetChange.between(rival, now).value > 0) return SetWin(rival, now, record: false);
+    return null;
+  }
+}
+
+/// Geçilen sayı: [from] → [to].
+class SetWin {
+  final SetResult from, to;
+
+  /// Bugüne kadarki bütün setlerini geçti.
+  final bool record;
+  const SetWin(this.from, this.to, {required this.record});
+
+  /// Artan kilo ya da tekrar. Daha hafif ağırlıkla çok daha fazla tekrar da rekor
+  /// olabilir; o zaman söylenecek tek bir artış yoktur (null).
+  SetChange? get change {
+    final c = SetChange.between(from, to);
+    return c.value > 0 ? c : null;
+  }
+}
+
+/// Antrenmanın geçtikleri: rekorlar önce, sonra geçen seferi geçenler; oranı büyük
+/// olan önce. [logs] bugünün kayıtları, [before] ondan öncekiler.
+List<(ExerciseLog, SetWin)> sessionWins(Iterable<ExerciseLog> logs, Iterable<ExerciseLog> before, Map<String, Exercise> library) {
+  final out = <(ExerciseLog, SetWin)>[];
+  for (final l in logs) {
+    final e = library[l.exerciseId];
+    if (e == null || l.sets.isEmpty || l.skipped || l.discomfort || isGuided(e)) continue;
+    final withKg = l.sets.where((s) => s.kg != null).toList(), top = SetRace.strongest(withKg.isEmpty ? l.sets : withKg);
+    final race = SetRace.of(before, l.exerciseId, style: l.style, timed: l.timed, loaded: top.kg != null);
+    if (race?.win(top, from: race.lastTop) case final w?) out.add((l, w));
+  }
+  double gain(SetWin w) => strengthOf(w.to) / strengthOf(w.from);
+  out.sort((a, b) => a.$2.record != b.$2.record ? (a.$2.record ? -1 : 1) : gain(b.$2).compareTo(gain(a.$2)));
+  // Aynı hareket iki kez yapıldıysa yalnız iyisi.
+  final seen = <String>{};
+  return out.where((w) => seen.add(w.$1.exerciseId)).toList();
+}
+
 /// Tek hareketin gidişi.
 class MoveTrend {
   final Exercise exercise;

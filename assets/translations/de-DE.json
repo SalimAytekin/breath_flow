@@ -1650,6 +1650,13 @@
       "pacedUser": "Tempo-Zähler · am Ende „Fertig“ tippen",
       "targetMet": "Ziel erreicht · mach gern weiter",
       "lastTime": "Letztes Mal: {}",
+      "youYesterday": "Du gestern: {}",
+      "youDays": "Du vor {} Tagen: {}",
+      "youWeeks": "Du vor {} Wochen: {}",
+      "passed": "Besser als letztes Mal",
+      "better": "{} gegenüber letztem Mal",
+      "record": "Neuer Rekord: {}",
+      "recordOnly": "Neuer Rekord",
       "justDone": "Gerade: {} · Satz {}",
       "alternating": "rechts und links im Wechsel"
     },
@@ -1661,6 +1668,7 @@
       "restNext": "Pause. Als Nächstes: {}",
       "switchSide": "Seite wechseln",
       "done": "Sehr gut. Einheit geschafft.",
+      "doneRecord": "Sehr gut. Heute hast du einen neuen Rekord aufgestellt.",
       "title": "Stimme des Coachs",
       "intro": "Wähle eine der Stimmen auf deinem Handy. Tippe für eine Hörprobe.",
       "default": "Standard des Handys",
@@ -1703,7 +1711,12 @@
       "safetyTitle": "Einheit beendet",
       "did": "Das hast du gemacht",
       "didSub": "Stimmt eine Zahl nicht? Tippe darauf und ändere sie.",
-      "itemEffort": "Wie war diese Übung?"
+      "itemEffort": "Wie war diese Übung?",
+      "win": {
+        "record": "Rekord des Tages",
+        "records": "Rekorde des Tages",
+        "better": "Besser als letztes Mal"
+      }
     },
     "effort": {
       "easy": "Leicht",

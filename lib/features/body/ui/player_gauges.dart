@@ -14,7 +14,10 @@ class PlayerGauge extends StatelessWidget {
 
   /// Değere varış süresi (tekrarda kısa, sürede bir saniye: akıcı ilerler).
   final Duration duration;
-  const PlayerGauge({super.key, required this.value, this.segments = 1, this.duration = const Duration(milliseconds: 320)});
+
+  /// Geçen seferin yeri (0–1): amber çizgi. Geçilince parlar.
+  final double? rival;
+  const PlayerGauge({super.key, required this.value, this.segments = 1, this.duration = const Duration(milliseconds: 320), this.rival});
 
   static const width = 9.0;
   static const _minSegment = 7.0, _gap = 4.0;
@@ -37,7 +40,7 @@ class PlayerGauge extends StatelessWidget {
       tween: Tween(end: value.clamp(0, 1)),
       duration: evReduceMotion(context) ? Duration.zero : duration,
       curve: duration.inMilliseconds >= 1000 ? Curves.linear : Curves.easeOutCubic,
-      builder: (_, v, _) => CustomPaint(size: const Size(width, double.infinity), painter: _GaugePainter(v, segments)),
+      builder: (_, v, _) => CustomPaint(size: const Size(width, double.infinity), painter: _GaugePainter(v, segments, rival)),
     ),
   );
 }
@@ -45,7 +48,8 @@ class PlayerGauge extends StatelessWidget {
 class _GaugePainter extends CustomPainter {
   final double value;
   final int segments;
-  const _GaugePainter(this.value, this.segments);
+  final double? rival;
+  const _GaugePainter(this.value, this.segments, this.rival);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -71,10 +75,18 @@ class _GaugePainter extends CustomPainter {
       canvas.drawRRect(RRect.fromLTRBR(0, bottom - h * part, size.width, bottom, r), fill);
       canvas.restore();
     }
+    final at = rival;
+    if (at == null) return;
+    // Parçaların arasına denk gelir: geçen sefer burada bitmişti.
+    final y = size.height + gap / 2 - at * (size.height + gap), passed = value > at + 0.001;
+    canvas.drawRRect(
+      RRect.fromLTRBR(-4, y - 2, size.width + 4, y + 2, const Radius.circular(2)),
+      Paint()..color = passed ? GlassColors.amber : GlassColors.amber.withValues(alpha: 0.75),
+    );
   }
 
   @override
-  bool shouldRepaint(_GaugePainter old) => old.value != value || old.segments != segments;
+  bool shouldRepaint(_GaugePainter old) => old.value != value || old.segments != segments || old.rival != rival;
 }
 
 /// Dinlenmenin amber halkası: kalan süre kadar dolu, saat yönünde boşalır.

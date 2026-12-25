@@ -7,6 +7,7 @@ import '../domain/journey_v2/performance.dart' show ExerciseLog;
 import '../domain/same_movement.dart';
 import '../domain/session_builder.dart';
 import '../domain/set_tracking.dart';
+import '../domain/strength.dart';
 
 enum PlayerPhase { ready, work, rest, done }
 
@@ -105,6 +106,28 @@ class SessionPlayerController extends ChangeNotifier {
   /// Hareketin önceki sonucu ve bugün önerilen ağırlığı (oynatıcı ekranı verir).
   ExerciseLog? Function(Exercise e)? lastTime;
   double? Function(Exercise e)? suggestedLoad;
+
+  /// Bu setin yarıştığı sayılar ([loaded]: ağırlığı yazılı mı).
+  SetRace? Function(BuiltItem it, int set, {required bool loaded})? race;
+
+  /// Süren setin yarışı; yalnız kişinin bitirdiği setlerde.
+  SetRace? get rival => userEnds ? race?.call(item, setIndex, loaded: load != null) : null;
+
+  /// Geçen seferki tekrar, bugünkü sayaçla aynı ölçüde. Ağırlık değiştiyse ya da
+  /// bugünün hedefinden çoksa yok.
+  int? get rivalReps {
+    final last = rival?.last;
+    if (last == null || last.kg != load || dosage.amount <= 0) return null;
+    final n = last.amount * (target ~/ dosage.amount);
+    return n > 0 && n <= target ? n : null;
+  }
+
+  /// Az önce biten set bir şeyi geçti mi (kişi düzelttikçe yeniden hesaplanır).
+  SetWin? get win {
+    final l = lastSet, e = editable;
+    if (l == null || e == null) return null;
+    return race?.call(e.$1, l.$2, loaded: e.$3.kg != null)?.win(e.$3, earlier: results[l.$1]!.take(l.$2));
+  }
 
   /// Bugün için ağırlık tavsiyesi ('heavier' | 'lighter'); yoksa null.
   String? Function(Exercise e)? loadAdvice;
