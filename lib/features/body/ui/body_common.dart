@@ -283,7 +283,9 @@ bool metricsInAccount(BuildContext context) => context.read<BodyProfile>().metri
 /// Kalori tahmini için kilo penceresi. Kaydırıcı: klavye açılmaz.
 Future<void> showWeightSheet(BuildContext context) {
   final profile = context.read<BodyProfile>();
-  var kg = (profile.weightKg ?? EnergyEstimate.referenceKg).roundToDouble();
+  double tenth(double v) => (v * 10).round() / 10;
+  final locale = context.locale.toString();
+  var kg = tenth(profile.weightKg ?? EnergyEstimate.referenceKg).clamp(35.0, 180.0);
   return showEvSheet<void>(
     context,
     title: 'ev.energy.sheetTitle'.tr(),
@@ -291,7 +293,8 @@ Future<void> showWeightSheet(BuildContext context) {
     builder:
         (ctx) => StatefulBuilder(
           builder: (ctx, setState) {
-            void step(double d) => setState(() => kg = (kg + d).clamp(35, 180));
+            // Haftalık gidiş çoğu zaman bir kilodan azdır: düğmeler 100 gram, çubuk 1 kilo.
+            void step(double d) => setState(() => kg = tenth(kg + d).clamp(35.0, 180.0));
             return SingleChildScrollView(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
@@ -300,9 +303,12 @@ Future<void> showWeightSheet(BuildContext context) {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      GlassIconButton(icon: Icons.remove_rounded, onTap: () => step(-1), label: '-1 kg'),
-                      SizedBox(width: 150, child: Text('${kg.round()} kg', textAlign: TextAlign.center, style: GlassType.strong(34))),
-                      GlassIconButton(icon: Icons.add_rounded, onTap: () => step(1), label: '+1 kg'),
+                      GlassIconButton(icon: Icons.remove_rounded, onTap: () => step(-0.1), label: '-${evNumber(0.1, locale)} kg'),
+                      SizedBox(
+                        width: 164,
+                        child: FittedBox(fit: BoxFit.scaleDown, child: Text('${evNumber(kg, locale)} kg', style: GlassType.strong(34))),
+                      ),
+                      GlassIconButton(icon: Icons.add_rounded, onTap: () => step(0.1), label: '+${evNumber(0.1, locale)} kg'),
                     ],
                   ),
                   const SizedBox(height: 6),
@@ -313,7 +319,7 @@ Future<void> showWeightSheet(BuildContext context) {
                     divisions: 145,
                     activeColor: GlassColors.mint,
                     inactiveColor: GlassColors.trackOff,
-                    label: '${kg.round()} kg',
+                    label: '${evNumber(kg, locale)} kg',
                     onChanged: (v) => setState(() => kg = v.roundToDouble()),
                   ),
                   const SizedBox(height: 10),
