@@ -20,8 +20,8 @@ const _sameWords = {
   'support@breatheflow.app', 'box breathing', 'binaural beats', 'in mind', 'café',
 };
 
-/// Yalnız sayı, simge ve birimden oluşan metin.
-bool _unitOnly(String v) => v.replaceAll(RegExp(r'\{\d*\}|\b(min|h|m|s|kg|kcal|cm|R|L)\b|[^A-Za-zÀ-ÿ]'), '').isEmpty || RegExp(r'^[~\d{} ]*(min|h|m|s|kcal)?[~\d{} ]*(min|m)?$').hasMatch(v);
+/// Yalnız yer tutucu, sayı, simge ve birimden oluşan metin.
+bool _unitOnly(String v) => v.replaceAll(RegExp(r'\{\w*\}|\b(min|h|m|s|kg|kcal|cm|R|L)\b|[^A-Za-zÀ-ÿ]'), '').isEmpty || RegExp(r'^[~\d{} ]*(min|h|m|s|kcal)?[~\d{} ]*(min|m)?$').hasMatch(v);
 
 void main() {
   final tr = _load('tr-TR'), en = _load('en-US'), de = _load('de-DE'), es = _load('es-ES');
