@@ -58,6 +58,9 @@ hesabını yapmaz.
   yapılan en iyi set gösterilir. Kişi adın hemen altında başlar (`PlayerPicture.stillTop`).
 - Hareket satırı "8 → 14 kg" yazar; dokununca `MoveScreen`: ağırlık ve tekrar ayrı
   çizilir, bütün setler görünür, amber set o güne kadarki en iyisidir.
+- İlk antrenmandan önce (`ProgressPreview`): sayfanın soruları örnek sayılarla durur.
+  Örnekler "Örnek" etiketlidir, soluktur ve ekran okuyucuya okunmaz. Kilo ve ilk fotoğraf
+  hemen başlatılabilir; başlatılınca örneğin yerine kişinin kendi kaydı gelir.
 - Gelişim fotoğrafları (`progress/photos/`): İlerleme'nin son grubunda bir satır. Ayda bir
   yeter; bir ay dolmadan çekim düğmesi öne çıkmaz. Çekimde kişi uzaktadır: sayı büyük
   yazılır ve söylenir, aynı duruşun son fotoğrafı üstte soluk durur. Örnek duruşlar

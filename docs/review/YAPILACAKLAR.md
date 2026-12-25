@@ -38,6 +38,8 @@ Tek liste budur; öncelik sırasıyla. Son güncelleme: 25 Aralık 2026, dal `fe
 | 26 | Eski, artık açılmayan ekranların kodu (57 dosya: eski AI fitness, giriş, karşılama, Premium pencereleri) ve yalnız onların kullandığı `lottie`, `animate_do`, `vibration`, `firebase_remote_config` paketleri. Uygulamaya girmiyor; temizlik işi |
 | 22 | Gerçek ara pozlarla hareket animasyonu; 6'dan sonra. Yapay ara kare denendi, önerilmiyor |
 
+| 27 | **"Ağacın" önerisi:** haftalık sapların yerine kişinin kayıtlarından büyüyen tek ağaç. Onay bekliyor: `docs/design/agac/README.md` |
+| 31 | Gelişim fotoğraflarını dışa aktarma ve geri alma; telefon değiştiren kaybetmesin. Sunucumuza yükleme önerilmiyor. İstek gelirse kişinin kendi Google Drive'ına ya da iCloud'una yedek |
 | 28 | Koçun form uyarılarını hareket sayfasında göstermek ("Squat'ta son iki antrenmanda diz içe kaydı"). Önce kameranın gerçek telefonda doğru saydığı görülmeli (O5, O16) |
 | 29 | Bel ölçüsü: kilo sabitken yağ azalmasını gösterir; kilo vermek isteyenler için |
 | 30 | Uyku ve günlük kayıtlarının her açılışta baştan okunması: yalnız değişenler okunursa Firebase okuması küçülür. Kullanıcı sayısı az iken sorun değil |
@@ -152,6 +154,7 @@ Hiçbiri uygulanmadı.
 ## Tamamlananlar
 
 **25 Aralık 2026**
+- [x] İlerleme'nin ilk açılışı: kişi neleri takip edeceğini örneklerle görür; kilosunu yazmaya ve ilk fotoğrafına antrenmandan önce başlayabilir
 - [x] Gelişim fotoğrafı: önden, yandan, arkadan; geri sayımlı ve sesli çekim, önceki fotoğraf üstte soluk durur, ilk ve son hal yan yana ya da kaydırarak. Yalnız telefonda durur, hesaplar arasında karışmaz
 - [x] İlerleme ekranı yenilendi: en çok gelişen hareket (8 → 14 kg), hareket sayfaları, her antrenmanın setleri, kasların haftalık seti, kilonun asıl gidişi; kilo artık 100 gram adımla yazılır
 - [x] MediaPipe Full ve Heavy geliştirici menüsünde; seçilen model artık antrenmanlarda da geçerli; menü release derlemesinde de açılır (sürüme 7 dokunuş)
