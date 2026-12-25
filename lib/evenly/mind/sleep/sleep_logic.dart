@@ -99,12 +99,10 @@ class SleepStats {
 /// Kalkış saati yatıştan önceyse uyku gece yarısını geçer (ertesi güne biter).
 bool crossesMidnight(TimeOfDay bed, TimeOfDay wake) => wake.hour * 60 + wake.minute <= bed.hour * 60 + bed.minute;
 
-/// Yeni kaydın varsayılan gecesi: kayıt, yatılan günün gecesine aittir. Sabah
-/// ve öğleden sonra girilen kayıt çoğunlukla dün geceye aittir.
-DateTime defaultSleepNight(DateTime now) {
-  final d = DateTime(now.year, now.month, now.day);
-  return now.hour < 15 ? addDays(d, -1) : d;
-}
+/// Yeni kaydın varsayılan gecesi: kayıt, yatılan günün gecesine aittir. Gün
+/// içinde girilen kayıt dün gecenindir; gece yarısından sonra henüz yatmamış
+/// olanın son uykusu bir önceki gecedir. Henüz yaşanmamış gece önerilmez.
+DateTime defaultSleepNight(DateTime now) => addDays(DateTime(now.year, now.month, now.day), now.hour < 4 ? -2 : -1);
 
 /// Uyku kaydı girişi: eski `sleep_input_screen.dart` ile aynı kurallar.
 class SleepInput {
@@ -129,6 +127,10 @@ class SleepInput {
     if (d.inHours > maxHours) return 'ev.sleep.tooLong';
     return null;
   }
+
+  /// Kalkış henüz gelmediyse kayıt olmaz (yarının uykusu bugünden yazılmaz).
+  static bool inFuture(DateTime date, TimeOfDay bed, TimeOfDay wake, DateTime now) =>
+      combine(date, bed).add(span(date, bed, wake)).isAfter(now);
 
   /// Kaydedilecek giriş: saklama biçimi eskisiyle aynı (yatış ve kalkış seçilen güne yazılır).
   static SleepEntry entry(DateTime date, TimeOfDay bed, TimeOfDay wake) =>

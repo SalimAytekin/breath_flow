@@ -123,6 +123,8 @@ bool coachMessageAddsInfo(CoachMsg id, TodayMain main) {
     CoachMsg.doneToday,
     CoachMsg.weekDoneToday,
     CoachMsg.remaining,
+    CoachMsg.remainingOne,
+    CoachMsg.nextUp,
   };
   if (duplicates.contains(id)) return false;
   if (main == TodayMain.missed && id == CoachMsg.missed) return false;

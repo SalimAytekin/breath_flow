@@ -75,6 +75,16 @@ void main() {
       expect(SleepInput.validate(const Duration(hours: 17)), 'ev.sleep.tooLong');
     });
 
+    test('varsayılan gece yaşanmış son gecedir; gelmemiş kalkış saati kaydedilmez', () {
+      DateTime at(int h) => DateTime(2026, 12, 6, h);
+      expect([for (final h in [1, 5, 9, 17, 23]) defaultSleepNight(at(h)).day], [4, 5, 5, 5, 5]);
+      const bed = TimeOfDay(hour: 23, minute: 0), wake = TimeOfDay(hour: 7, minute: 0);
+      expect(SleepInput.inFuture(DateTime(2026, 12, 5), bed, wake, at(8)), isFalse);
+      expect(SleepInput.inFuture(DateTime(2026, 12, 5), bed, wake, at(6)), isTrue);
+      expect(SleepInput.inFuture(DateTime(2026, 12, 6), bed, wake, at(23)), isTrue);
+      expect(SleepInput.inFuture(DateTime(2026, 12, 6), const TimeOfDay(hour: 13, minute: 0), const TimeOfDay(hour: 15, minute: 0), at(16)), isFalse);
+    });
+
     test('kayıt biçimi eskisiyle aynı: saatler seçilen güne yazılır', () {
       final e = SleepInput.entry(day, const TimeOfDay(hour: 23, minute: 30), const TimeOfDay(hour: 6, minute: 30));
       expect(e.bedTime, DateTime(2026, 12, 6, 23, 30));

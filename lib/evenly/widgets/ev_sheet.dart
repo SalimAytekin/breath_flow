@@ -228,7 +228,13 @@ class EvDialog extends StatelessWidget {
 }
 
 /// Saat seçimi: çevirmeli tekerlek, uygulamanın kendi penceresinde. Vazgeçilirse null.
-Future<TimeOfDay?> showEvTimePicker(BuildContext context, {required String title, required TimeOfDay initial, required String action}) {
+Future<TimeOfDay?> showEvTimePicker(
+  BuildContext context, {
+  required String title,
+  required TimeOfDay initial,
+  required String action,
+  EvButtonKind kind = EvButtonKind.primary,
+}) {
   var picked = initial;
   return showEvSheet<TimeOfDay>(
     context,
@@ -256,7 +262,7 @@ Future<TimeOfDay?> showEvTimePicker(BuildContext context, {required String title
               ),
             ),
             const SizedBox(height: 14),
-            EvButton(action, onPressed: () => Navigator.pop(c, picked)),
+            EvButton(action, kind: kind, onPressed: () => Navigator.pop(c, picked)),
           ],
         ),
   );

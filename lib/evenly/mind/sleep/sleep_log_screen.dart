@@ -26,12 +26,16 @@ class SleepLogScreen extends StatefulWidget {
 
 class _SleepLogScreenState extends State<SleepLogScreen> {
   late DateTime _date = widget.existing?.date ?? defaultSleepNight(DateTime.now());
-  late TimeOfDay _bed = widget.existing == null ? const TimeOfDay(hour: 23, minute: 0) : TimeOfDay.fromDateTime(widget.existing!.bedTime);
-  late TimeOfDay _wake = widget.existing == null ? const TimeOfDay(hour: 7, minute: 0) : TimeOfDay.fromDateTime(widget.existing!.wakeTime);
+  /// Yeni kayıt, son kaydın saatleriyle açılır: çoğu gece birbirine benzer.
+  late final SleepEntry? _from = widget.existing ?? maybeSleep(context)?.sleepEntries.firstOrNull;
+  late TimeOfDay _bed = _from == null ? const TimeOfDay(hour: 23, minute: 0) : TimeOfDay.fromDateTime(_from.bedTime);
+  late TimeOfDay _wake = _from == null ? const TimeOfDay(hour: 7, minute: 0) : TimeOfDay.fromDateTime(_from.wakeTime);
   bool _saving = false;
 
   bool get _editing => widget.existing != null;
   Duration get _span => SleepInput.span(_date, _bed, _wake);
+  String? get _error =>
+      SleepInput.validate(_span) ?? (SleepInput.inFuture(_date, _bed, _wake, DateTime.now()) ? 'ev.sleep.notYet' : null);
 
   Future<void> _pickDate() async {
     final now = DateTime.now();
@@ -45,6 +49,7 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
       title: (bed ? 'ev.sleep.bedTitle' : 'ev.sleep.wakeTitle').tr(),
       initial: bed ? _bed : _wake,
       action: 'ev.sleep.pick'.tr(),
+      kind: EvButtonKind.breath,
     );
     if (picked == null || !mounted) return;
     setState(() => bed ? _bed = picked : _wake = picked);
@@ -59,7 +64,7 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
 
   Future<void> _save() async {
     final span = _span;
-    final error = SleepInput.validate(span);
+    final error = _error;
     if (error != null) return _snack(error.tr());
     final provider = maybeSleep(context);
     if (provider == null) return;
@@ -90,7 +95,7 @@ class _SleepLogScreenState extends State<SleepLogScreen> {
   @override
   Widget build(BuildContext context) {
     final span = _span;
-    final error = SleepInput.validate(span);
+    final error = _error;
     return EvPage(
       title: 'ev.sleep.logTitle'.tr(),
       mood: EvMood.night,

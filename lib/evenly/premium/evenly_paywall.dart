@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../features/body/application/body_state.dart';
 import '../../features/body/domain/body_models.dart';
+import '../../features/body/ui/body_common.dart' show journeyPlan;
 import '../../models/premium_trigger.dart';
 import '../../providers/auth_provider.dart';
 import '../../providers/premium_provider.dart';
@@ -147,6 +148,18 @@ class _EvenlyPaywallState extends State<EvenlyPaywall> {
     }
   }
 
+  /// Kişinin kendi planı ve şimdiye kadar yaptığı; hepsi kendi kayıtları.
+  ({int weeks, int days, int minutes, int sessions, int spent})? _plan(BuildContext context) {
+    try {
+      final p = context.watch<BodyProfile>(), g = context.watch<BodyProgress>();
+      if (!p.onboardingDone) return null;
+      final weeks = journeyPlan(context).totalWeeks;
+      return (weeks: weeks, days: p.daysPerWeek, minutes: p.minutes, sessions: g.bodySessions, spent: g.bodyMinutes);
+    } on ProviderNotFoundException {
+      return null;
+    }
+  }
+
   int? get _highlight => EvenlyPaywall.featureFor(widget.source);
 
   /// Öne çıkan özellik başta, diğerleri karar verilen sırada.
@@ -218,6 +231,7 @@ class _EvenlyPaywallState extends State<EvenlyPaywall> {
     final already = context.watch<PremiumProvider>().isPremiumUser;
     final goal = _goal(context);
     final trial = _trialDays(_plans[_sel]);
+    final plan = _plan(context);
     return EvPage(
       title: '',
       behindBar: true,
@@ -279,7 +293,11 @@ class _EvenlyPaywallState extends State<EvenlyPaywall> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                const SizedBox(height: 26),
+                const SizedBox(height: 22),
+                if (plan != null) ...[
+                  _YourPlan(weeks: plan.weeks, days: plan.days, minutes: plan.minutes, sessions: plan.sessions, spent: plan.spent),
+                  const SizedBox(height: 26),
+                ],
                 Text('ev.pay.whyTitle'.tr(), style: GlassType.section),
                 const SizedBox(height: 14),
                 for (final (i, (icon, title, sub)) in _ordered().indexed)
@@ -323,6 +341,43 @@ class _EvenlyPaywallState extends State<EvenlyPaywall> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Kişinin kendi planı: kaç hafta, haftada kaç gün, kaç dakika ve bugüne kadarki emeği.
+class _YourPlan extends StatelessWidget {
+  final int weeks, days, minutes, sessions, spent;
+  const _YourPlan({required this.weeks, required this.days, required this.minutes, required this.sessions, required this.spent});
+
+  @override
+  Widget build(BuildContext context) {
+    Widget fact(int value, String key) => Expanded(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [Text('$value', style: GlassType.strong(30).copyWith(height: 1.1)), WordText(key.tr(), style: GlassType.soft)],
+      ),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(header: true, child: Text('ev.pay.planTitle'.tr(), style: GlassType.section)),
+        const SizedBox(height: 10),
+        MergeSemantics(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 12,
+            children: [fact(weeks, 'ev.pay.planWeeks'), fact(days, 'ev.pay.planDays'), fact(minutes, 'ev.pay.planMinutes')],
+          ),
+        ),
+        if (sessions > 0) ...[
+          const SizedBox(height: 10),
+          Text(
+            (sessions == 1 ? 'ev.pay.planDone1' : 'ev.pay.planDone').tr(args: [if (sessions > 1) '$sessions', '$spent']),
+            style: GlassType.body.copyWith(color: GlassColors.mintText),
+          ),
+        ],
+      ],
     );
   }
 }

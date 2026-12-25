@@ -37,6 +37,8 @@ enum CoachMsg {
   weekDoneRecovery,
   weekDone,
   remaining,
+  remainingOne,
+  nextUp,
 }
 
 /// Mesajdaki bir yer tutucu. Arayüz bunu dile göre metne çevirir.
@@ -234,7 +236,8 @@ class CoachMessages {
   }
 
   /// Yolculuk seansı bittiğinde: [newIndex] bu seanstan sonraki sıradaki seans.
-  static CoachMessage afterSession(JourneyPlan plan, int newIndex) {
+  /// [weekLeft]: takvim haftasında hedefe kalan seans; verilmezse plan haftasından sayılır.
+  static CoachMessage afterSession(JourneyPlan plan, int newIndex, {int? weekLeft}) {
     final days = plan.week.length;
     final week = newIndex ~/ days;
     final day = newIndex % days;
@@ -249,6 +252,8 @@ class CoachMessages {
       if (plan.isRecoveryWeek(week)) return CoachMessage(CoachMsg.weekDoneRecovery, [NumArg(week), NumArg(week + 1)]);
       return CoachMessage(CoachMsg.weekDone, [NumArg(week), NumArg(week + 1)]);
     }
-    return CoachMessage(CoachMsg.remaining, [NumArg(days - day), FocusArg(plan.week[day])]);
+    final left = weekLeft ?? days - day, next = FocusArg(plan.week[day]);
+    if (left <= 0) return CoachMessage(CoachMsg.nextUp, [next]);
+    return left == 1 ? CoachMessage(CoachMsg.remainingOne, [next]) : CoachMessage(CoachMsg.remaining, [NumArg(left), next]);
   }
 }

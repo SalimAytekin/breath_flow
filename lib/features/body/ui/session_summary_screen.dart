@@ -181,7 +181,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
     }
     if (_guestWorkout) GuestMode.record();
     if (_counts) {
-      final coach = CoachAfterSessionLine.forSession(context, widget.session.programId, widget.session.sessionIndex);
+      final coach = CoachAfterSessionLine.forSession(context, widget.session.programId, _step);
       // "N. hafta tamam" gibi kutlamalar yalnız tam seansta: yarım seans haftayı kutlatmaz.
       _coach = (coach != null && coach.celebrate && !_full) ? null : coach;
     }
@@ -201,7 +201,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
           at: at,
           title: widget.session.title.of(evLang(context)),
           programId: widget.session.programId,
-          sessionIndex: _full ? widget.session.sessionIndex : stepIndex(widget.session, widget.completedItems),
+          sessionIndex: _step,
           seconds: widget.seconds,
           exercises: widget.completedItems,
           kcal: _kcal(context.read<BodyProfile>().energyBasis),
@@ -227,6 +227,9 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
       });
     }
   }
+
+  /// Yolculukta hangi adım bitti; seansın yarısından azı yapıldıysa null (aynı seans yeniden gelir).
+  int? get _step => _full ? widget.session.sessionIndex : stepIndex(widget.session, widget.completedItems);
 
   Future<void> _rate(Effort e) async {
     setState(() => _effort = e);

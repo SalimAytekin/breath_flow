@@ -163,7 +163,10 @@ class CoachAfterSessionLine extends StatelessWidget {
     final progress = context.read<BodyProgress>();
     if (!progress.onJourney) return null;
     final JourneyPlan plan = journeyPlan(context);
-    return CoachMessages.afterSession(plan, sessionIndex - progress.journeyFrom + 1);
+    // Bu seans henüz yazılmadı; üstteki "bu hafta" sayısıyla aynı takvim haftası.
+    final now = DateTime.now();
+    final goal = context.read<BodyProfile>().daysPerWeek;
+    return CoachMessages.afterSession(plan, sessionIndex - progress.journeyFrom + 1, weekLeft: goal - progress.inWeek(now).length - 1);
   }
 
   @override

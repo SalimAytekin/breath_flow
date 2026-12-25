@@ -56,7 +56,7 @@ abstract final class Milestones {
     final journeyWeeks = p.onJourney && journeyDays > 0 ? p.journeyIndex ~/ journeyDays : 0;
     final improved = Gains.bestImprovement(p.checkpoints) != null;
     return [
-      MilestoneState(Milestone.first, body.length, 1),
+      MilestoneState(Milestone.first, body.where((r) => r.full).length, 1), // "İlk seansını tamamla"
       MilestoneState(Milestone.three, body.length, 3),
       MilestoneState(Milestone.firstWeek, bestWeek.clamp(0, goal), goal),
       MilestoneState(Milestone.ten, body.length, 10),

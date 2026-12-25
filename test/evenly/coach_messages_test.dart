@@ -130,6 +130,14 @@ void main() {
       expect(m.celebrate, isFalse);
     });
 
+    test('takvim haftasında kalan: bir seans ve hedef tamam ayrı söylenir', () {
+      expect(CoachMessages.afterSession(plan, 2).id, CoachMsg.remainingOne);
+      expect(CoachMessages.afterSession(plan, 1, weekLeft: 1).id, CoachMsg.remainingOne);
+      final done = CoachMessages.afterSession(plan, 1, weekLeft: 0);
+      expect(done.id, CoachMsg.nextUp);
+      expect((done.args.single as FocusArg).focus, plan.week[1]);
+    });
+
     test('hafta bitişi: sıradaki hafta toparlanma / kontrol / normal', () {
       expect(CoachMessages.afterSession(plan, 3).id, CoachMsg.weekDone); // 2. hafta
       expect(CoachMessages.afterSession(plan, 9).id, CoachMsg.weekDoneRecovery); // 4. hafta = toparlanma
@@ -210,6 +218,7 @@ void main() {
     }
     for (var i = 0; i < 70; i++) {
       check(CoachMessages.afterSession(plan, i));
+      check(CoachMessages.afterSession(plan, i, weekLeft: 0));
     }
     expect(seen, CoachMsg.values.toSet(), reason: 'her mesaj en az bir durumda seçilebilmeli');
   });
