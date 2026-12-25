@@ -18,6 +18,9 @@ abstract final class MindScenes {
   static const ocean = '$_root/ocean.jpg';
   static const night = '$_root/night_crickets.jpg';
 
+  /// İhtiyacın sahnesi, önerilen sesin fotoğrafıdır: yağmur sesi yağmurla görünür.
+  static String need(MindMood m) => m.sound?.imagePath ?? of(m.id);
+
   static String of(String needId) => switch (needId) {
     'energy' || 'focus' => river,
     'clear' || 'sleep' => ocean,
@@ -160,9 +163,9 @@ class _Scene extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            stops: const [0.34, 0.5, 0.64, 0.8, 0.96],
+            stops: const [0.3, 0.44, 0.62, 0.8, 0.96],
             colors: [
-              for (final a in const [0.0, 0.26, 0.62, 0.9, 1.0]) MindAtmosphere.base.withValues(alpha: a),
+              for (final a in const [0.0, 0.44, 0.72, 0.92, 1.0]) MindAtmosphere.base.withValues(alpha: a),
             ],
           ),
         ),

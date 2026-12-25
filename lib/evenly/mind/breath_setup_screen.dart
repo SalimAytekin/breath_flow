@@ -94,7 +94,8 @@ class _BreathSetupScreenState extends State<BreathSetupScreen> {
     final mood = widget.mood;
     final premium = _premium;
     final cycles = MindCatalog.cyclesFor(e, _minutes);
-    final scene = MindScenes.breath(e.type, needId: mood?.id);
+    // Fotoğraf seçilen sesi gösterir; sessizde ihtiyacın ya da nefesin sahnesi.
+    final scene = _sound?.imagePath ?? (mood == null ? MindScenes.breath(e.type) : MindScenes.need(mood));
     return EvPage(
       title: mood == null ? '' : mood.labelKey.tr(),
       behindBar: true,
@@ -124,6 +125,23 @@ class _BreathSetupScreenState extends State<BreathSetupScreen> {
               children: [
                 const SizedBox(height: 22),
                 _Rhythm(steps: e.steps),
+                // Bilmeyen kişi hızlı nefes alıp başını döndürmesin: önce nasıl yapılır.
+                const SizedBox(height: 28),
+                Text('ev.mind.howTo'.tr(), style: GlassType.section),
+                const SizedBox(height: 8),
+                for (final st in e.steps)
+                  if (stepHint(st.instruction) case final hint when hint.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: Text.rich(
+                        TextSpan(
+                          children: [TextSpan(text: '${MindCatalog.phaseLabel(st.type)}: ', style: GlassType.strong(15)), TextSpan(text: hint)],
+                        ),
+                        style: GlassType.body,
+                      ),
+                    ),
+                const SizedBox(height: 4),
+                Text('ev.mind.howToTip'.tr(), style: GlassType.body),
                 const SizedBox(height: 26),
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.baseline,
@@ -192,22 +210,6 @@ class _BreathSetupScreenState extends State<BreathSetupScreen> {
                     ],
                   ),
                 ],
-                const SizedBox(height: 28),
-                Text('ev.mind.howTo'.tr(), style: GlassType.section),
-                const SizedBox(height: 8),
-                for (final st in e.steps)
-                  if (stepHint(st.instruction) case final hint when hint.isNotEmpty)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Text.rich(
-                        TextSpan(
-                          children: [TextSpan(text: '${MindCatalog.phaseLabel(st.type)}: ', style: GlassType.strong(15)), TextSpan(text: hint)],
-                        ),
-                        style: GlassType.body,
-                      ),
-                    ),
-                const SizedBox(height: 4),
-                Text('ev.mind.howToTip'.tr(), style: GlassType.body),
               ],
             ),
           ),

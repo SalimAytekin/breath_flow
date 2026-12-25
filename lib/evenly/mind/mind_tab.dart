@@ -63,7 +63,7 @@ class _MindTabState extends State<MindTab> {
     return EvTabEntrance(
       tab: EvenlyTabs.mind,
       child: MindAtmosphere(
-        scene: MindScenes.of(need.id),
+        scene: MindScenes.need(need),
         scroll: _scroll,
         child: SafeArea(
           bottom: false,
@@ -92,9 +92,10 @@ class _MindTabState extends State<MindTab> {
                   const MindMixes(),
                   GlassSection('ev.mind.breath'.tr()),
                   MindBreathStrip(exercises: MindCatalog.exercises()),
+                  GlassSection('ev.readyMix.title'.tr(), subtitle: 'ev.readyMix.sub'.tr(), action: 'ev.readyMix.own'.tr(), onAction: () => open(const SoundLibraryScreen())),
+                  const MindReadyMixes(),
                   GlassSection('ev.mind.sounds'.tr(), action: 'ev.mind.all'.tr(), onAction: () => open(const SoundLibraryScreen())),
                   MindSoundStrip(sounds: sounds),
-                  MindTools(onFavorites: hasFavs ? null : () => open(const MindFavoritesScreen()), onMixer: () => open(const SoundLibraryScreen())),
                   const MindSleepScene(),
                 ]),
               ),

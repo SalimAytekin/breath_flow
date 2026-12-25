@@ -47,7 +47,7 @@ class _BreathPlayerScreenState extends State<BreathPlayerScreen> {
     } on ProviderNotFoundException {
       _audio = null;
     }
-    _voice.enabled = context.read<BodyProfile>().voiceGuide;
+    _voice.enabled = context.read<BodyProfile>().breathVoice;
     WakelockPlus.enable().catchError((_) {});
     _p.addListener(_onTick);
     _p.setOnSessionCompleted(_onCompleted);
@@ -141,7 +141,7 @@ class _BreathPlayerScreenState extends State<BreathPlayerScreen> {
           body: Stack(
             fit: StackFit.expand,
             children: [
-              RepaintBoundary(child: MindBackdrop(MindScenes.breath(widget.exercise.type))),
+              RepaintBoundary(child: MindBackdrop(widget.sound?.imagePath ?? MindScenes.breath(widget.exercise.type))),
               SafeArea(child: ListenableBuilder(listenable: _p, builder: (context, _) => _body(context))),
             ],
           ),
@@ -187,7 +187,7 @@ class _BreathPlayerScreenState extends State<BreathPlayerScreen> {
                 tooltip: 'ev.player.voice'.tr(),
                 onPressed: () {
                   setState(() => _voice.enabled = !_voice.enabled);
-                  context.read<BodyProfile>().setVoice(_voice.enabled);
+                  context.read<BodyProfile>().setBreathVoice(_voice.enabled);
                   if (!_voice.enabled) _voice.stop();
                 },
                 icon: Icon(_voice.enabled ? Icons.volume_up_rounded : Icons.volume_off_rounded, color: EvenlyColors.textBody),

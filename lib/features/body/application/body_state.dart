@@ -59,6 +59,10 @@ class BodyProfile extends ChangeNotifier {
   Set<MovementPreference> preferences = {};
   bool onboardingDone = false;
   bool voiceGuide = true;
+
+  /// Nefes seansında "Al / Ver" sesi. Ortam sesini böldüğü için kapalı başlar;
+  /// antrenman sesinden ayrıdır.
+  bool breathVoice = false;
   bool loaded = false;
   /// Vücut bilgilerinin hesapta saklanmasına açık rıza (varsayılan hayır).
   bool metricsConsent = false;
@@ -176,6 +180,7 @@ class BodyProfile extends ChangeNotifier {
         .toSet();
     onboardingDone = j['done'] == true;
     voiceGuide = j['voice'] != false;
+    breathVoice = j['breathVoice'] == true;
     metricsConsent = j['metricsConsent'] == true;
     metricsConsentAt = j['metricsConsentAt'] is String ? DateTime.tryParse(j['metricsConsentAt'] as String) : null;
     updatedAt = j['updatedAt'] is String ? DateTime.tryParse(j['updatedAt'] as String) : null;
@@ -218,6 +223,7 @@ class BodyProfile extends ChangeNotifier {
         'preferences': preferences.map((e) => e.name).toList(),
         'done': onboardingDone,
         'voice': voiceGuide,
+        if (breathVoice) 'breathVoice': true,
         if (metricsConsent) 'metricsConsent': true,
         if (metricsConsentAt != null) 'metricsConsentAt': metricsConsentAt!.toIso8601String(),
         if (updatedAt != null) 'updatedAt': updatedAt!.toIso8601String(),
@@ -423,6 +429,11 @@ class BodyProfile extends ChangeNotifier {
       if (metricsConsent) await save();
     }
     await _persistMetrics();
+  }
+
+  Future<void> setBreathVoice(bool on) async {
+    breathVoice = on;
+    await save();
   }
 
   Future<void> setVoice(bool on) async {

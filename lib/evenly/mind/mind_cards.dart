@@ -26,6 +26,7 @@ import 'sounds/mind_audio.dart';
 import 'sounds/mix_actions.dart';
 import 'sounds/mixer_sheet.dart' show openSavedMixWithFeedback;
 import 'sounds/now_playing_bar.dart';
+import 'sounds/ready_mixes.dart';
 import 'sounds/saved_mixes.dart';
 import 'sounds/sound_player_screen.dart';
 
@@ -94,7 +95,7 @@ class _Strip<T> extends StatelessWidget {
         photo +
         10 +
         glassTextHeight(context, [for (final i in items) (name(i), style)], width, maxLines: 3) +
-        (m == null ? 0 : 2 + glassTextHeight(context, [for (final i in items) (m(i), GlassType.soft)], width));
+        (m == null ? 0 : 2 + glassTextHeight(context, [for (final i in items) (m(i), GlassType.soft)], width, maxLines: 3));
     return SizedBox(
       height: h,
       child: ListView.separated(
@@ -117,7 +118,7 @@ class _Strip<T> extends StatelessWidget {
             badgeAt: Alignment.topRight,
             caption: [
               Text(name(item), style: style, maxLines: 3, overflow: TextOverflow.ellipsis),
-              if (m != null) ...[const SizedBox(height: 2), Text(m(item), style: GlassType.soft)],
+              if (m != null) ...[const SizedBox(height: 2), Text(m(item), style: GlassType.soft, maxLines: 3, overflow: TextOverflow.ellipsis)],
             ],
           );
         },
@@ -352,31 +353,25 @@ class _MixThumb extends StatelessWidget {
   }
 }
 
-/// Seslerin altındaki araçlar: karıştırıcı ve (henüz favori yoksa) favoriler.
-class MindTools extends StatelessWidget {
-  final VoidCallback? onFavorites;
-  final VoidCallback onMixer;
-  const MindTools({super.key, this.onFavorites, required this.onMixer});
+/// Hazır karışımlar: dokun → çalar. Premium ses içeren karışım kilitli görünür.
+class MindReadyMixes extends StatelessWidget {
+  const MindReadyMixes({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final mixer = GlassButton('ev.sound.mixSounds2'.tr(), icon: Icons.tune_rounded, kind: GlassButtonKind.quiet, onPressed: onMixer);
-    final fav =
-        onFavorites == null
-            ? null
-            : GlassButton('ev.mind.favorites'.tr(), icon: Icons.favorite_border_rounded, kind: GlassButtonKind.quiet, onPressed: onFavorites);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(GlassSpace.page, 18, GlassSpace.page, 0),
-      child: LayoutBuilder(
-        builder: (context, c) {
-          if (fav == null) return mixer;
-          return glassRoomy(context, c.maxWidth, 340)
-              ? Row(children: [Expanded(child: mixer), const SizedBox(width: 10), Expanded(child: fav)])
-              : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [mixer, const SizedBox(height: 10), fav]);
-        },
-      ),
-    );
-  }
+  Widget build(BuildContext context) => _Strip<ReadyMix>(
+    items: ReadyMix.all,
+    width: 168,
+    photo: 132,
+    name: (m) => m.name,
+    meta: (m) => m.parts,
+    art: (m) => _soundArt(m.imagePath),
+    premium: (m) => m.isPremium,
+    onTap:
+        (context, m) =>
+            m.isPremium && !context.read<EvenlyAccess>().isPremium
+                ? showEvenlyPremium(context, source: 'sounds')
+                : openSavedMixWithFeedback(context, m.toMix()),
+  );
 }
 
 /// Uyku: sayfanın kapanış sahnesi. Fotoğraf kutuya girmez, zemine erir.
