@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../constants/count_text.dart';
 import '../../../core/analytics/analytics_service.dart';
 import '../../../evenly/widgets/ev_coach.dart';
 import '../../../evenly/glass/evenly_glass.dart';
@@ -30,8 +31,12 @@ String _arg(BuildContext context, CoachArg a) => switch (a) {
   TestValueArg(:final test, :final value) => checkValueLabel(test, value),
 };
 
-String coachMessageText(BuildContext context, CoachMessage m) =>
-    'ev.coachMsg.${m.id.name}'.tr(args: [for (final a in m.args) _arg(context, a)]);
+String coachMessageText(BuildContext context, CoachMessage m) {
+  final args = [for (final a in m.args) _arg(context, a)];
+  // Hafta özeti tek seansla da gelir: "1 seans" tekil yazılır.
+  if (m.id == CoachMsg.sundaySummary) return countText('ev.coachMsg.sundaySummary', int.parse(args.first), args: args);
+  return 'ev.coachMsg.${m.id.name}'.tr(args: args);
+}
 
 /// Profil ve ilerlemeden Bugün mesajının durumu.
 JourneyCoachState coachStateOf(BuildContext context, {DateTime? now}) {

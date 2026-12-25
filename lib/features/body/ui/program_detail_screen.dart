@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../constants/count_text.dart';
 import '../../../core/analytics/analytics_service.dart';
 import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/glass/evenly_glass.dart';
@@ -119,8 +120,8 @@ class ProgramDetailScreen extends StatelessWidget {
                     if (first.adaptedCount > 0 || first.removedCount > 0)
                       SessionNote(
                         [
-                          if (first.adaptedCount > 0) 'ev.plan.adaptedCount'.tr(args: ['${first.adaptedCount}']),
-                          if (first.removedCount > 0) 'ev.plan.removedCount'.tr(args: ['${first.removedCount}']),
+                          if (first.adaptedCount > 0) countText('ev.plan.adaptedCount', first.adaptedCount),
+                          if (first.removedCount > 0) countText('ev.plan.removedCount', first.removedCount),
                         ].join(' '),
                         icon: Icons.tune_rounded,
                       ),

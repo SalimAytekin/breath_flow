@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
+import '../../../constants/count_text.dart';
 import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/ev_sheet.dart';
@@ -21,7 +22,7 @@ String _bare(String key) => key.tr(args: ['']).trim();
 
 /// Tek set: "10 kg × 9", "9 tekrar", "30 sn".
 String setLabel(SetResult s, String lang, {bool timed = false}) {
-  final amount = (timed ? 'ev.unit.sec' : 'ev.unit.reps').tr(args: ['${s.amount}']);
+  final amount = timed ? 'ev.unit.sec'.tr(args: ['${s.amount}']) : countText('ev.unit.reps', s.amount);
   if (s.kg == null) return amount;
   return '${kgLabel(s.kg!, lang)} × ${timed ? amount : s.amount}';
 }
@@ -33,7 +34,8 @@ String? resultsLabel(ExerciseLog l, String lang) {
   final kg = l.sets.first.kg;
   if (l.sets.any((s) => s.kg != kg)) return [for (final s in l.sets) setLabel(s, lang, timed: l.timed)].join(' · ');
   final amounts = l.sets.map((s) => s.amount).join(' · ');
-  final unit = (l.timed ? 'ev.unit.sec' : 'ev.unit.reps').tr(args: [amounts]);
+  final unit =
+      l.timed ? 'ev.unit.sec'.tr(args: [amounts]) : countText('ev.unit.reps', l.sets.length == 1 ? l.sets.single.amount : 2, args: [amounts]);
   return kg == null ? unit : '${kgLabel(kg, lang)} × ${l.timed ? unit : amounts}';
 }
 
@@ -165,10 +167,14 @@ class SetEntry extends StatelessWidget {
               value: kg == null ? '–' : kgNumber(kg, lang),
               unit: 'kg',
               onMinus:
-                  kg == null || kg <= minLoadKg ? null : () => onChanged(r.copyWith(kg: (kg - loadStep(exercise, kg - 0.01)).clamp(minLoadKg, maxLoadKg).toDouble())),
+                  kg == null || kg <= minLoadKg
+                      ? null
+                      : () => onChanged(r.copyWith(kg: (kg - loadStep(exercise, kg - 0.01)).clamp(minLoadKg, maxLoadKg).toDouble())),
               // Ağırlık hiç yazılmadıysa ilk değer pencerede seçilir.
               onPlus:
-                  kg == null ? () => _type(context) : () => onChanged(r.copyWith(kg: (kg + loadStep(exercise, kg)).clamp(minLoadKg, maxLoadKg).toDouble())),
+                  kg == null
+                      ? () => _type(context)
+                      : () => onChanged(r.copyWith(kg: (kg + loadStep(exercise, kg)).clamp(minLoadKg, maxLoadKg).toDouble())),
               onValue: () => _type(context),
             ),
           ),

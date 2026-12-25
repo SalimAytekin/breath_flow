@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../constants/count_text.dart';
 import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/ev_sheet.dart';
@@ -131,7 +132,7 @@ class _SessionRow extends StatelessWidget {
               ? const Icon(Icons.fitness_center_rounded, color: GlassColors.textSoft)
               : GlassThumb(child: ExerciseMedia(exercise: first, height: 52, radius: 0, showLabel: false)),
       title: session.name,
-      subtitle: 'ev.custom.summary'.tr(args: ['${built.items.length}', minutesLabel(built.totalMinutes)]),
+      subtitle: countText('ev.custom.summary', built.items.length, args: ['${built.items.length}', minutesLabel(built.totalMinutes)]),
       trailing: Icon(
         open ? Icons.play_circle_fill_rounded : Icons.lock_outline_rounded,
         color: open ? GlassColors.mint : GlassColors.textSoft,

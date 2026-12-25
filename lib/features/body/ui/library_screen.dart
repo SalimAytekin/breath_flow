@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../../constants/count_text.dart';
 import '../../../evenly/assets/evenly_assets.dart';
 
 import '../../../evenly/glass/evenly_glass.dart';
@@ -148,7 +149,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                   ),
                 ),
                 const SizedBox(height: 14),
-                EvButton('ev.lib.show'.tr(args: ['$count']), onPressed: () => Navigator.pop(c)),
+                EvButton(countText('ev.lib.show', count), onPressed: () => Navigator.pop(c)),
                 if (_extra > 0) EvTextButton('ev.lib.clearFilters'.tr(), onPressed: () => set(_clearExtra)),
               ],
             );
@@ -167,7 +168,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
           !_picking
               ? null
               : EvButton(
-                _sel.isEmpty ? 'ev.custom.pickNone'.tr() : 'ev.custom.pickAdd'.tr(args: ['${_sel.length}']),
+                _sel.isEmpty ? 'ev.custom.pickNone'.tr() : countText('ev.custom.pickAdd', _sel.length),
                 icon: Icons.add_rounded,
                 onPressed: _sel.isEmpty ? null : () => Navigator.of(context).pop(List.of(_sel)),
               ),
@@ -216,8 +217,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
                         Expanded(
                           child: Text(
                             [
-                              'ev.lib.count'.tr(args: ['${list.length}']),
-                              if (hidden > 0) 'ev.lib.hiddenByFilters'.tr(args: ['$hidden']),
+                              countText('ev.lib.count', list.length),
+                              if (hidden > 0) countText('ev.lib.hiddenByFilters', hidden),
                             ].join(' · '),
                             style: GlassType.soft,
                           ),

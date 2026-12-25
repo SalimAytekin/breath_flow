@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 
+import '../../constants/count_text.dart';
 import '../../features/body/application/body_state.dart';
 import '../../features/body/ui/body_labels.dart' show minutesLabel;
 import '../glass/evenly_glass.dart';
@@ -190,14 +191,14 @@ class _ProgressMeadowState extends State<ProgressMeadow> {
   }
 
   List<(MeadowMark, String)> _facts(MeadowWeek w) => [
-    (MeadowMark.leaf, ['${w.sessions} ${'ev.progress.sessions'.tr()}', if (w.minutes > 0) minutesLabel(w.minutes)].join(' · ')),
-    if (w.breaths > 0) (MeadowMark.ring, '${w.breaths} ${'ev.progress.breathSessions'.tr()}'),
+    (MeadowMark.leaf, ['${w.sessions} ${countText('ev.progress.sessions', w.sessions)}', if (w.minutes > 0) minutesLabel(w.minutes)].join(' · ')),
+    if (w.breaths > 0) (MeadowMark.ring, '${w.breaths} ${countText('ev.progress.breathSessions', w.breaths)}'),
   ];
 
   @override
   Widget build(BuildContext context) {
     final weeks = widget.weeks, i = _index, w = weeks[i];
-    final goalText = 'ev.progress.weeklyGoal'.tr(args: ['${widget.goal}']);
+    final goalText = countText('ev.progress.weeklyGoal', widget.goal);
     final met = widget.goal > 0 && w.sessions >= widget.goal;
     String say(int k) => [_range(context, weeks[k]), for (final (_, f) in _facts(weeks[k])) f].join(', ');
     final scaler = MediaQuery.textScalerOf(context);
@@ -672,7 +673,7 @@ class MeadowLegend extends StatelessWidget {
 
   static TextStyle get _style => GlassType.soft.copyWith(fontSize: 12);
 
-  static Widget goalLine(int goal) => entry(MeadowMark.goal, 'ev.progress.weeklyGoal'.tr(args: ['$goal']), _style);
+  static Widget goalLine(int goal) => entry(MeadowMark.goal, countText('ev.progress.weeklyGoal', goal), _style);
 
   @override
   Widget build(BuildContext context) {

@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../constants/count_text.dart';
 import '../../features/body/ui/body_common.dart' show showEvenlyPremium;
 import '../../models/breathing_exercise.dart';
 import '../../models/sound_item.dart';
@@ -130,7 +131,7 @@ class _BreathSetupScreenState extends State<BreathSetupScreen> {
                   children: [
                     Expanded(child: WordText('ev.mind.duration'.tr(), style: GlassType.section)),
                     const SizedBox(width: 12),
-                    Text('ev.mind.cycles'.tr(args: ['$cycles']), style: GlassType.soft),
+                    Text(countText('ev.mind.cycles', cycles), style: GlassType.soft),
                   ],
                 ),
                 const SizedBox(height: 10),

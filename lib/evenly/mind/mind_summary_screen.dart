@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../constants/count_text.dart';
 import '../../core/storage/local_owner.dart';
 import '../../features/body/application/body_state.dart';
 import '../../features/body/ui/body_labels.dart' show elapsedLabel;
@@ -72,7 +73,7 @@ class _MindSummaryScreenState extends State<MindSummaryScreen> {
                   runSpacing: 14,
                   children: [
                     _Stat(elapsedLabel(widget.seconds), 'ev.mind.durationLabel'.tr()),
-                    _Stat('${widget.cycles}', 'ev.mind.cyclesLabel'.tr()),
+                    _Stat('${widget.cycles}', countText('ev.mind.cyclesLabel', widget.cycles)),
                   ],
                 ),
                 const SizedBox(height: 22),

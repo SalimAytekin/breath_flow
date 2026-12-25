@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../constants/count_text.dart';
 import '../../core/calendar.dart';
 import '../../features/body/application/body_state.dart';
 import '../../features/body/data/body_content.dart';
@@ -414,7 +415,7 @@ class _CoachResults extends StatelessWidget {
                     children: [
                       Text(content.exercise(r.exerciseId)?.name.of(lang) ?? r.exerciseId, style: GlassType.strong(16)),
                       Text(
-                        '${evDateTime(r.at, locale)} · ${'ev.unit.reps'.tr(args: ['${r.reps}'])} (${'ev.source.${r.source.name}'.tr()})',
+                        '${evDateTime(r.at, locale)} · ${countText('ev.unit.reps', r.reps)} (${'ev.source.${r.source.name}'.tr()})',
                         style: GlassType.soft,
                       ),
                     ],

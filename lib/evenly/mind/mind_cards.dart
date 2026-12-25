@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart' show setEquals;
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../constants/count_text.dart';
 import '../../features/body/application/body_state.dart';
 import '../../features/body/ui/body_common.dart' show isPremium, showEvenlyPremium;
 import '../../models/breathing_exercise.dart';
@@ -292,7 +293,7 @@ class _MindMixesState extends State<MindMixes> {
                           child: GlassRow(
                             leading: _MixThumb(mix: m),
                             title: m.name,
-                            subtitle: 'ev.sound.mixSounds'.tr(args: ['${m.volumes.length}']),
+                            subtitle: countText('ev.sound.mixSounds', m.volumes.length),
                             trailing: null,
                             onTap: () => openSavedMixWithFeedback(context, m),
                           ),

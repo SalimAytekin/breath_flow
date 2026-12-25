@@ -155,6 +155,25 @@ void main() {
     expect(missingEn, isEmpty, reason: 'EN eksik: $missingEn');
   });
 
+  test('countText anahtarlarının tekil biçimi dört dilde var, aynı sayıda yer tutucuyla', () {
+    final re = RegExp(r"countText\('(ev\.[A-Za-z0-9_.]+)'");
+    final keys = {
+      for (final f in Directory('lib').listSync(recursive: true).whereType<File>().where((f) => f.path.endsWith('.dart')))
+        for (final m in re.allMatches(f.readAsStringSync())) m.group(1)!,
+    };
+    expect(keys.length, greaterThan(20));
+    for (final f in ['tr-TR', 'en-US', 'de-DE', 'es-ES']) {
+      final j = _load('$f.json');
+      String? at(String k) => k.split('.').fold<dynamic>(j, (m, p) => m is Map ? m[p] : null) as String?;
+      for (final k in keys) {
+        final (many, one) = (at(k), at('${k}1'));
+        expect(one, isNotNull, reason: '$f ${k}1');
+        expect('{}'.allMatches(one!).length, '{}'.allMatches(many!).length, reason: '$f $k');
+        if (f != 'tr-TR' && !RegExp(r'Wdh\.|rep\.').hasMatch(many)) expect(one, isNot(many), reason: '$f $k');
+      }
+    }
+  });
+
   test('ev.* anahtar kümeleri dört dilde aynı (DE/ES yeni özelliklerde İngilizce)', () {
     Set<String> ev(Set<String> s) => s.where((k) => k.startsWith('ev.')).toSet();
     expect(ev(en), ev(tr));

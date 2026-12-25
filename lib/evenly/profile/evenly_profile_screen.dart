@@ -1,3 +1,4 @@
+import '../../constants/count_text.dart';
 import '../../features/coach/application/coach_dev.dart';
 import '../../features/coach/ui/coach_dev_screen.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -219,7 +220,14 @@ class EvenlyProfileScreen extends StatelessWidget {
                 }),
                 const SizedBox(height: 12),
                 Text('ev.profile.aboutBody'.tr(), style: GlassType.body.copyWith(fontSize: 16), textAlign: TextAlign.center),
-                const SizedBox(height: 14),
+                const SizedBox(height: 6),
+                // Kullanılan açık kaynak paketlerin lisansları (paket listesi Flutter'dan gelir).
+                Theme(
+                  data: Theme.of(c).copyWith(cardColor: EvenlyColors.background),
+                  child: Builder(
+                    builder: (c) => EvTextButton('ev.profile.licenses'.tr(), onPressed: () => showLicensePage(context: c, applicationName: 'Evenly')),
+                  ),
+                ),
               ],
             ),
           ),
@@ -441,7 +449,7 @@ class _PlanRow extends StatelessWidget {
       title: ready ? 'ev.profile.editPlan'.tr() : 'ev.onb.meetTitle'.tr(),
       subtitle:
           ready
-              ? '${profile.goals.map((g) => g.label).join(' + ')}\n${'ev.onb.previewDays'.tr(args: ['${profile.weekdays.length}'])} · ${minutesLabel(profile.minutes)} · $days'
+              ? '${profile.goals.map((g) => g.label).join(' + ')}\n${countText('ev.onb.previewDays', profile.weekdays.length)} · ${minutesLabel(profile.minutes)} · $days'
               : null,
       onTap: () => openBodyOnboarding(context),
     );

@@ -469,6 +469,13 @@ final _cases = <String, _Case>{
   'acc_language': _Case(() => const EvenlyProfileScreen(), act: (t) => _icon(t, Icons.translate_rounded)),
   'acc_contact': _Case(() => const EvenlyProfileScreen(), act: (t) => _icon(t, Icons.mail_outline_rounded)),
   'acc_about': _Case(() => const EvenlyProfileScreen(), act: (t) => _icon(t, Icons.info_outline_rounded)),
+  'acc_licenses': _Case(
+    () => const EvenlyProfileScreen(),
+    act: (t) async {
+      await _icon(t, Icons.info_outline_rounded);
+      await _text(t, 'ev.profile.licenses');
+    },
+  ),
   'acc_safety': _Case(() => const EvenlyProfileScreen(), act: (t) => _icon(t, Icons.health_and_safety_outlined)),
   'acc_logout': _Case(() => const EvenlyProfileScreen(), act: (t) => _icon(t, Icons.logout_rounded)),
   'acc_delete': _Case(() => const EvenlyProfileScreen(), act: (t) => _text(t, 'ev.profile.delete')),
@@ -691,6 +698,11 @@ Future<void> _onbStep(WidgetTester t, int n) async {
     }
     if (i == 2) {
       for (final k in ['ev.exp.newcomer', 'ev.onb.active0']) {
+        // Küçük ekranda alttaki soru henüz çizilmemiş olabilir.
+        for (var d = 0; d < 6 && find.text(k.tr()).evaluate().isEmpty; d++) {
+          await t.drag(find.byType(Scrollable).last, const Offset(0, -120));
+          await t.pump(const Duration(milliseconds: 300));
+        }
         await t.ensureVisible(find.text(k.tr()));
         await t.pump();
         await t.tap(find.text(k.tr()));
@@ -698,6 +710,8 @@ Future<void> _onbStep(WidgetTester t, int n) async {
       }
     }
     if (i == 4) {
+      await t.ensureVisible(find.text('ev.eq.dumbbell'.tr()));
+      await t.pump();
       await t.tap(find.text('ev.eq.dumbbell'.tr()));
       await t.pump();
     }

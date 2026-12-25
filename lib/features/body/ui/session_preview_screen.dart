@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../constants/count_text.dart';
 import '../../../evenly/access/evenly_access.dart';
 import '../../../evenly/access/free_tier.dart';
 import '../../../evenly/intro/ev_intros.dart';
@@ -343,12 +344,12 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                 if (js != null && !blocked && js.notes.isNotEmpty) ...[const SizedBox(height: 10), JourneyNotesCard(notes: js.notes)],
                 // Motor önceki seanslara göre gerçekten basamak değiştirdiyse (yalnız o zaman).
                 if (!blocked && levelChanges.isNotEmpty)
-                  SessionNote('ev.v2.adaptedSummary'.tr(args: ['${levelChanges.length}']), icon: Icons.auto_graph_rounded),
+                  SessionNote(countText('ev.v2.adaptedSummary', levelChanges.length), icon: Icons.auto_graph_rounded),
                 if (s.adaptedCount > 0 || s.removedCount > 0)
                   SessionNote(
                     [
-                      if (s.adaptedCount > 0) 'ev.plan.adaptedCount'.tr(args: ['${s.adaptedCount}']),
-                      if (s.removedCount > 0) 'ev.plan.removedCount'.tr(args: ['${s.removedCount}']),
+                      if (s.adaptedCount > 0) countText('ev.plan.adaptedCount', s.adaptedCount),
+                      if (s.removedCount > 0) countText('ev.plan.removedCount', s.removedCount),
                     ].join(' '),
                     icon: Icons.tune_rounded,
                   ),

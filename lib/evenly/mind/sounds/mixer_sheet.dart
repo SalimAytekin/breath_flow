@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../constants/count_text.dart';
 import '../../../features/body/ui/body_common.dart' show isPremium;
 import '../../../models/sound_item.dart';
 import '../../../providers/audio_provider.dart';
@@ -38,7 +39,7 @@ Future<void> openSavedMixWithFeedback(BuildContext context, SavedMix mix) async 
       r.isEmpty
           ? 'ev.sound.mixNothingPlayable'.tr()
           : r.skipped > 0
-          ? 'ev.sound.mixSkipped'.tr(args: ['${r.skipped}'])
+          ? countText('ev.sound.mixSkipped', r.skipped)
           : 'ev.sound.mixOpened'.tr(args: [mix.name]);
   messenger?.showSnackBar(SnackBar(content: Text(text)));
 }
@@ -156,7 +157,7 @@ class MixerSheet extends StatelessWidget {
           padding: const EdgeInsets.fromLTRB(0, 6, 0, 8),
           child: Semantics(
             header: true,
-            child: Text(sounds.isEmpty ? 'ev.sound.mix'.tr() : 'ev.sound.mixCount'.tr(args: ['${sounds.length}']), style: GlassType.cardTitle),
+            child: Text(sounds.isEmpty ? 'ev.sound.mix'.tr() : countText('ev.sound.mixCount', sounds.length), style: GlassType.cardTitle),
           ),
         ),
         Flexible(
@@ -356,7 +357,7 @@ class _SavedMixesListState extends State<SavedMixesList> {
                   contentPadding: EdgeInsets.zero,
                   leading: const Icon(Icons.queue_music_rounded, color: EvenlyColors.breath),
                   title: Text(m.name, style: GlassType.strong(16), maxLines: 1, overflow: TextOverflow.ellipsis),
-                  subtitle: Text('ev.sound.mixSounds'.tr(args: ['${m.volumes.length}']), style: GlassType.soft),
+                  subtitle: Text(countText('ev.sound.mixSounds', m.volumes.length), style: GlassType.soft),
                   onTap: () => openSavedMixWithFeedback(context, m),
                   trailing: MixMenu(mix: m),
                 ),

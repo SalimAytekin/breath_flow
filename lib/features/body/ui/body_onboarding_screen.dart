@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import 'package:provider/provider.dart';
 
+import '../../../constants/count_text.dart';
 import '../../../evenly/account/account_gate_screen.dart';
 import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/onboarding/welcome_media.dart';
@@ -513,7 +514,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
               ? 'ev.onb.daysMin'.tr()
               : _days > 6
               ? 'ev.onb.daysMax'.tr()
-              : 'ev.onb.daysPicked'.tr(args: ['$_days']),
+              : countText('ev.onb.daysPicked', _days),
           style: GlassType.strong(16).copyWith(color: _days < 2 || _days > 6 ? GlassColors.amber : GlassColors.mintText),
         ),
       ] else ...[
@@ -523,7 +524,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
           children: [
             for (var n = 2; n <= 6; n++)
               EvChip(
-                'ev.onb.daysN'.tr(args: ['$n']),
+                countText('ev.onb.daysN', n),
                 selected: _days == n,
                 onTap:
                     () => setState(() {
@@ -820,9 +821,9 @@ class _PlanPreview extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final parts = [
-      'ev.onb.previewDays'.tr(args: ['$days']),
+      countText('ev.onb.previewDays', days),
       minutesLabel(minutes),
-      if (!equipment.contains(Equipment.none)) 'ev.onb.previewGear'.tr(args: ['${equipment.length}']),
+      if (!equipment.contains(Equipment.none)) countText('ev.onb.previewGear', equipment.length),
     ];
     return Semantics(
       label: '${'ev.onb.previewLabel'.tr()}: ${[for (final g in goals) g.label, ...parts].join(', ')}',

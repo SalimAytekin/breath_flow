@@ -43,8 +43,9 @@ void main() {
 
     test('$lang: iOS izin açıklamaları eksiksiz', () {
       final strings = File('ios/Runner/$lang.lproj/InfoPlist.strings').readAsStringSync();
-      final needed = RegExp(r'<key>(NS\w+UsageDescription)</key>').allMatches(File('ios/Runner/Info.plist').readAsStringSync()).map((m) => m[1]!);
-      expect(needed, hasLength(4));
+      // Yalnız kamera istenir; mikrofon ve fotoğraf izni kullanılmadığı için kalktı.
+      final needed = RegExp(r'<key>(NS\w+UsageDescription)</key>').allMatches(File('ios/Runner/Info.plist').readAsStringSync()).map((m) => m[1]!).toList();
+      expect(needed, ['NSCameraUsageDescription']);
       for (final k in needed) {
         expect(RegExp('"$k" = "[^"]{20,}";').hasMatch(strings), isTrue, reason: k);
       }

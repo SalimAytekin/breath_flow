@@ -4,6 +4,7 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../../constants/count_text.dart';
 import '../../../core/analytics/analytics_service.dart';
 import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/glass/evenly_glass.dart';
@@ -24,7 +25,7 @@ String checkName(CheckTest t, {PushUpVariant? variant}) =>
 
 /// Bir test değerinin ekrandaki hali: "13 tekrar", "45 sn", "4/10", "Ayak bileklerime".
 String checkValueLabel(CheckTest t, int v) => switch (checkSpecs[t]!.kind) {
-  CheckKind.timedReps || CheckKind.maxReps => 'ev.unit.reps'.tr(args: ['$v']),
+  CheckKind.timedReps || CheckKind.maxReps => countText('ev.unit.reps', v),
   CheckKind.hold => 'ev.unit.sec'.tr(args: ['$v']),
   CheckKind.scale => t == CheckTest.sitReach ? 'ev.check.reach.$v'.tr() : 'ev.check.effortVal'.tr(args: ['$v']),
 };
@@ -478,7 +479,7 @@ class _Result extends StatelessWidget {
           baseline == null
               ? 'ev.check.doneBaseline'.tr()
               : improved.isNotEmpty
-              ? 'ev.check.doneImproved'.tr(args: ['${improved.length}'])
+              ? countText('ev.check.doneImproved', improved.length)
               : 'ev.check.doneSteady'.tr(),
           style: GlassType.body.copyWith(fontSize: 16),
         ),

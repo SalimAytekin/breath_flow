@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../constants/count_text.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../coach/application/coach_support.dart';
 import '../domain/body_models.dart';
@@ -167,7 +168,7 @@ String dosageLabel(Dosage d) {
           RepStyle.slow => 'ev.unit.slowReps',
           RepStyle.pause => 'ev.unit.pauseReps',
         };
-  final base = unit.tr(args: ['${d.amount}']);
+  final base = unit == 'ev.unit.reps' ? countText(unit, d.amount) : unit.tr(args: ['${d.amount}']);
   return d.perSide ? 'ev.unit.perSide'.tr(args: [base]) : base;
 }
 

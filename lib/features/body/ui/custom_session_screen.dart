@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
+import '../../../constants/count_text.dart';
 import '../../../core/analytics/analytics_service.dart';
 import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
@@ -149,7 +150,7 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
                     Padding(
                       padding: const EdgeInsets.fromLTRB(4, 16, 4, 6),
                       child: Text(
-                        'ev.custom.summary'.tr(args: ['${built.items.length}', minutesLabel(built.totalMinutes)]),
+                        countText('ev.custom.summary', built.items.length, args: ['${built.items.length}', minutesLabel(built.totalMinutes)]),
                         style: GlassType.strong(16).copyWith(color: GlassColors.mintText),
                       ),
                     )
@@ -276,7 +277,7 @@ class _ItemCard extends StatelessWidget {
                 child: _Stepper(
                   label: 'ev.custom.setsLabel'.tr(),
                   value: '${item.sets}',
-                  spoken: 'ev.custom.sets'.tr(args: ['${item.sets}']),
+                  spoken: countText('ev.custom.sets', item.sets),
                   onMinus: item.sets > CustomItem.minSets ? () => onChanged(item.copyWith(sets: item.sets - 1)) : null,
                   onPlus: item.sets < CustomItem.maxSets ? () => onChanged(item.copyWith(sets: item.sets + 1)) : null,
                 ),
@@ -286,7 +287,7 @@ class _ItemCard extends StatelessWidget {
                 child: _Stepper(
                   label: 'ev.custom.${timed ? 'time' : 'reps'}${d.perSide ? 'Side' : 'Label'}'.tr(),
                   value: timed ? 'ev.custom.secShort'.tr(args: ['${item.amount}']) : '${item.amount}',
-                  spoken: (timed ? 'ev.custom.secShort' : 'ev.custom.reps').tr(args: ['${item.amount}']),
+                  spoken: timed ? 'ev.custom.secShort'.tr(args: ['${item.amount}']) : countText('ev.custom.reps', item.amount),
                   onMinus: item.amount > r.min ? () => onChanged(item.copyWith(amount: (item.amount - r.step).clamp(r.min, r.max))) : null,
                   onPlus: item.amount < r.max ? () => onChanged(item.copyWith(amount: (item.amount + r.step).clamp(r.min, r.max))) : null,
                 ),

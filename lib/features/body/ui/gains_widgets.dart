@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../constants/count_text.dart';
 import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/progress/progress_growth.dart' show BadgeMedal;
 import '../../../evenly/theme/evenly_theme.dart';
@@ -333,7 +334,7 @@ class WeekRecapCard extends StatelessWidget {
                 children: [
                   Text('ev.recap.title'.tr().upperIn(context), style: EvenlyText.overline.copyWith(color: EvenlyColors.breath)),
                   const SizedBox(height: 2),
-                  Text('ev.recap.line'.tr(args: ['${r.sessions}', minutesLabel(r.minutes)]), style: EvenlyText.bodyStrong),
+                  Text(countText('ev.recap.line', r.sessions, args: ['${r.sessions}', minutesLabel(r.minutes)]), style: EvenlyText.bodyStrong),
                   const SizedBox(height: 2),
                   Text(msg.tr(), style: EvenlyText.small),
                 ],

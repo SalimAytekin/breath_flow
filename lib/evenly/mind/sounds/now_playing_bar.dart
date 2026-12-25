@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../constants/count_text.dart';
 import '../../assets/evenly_assets.dart';
 import '../../glass/evenly_glass.dart';
 import '../../theme/evenly_theme.dart';
@@ -69,7 +70,7 @@ class NowPlayingBar extends StatelessWidget {
         s.timerSeconds > 0
             ? timerLeftText(s.timerSeconds)
             : s.isMix
-            ? 'ev.sound.mixCount'.tr(args: ['${s.mix.length}'])
+            ? countText('ev.sound.mixCount', s.mix.length)
             : (s.paused ? 'ev.sound.paused'.tr() : 'ev.sound.nowPlaying'.tr());
     const br = BorderRadius.all(Radius.circular(20));
     return Padding(

@@ -116,6 +116,9 @@ void main() async {
     
     // 🔤 Google Fonts - Bundle'dan oku, internet indirme kapalı
     GoogleFonts.config.allowRuntimeFetching = false;
+    LicenseRegistry.addLicense(() async* {
+      yield LicenseEntryWithLineBreaks(const ['Manrope'], await rootBundle.loadString('google_fonts/Manrope-OFL.txt'));
+    });
     
     // 🌍 Easy Localization başlat
     await EasyLocalization.ensureInitialized();

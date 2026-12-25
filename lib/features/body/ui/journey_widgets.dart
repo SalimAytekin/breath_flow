@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../constants/count_text.dart';
 import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
@@ -57,10 +58,10 @@ String durationLabel(JourneyPlan plan) {
     // Plan kilo hızından uzun olabilir (ör. kas hedefi en az 12 hafta).
     final lo = w.minWeeks.clamp(JourneyPlanner.minLossWeeks, JourneyPlanner.maxLossWeeks).clamp(plan.totalWeeks, 99);
     final hi = w.maxWeeks.clamp(lo, JourneyPlanner.maxLossWeeks + 8);
-    if (hi <= lo) return 'ev.journey.weeksN'.tr(args: ['$lo']);
+    if (hi <= lo) return countText('ev.journey.weeksN', lo);
     return 'ev.journey.weeksRange'.tr(args: ['$lo', '$hi']);
   }
-  return 'ev.journey.weeksN'.tr(args: ['${plan.totalWeeks}']);
+  return countText('ev.journey.weeksN', plan.totalWeeks);
 }
 
 /// Fazları süreleriyle orantılı gösteren çubuk. [currentWeek] verilirse işaretlenir.
@@ -139,7 +140,7 @@ class PhaseBar extends StatelessWidget {
                       ),
                     ),
                     TextSpan(text: phaseLabel(p.phase), style: GlassType.strong(14)),
-                    TextSpan(text: '  ${'ev.journey.weeksN'.tr(args: ['${p.weeks}'])}'),
+                    TextSpan(text: '  ${countText('ev.journey.weeksN', p.weeks)}'),
                   ],
                 ),
                 style: GlassType.soft,
@@ -212,7 +213,7 @@ class JourneyOverview extends StatelessWidget {
       const SizedBox(height: 18),
       // Yakın hedef önde: 16 hafta değil, "4 hafta sonra ilk durak".
       Text((currentWeek == null ? 'ev.journey.firstStop' : 'ev.journey.nextStop').tr(), style: GlassType.soft),
-      Text('ev.journey.weeksN'.tr(args: ['${_weeksToStop(plan, currentWeek)}']), style: GlassType.strong(34)),
+      Text(countText('ev.journey.weeksN', _weeksToStop(plan, currentWeek)), style: GlassType.strong(34)),
       const SizedBox(height: 2),
       Text('ev.journey.stopSub'.tr(), style: GlassType.body),
       const SizedBox(height: 18),

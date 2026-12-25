@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../constants/count_text.dart';
 import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../utils/locale_format.dart';
@@ -46,7 +47,7 @@ class CoachResultScreen extends StatelessWidget {
               children: [
                 EvCountUp(main, style: EvenlyText.counter.copyWith(fontSize: 96, color: GlassColors.mintText)),
                 const SizedBox(width: 12),
-                Flexible(child: Text((hold ? 'ev.result.bigHold' : 'ev.result.bigReps').tr(), style: GlassType.strong(22))),
+                Flexible(child: Text(hold ? 'ev.result.bigHold'.tr() : countText('ev.result.bigReps', main), style: GlassType.strong(22))),
               ],
             ),
             const SizedBox(height: 14),

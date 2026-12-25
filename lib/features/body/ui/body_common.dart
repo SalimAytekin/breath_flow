@@ -1,6 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../constants/count_text.dart';
 import '../../../evenly/premium/evenly_paywall.dart';
 import 'package:provider/provider.dart';
 
@@ -38,7 +39,7 @@ void showEvenlyPremium(BuildContext context, {String source = 'other'}) => Evenl
 String coachAllowanceText(BuildContext context, CoachAccess access, bool premium) {
   if (premium) return 'ev.coach.premiumUnlimited'.tr();
   final a = access.allowance;
-  if (a.initialLeft > 0) return 'ev.coach.sessionsLeft'.tr(args: ['${a.initialLeft}']);
+  if (a.initialLeft > 0) return countText('ev.coach.sessionsLeft', a.initialLeft);
   if (a.available) return 'ev.coach.weeklyReady'.tr();
   return 'ev.coach.nextFreeShort'.tr(args: [DateFormat.MMMMd(context.locale.toString()).format(a.nextAt!)]);
 }
@@ -47,7 +48,7 @@ String coachAllowanceText(BuildContext context, CoachAccess access, bool premium
 String coachMovesText(CoachAccess access, bool premium) {
   if (premium) return 'ev.coach.premiumUnlimited'.tr();
   final n = access.movesLeft;
-  return n > 0 ? 'ev.coach.movesLeft'.tr(args: ['$n']) : 'ev.coach.movesUsed'.tr();
+  return n > 0 ? countText('ev.coach.movesLeft', n) : 'ev.coach.movesUsed'.tr();
 }
 
 /// Ücretsiz kamera hakkı yokken: sıradaki ücretsiz kamera seansının zamanı.

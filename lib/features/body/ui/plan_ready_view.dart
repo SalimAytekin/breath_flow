@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../constants/count_text.dart';
 import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
@@ -226,7 +227,7 @@ class PlanReadyView extends StatelessWidget {
       ),
       PlanWhy.days => (
         Icons.calendar_today_rounded,
-        'ev.onb.previewDays'.tr(args: ['${r.count}']),
+        countText('ev.onb.previewDays', r.count),
         data.weekdays.map((d) => weekdayShort(context, d)).join(', '),
       ),
       PlanWhy.experience => (Icons.trending_up_rounded, u.experience.label, 'ev.plan.why_exp'.tr(args: ['${r.count}'])),

@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../constants/count_text.dart';
 import '../../../evenly/access/evenly_access.dart';
 import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/glass/evenly_glass.dart';
@@ -316,7 +317,7 @@ class BodyCategoryRow extends StatelessWidget {
     return GlassRow(
       leading: GlassThumb(child: EvArt(EvenlyAssets.category(category.name), fallback: category.color, fallbackIcon: category.icon)),
       title: category.label,
-      subtitle: breath ? 'ev.body.breathInMind'.tr() : 'ev.unit.moves'.tr(args: ['$count']),
+      subtitle: breath ? 'ev.body.breathInMind'.tr() : countText('ev.unit.moves', count),
       trailing: chevron ? const Icon(Icons.chevron_right_rounded, color: GlassColors.textSoft, size: 22) : null,
       onTap:
           () =>

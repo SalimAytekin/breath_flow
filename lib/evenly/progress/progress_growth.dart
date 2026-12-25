@@ -4,6 +4,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../constants/count_text.dart';
 import '../../features/body/application/body_state.dart';
 import '../../features/body/application/gains.dart';
 import '../../features/body/domain/checkpoint.dart';
@@ -34,13 +35,13 @@ class ProgressTotals extends StatelessWidget {
         const SizedBox(height: 4),
         if (p.bodySessions > 0)
           _line(context, MeadowMark.leaf, GlassColors.mintText, [
-            (p.bodySessions, 'ev.progress.sessions'.tr()),
+            (p.bodySessions, countText('ev.progress.sessions', p.bodySessions)),
             (p.bodyMinutes, 'ev.progress.minutes'.tr()),
           ]),
         if (p.bodySessions > 0 && p.mindSessions > 0) const SizedBox(height: 6),
         if (p.mindSessions > 0)
           _line(context, MeadowMark.ring, GlassColors.amber, [
-            (p.mindSessions, 'ev.progress.breathSessions'.tr()),
+            (p.mindSessions, countText('ev.progress.breathSessions', p.mindSessions)),
             (p.mindMinutes, 'ev.progress.breathMinutes'.tr()),
           ]),
       ],
@@ -97,7 +98,7 @@ class ProgressTests extends StatefulWidget {
     final d = [for (final t in testsIn(results)) deltaOf(results, t)].whereType<CheckDelta>().toList();
     if (d.isEmpty) return null;
     final better = d.where((x) => x.improved).length;
-    return better > 0 ? 'ev.check.doneImproved'.tr(args: ['$better']) : 'ev.check.doneSteady'.tr();
+    return better > 0 ? countText('ev.check.doneImproved', better) : 'ev.check.doneSteady'.tr();
   }
 
   /// İlk ve son ölçüm arasındaki fark (aynı şınav varyasyonu içinde).

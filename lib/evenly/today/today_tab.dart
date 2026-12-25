@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../constants/count_text.dart';
 import '../../features/body/application/body_state.dart';
 import '../../features/body/data/body_content.dart';
 import '../../features/body/domain/body_models.dart';
@@ -309,7 +310,7 @@ class _CompletedToday extends StatelessWidget {
       icon: Icons.check_rounded,
       done: true,
       title: 'ev.today.doneTitle'.tr(),
-      body: 'ev.today.doneBody'.tr(args: ['${today.length}', minutesLabel((secs / 60).round().clamp(1, 999))]),
+      body: countText('ev.today.doneBody', today.length, args: ['${today.length}', minutesLabel((secs / 60).round().clamp(1, 999))]),
       secondary: [
         if (nextJourney || program != null)
           GlassButton('ev.today.restNext'.tr(), kind: GlassButtonKind.quiet, onPressed: () => _TodayTabState._openNext(context, program)),

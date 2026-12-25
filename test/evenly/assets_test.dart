@@ -17,7 +17,6 @@ void main() {
     final slots = <AssetSlot>[
       EvenlyAssets.todayHero,
       EvenlyAssets.dailySession,
-      EvenlyAssets.coachHero,
       EvenlyAssets.coachTeaser,
       EvenlyAssets.welcomeHero,
       EvenlyAssets.cameraSetupFront,

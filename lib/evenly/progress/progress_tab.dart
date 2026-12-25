@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../constants/count_text.dart';
 import '../../features/body/application/body_state.dart';
 import '../../features/body/application/session_resume.dart';
 import '../../features/body/data/body_content.dart';
@@ -75,7 +76,7 @@ class ProgressTab extends StatelessWidget {
                   MeadowExplorer(progress: progress, goal: profile.daysPerWeek, now: now),
                   page(TodayWeek(progress: progress, planned: profile.weekdays, goal: profile.daysPerWeek), top: 18),
                   // Nefes ayrı yazılır: haftalık antrenman hedefine sayılmaz.
-                  if (breathsThisWeek > 0) page(Text('ev.progress.weekBreaths'.tr(args: ['$breathsThisWeek']), style: GlassType.soft), top: 10),
+                  if (breathsThisWeek > 0) page(Text(countText('ev.progress.weekBreaths', breathsThisWeek), style: GlassType.soft), top: 10),
                   // Yarım kalan seans: Bugün'deki aynı devam kartı.
                   ListenableBuilder(
                     listenable: ResumeStore.instance,
@@ -151,7 +152,7 @@ class _Headline extends StatelessWidget {
         EvCountUp(streak > 0 ? streak : sessions, style: EvenlyText.display.copyWith(fontSize: 54, height: 1, color: GlassColors.mintText)),
         Padding(
           padding: const EdgeInsets.only(bottom: 5),
-          child: Text((streak > 0 ? 'ev.progress.streak' : 'ev.progress.sessions').tr(), style: GlassType.cardTitle),
+          child: Text(streak > 0 ? countText('ev.progress.streak', streak) : countText('ev.progress.sessions', sessions), style: GlassType.cardTitle),
         ),
       ],
     ),

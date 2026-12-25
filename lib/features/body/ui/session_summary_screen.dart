@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../constants/count_text.dart';
 import '../../../evenly/account/account_gate_screen.dart' show AccountPrompt;
 import '../../../evenly/account/guest_mode.dart';
 import '../application/first_workout.dart';
@@ -292,7 +293,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
           for (final l in rows)
             EvSheetOption(
               title: content.exercises[l.exerciseId]!.name.of(lang),
-              subtitle: resultsLabel(l, lang) ?? 'ev.custom.sets'.tr(args: ['${l.setsDone}']),
+              subtitle: resultsLabel(l, lang) ?? countText('ev.custom.sets', l.setsDone),
               trailing: const Icon(Icons.edit_outlined, color: GlassColors.textSoft, size: 20),
               onTap: () => _openLog(l.key, content.exercises[l.exerciseId]!),
             ),
@@ -418,7 +419,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
                 if (_coach != null) ...[const SizedBox(height: 20), CoachAfterSessionLine(message: _coach!)],
                 if (widget.easierSwaps > 0) ...[
                   const SizedBox(height: 10),
-                  Text('ev.summary.easierNote'.tr(args: ['${widget.easierSwaps}']), style: GlassType.body),
+                  Text(countText('ev.summary.easierNote', widget.easierSwaps), style: GlassType.body),
                 ],
                 _saved(context),
                 if (_counts) _lastSet(context),
