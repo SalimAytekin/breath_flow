@@ -11,19 +11,21 @@ Durum: kod `feat/journey` dalında. Sürüm `1.1.2+10` (pubspec). Android önce.
 3. **Satın alma:** Play Console'da abonelik ürünleri, test hesabıyla satın alma/geri yükleme denemesi.
 4. **Gizlilik politikası:** reklamsız sürüm metni `breathflow-privacy` reposunda `no-ads` dalında
    bekliyor; yayınla birlikte canlıya alınmalı. Kamera: görüntüler cihazdan çıkmıyor, bu yazmalı.
-5. **Play Console formları:** Veri güvenliği (hesap, sağlık/fitness verisi, kilo yalnız cihazda,
+5. **Ön plan hizmeti beyanı (yeni, 2026-12-25):** Uygulama içeriği → Ön plan hizmeti izinleri → *Medya oynatma*.
+   Kullanım: uyku ve ortam sesleri ekran kapalıyken de çalar. Kısa bir ekran videosu istenir (ses aç → ekranı kilitle → bildirim).
+6. **Play Console formları:** Veri güvenliği (hesap, sağlık/fitness verisi, kilo yalnız cihazda,
    Analytics, Crashlytics), içerik derecelendirme, hedef kitle, sağlık uygulaması beyanı, hesap silme
    bağlantısı (uygulama içinde var; web adresi de istenir).
-6. **Mağaza sayfası:** "Evenly: Move & Breathe" başlığı, kısa/uzun açıklama (TR+EN, iddia politikasına
+7. **Mağaza sayfası:** "Evenly: Move & Breathe" başlığı, kısa/uzun açıklama (TR+EN, iddia politikasına
    uygun: tedavi/ağrı iddiası yok, koç "beta"), ekran görüntüleri, özellik görseli, ikon. Marka araştırması
    yapılmadı.
-7. **İçerik:** 42 görsel commit edilmedi; `dumbbell_calf_raise` yeni görseli bekleniyor. 73 hareket
+8. **İçerik:** 42 görsel commit edilmedi; `dumbbell_calf_raise` yeni görseli bekleniyor. 73 hareket
    fizyo onayı bekliyor (48 onaylı).
 
 ## B. Güçlü öneri (çıkmadan yapılmalı)
 - Seans başı genel "kırmızı bayrak" güvenlik metni (fizyo kararı).
 - Kullanım koşullarının İngilizcesi yok (`assets/legal/terms_of_use_tr.md` var, `_en` yok).
-- Açık kaynak lisansları ekranı (ML Kit örnekleri Apache 2.0, Manrope OFL).
+- ~~Açık kaynak lisansları ekranı~~ eklendi (Profil → Hakkında, 2026-12-25). ML Kit örnek kodunun Apache 2.0 notu ayrıca eklenebilir.
 - Koç eşikleri fizyo incelemesi (`docs/coach/FAMILY_RULES.md`).
 
 ## C. iOS (ayrı tur, Mac gerekir)

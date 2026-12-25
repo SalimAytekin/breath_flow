@@ -1,6 +1,6 @@
 # Yapılacaklar
 
-Tek liste budur; öncelik sırasıyla. Son güncelleme: 24 Aralık 2026, dal `feat/journey`.
+Tek liste budur; öncelik sırasıyla. Son güncelleme: 25 Aralık 2026, dal `feat/journey`.
 
 ## Kalan işler
 
@@ -23,7 +23,7 @@ Tek liste budur; öncelik sırasıyla. Son güncelleme: 24 Aralık 2026, dal `fe
 | # | İş | Ayrıntı |
 |---|---|---|
 | 11 | Apple ile giriş | Developer yeteneği, Firebase sağlayıcısı, paket, hesap silmede belirteç iptali |
-| 12 | Kullanılmayan izinler | Mikrofon, fotoğraf kitaplığı, fotoğraf ekleme. `image_picker` ve `ProfilePhotoWidget` birlikte kalkmalı |
+| 12 | Kaldırılan izinlerin Mac'te doğrulanması | Mikrofon ve fotoğraf izinleri ile `image_picker` kalktı (25 Aralık). `pod install` ve derleme Mac'te denenmeli |
 | 13 | iOS derlemesi ve iPhone testi | Mac gerekir |
 
 ### 3. Yayına engel değil
@@ -32,12 +32,9 @@ Tek liste budur; öncelik sırasıyla. Son güncelleme: 24 Aralık 2026, dal `fe
 |---|---|
 | 14 | Kamerasız oynatıcının son tasarım onayı (`alt_ekranlar/ASAMA_2.md`) |
 | 15 | Tanışma ekranlarının emülatörde incelenmesi (şimdilik onaylı) |
-| 16 | Kamera izni ve antrenman sonucu ekranlarını yeni tasarıma getirmek |
 | 17 | Form uyarılarını 2–3 sözcüğe indirmek (fizyoterapist onayıyla) |
-| 18 | `[PAUSE-DBG]` geçici günlüklerini telefonda doğrulama bitince kaldırmak |
-| 19 | Kullanılmayan `resetAllData()` kaldırılmalı |
-| 20 | Kullanılmayan `coach_hero.webp` ve onu çağıran hazırlık kodunu kaldırmak |
 | 21 | Yatay telefon desteği |
+| 26 | Eski, artık açılmayan ekranların kodu (57 dosya: eski AI fitness, giriş, karşılama, Premium pencereleri) ve yalnız onların kullandığı `lottie`, `animate_do`, `vibration`, `firebase_remote_config` paketleri. Uygulamaya girmiyor; temizlik işi |
 | 22 | Gerçek ara pozlarla hareket animasyonu; 6'dan sonra. Yapay ara kare denendi, önerilmiyor |
 
 ### 4. Yayından sonra: sosyal özellikler
@@ -49,6 +46,14 @@ Not edildi (24 Aralık 2026). Düzeltmeler ve yayın bitmeden başlanmaz.
 | 23 | Paylaşılabilir gelişim kartı ("8 haftada 8 → 14 şınav") | Hazır: yapılan tekrar artık kaydediliyor |
 | 24 | Arkadaşla kameralı şınav yarışması | Kameranın farklı kişilerle doğrulanması |
 | 25 | Arkadaş listesi ve sosyal akış | Yeterli sayıda etkin kullanıcı |
+
+### 5. Yükleme öncesi tek seferlik adımlar
+
+| # | İş | Neden |
+|---|---|---|
+| 27 | Sürüm kodunu artır (`pubspec.yaml`, bugün `2.0.1+12`) | Play aynı kodu ikinci kez kabul etmez |
+| 28 | Play Console → Uygulama içeriği → **Ön plan hizmeti izinleri**: "Medya oynatma" beyanı | Uyku sesleri artık ekran kapalıyken de sürüyor (`SoundService`); beyan olmadan yükleme reddedilir |
+| 29 | GA4'te özel boyutları tanımla | Tanımlanmayan olay bilgisi raporlarda görünmez: `docs/analytics/OLCUM_PLANI.md` |
 
 ## Karar bekleyen konular
 
@@ -127,6 +132,12 @@ Hiçbiri uygulanmadı.
 | O9 | İkisi | Uçak modunda uyku ve günlük yaz → çıkış → internet açık, aynı hesap | Kayıtlar döner, öbür telefonda da görünür |
 | O10 | İkisi | Güncellemeden önce girilmiş kilo ve boy, güncellemeden sonra | Aynı değerler durur |
 | O11 | İkisi | Uçak modunda günlük yaz → çıkış → dört başka hesapla gir ve çık → ilk hesap | Günlük geri gelir |
+| O12 | Android | Hatırlatmayı birkaç dakika sonraya kur, uygulamayı kapat; bir de telefonu yeniden başlat | Bildirim kurulan günde ve saatte gelir, simgesi Evenly'nin |
+| O13 | Android | Bir uyku sesi aç, başka uygulamaya geç, ekranı kilitle, 30 dakika bekle | Ses sürer; bildirimde "Durdur" çalışır |
+| O14 | İkisi | Uyku zamanlayıcısı 15 dk | Son 20 saniyede ses kısılarak kapanır |
+| O15 | İkisi | Ses çalarken arama gelmesi; kulaklığı çıkarma; Spotify açma | Aramadan sonra sürer; kulaklık ve Spotify'da durur, ekran da "duraklatıldı" der |
+| O16 | İkisi | Kameralı antrenman: her hareket ailesinden en az biri, iki farklı kişi | Sayı doğru; koç üst üste konuşmaz; müzik kısılıp geri açılır |
+| O17 | İkisi | Planı düzenle (gün ya da süre) | Hafta ve sonuçlar kalır; yalnız ana hedef değişirse baştan başlar |
 
 ## Tamamlananlar
 

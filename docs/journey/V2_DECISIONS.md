@@ -92,6 +92,7 @@ Bu bulgular "katı tekrar → set → yük sırası" yerine **esnek progresyon**
 | K-42 | "Düzenli egzersiz yapıyorum" + haftada 1–2 gün: sporcu kademesinden (C2) başlar; "neredeyse hiç" diyen önceki gibi. Hiç hareket etmeyenin ilk haftalarında quad set ve düz bacak kaldırma yalnız diz hassasiyetinde ya da muhafazakâr modda gelir | Kullanıcının verdiği yetkiyle, 25 Aralık 2026; fizyoterapist gözden geçirecek |
 | K-43 | Bitiriş bölümü: haftalık kas hacmi sınıra dayandığı için seans, seçilen sürenin %80'ine varmıyorsa kalan süre gövde, sıçramasız tempo ve esneme ile dolar (hedefe göre sıra; kas hedefinde önce kol, omuz yanı ve baldıra birer set). Hiç hareket etmeyenin Temel fazında ve muhafazakâr modda %60, toparlanma gününde %50 yeter. Son seansları zor bulana eklenmez; süre aşılırsa ilk bu bölüm kısalır; ilerleme testine ve haftalık yapı tahminine girmez | Kullanıcının verdiği yetkiyle, 25 Aralık 2026; fizyoterapist gözden geçirecek |
 | K-44 | Yolculuk sonraki seansa yalnız seansın en az yarısı yapıldıysa geçer; daha azı yarım seans olarak geçmişe yazılır ve aynı seans yeniden gelir | Kullanıcının verdiği yetkiyle, 25 Aralık 2026 |
+| K-45 | Planı düzenlemek (gün, süre, ekipman, ikinci hedef) haftayı ve kayıtları sıfırlamaz; yalnız ana hedef değişince yolculuk baştan başlar ve ekranda söylenir | Kullanıcının verdiği yetkiyle, 25 Aralık 2026 |
 
 ## Bayraklar (varsayılanlar)
 
