@@ -12,6 +12,7 @@ import io.flutter.plugin.common.MethodChannel
 import com.breathflow.app.java.exercise_coaching.ExerciseCoachProcessor
 import com.breathflow.app.java.exercise_coaching.ExerciseCoachingActivity
 import com.breathflow.app.evenly.EvenlyPoseCamera
+import com.breathflow.app.evenly.SoundService
 
 class MainActivity : FlutterActivity() {
 
@@ -43,6 +44,20 @@ class MainActivity : FlutterActivity() {
             com.breathflow.app.evenly.EvenlyPosePreviewFactory.VIEW_TYPE,
             com.breathflow.app.evenly.EvenlyPosePreviewFactory(poseCamera)
         )
+
+        // Uyku ve ortam sesleri: ses çalarken uygulamayı arka planda ayakta tutar
+        val soundChannel = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.breathflow.app/sound_service")
+        soundChannel.setMethodCallHandler { call, result ->
+            when (call.method) {
+                "start" -> result.success(SoundService.start(this, call.arguments as? Map<*, *> ?: emptyMap<String, Any>()))
+                "stop" -> {
+                    SoundService.stop(this)
+                    result.success(null)
+                }
+                else -> result.notImplemented()
+            }
+        }
+        SoundService.onStopRequested = { soundChannel.invokeMethod("stopped", null) }
 
         // ExerciseCoachProcessor oluştur
         exerciseCoachProcessor = ExerciseCoachProcessor(this, null)
@@ -134,6 +149,8 @@ class MainActivity : FlutterActivity() {
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         evenlyPoseCamera?.dispose()
         evenlyPoseCamera = null
+        SoundService.onStopRequested = null
+        SoundService.stop(this)
         super.cleanUpFlutterEngine(flutterEngine)
     }
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:just_audio/just_audio.dart';
@@ -7,6 +8,7 @@ import 'package:audio_session/audio_session.dart';
 import '../models/sound_item.dart';
 import '../core/analytics/analytics_service.dart';
 import '../core/crashlytics/crashlytics_service.dart';
+import '../services/sound_service.dart';
 import 'user_preferences_provider.dart';
 
 enum PlayerState { playing, paused, stopped }
@@ -59,10 +61,26 @@ class AudioProvider with ChangeNotifier {
     return _crossfadeDurations[soundId] ?? _defaultCrossfadeDuration;
   }
 
+  /// Uyku zamanlayıcısının son saniyelerinde ses yavaşça kısılır; birden
+  /// kesilen ses uyuyanı uyandırır.
+  static const fadeOutSeconds = 20;
+  double _sleepFade = 1;
+
+  Future<void> _setSleepFade(double v) async {
+    if (_sleepFade == v) return;
+    _sleepFade = v;
+    for (final e in _audioPlayers.entries.toList()) {
+      if (_crossfadePlayers.containsKey(e.key)) continue; // geçiş kendi seviyesini ayarlıyor
+      try {
+        await e.value.setVolume(_getNormalizedVolume(e.key, getVolume(e.key) * _masterVolume));
+      } catch (_) {}
+    }
+  }
+
   /// Ses için normalize edilmiş volume döndür
   double _getNormalizedVolume(String soundId, double rawVolume) {
     final normFactor = _volumeNormalization[soundId] ?? 1.0;
-    return (rawVolume * normFactor).clamp(0.0, 1.0);
+    return (rawVolume * normFactor * _sleepFade).clamp(0.0, 1.0);
   }
 
   // --- SES DİNLEME SÜRESİ ---
@@ -99,6 +117,28 @@ class AudioProvider with ChangeNotifier {
       _volumes[sound.id] = 0.5; // AppConstants.defaultVolume
     }
     _initializeAudioSession();
+    // Bildirimdeki "Durdur"
+    _service.onStop(() => stopAllSounds().whenComplete(stopTimer));
+  }
+
+  final _service = SoundService();
+
+  /// Ses çalarken arka planda ayakta kalınır; duraklatılınca ve durunca bırakılır.
+  /// Her durum değişikliği buradan geçer.
+  @override
+  void notifyListeners() {
+    final playing = (_exclusiveSound != null && _exclusivePlayerState == PlayerState.playing) || _mixerSoundIds.isNotEmpty;
+    if (playing) {
+      _service.show(
+        title: _exclusiveSound?.name ?? mixerSounds.map((s) => s.name).join(' · '),
+        text: 'ev.sound.nowPlaying'.tr(),
+        stop: 'ev.sound.stop'.tr(),
+        channelName: 'ev.sound.title'.tr(),
+      );
+    } else {
+      _service.hide();
+    }
+    super.notifyListeners();
   }
 
   /// 🎧 Audio session başlat — background audio + ekran kapalıyken çalma
@@ -119,20 +159,50 @@ class AudioProvider with ChangeNotifier {
         androidAudioFocusGainType: AndroidAudioFocusGainType.gain,
         androidWillPauseWhenDucked: true,
       ));
-      if (kDebugMode) debugPrint('✅ AudioProvider: Audio session configured (background audio active)');
+      session.becomingNoisyEventStream.listen((_) => _silenced()); // kulaklık çıktı
+      session.interruptionEventStream.listen((e) {
+        // Kısa kesintide (arama) çalar kendisi durur ve döner. Başka uygulama sesi
+        // tamamen alırsa geri dönmez; ekran da "çalıyor" demez.
+        final gone = e.type == AudioInterruptionType.unknown && (!e.begin || defaultTargetPlatform == TargetPlatform.android);
+        if (gone) _silenced();
+      });
     } catch (e) {
       if (kDebugMode) debugPrint('❌ AudioProvider: Audio session error: $e');
     }
   }
   
+  /// Ses dışarıdan kesildi ve kendiliğinden dönmeyecek.
+  void _silenced() {
+    if (_exclusiveSound != null) {
+      if (_exclusivePlayerState != PlayerState.playing) return;
+      _exclusivePlayerState = PlayerState.paused;
+      notifyListeners();
+    } else if (_mixerSoundIds.isNotEmpty) {
+      stopAllSounds().whenComplete(stopTimer); // karışımda duraklatma yok
+    }
+  }
+
   // 🎵 UserPreferencesProvider'i bağla
   void setUserPreferencesProvider(UserPreferencesProvider provider) {
     _userPrefsProvider = provider;
   }
   
   // --- MİKSER VE ÖZEL ÇALAR METOTLARI ---
+  /// Son çalma ya da durdurma isteği. Ses yüklenirken yeni istek gelirse eski
+  /// çalar başlamadan bırakılır; iki ses üst üste kalmaz.
+  int _request = 0;
+  final _loading = <String>{};
+
+  Future<void> _drop(AudioPlayer p) async {
+    try {
+      await p.stop();
+      await p.dispose();
+    } catch (_) {}
+  }
+
   Future<void> playExclusive(SoundItem sound) async {
     await stopAllSounds();
+    final request = ++_request;
     _exclusiveSound = sound;
     _exclusivePlayerState = PlayerState.playing; // Set state immediately for UI responsiveness
     
@@ -143,6 +213,10 @@ class AudioProvider with ChangeNotifier {
     _startSoundListeningTimer();
     
     final player = await _createAndPlay(sound);
+    if (request != _request) {
+      if (player != null) await _drop(player);
+      return;
+    }
     if (player != null) {
       _audioPlayers[sound.id] = player;
       // ⚡ Success log removed - production optimization
@@ -167,7 +241,14 @@ class AudioProvider with ChangeNotifier {
       _mixerSoundIds.remove(sound.id);
       // ⚡ Success log removed
     } else {
+      if (!_loading.add(sound.id)) return; // çift dokunuş
+      final request = _request;
       final player = await _createAndPlay(sound);
+      _loading.remove(sound.id);
+      if (request != _request) {
+        if (player != null) await _drop(player);
+        return;
+      }
       if (player != null) {
         _audioPlayers[sound.id] = player;
         _mixerSoundIds.add(sound.id);
@@ -207,6 +288,7 @@ class AudioProvider with ChangeNotifier {
   }
 
   Future<void> stopAllSounds() async {
+    _request++;
     // 🎵 Ses dinleme timer'ı iptal et - ama önce kaydı kontrol et
     _checkAndRecordBeforeStop();
     _cancelSoundListeningTimer();
@@ -404,9 +486,16 @@ class AudioProvider with ChangeNotifier {
 
       await playerB.setLoopMode(LoopMode.off);
       await playerB.setVolume(0.0); // Sessiz başla
-      playerB.play().catchError((e) {
-        if (kDebugMode) debugPrint('⚠️ Crossfade playerB play error: $e');
-      });
+      // Hazırlanırken ses durdurulduysa yeni çalar hiç başlamaz.
+      if (_audioPlayers[sound.id] != playerA) {
+        await playerB.dispose();
+        return;
+      }
+      if (!isPaused(sound.id)) {
+        playerB.play().catchError((e) {
+          if (kDebugMode) debugPrint('⚠️ Crossfade playerB play error: $e');
+        });
+      }
 
       // Eski B player varsa temizle
       final oldB = _crossfadePlayers[sound.id];
@@ -419,15 +508,16 @@ class AudioProvider with ChangeNotifier {
       _crossfadePlayers[sound.id] = playerB;
 
       // Fade geçişi: A fade-out, B fade-in
-      final targetVolume = _getNormalizedVolume(
-        sound.id, getVolume(sound.id) * _masterVolume,
-      );
       final fadeDuration = _getCrossfadeDuration(sound.id);
       final int steps = (fadeDuration * 1000 / _crossfadeStepMs).round();
 
       for (int i = 1; i <= steps; i++) {
         await Future.delayed(Duration(milliseconds: _crossfadeStepMs));
+        if (_audioPlayers[sound.id] != playerA) return; // geçiş sürerken durduruldu; temizlik yapıldı
         final progress = i / steps; // 0.0 → 1.0
+        final targetVolume = _getNormalizedVolume(
+          sound.id, getVolume(sound.id) * _masterVolume,
+        );
 
         // Logaritmik fade curve — daha yumuşak geçiş
         // fade-out: yavaş başla, hızlı bitir (ses doğal azalır)
@@ -539,10 +629,11 @@ class AudioProvider with ChangeNotifier {
       _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
         if (_remainingSeconds > 0) {
           _remainingSeconds--;
+          if (_remainingSeconds < fadeOutSeconds) _setSleepFade(_remainingSeconds / fadeOutSeconds);
           notifyListeners();
         } else {
-          stopAllSounds();
-          stopTimer(); // Bu kendini ve notifyListeners'ı çağırır
+          _timer?.cancel();
+          stopAllSounds().whenComplete(stopTimer); // önce ses biter, sonra seviye eski yerine döner
         }
       });
       notifyListeners();
@@ -553,6 +644,7 @@ class AudioProvider with ChangeNotifier {
     _timer?.cancel();
     _timer = null;
     _remainingSeconds = 0;
+    _setSleepFade(1);
     notifyListeners();
   }
 
@@ -578,8 +670,9 @@ class AudioProvider with ChangeNotifier {
     if (_exclusiveSound == null) return;
     final player = _audioPlayers[_exclusiveSound!.id];
     if (player != null) {
-      await player.pause();
       _exclusivePlayerState = PlayerState.paused;
+      await player.pause();
+      await _crossfadePlayers[_exclusiveSound?.id]?.pause(); // geçiş anında iki çalar birden çalar
       notifyListeners();
     }
   }
@@ -588,58 +681,12 @@ class AudioProvider with ChangeNotifier {
     if (_exclusiveSound == null) return;
     final player = _audioPlayers[_exclusiveSound!.id];
     if (player != null) {
-      await player.play();
       _exclusivePlayerState = PlayerState.playing;
+      // play() ses bitene kadar tamamlanmaz; beklenirse ekran "duraklatıldı"da kalır.
+      player.play().catchError((_) {});
+      _crossfadePlayers[_exclusiveSound?.id]?.play().catchError((_) {});
       notifyListeners();
     }
-  }
-
-  /// Tüm aktif sesleri duraklatır (mixer + exclusive + crossfade)
-  Future<void> pauseAll() async {
-    for (final id in _mixerSoundIds) {
-      final player = _audioPlayers[id];
-      if (player != null) {
-        await player.pause();
-      }
-      // Crossfade player varsa onu da duraklat
-      final crossfadePlayer = _crossfadePlayers[id];
-      if (crossfadePlayer != null) {
-        await crossfadePlayer.pause();
-      }
-    }
-    if (_exclusiveSound != null) {
-      // Crossfade player varsa onu da duraklat
-      final crossfadePlayer = _crossfadePlayers[_exclusiveSound!.id];
-      if (crossfadePlayer != null) {
-        await crossfadePlayer.pause();
-      }
-      await pauseExclusive();
-    }
-    notifyListeners();
-  }
-
-  /// Tüm duraklatılmış sesleri devam ettirir (mixer + exclusive + crossfade)
-  Future<void> resumeAll() async {
-    for (final id in _mixerSoundIds) {
-      final player = _audioPlayers[id];
-      if (player != null) {
-        await player.play();
-      }
-      // Crossfade player varsa onu da devam ettir
-      final crossfadePlayer = _crossfadePlayers[id];
-      if (crossfadePlayer != null) {
-        await crossfadePlayer.play();
-      }
-    }
-    if (_exclusiveSound != null) {
-      // Crossfade player varsa onu da devam ettir
-      final crossfadePlayer = _crossfadePlayers[_exclusiveSound!.id];
-      if (crossfadePlayer != null) {
-        await crossfadePlayer.play();
-      }
-      await resumeExclusive();
-    }
-    notifyListeners();
   }
 
   // 🎵 SES DİNLEME TIMER METODLARI

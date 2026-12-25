@@ -2,7 +2,9 @@
     xmlns:tools="http://schemas.android.com/tools">
     <!-- Audio permissions for concurrent playback -->
     <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Uyku ve ortam sesleri ekran kapalıyken de çalsın (SoundService) -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
     <uses-permission android:name="android.permission.INTERNET" />
     
@@ -70,6 +72,12 @@
             android:name="com.breathflow.app.java.exercise_coaching.ExerciseCoachingActivity"
             android:exported="false"
             android:theme="@style/AppTheme" />
+
+        <!-- Uyku ve ortam sesleri: ekran kapanınca ya da uygulamadan çıkınca kesilmez -->
+        <service
+            android:name="com.breathflow.app.evenly.SoundService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
 
         <!-- Antrenman hatırlatması: bu alıcılar olmadan zamanlanmış bildirim hiç gösterilmez -->
         <receiver
