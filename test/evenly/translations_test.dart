@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:breathe_flow/evenly/mind/mind_catalog.dart';
+import 'package:breathe_flow/evenly/progress/photos/progress_photos.dart' show PhotoPose;
 import 'package:breathe_flow/evenly/progress/history_screen.dart' show HistoryKind;
 import 'package:breathe_flow/features/body/domain/body_models.dart';
 import 'package:breathe_flow/features/body/domain/rep_style.dart';
@@ -92,6 +93,7 @@ Set<String> _usedKeys() {
     'ev.swap.why.': ['muscles', 'pattern'],
     'ev.muscleGroup.': volumeGroups,
     'ev.progress.muscle.': volumeGroups,
+    'ev.photo.': PhotoPose.values.map((e) => e.name).toList(),
     'ev.muscle.': {
       for (final e in jsonDecode(File('assets/content/body/exercises.json').readAsStringSync()) as List)
         for (final v in ((e as Map)['muscles'] as Map? ?? const {}).values) ...(v as List).cast<String>(),

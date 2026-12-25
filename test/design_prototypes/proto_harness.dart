@@ -177,9 +177,11 @@ Future<void> pumpProto(WidgetTester t, Widget screen, ProtoState state, {Size si
 /// Görselleri gerçekten çözer (runAsync) ve giriş animasyonlarını bitirir.
 Future<void> settle(WidgetTester t) async {
   for (var round = 0; round < 3; round++) {
+    await _settleFiles(t);
     await t.runAsync(() async {
       for (final e in find.byType(Image).evaluate().toList()) {
         final img = e.widget as Image;
+        if (_fromFile(img)) continue;
         try {
           await precacheImage(img.image, e);
         } catch (_) {}
@@ -189,6 +191,20 @@ Future<void> settle(WidgetTester t) async {
     for (var i = 0; i < 6; i++) {
       await t.pump(const Duration(milliseconds: 400));
     }
+  }
+}
+
+bool _fromFile(Image i) => i.image is FileImage || (i.image is ResizeImage && (i.image as ResizeImage).imageProvider is FileImage);
+
+/// Dosyadan gelen fotoğraflar: okuma testin sahte saatinde başlar, bu yüzden
+/// beklemek yerine gerçek zaman ile kareler sırayla ilerletilir.
+Future<void> _settleFiles(WidgetTester t) async {
+  bool waiting() => find.byType(Image).evaluate().any(
+    (e) => _fromFile(e.widget as Image) && find.descendant(of: find.byElementPredicate((x) => x == e), matching: find.byType(RawImage)).evaluate().any((r) => (r.widget as RawImage).image == null),
+  );
+  for (var i = 0; i < 60 && waiting(); i++) {
+    await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+    await t.pump();
   }
 }
 

@@ -22,6 +22,9 @@ import 'package:breathe_flow/evenly/premium/premium_celebration.dart';
 import 'package:breathe_flow/evenly/profile/evenly_profile_screen.dart';
 import 'package:breathe_flow/evenly/progress/history_screen.dart';
 import 'package:breathe_flow/evenly/progress/move_progress.dart';
+import 'package:breathe_flow/evenly/progress/photos/photo_capture_screen.dart';
+import 'package:breathe_flow/evenly/progress/photos/photos_screen.dart';
+import 'package:breathe_flow/evenly/progress/photos/progress_photos.dart';
 import 'package:breathe_flow/evenly/progress/progress_growth.dart';
 import 'package:breathe_flow/evenly/progress/session_detail.dart';
 import 'package:breathe_flow/evenly/progress/weight_card.dart';
@@ -72,6 +75,7 @@ import 'package:provider/provider.dart';
 import 'package:breathe_flow/services/payment_service.dart';
 
 import '../coach/synthetic_pose.dart';
+import '../evenly/photo_fixtures.dart';
 import '../evenly/today_fixtures.dart';
 import '../evenly/ux_harness.dart';
 import 'proto_harness.dart';
@@ -324,7 +328,55 @@ Future<void> _icon(WidgetTester t, IconData i) async {
   await settle(t);
 }
 
+const _shots = [
+  (PhotoPose.front, 3),
+  (PhotoPose.front, 31),
+  (PhotoPose.front, 62),
+  (PhotoPose.front, 90),
+  (PhotoPose.side, 3),
+  (PhotoPose.side, 90),
+  (PhotoPose.back, 3),
+];
+
+Widget _photos(Widget child, [List<(PhotoPose, int)> shots = _shots]) {
+  final loaded = photoStore(shots).load();
+  return FutureBuilder(future: loaded, builder: (_, s) => s.connectionState == ConnectionState.done ? child : const SizedBox());
+}
+
+Future<void> _tapText(WidgetTester t, String key) async {
+  await t.tap(find.text(key.tr()).last);
+  await settle(t);
+}
+
+Future<void> _shoot(WidgetTester t, {int seconds = 11}) async {
+  await t.tap(find.bySemanticsLabel('ev.photo.shutter'.tr()));
+  for (var i = 0; i < seconds; i++) {
+    await t.pump(const Duration(seconds: 1));
+  }
+  if (seconds > 9) await settle(t);
+}
+
 final _cases = <String, _Case>{
+  'photo_empty': _Case(() => _photos(const PhotosScreen(), const [])),
+  'photo_one': _Case(() => _photos(const PhotosScreen(), const [(PhotoPose.front, 33)]), trained: true),
+  'photo_none_in_pose': _Case(() => _photos(const PhotosScreen(), const [(PhotoPose.front, 3)]), act: (t) => _tapText(t, 'ev.photo.back')),
+  'photo_list': _Case(() => _photos(const PhotosScreen()), trained: true),
+  'photo_compare': _Case(() => _photos(const PhotoCompareScreen(pose: PhotoPose.front)), trained: true),
+  'photo_pick': _Case(() => _photos(const PhotoCompareScreen(pose: PhotoPose.front)), trained: true, act: (t) async {
+    await t.tap(find.byIcon(Icons.unfold_more_rounded).first);
+    await settle(t);
+  }),
+  'photo_view': _Case(() => _photos(Builder(builder: (_) => PhotoViewScreen(ProgressPhotos.instance.mine.first))), trained: true),
+  'photo_capture_first': _Case(() => _photos(PhotoCaptureScreen(pose: PhotoPose.front, camera: FakePhotoCamera()), const [])),
+  'photo_capture_ghost': _Case(() => _photos(PhotoCaptureScreen(pose: PhotoPose.front, camera: FakePhotoCamera()))),
+  'photo_capture_count': _Case(() => _photos(PhotoCaptureScreen(pose: PhotoPose.front, camera: FakePhotoCamera())), act: (t) => _shoot(t, seconds: 7)),
+  'photo_capture_review': _Case(() => _photos(PhotoCaptureScreen(pose: PhotoPose.front, camera: FakePhotoCamera())), act: _shoot),
+  'photo_capture_next': _Case(() => _photos(PhotoCaptureScreen(pose: PhotoPose.front, camera: FakePhotoCamera()), const []), act: (t) async {
+    await _shoot(t);
+    await _tapText(t, 'ev.photo.keep');
+  }),
+  'photo_capture_failed': _Case(() => _photos(PhotoCaptureScreen(pose: PhotoPose.front, camera: FakePhotoCamera(works: false)), const [])),
+  'photo_denied': _Case(() => const CameraDeniedScreen(body: 'ev.photo.permission', skip: 'ev.common.later')),
   // Bugün/Body/Mind/İlerleme: onaylı; yalnız istemeden değişmediğini görmek için.
   'tab_today': _Case(() => const TodayTab()),
   'tab_body': _Case(() => const BodyTab()),
@@ -332,6 +384,7 @@ final _cases = <String, _Case>{
   'tab_progress': _Case(() => const ProgressTab(), trained: true),
   'tab_progress_week1': _Case(() => const ProgressTab(), beginner: true),
   'tab_progress_nosets': _Case(() => const ProgressTab(), veteran: true),
+  'tab_progress_fresh': _Case(() => const ProgressTab(), fresh: true),
   // Aşama 3
   'cam_setup': _Case(() => CoachSetupScreen(exercise: _ex('squat'), spec: CoachSpecs.squat)),
   'cam_setup_front': _Case(() => CoachSetupScreen(exercise: _ex('jumping_jack'), spec: CoachSpecs.byAnalyzerKey('jumping_jack')!)),
