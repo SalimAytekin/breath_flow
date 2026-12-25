@@ -6,6 +6,7 @@ import '../../constants/count_text.dart';
 import '../../core/calendar.dart';
 import '../../features/body/application/body_state.dart';
 import '../../features/body/data/body_content.dart';
+import '../../features/body/ui/body_common.dart' show EnergyNote, KcalLockedNote;
 import '../../features/body/ui/body_labels.dart';
 import '../../features/coach/application/coach_history.dart';
 import '../access/evenly_access.dart';
@@ -14,6 +15,8 @@ import '../mind/mind_catalog.dart';
 import '../theme/evenly_theme.dart';
 import '../widgets/ev_sheet.dart';
 import '../widgets/evenly_widgets.dart';
+import 'move_progress.dart' show MoveBook;
+import 'session_detail.dart' show openSession;
 
 /// Geçmiş türü filtresi.
 enum HistoryKind { all, workout, breath, camera }
@@ -65,6 +68,9 @@ class _HistoryScreenState extends State<HistoryScreen> {
     final now = DateTime.now();
     final isCurrent = _month.year == now.year && _month.month == now.month;
     final filtered = _kind != HistoryKind.all || _day != null;
+    final book = MoveBook.of(progress, context.watch<BodyContent>().exercises);
+    // Haftalık enerji bu ayın görünümünde durur; değer yalnız üyeye üretilir.
+    final energy = isCurrent && !filtered && progress.bodyHistory.any((r) => (r.kcal ?? 0) > 0);
     return EvPage(
       title: 'ev.progress.history'.tr(),
       child: ListView(
@@ -107,6 +113,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
           const SizedBox(height: 8),
           const _Legend(),
           const SizedBox(height: 16),
+          if (energy) ...[_Energy(kcal: premium ? progress.kcalInWeek(now) : null), const SizedBox(height: 12)],
           if (_day != null)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
@@ -138,7 +145,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             for (final r in list)
               GlassTouch(
                 borderRadius: BorderRadius.circular(16),
-                onTap: () => showSessionSheet(context, r, showKcal: premium || progress.kcalFreeFor(r)),
+                onTap: () => openSession(context, r, book, showKcal: premium || progress.kcalFreeFor(r)),
                 child: HistoryRow(record: r, locale: locale, showKcal: premium || progress.kcalFreeFor(r)),
               ),
           if (_kind == HistoryKind.camera || _kind == HistoryKind.all) _CoachResults(month: _month, day: _day),
@@ -427,4 +434,23 @@ class _CoachResults extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Haftalık enerji. Analiz premium; değer ücretsiz kullanıcıya üretilmez
+/// ([kcal] null).
+class _Energy extends StatelessWidget {
+  final int? kcal;
+  const _Energy({required this.kcal});
+
+  @override
+  Widget build(BuildContext context) => GlassPanel(
+    padding: const EdgeInsets.fromLTRB(GlassSpace.inset, 14, GlassSpace.inset, 10),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(kcal == null ? 'ev.energy.weekTitle'.tr() : 'ev.energy.week'.tr(args: ['$kcal']), style: GlassType.strong(15)),
+        if (kcal == null) const KcalLockedNote() else const EnergyNote(kcal: 0, showValue: false),
+      ],
+    ),
+  );
 }

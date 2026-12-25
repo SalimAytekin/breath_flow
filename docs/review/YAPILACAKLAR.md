@@ -37,6 +37,11 @@ Tek liste budur; öncelik sırasıyla. Son güncelleme: 25 Aralık 2026, dal `fe
 | 26 | Eski, artık açılmayan ekranların kodu (57 dosya: eski AI fitness, giriş, karşılama, Premium pencereleri) ve yalnız onların kullandığı `lottie`, `animate_do`, `vibration`, `firebase_remote_config` paketleri. Uygulamaya girmiyor; temizlik işi |
 | 22 | Gerçek ara pozlarla hareket animasyonu; 6'dan sonra. Yapay ara kare denendi, önerilmiyor |
 
+| 27 | Gelişim fotoğrafı: ayda bir aynı duruşla, yalnız telefonda, hesaba ve galeriye gitmeden. Kamera zaten var; gizlilik metnine bir cümle gerekir |
+| 28 | Koçun form uyarılarını hareket sayfasında göstermek ("Squat'ta son iki antrenmanda diz içe kaydı"). Önce kameranın gerçek telefonda doğru saydığı görülmeli (O5, O16) |
+| 29 | Bel ölçüsü: kilo sabitken yağ azalmasını gösterir; kilo vermek isteyenler için |
+| 30 | Uyku ve günlük kayıtlarının her açılışta baştan okunması: yalnız değişenler okunursa Firebase okuması küçülür. Kullanıcı sayısı az iken sorun değil |
+
 ### 4. Yayından sonra: sosyal özellikler
 
 Not edildi (24 Aralık 2026). Düzeltmeler ve yayın bitmeden başlanmaz.
@@ -79,6 +84,7 @@ Hiçbiri uygulanmadı.
 |---|---|---|---|
 | İ9 | Gece yetkisiyle eklenen K-42 ve K-43 | Uygulanıyor | Bir kez gözden geçir: 1–2 gün düzenli çalışan sporcu kademesinden başlıyor; kısa kalan seans gövde, tempo ve esneme ile doluyor |
 | İ8 | Ekipmansız squat'ın sonu | En zor squat Tempo Squat; düzenli çalışan 8–11. haftada üst sınıra varır, sonrası yalnız lunge ve tek bacak hareketleriyle sürer | İçeriğe daha zor bir ekipmansız squat eklenebilir |
+| İ10 | Planların haftalık seti | 31 örnek kullanıcının çoğunda bazı kaslar motorun kendi alt sınırının altında kalıyor (haftada 4 gün 45 dakika kas hedefinde 10 kasın 4'ü; 3 gün 20 dakikada 8'i; pazı ve baldır sık sık 0). Bu yüzden İlerleme'de hedef çizgisi gösterilmiyor | Programa pazı ve baldır eklemek ya da kısa seansta sınırı düşürmek; senin kararın |
 
 ### Klinik (fizyoterapist)
 
@@ -144,6 +150,7 @@ Hiçbiri uygulanmadı.
 ## Tamamlananlar
 
 **25 Aralık 2026**
+- [x] İlerleme ekranı yenilendi: en çok gelişen hareket (8 → 14 kg), hareket sayfaları, her antrenmanın setleri, kasların haftalık seti, kilonun asıl gidişi; kilo artık 100 gram adımla yazılır
 - [x] MediaPipe Full ve Heavy geliştirici menüsünde; seçilen model artık antrenmanlarda da geçerli; menü release derlemesinde de açılır (sürüme 7 dokunuş)
 - [x] Kamera ve koç: kameranın izlediği 114 hareket üç boyutlu iskelet benzetimiyle tek tek denendi, sayım ve form kuralları düzeltildi; kamera açılmazsa ya da kişi görünmezse antrenman beklemeden sürer; koç üst üste konuşmaz
 - [x] Yolculuk motoru bütün seçim birleşimlerinde denendi; kısa kalan seanslar doldurulur, sporcu doğru yerden başlar (K-42…K-45)

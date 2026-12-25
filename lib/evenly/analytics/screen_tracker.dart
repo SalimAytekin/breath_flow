@@ -33,6 +33,10 @@ import '../premium/evenly_paywall.dart';
 import '../profile/evenly_profile_screen.dart';
 import '../profile/safety_screen.dart';
 import '../progress/history_screen.dart';
+import '../progress/move_progress.dart';
+import '../progress/progress_growth.dart';
+import '../progress/session_detail.dart';
+import '../progress/weight_card.dart';
 import '../settings/coach_voice_screen.dart';
 
 /// Hangi ekranın açıldığını Analytics'e bildirir (`screen_view`).
@@ -46,6 +50,7 @@ class ScreenTracker extends NavigatorObserver {
 
   static const names = <Type, String>{
     AccountGateScreen: 'account_gate',
+    AllMovesScreen: 'all_moves',
     BadgesScreen: 'badges',
     BodyInfoScreen: 'body_info',
     BodyOnboardingScreen: 'plan_edit',
@@ -66,11 +71,13 @@ class ScreenTracker extends NavigatorObserver {
     LibraryScreen: 'library',
     MindFavoritesScreen: 'mind_favorites',
     MindSummaryScreen: 'breath_result',
+    MoveScreen: 'move_progress',
     ProgramDetailScreen: 'program_detail',
     ProgramsScreen: 'programs',
     SafetyScreen: 'safety',
     SessionPlayerScreen: 'workout',
     SessionPreviewScreen: 'workout_preview',
+    SessionScreen: 'workout_detail',
     SessionSummaryScreen: 'workout_result',
     SleepCenterScreen: 'sleep_center',
     SleepLogScreen: 'sleep_log',
@@ -79,6 +86,8 @@ class ScreenTracker extends NavigatorObserver {
     LiveCoachScreen: 'camera_coach',
     CoachSetupScreen: 'camera_coach_setup',
     CoachResultScreen: 'camera_coach_result',
+    TestsScreen: 'check_tests',
+    WeightScreen: 'weight',
   };
 
   String? _base, _last, _next;

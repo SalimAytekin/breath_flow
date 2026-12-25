@@ -264,7 +264,9 @@ void main() {
     ('progress_breath', ProgressCase.breathOnly, const Locale('tr', 'TR'), null, 1.0),
     ('progress_regular', ProgressCase.regular, const Locale('tr', 'TR'), null, 1.0),
     ('progress_veteran', ProgressCase.veteran, const Locale('tr', 'TR'), null, 1.0),
-    ('progress_stress_de', ProgressCase.veteran, const Locale('de', 'DE'), const Size(320, 915), 1.4),
+    ('progress_trained', ProgressCase.trained, const Locale('tr', 'TR'), null, 1.0),
+    ('progress_first_week', ProgressCase.firstWeek, const Locale('tr', 'TR'), null, 1.0),
+    ('progress_stress_de', ProgressCase.trained, const Locale('de', 'DE'), const Size(320, 915), 1.4),
     ('progress_stress_es', ProgressCase.fresh, const Locale('es', 'ES'), const Size(320, 915), 1.4),
   ]) {
     if (only != null && !only.contains(name)) continue;
@@ -319,21 +321,6 @@ void main() {
         await t.pump(const Duration(seconds: 1));
       }
       await capture(t, name);
-      expect(t.takeException(), isNull);
-    });
-  }
-  if (only == null || only.contains('progress_open')) {
-    testWidgets('progress_open', (t) async {
-      SharedPreferences.setMockInitialValues({});
-      ResumeStore.instance.debugReset();
-      final f = progressFixture(ProgressCase.veteran);
-      await pumpProto(t, _shell(const ProgressTab(), EvenlyTabs.progress), ProtoState.first, data: () => (f.profile, f.progress));
-      await t.drag(find.byType(ListView).first, const Offset(0, -560));
-      await t.pump(const Duration(seconds: 1));
-      await t.tap(find.text('30 sn sandalyeden kalkma'));
-      await t.pump();
-      await t.pump(const Duration(seconds: 2));
-      await capture(t, 'progress_open');
       expect(t.takeException(), isNull);
     });
   }

@@ -2,7 +2,9 @@ import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/application/session_resume.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
 import 'package:breathe_flow/features/body/domain/checkpoint.dart';
+import 'package:breathe_flow/features/body/domain/journey_v2/performance.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
+import 'package:breathe_flow/features/body/domain/set_tracking.dart';
 
 import 'ux_harness.dart';
 
@@ -107,7 +109,7 @@ TodayFixture todayFixture(TodayCase c) {
 }
 
 /// İlerleme ekranının kullanıcı durumları.
-enum ProgressCase { fresh, breathOnly, regular, veteran }
+enum ProgressCase { fresh, breathOnly, regular, veteran, firstWeek, trained }
 
 /// Hafta hafta kayıtlar: [body] ve [mind], bugünden geriye haftalık seans sayısı
 /// (ilk değer bu hafta). Bu haftanın kayıtları yalnız bugüne kadar olan günlere
@@ -140,6 +142,7 @@ void fillWeeks(BodyProgress p, List<int> body, {List<int> mind = const []}) {
 }
 
 TodayFixture progressFixture(ProgressCase c) {
+  if (c == ProgressCase.firstWeek || c == ProgressCase.trained) return trainedFixture(beginner: c == ProgressCase.firstWeek);
   final now = DateTime.now();
   final f = todayFixture(switch (c) {
     ProgressCase.fresh || ProgressCase.breathOnly => TodayCase.baseline,
@@ -154,7 +157,7 @@ TodayFixture progressFixture(ProgressCase c) {
   }
 
   switch (c) {
-    case ProgressCase.fresh:
+    case ProgressCase.fresh || ProgressCase.firstWeek || ProgressCase.trained:
       break;
     case ProgressCase.breathOnly:
       fillWeeks(p, [0, 0], mind: [2, 1]);
@@ -176,4 +179,86 @@ TodayFixture progressFixture(ProgressCase c) {
         ]);
   }
   return f;
+}
+
+/// Setlerini yazarak çalışan kişi: on haftadır dambıl ve vücut ağırlığı ([beginner]:
+/// ilk haftası). Kayıtlar uygulamanın yazdığı gibi: hareketler seans kaydından hemen önce.
+TodayFixture trainedFixture({bool beginner = false}) {
+  final ex = uxContent.exercises;
+  final now = DateTime.now();
+  final monday = DateTime(now.year, now.month, now.day - now.weekday + 1);
+  final perWeek = beginner ? const [2] : const [3, 2, 3, 3, 1, 3, 3, 3, 3, 2]; // eskiden yeniye
+  const days = [0, 2, 4];
+  const plans = [
+    ('Üst vücut', ['push', 'dumbbell_row', 'dumbbell_shoulder_press', 'hammer_curl', 'plank']),
+    ('Alt vücut', ['goblet_squat', 'dumbbell_rdl', 'reverse_lunge', 'glute_bridge', 'dead_bug']),
+    ('Tüm vücut', ['goblet_squat', 'push', 'dumbbell_row', 'dumbbell_rdl', 'plank']),
+  ];
+  // Hareketin n. antrenmanındaki en iyi set.
+  const kg = {
+    'goblet_squat': [(8, 10), (8, 12), (10, 10), (10, 10), (10, 9), (10, 12), (10, 12), (12, 9), (12, 10), (12, 10), (12, 9), (12, 11), (12, 12), (12, 12), (14, 9), (14, 9), (14, 10), (14, 10)],
+    'dumbbell_row': [(8, 10), (8, 11), (8, 11), (8, 12), (10, 9), (10, 8), (10, 10), (10, 10), (10, 11), (10, 12), (10, 11), (12, 9), (12, 9), (12, 10), (12, 10), (12, 11), (12, 11)],
+    'dumbbell_shoulder_press': [(6, 8), (6, 9), (6, 10), (6, 10), (6, 12), (8, 8), (8, 8), (8, 9), (8, 10), (8, 10)],
+    'hammer_curl': [(6, 10), (6, 11), (6, 12), (8, 8), (8, 9), (8, 9), (8, 10), (8, 11), (8, 12), (8, 12)],
+    'dumbbell_rdl': [(10, 10), (10, 12), (12, 10), (12, 10), (12, 9), (12, 12), (12, 12), (14, 10), (14, 9), (14, 11), (14, 12), (14, 12), (16, 9), (16, 10), (16, 10), (16, 11), (16, 11)],
+  };
+  const reps = {
+    'knee_push_up': [8, 9, 10, 11, 12],
+    'push_up': [5, 6, 6, 5, 7, 8, 8, 8, 9, 10, 9, 11, 12],
+    'reverse_lunge': [8, 8, 9, 10, 10, 10, 11, 12, 12],
+    'glute_bridge': [12, 12, 14, 14, 15, 15, 16, 16, 18],
+    'dead_bug': [8, 8, 9, 10, 10, 10, 11, 12, 12],
+    'plank': [25, 28, 30, 28, 30, 35, 35, 32, 38, 40, 42, 40, 45, 45, 45, 50, 50],
+  };
+  final count = <String, int>{};
+  final p = BodyProgress(persist: false)..activeProgramId = BodyProgress.journeyId;
+  var n = 0;
+  for (final (w, sessions) in perWeek.indexed) {
+    for (var i = 0; i < sessions; i++) {
+      final last = w == perWeek.length - 1;
+      final offset = last ? [0, 2][i].clamp(0, now.weekday - 1) : days[i];
+      final at = DateTime(monday.year, monday.month, monday.day - 7 * (perWeek.length - 1 - w) + offset, 18, 40);
+      final (title, moves) = plans[n % 3];
+      for (final (k, m) in moves.indexed) {
+        var id = m;
+        if (m == 'push') id = (count['push_up'] ?? 0) > 0 || (count['knee_push_up'] ?? 0) >= 5 ? 'push_up' : 'knee_push_up';
+        final c = count[id] = (count[id] ?? 0) + 1;
+        final timed = id == 'plank';
+        List<SetResult> sets;
+        if (kg[id] != null) {
+          final (load, r) = kg[id]![(c - 1).clamp(0, kg[id]!.length - 1)];
+          sets = [for (final d in const [0, 1, 1]) SetResult(r - d, kg: load.toDouble())];
+        } else {
+          final r = reps[id]![(c - 1).clamp(0, reps[id]!.length - 1)];
+          sets = [for (final d in const [0, 1, 2]) SetResult(r - d * (timed ? 5 : 1))];
+        }
+        p.exerciseLog.add(ExerciseLog(
+          exerciseId: id, family: ex[id]!.family, at: at.add(Duration(seconds: -3, milliseconds: k)), index: n, setsPlanned: 3, setsDone: 3,
+          target: sets.first.amount, done: ExerciseLog.averageOf(sets), timed: timed, loadKg: mainLoad(sets), sets: sets,
+        ));
+      }
+      p.history.add(SessionRecord(at: at, title: title, programId: BodyProgress.journeyId, sessionIndex: n, seconds: (24 + (n * 5) % 9) * 60, exercises: 5, kcal: 150, effort: Effort.right));
+      n++;
+    }
+  }
+  p.history.sort((a, b) => b.at.compareTo(a.at));
+  p
+    ..journeyAt = monday.subtract(const Duration(days: 63))
+    ..completed[BodyProgress.journeyId] = n;
+  final profile = BodyProfile()
+    ..goals = [Goal.buildMuscle, Goal.loseWeight]
+    ..onboardingDone = true
+    ..daysPerWeek = 3
+    ..targetWeightKg = 78;
+  const noise = [0.0, 0.7, -0.4, 0.5, -0.6, 0.2, 0.8, -0.3, -0.7, 0.4, 0.1, -0.5, 0.6, -0.2];
+  for (var i = beginner ? 27 : 0; i < 28; i++) {
+    final kg = 85.6 - i * 0.15 + noise[i % noise.length] * 0.8;
+    profile.weightLog.add(WeightEntry(now.subtract(Duration(days: ((27 - i) * 2.45).round(), hours: 10)), (kg * 10).round() / 10));
+  }
+  if (!beginner) {
+    p.checkpoints.addAll([
+      for (final (i, v) in const [(18, 17, 90), (14, 15, 75), (8, 9, 30)].indexed) _check(8 - i * 4, 5 + i * 28, v.$1, v.$2, v.$3),
+    ]);
+  }
+  return TodayFixture(profile, p);
 }

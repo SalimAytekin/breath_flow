@@ -2,23 +2,28 @@ import 'dart:io';
 
 import 'package:breathe_flow/evenly/access/evenly_access.dart';
 import 'package:breathe_flow/evenly/glass/evenly_glass.dart';
+import 'package:breathe_flow/evenly/progress/move_progress.dart';
+import 'package:breathe_flow/evenly/progress/session_detail.dart';
+import 'package:breathe_flow/evenly/progress/weight_card.dart';
 import 'package:breathe_flow/evenly/progress/history_screen.dart';
 import 'package:breathe_flow/evenly/progress/meadow_guide.dart';
 import 'package:breathe_flow/evenly/progress/progress_growth.dart';
 import 'package:breathe_flow/evenly/progress/progress_meadow.dart';
 import 'package:breathe_flow/evenly/shell/evenly_shell.dart';
 import 'package:breathe_flow/evenly/widgets/ev_trend_chart.dart';
+import 'package:breathe_flow/evenly/widgets/evenly_widgets.dart' show evNumber;
 import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/application/session_resume.dart';
 import 'package:breathe_flow/features/body/domain/checkpoint.dart';
+import 'package:breathe_flow/features/body/domain/strength.dart';
 import 'package:breathe_flow/features/body/ui/checkpoint_screen.dart';
 import 'package:breathe_flow/features/body/ui/gains_widgets.dart';
-import 'package:breathe_flow/features/body/ui/journey_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'glass_contrast.dart';
@@ -34,12 +39,13 @@ Future<TodayFixture> _pump(
   Locale locale = const Locale('tr', 'TR'),
   bool premium = false,
   void Function(TodayFixture f)? edit,
+  Widget child = const ProgressTab(),
 }) async {
   SharedPreferences.setMockInitialValues({});
   ResumeStore.instance.debugReset();
   final f = progressFixture(c);
   edit?.call(f);
-  final tab = RepaintBoundary(key: _boundary, child: const Scaffold(body: ProgressTab()));
+  final tab = RepaintBoundary(key: _boundary, child: Scaffold(body: child));
   await pumpUx(t, tab, profile: f.profile, progress: f.progress, access: EvenlyAccess(premium: premium), size: size, locale: locale);
   await t.pump(const Duration(seconds: 3));
   await t.pump();
@@ -74,7 +80,7 @@ void main() {
           await _pump(t, c, size: Size(w, 5200), locale: l);
           expect(t.takeException(), isNull);
           // Kullanıcının verdiği seans adları tek satırda kısalır (geçmiş satırı).
-          final rows = find.descendant(of: find.byType(HistoryRow), matching: find.bySubtype<RichText>()).evaluate().toSet();
+          final rows = find.descendant(of: find.byType(SessionRow), matching: find.bySubtype<RichText>()).evaluate().toSet();
           for (final e in find.bySubtype<RichText>().evaluate()) {
             if (rows.contains(e)) continue;
             final p = e.renderObject! as RenderParagraph;
@@ -92,6 +98,8 @@ void main() {
     (ProgressCase.breathOnly, false),
     (ProgressCase.regular, true),
     (ProgressCase.veteran, false),
+    (ProgressCase.firstWeek, false),
+    (ProgressCase.trained, true),
   ]) {
     testWidgets('her metin çizilmiş zemin üstünde AA (4.5): ${c.name}', (t) async {
       await _pump(t, c, premium: premium);
@@ -233,14 +241,6 @@ void main() {
     });
   }
 
-  testWidgets('takvim haftası ile yolculuk haftası ayrı adlandırılır', (t) async {
-    final f = await _pump(t, ProgressCase.veteran);
-    final done = f.progress.journeyIndex % 3;
-    expect(find.text('Yolculuk haftanda $done/3 seans'), findsOneWidget);
-    expect(find.textContaining('Takvim haftasından farklıdır'), findsOneWidget);
-    expect(find.textContaining(RegExp(r'^Bu hafta \d/\d seans')), findsNothing);
-  });
-
   testWidgets('ekran okuyucu haftalar arasında gezer', (t) async {
     final s = t.ensureSemantics();
     await _pump(t, ProgressCase.regular);
@@ -270,14 +270,16 @@ void main() {
     expect(find.byType(CheckpointScreen), findsOneWidget);
   });
 
-  testWidgets('düzenli kullanıcı: seri, toplamlar, testler ve rozetler', (t) async {
+  testWidgets('set kaydı olmayan kullanıcı: seri, toplamlar, testler ve rozetler', (t) async {
     final f = await _pump(t, ProgressCase.regular);
     expect(find.text('hafta üst üste'), findsOneWidget);
-    expect(find.text('${f.progress.bodySessions}'), findsOneWidget);
-    expect(find.text('${f.progress.bodyMinutes}'), findsOneWidget);
-    expect(find.text('Başlangıca göre 3 testte daha iyisin. Emeğinin karşılığını alıyorsun.'), findsOneWidget);
-    expect(find.text('%50 daha iyi'), findsNWidgets(2));
-    expect(find.text('Sıradaki'), findsOneWidget);
+    expect(find.text('${f.progress.bodySessions} antrenman · ${f.progress.bodyMinutes} dakika hareket'), findsOneWidget);
+    expect(find.text('3 testte daha iyi'), findsOneWidget);
+    expect(find.textContaining(RegExp(r'^\d+ / 12$')), findsOneWidget);
+    // Setleri yazılmadığı için hareket ve kas bölümü boş durmaz, hiç görünmez.
+    for (final s in ['Hareketlerin', 'Kasların']) {
+      expect(find.text(s), findsNothing, reason: s);
+    }
   });
 
   testWidgets('seri yokken başlık sıfır değil, yapılan antrenmanlar', (t) async {
@@ -290,16 +292,21 @@ void main() {
       },
     );
     expect(find.text('hafta üst üste'), findsNothing);
-    expect(find.text('antrenman'), findsNWidgets(2));
+    expect(find.text('antrenman'), findsOneWidget);
   });
 
   testWidgets('bütün bağlantılar çalışır', (t) async {
-    await _pump(t, ProgressCase.veteran);
+    await _pump(t, ProgressCase.trained);
     expect(find.byType(BackdropFilter), findsNothing);
     for (final (tap, screen) in [
-      (find.text('Tümünü gör (12 / 12)'), BadgesScreen),
-      (find.text('Harita'), JourneyMapScreen),
+      (find.text('Rozetlerin'), BadgesScreen),
+      (find.text('Kontrol testleri'), TestsScreen),
       (find.text('Tümünü gör'), HistoryScreen),
+      (find.text('Bütün hareketlerin'), AllMovesScreen),
+      (find.byType(MoveRow).first, MoveScreen),
+      (find.byType(HeroGain), MoveScreen),
+      (find.byType(SessionRow).first, SessionScreen),
+      (find.byType(WeightCard), WeightScreen),
     ]) {
       await t.tap(tap);
       await _settle(t);
@@ -312,8 +319,108 @@ void main() {
     expect(find.byType(BottomSheet), findsOneWidget);
   });
 
+  // ── Güçlenme: kaçtan kaça ──
+
+  MoveTrend trendOf(TodayFixture f, String id) => MoveTrend.of(f.progress.exerciseLog, uxContent.exercises).firstWhere((m) => m.exercise.id == id);
+
+  testWidgets('en çok gelişen hareket ilk günün ve bugünün setiyle açılır', (t) async {
+    final f = await _pump(t, ProgressCase.trained);
+    final m = mostImproved(MoveTrend.of(f.progress.exerciseLog, uxContent.exercises), DateTime.now())!;
+    Finder inHero(String s) => find.descendant(of: find.byType(HeroGain), matching: find.text(s));
+    expect(inHero('En çok geliştiğin hareket'), findsOneWidget);
+    expect(inHero(m.exercise.name.of('tr')), findsOneWidget);
+    expect(inHero('${m.first.kg!.round()}'), findsOneWidget);
+    expect(inHero('${m.now.kg!.round()}'), findsOneWidget);
+    // Üstteki hareket listede yinelenmez.
+    expect(find.descendant(of: find.byType(MoveRow), matching: find.text(m.exercise.name.of('tr'))), findsNothing);
+    expect(find.byType(MoveRow), findsNWidgets(ProgressTab.moveCount));
+  });
+
+  testWidgets('ilk haftada fark uydurulmaz: yapılan en iyi set yazar', (t) async {
+    await _pump(t, ProgressCase.firstWeek);
+    expect(find.text('En çok geliştiğin hareket'), findsNothing);
+    expect(find.descendant(of: find.byType(HeroGain), matching: find.text('En iyi setin')), findsOneWidget);
+    expect(find.text('ilk kayıt'), findsWidgets);
+    expect(find.text('Kasların'), findsNothing, reason: 'bir haftadan kısa kayıttan haftalık ortalama çıkmaz');
+  });
+
+  testWidgets('hareket sayfası: ağırlık ve tekrar ayrı çizilir, setler ve en iyisi görünür', (t) async {
+    final f = await _pump(t, ProgressCase.trained, child: const MoveScreen(id: 'goblet_squat'));
+    final m = trendOf(f, 'goblet_squat');
+    List<double> drawn() => [for (final p in t.widget<EvTrendChart>(find.byType(EvTrendChart)).points) p.$2];
+    expect(drawn(), [for (final p in m.points) p.top.kg]);
+    await t.tap(find.text('Tekrar'));
+    await _settle(t);
+    expect(drawn(), [for (final p in m.points) p.top.amount.toDouble()]);
+    final shown = find.byType(SetsLine).evaluate().length;
+    expect(shown, lessThan(m.points.length));
+    await t.tap(find.text('Daha eskileri göster'));
+    await _settle(t);
+    expect(find.byType(SetsLine), findsNWidgets(m.points.length));
+    expect(find.text('Buradasın'), findsOneWidget);
+  });
+
+  testWidgets('bütün hareketler ağırlıkla ve vücut ağırlığıyla ayrılır', (t) async {
+    final f = await _pump(t, ProgressCase.trained, child: const AllMovesScreen());
+    final all = MoveTrend.of(f.progress.exerciseLog, uxContent.exercises);
+    expect(find.byType(MoveRow), findsNWidgets(all.length));
+    await t.tap(find.text('Ağırlıkla'));
+    await _settle(t);
+    expect(find.byType(MoveRow), findsNWidgets(all.where((m) => m.loaded).length));
+    await t.tap(find.text('Vücut ağırlığıyla'));
+    await _settle(t);
+    expect(find.byType(MoveRow), findsNWidgets(all.where((m) => !m.loaded).length));
+  });
+
+  testWidgets('antrenman ayrıntısı o günün setlerini ve rekorlarını yazar', (t) async {
+    late SessionRecord r;
+    final f = await _pump(
+      t,
+      ProgressCase.trained,
+      edit: (f) => r = f.progress.bodyHistory.first,
+      child: Builder(builder: (c) => SessionScreen(record: c.read<BodyProgress>().bodyHistory.first)),
+    );
+    final book = MoveBook.of(f.progress, uxContent.exercises), moves = book.session(r);
+    expect(moves.length, 5);
+    expect(find.byType(SetsLine), findsNWidgets(5));
+    expect(find.text('15 set'), findsOneWidget);
+    if (book.records(r) > 0) expect(find.text('${book.records(r)} harekette en iyi setini yaptın.'), findsOneWidget);
+  });
+
+  testWidgets('setleri yazılmamış eski antrenman kısa pencereyle açılır', (t) async {
+    await _pump(t, ProgressCase.regular);
+    await t.tap(find.byType(SessionRow).last);
+    await _settle(t);
+    expect(find.byType(SessionScreen), findsNothing);
+    expect(find.byType(BottomSheet), findsOneWidget);
+  });
+
+  // ── Kilo ──
+
+  testWidgets('kilo kartı son tartıyı yazar; ortalamayı değil', (t) async {
+    final f = await _pump(t, ProgressCase.trained);
+    final last = evNumber(f.profile.weightLog.last.kg, 'tr_TR');
+    expect(find.descendant(of: find.byType(WeightCard), matching: find.text(last)), findsOneWidget);
+    expect(find.textContaining('kg / hafta'), findsOneWidget);
+  });
+
+  testWidgets('kilo penceresi 100 gram adımla yazar', (t) async {
+    final f = await _pump(t, ProgressCase.regular, edit: (f) => f.profile.weightKg = 81.8);
+    await t.tap(find.text('Kilo ekle'));
+    await _settle(t);
+    expect(find.text('81,8 kg'), findsOneWidget);
+    for (var i = 0; i < 3; i++) {
+      await t.tap(find.bySemanticsLabel('-0,1 kg'));
+      await t.pump();
+    }
+    await t.tap(find.text('Kaydet'));
+    await _settle(t);
+    expect(f.profile.weightKg, 81.5);
+    expect(f.profile.weightLog.last.kg, 81.5);
+  });
+
   testWidgets('kilo yedeği rızası yalnız kullanıcı açınca açılır', (t) async {
-    final f = await _pump(t, ProgressCase.regular);
+    final f = await _pump(t, ProgressCase.regular, child: const WeightScreen());
     expect(f.profile.metricsConsent, isFalse);
     await t.tap(find.byType(Switch));
     await _settle(t);
@@ -321,7 +428,7 @@ void main() {
   });
 
   testWidgets('teste dokununca bütün ölçümler zaman içinde açılır', (t) async {
-    await _pump(t, ProgressCase.veteran);
+    await _pump(t, ProgressCase.veteran, child: const TestsScreen());
     expect(find.descendant(of: find.byType(ProgressTests), matching: find.byType(EvTrendChart)), findsNothing);
     await t.tap(find.text('Plank'));
     await _settle(t);
@@ -348,7 +455,7 @@ void main() {
   });
 
   testWidgets('kilo grafiği tarihli', (t) async {
-    await _pump(t, ProgressCase.veteran);
+    await _pump(t, ProgressCase.veteran, child: const WeightScreen());
     final chart = find.descendant(of: find.byType(ProgressWeight), matching: find.byType(EvTrendChart));
     expect(find.descendant(of: chart, matching: find.textContaining('81,2 kg', findRichText: true)), findsOneWidget);
     final s = t.ensureSemantics();
@@ -356,18 +463,6 @@ void main() {
     expect(node.label, 'Kilo');
     expect(node.value, contains('81,2 kg'));
     s.dispose();
-  });
-
-  testWidgets('rozet simgesine dokununca adı ve koşulu okunur', (t) async {
-    await _pump(t, ProgressCase.regular);
-    expect(find.text('Sıradaki'), findsOneWidget);
-    expect(find.text('Düzen'), findsNothing);
-    await t.tap(find.bySemanticsLabel(RegExp('^Düzen')));
-    await t.pump();
-    expect(find.text('Düzen'), findsOneWidget);
-    expect(find.text('2 / 3'), findsOneWidget);
-    // Simge hem listede hem üstteki madalyada.
-    expect(find.byIcon(Icons.event_repeat_rounded), findsNWidgets(2));
   });
 
   test('farklı şınav varyasyonları karşılaştırılmaz; düşük değerin iyi olduğu test doğru yönde', () {
@@ -383,6 +478,7 @@ void main() {
     await _pump(
       t,
       ProgressCase.regular,
+      child: const TestsScreen(),
       edit: (f) {
         f.progress.checkpoints
           ..clear()
@@ -398,13 +494,13 @@ void main() {
   });
 
   testWidgets('haftalık kalori: ücretsizde değer yok, üyede var', (t) async {
-    final f = await _pump(t, ProgressCase.regular);
+    final f = await _pump(t, ProgressCase.regular, child: const HistoryScreen());
     final kcal = f.progress.kcalInWeek(DateTime.now());
     expect(kcal, greaterThan(0));
     expect(find.text('Haftalık kalori özeti'), findsOneWidget);
     expect(find.text('Bu hafta yaklaşık $kcal kcal'), findsNothing);
     await t.pumpWidget(const SizedBox());
-    await _pump(t, ProgressCase.regular, premium: true);
+    await _pump(t, ProgressCase.regular, premium: true, child: const HistoryScreen());
     expect(find.text('Bu hafta yaklaşık $kcal kcal'), findsOneWidget);
   });
 

@@ -11,7 +11,6 @@ import '../../features/body/domain/checkpoint.dart';
 import '../../features/body/ui/body_common.dart';
 import '../../features/body/ui/checkpoint_screen.dart';
 import '../../features/body/ui/gains_widgets.dart';
-import '../../features/body/ui/journey_widgets.dart';
 import '../../providers/auth_provider.dart';
 import '../glass/evenly_glass.dart';
 import '../theme/evenly_theme.dart';
@@ -92,6 +91,9 @@ class ProgressTests extends StatefulWidget {
     for (final t in CheckTest.values)
       if (results.any((r) => r.values.containsKey(t))) t,
   ];
+
+  /// Başlangıca göre kaç testte daha iyi.
+  static int better(List<CheckpointResult> results) => [for (final t in testsIn(results)) deltaOf(results, t)].whereType<CheckDelta>().where((x) => x.improved).length;
 
   /// Bölümün cümlesi: başlangıca göre kaç testte daha iyi. İki ölçüm yoksa null.
   static String? summary(List<CheckpointResult> results) {
@@ -353,93 +355,8 @@ class _BarsPainter extends CustomPainter {
   }
 }
 
-/// Rozetler: üstte seçili rozetin adı ve durumu, altında on iki rozetin kendi
-/// simgeleri. Kazanılanlar dolu, sıradakiler çevrelerindeki halka kadar yakın.
-/// Bir simgeye dokununca adı ve koşulu üstte okunur; açılışta sıradaki seçilidir.
-class ProgressBadges extends StatefulWidget {
-  final List<MilestoneState> all;
-  const ProgressBadges({super.key, required this.all});
-
-  @override
-  State<ProgressBadges> createState() => _ProgressBadgesState();
-}
-
-class _ProgressBadgesState extends State<ProgressBadges> {
-  Milestone? _picked;
-
-  @override
-  Widget build(BuildContext context) {
-    final all = widget.all;
-    final (last, next) = badgeHighlights(all);
-    final shown = all.where((s) => s.m == _picked).firstOrNull ?? next ?? last ?? all.first;
-    String overline(MilestoneState s) =>
-        s.m == next?.m
-            ? 'ev.badge.next'.tr()
-            : s.m == last?.m
-            ? 'ev.badge.lastEarned'.tr()
-            : 'ev.badge.count'.tr(args: ['${math.min(s.current, s.target)}', '${s.target}']);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        BadgeLight(key: ValueKey(shown.m), title: overline(shown), state: shown),
-        const SizedBox(height: 14),
-        for (final row in [all.take(6), all.skip(6)])
-          Row(
-            children: [
-              for (final s in row)
-                Expanded(
-                  child: _BadgeDot(
-                    state: s,
-                    selected: s.m == shown.m,
-                    onTap: () {
-                      if (s.m != shown.m) GlassHaptics.selection();
-                      setState(() => _picked = s.m);
-                    },
-                  ),
-                ),
-            ],
-          ),
-      ],
-    );
-  }
-}
-
 String _badgeSays(MilestoneState s) =>
     '${'ev.badge.${s.m.name}'.tr()}. ${'ev.badge.${s.m.name}Sub'.tr()}. ${math.min(s.current, s.target)} / ${s.target}';
-
-class _BadgeDot extends StatelessWidget {
-  final MilestoneState state;
-  final bool selected;
-  final VoidCallback onTap;
-  const _BadgeDot({required this.state, required this.selected, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    container: true,
-    button: true,
-    selected: selected,
-    inMutuallyExclusiveGroup: true,
-    label: _badgeSays(state),
-    excludeSemantics: true,
-    onTap: onTap,
-    child: GestureDetector(
-      behavior: HitTestBehavior.opaque,
-      onTap: onTap,
-      child: SizedBox(
-        height: 54,
-        child: Center(
-          child: SizedBox.square(
-            dimension: 44,
-            child: CustomPaint(
-              painter: _MedalPainter(state.ratio, state.done, selected: selected, halo: false),
-              child: Icon(milestoneIcon(state.m), size: 19, color: state.done ? GlassColors.onMint : GlassColors.textSoft),
-            ),
-          ),
-        ),
-      ),
-    ),
-  );
-}
 
 /// Tek rozet: kazanılan yanar; sıradakinin çevresindeki halka ne kadar yol
 /// kaldığını gösterir.
@@ -503,24 +420,13 @@ class BadgeMedal extends StatelessWidget {
 class _MedalPainter extends CustomPainter {
   final double v;
   final bool done;
-  final bool selected;
   final bool halo;
-  const _MedalPainter(this.v, this.done, {this.selected = false, this.halo = true});
+  const _MedalPainter(this.v, this.done, {this.halo = true});
 
   @override
   void paint(Canvas canvas, Size size) {
     final c = size.center(Offset.zero);
     final r = size.width / 2 - 3;
-    if (selected) {
-      canvas.drawCircle(
-        c,
-        r + 4,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.6
-          ..color = GlassColors.mintText,
-      );
-    }
     final box = Rect.fromCircle(center: c, radius: r);
     if (done) {
       final glow = Rect.fromCircle(center: c, radius: r + 16);
@@ -559,70 +465,30 @@ class _MedalPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_MedalPainter old) => old.v != v || old.done != done || old.selected != selected;
+  bool shouldRepaint(_MedalPainter old) => old.v != v || old.done != done;
 }
 
-/// Yolculuktaki yer: hafta hafta bölünmüş yol; dokununca harita açılır.
-class ProgressJourney extends StatelessWidget {
-  const ProgressJourney({super.key});
+/// Kontrol testlerinin sayfası: bütün ölçümler ve vakti gelen test.
+class TestsScreen extends StatelessWidget {
+  const TestsScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    context.watch<BodyProgress>();
+    final progress = context.watch<BodyProgress>();
     context.watch<BodyProfile>();
-    final plan = journeyPlan(context);
-    final pos = journeyPosition(context, plan);
-    final phase = plan.phaseAt(pos.week).phase;
-    final weeks = math.max(1, plan.totalWeeks);
-    final week = 'ev.journey.weekN'.tr(args: ['${pos.week + 1}']);
-    final here = 'ev.journey.thisWeek'.tr(args: ['${pos.day}', '${plan.week.length}']);
-    // Yolculuk haftası takvimle değil seansla ilerler; "bu hafta" hedefinden ayrı okunmalı.
-    final note = 'ev.journey.weekNote'.tr(args: ['${plan.week.length}']);
-    void open() => Navigator.of(context).push(EvPageRoute(builder: (_) => const JourneyMapScreen()));
-    return Semantics(
-      button: true,
-      label: '$week, ${phaseLabel(phase)}. $here. $note. ${'ev.journey.map'.tr()}',
-      excludeSemantics: true,
-      onTap: open,
-      child: GlassPanel(
-        tone: GlassTone.mint,
-        onTap: open,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text('$week · ${phaseLabel(phase)}', style: GlassType.cardTitle),
-            const SizedBox(height: 2),
-            Text('ev.journey.phaseDesc.${phase.name}'.tr(), style: GlassType.soft),
-            const SizedBox(height: 16),
-            GlassTrack(
-              value: (pos.week + (plan.week.isEmpty ? 0 : pos.day / plan.week.length)) / weeks,
-              groups: [for (var i = 0; i < weeks; i++) plan.phaseAt(i).phase],
-              current: pos.week,
-            ),
-            const SizedBox(height: 12),
-            Wrap(
-              alignment: WrapAlignment.spaceBetween,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 12,
-              children: [
-                Text(here, style: GlassType.strong(14)),
-                Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text('ev.journey.mapShort'.tr(), style: GlassType.strong(14).copyWith(color: GlassColors.mintText)),
-                    const Icon(Icons.chevron_right_rounded, size: 20, color: GlassColors.mintText),
-                  ],
-                ),
-              ],
-            ),
-            Text(note, style: GlassType.soft.copyWith(fontSize: 12)),
-          ],
-        ),
+    final summary = ProgressTests.summary(progress.checkpoints);
+    return EvPage(
+      title: 'ev.progress.tests'.tr(),
+      child: ListView(
+        padding: const EdgeInsets.fromLTRB(GlassSpace.page, 6, GlassSpace.page, 32),
+        children: [
+          if (summary != null) Padding(padding: const EdgeInsets.only(bottom: 14), child: Text(summary, style: GlassType.body)),
+          ProgressTests(results: progress.checkpoints, due: progress.onJourney ? dueCheckpointWeek(context) : null),
+        ],
       ),
     );
   }
 }
-
 
 /// Kilo: grafik, ekleme ve yedekleme rızası.
 class ProgressWeight extends StatelessWidget {

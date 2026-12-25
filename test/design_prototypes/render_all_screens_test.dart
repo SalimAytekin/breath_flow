@@ -21,6 +21,10 @@ import 'package:breathe_flow/evenly/premium/evenly_paywall.dart';
 import 'package:breathe_flow/evenly/premium/premium_celebration.dart';
 import 'package:breathe_flow/evenly/profile/evenly_profile_screen.dart';
 import 'package:breathe_flow/evenly/progress/history_screen.dart';
+import 'package:breathe_flow/evenly/progress/move_progress.dart';
+import 'package:breathe_flow/evenly/progress/progress_growth.dart';
+import 'package:breathe_flow/evenly/progress/session_detail.dart';
+import 'package:breathe_flow/evenly/progress/weight_card.dart';
 import 'package:breathe_flow/evenly/settings/coach_voice_screen.dart';
 import 'package:breathe_flow/evenly/shell/evenly_shell.dart';
 import 'package:breathe_flow/evenly/widgets/ev_sheet.dart';
@@ -244,9 +248,9 @@ Widget _summary({int? sessionIndex = 14, int seconds = 1140, int? done, bool saf
 
 class _Case {
   final Widget Function() build;
-  final bool premium, signedIn, veteran, fresh, v2;
+  final bool premium, signedIn, veteran, fresh, v2, trained, beginner;
   final Future<void> Function(WidgetTester)? act;
-  const _Case(this.build, {this.premium = false, this.signedIn = true, this.veteran = false, this.fresh = false, this.v2 = false, this.act});
+  const _Case(this.build, {this.premium = false, this.signedIn = true, this.veteran = false, this.fresh = false, this.v2 = false, this.trained = false, this.beginner = false, this.act});
 }
 
 /// Bir düğmeyle açılan pencere/sayfa: arkada boş sayfa, önünde gerçek pencere.
@@ -325,7 +329,9 @@ final _cases = <String, _Case>{
   'tab_today': _Case(() => const TodayTab()),
   'tab_body': _Case(() => const BodyTab()),
   'tab_mind': _Case(() => const MindTab()),
-  'tab_progress': _Case(() => const ProgressTab(), veteran: true),
+  'tab_progress': _Case(() => const ProgressTab(), trained: true),
+  'tab_progress_week1': _Case(() => const ProgressTab(), beginner: true),
+  'tab_progress_nosets': _Case(() => const ProgressTab(), veteran: true),
   // Aşama 3
   'cam_setup': _Case(() => CoachSetupScreen(exercise: _ex('squat'), spec: CoachSpecs.squat)),
   'cam_setup_front': _Case(() => CoachSetupScreen(exercise: _ex('jumping_jack'), spec: CoachSpecs.byAnalyzerKey('jumping_jack')!)),
@@ -460,6 +466,12 @@ final _cases = <String, _Case>{
     await t.tap(find.byType(HistoryRow).first);
     await settle(t);
   }),
+  'prog_moves': _Case(() => const AllMovesScreen(), trained: true),
+  'prog_move_kg': _Case(() => const MoveScreen(id: 'goblet_squat'), trained: true),
+  'prog_move_reps': _Case(() => const MoveScreen(id: 'push_up'), trained: true),
+  'prog_workout': _Case(() => Builder(builder: (c) => SessionScreen(record: c.read<BodyProgress>().bodyHistory.first)), trained: true),
+  'prog_tests': _Case(() => const TestsScreen(), trained: true),
+  'prog_weight': _Case(() => const WeightScreen(), trained: true),
   'prog_badges': _Case(() => const BadgesScreen(), veteran: true),
   'prog_history': _Case(() => const HistoryScreen(), veteran: true),
   'prog_history_empty': _Case(() => const HistoryScreen(), fresh: true),
@@ -635,7 +647,12 @@ void main() {
           ),
           c.fresh ? ProtoState.first : ProtoState.journey,
           data:
-              c.veteran
+              c.trained || c.beginner
+                  ? () {
+                    final f = trainedFixture(beginner: c.beginner);
+                    return (f.profile, f.progress);
+                  }
+                  : c.veteran
                   ? () {
                     final p = journeyProgress();
                     fillWeeks(p, const [2, 3, 3, 2, 3, 1, 3, 2], mind: const [1, 2, 1, 0, 1]);

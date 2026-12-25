@@ -47,7 +47,23 @@ Aynı cam, aynı yazı ve boşluklar; farkı ışık ve sahnedir (`mind_scene.da
 - Sayfa, menünün altına inen bir gece sahnesiyle biter (uyku). Buradaki
   `ShaderMask` ekrandaki tek ek katmandır.
 
-## İlerleme'nin çayırı
+## İlerleme
+
+Sayfa dört soruyu sırayla cevaplar: güçleniyor muyum, düzenli miyim, bütün vücudum
+çalışıyor mu, kilom nereye gidiyor. Hesaplar `domain/strength.dart`'tadır; ekran kendi
+hesabını yapmaz.
+
+- En üstte en çok gelişen hareket (`HeroGain`): ilk günün en iyi seti ile son üç
+  antrenmanın en iyi seti. En az üç kayıt ve bir hafta gerekir; yoksa fark yazılmaz,
+  yapılan en iyi set gösterilir. Kişi adın hemen altında başlar (`PlayerPicture.stillTop`).
+- Hareket satırı "8 → 14 kg" yazar; dokununca `MoveScreen`: ağırlık ve tekrar ayrı
+  çizilir, bütün setler görünür, amber set o güne kadarki en iyisidir.
+- Kaslar (`MuscleGrid`) yalnız yapılan seti gösterir, hedef çizgisi yoktur: planına uyan
+  kişi geride görünmesin (YAPILACAKLAR İ10).
+- Kilo kartında büyük sayı son tartıdır; çizgi ve haftalık değişim ortalamadan gelir.
+- Set kaydı olmayan kullanıcıda hareket ve kas bölümü hiç görünmez.
+
+### Çayır
 
 `progress_meadow.dart` ve `progress_growth.dart`. İstatistik kartı yoktur.
 
