@@ -81,8 +81,13 @@ class DeviceOnlyStore {
   /// son yazılan son kalır.
   static Future<bool> writeJson(String name, Object? value) {
     final text = value == null ? null : jsonEncode(value);
-    final next = (_writes[name] ?? Future.value(true)).then((_) => _write(name, text));
+    final before = _writes[name];
+    final next = before == null ? _write(name, text) : before.then((_) => _write(name, text));
     _writes[name] = next;
+    // Biten yazma sırada kalmaz: sonraki yazma onu beklemez.
+    next.whenComplete(() {
+      if (identical(_writes[name], next)) _writes.remove(name);
+    });
     return next;
   }
 

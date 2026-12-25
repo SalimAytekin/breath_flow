@@ -1399,7 +1399,10 @@
       "why_pref": "İlk antrenmanında {} hareket buna göre değişti",
       "why_pref1": "İlk antrenmanında 1 hareket buna göre değişti",
       "why_prefOk": "İlk antrenmanındaki bütün hareketler buna uygun",
-      "movesN": "{} hareket"
+      "movesN": "{} hareket",
+      "nextUp": "Sıradaki antrenmanın",
+      "keepsWeek": "{}. haftadan devam ediyorsun; yaptıkların ve ağırlıkların korunur.",
+      "restarts": "Ana hedefin değişti: yolculuğun 1. haftadan başlayacak. Geçmişin silinmez."
     },
     "pref": {
       "noJumping": "Zıplama olmasın",
@@ -1766,7 +1769,9 @@
       "goalsSubEdit": "En fazla 3 hedef seç. İlk seçtiğin önceliğin olur.",
       "daysCount": "Haftada kaç gün çalışmak istersin?",
       "daysSuggest": "Önerilen günler: {}. Günleri sonra değiştirebilirsin.",
-      "moreBelow": "Aşağıda başka sorular var"
+      "moreBelow": "Aşağıda başka sorular var",
+      "updatedTitle": "Yeni planın böyle",
+      "saveEdit": "Değişiklikleri kaydet"
     },
     "today": {
       "morning": "Günaydın",
@@ -2240,7 +2245,7 @@
       "retry": "Yeniden dene",
       "continueFree": "Ücretsiz devam et",
       "p1": "Kamera koçu tekrarlarını sayar",
-      "p1Sub": "Desteklenen hareketlerde sınırsız: sayar, süre tutar, sesle yönlendirir.",
+      "p1Sub": "Sınırsız AI Kamera Koçu: desteklenen hareketlerde sayar, süre tutar, sesle yönlendirir.",
       "p2": "Seninle birlikte ilerleyen plan",
       "p2Sub": "Yaptığın tekrara ve kiloya bakar; kolay gelirse artırır, zor gelirse hafifletir.",
       "p3": "Gelişimini rakamlarla gör",
@@ -2262,7 +2267,7 @@
         "conditioning": "Kondisyonunu artıracak planın hazır",
         "balance": "Dengeni güçlendirecek planın hazır"
       },
-      "heroSub": "Planının tamamı, sınırsız kamera koçu ve bütün programlar Premium'da.",
+      "heroSub": "Planının tamamı, sınırsız AI Kamera Koçu ve bütün programlar Premium'da.",
       "cmpFree": "Ücretsiz",
       "cmpUnlimited": "Sınırsız",
       "cmpAll": "Tümü",

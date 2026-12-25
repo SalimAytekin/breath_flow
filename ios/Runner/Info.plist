@@ -37,12 +37,6 @@
 		<true/>
 		<key>NSCameraUsageDescription</key>
 		<string>Evenly kamera koçu, egzersiz sırasında hareketini cihazında analiz ederek tekrarlarını saymak ve form ipuçları vermek için kamerayı kullanır. Görüntü kaydedilmez ve cihazdan gönderilmez.</string>
-		<key>NSMicrophoneUsageDescription</key>
-		<string>Evenly mikrofonunu kullanmaz ve ses kaydı yapmaz. Bu izin yalnızca kullanılan fotoğraf seçicinin tanımında yer alır.</string>
-		<key>NSPhotoLibraryAddUsageDescription</key>
-		<string>Evenly, kaydetmeyi seçtiğin görselleri fotoğraf kitaplığına eklemek için izin ister.</string>
-		<key>NSPhotoLibraryUsageDescription</key>
-		<string>Evenly, profil fotoğrafını seçebilmen için fotoğraf kitaplığına erişir.</string>
 		<key>UIApplicationSupportsIndirectInputEvents</key>
 		<true/>
 		<key>UIBackgroundModes</key>

@@ -956,8 +956,9 @@ class BodyProgress extends ChangeNotifier {
     await _save();
   }
 
-  /// Motorun gördüğü yolculuk geçmişi (yalnızca bu yolculuk).
-  JourneyHistory journeyHistory() {
+  /// Motorun gördüğü yolculuk geçmişi (yalnızca bu yolculuk). [shift]: plan
+  /// düzenlenirken yeni sıranın önizlemesi (bkz. [continueJourney]).
+  JourneyHistory journeyHistory({int shift = 0}) {
     final from = journeyAt;
     bool inJourney(DateTime at) => from == null || !at.isBefore(from);
     final recs = [
@@ -969,12 +970,12 @@ class BodyProgress extends ChangeNotifier {
         for (final r in recs)
           SessionOutcome(
             at: r.at,
-            index: (r.sessionIndex! - journeyFrom).clamp(0, 1 << 20),
+            index: (r.sessionIndex! - journeyFrom + shift).clamp(0, 1 << 20),
             effort: switch (r.effort) { Effort.easy => ItemEffort.easy, Effort.hard => ItemEffort.hard, Effort.right => ItemEffort.right, null => null },
           ),
       ],
       // Kendi seansları ve hazır programlar yolculuğun hesabını değiştirmez.
-      log: [for (final l in exerciseLog) if (!l.offPlan && inJourney(l.at)) l],
+      log: [for (final l in exerciseLog) if (!l.offPlan && inJourney(l.at)) shift == 0 ? l : l.copyWith(index: (l.index + shift).clamp(0, 1 << 20))],
       prefs: exercisePrefs,
       checkpoints: journeyCheckpoints,
       startedAt: journeyAt,
@@ -1003,6 +1004,29 @@ class BodyProgress extends ChangeNotifier {
     journeyEngine = engine;
     intensity.remove(journeyId);
     easyStreak.remove(journeyId);
+    settingsAt = DateTime.now();
+    await _save();
+  }
+
+  /// Haftadaki gün sayısı [oldDays]'ten [newDays]'e geçince yolculuktaki sıra:
+  /// hafta aynı kalır, o hafta yapılan seanslar sayılır.
+  static int indexAfterEdit(int index, {required int oldDays, required int newDays}) =>
+      index ~/ oldDays * newDays + math.min(index % oldDays, newDays);
+
+  /// Plan düzenlendi ama ana hedef aynı: yolculuk kaldığı haftadan sürer,
+  /// yapılan tekrarlar ve ağırlıklar motorun hafızasında kalır.
+  Future<void> continueJourney({required int oldDays, required int newDays}) async {
+    final to = indexAfterEdit(journeyIndex, oldDays: oldDays, newDays: newDays), shift = to - journeyIndex;
+    if (shift != 0) {
+      final from = journeyAt;
+      for (var i = 0; i < exerciseLog.length; i++) {
+        final l = exerciseLog[i];
+        if (l.offPlan || (from != null && l.at.isBefore(from))) continue;
+        exerciseLog[i] = l.copyWith(index: (l.index + shift).clamp(0, 1 << 20));
+      }
+    }
+    activeProgramId = journeyId;
+    journeyFrom = completedFor(journeyId) - to;
     settingsAt = DateTime.now();
     await _save();
   }

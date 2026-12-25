@@ -30,6 +30,7 @@ import 'package:breathe_flow/features/body/domain/body_models.dart';
 import 'package:breathe_flow/features/body/domain/custom_session.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
 import 'package:breathe_flow/features/body/ui/body_onboarding_screen.dart';
+import 'package:breathe_flow/features/body/ui/plan_ready_view.dart';
 import 'package:breathe_flow/features/body/ui/body_tab.dart' show bodyCategories;
 import 'package:breathe_flow/features/body/ui/checkpoint_screen.dart';
 import 'package:breathe_flow/features/body/ui/custom_session_screen.dart';
@@ -553,6 +554,27 @@ final _cases = <String, _Case>{
       await _onbStep(t, 4);
       await t.tap(find.text('ev.eq.dumbbell'.tr()));
       await t.pump(const Duration(milliseconds: 300));
+    },
+  ),
+  'onb_edit_goals': _Case(() => const BodyOnboardingScreen()),
+  'onb_edit_plan': _Case(
+    () => Builder(
+      builder: (c) {
+        c.read<BodyProgress>().journeyEngine = BodyProgress.engineV2;
+        return const BodyOnboardingScreen();
+      },
+    ),
+    act: (t) async {
+      for (var k = 0; k < 14 && find.byType(PlanReadyView).evaluate().isEmpty; k++) {
+        if (t.widget<EvButton>(find.byType(EvButton).last).onPressed == null) {
+          await t.drag(find.byType(Scrollable).last, const Offset(0, -600));
+        } else {
+          await t.tap(find.byType(EvButton).last);
+        }
+        await t.pump();
+        await t.pump(const Duration(milliseconds: 600));
+      }
+      await settle(t);
     },
   ),
   'onb_intro_mind': _Case(() => Builder(builder: (_) => EvIntroScreen(spec: EvTabIntros.forTab(EvenlyTabs.mind)!)), fresh: true),

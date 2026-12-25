@@ -1,3 +1,5 @@
+import 'dart:async' show unawaited;
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -18,6 +20,7 @@ import '../application/first_session.dart';
 import '../domain/body_models.dart';
 import '../domain/journey.dart';
 import '../domain/journey_v2/engine.dart' show JourneyUser;
+import 'coach_message_widgets.dart' show refreshJourneyReminder;
 import '../domain/journey_v2/screening.dart';
 import 'body_common.dart';
 import 'journey_v2_widgets.dart' show ScreeningQuestions, SeenToEnd, screeningConfirmLabel;
@@ -49,8 +52,11 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   static const _stepIds = ['welcome', 'goal', 'experience', 'schedule', 'equipment', 'safety_check', 'plan'];
   static final _steps = _stepIds.length;
   static const _safetyStepIndex = 5;
-  final _page = PageController();
-  int _i = 0;
+  late final _page = PageController(initialPage: _first);
+  late int _i = _first;
+
+  /// Düzenlemede karşılama ekranı atlanır.
+  int get _first => _editing ? 1 : 0;
 
   final List<Goal> _goals = [];
   Experience? _exp;
@@ -87,9 +93,9 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   @override
   void initState() {
     super.initState();
-    _log(0);
     final p = context.read<BodyProfile>();
     _editing = p.onboardingDone;
+    _log(_first);
     if (p.onboardingDone) {
       _goals.addAll(p.goals);
       _exp = p.experience;
@@ -121,6 +127,20 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     _ => true,
   };
 
+  int get _daysBefore => context.read<BodyProfile>().daysPerWeek.clamp(2, 6);
+
+  /// Düzenlemede ana hedef aynıysa yolculuk kaldığı haftadan sürer; süre, gün,
+  /// ekipman ya da tercih değiştirmek ilerlemeyi sıfırlamaz.
+  bool get _keepsJourney {
+    final progress = context.read<BodyProgress>();
+    return _editing && progress.onJourney && progress.journeyIsV2 && !_mainGoalChanged;
+  }
+
+  bool get _mainGoalChanged {
+    final before = context.read<BodyProfile>().goals;
+    return before.isNotEmpty && _goals.isNotEmpty && before.first != _goals.first;
+  }
+
   /// Plan, hareket içeriği yüklenmeden kurulmaz: yoksa 0 hareketlik bir seans
   /// gösterilir. İçerik gelince kurulur; o zamana kadar başlatma düğmesi kapalıdır.
   void _buildReady() {
@@ -131,7 +151,15 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
       content.addListener(_contentChanged);
       return;
     }
-    _ready = PlanReadyData.of(context, user: _user, screening: _screening, weekdays: List.of(_weekdays));
+    final progress = context.read<BodyProgress>();
+    _ready = PlanReadyData.of(
+      context,
+      user: _user,
+      screening: _screening,
+      weekdays: List.of(_weekdays),
+      index: _keepsJourney ? BodyProgress.indexAfterEdit(progress.journeyIndex, oldDays: _daysBefore, newDays: _days) : 0,
+      restarts: _editing && _mainGoalChanged && progress.journeyIndex > 0,
+    );
   }
 
   void _contentChanged() {
@@ -167,6 +195,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     _event('onboarding_complete', {'start_now': startNow ? 1 : 0});
     final profile = context.read<BodyProfile>();
     final progress = context.read<BodyProgress>();
+    final keeps = _keepsJourney, daysBefore = _daysBefore;
     profile
       ..goals = List.of(_goals)
       ..experience = _exp!
@@ -178,7 +207,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
       ..dumbbells = _dumbbells
       ..preferences = Set.of(_prefs);
     // Herkes kişisel yolculuğuyla başlar; hazır programlar kütüphanede kalır.
-    await progress.startJourney();
+    await (keeps ? progress.continueJourney(oldDays: daysBefore, newDays: _days) : progress.startJourney());
     await progress.setScreening(_screening.name);
     if (!mounted) return;
     // Ana ekran "tanışma bitti" kaydıyla hemen kurulur ve ilk antrenman
@@ -195,6 +224,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     profile.onboardingDone = true;
     await profile.save();
     if (!mounted) return;
+    unawaited(refreshJourneyReminder(context));
     final nav = Navigator.of(context);
     nav.pop();
     if (startNow) openJourneySession(nav.context);
@@ -205,7 +235,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     final last = _i == _steps - 1;
     // Geri: önce bir önceki adım (cevaplar durur), ilk adımda sayfa.
     return PopScope(
-      canPop: _i == 0,
+      canPop: _i == _first,
       onPopInvokedWithResult: (popped, _) {
         if (!popped) _go(_i - 1);
       },
@@ -292,11 +322,13 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
         // Güvenlik kontrolü engelliyorsa antrenman düğmesi hiç çıkmaz.
         if (blocked)
           EvButton('ev.plan.open'.tr(), onPressed: ready ? () => _finish(startNow: false) : null)
+        else if (_editing)
+          EvButton('ev.onb.saveEdit'.tr(), onPressed: ready ? () => _finish(startNow: false) : null)
         else
           EvButton('ev.plan.start'.tr(), icon: Icons.play_arrow_rounded, onPressed: ready ? () => _finish(startNow: true) : null),
         const SizedBox(height: 4),
         EvTextButton('ev.plan.full'.tr(), onPressed: ready ? _openFullPlan : null),
-        if (!widget.root && !blocked) EvTextButton('ev.onb.later'.tr(), onPressed: () => _finish(startNow: false)),
+        if (!widget.root && !blocked && !_editing) EvTextButton('ev.onb.later'.tr(), onPressed: () => _finish(startNow: false)),
       ],
     );
   }

@@ -30,6 +30,12 @@ class PlanReadyData {
   final ScreeningResult screening;
   final List<int> weekdays;
   final List<PlanReason> reasons;
+
+  /// Seansın yolculuktaki sırası: yeni planda 0, düzenlenen planda kaldığı yer.
+  final int index;
+
+  /// Düzenlemede ana hedef değişti: yolculuk 1. haftadan başlayacak.
+  final bool restarts;
   const PlanReadyData({
     required this.user,
     required this.plan,
@@ -37,7 +43,12 @@ class PlanReadyData {
     required this.screening,
     required this.weekdays,
     required this.reasons,
+    this.index = 0,
+    this.restarts = false,
   });
+
+  int get day => index % plan.week.length;
+  int get week => index ~/ plan.week.length;
 
   bool get blocked => screening.blocksSessions;
 
@@ -62,12 +73,22 @@ class PlanReadyData {
     return plan.totalWeeks;
   }
 
-  static PlanReadyData of(BuildContext context, {required JourneyUser user, required ScreeningResult screening, required List<int> weekdays}) {
+  static PlanReadyData of(
+    BuildContext context, {
+    required JourneyUser user,
+    required ScreeningResult screening,
+    required List<int> weekdays,
+    int index = 0,
+    bool restarts = false,
+  }) {
     final engine = journeyEngineV2(context);
     final now = DateTime.now();
+    final progress = context.read<BodyProgress>();
     // Yeni yolculuk: geçmiş yok; yalnız hareket tercihleri (hariç tutulanlar) taşınır.
-    final history = JourneyHistory(prefs: context.read<BodyProgress>().exercisePrefs, startedAt: now, screening: screening.name, v1IntensityStep: 0);
-    BuiltSession build(JourneyUser u) => engine.session(u, history, 0, today: Readiness(minutes: u.minutes), now: now).built;
+    final history = index > 0
+        ? progress.journeyHistory(shift: index - progress.journeyIndex).copyWith(screening: screening.name)
+        : JourneyHistory(prefs: progress.exercisePrefs, startedAt: now, screening: screening.name, v1IntensityStep: 0);
+    BuiltSession build(JourneyUser u) => engine.session(u, history, index, today: Readiness(minutes: u.minutes), now: now).built;
     final plan = engine.planView(user, screening: screening.name);
     final first = build(user);
     final foundation = plan.phases.where((p) => p.phase == JourneyPhase.foundation).fold(0, (s, p) => s + p.weeks);
@@ -77,8 +98,11 @@ class PlanReadyData {
       first: first,
       screening: screening,
       weekdays: weekdays,
+      index: index,
+      restarts: restarts,
       reasons:
-          screening.blocksSessions
+          // Gerekçeler ilk antrenmanı anlatır; süren planda gösterilmez.
+          screening.blocksSessions || index > 0
               ? const []
               : planReasons(
                 user: user,
@@ -106,9 +130,9 @@ class PlanReadyView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final d = data;
-    final (name, detail) = _split(d.plan.dayTitle(0).of(evLang(context)));
+    final (name, detail) = _split(d.plan.dayTitle(d.day).of(evLang(context)));
     final moves = d.moves;
-    final slot = dayFocusImage(d.plan.week.first);
+    final slot = dayFocusImage(d.plan.week[d.day]);
     const page = EdgeInsets.symmetric(horizontal: EvenlySpace.page);
     return ListView(
       padding: const EdgeInsets.only(bottom: 32),
@@ -121,12 +145,16 @@ class PlanReadyView extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              EvFadeIn(child: Semantics(header: true, child: Text('ev.onb.readyTitle'.tr(), style: GlassType.greeting))),
+              EvFadeIn(child: Semantics(header: true, child: Text((d.index > 0 ? 'ev.onb.updatedTitle' : 'ev.onb.readyTitle').tr(), style: GlassType.greeting))),
+              if (d.index > 0 || d.restarts) ...[
+                const SizedBox(height: 6),
+                Text(d.restarts ? 'ev.plan.restarts'.tr() : 'ev.plan.keepsWeek'.tr(args: ['${d.week + 1}']), style: GlassType.body),
+              ],
               const SizedBox(height: 18),
               if (d.blocked)
                 _Blocked()
               else ...[
-                EvFadeIn(delay: 120, child: Text('ev.plan.first'.tr(), style: GlassType.strong(15).copyWith(color: GlassColors.mintText))),
+                EvFadeIn(delay: 120, child: Text((d.index > 0 ? 'ev.plan.nextUp' : 'ev.plan.first').tr(), style: GlassType.strong(15).copyWith(color: GlassColors.mintText))),
                 const SizedBox(height: 2),
                 EvFadeIn(delay: 160, child: Text(name, style: GlassType.hero)),
                 if (detail != null)
@@ -152,12 +180,10 @@ class PlanReadyView extends StatelessWidget {
           const SizedBox(height: 12),
           EvFadeIn(delay: 320, child: _MoveStrip(moves: moves)),
           const SizedBox(height: 30),
-          Padding(padding: page, child: Text('ev.plan.why'.tr(), style: GlassType.section)),
-          const SizedBox(height: 4),
+          if (d.reasons.isNotEmpty) ...[Padding(padding: page, child: Text('ev.plan.why'.tr(), style: GlassType.section)), const SizedBox(height: 4)],
           for (final r in d.reasons) Padding(padding: page, child: _reason(context, r)),
         ],
-        const SizedBox(height: 28),
-        Padding(padding: page, child: _measure()),
+        if (d.index == 0) ...[const SizedBox(height: 28), Padding(padding: page, child: _measure())],
       ],
     );
   }

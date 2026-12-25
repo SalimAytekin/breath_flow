@@ -1179,40 +1179,6 @@ class AppStrings {
   static const String sleepSoundsTitle = 'Uyku Sesleri';
   static const String sleepSoundsDesc = 'Rahatlatıcı seslerle daha hızlı uykuya dalın.';
   
-  // Notification Service (const)
-  static const String notifBreathingTitle = 'Nefes Egzersizi Hatırlatması';
-  static const String notifSleepTitle = 'Uyku Verisi Hatırlatması';
-  static const String notifTestTitle = 'Evenly Test';
-  static const String notifChannelBreathing = 'Nefes Hatırlatmaları';
-  static const String notifChannelBreathingDesc = 'Günlük nefes egzersizi hatırlatmaları';
-  static const String notifChannelSleep = 'Uyku Verisi Hatırlatmaları';
-  static const String notifChannelSleepDesc = 'Sabah uyku verisi girme hatırlatmaları';
-  static const String notifChannelTest = 'Test Bildirimleri';
-  static const String notifChannelTestDesc = 'Test amaçlı bildirimler';
-  static const String notifBreathing1 = 'Bugün 5 dakikanı nefesine ayır 🌬️';
-  static const String notifBreathing2 = 'Rahatla ve yenilenmek için nefes egzersizi yap 🧘';
-  static const String notifBreathing3 = '5 dakika nefes egzersizi yaparak güne başla ☀️';
-  static const String notifBreathing4 = 'Zihnini sakinleştirmek için nefes al 🫁';
-  static const String notifBreathing5 = 'Stresi atmak için nefes egzersizi yap 💨';
-  static const String notifBreathing6 = 'Odaklanmak için 5 dakika nefes al 🎯';
-  static const String notifBreathing7 = 'Bedeni ve zihni dengelemek için nefes egzersizi yap ⚖️';
-  static const String notifBreathing8 = 'Bugünkü nefes egzersizi hatırlatması 🧘‍♀️';
-  static const String notifBreathing9 = 'Huzurlu bir gün için nefes egzersizi yap ✨';
-  static const String notifBreathing10 = 'Enerjini toplamak için nefes al ⚡';
-  static const String notifSleep1 = 'Dün kaçta yatıp kalktın? Uyku verilerini gir 📝';
-  static const String notifSleep2 = 'Sabah uyku günlüğünü doldurmayı unutma 😴';
-  static const String notifSleep3 = 'Gecenin nasıldı? Uyku verilerini kaydet 🌙';
-  static const String notifSleep4 = 'Uyku kaliteni ve rüyalarını not al 💭';
-  static const String notifSleep5 = 'Dün nasıl uyudun? Hadi kaydet 🌟';
-  static const String notifSleep6 = 'Uyku günlüğünü doldurarak analiz oluştur 📊';
-  static const String notifBedtime1 = 'İyi geceler! Huzurlu bir uyku dileriz 🌙';
-  static const String notifBedtime2 = 'Rahatlamak için uyku sesleri dinle 😴';
-  static const String notifBedtime3 = 'Düzenli uyku saatine geçiş zamanı! 🌟';
-  static const String notifSound1 = 'Yatmadan önce sakinleştirici sesler dinle 🎵';
-  static const String notifSound2 = 'Uykuya dalmana yardımcı olacak sesler var 🌊';
-  static const String notifSound3 = 'Rahatlamak için doğa seslerini dinle 🏞️';
-  static const String notifTestBody = 'Bildirim sistemi çalışıyor! 🎉';
-  
   // A/B Test Service (const)
   static const String priceMonthly = '/ay';
   static const String priceYearly = '/yıl';

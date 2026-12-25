@@ -5,7 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../core/calendar.dart';
 import '../models/mood_type.dart';
 import '../models/weekly_activity.dart';
-import '../services/notification_service.dart';
 import '../services/user_data_sync_service.dart';
 import '../models/user_preferences_data.dart';
 import '../models/user_stats_data.dart';
@@ -195,54 +194,6 @@ class UserPreferencesProvider extends ChangeNotifier {
     }
     
     _isLoaded = true;
-    notifyListeners();
-  }
-  
-  Future<void> setNotificationsEnabled(bool enabled) async {
-    _notificationsEnabled = enabled;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('notifications_enabled', enabled);
-    
-    // Bildirimleri etkinleştir/deaktifleştir
-    final notificationService = NotificationService.instance;
-    notificationService.setNotificationsEnabled(enabled);
-    
-    if (enabled) {
-      // Günlük hatırlatmayı zamanla
-      await notificationService.scheduleDailyBreathingReminder(
-        hour: _reminderTime.hour,
-        minute: _reminderTime.minute,
-      );
-    } else {
-      // Tüm hatırlatmaları iptal et
-      await notificationService.cancelAllReminders();
-    }
-    
-    // 🔄 Firestore'a sync et
-    _syncPreferencesToFirestore();
-    
-    notifyListeners();
-  }
-  
-  Future<void> setReminderTime(TimeOfDay time) async {
-    _reminderTime = time;
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('reminder_hour', time.hour);
-    await prefs.setInt('reminder_minute', time.minute);
-    
-    // Eğer bildirimler aktifse, hatırlatma saatini güncelle
-    if (_notificationsEnabled) {
-      final notificationService = NotificationService.instance;
-      await notificationService.cancelAllReminders();
-      await notificationService.scheduleDailyBreathingReminder(
-        hour: time.hour,
-        minute: time.minute,
-      );
-    }
-    
-    // 🔄 Firestore'a sync et
-    _syncPreferencesToFirestore();
-    
     notifyListeners();
   }
   
@@ -456,22 +407,6 @@ class UserPreferencesProvider extends ChangeNotifier {
     await setDailyGoalMinutes(minutes);
   }
   
-  Future<void> resetAllData() async {
-    await resetStatistics();
-    
-    // Tüm tercihleri sıfırla
-    _notificationsEnabled = true;
-    _reminderTime = const TimeOfDay(hour: 20, minute: 0);
-    _dailyGoalMinutes = 10;
-    _preferredMood = MoodType.relaxation;
-    _isFirstLaunch = true;
-    
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.clear();
-    
-    notifyListeners();
-  }
-
   // --- FAZ 1: Yeni Kayıt Metotları ---
   Future<void> recordHrvSession(int score) async {
     final now = DateTime.now();

@@ -109,11 +109,11 @@ class ExerciseLog {
   /// Set başına ortalama, aşağı yuvarlanır (eksik tekrar tamamlanmış sayılmaz).
   static int averageOf(List<SetResult> v) => v.isEmpty ? 0 : v.fold<int>(0, (s, x) => s + x.amount) ~/ v.length;
 
-  ExerciseLog copyWith({ItemEffort? effort, double? loadKg, bool? discomfort, int? done, int? setsDone, List<SetResult>? sets}) => ExerciseLog(
+  ExerciseLog copyWith({ItemEffort? effort, double? loadKg, bool? discomfort, int? done, int? setsDone, List<SetResult>? sets, int? index}) => ExerciseLog(
         exerciseId: exerciseId,
         family: family,
         at: at,
-        index: index,
+        index: index ?? this.index,
         setsPlanned: setsPlanned,
         setsDone: setsDone ?? this.setsDone,
         target: target,

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Bildirim simgesi: Evenly işareti, tek renk (ölçüler tool/assets/evenly_logo.py) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:pathData="M17.82,18.47 A8.70,8.70 0 1 1 20.70,12 L3.30,12"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.60"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M19.07,15.00 a1.09,1.09 0 1 0 2.18,0 a1.09,1.09 0 1 0 -2.18,0 z" />
+</vector>

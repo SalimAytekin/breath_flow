@@ -117,8 +117,8 @@ void main() {
         BodyProfile()
           ..onboardingDone = true
           ..goals = Goal.values.take(2).toList();
+    // Düzenlemede karşılama ekranı atlanır: doğrudan hedefler.
     await pumpOnboarding(t, profile: done, progress: BodyProgress(persist: false), size: const Size(412, 1400));
-    await nextOnb(t);
     for (final g in Goal.values.skip(2).take(2)) {
       await t.tap(find.text('ev.goal.${g.name}'.tr()));
       await settleOnb(t);

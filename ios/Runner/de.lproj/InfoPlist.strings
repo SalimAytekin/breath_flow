@@ -1,5 +1,2 @@
 /* iOS izin pencerelerindeki açıklamalar */
 "NSCameraUsageDescription" = "Der Kamera-Coach von Evenly nutzt die Kamera, um deine Bewegung beim Training auf deinem Gerät zu analysieren, Wiederholungen zu zählen und Tipps zur Ausführung zu geben. Das Bild wird nicht aufgezeichnet und verlässt dein Gerät nicht.";
-"NSMicrophoneUsageDescription" = "Evenly nutzt dein Mikrofon nicht und nimmt keinen Ton auf. Diese Berechtigung ist nur für die verwendete Fotoauswahl hinterlegt.";
-"NSPhotoLibraryAddUsageDescription" = "Evenly fragt nach der Erlaubnis, Bilder, die du sichern möchtest, zu deiner Fotomediathek hinzuzufügen.";
-"NSPhotoLibraryUsageDescription" = "Evenly greift auf deine Fotomediathek zu, damit du ein Profilbild auswählen kannst.";

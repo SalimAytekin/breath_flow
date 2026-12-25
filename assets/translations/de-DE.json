@@ -1381,7 +1381,10 @@
       "why_pref": "In deinem ersten Training wurden dafür {} Übungen angepasst",
       "why_pref1": "In deinem ersten Training wurde dafür 1 Übung angepasst",
       "why_prefOk": "Alle Übungen in deinem ersten Training passen dazu",
-      "movesN": "{} Übungen"
+      "movesN": "{} Übungen",
+      "nextUp": "Dein nächstes Training",
+      "keepsWeek": "Du machst in Woche {} weiter; deine Ergebnisse und Gewichte bleiben erhalten.",
+      "restarts": "Dein Hauptziel hat sich geändert: Deine Reise beginnt wieder in Woche 1. Dein Verlauf bleibt erhalten."
     },
     "pref": {
       "noJumping": "Keine Sprünge",
@@ -1748,7 +1751,9 @@
       "goalsSubEdit": "Wähle bis zu 3 Ziele. Das erste hat Vorrang.",
       "daysCount": "An wie vielen Tagen pro Woche möchtest du trainieren?",
       "daysSuggest": "Vorgeschlagene Tage: {}. Du kannst sie später ändern.",
-      "moreBelow": "Weitere Fragen unten"
+      "moreBelow": "Weitere Fragen unten",
+      "updatedTitle": "Dein aktualisierter Plan",
+      "saveEdit": "Änderungen speichern"
     },
     "today": {
       "morning": "Guten Morgen",
@@ -2222,7 +2227,7 @@
       "retry": "Erneut versuchen",
       "continueFree": "Kostenlos weiter",
       "p1": "Der Kamera-Coach zählt mit",
-      "p1Sub": "Unbegrenzt bei unterstützten Übungen: Er zählt, stoppt die Zeit und leitet dich per Stimme an.",
+      "p1Sub": "Unbegrenzter KI-Kamera-Coach: Bei unterstützten Übungen zählt er, stoppt die Zeit und leitet dich per Stimme an.",
       "p2": "Ein Plan, der mit dir wächst",
       "p2Sub": "Er achtet auf deine Wiederholungen und Gewichte: Fällt es leicht, steigert er; fällt es schwer, wird es leichter.",
       "p3": "Dein Fortschritt in Zahlen",
@@ -2244,7 +2249,7 @@
         "conditioning": "Dein Plan für mehr Ausdauer steht",
         "balance": "Dein Plan für ein besseres Gleichgewicht steht"
       },
-      "heroSub": "Dein ganzer Plan, der unbegrenzte Kamera-Coach und alle Programme sind in Premium enthalten.",
+      "heroSub": "Dein ganzer Plan, der unbegrenzte KI-Kamera-Coach und alle Programme sind in Premium enthalten.",
       "cmpFree": "Kostenlos",
       "cmpUnlimited": "Unbegrenzt",
       "cmpAll": "Alle",

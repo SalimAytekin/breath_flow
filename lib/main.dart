@@ -14,7 +14,7 @@ import 'evenly/sync/evenly_cloud_backup.dart';
 import 'evenly/sync/personal_prefs.dart';
 import 'evenly/widgets/evenly_widgets.dart' show EvPageRoute;
 import 'features/body/application/journey_reminder.dart';
-import 'features/body/ui/coach_message_widgets.dart' show applyJourneyReminder;
+import 'features/body/ui/coach_message_widgets.dart' show applyJourneyReminder, refreshJourneyReminder;
 import 'services/user_data_sync_service.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'features/body/data/body_content.dart';
@@ -142,7 +142,8 @@ void main() async {
           Locale('es', 'ES'),
         ],
         path: 'assets/translations',
-        fallbackLocale: const Locale('tr', 'TR'),
+        // Desteklenmeyen bir telefon dilinde (ör. Fransızca) Türkçe değil İngilizce açılır.
+        fallbackLocale: const Locale('en', 'US'),
         useOnlyLangCode: false, // tr-TR.json formatı için
         child: const MyApp(),
       ),
@@ -441,6 +442,10 @@ class _AppInitializerState extends State<AppInitializer> {
         
         // 🔄 Otomatik Premium Restore - Uygulama açılışında
         _autoRestorePremium();
+
+        if (!mounted) return;
+        await context.read<BodyProfile>().ready;
+        if (mounted) await refreshJourneyReminder(context);
       } catch (e) {
         debugPrint('⚠️ Arka plan servis hatası: $e');
       }

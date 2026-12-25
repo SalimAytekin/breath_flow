@@ -1394,7 +1394,10 @@
       "why_pref": "It changed {} exercises in your first workout",
       "why_pref1": "It changed 1 exercise in your first workout",
       "why_prefOk": "Every exercise in your first workout respects this",
-      "movesN": "{} exercises"
+      "movesN": "{} exercises",
+      "nextUp": "Your next workout",
+      "keepsWeek": "You continue from week {}; your results and weights are kept.",
+      "restarts": "Your main goal changed: your journey will start from week 1. Your history stays."
     },
     "pref": {
       "noJumping": "No jumping",
@@ -1761,7 +1764,9 @@
       "goalsSubEdit": "Pick up to 3 goals. The first one is your priority.",
       "daysCount": "How many days a week would you like to train?",
       "daysSuggest": "Suggested days: {}. You can change them later.",
-      "moreBelow": "More questions below"
+      "moreBelow": "More questions below",
+      "updatedTitle": "Your updated plan",
+      "saveEdit": "Save changes"
     },
     "today": {
       "morning": "Good morning",
@@ -2235,7 +2240,7 @@
       "retry": "Try again",
       "continueFree": "Continue for free",
       "p1": "The camera coach counts your reps",
-      "p1Sub": "Unlimited on supported exercises: it counts, times and guides you by voice.",
+      "p1Sub": "Unlimited AI Camera Coach: on supported exercises it counts, times and guides you by voice.",
       "p2": "A plan that progresses with you",
       "p2Sub": "It looks at the reps and weight you did: easy means more, hard means lighter.",
       "p3": "See your progress in numbers",
@@ -2257,7 +2262,7 @@
         "conditioning": "Your plan for better fitness is ready",
         "balance": "Your plan for better balance is ready"
       },
-      "heroSub": "Your full plan, the unlimited camera coach and every program are in Premium.",
+      "heroSub": "Your full plan, the unlimited AI Camera Coach and every program are in Premium.",
       "cmpFree": "Free",
       "cmpUnlimited": "Unlimited",
       "cmpAll": "All",

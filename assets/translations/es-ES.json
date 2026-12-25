@@ -1381,7 +1381,10 @@
       "why_pref": "Cambió {} ejercicios de tu primer entrenamiento",
       "why_pref1": "Cambió 1 ejercicio de tu primer entrenamiento",
       "why_prefOk": "Todos los ejercicios de tu primer entrenamiento lo respetan",
-      "movesN": "{} ejercicios"
+      "movesN": "{} ejercicios",
+      "nextUp": "Tu próximo entrenamiento",
+      "keepsWeek": "Sigues en la semana {}; tus resultados y pesos se conservan.",
+      "restarts": "Tu objetivo principal cambió: tu recorrido empezará en la semana 1. Tu historial se conserva."
     },
     "pref": {
       "noJumping": "Sin saltos",
@@ -1748,7 +1751,9 @@
       "goalsSubEdit": "Elige hasta 3 objetivos. El primero será tu prioridad.",
       "daysCount": "¿Cuántos días a la semana quieres entrenar?",
       "daysSuggest": "Días sugeridos: {}. Puedes cambiarlos después.",
-      "moreBelow": "Más preguntas abajo"
+      "moreBelow": "Más preguntas abajo",
+      "updatedTitle": "Tu plan actualizado",
+      "saveEdit": "Guardar cambios"
     },
     "today": {
       "morning": "Buenos días",
@@ -2222,7 +2227,7 @@
       "retry": "Reintentar",
       "continueFree": "Seguir gratis",
       "p1": "El coach de cámara cuenta tus repeticiones",
-      "p1Sub": "Ilimitado en los ejercicios compatibles: cuenta, cronometra y te guía con la voz.",
+      "p1Sub": "Coach de cámara con IA ilimitado: en los ejercicios compatibles cuenta, cronometra y te guía con la voz.",
       "p2": "Un plan que avanza contigo",
       "p2Sub": "Mira las repeticiones y el peso que haces: si te resulta fácil, sube; si te cuesta, baja.",
       "p3": "Tu progreso en números",
@@ -2244,7 +2249,7 @@
         "conditioning": "Tu plan para mejorar tu resistencia está listo",
         "balance": "Tu plan para mejorar tu equilibrio está listo"
       },
-      "heroSub": "Tu plan completo, el coach de cámara ilimitado y todos los programas están en Premium.",
+      "heroSub": "Tu plan completo, el coach de cámara con IA ilimitado y todos los programas están en Premium.",
       "cmpFree": "Gratis",
       "cmpUnlimited": "Ilimitado",
       "cmpAll": "Todos",

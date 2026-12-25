@@ -223,6 +223,14 @@ Future<JourneyReminderPrefs> applyJourneyReminder(BuildContext context, JourneyR
   return p;
 }
 
+/// Açık hatırlatmayı güncel plana göre yeniden kurar: günler, süre, dil ve yaz
+/// saati değişince eski bildirim kalmasın. İzin sormaz; kapalıysa bir şey yapmaz.
+Future<void> refreshJourneyReminder(BuildContext context) async {
+  final p = await JourneyReminderPrefs.load();
+  if (!p.on || !await NotificationService.instance.checkNotificationsEnabled() || !context.mounted) return;
+  await applyJourneyReminder(context, p.copyWith(weekdays: context.read<BodyProfile>().weekdays));
+}
+
 /// Haritada: antrenman günü hatırlatması (yerel bildirim, isteğe bağlı).
 class JourneyReminderTile extends StatefulWidget {
   const JourneyReminderTile({super.key});
@@ -246,8 +254,8 @@ class _JourneyReminderTileState extends State<JourneyReminderTile> {
   Future<void> _apply(JourneyReminderPrefs next) async {
     setState(() => _busy = true);
     final messenger = ScaffoldMessenger.maybeOf(context);
-    // Gün seçilmemişse planın önerdiği antrenman günleri.
-    final withDays = next.weekdays.isEmpty ? next.copyWith(weekdays: context.read<BodyProfile>().weekdays) : next;
+    // Hatırlatma günleri her zaman planın antrenman günleridir.
+    final withDays = next.copyWith(weekdays: context.read<BodyProfile>().weekdays);
     final p = await applyJourneyReminder(context, withDays);
     AnalyticsService.instance.logEvent('reminder_set', {'on': p.on ? 1 : 0});
     if (next.on && !p.on) messenger?.showSnackBar(SnackBar(content: Text('ev.reminder.failed'.tr())));
