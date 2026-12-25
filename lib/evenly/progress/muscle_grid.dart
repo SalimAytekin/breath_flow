@@ -10,7 +10,10 @@ import '../glass/evenly_glass.dart';
 /// bilerek yok: kısa seansla çalışan kişiyi, planına uyduğu halde geride gösterir.
 class MuscleGrid extends StatelessWidget {
   final Map<String, double> sets;
-  const MuscleGrid({super.key, required this.sets});
+
+  /// Gösterilecek kaslar; null ise hepsi.
+  final List<String>? groups;
+  const MuscleGrid({super.key, required this.sets, this.groups});
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +26,7 @@ class MuscleGrid extends StatelessWidget {
           spacing: 26,
           runSpacing: 16,
           children: [
-            for (final g in volumeGroups)
+            for (final g in groups ?? volumeGroups)
               SizedBox(
                 width: w,
                 child: MergeSemantics(

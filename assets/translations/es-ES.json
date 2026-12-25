@@ -1853,8 +1853,8 @@
       "breathMinutes": "minutos de respiración",
       "recent": "Sesiones recientes",
       "allHistory": "Ver todo",
-      "startTitle": "Aquí verás tu progreso",
-      "startBody": "Tras tu primer entrenamiento, aquí verás tu resumen semanal, totales y resultados de pruebas.",
+      "startTitle": "Tu progreso empieza hoy",
+      "startBody": "Cada entrenamiento hace crecer un poco más tu brote.",
       "weeklyGoal": "Tu objetivo semanal: {} entrenamientos",
       "weeklyGoal1": "Tu objetivo semanal: {} entrenamiento",
       "firstBadge": "Primera insignia: {} · {}",
@@ -1918,7 +1918,18 @@
         "glutes": "Glúteos",
         "calves": "Gemelos",
         "core": "Abdomen"
-      }
+      },
+      "peekTitle": "Lo que vas a seguir",
+      "peekSub": "Los números son ejemplos. Los tuyos empiezan con tu primer entrenamiento.",
+      "peekTag": "Ejemplo",
+      "peekStrength": "¿Te estás haciendo más fuerte?",
+      "peekStrengthNote": "Cómo cambia cada ejercicio desde el primer día.",
+      "peekMuscles": "¿Trabaja todo tu cuerpo?",
+      "peekMusclesNote": "Cuántas series hace cada músculo por semana.",
+      "peekWeight": "¿Hacia dónde va tu peso?",
+      "peekWeightNote": "Anota tu peso de hoy y síguelo desde aquí.",
+      "peekPhoto": "¿Notas la diferencia?",
+      "peekPhotoNote": "La foto más valiosa es la que haces antes de empezar."
     },
     "coach": {
       "name": "Coach de cámara",

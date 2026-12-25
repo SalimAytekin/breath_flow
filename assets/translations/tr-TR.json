@@ -1871,8 +1871,8 @@
       "breathMinutes": "dakika nefes",
       "recent": "Son seanslar",
       "allHistory": "Tümünü gör",
-      "startTitle": "Gelişimin burada görünecek",
-      "startBody": "İlk antrenmanından sonra haftalık özetin, toplamların ve test sonuçların burada yer alır.",
+      "startTitle": "Gelişimin bugün başlıyor",
+      "startBody": "Her antrenman filizini biraz daha büyütür.",
       "weeklyGoal": "Haftalık hedefin: {} antrenman",
       "weeklyGoal1": "Haftalık hedefin: {} antrenman",
       "firstBadge": "İlk rozet: {} · {}",
@@ -1936,7 +1936,18 @@
         "glutes": "Kalça",
         "calves": "Baldır",
         "core": "Karın"
-      }
+      },
+      "peekTitle": "Neleri takip edeceksin",
+      "peekSub": "Buradaki sayılar örnek. Seninkiler ilk antrenmanınla başlar.",
+      "peekTag": "Örnek",
+      "peekStrength": "Güçleniyor musun?",
+      "peekStrengthNote": "Her hareketin ilk günden bugüne gidişi.",
+      "peekMuscles": "Bütün vücudun çalışıyor mu?",
+      "peekMusclesNote": "Her kasın haftada kaç set çalıştığı.",
+      "peekWeight": "Kilon nereye gidiyor?",
+      "peekWeightNote": "Bugünkü kilonu yaz, gidişini buradan izle.",
+      "peekPhoto": "Farkı görüyor musun?",
+      "peekPhotoNote": "En değerli fotoğraf, başlamadan önce çektiğindir."
     },
     "coach": {
       "name": "Kamera koçu",

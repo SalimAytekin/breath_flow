@@ -110,6 +110,32 @@ class WeightCard extends StatelessWidget {
   }
 }
 
+/// Henüz kilo yazmamış kişiye örnek gidiş: sayı ve tarih yazmaz.
+class WeightSketch extends StatelessWidget {
+  final bool up;
+  const WeightSketch({super.key, this.up = false});
+
+  static const _swing = [0.0, 0.5, -0.4, 0.3, -0.2, 0.6, -0.5, 0.1, 0.4, -0.3, 0.2, -0.4, 0.5, 0.0];
+
+  @override
+  Widget build(BuildContext context) {
+    final start = DateTime(2026), side = up ? 1 : -1;
+    final log = [for (final (i, s) in _swing.indexed) (start.add(Duration(days: 4 * i)), 80 + side * 0.3 * i + s)];
+    return CustomPaint(
+      painter: _WeightPainter(
+        log: log,
+        trend: weightTrend(log),
+        goal: null,
+        goalLabel: '',
+        first: '',
+        last: '',
+        label: GlassType.soft.copyWith(fontSize: 1),
+        scaler: TextScaler.noScaling,
+      ),
+    );
+  }
+}
+
 class _WeightPainter extends CustomPainter {
   final List<(DateTime, double)> log;
   final List<double> trend;

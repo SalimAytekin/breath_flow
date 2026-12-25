@@ -23,13 +23,14 @@ import 'muscle_grid.dart';
 import 'photos/photos_screen.dart';
 import 'progress_growth.dart';
 import 'progress_meadow.dart';
+import 'progress_preview.dart';
 import 'session_detail.dart';
 import 'weight_card.dart';
 
 /// İlerleme, sırasıyla dört soruya cevap verir: güçleniyor muyum (en çok gelişen
 /// hareket ve hareketler), düzenli miyim (çayır), bütün vücudum çalışıyor mu
-/// (kaslar), kilom nereye gidiyor. Yeni kullanıcı boş panolar yerine henüz
-/// ekilmemiş çayırı ve ilk adımı görür. Takvim, filtreler, haftalık enerji ve tüm
+/// (kaslar), kilom nereye gidiyor. Yeni kullanıcı boş panolar yerine filizi, ilk
+/// adımı ve neleri takip edeceğini örnekleriyle görür ([ProgressPreview]). Takvim, filtreler, haftalık enerji ve tüm
 /// geçmiş [HistoryScreen]'de. (docs/design/EVENLY_GLASS.md)
 class ProgressTab extends StatelessWidget {
   const ProgressTab({super.key});
@@ -157,9 +158,9 @@ class ProgressTab extends StatelessWidget {
                       ProgressSprout(breaths: progress.mindSessions),
                       page(ProgressFirstStep(due: due), top: 4),
                       if (progress.mindSessions > 0) ...[GlassSection('ev.progress.breathTitle'.tr()), page(ProgressTotals(progress: progress))],
-                      // Karşılaştırmanın ilk hali, antrenmana başlamadan çekilendir.
-                      page(const GlassGroup(dividerInset: 18, children: [PhotosRow()]), top: GlassSpace.section),
                       ...recent(),
+                      GlassSection('ev.progress.peekTitle'.tr(), subtitle: 'ev.progress.peekSub'.tr()),
+                      page(const ProgressPreview()),
                     ],
               ),
             ),
@@ -211,7 +212,7 @@ class ProgressFirstStep extends StatelessWidget {
         const SizedBox(height: 8),
         Text('ev.progress.startBody'.tr(), style: GlassType.body),
         const SizedBox(height: 16),
-        MeadowLegend(goal: context.read<BodyProfile>().daysPerWeek),
+        MeadowLegend.goalLine(context.read<BodyProfile>().daysPerWeek),
         const SizedBox(height: 20),
         GlassButton(
           (journey ? 'ev.progress.openNext' : 'ev.progress.pickProgram').tr(),

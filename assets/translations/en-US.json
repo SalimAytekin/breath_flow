@@ -1866,8 +1866,8 @@
       "breathMinutes": "breathing minutes",
       "recent": "Recent sessions",
       "allHistory": "See all",
-      "startTitle": "Your progress will appear here",
-      "startBody": "After your first workout, your weekly summary, totals and test results appear here.",
+      "startTitle": "Your progress starts today",
+      "startBody": "Every workout helps your seedling grow.",
       "weeklyGoal": "Your weekly goal: {} workouts",
       "weeklyGoal1": "Your weekly goal: {} workout",
       "firstBadge": "First badge: {} · {}",
@@ -1931,7 +1931,18 @@
         "glutes": "Glutes",
         "calves": "Calves",
         "core": "Core"
-      }
+      },
+      "peekTitle": "What you'll track",
+      "peekSub": "These numbers are examples. Yours start with your first workout.",
+      "peekTag": "Example",
+      "peekStrength": "Are you getting stronger?",
+      "peekStrengthNote": "How each exercise changes from day one to today.",
+      "peekMuscles": "Is your whole body working?",
+      "peekMusclesNote": "How many sets each muscle gets in a week.",
+      "peekWeight": "Where is your weight heading?",
+      "peekWeightNote": "Write down today's weight and follow it from here.",
+      "peekPhoto": "Can you see the difference?",
+      "peekPhotoNote": "The most valuable photo is the one you take before you start."
     },
     "coach": {
       "name": "Camera coach",
