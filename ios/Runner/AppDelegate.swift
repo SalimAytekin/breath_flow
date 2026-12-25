@@ -11,6 +11,9 @@ import UIKit
 
     /// Evenly AI koçu: kamera + poz köprüsü (Android'deki EvenlyPoseCamera karşılığı).
     private var evenlyPose: EvenlyPoseCamera?
+
+    /// Gelişim fotoğrafı: ayrı kamera, poz algılama yok.
+    private var evenlyPhoto: EvenlyPhotoCamera?
     
     override func application(
         _ application: UIApplication,
@@ -29,6 +32,13 @@ import UIKit
         evenlyPose = pose
         if let registrar = self.registrar(forPlugin: "EvenlyPosePreview") {
             registrar.register(EvenlyPosePreviewFactory(camera: pose), withId: EvenlyPoseCamera.previewViewType)
+        }
+
+        // Gelişim fotoğrafı: ayrı kamera, dosya yalnız telefonda
+        let photo = EvenlyPhotoCamera(messenger: binaryMessenger)
+        evenlyPhoto = photo
+        if let registrar = self.registrar(forPlugin: "EvenlyPhotoPreview") {
+            registrar.register(EvenlyPhotoPreviewFactory(camera: photo), withId: EvenlyPhotoCamera.previewViewType)
         }
         
         // Cihaz-içi hassas veri klasörünü iCloud/bilgisayar yedeğinden hariç tutar.

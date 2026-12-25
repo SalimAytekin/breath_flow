@@ -11,6 +11,8 @@ import io.flutter.plugin.common.MethodChannel
 
 import com.breathflow.app.java.exercise_coaching.ExerciseCoachProcessor
 import com.breathflow.app.java.exercise_coaching.ExerciseCoachingActivity
+import com.breathflow.app.evenly.EvenlyPhotoCamera
+import com.breathflow.app.evenly.EvenlyPhotoPreviewFactory
 import com.breathflow.app.evenly.EvenlyPoseCamera
 import com.breathflow.app.evenly.SoundService
 
@@ -22,6 +24,7 @@ class MainActivity : FlutterActivity() {
 
     private var exerciseCoachProcessor: ExerciseCoachProcessor? = null
     private var evenlyPoseCamera: EvenlyPoseCamera? = null
+    private var evenlyPhotoCamera: EvenlyPhotoCamera? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Uçtan uca ekran Android 15 öncesinde de (Play önerisi). Sistem
@@ -43,6 +46,14 @@ class MainActivity : FlutterActivity() {
         flutterEngine.platformViewsController.registry.registerViewFactory(
             com.breathflow.app.evenly.EvenlyPosePreviewFactory.VIEW_TYPE,
             com.breathflow.app.evenly.EvenlyPosePreviewFactory(poseCamera)
+        )
+
+        // Gelişim fotoğrafı: ayrı kamera, poz algılama yok, dosya yalnız telefonda
+        val photoCamera = EvenlyPhotoCamera(this, this, flutterEngine.dartExecutor.binaryMessenger)
+        evenlyPhotoCamera = photoCamera
+        flutterEngine.platformViewsController.registry.registerViewFactory(
+            EvenlyPhotoPreviewFactory.VIEW_TYPE,
+            EvenlyPhotoPreviewFactory(photoCamera)
         )
 
         // Uyku ve ortam sesleri: ses çalarken uygulamayı arka planda ayakta tutar
@@ -149,6 +160,8 @@ class MainActivity : FlutterActivity() {
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         evenlyPoseCamera?.dispose()
         evenlyPoseCamera = null
+        evenlyPhotoCamera?.stop()
+        evenlyPhotoCamera = null
         SoundService.onStopRequested = null
         SoundService.stop(this)
         super.cleanUpFlutterEngine(flutterEngine)

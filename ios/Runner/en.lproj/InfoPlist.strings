@@ -1,2 +1,2 @@
 /* iOS izin pencerelerindeki açıklamalar */
-"NSCameraUsageDescription" = "Evenly's camera coach uses the camera to analyse your movement on your device during exercise, count your reps and give form tips. Video is not recorded and never leaves your device.";
+"NSCameraUsageDescription" = "Evenly's camera coach uses the camera to analyse your movement on your device during exercise, count your reps and give form tips; this video is not recorded and never leaves your device. You can also take progress photos if you like; they stay only on this phone.";

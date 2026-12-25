@@ -1,2 +1,2 @@
 /* iOS izin pencerelerindeki açıklamalar */
-"NSCameraUsageDescription" = "Evenly kamera koçu, egzersiz sırasında hareketini cihazında analiz ederek tekrarlarını saymak ve form ipuçları vermek için kamerayı kullanır. Görüntü kaydedilmez ve cihazdan gönderilmez.";
+"NSCameraUsageDescription" = "Evenly kamera koçu, egzersiz sırasında hareketini cihazında analiz ederek tekrarlarını saymak ve form ipuçları vermek için kamerayı kullanır; bu görüntü kaydedilmez ve cihazdan gönderilmez. İstersen gelişim fotoğrafı da çekebilirsin; fotoğrafların yalnızca bu telefonda kalır.";

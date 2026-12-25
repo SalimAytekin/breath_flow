@@ -36,7 +36,7 @@
 		<key>LSRequiresIPhoneOS</key>
 		<true/>
 		<key>NSCameraUsageDescription</key>
-		<string>Evenly kamera koçu, egzersiz sırasında hareketini cihazında analiz ederek tekrarlarını saymak ve form ipuçları vermek için kamerayı kullanır. Görüntü kaydedilmez ve cihazdan gönderilmez.</string>
+		<string>Evenly kamera koçu, egzersiz sırasında hareketini cihazında analiz ederek tekrarlarını saymak ve form ipuçları vermek için kamerayı kullanır; bu görüntü kaydedilmez ve cihazdan gönderilmez. İstersen gelişim fotoğrafı da çekebilirsin; fotoğrafların yalnızca bu telefonda kalır.</string>
 		<key>UIApplicationSupportsIndirectInputEvents</key>
 		<true/>
 		<key>UIBackgroundModes</key>

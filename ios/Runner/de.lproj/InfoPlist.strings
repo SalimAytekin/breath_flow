@@ -1,2 +1,2 @@
 /* iOS izin pencerelerindeki açıklamalar */
-"NSCameraUsageDescription" = "Der Kamera-Coach von Evenly nutzt die Kamera, um deine Bewegung beim Training auf deinem Gerät zu analysieren, Wiederholungen zu zählen und Tipps zur Ausführung zu geben. Das Bild wird nicht aufgezeichnet und verlässt dein Gerät nicht.";
+"NSCameraUsageDescription" = "Der Kamera-Coach von Evenly nutzt die Kamera, um deine Bewegung beim Training auf deinem Gerät zu analysieren, Wiederholungen zu zählen und Tipps zur Ausführung zu geben; dieses Bild wird nicht aufgezeichnet und verlässt dein Gerät nicht. Auf Wunsch kannst du auch Fortschrittsfotos machen; sie bleiben nur auf diesem Handy.";
