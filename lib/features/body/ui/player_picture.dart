@@ -70,6 +70,12 @@ class PlayerPicture extends StatefulWidget {
     return _maxWidth(f, width) * (f.height / aspect + _above + _below);
   }
 
+  /// [box] içinde duran ilk pozun en üst noktası: üstündeki yazı kişinin başına değmesin.
+  static double stillTop(String id, Size box) {
+    final r = place(id, box);
+    return r.top + (playerPictureFirstTop[id] ?? 0) / 1000 * r.height;
+  }
+
   /// [box] içinde fotoğrafın yeri. Kişi hep kutunun içindedir; taşan yalnız boş zemindir.
   static Rect place(String id, Size box) {
     final f = figureFraction(id);

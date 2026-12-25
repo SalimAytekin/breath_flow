@@ -152,7 +152,7 @@ def write(table):
         for ex, ts in table.items():
             out.write(f"  '{ex}': [{', '.join(f'({round(s * 1000)}, {round(a * 1000)}, {round(g * 1000)})' for s, a, g in ts)}],\n")
         out.write("};\n")
-    box = {}
+    box, first = {}, {}
     for p in sorted(glob.glob(f"{MSK}/*.webp")):
         n = os.path.basename(p)[:-5]
         m = cv2.morphologyEx(mask(n, 100).astype(np.uint8), cv2.MORPH_OPEN, np.ones((3, 3)))  # exercise_masks.py ile aynı eşik
@@ -162,6 +162,8 @@ def write(table):
         fr = frames_of(k)
         t = table[k][fr.index(n)] if k in table and n in fr else None
         b = place([xs[0] / w, ys[0] / h, (xs[-1] + 1) / w, (ys[-1] + 1) / h], t)
+        if n == k:
+            first[k] = b[1]
         o = box.get(k, [1, 1, 0, 0])
         box[k] = [min(o[0], b[0]), min(o[1], b[1]), max(o[2], b[2]), max(o[3], b[3])]
     with open(BOUNDS, "w", encoding="utf-8") as out:
@@ -170,6 +172,11 @@ def write(table):
         out.write("const playerPictureBounds = <String, (int, int, int, int)>{\n")
         for k, b in box.items():
             out.write(f"  '{k}': ({', '.join(str(round(v * 1000)) for v in b)}),\n")
+        out.write("};\n\n")
+        out.write("/// İlk pozda en üst nokta (baş, el ya da ekipman; binde). Duran fotoğraf buna göre yerleşir.\n")
+        out.write("const playerPictureFirstTop = <String, int>{\n")
+        for k, v in first.items():
+            out.write(f"  '{k}': {round(v * 1000)},\n")
         out.write("};\n")
 
 

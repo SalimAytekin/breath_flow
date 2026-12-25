@@ -418,6 +418,7 @@ void main() {
       final frames = EvenlyAssets.exerciseFrames(e.id);
       expect(frames, isNotEmpty, reason: e.id);
       expect(playerPictureBounds[e.id], isNotNull, reason: e.id);
+      expect(playerPictureFirstTop[e.id], isNotNull, reason: e.id);
       for (final f in frames) {
         expect(EvenlyAssets.has(EvenlyAssets.exerciseMask(f)), isTrue, reason: 'maske yok: $f (tool/exercise_masks.py)');
       }
