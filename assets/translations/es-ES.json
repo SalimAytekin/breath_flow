@@ -1169,7 +1169,7 @@
   "triggerSubscriptionExpiredAction": "Renovar suscripción",
   "ev": {
     "brand": {
-      "tagline": "No solo entrenes. Muévete mejor.",
+      "tagline": "Ponte fuerte, gana energía y siéntete bien.",
       "sub": "Tu entrenador inteligente de movimiento, diseñado por un fisioterapeuta."
     },
     "nav": {
@@ -1277,18 +1277,19 @@
     },
     "body": {
       "breathInMind": "En Mind",
-      "title": "Muévete mejor",
+      "title": "Tu versión más fuerte",
       "byGoal": "Programas por objetivo",
       "quick": "Sesiones cortas",
       "categories": "Biblioteca de ejercicios",
       "librarySub": "Descubre un ejercicio, pruébalo y guárdalo",
-      "morePrograms": "Programas de entrenamiento",
-      "moreSub": "Junto a tu recorrido o durante una pausa",
+      "morePrograms": "Programas listos",
+      "moreSub": "Planes de 3 a 6 semanas con un objetivo claro. Puedes hacerlos junto a tu plan personal.",
       "favorites": "Tus ejercicios favoritos",
       "allExercises": "Todos ({})",
       "noPrograms": "No hay programas para este objetivo.",
       "weightNote": "El cambio de peso depende de muchos factores, como la alimentación, el sueño y la actividad diaria; Evenly no garantiza un resultado concreto.",
-      "regions": "Por zona del cuerpo"
+      "regions": "Por zona del cuerpo",
+      "moreSubSolo": "Planes de 3 a 6 semanas con un objetivo claro."
     },
     "sound": {
       "showControls": "Mostrar controles",
@@ -1311,7 +1312,6 @@
       "timerOff": "Desactivado",
       "timerLeft": "Se detiene en {}",
       "open": "Abrir",
-      "mixSounds2": "Mezclar sonidos",
       "saveMix": "Guardar mezcla",
       "saveMixTitle": "Ponle nombre a tu mezcla",
       "saveMixHint": "p. ej. Lluvia de noche",
@@ -1391,7 +1391,8 @@
       "movesN": "{} ejercicios",
       "nextUp": "Tu próximo entrenamiento",
       "keepsWeek": "Sigues en la semana {}; tus resultados y pesos se conservan.",
-      "restarts": "Tu objetivo principal cambió: tu recorrido empezará en la semana 1. Tu historial se conserva."
+      "restarts": "Tu objetivo principal cambió: tu recorrido empezará en la semana 1. Tu historial se conserva.",
+      "healthLink": "¿Tienes alguna enfermedad, un embarazo o una operación reciente? Dínoslo y ajustamos tu plan."
     },
     "pref": {
       "noJumping": "Sin saltos",
@@ -1536,8 +1537,6 @@
       "lockedInfo": "La versión gratuita incluye una sesión propia. Esta no se ha borrado; Premium la desbloquea de nuevo.",
       "makeActive": "Usar como mi sesión gratuita",
       "makeActiveSub": "Puedes cambiarla una vez por semana",
-      "freeNote1": "La versión gratuita incluye 1 sesión propia; más con Premium.",
-      "freeNote": "La versión gratuita incluye {} sesiones propias; más con Premium.",
       "setsLabel": "Series",
       "repsLabel": "Rep.",
       "repsSide": "Por lado",
@@ -1741,7 +1740,7 @@
       "daysMax": "Máximo 6 días; descansar un día es parte del progreso",
       "daysHintMuscle": "Para ganar músculo, 3–4 días por semana es un buen rango; cada grupo muscular trabaja al menos dos veces por semana.",
       "eqTitle": "¿Qué tienes en casa?",
-      "eqSub": "Damos por hecho que tienes pared y suelo.",
+      "eqSub": "No preguntamos por la pared ni el suelo: eso lo hay en todas las casas 🙂",
       "previewLabel": "Tu plan",
       "previewDays": "{} días por semana",
       "previewDays1": "{} día por semana",
@@ -1749,10 +1748,6 @@
       "previewGear1": "{} accesorio",
       "prefTitle": "Tus preferencias de movimiento",
       "prefSub": "Opcional. Adaptamos los ejercicios a lo que elijas.",
-      "safetyTitle": "Antes de empezar",
-      "safety1": "Para si sientes dolor, dolor en el pecho o mareo.",
-      "safety2": "Si tienes un problema de salud, una cirugía reciente o estás embarazada, consulta antes con tu médico.",
-      "safety3": "Evenly no ofrece consejo médico ni sustituye un tratamiento.",
       "readyTitle": "Tu plan está listo",
       "readySub": "Esta es nuestra propuesta según tus respuestas. Puedes cambiarla cuando quieras.",
       "recommended": "Recomendado para ti",
@@ -1772,9 +1767,11 @@
       "goalsSubEdit": "Elige hasta 3 objetivos. El primero será tu prioridad.",
       "daysCount": "¿Cuántos días a la semana quieres entrenar?",
       "daysSuggest": "Días sugeridos: {}. Puedes cambiarlos después.",
-      "moreBelow": "Más preguntas abajo",
       "updatedTitle": "Tu plan actualizado",
-      "saveEdit": "Guardar cambios"
+      "saveEdit": "Guardar cambios",
+      "bodyTitle": "Cuéntanos un poco de ti",
+      "bodySub": "Así calculamos las calorías y tu objetivo de peso a tu medida. Puedes saltarlo ahora y añadirlo luego en tu perfil.",
+      "bodySkip": "Saltar por ahora"
     },
     "today": {
       "morning": "Buenos días",
@@ -1853,8 +1850,8 @@
       "breathMinutes": "minutos de respiración",
       "recent": "Sesiones recientes",
       "allHistory": "Ver todo",
-      "startTitle": "Tu progreso empieza hoy",
-      "startBody": "Cada entrenamiento hace crecer un poco más tu brote.",
+      "startTitle": "Tu primer entrenamiento trabaja estos músculos",
+      "startBody": "Toca un músculo para ver su nombre, qué hace y los ejercicios que lo trabajan.",
       "weeklyGoal": "Tu objetivo semanal: {} entrenamientos",
       "weeklyGoal1": "Tu objetivo semanal: {} entrenamiento",
       "firstBadge": "Primera insignia: {} · {}",
@@ -1919,17 +1916,18 @@
         "calves": "Gemelos",
         "core": "Abdomen"
       },
-      "peekTitle": "Lo que vas a seguir",
-      "peekSub": "Los números son ejemplos. Los tuyos empiezan con tu primer entrenamiento.",
+      "peekTitle": "Aquí, en unas semanas",
+      "peekSub": "A medida que entrenas, estas tarjetas se llenan con tus resultados.",
       "peekTag": "Ejemplo",
-      "peekStrength": "¿Te estás haciendo más fuerte?",
-      "peekStrengthNote": "Cómo cambia cada ejercicio desde el primer día.",
-      "peekMuscles": "¿Trabaja todo tu cuerpo?",
-      "peekMusclesNote": "Cuántas series hace cada músculo por semana.",
-      "peekWeight": "¿Hacia dónde va tu peso?",
+      "peekStrength": "Verás cuánto más fuerte te haces",
+      "peekStrengthNote": "Ejemplo: {}",
+      "peekWeight": "Verás hacia dónde va tu peso",
       "peekWeightNote": "Anota tu peso de hoy y síguelo desde aquí.",
-      "peekPhoto": "¿Notas la diferencia?",
-      "peekPhotoNote": "La foto más valiosa es la que haces antes de empezar."
+      "peekPhoto": "Verás el cambio en tu cuerpo",
+      "peekPhotoNote": "La foto más valiosa es la que haces antes de empezar.",
+      "startPick": "¿Qué músculo quieres fortalecer?",
+      "peekFrom": "Primer día",
+      "peekTo": "Semana 8"
     },
     "coach": {
       "name": "Coach de cámara",
@@ -2136,15 +2134,15 @@
       }
     },
     "need": {
-      "calm": "Calmarme",
+      "calm": "Cálmate",
       "calmSub": "Suelta la tensión con exhalaciones largas",
-      "focus": "Concentrarme",
+      "focus": "Concéntrate",
       "focusSub": "Centra la mente con un ritmo constante",
-      "energy": "Activarme",
+      "energy": "Recarga energía",
       "energySub": "Una respiración corta y estimulante",
-      "clear": "Despejar la mente",
+      "clear": "Despeja la mente",
       "clearSub": "Frena los pensamientos con respiración cuadrada",
-      "sleep": "Conciliar el sueño",
+      "sleep": "Duerme mejor",
       "sleepSub": "Prepara el cuerpo para dormir con un ritmo lento"
     },
     "fav": {
@@ -2862,7 +2860,8 @@
       "ownTitle": "Tus mancuernas",
       "ownSub": "Peso de una mancuerna. Si son ajustables, elige los pesos que puedes montar.",
       "ownOther": "Otro peso",
-      "ownAdd": "Añadir"
+      "ownAdd": "Añadir",
+      "ownSkip": "No lo sé, lo añado luego"
     },
     "screen": {
       "title": "Control de salud rápido",
@@ -3016,7 +3015,7 @@
     },
     "bodyInfo": {
       "title": "Tus datos corporales",
-      "sub": "Opcional. Se usa para estimar las calorías y para tu objetivo de peso; lo que no indiques no se guarda.",
+      "sub": "Opcional. Con estos datos calculamos tus calorías y tu objetivo de peso.",
       "empty": "Sin indicar"
     },
     "style": {
@@ -3077,6 +3076,33 @@
       "ghost": "Última",
       "ghostShow": "Mostrar la última foto",
       "ghostHide": "Ocultar la última foto"
+    },
+    "readyMix": {
+      "title": "Mezclas listas",
+      "sub": "Toca y escucha. Luego ajusta cada sonido a tu gusto.",
+      "own": "Crea la tuya",
+      "rainyCafe": "Café lluvioso",
+      "campNight": "Noche de campamento",
+      "forestStream": "Arroyo del bosque",
+      "stormTent": "Tormenta en la tienda",
+      "seaPiano": "Mar y piano",
+      "nightTrain": "Tren nocturno con lluvia",
+      "deepCalm": "Calma profunda"
+    },
+    "muscleInfo": {
+      "moves": "Ejercicios para esta zona",
+      "sets": "Unas {} series por semana de media",
+      "sets1": "Alrededor de {} serie por semana de media",
+      "chest": "El músculo principal para empujar. Lleva el brazo hacia delante y hacia dentro. Trabaja en las flexiones y al empujar una puerta pesada.",
+      "back": "Los músculos principales para tirar. Llevan el brazo hacia abajo y atrás y juntan los omóplatos.",
+      "shoulders": "Levantan el brazo hacia delante y hacia el lado. Trabajan al poner algo en un estante alto.",
+      "biceps": "Dobla el codo y gira la palma hacia arriba. Trabaja al tirar de algo hacia ti o al levantar una bolsa.",
+      "triceps": "Estira el codo y es el músculo más grande del brazo. Trabaja en las flexiones y al impulsarte hacia arriba.",
+      "quads": "Estiran la rodilla. Trabajan al levantarte de una silla y al subir escaleras.",
+      "hamstrings": "Doblan la rodilla y llevan la pierna hacia atrás. Trabajan al correr y al levantar algo del suelo.",
+      "glutes": "Llevan la pierna hacia atrás y hacia el lado. Te elevan al ponerte de pie y mantienen la pelvis nivelada sobre una pierna.",
+      "calves": "Levantan el talón del suelo. Te impulsan al caminar, correr y saltar.",
+      "core": "Mantiene el tronco firme, lo inclina y lo gira. Trabaja al levantar y cargar cosas."
     }
   },
   "authEmailAlreadyInUse": "Este correo ya está en uso.",

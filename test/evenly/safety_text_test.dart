@@ -66,7 +66,8 @@ void main() {
       const chest = {'tr': 'göğüs ağrısı', 'en': 'chest pain', 'de': 'brustschmerzen', 'es': 'dolor en el pecho'};
       const dizzy = {'tr': 'baş dönmesi', 'en': 'dizziness', 'de': 'schwindel', 'es': 'mareo'};
       final c = l.languageCode;
-      for (final s in [d['onb']['safety1'], d['safety']['s1'], d['pain']['redFlags']]) {
+      // Tanışmada uyarı yok (2026-12-26 kararı): bilgi Güvenlik ekranında ve ağrı panelinde.
+      for (final s in [d['safety']['s1'], d['pain']['redFlags']]) {
         expect('$s'.toLowerCase(), allOf(contains(chest[c]!), contains(dizzy[c]!)));
       }
       const promise = {'tr': 'güvenli|sağlıklı', 'en': 'safe|healthy', 'de': r'sicher|gesund', 'es': 'segur|sano'};

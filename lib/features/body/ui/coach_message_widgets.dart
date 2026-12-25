@@ -306,7 +306,7 @@ class _JourneyReminderTileState extends State<JourneyReminderTile> {
               ],
             ),
           ),
-          Switch(value: p.on, activeColor: EvenlyColors.move, onChanged: _busy ? null : (v) => _apply(p.copyWith(on: v))),
+          Switch(value: p.on, onChanged: _busy ? null : (v) => _apply(p.copyWith(on: v))),
         ],
       ),
     );

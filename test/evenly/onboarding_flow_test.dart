@@ -24,7 +24,7 @@ void main() {
   setUpAll(uxSetUpAll);
 
   for (final size in const [Size(320, 640), Size(412, 915)]) {
-    testWidgets('${size.width.toInt()}: geri dönünce cevaplar durur, sağlık soruları eksiksiz', (t) async {
+    testWidgets('${size.width.toInt()}: geri dönünce cevaplar durur, ölçü adımı atlanabilir, sağlık isteğe bağlı', (t) async {
       await pumpOnboarding(t, profile: BodyProfile(), progress: BodyProgress(persist: false), size: size);
       expect(find.text('ev.onb.hello'.tr()), findsOneWidget);
       expect(find.text('ev.onb.helloSub'.tr()), findsOneWidget);
@@ -50,25 +50,13 @@ void main() {
       await nextOnb(t);
       expect(find.text('ev.onb.eqTitle'.tr()), findsOneWidget);
       await nextOnb(t);
-      expect(find.text('ev.onb.safetyTitle'.tr()), findsOneWidget, reason: 'vücut ölçüleri sorulmaz');
-
-      // Soruların sonu görülmeden onay açılmaz.
-      final below = find.text('ev.screen.q.${ScreeningQ.pregnancySurgery.name}'.tr());
-      if (below.evaluate().isEmpty || t.getBottomLeft(below).dy > size.height - 90) {
-        expect(mainButton(t).onPressed, isNull, reason: 'görülmeyen soru hayır sayılmaz');
-      }
-      for (final q in ScreeningQ.values) {
-        final f = find.text('ev.screen.q.${q.name}'.tr());
-        await t.scrollUntilVisible(f, 120, scrollable: find.byType(Scrollable).last);
-        expect(f, findsOneWidget);
-      }
-      await seeAllHealthQuestions(t);
-      expect(mainButton(t).onPressed, isNotNull);
-      expect(mainButton(t).label, 'ev.screen.none'.tr());
-      await pickOnb(t, 'ev.screen.q.${ScreeningQ.pregnancySurgery.name}');
-      expect(mainButton(t).label, 'ev.screen.done'.tr());
+      // Vücut ölçüleri isteğe bağlı: boş bırakıp geçilir.
+      expect(find.text('ev.onb.bodyTitle'.tr()), findsOneWidget);
+      expect(mainButton(t).label, 'ev.onb.bodySkip'.tr());
       await nextOnb(t);
+      // Sağlık soruları yolda çıkmaz; plan ekranında sakin bir bağlantıdır.
       expect(find.text('ev.onb.readyTitle'.tr()), findsOneWidget);
+      expect(find.text('ev.screen.q.${ScreeningQ.pregnancySurgery.name}'.tr()), findsNothing);
       final full = find.text('ev.plan.full'.tr());
       expect(t.getBottomLeft(full).dy, lessThanOrEqualTo(size.height), reason: 'düğmeler hep ekranda');
       expect(t.takeException(), isNull);
@@ -100,6 +88,34 @@ void main() {
     await t.tap(find.text('ev.screen.none'.tr()));
     await _settle(t);
     expect(got, ScreeningResult.clear);
+  });
+
+  testWidgets('dambıl seçilip kilo girilmeden geçilmez: kilolar sorulur, "sonra" da bir cevaptır', (t) async {
+    final profile = BodyProfile();
+    await pumpOnboarding(t, profile: profile, progress: BodyProgress(persist: false));
+    await nextOnb(t);
+    await pickOnb(t, 'ev.goal.buildMuscle');
+    await nextOnb(t);
+    await pickOnb(t, 'ev.exp.returning');
+    await pickOnb(t, 'ev.onb.active1');
+    await nextOnb(t);
+    await nextOnb(t);
+    await pickOnb(t, 'ev.eq.dumbbell');
+    await nextOnb(t);
+    expect(find.text('ev.load.ownSkip'.tr()), findsOneWidget);
+    // Pencere seçimsiz kapanırsa adım değişmez.
+    await t.tapAt(const Offset(200, 5));
+    await settleOnb(t);
+    expect(find.text('ev.onb.eqTitle'.tr()), findsOneWidget);
+    // Tek dokunuşla hepsi.
+    await nextOnb(t);
+    await t.tap(find.text('ev.common.all'.tr()));
+    await settleOnb(t);
+    expect(find.text('ev.load.ownSkip'.tr()), findsNothing);
+    await t.tap(find.byType(EvButton).last);
+    await settleOnb(t);
+    expect(find.text('ev.onb.bodyTitle'.tr()), findsOneWidget);
+    await closeOnb(t);
   });
 
   testWidgets('ilk kurulumda en fazla iki hedef; plan düzenlerken üçüncü eklenir', (t) async {

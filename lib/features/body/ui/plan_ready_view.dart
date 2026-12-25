@@ -126,7 +126,10 @@ class PlanReadyData {
 /// plandaki karşılığı. Düğmeler sayfanın altında ([EvPage.bottom]).
 class PlanReadyView extends StatelessWidget {
   final PlanReadyData data;
-  const PlanReadyView({super.key, required this.data});
+
+  /// Sağlık durumunu bildirmek isteyenin girişi (isteğe bağlı kısa kontrol).
+  final VoidCallback? onHealth;
+  const PlanReadyView({super.key, required this.data, this.onHealth});
 
   @override
   Widget build(BuildContext context) {
@@ -185,6 +188,7 @@ class PlanReadyView extends StatelessWidget {
           for (final r in d.reasons) Padding(padding: page, child: _reason(context, r)),
         ],
         if (d.index == 0) ...[const SizedBox(height: 28), Padding(padding: page, child: _measure())],
+        if (onHealth case final ask?) ...[const SizedBox(height: 22), Padding(padding: page, child: _HealthLink(onTap: ask))],
       ],
     );
   }
@@ -263,6 +267,32 @@ class PlanReadyView extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Sakin tek satır: soruları yalnız isteyen açar.
+class _HealthLink extends StatelessWidget {
+  final VoidCallback onTap;
+  const _HealthLink({required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    button: true,
+    child: GlassTouch(
+      borderRadius: BorderRadius.circular(16),
+      onTap: onTap,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        child: Row(
+          children: [
+            const Icon(Icons.favorite_border_rounded, color: GlassColors.textSoft, size: 22),
+            const SizedBox(width: 14),
+            Expanded(child: Text('ev.plan.healthLink'.tr(), style: GlassType.soft)),
+            const Icon(Icons.chevron_right_rounded, color: GlassColors.textSoft, size: 22),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 class _Blocked extends StatelessWidget {

@@ -467,7 +467,8 @@ class EvPage extends StatelessWidget {
         ),
       ),
     );
-    final content = bottom == null ? child : Stack(children: [Positioned.fill(child: child), fade(false, 28, 0.9)]);
+    // Alt düğme yoksa liste sistemin gezinme çubuğunun altında bitmez.
+    final content = bottom == null ? SafeArea(top: false, left: false, right: false, child: child) : Stack(children: [Positioned.fill(child: child), fade(false, 28, 0.9)]);
     final body =
         behindBar
             ? _BehindBar(

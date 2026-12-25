@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../evenly/glass/evenly_glass.dart';
+import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/ev_sheet.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
@@ -65,6 +66,14 @@ class _DumbbellFormState extends State<_DumbbellForm> {
     });
   }
 
+  /// Tek dokunuşla çok kilo: hepsi seçiliyse geri kaldırır.
+  void _toggleAll(Iterable<double> v) {
+    HapticFeedback.selectionClick();
+    setState(() => _on.containsAll(v) ? _on.removeAll(v.toList()) : _on.addAll(v));
+  }
+
+  Widget _quick(String label, List<double> v) => EvChip(label, icon: Icons.done_all_rounded, selected: _on.containsAll(v), onTap: () => _toggleAll(v));
+
   @override
   void dispose() {
     _other.dispose();
@@ -77,6 +86,16 @@ class _DumbbellFormState extends State<_DumbbellForm> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [
+            _quick('ev.common.all'.tr(), _all.toList()),
+            for (final top in const [5.0, 10.0])
+              _quick('1–${kgLabel(top, widget.lang)}', [for (final kg in commonDumbbells) if (kg <= top) kg]),
+          ],
+        ),
+        const Padding(padding: EdgeInsets.symmetric(vertical: 14), child: Divider(height: 1, color: EvenlyColors.line)),
         Wrap(
           spacing: 8,
           runSpacing: 8,
@@ -120,6 +139,7 @@ class _DumbbellFormState extends State<_DumbbellForm> {
             Navigator.of(context).pop([..._on, if (typed != null) typed]..sort());
           },
         ),
+        if (_on.isEmpty && _typed == null) EvTextButton('ev.load.ownSkip'.tr(), onPressed: () => Navigator.of(context).pop(<double>[])),
       ],
     ),
   );

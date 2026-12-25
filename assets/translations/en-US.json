@@ -1182,7 +1182,7 @@
   "triggerSubscriptionExpiredAction": "Renew Subscription",
   "ev": {
     "brand": {
-      "tagline": "Don't just exercise. Move better.",
+      "tagline": "Get stronger, have more energy, feel good.",
       "sub": "Your intelligent movement coach, designed by a physiotherapist."
     },
     "nav": {
@@ -1290,18 +1290,19 @@
     },
     "body": {
       "breathInMind": "In Mind",
-      "title": "Move better",
+      "title": "A stronger you",
       "byGoal": "Programs by goal",
       "quick": "Short sessions",
       "categories": "Movement library",
       "librarySub": "Explore an exercise, try it on its own, save it",
-      "morePrograms": "Workout programs",
-      "moreSub": "Alongside your journey or on a break",
+      "morePrograms": "Ready-made programs",
+      "moreSub": "3–6 week plans with one clear goal. Do them alongside your personal plan.",
       "favorites": "Your favorite exercises",
       "allExercises": "All ({})",
       "noPrograms": "No programs for this goal.",
       "weightNote": "Weight change depends on many factors like nutrition, sleep and daily activity; Evenly doesn't guarantee a specific result.",
-      "regions": "By body area"
+      "regions": "By body area",
+      "moreSubSolo": "3–6 week plans with one clear goal."
     },
     "sound": {
       "showControls": "Show controls",
@@ -1324,7 +1325,6 @@
       "timerOff": "Off",
       "timerLeft": "Stops in {}",
       "open": "Open",
-      "mixSounds2": "Mix sounds",
       "saveMix": "Save mix",
       "saveMixTitle": "Name your mix",
       "saveMixHint": "e.g. Evening rain",
@@ -1404,7 +1404,8 @@
       "movesN": "{} exercises",
       "nextUp": "Your next workout",
       "keepsWeek": "You continue from week {}; your results and weights are kept.",
-      "restarts": "Your main goal changed: your journey will start from week 1. Your history stays."
+      "restarts": "Your main goal changed: your journey will start from week 1. Your history stays.",
+      "healthLink": "Do you have a health condition, a pregnancy or recent surgery? Tell us and we'll adjust your plan."
     },
     "pref": {
       "noJumping": "No jumping",
@@ -1549,8 +1550,6 @@
       "lockedInfo": "The free version includes one custom session. This one wasn't deleted; Premium unlocks it again.",
       "makeActive": "Make this my free session",
       "makeActiveSub": "You can change it once a week",
-      "freeNote1": "The free version includes 1 custom session; more with Premium.",
-      "freeNote": "The free version includes {} custom sessions; more with Premium.",
       "setsLabel": "Sets",
       "repsLabel": "Reps",
       "repsSide": "Per side",
@@ -1754,7 +1753,7 @@
       "daysMax": "Up to 6 days; a rest day is part of progress",
       "daysHintMuscle": "For building muscle, 3–4 days a week is a good range; each muscle group is trained at least twice a week.",
       "eqTitle": "What do you have?",
-      "eqSub": "We assume every home has a wall and floor.",
+      "eqSub": "We won't ask about walls and floors, every home has those 🙂",
       "previewLabel": "Your plan",
       "previewDays": "{} days a week",
       "previewDays1": "{} day a week",
@@ -1762,10 +1761,6 @@
       "previewGear1": "{} piece of equipment",
       "prefTitle": "Your movement preferences",
       "prefSub": "Optional. We'll adapt exercises to what you choose.",
-      "safetyTitle": "Before you start",
-      "safety1": "Stop if you feel pain, chest pain or dizziness.",
-      "safety2": "If you have a health condition, had recent surgery or are pregnant, check with your doctor first.",
-      "safety3": "Evenly does not give medical advice and is not a treatment.",
       "readyTitle": "Your plan is ready",
       "readySub": "Here's our suggestion based on your answers. Change it anytime.",
       "recommended": "Recommended for you",
@@ -1785,9 +1780,11 @@
       "goalsSubEdit": "Pick up to 3 goals. The first one is your priority.",
       "daysCount": "How many days a week would you like to train?",
       "daysSuggest": "Suggested days: {}. You can change them later.",
-      "moreBelow": "More questions below",
       "updatedTitle": "Your updated plan",
-      "saveEdit": "Save changes"
+      "saveEdit": "Save changes",
+      "bodyTitle": "Tell us a little about you",
+      "bodySub": "This lets us work out calories and your weight goal for you. You can skip it now and add it later in your profile.",
+      "bodySkip": "Skip for now"
     },
     "today": {
       "morning": "Good morning",
@@ -1866,8 +1863,8 @@
       "breathMinutes": "breathing minutes",
       "recent": "Recent sessions",
       "allHistory": "See all",
-      "startTitle": "Your progress starts today",
-      "startBody": "Every workout helps your seedling grow.",
+      "startTitle": "Your first workout trains these muscles",
+      "startBody": "Tap a muscle to see its name, what it does and the exercises that train it.",
       "weeklyGoal": "Your weekly goal: {} workouts",
       "weeklyGoal1": "Your weekly goal: {} workout",
       "firstBadge": "First badge: {} · {}",
@@ -1932,17 +1929,18 @@
         "calves": "Calves",
         "core": "Core"
       },
-      "peekTitle": "What you'll track",
-      "peekSub": "These numbers are examples. Yours start with your first workout.",
+      "peekTitle": "Here in a few weeks",
+      "peekSub": "As you train, these cards fill with your own results.",
       "peekTag": "Example",
-      "peekStrength": "Are you getting stronger?",
-      "peekStrengthNote": "How each exercise changes from day one to today.",
-      "peekMuscles": "Is your whole body working?",
-      "peekMusclesNote": "How many sets each muscle gets in a week.",
-      "peekWeight": "Where is your weight heading?",
+      "peekStrength": "See how much stronger you get",
+      "peekStrengthNote": "Example: {}",
+      "peekWeight": "See where your weight is heading",
       "peekWeightNote": "Write down today's weight and follow it from here.",
-      "peekPhoto": "Can you see the difference?",
-      "peekPhotoNote": "The most valuable photo is the one you take before you start."
+      "peekPhoto": "See the change in your body",
+      "peekPhotoNote": "The most valuable photo is the one you take before you start.",
+      "startPick": "Which muscle do you want to strengthen?",
+      "peekFrom": "Day one",
+      "peekTo": "Week 8"
     },
     "coach": {
       "name": "Camera coach",
@@ -2155,7 +2153,7 @@
       "focusSub": "Settle your mind with an even rhythm",
       "energy": "Get energy",
       "energySub": "A short, energizing breath",
-      "clear": "Clear my head",
+      "clear": "Clear your head",
       "clearSub": "Slow your thoughts with box breathing",
       "sleep": "Fall asleep",
       "sleepSub": "Prepare your body for sleep with a slow rhythm"
@@ -2875,7 +2873,8 @@
       "ownTitle": "Your dumbbells",
       "ownSub": "Weight of one dumbbell. If yours are adjustable, pick the weights you can set.",
       "ownOther": "Another weight",
-      "ownAdd": "Add"
+      "ownAdd": "Add",
+      "ownSkip": "I'm not sure, I'll add it later"
     },
     "screen": {
       "title": "Quick health check",
@@ -3029,7 +3028,7 @@
     },
     "bodyInfo": {
       "title": "Your body info",
-      "sub": "Optional. Used for the calorie estimate and your weight goal; anything you leave out is not saved.",
+      "sub": "Optional. Your calorie estimate and weight goal are worked out from these.",
       "empty": "Not added"
     },
     "style": {
@@ -3090,6 +3089,33 @@
       "ghost": "Last one",
       "ghostShow": "Show the last photo",
       "ghostHide": "Hide the last photo"
+    },
+    "readyMix": {
+      "title": "Ready-made mixes",
+      "sub": "Tap to play. Then adjust each sound to your liking.",
+      "own": "Make your own",
+      "rainyCafe": "Rainy café",
+      "campNight": "Camp night",
+      "forestStream": "Forest stream",
+      "stormTent": "Storm in a tent",
+      "seaPiano": "Sea and piano",
+      "nightTrain": "Night train in the rain",
+      "deepCalm": "Deep calm"
+    },
+    "muscleInfo": {
+      "moves": "Exercises for this area",
+      "sets": "About {} sets a week on average",
+      "sets1": "About {} set a week on average",
+      "chest": "The main pushing muscle. It brings your arm forward and inward. It works in push-ups and when you push a heavy door.",
+      "back": "The main pulling muscles. They draw your arm down and back and bring your shoulder blades together.",
+      "shoulders": "They lift your arm to the front and side. They work when you put something on a high shelf.",
+      "biceps": "It bends your elbow and turns your palm up. It works when you pull something toward you or lift a shopping bag.",
+      "triceps": "It straightens your elbow and is the largest muscle of the upper arm. It works in push-ups and when you push yourself up.",
+      "quads": "They straighten your knee. They work when you stand up from a chair and climb stairs.",
+      "hamstrings": "They bend your knee and move your leg back. They work when you run or lift something from the floor.",
+      "glutes": "They move your leg back and out to the side. They lift you when you stand up and keep your pelvis level on one leg.",
+      "calves": "They lift your heel off the floor. They push you forward when you walk, run and jump.",
+      "core": "It keeps your trunk steady and bends and turns it. It works when you lift and carry things."
     }
   },
   "historyLockedDesc": "The free plan shows the last 3 days. Your full history opens with Premium.",

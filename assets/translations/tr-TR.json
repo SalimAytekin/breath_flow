@@ -1187,7 +1187,7 @@
   "triggerSubscriptionExpiredAction": "Aboneliği Yenile",
   "ev": {
     "brand": {
-      "tagline": "Sadece egzersiz yapma. Daha iyi hareket et.",
+      "tagline": "Güçlen, enerjini topla, iyi hisset.",
       "sub": "Bir fizyoterapistin tasarladığı akıllı hareket koçun."
     },
     "nav": {
@@ -1295,18 +1295,19 @@
     },
     "body": {
       "breathInMind": "Mind'da",
-      "title": "Daha iyi hareket et",
+      "title": "Daha güçlü bir sen",
       "byGoal": "Hedefine göre programlar",
       "quick": "Kısa seanslar",
       "categories": "Hareket kütüphanesi",
       "librarySub": "Hareketi incele, tek başına dene, favorilerine ekle",
-      "morePrograms": "Antrenman programları",
-      "moreSub": "Yolculuğunun yanında ya da ona ara verdiğinde",
+      "morePrograms": "Hazır programlar",
+      "moreSub": "3–6 haftalık, tek bir hedefe odaklı planlar. Kişisel planının yanında yapabilirsin.",
       "favorites": "Favori hareketlerin",
       "allExercises": "Tümü ({})",
       "noPrograms": "Bu hedef için program yok.",
       "weightNote": "Kilo değişimi beslenme, uyku ve günlük hareket gibi birçok etkene bağlıdır; Evenly belirli bir sonuç garanti etmez.",
-      "regions": "Bölgeye göre"
+      "regions": "Bölgeye göre",
+      "moreSubSolo": "3–6 haftalık, tek bir hedefe odaklı planlar."
     },
     "sound": {
       "showControls": "Kontrolleri göster",
@@ -1329,7 +1330,6 @@
       "timerOff": "Kapalı",
       "timerLeft": "{} sonra kapanır",
       "open": "Aç",
-      "mixSounds2": "Sesleri karıştır",
       "saveMix": "Karışımı kaydet",
       "saveMixTitle": "Karışıma bir ad ver",
       "saveMixHint": "Örn. Akşam yağmuru",
@@ -1409,7 +1409,8 @@
       "movesN": "{} hareket",
       "nextUp": "Sıradaki antrenmanın",
       "keepsWeek": "{}. haftadan devam ediyorsun; yaptıkların ve ağırlıkların korunur.",
-      "restarts": "Ana hedefin değişti: yolculuğun 1. haftadan başlayacak. Geçmişin silinmez."
+      "restarts": "Ana hedefin değişti: yolculuğun 1. haftadan başlayacak. Geçmişin silinmez.",
+      "healthLink": "Bir rahatsızlığın, gebeliğin ya da yeni bir ameliyatın mı var? Söyle, planını ona göre ayarlayalım."
     },
     "pref": {
       "noJumping": "Zıplama olmasın",
@@ -1554,8 +1555,6 @@
       "lockedInfo": "Ücretsiz sürümde bir özel seans kullanabilirsin. Bu seans silinmedi; Premium ile yeniden açılır.",
       "makeActive": "Ücretsiz seansım yap",
       "makeActiveSub": "Haftada bir değiştirebilirsin",
-      "freeNote1": "Ücretsiz sürümde 1 özel seans kullanabilirsin; daha fazlası Premium'da.",
-      "freeNote": "Ücretsiz sürümde {} özel seans kullanabilirsin; daha fazlası Premium'da.",
       "setsLabel": "Set",
       "repsLabel": "Tekrar",
       "repsSide": "Her taraf",
@@ -1759,7 +1758,7 @@
       "daysMax": "En fazla 6 gün; bir gün dinlenmek de gelişimin parçası",
       "daysHintMuscle": "Kas geliştirmek için haftada 3–4 gün iyi bir aralıktır; her kas grubu haftada en az 2 kez çalışır.",
       "eqTitle": "Elinde neler var?",
-      "eqSub": "Duvar ve zemini var kabul ediyoruz.",
+      "eqSub": "Duvarla zemini sormuyoruz, onlar her evde var 🙂",
       "previewLabel": "Planın",
       "previewDays": "Haftada {} gün",
       "previewDays1": "Haftada {} gün",
@@ -1767,10 +1766,6 @@
       "previewGear1": "{} ekipman",
       "prefTitle": "Hareket tercihlerin",
       "prefSub": "İsteğe bağlı. Seçtiklerine göre hareketleri uyarlarız.",
-      "safetyTitle": "Başlamadan önce",
-      "safety1": "Ağrı, göğüs ağrısı ya da baş dönmesi olursa dur.",
-      "safety2": "Bir sağlık sorunun varsa, yeni ameliyat olduysan ya da hamileysen önce doktoruna danış.",
-      "safety3": "Evenly tıbbi tavsiye vermez ve tedavi yerine geçmez.",
       "readyTitle": "Planın hazır",
       "readySub": "Cevaplarına göre önerimiz bu. İstediğin zaman değiştirebilirsin.",
       "recommended": "Senin için önerilen",
@@ -1790,9 +1785,11 @@
       "goalsSubEdit": "En fazla 3 hedef seç. İlk seçtiğin önceliğin olur.",
       "daysCount": "Haftada kaç gün çalışmak istersin?",
       "daysSuggest": "Önerilen günler: {}. Günleri sonra değiştirebilirsin.",
-      "moreBelow": "Aşağıda başka sorular var",
       "updatedTitle": "Yeni planın böyle",
-      "saveEdit": "Değişiklikleri kaydet"
+      "saveEdit": "Değişiklikleri kaydet",
+      "bodyTitle": "Biraz da seni tanıyalım",
+      "bodySub": "Kalori tahminini ve kilo hedefini sana göre hesaplayalım. İstersen şimdi geç, sonra profilinden eklersin.",
+      "bodySkip": "Şimdilik geç"
     },
     "today": {
       "morning": "Günaydın",
@@ -1871,8 +1868,8 @@
       "breathMinutes": "dakika nefes",
       "recent": "Son seanslar",
       "allHistory": "Tümünü gör",
-      "startTitle": "Gelişimin bugün başlıyor",
-      "startBody": "Her antrenman filizini biraz daha büyütür.",
+      "startTitle": "İlk antrenmanında bu kaslar çalışacak",
+      "startBody": "Bir kasa dokun: adını, ne işe yaradığını ve onu çalıştıran hareketleri gör.",
       "weeklyGoal": "Haftalık hedefin: {} antrenman",
       "weeklyGoal1": "Haftalık hedefin: {} antrenman",
       "firstBadge": "İlk rozet: {} · {}",
@@ -1937,17 +1934,18 @@
         "calves": "Baldır",
         "core": "Karın"
       },
-      "peekTitle": "Neleri takip edeceksin",
-      "peekSub": "Buradaki sayılar örnek. Seninkiler ilk antrenmanınla başlar.",
+      "peekTitle": "Birkaç hafta sonra burada",
+      "peekSub": "Çalıştıkça bu kartlar senin sonuçlarınla dolar.",
       "peekTag": "Örnek",
-      "peekStrength": "Güçleniyor musun?",
-      "peekStrengthNote": "Her hareketin ilk günden bugüne gidişi.",
-      "peekMuscles": "Her kasın çalışıyor mu?",
-      "peekMusclesNote": "Her birinin haftada kaç set çalıştığı.",
-      "peekWeight": "Kilon nereye gidiyor?",
+      "peekStrength": "Ne kadar güçlendiğini görürsün",
+      "peekStrengthNote": "Örnek: {}",
+      "peekWeight": "Kilonun nereye gittiğini görürsün",
       "peekWeightNote": "Bugünkü kilonu yaz, gidişini buradan izle.",
-      "peekPhoto": "Farkı görüyor musun?",
-      "peekPhotoNote": "En değerli fotoğraf, başlamadan önce çektiğindir."
+      "peekPhoto": "Vücudundaki farkı görürsün",
+      "peekPhotoNote": "En değerli fotoğraf, başlamadan önce çektiğindir.",
+      "startPick": "Hangi kasını güçlendirmek istersin?",
+      "peekFrom": "İlk gün",
+      "peekTo": "8. hafta"
     },
     "coach": {
       "name": "Kamera koçu",
@@ -2154,15 +2152,15 @@
       }
     },
     "need": {
-      "calm": "Sakinleşmek",
+      "calm": "Sakinleş",
       "calmSub": "Nefesini uzun vererek gerginliğini bırak",
-      "focus": "Odaklanmak",
+      "focus": "Odaklan",
       "focusSub": "Eşit ritimle zihnini topla",
-      "energy": "Enerji toplamak",
+      "energy": "Enerjini topla",
       "energySub": "Canlandıran kısa bir nefes",
-      "clear": "Kafamı boşaltmak",
+      "clear": "Kafanı boşalt",
       "clearSub": "Kutu nefesiyle düşüncelerini yavaşlat",
-      "sleep": "Uykuya dalmak",
+      "sleep": "Uykuya dal",
       "sleepSub": "Yavaş bir ritimle bedenini uykuya hazırla"
     },
     "fav": {
@@ -2880,7 +2878,8 @@
       "ownTitle": "Evdeki dambılların",
       "ownSub": "Tek dambılın kilosu. Dambılın ayarlanabiliyorsa kurabildiğin kiloları seç.",
       "ownOther": "Başka bir kilo",
-      "ownAdd": "Ekle"
+      "ownAdd": "Ekle",
+      "ownSkip": "Bilmiyorum, sonra eklerim"
     },
     "screen": {
       "title": "Kısa sağlık kontrolü",
@@ -3034,7 +3033,7 @@
     },
     "bodyInfo": {
       "title": "Vücut bilgilerin",
-      "sub": "İsteğe bağlı. Kalori tahmini ve kilo hedefin için kullanılır; girmediğin bilgi kaydedilmez.",
+      "sub": "İsteğe bağlı. Kalori tahminin ve kilo hedefin bu bilgilere göre hesaplanır.",
       "empty": "Girilmedi"
     },
     "style": {
@@ -3095,6 +3094,33 @@
       "ghost": "Önceki",
       "ghostShow": "Önceki fotoğrafı göster",
       "ghostHide": "Önceki fotoğrafı gizle"
+    },
+    "readyMix": {
+      "title": "Hazır karışımlar",
+      "sub": "Dokun, çalsın. Seslerin seviyesini sonra kendine göre ayarla.",
+      "own": "Kendin yap",
+      "rainyCafe": "Yağmurlu kafe",
+      "campNight": "Kamp gecesi",
+      "forestStream": "Orman deresi",
+      "stormTent": "Çadırda fırtına",
+      "seaPiano": "Deniz ve piyano",
+      "nightTrain": "Yağmurda gece treni",
+      "deepCalm": "Derin huzur"
+    },
+    "muscleInfo": {
+      "moves": "Bu bölgeyi çalıştıran hareketler",
+      "sets": "Haftada ortalama {} set çalışıyor",
+      "sets1": "Haftada ortalama {} set çalışıyor",
+      "chest": "İtme hareketlerinin ana kasıdır. Kolunu öne ve içe getirir. Şınavda ve ağır bir kapıyı iterken çalışır.",
+      "back": "Çekme hareketlerinin ana kaslarıdır. Kolunu aşağı ve geriye çeker, kürek kemiklerini birbirine yaklaştırır.",
+      "shoulders": "Kolunu öne ve yana kaldırır. Üst rafa bir şey koyarken çalışır.",
+      "biceps": "Dirseğini büker, avucunu yukarı çevirir. Bir şeyi kendine çekerken ve poşet kaldırırken çalışır.",
+      "triceps": "Dirseğini düzeltir. Üst kolun en büyük kasıdır. Şınavda ve bir yere tutunup kendini iterken çalışır.",
+      "quads": "Dizini düzeltir. Sandalyeden kalkarken ve merdiven çıkarken çalışır.",
+      "hamstrings": "Dizini büker, bacağını geriye götürür. Koşarken ve yerden bir şey kaldırırken çalışır.",
+      "glutes": "Bacağını geriye ve yana açar. Ayağa kalkarken seni kaldırır, tek ayak üstündeyken leğen kemiğini düz tutar.",
+      "calves": "Topuğunu yerden kaldırır. Yürürken, koşarken ve zıplarken seni ileri iter.",
+      "core": "Gövdeni sabit tutar, eğer ve döndürür. Bir şey kaldırırken ve taşırken çalışır."
     }
   },
   "privacyThirdPartyDescIos": "Firebase Auth/Firestore/Analytics/Crashlytics/Remote Config ve abonelikler için Apple App Store uygulama içi satın alma sistemi.",

@@ -24,7 +24,8 @@ import '../domain/journey_v2/engine.dart' show JourneyUser;
 import 'coach_message_widgets.dart' show refreshJourneyReminder;
 import '../domain/journey_v2/screening.dart';
 import 'body_common.dart';
-import 'journey_v2_widgets.dart' show ScreeningQuestions, SeenToEnd, screeningConfirmLabel;
+import 'body_info_screen.dart';
+import 'journey_v2_widgets.dart' show showScreeningSheet;
 import '../../../core/analytics/analytics_service.dart';
 import 'journey_widgets.dart';
 import 'body_labels.dart';
@@ -33,8 +34,8 @@ import 'plan_ready_view.dart';
 import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 /// Tanışma: karşılama, hedef, deneyim, süre ve gün, ekipman ve tercihler,
-/// sağlık kontrolü, hazır plan. Boy, kilo, yaş ve cinsiyet burada sorulmaz
-/// ([BodyInfoScreen], isteğe bağlı); hatırlatma izni ilk antrenmandan sonra istenir.
+/// isteğe bağlı vücut bilgileri, hazır plan. Sağlık soruları adım değildir: plan
+/// ekranında isteyen açar. Hatırlatma izni ilk antrenmandan sonra istenir.
 class BodyOnboardingScreen extends StatefulWidget {
   /// Uygulamanın ilk ekranı olarak açıldıysa (geri dönülecek sayfa yok):
   /// bitince sayfa kapatılmaz, uygulama girişi hesap ekranına geçer.
@@ -50,9 +51,11 @@ class BodyOnboardingScreen extends StatefulWidget {
 
 class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   /// Adımların Analytics adları; yalnız ekranın adı, cevap değil.
-  static const _stepIds = ['welcome', 'goal', 'experience', 'schedule', 'equipment', 'safety_check', 'plan'];
-  static final _steps = _stepIds.length;
-  static const _safetyStepIndex = 5;
+  /// Vücut bilgileri düzenlemede sorulmaz (Profil'de kendi sayfası var).
+  late final _stepIds = ['welcome', 'goal', 'experience', 'schedule', 'equipment', if (!_editing) 'body', 'plan'];
+  late final _steps = _stepIds.length;
+  static const _gearStepIndex = 4;
+  int get _bodyStepIndex => _editing ? -1 : 5;
   late final _page = PageController(initialPage: _first);
   late int _i = _first;
 
@@ -72,17 +75,16 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   List<double>? _dumbbells;
   final Set<MovementPreference> _prefs = {};
 
-  /// Uygunluk taraması: "evet" denen sorular. Cevaplar saklanmaz; yalnızca sonuç cihazda tutulur.
-  final Set<ScreeningQ> _screenYes = {};
-  bool _cleared = false;
+  /// Dambıl soruldu ama kullanıcı söylemek istemedi: bir daha önüne çıkmaz.
+  bool _dumbbellsAsked = false;
+  late final BodyMetricsDraft _metrics;
 
-  /// Sağlık sorularının tamamı ekrana geldi; gelmeden onaylanamaz.
-  bool _screenSeen = false;
+  /// Sağlık sonucu: yalnız kullanıcı plan ekranında kendi isterse değişir.
+  ScreeningResult _screening = ScreeningResult.clear;
 
-  ScreeningResult get _screening {
-    final r = evaluateScreening(_screenYes);
-    return r == ScreeningResult.needsClearance && _cleared ? ScreeningResult.cleared : r;
-  }
+  /// Bu cihazda sonuç hiç yoksa (yedekten dönen hesap) düzenleme bunu değiştirmez;
+  /// seans önizlemesi kısa kontrolü ister.
+  bool _screeningKnown = true;
 
   /// Mevcut planı düzenleme: üçüncü hedef ve günlerin tek tek seçimi burada.
   late final bool _editing;
@@ -96,6 +98,12 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     super.initState();
     final p = context.read<BodyProfile>();
     _editing = p.onboardingDone;
+    _metrics = BodyMetricsDraft.of(p);
+    if (_editing) {
+      final saved = parseScreening(context.read<BodyProgress>().screening);
+      _screeningKnown = saved != null;
+      _screening = saved ?? ScreeningResult.clear;
+    }
     _log(_first);
     if (p.onboardingDone) {
       _goals.addAll(p.goals);
@@ -115,7 +123,6 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   @override
   void dispose() {
     _content?.removeListener(_contentChanged);
-    _safetyScroll.dispose();
     _page.dispose();
     super.dispose();
   }
@@ -123,7 +130,6 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   bool get _canNext => switch (_i) {
     1 => _goals.isNotEmpty,
     2 => _exp != null && _active != null,
-    _safetyStepIndex => _screenSeen,
     3 => _days >= 2 && _days <= 6,
     _ => true,
   };
@@ -209,7 +215,8 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
       ..preferences = Set.of(_prefs);
     // Herkes kişisel yolculuğuyla başlar; hazır programlar kütüphanede kalır.
     await (keeps ? progress.continueJourney(oldDays: daysBefore, newDays: _days) : progress.startJourney());
-    await progress.setScreening(_screening.name);
+    if (_screeningKnown) await progress.setScreening(_screening.name);
+    if (!_editing) await _metrics.save(profile);
     if (!mounted) return;
     // Ana ekran "tanışma bitti" kaydıyla hemen kurulur ve ilk antrenman
     // isteğini o an okur: istek ve yolculuk ondan önce hazır olmalı.
@@ -279,10 +286,10 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
                   _experienceStep(),
                   _timeStep(),
                   _gearStep(),
-                  _safetyStep(),
+                  if (!_editing) _bodyStep(),
                   _ready == null
                       ? (last ? const Center(child: CircularProgressIndicator(color: EvenlyColors.move)) : const SizedBox.shrink())
-                      : PlanReadyView(data: _ready!),
+                      : PlanReadyView(data: _ready!, onHealth: _askHealth),
                 ],
               ),
             ),
@@ -308,9 +315,42 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   }
 
   Widget _forwardButton() => EvButton(
-    _i == 0 ? 'ev.onb.makePlan'.tr() : (_i == _safetyStepIndex ? screeningConfirmLabel(_screenYes) : 'ev.common.continue'.tr()),
-    onPressed: _canNext ? () => _go(_i + 1) : null,
+    (_i == 0
+            ? 'ev.onb.makePlan'
+            : _i == _bodyStepIndex && _metrics.touched.isEmpty
+            ? 'ev.onb.bodySkip'
+            : 'ev.common.continue')
+        .tr(),
+    onPressed: _canNext ? _next : null,
   );
+
+  /// Dambıl seçilip kilosu söylenmediyse önce o sorulur; "bilmiyorum" da cevaptır.
+  Future<void> _next() async {
+    if (_i == _gearStepIndex && _eq.contains(Equipment.dumbbell) && !_dumbbellsAsked && (_dumbbells?.isEmpty ?? true)) {
+      if (!await _askDumbbells() || !mounted) return;
+    }
+    _go(_i + 1);
+  }
+
+  Future<bool> _askDumbbells() async {
+    final v = await showDumbbellSheet(context, lang: evLang(context), selected: _dumbbells ?? usedDumbbells(context));
+    if (v == null || !mounted) return false;
+    setState(() {
+      _dumbbellsAsked = true;
+      _dumbbells = v;
+    });
+    return true;
+  }
+
+  Future<void> _askHealth() async {
+    final r = await showScreeningSheet(context);
+    if (r == null || !mounted) return;
+    setState(() {
+      _screening = r;
+      _screeningKnown = true;
+      _buildReady();
+    });
+  }
 
   Widget _finishButtons() {
     final blocked = _ready?.blocked ?? _screening.blocksSessions;
@@ -580,10 +620,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
           title: 'ev.load.ownAsk'.tr(),
           subtitle: _dumbbells?.isNotEmpty ?? false ? dumbbellsLabel(_dumbbells!, evLang(context)) : 'ev.load.ownWhy'.tr(),
           trailing: const Icon(Icons.chevron_right_rounded, color: GlassColors.textSoft, size: 22),
-          onTap: () async {
-            final v = await showDumbbellSheet(context, lang: evLang(context), selected: _dumbbells ?? usedDumbbells(context));
-            if (v != null && mounted) setState(() => _dumbbells = v);
-          },
+          onTap: _askDumbbells,
         ),
       ],
       const SizedBox(height: 28),
@@ -602,77 +639,11 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     ],
   );
 
-  /// Sağlık soruları uzun: sona inilmediyse altta "aşağıda başka sorular var"
-  /// ipucu durur; dokununca liste aşağı kayar.
-  final _safetyScroll = ScrollController();
-
-  void _scrollSafety() {
-    if (!_safetyScroll.hasClients) return;
-    final p = _safetyScroll.position;
-    final to = (p.pixels + p.viewportDimension * 0.8).clamp(0.0, p.maxScrollExtent);
-    evReduceMotion(context) ? _safetyScroll.jumpTo(to) : _safetyScroll.animateTo(to, duration: const Duration(milliseconds: 380), curve: Curves.easeOutCubic);
-  }
-
-  Widget _safetyStep() => Stack(
-    children: [
-      Positioned.fill(child: SeenToEnd(
-    onEnd: () {
-      if (mounted && !_screenSeen) setState(() => _screenSeen = true);
-    },
-    child: _frame(
-      controller: _safetyScroll,
-      title: 'ev.onb.safetyTitle'.tr(),
-      children: [
-        for (final k in ['ev.onb.safety1', 'ev.onb.safety2', 'ev.onb.safety3'])
-          Padding(
-            padding: const EdgeInsets.only(bottom: 14),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Padding(padding: EdgeInsets.only(top: 1), child: Icon(Icons.info_outline_rounded, color: GlassColors.amber, size: 21)),
-                const SizedBox(width: 12),
-                Expanded(child: Text(k.tr(), style: GlassType.body.copyWith(color: EvenlyColors.text))),
-              ],
-            ),
-          ),
-        const SizedBox(height: 14),
-        ScreeningQuestions(
-          yes: _screenYes,
-          cleared: _cleared,
-          onToggle: (q) => setState(() => _screenYes.contains(q) ? _screenYes.remove(q) : _screenYes.add(q)),
-          onCleared: (v) => setState(() => _cleared = v),
-        ),
-      ],
-    ),
-      )),
-      if (!_screenSeen)
-        Positioned(
-          left: 20,
-          right: 20,
-          bottom: 10,
-          child: Center(
-            child: Semantics(
-              button: true,
-              child: GlassTouch(
-                borderRadius: BorderRadius.circular(22),
-                onTap: _scrollSafety,
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                  decoration: BoxDecoration(color: EvenlyColors.surface.withValues(alpha: 0.94), borderRadius: BorderRadius.circular(22), border: Border.all(color: GlassColors.mint.withValues(alpha: 0.5))),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(child: Text('ev.onb.moreBelow'.tr(), style: GlassType.strong(15).copyWith(color: EvenlyColors.text), textAlign: TextAlign.center)),
-                      const SizedBox(width: 6),
-                      const Icon(Icons.keyboard_arrow_down_rounded, color: GlassColors.mint, size: 22),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-    ],
+  /// İsteğe bağlı: boş geçilebilir, sonra Profil'den girilir.
+  Widget _bodyStep() => _frame(
+    title: 'ev.onb.bodyTitle'.tr(),
+    sub: 'ev.onb.bodySub'.tr(),
+    children: [BodyMetricsFields(draft: _metrics, losing: _goals.contains(Goal.loseWeight), onChanged: () => setState(() {}))],
   );
 
   void _toggleDay(int d) => setState(() {
@@ -681,7 +652,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     _weekdays.sort();
   });
 
-  /// Motorun göreceği kullanıcı. Kilo ve hedef kilo yalnız daha önce kaydedildiyse vardır.
+  /// Motorun göreceği kullanıcı. Kilo ve hedef kilo yalnız gerçekten girildiyse vardır.
   JourneyUser get _user {
     final p = context.read<BodyProfile>();
     return JourneyUser(
@@ -692,8 +663,8 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
       daysPerWeek: _days,
       equipment: Set.of(_eq),
       preferences: Set.of(_prefs),
-      weightKg: p.weightKg,
-      targetWeightKg: p.targetWeightKg,
+      weightKg: _metrics.touched.contains('weight') ? _metrics.weight?.toDouble() : p.weightKg,
+      targetWeightKg: _metrics.touched.contains('target') ? _metrics.target?.toDouble() : p.targetWeightKg,
     );
   }
 }

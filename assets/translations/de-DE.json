@@ -1169,7 +1169,7 @@
   "triggerSubscriptionExpiredAction": "Abonnement verlängern",
   "ev": {
     "brand": {
-      "tagline": "Nicht nur trainieren. Besser bewegen.",
+      "tagline": "Werde stärker, hab mehr Energie, fühl dich gut.",
       "sub": "Dein intelligenter Bewegungscoach, physiotherapeutisch entwickelt."
     },
     "nav": {
@@ -1277,18 +1277,19 @@
     },
     "body": {
       "breathInMind": "In Mind",
-      "title": "Beweg dich besser",
+      "title": "Ein stärkeres Du",
       "byGoal": "Programme nach Ziel",
       "quick": "Kurze Einheiten",
       "categories": "Übungsbibliothek",
       "librarySub": "Übung ansehen, einzeln ausprobieren, speichern",
-      "morePrograms": "Trainingsprogramme",
-      "moreSub": "Zusätzlich zu deiner Reise oder in einer Pause",
+      "morePrograms": "Fertige Programme",
+      "moreSub": "Pläne für 3–6 Wochen mit einem klaren Ziel, zusätzlich zu deinem persönlichen Plan.",
       "favorites": "Deine Lieblingsübungen",
       "allExercises": "Alle ({})",
       "noPrograms": "Keine Programme für dieses Ziel.",
       "weightNote": "Dein Gewicht hängt von vielen Faktoren wie Ernährung, Schlaf und Alltagsbewegung ab; Evenly garantiert kein bestimmtes Ergebnis.",
-      "regions": "Nach Körperbereich"
+      "regions": "Nach Körperbereich",
+      "moreSubSolo": "Pläne für 3–6 Wochen mit einem klaren Ziel."
     },
     "sound": {
       "showControls": "Bedienung anzeigen",
@@ -1311,7 +1312,6 @@
       "timerOff": "Aus",
       "timerLeft": "Stoppt in {}",
       "open": "Öffnen",
-      "mixSounds2": "Klänge mischen",
       "saveMix": "Mix speichern",
       "saveMixTitle": "Gib deinem Mix einen Namen",
       "saveMixHint": "z. B. Abendregen",
@@ -1391,7 +1391,8 @@
       "movesN": "{} Übungen",
       "nextUp": "Dein nächstes Training",
       "keepsWeek": "Du machst in Woche {} weiter; deine Ergebnisse und Gewichte bleiben erhalten.",
-      "restarts": "Dein Hauptziel hat sich geändert: Deine Reise beginnt wieder in Woche 1. Dein Verlauf bleibt erhalten."
+      "restarts": "Dein Hauptziel hat sich geändert: Deine Reise beginnt wieder in Woche 1. Dein Verlauf bleibt erhalten.",
+      "healthLink": "Hast du eine Erkrankung, bist du schwanger oder wurdest du kürzlich operiert? Sag es uns, wir passen deinen Plan an."
     },
     "pref": {
       "noJumping": "Keine Sprünge",
@@ -1536,8 +1537,6 @@
       "lockedInfo": "Die kostenlose Version enthält eine eigene Einheit. Diese wurde nicht gelöscht; mit Premium ist sie wieder verfügbar.",
       "makeActive": "Als meine kostenlose Einheit wählen",
       "makeActiveSub": "Du kannst sie einmal pro Woche ändern",
-      "freeNote1": "Die kostenlose Version enthält 1 eigene Einheit; mehr mit Premium.",
-      "freeNote": "Die kostenlose Version enthält {} eigene Einheiten; mehr mit Premium.",
       "setsLabel": "Sätze",
       "repsLabel": "Wdh.",
       "repsSide": "Je Seite",
@@ -1741,7 +1740,7 @@
       "daysMax": "Höchstens 6 Tage; ein Ruhetag gehört zum Fortschritt",
       "daysHintMuscle": "Zum Muskelaufbau sind 3–4 Tage pro Woche ein guter Rahmen; jede Muskelgruppe wird mindestens zweimal pro Woche trainiert.",
       "eqTitle": "Was hast du zu Hause?",
-      "eqSub": "Wand und Boden setzen wir voraus.",
+      "eqSub": "Nach Wand und Boden fragen wir nicht, die hat jeder 🙂",
       "previewLabel": "Dein Plan",
       "previewDays": "{} Tage pro Woche",
       "previewDays1": "{} Tag pro Woche",
@@ -1749,10 +1748,6 @@
       "previewGear1": "{} Gerät",
       "prefTitle": "Deine Bewegungsvorlieben",
       "prefSub": "Optional. Wir passen die Übungen an deine Auswahl an.",
-      "safetyTitle": "Bevor du startest",
-      "safety1": "Hör auf, wenn du Schmerzen, Brustschmerzen oder Schwindel spürst.",
-      "safety2": "Bei einer Erkrankung, nach einer kürzlichen Operation oder in der Schwangerschaft sprich zuerst mit deinem Arzt oder deiner Ärztin.",
-      "safety3": "Evenly gibt keinen medizinischen Rat und ersetzt keine Behandlung.",
       "readyTitle": "Dein Plan ist bereit",
       "readySub": "Das ist unser Vorschlag nach deinen Antworten. Du kannst ihn jederzeit ändern.",
       "recommended": "Für dich empfohlen",
@@ -1772,9 +1767,11 @@
       "goalsSubEdit": "Wähle bis zu 3 Ziele. Das erste hat Vorrang.",
       "daysCount": "An wie vielen Tagen pro Woche möchtest du trainieren?",
       "daysSuggest": "Vorgeschlagene Tage: {}. Du kannst sie später ändern.",
-      "moreBelow": "Weitere Fragen unten",
       "updatedTitle": "Dein aktualisierter Plan",
-      "saveEdit": "Änderungen speichern"
+      "saveEdit": "Änderungen speichern",
+      "bodyTitle": "Erzähl uns kurz von dir",
+      "bodySub": "Damit berechnen wir Kalorien und Gewichtsziel passend für dich. Du kannst es jetzt überspringen und später im Profil ergänzen.",
+      "bodySkip": "Vorerst überspringen"
     },
     "today": {
       "morning": "Guten Morgen",
@@ -1853,8 +1850,8 @@
       "breathMinutes": "Atemminuten",
       "recent": "Letzte Einheiten",
       "allHistory": "Alle ansehen",
-      "startTitle": "Dein Fortschritt beginnt heute",
-      "startBody": "Jedes Training lässt deinen Spross ein Stück wachsen.",
+      "startTitle": "Dein erstes Training fordert diese Muskeln",
+      "startBody": "Tippe auf einen Muskel: Du siehst seinen Namen, seine Aufgabe und passende Übungen.",
       "weeklyGoal": "Dein Wochenziel: {} Trainings",
       "weeklyGoal1": "Dein Wochenziel: {} Training",
       "firstBadge": "Erstes Abzeichen: {} · {}",
@@ -1919,17 +1916,18 @@
         "calves": "Waden",
         "core": "Rumpf"
       },
-      "peekTitle": "Das verfolgst du hier",
-      "peekSub": "Die Zahlen sind Beispiele. Deine beginnen mit dem ersten Training.",
+      "peekTitle": "In ein paar Wochen hier",
+      "peekSub": "Mit jedem Training füllen sich diese Karten mit deinen Ergebnissen.",
       "peekTag": "Beispiel",
-      "peekStrength": "Wirst du stärker?",
-      "peekStrengthNote": "Wie sich jede Übung seit dem ersten Tag verändert.",
-      "peekMuscles": "Arbeitet dein ganzer Körper?",
-      "peekMusclesNote": "Wie viele Sätze jeder Muskel pro Woche bekommt.",
-      "peekWeight": "Wohin geht dein Gewicht?",
+      "peekStrength": "Du siehst, wie viel stärker du wirst",
+      "peekStrengthNote": "Beispiel: {}",
+      "peekWeight": "Du siehst, wohin dein Gewicht geht",
       "peekWeightNote": "Trag dein heutiges Gewicht ein und verfolge es hier.",
-      "peekPhoto": "Siehst du den Unterschied?",
-      "peekPhotoNote": "Das wertvollste Foto ist das, das du vor dem Start machst."
+      "peekPhoto": "Du siehst, wie sich dein Körper verändert",
+      "peekPhotoNote": "Das wertvollste Foto ist das, das du vor dem Start machst.",
+      "startPick": "Welchen Muskel willst du stärken?",
+      "peekFrom": "Erster Tag",
+      "peekTo": "Woche 8"
     },
     "coach": {
       "name": "Kamera-Coach",
@@ -2136,15 +2134,15 @@
       }
     },
     "need": {
-      "calm": "Zur Ruhe kommen",
+      "calm": "Komm zur Ruhe",
       "calmSub": "Löse Anspannung mit langem Ausatmen",
-      "focus": "Fokus",
+      "focus": "Fokussier dich",
       "focusSub": "Sammle dich mit gleichmäßigem Rhythmus",
-      "energy": "Energie tanken",
+      "energy": "Tank Energie",
       "energySub": "Eine kurze, belebende Atmung",
-      "clear": "Kopf frei bekommen",
+      "clear": "Kopf frei kriegen",
       "clearSub": "Beruhige deine Gedanken mit Box-Atmung",
-      "sleep": "Einschlafen",
+      "sleep": "Schlaf ein",
       "sleepSub": "Bereite deinen Körper mit ruhigem Rhythmus auf den Schlaf vor"
     },
     "fav": {
@@ -2862,7 +2860,8 @@
       "ownTitle": "Deine Hanteln",
       "ownSub": "Gewicht einer Hantel. Wenn deine verstellbar sind, wähle die Gewichte, die du einstellen kannst.",
       "ownOther": "Anderes Gewicht",
-      "ownAdd": "Hinzufügen"
+      "ownAdd": "Hinzufügen",
+      "ownSkip": "Weiß ich nicht, trage ich später ein"
     },
     "screen": {
       "title": "Kurzer Gesundheitscheck",
@@ -3016,7 +3015,7 @@
     },
     "bodyInfo": {
       "title": "Deine Körperdaten",
-      "sub": "Freiwillig. Für die Kalorienschätzung und dein Gewichtsziel; was du nicht angibst, wird nicht gespeichert.",
+      "sub": "Freiwillig. Daraus berechnen wir deine Kalorienschätzung und dein Gewichtsziel.",
       "empty": "Nicht angegeben"
     },
     "style": {
@@ -3077,6 +3076,33 @@
       "ghost": "Letztes",
       "ghostShow": "Letztes Foto zeigen",
       "ghostHide": "Letztes Foto ausblenden"
+    },
+    "readyMix": {
+      "title": "Fertige Mixe",
+      "sub": "Antippen und hören. Danach stellst du jeden Klang nach Wunsch ein.",
+      "own": "Selbst mischen",
+      "rainyCafe": "Regencafé",
+      "campNight": "Nacht am Lagerfeuer",
+      "forestStream": "Waldbach",
+      "stormTent": "Gewitter im Zelt",
+      "seaPiano": "Meer und Klavier",
+      "nightTrain": "Nachtzug im Regen",
+      "deepCalm": "Tiefe Ruhe"
+    },
+    "muscleInfo": {
+      "moves": "Übungen für diesen Bereich",
+      "sets": "Im Schnitt {} Sätze pro Woche",
+      "sets1": "Im Schnitt {} Satz pro Woche",
+      "chest": "Der wichtigste Muskel beim Drücken. Er führt den Arm nach vorn und innen. Er arbeitet beim Liegestütz und wenn du eine schwere Tür aufdrückst.",
+      "back": "Die wichtigsten Muskeln beim Ziehen. Sie ziehen den Arm nach unten und hinten und führen die Schulterblätter zusammen.",
+      "shoulders": "Sie heben den Arm nach vorn und zur Seite. Sie arbeiten, wenn du etwas ins obere Regal stellst.",
+      "biceps": "Er beugt den Ellbogen und dreht die Handfläche nach oben. Er arbeitet, wenn du etwas zu dir ziehst oder eine Tasche anhebst.",
+      "triceps": "Er streckt den Ellbogen und ist der größte Muskel am Oberarm. Er arbeitet beim Liegestütz und beim Hochdrücken.",
+      "quads": "Sie strecken das Knie. Sie arbeiten beim Aufstehen vom Stuhl und beim Treppensteigen.",
+      "hamstrings": "Sie beugen das Knie und führen das Bein nach hinten. Sie arbeiten beim Laufen und wenn du etwas vom Boden hebst.",
+      "glutes": "Sie führen das Bein nach hinten und zur Seite. Sie heben dich beim Aufstehen und halten das Becken auf einem Bein gerade.",
+      "calves": "Sie heben die Ferse vom Boden. Sie schieben dich beim Gehen, Laufen und Springen nach vorn.",
+      "core": "Er hält den Rumpf stabil, beugt und dreht ihn. Er arbeitet, wenn du etwas hebst und trägst."
     }
   },
   "authEmailAlreadyInUse": "Diese E-Mail-Adresse wird bereits verwendet.",

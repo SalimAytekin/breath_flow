@@ -80,7 +80,7 @@ class EvenlyProfileScreen extends StatelessWidget {
                         ),
                       ),
                       const SizedBox(width: 8),
-                      Switch(value: profile.metricsConsent, activeColor: GlassColors.mint, onChanged: profile.setMetricsConsent),
+                      Switch(value: profile.metricsConsent, onChanged: profile.setMetricsConsent),
                     ],
                   ),
                 ),

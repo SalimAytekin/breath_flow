@@ -2,6 +2,7 @@ import 'package:breathe_flow/core/analytics/analytics_service.dart';
 import 'package:breathe_flow/evenly/widgets/evenly_widgets.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/ui/body_onboarding_screen.dart';
+import 'package:breathe_flow/features/body/ui/plan_ready_view.dart';
 import 'package:breathe_flow/providers/user_preferences_provider.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -73,15 +74,27 @@ Future<void> pickOnb(WidgetTester t, String key, {List<String> args = const []})
   await settleOnb(t);
 }
 
-Future<void> seeAllHealthQuestions(WidgetTester t) async {
-  for (var i = 0; i < 8; i++) {
+/// Plan ekranındaki isteğe bağlı bağlantıdan sağlık sorusu [q] işaretlenir.
+Future<void> answerHealth(WidgetTester t, String q) async {
+  final link = find.text('ev.plan.healthLink'.tr());
+  for (var i = 0; i < 20 && link.evaluate().isEmpty; i++) {
+    await t.drag(find.byType(PlanReadyView), const Offset(0, -350));
+    await t.pump(const Duration(milliseconds: 100));
+  }
+  await t.ensureVisible(link);
+  await t.pump();
+  await t.tap(link);
+  await settleOnb(t);
+  for (var i = 0; i < 4; i++) {
     await t.drag(find.byType(Scrollable).last, const Offset(0, -500));
     await t.pump(const Duration(milliseconds: 200));
   }
-  await settleOnb(t);
+  await pickOnb(t, 'ev.screen.q.$q');
+  await pickOnb(t, 'ev.screen.done');
 }
 
-/// Karşılamadan plan ekranına kadar; [yes] verilirse o sağlık sorusu işaretlenir.
+/// Karşılamadan plan ekranına kadar; [yes] verilirse o sağlık sorusu plan
+/// ekranından işaretlenir. Dambıl seçildiyse kiloları "sonra" der, beden adımını geçer.
 Future<void> toPlan(
   WidgetTester t, {
   List<String> goals = const ['posture'],
@@ -108,9 +121,13 @@ Future<void> toPlan(
     await pickOnb(t, 'ev.pref.$p');
   }
   await nextOnb(t);
-  await seeAllHealthQuestions(t);
-  if (yes != null) await pickOnb(t, 'ev.screen.q.$yes');
+  if (gear.contains('dumbbell')) {
+    await t.ensureVisible(find.text('ev.load.ownSkip'.tr()));
+    await t.tap(find.text('ev.load.ownSkip'.tr()));
+    await settleOnb(t);
+  }
   await nextOnb(t);
+  if (yes != null) await answerHealth(t, yes);
 }
 
 Future<void> closeOnb(WidgetTester t) async {
