@@ -1,6 +1,6 @@
 # Ağacın: İlerleme için öneri
 
-Durum: **onay bekliyor**, uygulamada yok (25 Aralık 2026). Görüntüler test çizimidir.
+Durum: **rafta** (25 Aralık 2026). Yerine `../heykel` önerildi; uygulamada yok. Görüntüler test çizimidir.
 
 ![Büyüme](oneri_buyume.jpg)
 ![Dallar ve geri sarma](oneri_dallar.jpg)

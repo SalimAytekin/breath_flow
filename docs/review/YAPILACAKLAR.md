@@ -38,7 +38,8 @@ Tek liste budur; öncelik sırasıyla. Son güncelleme: 25 Aralık 2026, dal `fe
 | 26 | Eski, artık açılmayan ekranların kodu (57 dosya: eski AI fitness, giriş, karşılama, Premium pencereleri) ve yalnız onların kullandığı `lottie`, `animate_do`, `vibration`, `firebase_remote_config` paketleri. Uygulamaya girmiyor; temizlik işi |
 | 22 | Gerçek ara pozlarla hareket animasyonu; 6'dan sonra. Yapay ara kare denendi, önerilmiyor |
 
-| 27 | **"Ağacın" önerisi:** haftalık sapların yerine kişinin kayıtlarından büyüyen tek ağaç. Onay bekliyor: `docs/design/agac/README.md` |
+| 27 | **"Heykelin" önerisi:** haftalık sapların ve antrenman sonunun yerine, her sette taştan biraz daha çıkan heykel. Onay bekliyor: `docs/design/heykel/README.md`. Önceki "Ağacın" önerisi rafta (`docs/design/agac`) |
+| 32 | **Ödül ve bildirim planı.** Onay bekliyor: `docs/review/ALISKANLIK_VE_BILDIRIM.md`. Bilinen kusur: antrenmanını yapmış kişiye de o gün "Bugün antrenman günü" bildirimi gelir |
 | 31 | Gelişim fotoğraflarını dışa aktarma ve geri alma; telefon değiştiren kaybetmesin. Sunucumuza yükleme önerilmiyor. İstek gelirse kişinin kendi Google Drive'ına ya da iCloud'una yedek |
 | 28 | Koçun form uyarılarını hareket sayfasında göstermek ("Squat'ta son iki antrenmanda diz içe kaydı"). Önce kameranın gerçek telefonda doğru saydığı görülmeli (O5, O16) |
 | 29 | Bel ölçüsü: kilo sabitken yağ azalmasını gösterir; kilo vermek isteyenler için |
