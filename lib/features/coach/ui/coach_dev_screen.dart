@@ -5,9 +5,10 @@ import 'package:flutter/material.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../application/coach_dev.dart';
 import '../engine/pose_recording.dart';
+import '../platform/pose_model_store.dart';
 import '../platform/pose_stream.dart';
 
-/// Kamera koçu geliştirici ekranı: model seçimi (ML Kit Base/Accurate),
+/// Kamera koçu geliştirici ekranı: model seçimi (ML Kit, MediaPipe),
 /// hata ayıklama paneli, landmark kaydı ve kayıtların dışa aktarımı.
 /// Kullanıcıya görünmez; metinler bilerek çevrilmemiştir.
 class CoachDevScreen extends StatefulWidget {
@@ -21,10 +22,63 @@ class _CoachDevScreenState extends State<CoachDevScreen> {
   final dev = CoachDevSettings.instance;
   List<File> files = const [];
 
+  /// Telefona indirilmiş MediaPipe modelleri.
+  Set<PoseModel> _ready = const {};
+  PoseModel? _downloading;
+  double _progress = 0;
+
+  static const _about = {
+    PoseModel.mlkitBase: 'Varsayılan, hızlı',
+    PoseModel.mlkitAccurate: 'Daha hassas, daha yavaş',
+    PoseModel.mediapipeFull: 'Google MediaPipe, orta boy',
+    PoseModel.mediapipeHeavy: 'Google MediaPipe, en hassas, en yavaş',
+  };
+
   @override
   void initState() {
     super.initState();
     dev.load().then((_) => _reload());
+    _checkModels();
+  }
+
+  Future<void> _checkModels() async {
+    final ready = {
+      for (final m in PoseModel.values)
+        if (!m.isMediaPipe || await PoseModelStore.instance.path(m) != null) m,
+    };
+    if (mounted) setState(() => _ready = ready);
+  }
+
+  /// Modeli seçer; MediaPipe dosyası telefonda yoksa önce indirir.
+  Future<void> _pick(PoseModel m) async {
+    if (_downloading != null) return;
+    if (m.isMediaPipe && await PoseModelStore.instance.path(m) == null) {
+      if (!mounted) return;
+      setState(() {
+        _downloading = m;
+        _progress = 0;
+      });
+      try {
+        await PoseModelStore.instance.download(m, onProgress: (p) {
+          // Yüzde değişmedikçe ekran yenilenmez.
+          if (mounted && (p * 100).floor() != (_progress * 100).floor()) setState(() => _progress = p);
+        });
+      } on PoseModelDownloadException catch (e) {
+        if (!mounted) return;
+        setState(() => _downloading = null);
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('${m.label} indirilemedi. $e')));
+        return;
+      }
+      if (mounted) setState(() => _downloading = null);
+      await _checkModels();
+    }
+    await dev.update(model: m);
+  }
+
+  String _modelNote(PoseModel m) {
+    if (_downloading == m) return 'İndiriliyor: %${(_progress * 100).floor()}';
+    final size = PoseModelStore.instance.files[m]?.bytes;
+    return [_about[m]!, if (size != null && !_ready.contains(m)) 'dokununca ${(size / 1e6).round()} MB indirilir'].join(' · ');
   }
 
   Future<void> _reload() async {
@@ -77,13 +131,15 @@ class _CoachDevScreenState extends State<CoachDevScreen> {
             const Text('Yalnız test içindir. Kayıtlar cihazda kalır, sunucuya ya da Analytics\'e gitmez; kamera görüntüsü kaydedilmez, yalnız landmark koordinatları.'),
             const SizedBox(height: 12),
             const Text('Poz modeli', style: TextStyle(fontWeight: FontWeight.bold)),
+            const Text('Seçilen model, kameralı bütün hareketlerde ve antrenmanlarda kullanılır.'),
             for (final m in PoseModel.values)
               // RadioListTile.groupValue yeni Flutter sürümlerinde kullanımdan kalkıyor.
               ListTile(
                 leading: Icon(dev.model == m ? Icons.radio_button_checked : Icons.radio_button_unchecked),
-                title: Text(m.id),
-                subtitle: Text(m == PoseModel.mlkitBase ? 'Varsayılan' : 'Daha yavaş olabilir; aynı cihazda Base ile karşılaştırmak için'),
-                onTap: () => dev.update(model: m),
+                title: Text(m.label),
+                subtitle: Text(_modelNote(m)),
+                trailing: _downloading == m ? SizedBox(width: 22, height: 22, child: CircularProgressIndicator(strokeWidth: 2.4, value: _progress)) : null,
+                onTap: _downloading == null ? () => _pick(m) : null,
               ),
             SwitchListTile(value: dev.debugPanel, title: const Text('Hata ayıklama paneli'), onChanged: (v) => dev.update(debugPanel: v)),
             SwitchListTile(

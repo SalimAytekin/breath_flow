@@ -23,6 +23,12 @@
 -keep class * extends com.google.gson.reflect.TypeToken
 -keep class com.dexterous.** { *; }
 
+# MediaPipe (geliştirici menüsündeki deneysel poz modeli): paket kendi kuralını
+# getirmiyor; native kod Java sınıflarını ve protobuf alanlarını adıyla arar.
+-keep class com.google.mediapipe.** { *; }
+-keepclassmembers class * extends com.google.protobuf.GeneratedMessageLite { <fields>; }
+-dontwarn com.google.mediapipe.**
+
 # Play Core (Flutter deferred components referansları; kullanılmıyor).
 -dontwarn com.google.android.play.core.**
 

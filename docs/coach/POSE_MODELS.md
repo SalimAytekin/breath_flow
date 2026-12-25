@@ -1,30 +1,31 @@
 # Poz algılama modelleri: karşılaştırma ve yol haritası
 
-Tarih: 2026-12-12. Bu belge bir araştırma ve plan belgesidir. Varsayılan model değişmedi: ML Kit Base.
+Tarih: 2026-12-12, MediaPipe eklendi 2026-12-25. Varsayılan model değişmedi: ML Kit Base.
 
 ## 1. Mevcut mimari: sağlayıcı ve motor ayrı
 
 ```
 [native kamera + poz sağlayıcı]  →  PoseFrame (33 nokta, anatomik sol/sağ, 2B normalize)
         ML Kit Base / Accurate          ↓
-        (ileride: MediaPipe)       PoseGuard → PoseFilter → MovementAnalyzer → RepDetector
+        MediaPipe Full / Heavy     PoseGuard → PoseFilter → MovementAnalyzer → RepDetector
                                          (ortak Dart motoru; platformdan ve modelden bağımsız)
 ```
 
-- **Sağlayıcı arayüzü.** `PoseSource` (`lib/features/coach/platform/pose_stream.dart`) ve `PoseModel` (`mlkit-base`, `mlkit-accurate`).
+- **Sağlayıcı arayüzü.** `PoseSource` (`lib/features/coach/platform/pose_stream.dart`) ve `PoseModel` (`mlkit-base`, `mlkit-accurate`, `mediapipe-full`, `mediapipe-heavy`).
 - **Ortak çıktı.** Her sağlayıcı aynı native v1 dizisini üretir (`[sürüm, t, w, h, bayrak, bulundu, 33×(x,y,z,v)]`).
   - Egzersiz tanımları (`specs/`) ve motor model değişince yeniden yazılmaz.
-- **Model seçimi.** Geliştirici modunda Base ile Accurate arasında seçim yapılabilir (yalnız `--dart-define=EVENLY_DEV_TOOLS=true` test derlemesi ya da debug derleme; Profil → Kamera koçu · geliştirici).
-  - Native taraf gerçekten açtığı modeli `start` sonucunda bildirir (`accurate`).
-  - Bu model, kayda ve debug paneline yazılır.
-- **MediaPipe'ı deneysel sağlayıcı olarak eklemek.**
-  - Pose Landmarker aynı BlazePose 33 nokta düzenini kullanır, dolayısıyla motorda değişiklik gerekmez.
-  - Yapılacaklar:
-    1. `PoseModel`'e `mediapipe-heavy` değerini ekle.
-    2. Native tarafa `MediaPipeTasksVision`'ı (iOS pod / Android `tasks-vision`) ve `pose_landmarker_heavy.task` dosyasını ekle.
-    3. `start` çağrısında `provider` argümanına göre detektörü seç.
-  - Görünürlük alanının eşlemesi: MediaPipe `visibility`/`presence`, ML Kit ise `inFrameLikelihood` verir. Eşikler sağlayıcı başına ölçülmeli.
-  - **Yapılmadı.** Model dosyası uygulama boyutunu büyütür (Heavy birkaç on MB). Önce ölçüm altyapısı gerekiyordu.
+- **Model seçimi.** Profil → Kamera koçu · geliştirici: ML Kit Base (varsayılan), ML Kit Accurate, MediaPipe Full, MediaPipe Heavy.
+  - Seçim kameralı **bütün** hareketlerde geçerlidir: tek hareket denemesi ve antrenman (25 Aralık 2026'ya kadar antrenman ekranı seçimi okumuyor, hep Base açıyordu).
+  - Menü her derlemede vardır ama gizlidir: Profil → Uygulama hakkında → sürüme 7 dokunuş. Debug derlemede ve `--dart-define=EVENLY_DEV_TOOLS=true` ile doğrudan açıktır.
+  - Varsayılan dışı model seçiliyken kamera görüntüsünün köşesinde çalışan model, kare hızı ve süre yazar. İstenen model açılamazsa ML Kit Base ile sürer ve köşede "açılamadı" yazar.
+- **MediaPipe (deneysel, 25 Aralık 2026).** Pose Landmarker 0.10.35; Android `tasks-vision`, iOS `MediaPipeTasksVision` podu.
+  - Aynı 33 nokta ve sıra; motor ve hareket tanımları değişmedi.
+  - Model dosyası uygulamada ve depoda değildir: menüde dokununca Google'ın deposundan bir kez iner (Full 9 MB, Heavy 31 MB), SHA-256 ile denetlenir (`pose_model_store.dart`).
+  - `v` olarak `presence` kullanılır, `visibility` değil. Hareket fotoğraflarında ölçüldü: vücudun arkasında kalan dirsek ve dizde `visibility` 0,1'in altına iniyor, `presence` 1,0 kalıyor; kadraj dışında `presence` düşüyor. Yani ML Kit `inFrameLikelihood`'un karşılığı `presence`.
+  - Video kipi, tek kişi, yalnız CPU (ML Kit'in GPU seçimi Samsung A26'da çökmüştü). Yavaş kalırsa sıradaki deneme GPU.
+  - Kalçadan metre cinsinden 3B noktalar (`worldLandmarks`) da gelir; motor şimdilik kullanmıyor.
+  - iOS: 1.x sürümleri yalnız Swift Package Manager ile sürüyor; CocoaPods'taki son kullanımdan kalkmamış sürüm 0.10.35. ML Kit ile bağlanan tek ortak güçlü sembol `farmhash`; ML Kit tarafındaki nesneyi isteyen yok, bu yüzden bağlama çakışması beklenmiyor. **Mac'te derlenmedi.**
+  - Android'de paket, ML Kit gibi Google'a kullanım ve hız istatistiği gönderir (görüntü değil). Varsayılan model olursa gizlilik metni ve mağaza beyanı gözden geçirilmeli.
 
 ## 2. Karşılaştırma
 
@@ -49,7 +50,7 @@ Kaynaklar resmi belgeler ve yayımlanmış makalelerdir. Kaynaklarda bulunamayan
 ## 3. Öneri ve sıra
 
 1. **Şimdi: ML Kit Base varsayılan kalır.** Geliştirici modunda aynı hareket Base ve Accurate ile kaydedilir. Karar, aşağıdaki ölçütlerle verilir; yalnızca "daha yeni model" olması karar için yeterli değildir.
-2. **Sonra: MediaPipe Heavy deneysel sağlayıcı.** Uyum maliyeti en düşük seçenektir (aynı 33 nokta). Yerde yapılan ve örtüşmeli hareketlerde kayıtla karşılaştırılır.
+2. **Eklendi, telefonda karşılaştırılacak: MediaPipe Full / Heavy.** Uyum maliyeti en düşük seçenektir (aynı 33 nokta). Yerde yapılan ve örtüşmeli hareketlerde kayıtla karşılaştırılır.
 3. **Küçük eklem hareketleri: RTMW değerlendirilir.** Bilek, ayak bileği ve parmak hareketlerine en uygun aday budur. Gerekenler: 133 → anatomik eşleme ve Core ML / LiteRT dönüşümü. Bu hareketler bu yüzden şimdilik Guided'da.
 4. **Apple Vision 3D:** Yalnızca iOS'ta çalışır ve el ile ayak ucu noktası yoktur. Ortak motorla platform farkı yaratır. Ancak derinlik açıları (diz valgusu gibi) için ikinci bir sinyal olarak değerlendirilebilir.
 

@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 
 import '../application/coach_telemetry.dart';
 import '../engine/pose_frame.dart';
+import 'pose_model_store.dart';
 
 /// Native kamera durumu mesajları (önizleme boyutu, döndürme, performans).
 sealed class PoseStreamEvent {
@@ -62,16 +63,22 @@ class PoseStreamStart {
 /// birbirinden bağımsızdır: her sağlayıcı aynı 33 noktalık anatomik
 /// [PoseFrame] üretir, egzersiz algoritmaları değişmez.
 ///
-/// Şimdilik yalnız ML Kit. MediaPipe Pose Landmarker (Lite/Full/Heavy) aynı
-/// BlazePose 33 nokta düzenini kullanır; ileride ayrı, deneysel bir
-/// sağlayıcı olarak eklenebilir (bkz. docs/coach/POSE_MODELS.md).
+/// Varsayılan ML Kit Base. Diğerleri yalnız geliştirici menüsünden seçilir.
+/// MediaPipe Pose Landmarker aynı BlazePose 33 nokta düzenini verir; model
+/// dosyası uygulamada değildir, seçilince bir kez indirilir ([PoseModelStore],
+/// bkz. docs/coach/POSE_MODELS.md).
 enum PoseModel {
-  mlkitBase('mlkit', 'base'),
-  mlkitAccurate('mlkit', 'accurate');
+  mlkitBase('mlkit', 'base', 'ML Kit Base'),
+  mlkitAccurate('mlkit', 'accurate', 'ML Kit Accurate'),
+  mediapipeFull('mediapipe', 'full', 'MediaPipe Full'),
+  mediapipeHeavy('mediapipe', 'heavy', 'MediaPipe Heavy');
 
   final String provider;
   final String model;
-  const PoseModel(this.provider, this.model);
+  final String label;
+  const PoseModel(this.provider, this.model, this.label);
+
+  bool get isMediaPipe => provider == 'mediapipe';
 
   String get id => '$provider-$model';
   static PoseModel byId(String? id) => values.firstWhere((m) => m.id == id, orElse: () => mlkitBase);
@@ -97,10 +104,18 @@ class MethodChannelPoseSource implements PoseSource {
 
   @override
   Future<PoseStreamStart> start({bool front = true, PoseModel model = PoseModel.mlkitBase}) async {
-    final r = await method.invokeMapMethod<String, dynamic>('start', {'lens': front ? 'front' : 'back', 'accurate': model == PoseModel.mlkitAccurate});
+    // MediaPipe dosyası yoksa (indirilmedi, silindi) ML Kit Base açılır; hangi
+    // modelin çalıştığı sonuçta bildirilir.
+    final file = model.isMediaPipe ? await PoseModelStore.instance.path(model) : null;
+    final r = await method.invokeMapMethod<String, dynamic>('start', {
+      'lens': front ? 'front' : 'back',
+      'accurate': model == PoseModel.mlkitAccurate,
+      if (file != null) 'mediapipe': file,
+    });
     if (r == null || r['textureId'] == null) throw PlatformException(code: 'CAMERA_START', message: 'no texture');
     final acc = r['accurate'];
-    return PoseStreamStart((r['textureId'] as num).toInt(), r['front'] as bool? ?? front, acc is bool ? (acc ? PoseModel.mlkitAccurate : PoseModel.mlkitBase) : null);
+    final used = r['mediapipe'] == true ? model : (acc is bool ? (acc ? PoseModel.mlkitAccurate : PoseModel.mlkitBase) : null);
+    return PoseStreamStart((r['textureId'] as num).toInt(), r['front'] as bool? ?? front, used);
   }
 
   /// Bir dosyayı sistem paylaşım ekranıyla dışa aktarır (iOS: paylaşım

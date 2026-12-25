@@ -213,11 +213,7 @@ class EvenlyProfileScreen extends StatelessWidget {
                 const SizedBox(height: 12),
                 Text('Evenly', style: GlassType.hero),
                 // Geliştirici araçları: sürüme 7 kez dokunuş (kamera koçu testleri).
-                // Mağaza derlemesinde dokunma kilidi yok (geliştirici araçları derlemede yok).
-                AppVersion.builder((v) {
-                  final text = Text(v ?? '', style: GlassType.soft);
-                  return CoachDevSettings.buildAllowed ? _DevUnlockTap(child: text) : text;
-                }),
+                AppVersion.builder((v) => _DevUnlockTap(child: Text(v ?? '', style: GlassType.soft))),
                 const SizedBox(height: 12),
                 Text('ev.profile.aboutBody'.tr(), style: GlassType.body.copyWith(fontSize: 16), textAlign: TextAlign.center),
                 const SizedBox(height: 6),

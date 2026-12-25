@@ -8,6 +8,7 @@ import 'evenly/account/account_restore_screen.dart';
 import 'evenly/account/owner_change_guard.dart';
 import 'evenly/sync/account_sync.dart';
 import 'evenly/assets/evenly_assets.dart';
+import 'features/coach/application/coach_dev.dart';
 import 'features/coach/application/coach_history.dart';
 import 'features/coach/application/coach_telemetry.dart';
 import 'evenly/sync/evenly_cloud_backup.dart';
@@ -125,6 +126,9 @@ void main() async {
     await initializeDateFormatting();
   await EvenlyAssets.init();
     
+    // Geliştirici menüsünde seçilen poz modeli, ilk antrenmandan önce okunmuş olsun.
+    unawaited(CoachDevSettings.instance.load());
+
     // ⚡ Sadece Firebase'i bekle - UI'yı bloklamadan
     await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
     // App Check (varsayılan kapalı; sunucu doğrulaması açıkken etkin).

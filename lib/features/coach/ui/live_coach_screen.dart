@@ -478,7 +478,10 @@ class _LiveCoachScreenState extends State<LiveCoachScreen> with WidgetsBindingOb
                           color: coachLightOf(state),
                           child: ClipRect(child: CoachCameraLayer(c: c, native: _native, onCreated: () => c.start(front: _front), onRetry: _restart)),
                         ),
-                        if (_showDebug) Positioned(left: 8, right: 8, top: 8, bottom: 8, child: IgnorePointer(child: CoachDebugPanel(c: c))),
+                        if (_showDebug)
+                          Positioned(left: 8, right: 8, top: 8, bottom: 8, child: IgnorePointer(child: CoachDebugPanel(c: c)))
+                        else
+                          Positioned(left: 8, top: 8, child: CoachModelBadge(c: c)),
                         if (c.phase != LiveCoachPhase.error)
                           Positioned(
                             right: 14,

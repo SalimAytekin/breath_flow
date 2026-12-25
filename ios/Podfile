@@ -40,6 +40,11 @@ target 'Runner' do
   pod 'GoogleMLKit/PoseDetection'
   pod 'GoogleMLKit/PoseDetectionAccurate'
 
+  # MediaPipe Pose Landmarker: deneysel, geliştirici menüsünden seçilir (Android
+  # ile aynı sürüm). Derlemede sorun çıkarırsa bu satır silinip `pod install`
+  # çalıştırılabilir: uygulama ML Kit ile aynen derlenir (canImport).
+  pod 'MediaPipeTasksVision', '0.10.35'
+
   target 'RunnerTests' do
     inherit! :search_paths
   end

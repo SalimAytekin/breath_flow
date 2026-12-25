@@ -13,10 +13,10 @@ import 'live_coach_controller.dart';
 /// Kamera koçunun geliştirici ayarları (deneysel model seçimi, debug paneli,
 /// landmark kaydı).
 ///
-/// Mağaza derlemesinde ERİŞİLEMEZ: yalnız debug derlemede ya da test
-/// derlemesinde `--dart-define=EVENLY_DEV_TOOLS=true` ile vardır. Test
-/// derlemesinde doğrudan açıktır (Profil → Kamera koçu · geliştirici);
-/// kapatılabilir. Debug derlemede Profil → Hakkında → sürüme 7 dokunuş.
+/// Her derlemede vardır ama gizlidir: Profil → Uygulama hakkında → sürüme 7
+/// dokunuş açar (release dahil; Salim'in kararı, 2026-12-25). Debug derlemede
+/// ve `--dart-define=EVENLY_DEV_TOOLS=true` ile kurulan test derlemesinde
+/// doğrudan açıktır. Açılınca yeri: Profil → Kamera koçu · geliştirici.
 ///
 /// Analytics'e hiçbir şey gönderilmez; ayarlar ve kayıtlar yalnız cihazdadır.
 class CoachDevSettings extends ChangeNotifier {
@@ -36,12 +36,8 @@ class CoachDevSettings extends ChangeNotifier {
   /// Test derlemesi bayrağı: `--dart-define=EVENLY_DEV_TOOLS=true`.
   static const testBuild = bool.fromEnvironment('EVENLY_DEV_TOOLS');
 
-  /// Bu derlemede geliştirici araçları var mı? Mağaza (release, bayraksız)
-  /// derlemesinde false: kayıtlı "unlocked" değeri de işe yaramaz.
-  static const buildAllowed = kDebugMode || testBuild;
-
   /// Geliştirici araçları şu an açık mı?
-  bool get enabled => buildAllowed && (unlocked || kDebugMode);
+  bool get enabled => unlocked || kDebugMode;
 
   Future<void> load() async {
     if (_loaded) return;
@@ -78,6 +74,10 @@ class CoachDevSettings extends ChangeNotifier {
   PoseModel get effectiveModel => enabled ? model : PoseModel.mlkitBase;
   bool get effectiveDebug => enabled && debugPanel;
   bool get effectiveRecord => enabled && record;
+
+  /// Kamera ekranında çalışan model ve hız yazsın mı (varsayılan dışı model
+  /// denenirken ya da hata ayıklama paneli açıkken).
+  bool get showModelBadge => effectiveDebug || effectiveModel != PoseModel.mlkitBase;
 }
 
 /// Cihazdaki landmark kayıtları: `<Belgeler>/coach_recordings/*.jsonl`.

@@ -10,6 +10,7 @@ import '../../coach/application/live_coach_controller.dart';
 import '../../coach/engine/cue_manager.dart';
 import '../../coach/engine/movement_analyzer.dart';
 import '../../coach/engine/movement_spec.dart';
+import '../../coach/ui/coach_debug_panel.dart';
 import '../../coach/ui/coach_stage.dart';
 import '../../coach/ui/live_coach_screen.dart';
 import '../application/session_player_controller.dart';
@@ -101,6 +102,7 @@ class SessionCoachView extends StatelessWidget {
                           color: tracked && _watching ? coachLightOf(_state) : null,
                           child: ClipRect(child: CoachCameraLayer(c: coach, native: true, onCreated: onCameraCreated)),
                         ),
+                        Positioned(left: 14, top: 14, child: CoachModelBadge(c: coach)),
                         if (pose > 0) Positioned(left: 14, bottom: 14, child: _PoseCard(player: player, width: pose)),
                         if (!covered && _watching)
                           Positioned(

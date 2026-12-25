@@ -101,6 +101,8 @@ dependencies {
     implementation("com.google.mlkit:pose-detection:18.0.0-beta5")
     implementation("com.google.mlkit:pose-detection-accurate:18.0.0-beta5")
     implementation("com.google.mlkit:camera:16.0.0-beta3")
+    // MediaPipe Pose Landmarker: deneysel, geliştirici menüsünden seçilir (iOS ile aynı sürüm).
+    implementation("com.google.mediapipe:tasks-vision:0.10.35")
 
     // CameraX (1.4.0+ gerekli: 16 KB sayfa boyutu uyumu)
     implementation("androidx.camera:camera-camera2:1.4.2")

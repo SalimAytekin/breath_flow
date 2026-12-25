@@ -4,6 +4,9 @@ import MLKitPoseDetection
 import MLKitPoseDetectionAccurate
 import MLKitVision
 import UIKit
+#if canImport(MediaPipeTasksVision)
+import MediaPipeTasksVision
+#endif
 
 /// Evenly AI koçu için iOS kamera + poz algılama köprüsü.
 /// Android'deki EvenlyPoseCamera.kt'nin karşılığıdır; kanal adları ve veri
@@ -42,6 +45,8 @@ final class EvenlyPoseCamera: NSObject, FlutterStreamHandler, AVCaptureVideoData
     private let videoQueue = DispatchQueue(label: "evenly.pose.video")
     private var sink: FlutterEventSink?
     private var detector: PoseDetector?
+    /// Seçiliyse ML Kit yerine bu çalışır (yalnız videoQueue'da kullanılır).
+    private var mediaPipe: MediaPipePose?
     private var frontCamera = true
     private var running = false
     private var busy = false
@@ -149,7 +154,7 @@ final class EvenlyPoseCamera: NSObject, FlutterStreamHandler, AVCaptureVideoData
             let args = call.arguments as? [String: Any]
             let front = (args?["lens"] as? String ?? "front") == "front"
             let accurate = args?["accurate"] as? Bool ?? false
-            start(front: front, accurate: accurate, result: result)
+            start(front: front, accurate: accurate, mediaPipeModel: args?["mediapipe"] as? String, result: result)
         case "stop":
             stop()
             result(true)
@@ -189,7 +194,9 @@ final class EvenlyPoseCamera: NSObject, FlutterStreamHandler, AVCaptureVideoData
         }
     }
 
-    private func start(front: Bool, accurate: Bool, result: @escaping FlutterResult) {
+    /// `mediaPipeModel`: indirilmiş modelin yolu (geliştirici menüsü). Açılamazsa
+    /// ML Kit Base ile sürer; hangisinin çalıştığı sonuçta bildirilir.
+    private func start(front: Bool, accurate: Bool, mediaPipeModel: String?, result: @escaping FlutterResult) {
         wanted = true
         restartAttempts = 0
         accurateModel = accurate
@@ -207,10 +214,13 @@ final class EvenlyPoseCamera: NSObject, FlutterStreamHandler, AVCaptureVideoData
 
         sessionQueue.async { [weak self] in
             guard let self = self else { return }
+            // Model açılması yarım saniyeyi bulabilir: ana iş parçacığında yapılmaz.
+            let mp = mediaPipeModel.flatMap { MediaPipePose(modelPath: $0) }
             do {
                 let usedFront = try self.configure(front: front)
                 self.session.startRunning()
                 self.videoQueue.async {
+                    self.mediaPipe = mp
                     self.frontCamera = usedFront
                     self.running = true
                     self.busy = false
@@ -225,7 +235,7 @@ final class EvenlyPoseCamera: NSObject, FlutterStreamHandler, AVCaptureVideoData
                     self.usingFront = usedFront
                     self.preview?.attach(session: self.session, front: usedFront)
                     // textureId sözleşmesi korunur (0 = native görünüm).
-                    result(["textureId": 0, "front": usedFront, "accurate": accurate])
+                    result(["textureId": 0, "front": usedFront, "accurate": accurate, "mediapipe": mp != nil])
                 }
             } catch {
                 NSLog("[EvenlyPoseCamera] start failed: \(error)")
@@ -288,6 +298,11 @@ final class EvenlyPoseCamera: NSObject, FlutterStreamHandler, AVCaptureVideoData
         sessionQueue.async { [weak self] in
             guard let self = self else { return }
             if self.session.isRunning { self.session.stopRunning() }
+            // Model hâlâ açılıyor olabilir: kuyrukta ondan sonra bırakılır.
+            self.videoQueue.async { [weak self] in
+                self?.running = false
+                self?.mediaPipe = nil
+            }
         }
         DispatchQueue.main.async { [weak self] in
             self?.preview?.clearSkeleton()
@@ -297,35 +312,41 @@ final class EvenlyPoseCamera: NSObject, FlutterStreamHandler, AVCaptureVideoData
     // MARK: - Analiz
 
     func captureOutput(_ output: AVCaptureOutput, didOutput sampleBuffer: CMSampleBuffer, from connection: AVCaptureConnection) {
-        guard running, !busy, let detector = detector, let pixels = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
+        guard running, !busy, let pixels = CMSampleBufferGetImageBuffer(sampleBuffer) else { return }
         busy = true
         defer { busy = false }
         let w = CVPixelBufferGetWidth(pixels)
         let h = CVPixelBufferGetHeight(pixels)
         let tMs = CMTimeGetSeconds(CMSampleBufferGetPresentationTimeStamp(sampleBuffer)) * 1000
-        let image = VisionImage(buffer: sampleBuffer)
-        image.orientation = .up // bağlantı görüntüyü zaten dik veriyor
         let started = CACurrentMediaTime()
-        let poses: [Pose]
+        let points: [Double]?
         do {
-            poses = try detector.results(in: image)
+            if let mp = mediaPipe {
+                points = try mp.detect(sampleBuffer, tMs: tMs, w: w, h: h)
+            } else if let detector = detector {
+                let image = VisionImage(buffer: sampleBuffer)
+                image.orientation = .up // bağlantı görüntüyü zaten dik veriyor
+                points = try detector.results(in: image).first.map(Self.points)
+            } else {
+                return
+            }
         } catch {
             NSLog("[EvenlyPoseCamera] pose failed: \(error)")
             return
         }
         inferenceSumMs += (CACurrentMediaTime() - started) * 1000
         framesProcessed += 1
-        let pose = poses.first
-        emit(pack(pose, tMs: tMs, w: w, h: h))
-        draw(pose, w: w, h: h, tSec: tMs / 1000)
+        let head: [Double] = [Self.protocolVersion, tMs.rounded(), Double(w), Double(h), frontCamera ? 1 : 0, points == nil ? 0 : 1]
+        emit(head + (points ?? []))
+        draw(points, w: w, h: h, tSec: tMs / 1000)
         maybeSendStats()
     }
 
-    private func pack(_ pose: Pose?, tMs: Double, w: Int, h: Int) -> [Double] {
-        var out = [Self.protocolVersion, tMs.rounded(), Double(w), Double(h), frontCamera ? 1 : 0, pose == nil ? 0 : 1]
-        guard let pose = pose else { return out }
-        out.reserveCapacity(Self.header + Self.landmarkOrder.count * 4)
-        for type in Self.landmarkOrder {
+    /// 33 × (x, y, z, v), landmarkOrder sırasıyla.
+    private static func points(_ pose: Pose) -> [Double] {
+        var out: [Double] = []
+        out.reserveCapacity(landmarkOrder.count * 4)
+        for type in landmarkOrder {
             let lm = pose.landmark(ofType: type)
             out.append(Double(lm.position.x))
             out.append(Double(lm.position.y))
@@ -340,9 +361,9 @@ final class EvenlyPoseCamera: NSObject, FlutterStreamHandler, AVCaptureVideoData
     /// - Görünürlük eşiği histerezisli: 0,5 çevresinde yanıp sönmez.
     /// - Kadraj dışına taşan uzuv (ML Kit'in tahmini konumu) kesik çizgiyle çizilir.
     /// - Tek tük boş karede iskelet hemen silinmez.
-    private func draw(_ pose: Pose?, w: Int, h: Int, tSec: Double) {
+    private func draw(_ points: [Double]?, w: Int, h: Int, tSec: Double) {
         let now = CACurrentMediaTime()
-        guard let pose = pose else {
+        guard let points = points else {
             if lastPoseAt >= 0, now - lastPoseAt < Self.holdAfterLoss { return }
             if lastPoseAt >= 0 {
                 lastPoseAt = -1
@@ -356,10 +377,9 @@ final class EvenlyPoseCamera: NSObject, FlutterStreamHandler, AVCaptureVideoData
         let n = Self.landmarkOrder.count
         var pts = [CGPoint](repeating: .zero, count: n)
         var likelihood = [Float](repeating: 0, count: n)
-        for (i, type) in Self.landmarkOrder.enumerated() {
-            let lm = pose.landmark(ofType: type)
-            pts[i] = CGPoint(x: smoother.x(i, Double(lm.position.x), tSec), y: smoother.y(i, Double(lm.position.y), tSec))
-            likelihood[i] = Float(lm.inFrameLikelihood)
+        for i in 0..<n {
+            pts[i] = CGPoint(x: smoother.x(i, points[i * 4], tSec), y: smoother.y(i, points[i * 4 + 1], tSec))
+            likelihood[i] = Float(points[i * 4 + 3])
         }
         let states = visibility.update(likelihood)
         let front = frontCamera
@@ -387,6 +407,56 @@ final class EvenlyPoseCamera: NSObject, FlutterStreamHandler, AVCaptureVideoData
             self?.sink?(["type": "stats", "fps": fps, "inferenceMs": inf])
         }
     }
+}
+
+// MARK: - MediaPipe (deneysel, geliştirici menüsü)
+
+/// MediaPipe Pose Landmarker; Android'deki MediaPipePose.kt'nin karşılığı.
+/// ML Kit ile aynı 33 nokta ve aynı sıra (BlazePose). Model dosyasını Dart
+/// tarafı indirir. Paket Podfile'dan çıkarılırsa `init?` nil döner.
+final class MediaPipePose {
+    #if canImport(MediaPipeTasksVision)
+    private let landmarker: PoseLandmarker
+    private var lastMs = -1
+
+    init?(modelPath: String) {
+        let options = PoseLandmarkerOptions()
+        options.baseOptions.modelAssetPath = modelPath
+        options.runningMode = .video
+        options.numPoses = 1
+        do {
+            landmarker = try PoseLandmarker(options: options)
+        } catch {
+            NSLog("[EvenlyPoseCamera] mediapipe open failed: \(error)")
+            return nil
+        }
+    }
+
+    /// Dik ve aynasız görüntüdeki pikseller: 33 × (x, y, z, v); kimse yoksa nil.
+    ///
+    /// `v` için "visibility" DEĞİL "presence" kullanılır: visibility vücudun
+    /// arkasında kalan kol ve dizde 0,1'e düşer; motorun beklediği ML Kit
+    /// inFrameLikelihood "nokta kadrajda mı" demektir, karşılığı presence'tır.
+    func detect(_ buffer: CMSampleBuffer, tMs: Double, w: Int, h: Int) throws -> [Double]? {
+        // Zaman damgası her karede artmalı; aksi hâlde MediaPipe hata verir.
+        let t = max(Int(tMs), lastMs + 1)
+        lastMs = t
+        let result = try landmarker.detect(videoFrame: MPImage(sampleBuffer: buffer), timestampInMilliseconds: t)
+        guard let pose = result.landmarks.first, pose.count >= 33 else { return nil }
+        var out: [Double] = []
+        out.reserveCapacity(33 * 4)
+        for lm in pose.prefix(33) {
+            out.append(Double(lm.x) * Double(w))
+            out.append(Double(lm.y) * Double(h))
+            out.append(Double(lm.z) * Double(w))
+            out.append((lm.presence ?? lm.visibility)?.doubleValue ?? 0)
+        }
+        return out
+    }
+    #else
+    init?(modelPath: String) { return nil }
+    func detect(_ buffer: CMSampleBuffer, tMs: Double, w: Int, h: Int) throws -> [Double]? { nil }
+    #endif
 }
 
 // MARK: - Ekrandaki iskelet: yumuşatma ve görünürlük

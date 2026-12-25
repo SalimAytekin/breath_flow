@@ -24,7 +24,7 @@ Tek liste budur; öncelik sırasıyla. Son güncelleme: 25 Aralık 2026, dal `fe
 |---|---|---|
 | 11 | Apple ile giriş | Developer yeteneği, Firebase sağlayıcısı, paket, hesap silmede belirteç iptali |
 | 12 | Kaldırılan izinlerin Mac'te doğrulanması | Mikrofon ve fotoğraf izinleri ile `image_picker` kalktı (25 Aralık). `pod install` ve derleme Mac'te denenmeli |
-| 13 | iOS derlemesi ve iPhone testi | Mac gerekir |
+| 13 | iOS derlemesi ve iPhone testi | Mac gerekir. `MediaPipeTasksVision` podu yeni; sorun çıkarırsa Podfile'daki satır silinince uygulama ML Kit ile derlenir |
 
 ### 3. Yayına engel değil
 
@@ -53,6 +53,7 @@ Not edildi (24 Aralık 2026). Düzeltmeler ve yayın bitmeden başlanmaz.
 |---|---|---|
 | 27 | Sürüm kodunu artır (`pubspec.yaml`, bugün `2.0.1+12`) | Play aynı kodu ikinci kez kabul etmez |
 | 28 | Play Console → Uygulama içeriği → **Ön plan hizmeti izinleri**: "Medya oynatma" beyanı | Uyku sesleri artık ekran kapalıyken de sürüyor (`SoundService`); beyan olmadan yükleme reddedilir |
+| 30 | Poz modeline karar ver (O18) | MediaPipe seçilmezse paketi çıkar: uygulamayı boşuna büyütür. Seçilirse model dosyası uygulamayla gelmeli, gizlilik metni gözden geçirilmeli |
 | 29 | GA4'te özel boyutları tanımla | Tanımlanmayan olay bilgisi raporlarda görünmez: `docs/analytics/OLCUM_PLANI.md` |
 
 ## Karar bekleyen konular
@@ -137,11 +138,13 @@ Hiçbiri uygulanmadı.
 | O14 | İkisi | Uyku zamanlayıcısı 15 dk | Son 20 saniyede ses kısılarak kapanır |
 | O15 | İkisi | Ses çalarken arama gelmesi; kulaklığı çıkarma; Spotify açma | Aramadan sonra sürer; kulaklık ve Spotify'da durur, ekran da "duraklatıldı" der |
 | O16 | İkisi | Kameralı antrenman: her hareket ailesinden en az biri, iki farklı kişi | Sayı doğru; koç üst üste konuşmaz; müzik kısılıp geri açılır |
+| O18 | İkisi | Profil → Kamera koçu · geliştirici: aynı squat, şınav, plank ve bir yer hareketi dört modelle | Kamera köşesinde modelin adı yazar; hangisi doğru saydı, kare hızı ve telefonun ısınması not edilir |
 | O17 | İkisi | Planı düzenle (gün ya da süre) | Hafta ve sonuçlar kalır; yalnız ana hedef değişirse baştan başlar |
 
 ## Tamamlananlar
 
 **25 Aralık 2026**
+- [x] MediaPipe Full ve Heavy geliştirici menüsünde; seçilen model artık antrenmanlarda da geçerli; menü release derlemesinde de açılır (sürüme 7 dokunuş)
 - [x] Kamera ve koç: kameranın izlediği 114 hareket üç boyutlu iskelet benzetimiyle tek tek denendi, sayım ve form kuralları düzeltildi; kamera açılmazsa ya da kişi görünmezse antrenman beklemeden sürer; koç üst üste konuşmaz
 - [x] Yolculuk motoru bütün seçim birleşimlerinde denendi; kısa kalan seanslar doldurulur, sporcu doğru yerden başlar (K-42…K-45)
 - [x] Kayıtlar: uygulama ortada kapansa da yapılan kısım yazılır; geçmiş yaklaşık iki yıl; bozuk tek kayıt gerisini düşürmez

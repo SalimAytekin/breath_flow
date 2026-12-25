@@ -25,8 +25,8 @@
 
 ## 2. Hata ayıklama ve kayıt
 
-- **Geliştirici modu.** Yalnız debug derlemede ya da `--dart-define=EVENLY_DEV_TOOLS=true` test derlemesinde vardır. Mağaza derlemesinde erişilemez.
-  - Seçenekler: model (Base / Accurate), debug paneli, landmark kaydı, kayıt listesi (bilgi, paylaş, sil).
+- **Geliştirici modu.** Debug derlemede ve `--dart-define=EVENLY_DEV_TOOLS=true` ile açıktır; release derlemesinde gizlidir, sürüme 7 dokunuşla açılır (25 Aralık 2026).
+  - Seçenekler: model (ML Kit Base / Accurate, MediaPipe Full / Heavy), debug paneli, landmark kaydı, kayıt listesi (bilgi, paylaş, sil).
 - **Debug paneli:**
   - FPS ve çıkarım süresi, platform, model
   - Durum, tekrar aşaması, tekrar, kısmi ve ret nedenleri
@@ -126,9 +126,7 @@ Kurallar:
 **Derleme bayrakları:**
 - `EVENLY_IOS_COACH`: iOS kamera koçu. Varsayılan artık `true`, kapatmak için `=false` verilir. Kesinlik için komutta açıkça yazılı.
 - `EVENLY_DEV_TOOLS=true`: geliştirici modu, deneysel model seçimi ve landmark kaydı.
-  - Bu bayrak olmadan release derlemesinde (mağaza) bu araçlar YOKTUR.
-  - Sürüme 7 kez dokunma kilidi de yoktur.
-  - Cihazda daha önce kaydedilmiş bir "açık" ayarı da işe yaramaz.
+  - Bu bayrak olmadan release derlemesinde araçlar gizlidir: Profil → Uygulama hakkında → sürüme 7 dokunuş açar.
 
 ```bash
 cd ~/<repo>/breath_flow

@@ -22,6 +22,7 @@ import 'body_common.dart' show coachNextFreeText, isPremium, journeyEngineV2, jo
 import 'journey_v2_widgets.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
+import '../../coach/application/coach_dev.dart';
 import '../../coach/application/coach_speech.dart';
 import '../../coach/application/live_coach_controller.dart';
 import '../../coach/engine/cue_manager.dart';
@@ -283,7 +284,9 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
 
   void _enableCoach({bool announce = false}) {
     final first = widget.session.items.map((it) => _specFor(it.exercise)).whereType<MovementSpec>().first;
-    _coach = LiveCoachController(spec: first, source: MethodChannelPoseSource(), onSpeak: _onCoachSpeak)..addListener(_onCoachChange);
+    // Poz modeli: geliştirici menüsünde seçilen (varsayılan ML Kit Base).
+    _coach = LiveCoachController(spec: first, source: MethodChannelPoseSource(), onSpeak: _onCoachSpeak, model: CoachDevSettings.instance.effectiveModel)
+      ..addListener(_onCoachChange);
     _c
       ..canStartWork = _coachSeesYou
       ..canCountWork = _coachInPosition;

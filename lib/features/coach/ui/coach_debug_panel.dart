@@ -1,8 +1,37 @@
 import 'package:flutter/material.dart';
 
+import '../application/coach_dev.dart';
 import '../application/live_coach_controller.dart';
 import '../engine/movement_analyzer.dart';
 import '../engine/pose_frame.dart';
+
+/// Kamera görüntüsünün köşesinde çalışan poz modeli ve hızı (yalnız
+/// geliştirici menüsünden başka bir model seçiliyken ya da panel açıkken).
+/// İstenen model açılamadıysa bunu yazar.
+class CoachModelBadge extends StatelessWidget {
+  final LiveCoachController c;
+  const CoachModelBadge({super.key, required this.c});
+
+  @override
+  Widget build(BuildContext context) {
+    if (!CoachDevSettings.instance.showModelBadge) return const SizedBox.shrink();
+    return IgnorePointer(
+      child: ListenableBuilder(
+        listenable: c,
+        builder: (context, _) {
+          final used = c.activeModel;
+          final speed = c.fps == null ? '' : ' · ${c.fps!.round()} fps · ${c.inferenceMs?.round() ?? '–'} ms';
+          final text = used == null ? '${c.model.label}…' : (used == c.model ? '${used.label}$speed' : '${c.model.label} açılamadı: ${used.label}$speed');
+          return Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+            decoration: BoxDecoration(color: Colors.black.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(8)),
+            child: Text(text, style: const TextStyle(fontSize: 11, color: Colors.white)),
+          );
+        },
+      ),
+    );
+  }
+}
 
 /// Geliştiriciye özel hata ayıklama paneli (Profil → Hakkında → sürüme 7
 /// dokunuş). Kullanıcıya gösterilmez; metinler bilerek çevrilmemiştir.

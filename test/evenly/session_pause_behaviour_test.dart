@@ -16,6 +16,10 @@ import 'package:breathe_flow/features/body/ui/session_player_screen.dart';
 import 'package:breathe_flow/features/body/ui/session_player_view.dart';
 import 'package:breathe_flow/features/body/ui/session_summary_screen.dart';
 import 'package:breathe_flow/features/coach/engine/pose_frame.dart';
+import 'package:breathe_flow/features/coach/application/coach_dev.dart';
+import 'package:breathe_flow/features/coach/platform/pose_model_store.dart';
+import 'package:breathe_flow/features/coach/platform/pose_stream.dart';
+import 'package:breathe_flow/features/coach/ui/coach_debug_panel.dart';
 import 'package:breathe_flow/features/coach/ui/coach_launcher.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
@@ -32,6 +36,7 @@ import 'ux_harness.dart';
 /// sayımı ve kayıt. Görünüm testleri `session_pause_layout_test.dart`'ta.
 final List<String> _spoken = [];
 final List<String> _camera = [];
+final List<Map> _starts = [];
 int _t = 0;
 
 void _phone() {
@@ -43,7 +48,10 @@ void _phone() {
   m.setMockMethodCallHandler(SystemChannels.platform_views, (c) async => c.method == 'create' ? 1 : null);
   m.setMockMethodCallHandler(const MethodChannel('com.breathflow.app/evenly_pose'), (c) async {
     _camera.add(c.method);
-    return c.method == 'start' ? {'textureId': 1, 'front': true} : null;
+    if (c.method != 'start') return null;
+    final a = c.arguments as Map;
+    _starts.add(a);
+    return {'textureId': 1, 'front': true, 'accurate': a['accurate'], 'mediapipe': a['mediapipe'] != null};
   });
   m.setMockMethodCallHandler(const MethodChannel('com.breathflow.app/evenly_pose_frames'), (c) async => null);
   m.setMockMethodCallHandler(const MethodChannel('flutter_tts'), (c) async {
@@ -126,6 +134,13 @@ Future<void> _pause(WidgetTester t) async {
   await t.pump(const Duration(milliseconds: 600));
 }
 
+class _Models extends PoseModelStore {
+  final Set<PoseModel> have;
+  _Models(this.have);
+  @override
+  Future<String?> path(PoseModel m) async => have.contains(m) ? '/modeller/${m.id}.task' : null;
+}
+
 /// Kameralı ekranda sayılan tekrar.
 Finder _count(int n) => find.text('$n');
 
@@ -139,6 +154,7 @@ void main() {
     CoachLauncher.debugPlatform = 'android';
     _spoken.clear();
     _camera.clear();
+    _starts.clear();
     _t = 0;
     _phone();
   });
@@ -207,6 +223,40 @@ void main() {
     expect(_count(5), findsNothing);
     await _frames(t, [..._squat, (300, 178)]);
     expect(_count(3), findsWidgets, reason: 'devamda sayım kaldığı yerden sürer');
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('antrenmanın kamerası, geliştirici menüsünde seçilen poz modeliyle açılır', (t) async {
+    final dev = CoachDevSettings.instance, store = PoseModelStore.instance;
+    addTearDown(() async {
+      PoseModelStore.instance = store;
+      await dev.update(model: PoseModel.mlkitBase);
+    });
+    // Varsayılan: ML Kit Base, köşede yazı yok.
+    await _open(t, coach: true);
+    await _wait(t, 1);
+    expect(_starts.single, {'lens': 'front', 'accurate': false});
+    expect(find.byType(CoachModelBadge), findsOneWidget);
+    expect(find.textContaining('ML Kit'), findsNothing);
+    await t.pumpWidget(const SizedBox());
+
+    // Seçilen MediaPipe modeli telefonda: dosyası native tarafa gider.
+    PoseModelStore.instance = _Models({PoseModel.mediapipeHeavy});
+    await dev.update(model: PoseModel.mediapipeHeavy);
+    _starts.clear();
+    await _open(t, coach: true);
+    await _wait(t, 1);
+    expect(_starts.single['mediapipe'], '/modeller/mediapipe-heavy.task');
+    expect(find.text('MediaPipe Heavy'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+
+    // Dosya yoksa ML Kit'le sürer ve bunu yazar.
+    PoseModelStore.instance = _Models(const {});
+    _starts.clear();
+    await _open(t, coach: true);
+    await _wait(t, 1);
+    expect(_starts.single.containsKey('mediapipe'), isFalse);
+    expect(find.text('MediaPipe Heavy açılamadı: ML Kit Base'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
   });
 
