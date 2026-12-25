@@ -29,6 +29,7 @@ import '../domain/coach_messages.dart';
 import 'body_common.dart';
 import 'body_labels.dart' show elapsedLabel;
 import 'coach_message_widgets.dart';
+import 'reminder_widgets.dart';
 import 'gains_widgets.dart';
 import 'safety_stop_view.dart';
 import 'set_entry.dart';

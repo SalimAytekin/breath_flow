@@ -537,7 +537,7 @@ class ProgressWeight extends StatelessWidget {
             child: Row(
               children: [
                 Expanded(child: Text('ev.progress.weightBackup'.tr(), style: GlassType.body)),
-                Switch(value: consent, activeThumbColor: GlassColors.mint, onChanged: (v) => context.read<BodyProfile>().setMetricsConsent(v)),
+                Switch(value: consent, onChanged: (v) => context.read<BodyProfile>().setMetricsConsent(v)),
               ],
             ),
           ),

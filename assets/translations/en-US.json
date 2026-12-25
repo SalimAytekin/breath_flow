@@ -2787,18 +2787,87 @@
       "nextUp": "Your weekly goal is done, so rest if you like. Next: {}."
     },
     "reminder": {
-      "tile": "Workout reminder",
-      "off": "Off · a short nudge on your workout days",
-      "when": "{} · {}",
-      "title": "Today is a workout day",
-      "body": "Your session is ready, about {} minutes. Even a short start counts.",
-      "ask": "Remind me on my workout days?",
-      "askSub": "{} · {}. Tap to change the time.",
-      "channel": "Workout reminders",
+      "tile": "Reminder",
+      "off": "Off · one notification a day at most",
+      "everyDay": "Every day",
+      "trainDays": "Workout days",
+      "ask": "Send you one short reminder a day?",
+      "askSub": "{}. Tap to change the time.",
+      "askWhy": "Your workout on workout days, a breath or a short break on the others. Nothing comes on days you've already done it.",
+      "dailySub": "On rest days it suggests a breath, a short break or a sleep sound.",
+      "channel": "Reminders",
       "failed": "The reminder couldn't be set without notification permission.",
       "later": "Not now",
       "yes": "Remind me",
-      "set": "Reminder set"
+      "set": "Reminder set",
+      "workouts": "{} workouts",
+      "workouts1": "{} workout",
+      "m": {
+        "train1": {
+          "t": "{session}, {min}",
+          "b": "{move}: your best is {result}. What will it be today?"
+        },
+        "train2": {
+          "t": "Today is a workout day",
+          "b": "{session}, {min}. The number to beat: {move}, {result}."
+        },
+        "train3": {
+          "t": "{session}, {min}",
+          "b": "Your workout is ready. Press start and follow the screen."
+        },
+        "trainAny": {
+          "t": "Today is a workout day",
+          "b": "Pick a workout. A short one counts too."
+        },
+        "last1": {
+          "t": "1 workout left this week",
+          "b": "{session}, {min}. You've done {done} this week."
+        },
+        "missed1": {
+          "t": "Yesterday's workout is still here",
+          "b": "Missing one is fine. {session}, {min}: today works too."
+        },
+        "breath1": {
+          "t": "Got a minute?",
+          "b": "In through your nose, slowly out. Today's breath is ready."
+        },
+        "breath2": {
+          "t": "Today is a rest day",
+          "b": "Slow the day down with a few minutes of breathing."
+        },
+        "breath3": {
+          "t": "Busy head?",
+          "b": "Start with three slow breaths. The orb shows you the rest."
+        },
+        "pause1": {
+          "t": "A short break",
+          "b": "If you've been sitting, stand up and loosen your back and hips. It takes a few minutes."
+        },
+        "pause2": {
+          "t": "Your muscles are resting today",
+          "b": "If you like, take a short break for your neck and shoulders."
+        },
+        "sleep1": {
+          "t": "Before bed",
+          "b": "Rain, waves or forest: pick a sound and set the timer."
+        },
+        "sleep2": {
+          "t": "Put the phone down early",
+          "b": "Play a sleep sound and switch off the screen."
+        },
+        "week1": {
+          "t": "This week: {done}",
+          "b": "{time} in total. A new week starts tomorrow."
+        },
+        "back1": {
+          "t": "Your plan is waiting",
+          "b": "Pick up where you left off: {session}, {min}."
+        },
+        "back2": {
+          "t": "Come back with a short workout",
+          "b": "Breaks are normal. Take the first step today."
+        }
+      }
     },
     "sex": {
       "female": "Female",

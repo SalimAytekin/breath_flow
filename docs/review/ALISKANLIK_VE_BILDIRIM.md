@@ -1,6 +1,7 @@
 # Alışkanlık, ödül ve bildirim
 
-25 Aralık 2026. Durum: **öneri, onay bekliyor**. Yalnız "Bugün ne var" bölümü koddan doğrulandı.
+25 Aralık 2026. Durum: bildirimler ve geçen seferki kendinle yarış uygulandı; heykel ve ana görsel onay bekliyor.
+"Bugün ne var" tablosu değişiklikten önceki hâli anlatır.
 
 ## Bugün ne var (kod)
 
@@ -52,23 +53,30 @@ eleştirisi. Fazla kilolu kişilerde utanç, spordan kaçmayla birlikte görül�
 
 İlk antrenmanda heykelin yüzü açılır: kişi ilk gün somut bir şey kazanır.
 
-## Bildirim planı
+## Bildirimler (uygulandı, 25 Aralık 2026)
 
-Hepsi telefonda kurulur, sunucu gerekmez. Günde en çok 1, haftada en çok 4.
+Hepsi telefonda kurulur, sunucu gerekmez. Kod: `journey_reminder.dart` (takvim),
+`reminder_widgets.dart` (cümleler, ayar, güncel tutma).
 
-| Tür | Ne zaman | Örnek |
-|---|---|---|
-| Antrenman günü | Seçilen saat; o gün yapıldıysa **gelmez** | "Üst vücut, 28 dk. Şınavda en iyin 12." |
-| Haftanın sonu | Cumartesi, hedefe 1 kaldıysa | "Haftayı kapatmaya bir antrenman kaldı." |
-| Kaçırınca | Kaçan günün ertesi, bir kez | "Dün kaçtı, olur. Bugün dönersen vuruşların iki kat." |
-| Hafta özeti | Pazar akşamı, antrenman varsa | "3 antrenman, 84 dk. Göğsün açıldı." |
-| Uzun ara | 7. ve 21. gün; sonra susar | "Heykelin seni bekliyor. 10 dakikayla başla." |
+| Gün | Bildirim |
+|---|---|
+| Antrenman günü | "Üst vücut, 28 dk" · "Şınav: en iyin 12 tekrar. Bugün kaç olacak?" |
+| Haftaya bir antrenman kaldı | "Haftayı kapatmaya 1 antrenman" |
+| Dünkü antrenman kaçtı | "Dünkü antrenman duruyor. Kaçırmak sorun değil…" (üst üste söylenmez) |
+| Dinlenme günü | Sırayla nefes, kısa mola, akşam uyku sesi |
+| Pazar | "Bu hafta 3 antrenman. Toplam 84 dk" |
 
-- Cümle her seferinde kişinin kendi sayısından kurulur. Adım öneren bildirimlerin etkisi 6
-  haftalık denemede başta büyüktü, zamanla söndü (HeartSteps, 44 kişi).
-- Telefon ekranında kilo, vücut ölçüsü ya da sağlık bilgisi yazmaz.
-- Profil'de her tür ayrı kapatılır. Reklam ve Premium teklifi bildirimle gönderilmez.
-- İzin bugünkü gibi ilk antrenmandan sonra istenir.
+- Günde en çok bir. O gün antrenman yapıldıysa gelmez; dinlenme gününde nefes de yeter.
+- Hafta hedefi dolduysa kalan antrenman günlerinde antrenman istenmez.
+- Uygulama 5 gün açılmazsa haftada en çok ikiye iner, yaklaşık 5 haftadan sonra susar.
+- Ayar: her gün (varsayılan) ya da yalnız antrenman günleri; saat seçilir. İzin ilk antrenmandan sonra istenir.
+- Kilit ekranında kilo, ölçü ve sağlık bilgisi yazmaz. Kilitli (Premium) antrenmana çağrılmaz.
+- Dokununca ilgili sekme açılır (nefes ve uyku: Mind).
+
+Günlük bildirimin kanıtı karışık: 350 kişilik denemede bildirim uygulamanın o saat içinde açılmasını
+3,5 kat artırdı, ama uygulamada kalma süresi değişmedi (Bell 2023). Calm'da günlük hatırlatma
+kuranlar yaklaşık 3 kat fazla kaldı; istekli kişiler kurmuş da olabilir. Yayından sonra
+`reminder_open` ve `reminder_set` olaylarıyla ölçülmeli.
 
 ## Karar bekleyenler (fizyoterapist)
 
@@ -79,6 +87,8 @@ Hepsi telefonda kurulur, sunucu gerekmez. Günde en çok 1, haftada en çok 4.
 
 ## Kaynaklar
 
+- Bell 2023: https://pmc.ncbi.nlm.nih.gov/articles/PMC10337295
+- Calm: https://amplitude.com/blog/calm-increased-retention-amplitude
 - Milkman 2021: https://penntoday.upenn.edu/news/wharton-study-best-ways-boost-workout-habits
 - Mazeas 2022: https://www.jmir.org/2022/1/e26779
 - Schultz 2016: https://pmc.ncbi.nlm.nih.gov/articles/PMC4826767

@@ -2792,18 +2792,87 @@
       "nextUp": "Haftalık hedefin tamam, istersen dinlen. Sıradaki: {}."
     },
     "reminder": {
-      "tile": "Antrenman hatırlatması",
-      "off": "Kapalı · antrenman günlerinde kısa bir hatırlatma",
-      "when": "{} · {}",
-      "title": "Bugün antrenman günü",
-      "body": "Seansın hazır, yaklaşık {} dakika. Kısa bir başlangıç da sayılır.",
-      "ask": "Antrenman günlerinde hatırlatayım mı?",
-      "askSub": "{} · {}. Saati değiştirmek için dokun.",
-      "channel": "Antrenman hatırlatmaları",
+      "tile": "Hatırlatma",
+      "off": "Kapalı · günde en çok bir bildirim",
+      "everyDay": "Her gün",
+      "trainDays": "Antrenman günleri",
+      "ask": "Her gün kısaca hatırlatayım mı?",
+      "askSub": "{}. Saati değiştirmek için dokun.",
+      "askWhy": "Antrenman günü antrenman, öbür günler nefes ya da kısa mola. O gün yaptıysan bildirim gelmez.",
+      "dailySub": "Dinlenme günlerinde nefes, kısa mola ya da uyku sesi önerir.",
+      "channel": "Hatırlatmalar",
       "failed": "Bildirim izni olmadan hatırlatma kurulamadı.",
       "later": "Şimdi değil",
       "yes": "Hatırlat",
-      "set": "Hatırlatma kuruldu"
+      "set": "Hatırlatma kuruldu",
+      "workouts": "{} antrenman",
+      "workouts1": "{} antrenman",
+      "m": {
+        "train1": {
+          "t": "{session}, {min}",
+          "b": "{move}: en iyin {result}. Bugün kaç olacak?"
+        },
+        "train2": {
+          "t": "Bugün antrenman günü",
+          "b": "{session}, {min}. Geçilecek sayı: {move}, {result}."
+        },
+        "train3": {
+          "t": "{session}, {min}",
+          "b": "Antrenmanın hazır. Başla, gerisini ekrandan takip et."
+        },
+        "trainAny": {
+          "t": "Bugün antrenman günü",
+          "b": "Kendine bir antrenman seç. Kısa olanı da sayılır."
+        },
+        "last1": {
+          "t": "Haftayı kapatmaya 1 antrenman",
+          "b": "{session}, {min}. Bu hafta {done} yaptın."
+        },
+        "missed1": {
+          "t": "Dünkü antrenman duruyor",
+          "b": "Kaçırmak sorun değil. {session}, {min}: bugün de olur."
+        },
+        "breath1": {
+          "t": "Bir dakikan var mı?",
+          "b": "Burnundan al, yavaşça ver. Günün nefesi hazır."
+        },
+        "breath2": {
+          "t": "Bugün dinlenme günü",
+          "b": "Birkaç dakikalık nefesle günü yavaşlat."
+        },
+        "breath3": {
+          "t": "Kafan dolu mu?",
+          "b": "Üç yavaş nefesle başla, gerisini küre gösterir."
+        },
+        "pause1": {
+          "t": "Kısa bir mola",
+          "b": "Çok oturduysan kalk, belini ve kalçanı gevşet. Birkaç dakika sürer."
+        },
+        "pause2": {
+          "t": "Bugün kasların dinleniyor",
+          "b": "İstersen boynun ve omuzların için kısa bir mola ver."
+        },
+        "sleep1": {
+          "t": "Yatmadan önce",
+          "b": "Yağmur, dalga ya da orman: sesini seç, zamanlayıcıyı kur."
+        },
+        "sleep2": {
+          "t": "Telefonu erken bırak",
+          "b": "Bir uyku sesi aç, ekranı kapat."
+        },
+        "week1": {
+          "t": "Bu hafta {done}",
+          "b": "Toplam {time}. Yeni hafta yarın başlıyor."
+        },
+        "back1": {
+          "t": "Planın duruyor",
+          "b": "Kaldığın yerden: {session}, {min}."
+        },
+        "back2": {
+          "t": "Kısa bir antrenmanla dön",
+          "b": "Ara vermek normal. Bugün ilk adımı at, gerisi gelir."
+        }
+      }
     },
     "sex": {
       "female": "Kadın",

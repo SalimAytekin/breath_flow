@@ -2774,18 +2774,87 @@
       "nextUp": "Has cumplido el objetivo de la semana; descansa si quieres. Siguiente: {}."
     },
     "reminder": {
-      "tile": "Recordatorio de entrenamiento",
-      "off": "Desactivado · un aviso corto en tus días de entrenamiento",
-      "when": "{} · {}",
-      "title": "Hoy toca entrenar",
-      "body": "Tu sesión está lista, unos {} minutos. Empezar con poco también cuenta.",
-      "ask": "¿Te aviso en tus días de entrenamiento?",
-      "askSub": "{} · {}. Toca para cambiar la hora.",
-      "channel": "Recordatorios de entrenamiento",
+      "tile": "Recordatorio",
+      "off": "Desactivado · un aviso al día como máximo",
+      "everyDay": "Cada día",
+      "trainDays": "Días de entrenamiento",
+      "ask": "¿Te envío un aviso corto al día?",
+      "askSub": "{}. Toca para cambiar la hora.",
+      "askWhy": "Tu entrenamiento los días que toca; los demás, respiración o una pausa corta. Si ya lo hiciste ese día, no llega nada.",
+      "dailySub": "Los días de descanso propone respiración, una pausa corta o un sonido para dormir.",
+      "channel": "Recordatorios",
       "failed": "No se pudo activar el recordatorio sin permiso de notificaciones.",
       "later": "Ahora no",
       "yes": "Recuérdamelo",
-      "set": "Recordatorio activado"
+      "set": "Recordatorio activado",
+      "workouts": "{} entrenamientos",
+      "workouts1": "{} entrenamiento",
+      "m": {
+        "train1": {
+          "t": "{session}, {min}",
+          "b": "{move}: tu mejor marca es {result}. ¿Cuánto harás hoy?"
+        },
+        "train2": {
+          "t": "Hoy toca entrenar",
+          "b": "{session}, {min}. La marca a superar: {move}, {result}."
+        },
+        "train3": {
+          "t": "{session}, {min}",
+          "b": "Tu entrenamiento está listo. Empieza y sigue la pantalla."
+        },
+        "trainAny": {
+          "t": "Hoy toca entrenar",
+          "b": "Elige un entrenamiento. Uno corto también cuenta."
+        },
+        "last1": {
+          "t": "Te queda 1 entrenamiento esta semana",
+          "b": "{session}, {min}. Esta semana llevas {done}."
+        },
+        "missed1": {
+          "t": "El entrenamiento de ayer sigue aquí",
+          "b": "No pasa nada por saltarse uno. {session}, {min}: hoy también vale."
+        },
+        "breath1": {
+          "t": "¿Tienes un minuto?",
+          "b": "Inspira por la nariz y suelta el aire despacio. Tu respiración de hoy está lista."
+        },
+        "breath2": {
+          "t": "Hoy es día de descanso",
+          "b": "Baja el ritmo del día con unos minutos de respiración."
+        },
+        "breath3": {
+          "t": "¿La cabeza llena?",
+          "b": "Empieza con tres respiraciones lentas. La esfera te guía."
+        },
+        "pause1": {
+          "t": "Una pausa corta",
+          "b": "Si llevas mucho rato en la silla, levántate y suelta la espalda y la cadera. Son unos minutos."
+        },
+        "pause2": {
+          "t": "Hoy descansan tus músculos",
+          "b": "Si quieres, haz una pausa corta para el cuello y los hombros."
+        },
+        "sleep1": {
+          "t": "Antes de dormir",
+          "b": "Lluvia, olas o bosque: elige un sonido y pon el temporizador."
+        },
+        "sleep2": {
+          "t": "Suelta el móvil temprano",
+          "b": "Pon un sonido para dormir y apaga la pantalla."
+        },
+        "week1": {
+          "t": "Esta semana: {done}",
+          "b": "{time} en total. Mañana empieza otra semana."
+        },
+        "back1": {
+          "t": "Tu plan te espera",
+          "b": "Sigue donde lo dejaste: {session}, {min}."
+        },
+        "back2": {
+          "t": "Vuelve con un entrenamiento corto",
+          "b": "Parar es normal. Da hoy el primer paso."
+        }
+      }
     },
     "sex": {
       "female": "Mujer",

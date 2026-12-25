@@ -21,7 +21,7 @@ import '../application/first_session.dart';
 import '../domain/body_models.dart';
 import '../domain/journey.dart';
 import '../domain/journey_v2/engine.dart' show JourneyUser;
-import 'coach_message_widgets.dart' show refreshJourneyReminder;
+import 'reminder_widgets.dart' show refreshJourneyReminder;
 import '../domain/journey_v2/screening.dart';
 import 'body_common.dart';
 import 'journey_v2_widgets.dart' show ScreeningQuestions, SeenToEnd, screeningConfirmLabel;

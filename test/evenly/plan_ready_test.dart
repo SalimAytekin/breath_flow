@@ -11,7 +11,7 @@ import 'package:breathe_flow/features/body/domain/plan_reasons.dart';
 import 'package:breathe_flow/features/body/domain/session_options.dart';
 import 'package:breathe_flow/features/body/ui/body_common.dart';
 import 'package:breathe_flow/features/body/ui/body_info_screen.dart';
-import 'package:breathe_flow/features/body/ui/coach_message_widgets.dart';
+import 'package:breathe_flow/features/body/ui/reminder_widgets.dart';
 import 'package:breathe_flow/features/body/ui/exercise_media.dart';
 import 'package:breathe_flow/features/body/ui/plan_ready_view.dart';
 import 'package:breathe_flow/features/coach/ui/coach_launcher.dart';

@@ -19,6 +19,7 @@ import 'package:breathe_flow/features/coach/application/coach_history.dart';
 import 'package:breathe_flow/features/coach/engine/movement_analyzer.dart';
 import 'package:breathe_flow/features/coach/engine/specs/specs.dart';
 import 'package:breathe_flow/features/body/application/gains.dart';
+import 'package:breathe_flow/features/body/ui/reminder_widgets.dart' show ReminderText;
 import 'package:flutter_test/flutter_test.dart';
 
 Map<String, dynamic> _load(String f) => jsonDecode(File('assets/translations/$f').readAsStringSync()) as Map<String, dynamic>;
@@ -88,6 +89,7 @@ Set<String> _usedKeys() {
     'ev.view.': ['front', 'side'],
     'ev.swap.scope.': SwapScope.values.map((e) => e.name).toList(),
     'ev.screen.q.': ScreeningQ.values.map((e) => e.name).toList(),
+    'ev.reminder.m.': [for (final id in ReminderText.ids) ...['$id.t', '$id.b']],
     'ev.load.': ['heavier', 'lighter', 'tryKg'],
     'ev.style.': [...SlowPhase.values.map((e) => e.name), ...PausePoint.values.map((e) => e.name)],
     'ev.swap.why.': ['muscles', 'pattern'],

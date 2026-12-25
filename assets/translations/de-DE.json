@@ -2774,18 +2774,87 @@
       "nextUp": "Dein Wochenziel ist geschafft, du kannst dich ausruhen. Als Nächstes: {}."
     },
     "reminder": {
-      "tile": "Trainingserinnerung",
-      "off": "Aus · kurze Erinnerung an deinen Trainingstagen",
-      "when": "{} · {}",
-      "title": "Heute ist Trainingstag",
-      "body": "Deine Einheit ist bereit, etwa {} Minuten. Auch ein kurzer Anfang zählt.",
-      "ask": "An Trainingstagen erinnern?",
-      "askSub": "{} · {}. Tippe, um die Uhrzeit zu ändern.",
-      "channel": "Trainingserinnerungen",
+      "tile": "Erinnerung",
+      "off": "Aus · höchstens eine Nachricht am Tag",
+      "everyDay": "Jeden Tag",
+      "trainDays": "Trainingstage",
+      "ask": "Einmal am Tag kurz erinnern?",
+      "askSub": "{}. Tippe, um die Uhrzeit zu ändern.",
+      "askWhy": "An Trainingstagen dein Training, sonst Atmen oder eine kurze Pause. Hast du es schon gemacht, kommt nichts.",
+      "dailySub": "An Ruhetagen schlägt sie Atmen, eine kurze Pause oder einen Schlafklang vor.",
+      "channel": "Erinnerungen",
       "failed": "Ohne Benachrichtigungsrecht konnte die Erinnerung nicht eingerichtet werden.",
       "later": "Jetzt nicht",
       "yes": "Erinnere mich",
-      "set": "Erinnerung eingerichtet"
+      "set": "Erinnerung eingerichtet",
+      "workouts": "{} Trainings",
+      "workouts1": "{} Training",
+      "m": {
+        "train1": {
+          "t": "{session}, {min}",
+          "b": "{move}: Dein Bestwert ist {result}. Was schaffst du heute?"
+        },
+        "train2": {
+          "t": "Heute ist Trainingstag",
+          "b": "{session}, {min}. Diesen Wert gilt es zu schlagen: {move}, {result}."
+        },
+        "train3": {
+          "t": "{session}, {min}",
+          "b": "Dein Training ist bereit. Starte und folge dem Bildschirm."
+        },
+        "trainAny": {
+          "t": "Heute ist Trainingstag",
+          "b": "Such dir ein Training aus. Auch ein kurzes zählt."
+        },
+        "last1": {
+          "t": "Noch 1 Training diese Woche",
+          "b": "{session}, {min}. Diese Woche hast du {done} geschafft."
+        },
+        "missed1": {
+          "t": "Das Training von gestern wartet noch",
+          "b": "Eins zu verpassen ist okay. {session}, {min}: Heute geht auch."
+        },
+        "breath1": {
+          "t": "Hast du eine Minute?",
+          "b": "Durch die Nase ein, langsam aus. Deine Atemübung ist bereit."
+        },
+        "breath2": {
+          "t": "Heute ist Ruhetag",
+          "b": "Lass den Tag mit ein paar Minuten Atmen ruhiger werden."
+        },
+        "breath3": {
+          "t": "Kopf voll?",
+          "b": "Beginne mit drei langsamen Atemzügen. Den Rest zeigt dir die Kugel."
+        },
+        "pause1": {
+          "t": "Eine kurze Pause",
+          "b": "Viel gesessen? Steh auf und lockere Rücken und Hüfte. Es dauert nur ein paar Minuten."
+        },
+        "pause2": {
+          "t": "Heute ruhen deine Muskeln",
+          "b": "Wenn du magst, gönn Nacken und Schultern eine kurze Pause."
+        },
+        "sleep1": {
+          "t": "Vor dem Schlafen",
+          "b": "Regen, Wellen oder Wald: Wähl einen Klang und stell den Timer."
+        },
+        "sleep2": {
+          "t": "Leg das Handy früh weg",
+          "b": "Starte einen Schlafklang und schalte den Bildschirm aus."
+        },
+        "week1": {
+          "t": "Diese Woche: {done}",
+          "b": "Insgesamt {time}. Morgen beginnt eine neue Woche."
+        },
+        "back1": {
+          "t": "Dein Plan wartet",
+          "b": "Mach da weiter, wo du warst: {session}, {min}."
+        },
+        "back2": {
+          "t": "Steig mit einem kurzen Training wieder ein",
+          "b": "Pausen sind normal. Mach heute den ersten Schritt."
+        }
+      }
     },
     "sex": {
       "female": "Weiblich",

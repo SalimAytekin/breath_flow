@@ -15,6 +15,7 @@ import '../providers/audio_provider.dart';
 import '../providers/premium_provider.dart';
 import '../features/body/application/body_state.dart';
 import '../features/body/application/first_workout.dart';
+import '../services/notification_service.dart';
 import '../services/payment_service.dart';
 import '../features/body/application/first_session.dart';
 import '../features/body/ui/body_common.dart' show openJourneySession;
@@ -64,6 +65,8 @@ with TickerProviderStateMixin {
     ));
     _animationController.forward();
     GlassPerformance.instance.start();
+    NotificationService.opened.addListener(_openFromReminder);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _openFromReminder());
     ScreenTracker.instance.tab(_tabNames[_selectedIndex]);
     final progress = context.read<BodyProgress>();
     progress.ready.then((_) => FirstWorkout.reportStage(progress));
@@ -167,8 +170,21 @@ with TickerProviderStateMixin {
   @override
   void dispose() {
     GlassPerformance.instance.stop();
+    NotificationService.opened.removeListener(_openFromReminder);
     _animationController.dispose();
     super.dispose();
+  }
+
+  /// Bildirime dokunuldu: ilgili sekme açılır. Üstte antrenman gibi başka bir
+  /// ekran varsa ona dokunulmaz.
+  void _openFromReminder() {
+    final name = NotificationService.opened.value;
+    if (name == null || !mounted) return;
+    NotificationService.opened.value = null;
+    final tab = EvenlyTabs.byName(name);
+    if (tab == null) return;
+    AnalyticsService.instance.logEvent('reminder_open', {'tab': name});
+    if (ModalRoute.of(context)?.isCurrent ?? true) _onItemTapped(tab);
   }
 
   void _onItemTapped(int index) {
