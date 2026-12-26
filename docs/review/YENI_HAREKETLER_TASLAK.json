@@ -1,0 +1,355 @@
+[
+  {
+    "category": "strength",
+    "level": 2,
+    "position": "floor",
+    "equipment": [
+      "none"
+    ],
+    "impact": "low",
+    "reviewed": false,
+    "manualOnly": true,
+    "camera": {
+      "status": "none"
+    },
+    "recommended": [
+      "mat"
+    ],
+    "id": "close_grip_push_up",
+    "name": {
+      "tr": "Close-Grip Push-Up",
+      "en": "Close-grip push-up",
+      "de": "Enge Liegestütze",
+      "es": "Flexión con agarre cerrado"
+    },
+    "goals": [
+      "buildMuscle",
+      "conditioning"
+    ],
+    "areas": [
+      "arms",
+      "chest",
+      "core"
+    ],
+    "dosage": {
+      "type": "reps",
+      "amount": 8
+    },
+    "pattern": "push_h",
+    "family": "horizontal_push",
+    "muscles": {
+      "p": [
+        "triceps"
+      ],
+      "s": [
+        "chest",
+        "front_delts"
+      ]
+    },
+    "easier": "knee_push_up",
+    "adaptations": {
+      "noFloor": "incline_push_up"
+    },
+    "sensitive": {
+      "knee": "ok",
+      "back": "ok"
+    },
+    "steps": {
+      "tr": [
+        "Yüksek plank pozisyonuna geç; ellerin omuz genişliğinde ya da biraz daha dar, parmakların öne baksın.",
+        "Dirseklerini gövdene yakın tutarak göğsünü ellerine doğru indir; vücudun başından topuğuna düz kalsın.",
+        "Ellerinle yeri iterek kollarını düzle."
+      ],
+      "en": [
+        "Get into a high plank with your hands shoulder-width apart or slightly closer, fingers pointing forward.",
+        "Keep your elbows close to your body and lower your chest toward your hands; stay straight from head to heels.",
+        "Push the floor away to straighten your arms."
+      ],
+      "de": [
+        "Geh in die hohe Plank, Hände schulterbreit oder etwas enger, die Finger zeigen nach vorn.",
+        "Halte die Ellbogen nah am Körper und senk die Brust zu den Händen; Kopf bis Fersen bleiben in einer Linie.",
+        "Drück dich vom Boden hoch, bis die Arme gestreckt sind."
+      ],
+      "es": [
+        "Colócate en plancha alta, manos al ancho de los hombros o un poco más juntas, dedos hacia delante.",
+        "Con los codos cerca del cuerpo, baja el pecho hacia las manos; cuerpo recto de la cabeza a los talones.",
+        "Empuja el suelo hasta estirar los brazos."
+      ]
+    },
+    "cue": {
+      "tr": "Dirseklerin gövdene yakın kalsın",
+      "en": "Keep your elbows close to your body",
+      "de": "Ellbogen nah am Körper halten",
+      "es": "Codos cerca del cuerpo"
+    },
+    "feel": {
+      "tr": "Kolunun arkasında ve göğsünde çalışma.",
+      "en": "Work in the backs of your arms and your chest.",
+      "de": "Arbeit an der Rückseite der Oberarme und in der Brust.",
+      "es": "Trabajo en la parte de atrás de los brazos y en el pecho."
+    },
+    "mistakes": {
+      "tr": [
+        "Dirsekleri yana açmak",
+        "Kalçayı düşürmek",
+        "Elleri birbirine değdirip bileği zorlamak"
+      ],
+      "en": [
+        "Flaring the elbows out",
+        "Letting the hips drop",
+        "Touching the hands together and straining the wrists"
+      ],
+      "de": [
+        "Die Ellbogen nach außen drehen",
+        "Die Hüfte durchhängen lassen",
+        "Die Hände aneinanderlegen und die Handgelenke überlasten"
+      ],
+      "es": [
+        "Abrir los codos hacia fuera",
+        "Dejar caer la cadera",
+        "Juntar las manos del todo y forzar las muñecas"
+      ]
+    },
+    "physioNote": {
+      "tr": "Bileğin rahatsız olursa ellerini biraz aç ya da hareketi sandalyede yap. Ellerin omuz genişliğinden çok dar olması gerekmez.",
+      "en": "If your wrists feel uncomfortable, move your hands a little wider or do the movement on a chair. Your hands don't need to be much closer than shoulder-width.",
+      "de": "Wenn sich die Handgelenke unangenehm anfühlen, stell die Hände etwas weiter oder mach die Übung am Stuhl. Viel enger als schulterbreit muss es nicht sein.",
+      "es": "Si te molestan las muñecas, separa un poco las manos o haz el ejercicio en una silla. No hace falta que estén mucho más juntas que los hombros."
+    }
+  },
+  {
+    "category": "strength",
+    "level": 2,
+    "position": "floor",
+    "equipment": [
+      "none"
+    ],
+    "impact": "low",
+    "reviewed": false,
+    "manualOnly": true,
+    "camera": {
+      "status": "none"
+    },
+    "recommended": [
+      "mat"
+    ],
+    "id": "hamstring_walkout",
+    "name": {
+      "tr": "Hamstring Walkout",
+      "en": "Hamstring walkout",
+      "de": "Hamstring Walkout",
+      "es": "Caminata de isquiotibiales en puente"
+    },
+    "goals": [
+      "buildMuscle"
+    ],
+    "areas": [
+      "legs",
+      "glutes"
+    ],
+    "dosage": {
+      "type": "reps",
+      "amount": 6,
+      "tempo": 8
+    },
+    "pattern": "hinge",
+    "family": "bridge",
+    "muscles": {
+      "p": [
+        "hamstrings"
+      ],
+      "s": [
+        "glutes"
+      ]
+    },
+    "easier": "glute_bridge",
+    "adaptations": {
+      "noFloor": "hip_hinge_drill"
+    },
+    "sensitive": {
+      "knee": "ok",
+      "back": "later"
+    },
+    "steps": {
+      "tr": [
+        "Sırtüstü uzan, dizlerin bükük, topukların kalçana yakın; kalçanı kaldırıp köprü kur.",
+        "Kalçan yukarıdayken topuklarınla küçük adımlar atarak ayaklarını ileri götür; belini çukurlaştırmadan gidebildiğin yerde dur.",
+        "Aynı küçük adımlarla geri dön; bu bir tekrardır. Set bitince kalçanı yavaşça indir."
+      ],
+      "en": [
+        "Lie on your back, knees bent, heels close to your hips; lift your hips into a bridge.",
+        "With your hips up, walk your heels forward in small steps; stop where you can still keep your back from arching.",
+        "Walk back with the same small steps; that's one rep. After the set, lower your hips slowly."
+      ],
+      "de": [
+        "Leg dich auf den Rücken, Knie gebeugt, Fersen nah am Gesäß; heb die Hüfte in die Brücke.",
+        "Halte die Hüfte oben und geh mit den Fersen in kleinen Schritten nach vorn; stopp, bevor du ins Hohlkreuz gehst.",
+        "Geh mit denselben kleinen Schritten zurück; das ist eine Wiederholung. Senk die Hüfte nach dem Satz langsam."
+      ],
+      "es": [
+        "Túmbate boca arriba, rodillas dobladas y talones cerca de los glúteos; sube la cadera en puente.",
+        "Con la cadera arriba, camina con los talones hacia delante en pasos pequeños; para antes de que se arquee la espalda.",
+        "Vuelve con los mismos pasos pequeños; eso es una repetición. Tras la serie, baja la cadera despacio."
+      ]
+    },
+    "cue": {
+      "tr": "Kalçan yukarıda, adımların küçük",
+      "en": "Hips up, small steps",
+      "de": "Hüfte oben, kleine Schritte",
+      "es": "Cadera arriba, pasos pequeños"
+    },
+    "feel": {
+      "tr": "Uyluğunun arkasında ve kalçanda çalışma.",
+      "en": "Work in the backs of your thighs and your glutes.",
+      "de": "Arbeit an der Rückseite der Oberschenkel und im Gesäß.",
+      "es": "Trabajo en la parte de atrás de los muslos y en los glúteos."
+    },
+    "mistakes": {
+      "tr": [
+        "Kalçayı düşürmek",
+        "Büyük adım atmak",
+        "Beli çukurlaştırmak"
+      ],
+      "en": [
+        "Letting the hips drop",
+        "Taking big steps",
+        "Arching the back"
+      ],
+      "de": [
+        "Die Hüfte sinken lassen",
+        "Große Schritte machen",
+        "Ins Hohlkreuz gehen"
+      ],
+      "es": [
+        "Dejar caer la cadera",
+        "Dar pasos grandes",
+        "Arquear la espalda"
+      ]
+    },
+    "physioNote": {
+      "tr": "Uyluğunun arkasına kramp girerse kalçanı indirip bacağını uzat; sonraki sette daha az adım at.",
+      "en": "If the back of your thigh cramps, lower your hips and stretch the leg out; take fewer steps on the next set.",
+      "de": "Wenn die Oberschenkelrückseite krampft, senk die Hüfte und streck das Bein aus; mach im nächsten Satz weniger Schritte.",
+      "es": "Si te da un calambre detrás del muslo, baja la cadera y estira la pierna; en la serie siguiente, da menos pasos."
+    }
+  },
+  {
+    "category": "strength",
+    "level": 2,
+    "position": "floor",
+    "equipment": [
+      "none"
+    ],
+    "impact": "low",
+    "reviewed": false,
+    "manualOnly": true,
+    "camera": {
+      "status": "none"
+    },
+    "recommended": [
+      "mat"
+    ],
+    "id": "side_plank_straight",
+    "name": {
+      "tr": "Side Plank (düz bacak)",
+      "en": "Side plank (straight legs)",
+      "de": "Seitliche Plank mit gestreckten Beinen",
+      "es": "Plancha lateral con piernas estiradas"
+    },
+    "goals": [
+      "buildMuscle",
+      "posture",
+      "balance"
+    ],
+    "areas": [
+      "core",
+      "obliques"
+    ],
+    "dosage": {
+      "type": "time",
+      "amount": 20,
+      "perSide": true
+    },
+    "pattern": "core_anti_rot",
+    "family": "side_plank",
+    "muscles": {
+      "p": [
+        "obliques"
+      ],
+      "s": [
+        "glute_med",
+        "abs"
+      ]
+    },
+    "easier": "side_plank",
+    "adaptations": {
+      "noFloor": "pallof_press"
+    },
+    "sensitive": {
+      "knee": "ok",
+      "back": "ok"
+    },
+    "steps": {
+      "tr": [
+        "Yan uzan; dirseğin omzunun altında, bacakların düz, ayakların üst üste. Dengen zorlanırsa üstteki ayağını öne koy.",
+        "Önkolun ve ayağınla yeri iterek kalçanı kaldır; ayaklarından başına düz bir çizgi oluştur ve nefes alarak bekle.",
+        "Süre bitince yavaşça in ve taraf değiştir."
+      ],
+      "en": [
+        "Lie on your side, elbow under your shoulder, legs straight, feet stacked. If balance is hard, place the top foot in front.",
+        "Push through your forearm and foot to lift your hips; form a straight line from feet to head and hold, breathing.",
+        "Lower slowly when time is up and switch sides."
+      ],
+      "de": [
+        "Leg dich auf die Seite, Ellbogen unter der Schulter, Beine gestreckt, Füße übereinander. Fällt das Gleichgewicht schwer, stell den oberen Fuß nach vorn.",
+        "Drück dich über Unterarm und Fuß hoch, bis Füße bis Kopf eine Linie bilden; halte und atme weiter.",
+        "Senk dich langsam, wenn die Zeit um ist, und wechsle die Seite."
+      ],
+      "es": [
+        "Túmbate de lado, codo bajo el hombro, piernas estiradas y pies uno sobre otro. Si te cuesta el equilibrio, pon delante el pie de arriba.",
+        "Empuja con el antebrazo y el pie para subir la cadera; forma una línea recta de pies a cabeza y mantén respirando.",
+        "Baja despacio al acabar el tiempo y cambia de lado."
+      ]
+    },
+    "cue": {
+      "tr": "Ayaklarından başına tek çizgide kal",
+      "en": "One straight line, feet to head",
+      "de": "Eine Linie von den Füßen bis zum Kopf",
+      "es": "Una línea recta de pies a cabeza"
+    },
+    "feel": {
+      "tr": "Yere yakın taraftaki yan karnında, kalçanda ve omzunda çalışma.",
+      "en": "Work in the side of your waist, hip and shoulder closest to the floor.",
+      "de": "Arbeit in Taille, Hüfte und Schulter der unteren Seite.",
+      "es": "Trabajo en el costado, la cadera y el hombro del lado más cercano al suelo."
+    },
+    "mistakes": {
+      "tr": [
+        "Kalçanın düşmesi",
+        "Gövdenin öne dönmesi",
+        "Omzun kulağa yaklaşması"
+      ],
+      "en": [
+        "Letting the hips drop",
+        "Letting the torso roll forward",
+        "Letting the shoulder creep up to the ear"
+      ],
+      "de": [
+        "Die Hüfte sinkt ab",
+        "Der Oberkörper kippt nach vorn",
+        "Die Schulter zieht zum Ohr"
+      ],
+      "es": [
+        "Dejar caer la cadera",
+        "Girar el tronco hacia delante",
+        "Subir el hombro hacia la oreja"
+      ]
+    },
+    "physioNote": {
+      "tr": "Çizgin bozulmaya başlayınca seti bitir; kalan süreyi dizlerinden destek alarak tamamlayabilirsin.",
+      "en": "End the set when your line starts to break; you can finish the remaining time supported on your knees.",
+      "de": "Beende den Satz, wenn die Linie bricht; die restliche Zeit kannst du auf den Knien halten.",
+      "es": "Termina la serie cuando pierdas la línea; puedes acabar el tiempo apoyándote en las rodillas."
+    }
+  }
+]
