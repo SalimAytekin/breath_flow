@@ -294,13 +294,17 @@ class V2JourneyEngine implements JourneyEngine {
         recentDiscomfort(h.log, at).isEmpty;
     int capOf(String? fam) => earned && fam != null ? math.max(capLevel, exercises[lastByFam[fam] ?? '']?.level ?? 0) : capLevel;
 
-    /// Ailede bir sonraki basamak: içerikte yazılı olan, yoksa seviyesi bir üstteki.
+    /// Ailede bir sonraki basamak: içerikte yazılı olan. O basamak bu kişiye uygun
+    /// değilse (ör. sandalye yok) onun bir üstüne bakılır: duvar şınavından tam şınava
+    /// atlanmaz, araya dizler yerde şınav girer. Yoksa seviyesi bir üstteki.
     Exercise? harderIn(String fam, Exercise b, SlotV2 s, bool Function(Exercise) ok) {
       final anyPattern = !s.patterns.contains(b.pattern);
       bool can(Exercise x) =>
           el.safe(x) && (anyPattern || s.patterns.contains(x.pattern)) && (s.areas.isEmpty || x.areas.any(s.areas.contains)) && ok(x);
-      final hr = b.harder == null ? null : exercises[b.harder!];
-      if (hr != null && hr.family == fam && can(hr)) return hr;
+      final seen = <String>{b.id};
+      for (var x = exercises[b.harder ?? '']; x != null && x.family == fam && seen.add(x.id); x = exercises[x.harder ?? '']) {
+        if (can(x)) return x;
+      }
       final c = [for (final x in _fam[fam] ?? const <Exercise>[]) if (x.level > b.level && can(x)) x]
         ..sort((a, b) => a.level != b.level ? a.level.compareTo(b.level) : _depth(a).compareTo(_depth(b)));
       return c.firstOrNull;
@@ -923,7 +927,12 @@ class V2JourneyEngine implements JourneyEngine {
       final okHere = [for (final x in _fam[p.family]!) if (fits(x, p.slot, allow: p.base.id, anyPattern: !p.slot.patterns.contains(p.base.pattern))) x];
       Exercise? easierOf(Exercise b) {
         final ez = b.easier == null ? null : exercises[b.easier!];
-        if (ez != null && ez.family == b.family && okHere.contains(ez)) return ez;
+        if (ez != null && ez.family == b.family) {
+          if (okHere.contains(ez)) return ez;
+          // Alttaki basamak uygun değilse (ör. sandalye yok) merdivende onun altındaki.
+          final below = okHere.where((x) => x.id != b.id && _onLadder(x, b)).toList();
+          if (below.isNotEmpty) return below.reduce((a, c) => _depth(c) > _depth(a) ? c : a);
+        }
         final lowerL = okHere.where((x) => x.level < b.level).toList();
         return lowerL.isEmpty ? null : lowerL.reduce((a, c) => c.level > a.level ? c : a);
       }
