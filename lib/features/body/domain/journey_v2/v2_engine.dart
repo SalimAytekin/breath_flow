@@ -328,7 +328,9 @@ class V2JourneyEngine implements JourneyEngine {
         final need = next == null ? top + 1 : repsForJump(e, load, next, doseFor(e, s.role, dctx).lo);
         return Headroom(reach: math.min(need, top), styles: need > top, heavier: next != null);
       }
-      if (isWeighted(e)) return const Headroom();
+      // Halter: öneriye rağmen hep aynı ağırlıkta kalanın tekrarı uzar (K-33); ağırlığı
+      // artırınca hareketin kendi aralığına dönülür.
+      if (isWeighted(e)) return Headroom(reach: noHeavier && !cap.conservative ? repCeilingOf(e) : null, heavier: !noHeavier);
       final topped = !cap.conservative && e.family != null && harderIn(e.family!, e, s, (_) => true) == null;
       return Headroom(reach: topped ? repCeilingOf(e) : null, styles: topped, heavier: false);
     }
