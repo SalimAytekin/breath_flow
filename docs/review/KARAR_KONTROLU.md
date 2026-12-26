@@ -1,6 +1,6 @@
 # 134 egzersiz: ChatGPT karar paketinin kontrolü
 
-Tarih: 26 Aralık 2026 · Kaynak: `feat/journey` 3da0b60 · Durum: **öneri, uygulanmadı.** Uygulama koduna, egzersiz içeriğine ve motora dokunulmadı.
+Tarih: 26 Aralık 2026 · Kaynak: `feat/journey` 3da0b60 · Durum: **26 Aralık 2026'da onaylandı ve uygulandı.** Sonuç ve açık konular: `EGZERSIZ_KUTUPHANESI_SON.md`. Aşağıdaki metin uygulamadan önce yazıldı.
 
 Nasıl bakıldı: 134 kartın önerisi eski metinle yan yana okundu. Kimlik, doz, ekipman, bağlantı, program ve kamera bilgileri kaynakla karşılaştırıldı. 35, 41, 48, 49 ve 82 için motor ayrı bir kopyada 20 haftalık planlarla çalıştırıldı (18 örnek kişi).
 
