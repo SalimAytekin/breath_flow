@@ -181,6 +181,15 @@ void main() {
       expect(week(t), 1);
     });
 
+    testWidgets('kısa molanın sonucunda haftalık hedef görünmez', (t) async {
+      final p = BodyProgress(persist: false);
+      await pump(t, SessionSummaryScreen(session: session(4, programId: 'desk_break'), seconds: 240, workSeconds: 200, completedItems: 4), progress: p, profile: journeyProfile());
+      expect(p.bodySessions, 1);
+      expect(find.byType(MeadowGlimpse), findsNothing);
+      expect(find.textContaining('Bu hafta'), findsNothing);
+      expect(t.takeException(), isNull);
+    });
+
     testWidgets('devam edilen seans aynı kaydı günceller: ikinci yaprak yok', (t) async {
       final at = DateTime.now().subtract(const Duration(minutes: 1));
       final p = BodyProgress(persist: false);

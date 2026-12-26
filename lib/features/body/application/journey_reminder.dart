@@ -96,7 +96,8 @@ abstract final class ReminderPlanner {
     required List<int> trainingDays,
     required int goal,
 
-    /// Antrenmanların anı ve süresi (sn), nefes seanslarının anı: son iki hafta yeter.
+    /// Antrenmanların anı ve süresi (sn), nefes ve kısa molaların anı
+    /// (dinlenme gününü susturur, antrenmanın yerine geçmez): son iki hafta yeter.
     Iterable<(DateTime, int)> workouts = const [],
     Iterable<DateTime> breaths = const [],
   }) {

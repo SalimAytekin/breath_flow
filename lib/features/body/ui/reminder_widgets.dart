@@ -175,8 +175,8 @@ List<(Reminder, ReminderText)> _plan(BuildContext context, JourneyReminderPrefs 
       prefs: prefs,
       trainingDays: profile.weekdays,
       goal: profile.daysPerWeek,
-      workouts: [for (final s in progress.bodyHistory) if (s.at.isAfter(from)) (s.at, s.seconds)],
-      breaths: [for (final s in progress.mindHistory) if (s.at.isAfter(from)) s.at],
+      workouts: [for (final s in progress.bodyHistory) if (!s.isBreak && s.at.isAfter(from)) (s.at, s.seconds)],
+      breaths: [for (final s in progress.history) if ((s.isMind || s.isBreak) && s.at.isAfter(from)) s.at],
     ))
       (r, ReminderText.of(r, facts)),
   ];

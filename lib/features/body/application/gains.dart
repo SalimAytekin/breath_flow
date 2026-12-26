@@ -48,7 +48,7 @@ abstract final class Milestones {
     final goal = weeklyGoal.clamp(1, 7);
     // Hedefin tutturulduğu en az bir hafta var mı?
     final weeks = <DateTime, int>{};
-    for (final r in body) {
+    for (final r in body.where((r) => !r.isBreak)) {
       final w = BodyProgress.weekStart(r.at);
       weeks[w] = (weeks[w] ?? 0) + 1;
     }

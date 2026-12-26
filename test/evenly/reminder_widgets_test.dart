@@ -9,6 +9,7 @@ import 'package:breathe_flow/features/body/domain/journey_v2/performance.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
 import 'package:breathe_flow/features/body/domain/set_tracking.dart';
 import 'package:breathe_flow/features/body/ui/body_common.dart';
+import 'package:breathe_flow/features/body/ui/coach_message_widgets.dart' show coachStateOf;
 import 'package:breathe_flow/features/body/ui/reminder_widgets.dart';
 import 'package:breathe_flow/services/notification_service.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -114,15 +115,39 @@ void main() {
     expect(today(), isTrue);
     final before = _pending.length;
 
-    unawaited(progress.recordSession(SessionRecord(at: now, title: 'x', seconds: 1500, exercises: 5)));
-    await t.pump(const Duration(seconds: 3));
-    // Sıra gerçek zamanda kurulmuştu: iki saat de ilerletilir.
-    for (var i = 0; i < 6; i++) {
-      await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
-      await t.pump();
+    Future<void> record(SessionRecord r) async {
+      unawaited(progress.recordSession(r));
+      await t.pump(const Duration(seconds: 3));
+      // Sıra gerçek zamanda kurulmuştu: iki saat de ilerletilir.
+      for (var i = 0; i < 6; i++) {
+        await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 20)));
+        await t.pump();
+      }
     }
+
+    await record(SessionRecord(at: now, title: 'm', programId: 'desk_break', seconds: 240, exercises: 4));
+    expect(today(), isTrue, reason: 'kısa mola antrenmanın yerine geçmez');
+    expect(_pending.length, before);
+    await record(SessionRecord(at: now, title: 'x', seconds: 1500, exercises: 5));
     expect(today(), isFalse, reason: 'yapılan gün susar');
     expect(_pending.length, before - 1);
+  });
+
+  testWidgets('koç kısa mola gününe "bugün tamam" demez', (t) async {
+    final now = DateTime.now(), profile = BodyProfile()
+      ..onboardingDone = true
+      ..daysPerWeek = 3;
+    final progress = BodyProgress(persist: false)
+      ..activeProgramId = BodyProgress.journeyId
+      ..journeyAt = now.subtract(const Duration(days: 1))
+      ..history.add(SessionRecord(at: now, title: 'm', programId: 'desk_break', seconds: 240, exercises: 4));
+    await pumpUx(t, const Scaffold(), profile: profile, progress: progress);
+    final context = t.element(find.byType(Scaffold));
+    expect(coachStateOf(context).sessionToday, isFalse);
+    expect(coachStateOf(context).sessionsThisWeek, 0);
+    progress.history.insert(0, SessionRecord(at: now, title: 'x', seconds: 1500, exercises: 5));
+    expect(coachStateOf(context).sessionToday, isTrue);
+    expect(coachStateOf(context).sessionsThisWeek, 1);
   });
 
   testWidgets('kapatınca bekleyen bildirim kalmaz; arada gelen yenileme geri açmaz', (t) async {

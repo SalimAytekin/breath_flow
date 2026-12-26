@@ -1,5 +1,6 @@
 import 'package:breathe_flow/evenly/progress/history_screen.dart';
 import 'package:breathe_flow/evenly/progress/progress_tab.dart';
+import 'package:breathe_flow/evenly/today/quick_breaks.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/application/gains.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
@@ -45,6 +46,24 @@ void main() {
     expect(p.weekDays(mon), [true, false, true, false, false, false, false]);
     expect(p.weeksStreak(3, mon.add(const Duration(days: 8))), 0);
     expect(p.weeksStreak(2, mon.add(const Duration(days: 8))), 1);
+  });
+
+  test('kısa mola haftalık hedefe ve seriye girmez; geçmişte ve dakikada kalır', () {
+    final p = mixed();
+    for (final (i, id) in QuickBreaks.all.indexed) {
+      p.history.add(SessionRecord(at: mon.add(Duration(days: 3, hours: i)), title: id, programId: id, seconds: 180, exercises: 3));
+    }
+    expect(p.inWeek(mon).length, 2);
+    expect(p.weekDays(mon), [true, false, true, false, false, false, false]);
+    expect(p.weeksStreak(3, mon.add(const Duration(days: 8))), 0);
+    int week(BodyProgress p) => Milestones.evaluate(p, weeklyGoal: 4, journeyDays: 3, now: mon).firstWhere((s) => s.m == Milestone.firstWeek).current;
+    expect(week(p), 2);
+    expect(p.bodySessions, 2 + QuickBreaks.all.length);
+    expect(p.bodyMinutes, 35 + 3 * QuickBreaks.all.length);
+  });
+
+  test('tek seanslık programların hepsi kısa mola sayılır', () {
+    expect(QuickBreaks.all.toSet(), {for (final p in uxContent.singles) p.id});
   });
 
   test('kcal yalnız antrenmandan', () {

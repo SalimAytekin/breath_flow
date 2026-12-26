@@ -4,7 +4,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/calendar.dart';
 import '../../features/body/application/body_state.dart';
 import '../../features/body/domain/coach_messages.dart';
-import 'quick_breaks.dart';
 
 /// Bugün sekmesinin TEK ana görevi (UX V2 §4).
 ///
@@ -89,12 +88,12 @@ TodayMain resolveToday(TodayInputs i) {
 
 bool _sameDay(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
 
-/// Bugünün antrenman kayıtları (nefes hariç).
-Iterable<SessionRecord> bodyToday(BodyProgress p, DateTime now) => p.history.where((r) => !r.isMind && _sameDay(r.at, now));
+/// Bugünün antrenman kayıtları (nefes ve kısa mola hariç).
+Iterable<SessionRecord> bodyToday(BodyProgress p, DateTime now) => p.history.where((r) => !r.isMind && !r.isBreak && _sameDay(r.at, now));
 
 /// Günün antrenmanı bitti mi. Kısa mola günün antrenmanı değildir: tamamlanınca
 /// planın seansını gizlemez.
-bool fullToday(BodyProgress p, DateTime now) => bodyToday(p, now).any((r) => r.full && !QuickBreaks.all.contains(r.programId));
+bool fullToday(BodyProgress p, DateTime now) => bodyToday(p, now).any((r) => r.full);
 
 /// Planın seansı bugün yarım mı kaldı. Yarım mola, tek seans ya da kendi kurduğu
 /// seans ana kartı değiştirmez.

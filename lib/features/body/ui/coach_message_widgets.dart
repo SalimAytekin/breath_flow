@@ -39,7 +39,7 @@ JourneyCoachState coachStateOf(BuildContext context, {DateTime? now}) {
   final plan = journeyPlan(context);
   final pos = journeyPosition(context, plan);
   final t = now ?? DateTime.now();
-  final last = progress.history.where((r) => !r.isMind).firstOrNull;
+  final last = progress.history.where((r) => !r.isMind && !r.isBreak).firstOrNull;
   final lastJ = lastJourneySession(progress);
   final week = progress.inWeek(t);
   final results = progress.journeyCheckpoints;

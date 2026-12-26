@@ -11,6 +11,7 @@ import '../../../evenly/premium/intro_paywall.dart';
 import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/progress/progress_meadow.dart';
 import '../../../evenly/theme/evenly_theme.dart';
+import '../../../evenly/today/quick_breaks.dart';
 import '../../../evenly/widgets/ev_celebration.dart';
 import '../../../evenly/widgets/ev_sheet.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
@@ -448,15 +449,17 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
     final hasProgram = widget.session.programId != null;
     final celebrate = _coach?.celebrate ?? false;
     const page = EdgeInsets.symmetric(horizontal: GlassSpace.page);
+    // Yalnız kayda geçen antrenman haftanın sapına yaprak ekler; kısa mola hedefi değiştirmez.
+    final meadow = _counts && !QuickBreaks.all.contains(widget.session.programId);
     return EvPage(
       title: '',
-      behindBar: _counts,
+      behindBar: meadow,
       bottom: EvButton('ev.summary.done'.tr(), onPressed: _done),
       child: ListView(
-        padding: EdgeInsets.only(top: _counts ? MediaQuery.paddingOf(context).top + 22 : 24, bottom: 32),
+        padding: EdgeInsets.only(top: meadow ? MediaQuery.paddingOf(context).top + 22 : 24, bottom: 32),
         children: [
-          // Yalnız kayda geçen seans bu haftanın sapına yaprak ekler; kutlama yazıyı örtmez.
-          if (_counts) ...[_WeekMeadow(goal: context.watch<BodyProfile>().daysPerWeek, celebrate: celebrate), const SizedBox(height: 18)],
+          // Kutlama yazıyı örtmez.
+          if (meadow) ...[_WeekMeadow(goal: context.watch<BodyProfile>().daysPerWeek, celebrate: celebrate), const SizedBox(height: 18)],
           Padding(
             padding: page,
             child: Column(

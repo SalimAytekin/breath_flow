@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../core/calendar.dart';
 import '../../../core/storage/device_only_store.dart';
 import '../../../evenly/access/free_tier.dart';
+import '../../../evenly/today/quick_breaks.dart';
 
 import '../domain/checkpoint.dart';
 import '../domain/custom_session.dart';
@@ -491,6 +492,10 @@ class SessionRecord {
   static const kindBody = 'body';
   static const kindMind = 'mind';
   bool get isMind => kind == kindMind;
+
+  /// Kısa mola: geçmişte ve toplam dakikada görünür, haftalık antrenman
+  /// hedefine, seriye ve hatırlatmaya antrenman olarak girmez.
+  bool get isBreak => QuickBreaks.all.contains(programId);
 
   /// Nefes seansında egzersizin kimliği: ad, seçili dilde buradan yazılır.
   final String? ref;
@@ -1162,11 +1167,12 @@ class BodyProgress extends ChangeNotifier {
     return mondayOf(d);
   }
 
-  /// Haftanın Body seansları (haftalık hedef, gün noktaları ve seri bunlardan hesaplanır).
+  /// Haftanın antrenmanları (haftalık hedef, gün noktaları ve seri bunlardan hesaplanır);
+  /// nefes ve kısa mola girmez.
   List<SessionRecord> inWeek(DateTime anyDay) {
     final start = weekStart(anyDay);
     final end = addDays(start, 7);
-    return history.where((r) => !r.isMind && !r.at.isBefore(start) && r.at.isBefore(end)).toList();
+    return history.where((r) => !r.isMind && !r.isBreak && !r.at.isBefore(start) && r.at.isBefore(end)).toList();
   }
 
   /// Haftanın her günü (Pzt=0) için seans yapıldı mı?
