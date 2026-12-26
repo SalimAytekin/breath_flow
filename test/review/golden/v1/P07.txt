@@ -17,7 +17,7 @@ P07 · Deneyimli, kas + kilo, dambıl + halter
     ısınma: cat_cow(L1 1x10tk r5), march_in_place(L1 1x40sn r5)
     ana: butt_kicks(L1 2x36sn r20), wall_plank(L1 2x24sn r20), jumping_jack(L1 2x36sn r20), bird_dog(L1 2x10tk/t r20), shadow_boxing(L1 2x48sn r20), standing_side_crunch(L1 2x12tk/t r20), dead_bug(L1 2x10tk/t r20), skater_step(L1 2x36sn r20), side_plank(L1 2x24sn/t r20), step_back_burpee(L2 2x10tk r20), ankle_circles(L1 2x36sn/t r20)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 28.1 dk
+    süre ≈ 29.1 dk
   #4
     Tüm vücut · hf 1 gün 4
     ısınma: chin_tuck(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)
@@ -41,7 +41,7 @@ P07 · Deneyimli, kas + kilo, dambıl + halter
     ısınma: cat_cow(L1 1x10tk r5), march_in_place(L1 1x40sn r5)
     ana: butt_kicks(L1 2x36sn r20), wall_plank(L1 2x24sn r20), jumping_jack(L1 2x36sn r20), bird_dog(L1 2x10tk/t r20), shadow_boxing(L1 2x48sn r20), standing_side_crunch(L1 2x12tk/t r20), dead_bug(L1 2x10tk/t r20), skater_step(L1 2x36sn r20), side_plank(L1 2x24sn/t r20), step_back_burpee(L2 2x10tk r20), ankle_circles(L1 2x36sn/t r20)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 28.1 dk
+    süre ≈ 29.1 dk
   #8
     Tüm vücut · hf 2 gün 4
     ısınma: chin_tuck(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)

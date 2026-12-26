@@ -70,8 +70,8 @@ P23 · ÇELİŞKİ: "yeni" ama haftada 3+ aktif; tüm ekipman; 45 dk × 6
     Aktif toparlanma · hf 2 gün 6
     ısınma: pelvic_tilt(L1 1x12tk r5), ankle_circles(L1 1x30sn/t r5)
     ana: single_leg_stand(L1 2x20sn/t r20 skill), cat_cow(L1 2x10tk r10 mobility), arm_circles(L1 2x30sn r10 mobility), neck_rotation(L1 2x6tk/t r10 mobility), side_bend_stretch(L1 2x30sn/t r10 flexibility), upper_trap_stretch(L1 2x30sn/t r10 flexibility)
-    soğuma: doorway_chest_stretch(L1 1x30sn/t r5), hip_flexor_stretch(L1 1x30sn/t r5), box_breathing(L1 1x60sn r5)
-    süre ≈ 16.6 dk · notlar: v2.note.short(17)
+    soğuma: doorway_chest_stretch(L1 1x30sn/t r5), hip_flexor_stretch(L1 1x30sn/t r5), box_breathing(L1 1x64sn r5)
+    süre ≈ 16.7 dk · notlar: v2.note.short(17)
   #13
     Kondisyon aralıkları · hf 3 gün 1
     ısınma: hip_hinge_drill(L1 1x10tk r5), hip_circles(L1 1x8tk/t r5), skater_step(L1 1x30sn r5)

@@ -4,8 +4,8 @@ P03 · Esneklik + duruş, matı var, ara vermiş
     Hareketlilik akışı · hf 1 gün 1
     ısınma: ankle_circles(L1 1x30sn/t r5)
     ana: arm_circles(L1 1x30sn r30), chin_tuck(L1 1x10tk r30), hip_flexor_stretch(L1 1x30sn/t r30), neck_rotation(L1 1x6tk/t r30), upper_trap_stretch(L1 1x30sn/t r30), tandem_stance(L1 1x20sn/t r30), cat_cow(L1 1x10tk r30)
-    soğuma: calf_stretch(L1 1x30sn/t r5), box_breathing(L1 1x60sn r5)
-    süre ≈ 12.2 dk
+    soğuma: calf_stretch(L1 1x30sn/t r5), box_breathing(L1 1x64sn r5)
+    süre ≈ 12.3 dk
   #2
     Tüm vücut · hf 1 gün 2
     ısınma: arm_circles(L1 1x30sn r5), shadow_boxing(L1 1x40sn r5)
@@ -22,8 +22,8 @@ P03 · Esneklik + duruş, matı var, ara vermiş
     Hareketlilik akışı · hf 2 gün 1
     ısınma: ankle_circles(L1 1x30sn/t r5)
     ana: arm_circles(L1 1x36sn r30), chin_tuck(L1 1x12tk r30), hip_flexor_stretch(L1 1x36sn/t r30), neck_rotation(L1 1x7tk/t r30), upper_trap_stretch(L1 1x36sn/t r30), tandem_stance(L1 1x24sn/t r30), cat_cow(L1 1x12tk r30)
-    soğuma: calf_stretch(L1 1x30sn/t r5), box_breathing(L1 1x60sn r5)
-    süre ≈ 13.1 dk
+    soğuma: calf_stretch(L1 1x30sn/t r5), box_breathing(L1 1x64sn r5)
+    süre ≈ 13.2 dk
   #5
     Tüm vücut · hf 2 gün 2
     ısınma: arm_circles(L1 1x30sn r5), shadow_boxing(L1 1x40sn r5)
@@ -52,8 +52,8 @@ P03 · Esneklik + duruş, matı var, ara vermiş
     Hareketlilik akışı · hf 3 gün 3
     ısınma: chin_tuck(L1 1x10tk r5)
     ana: open_book(L1 1x10tk/t r30), scapular_retraction(L1 1x14tk r30), side_bend_stretch(L1 1x24sn/t r30), wrist_mobility(L1 1x36sn r30), childs_pose(L1 1x54sn r30), heel_toe_walk(L1 1x12tk r30), arm_circles(L1 1x36sn r30), calf_stretch(L1 1x36sn/t r30)
-    soğuma: hip_flexor_stretch(L1 1x30sn/t r5), box_breathing(L1 1x60sn r5)
-    süre ≈ 13.9 dk
+    soğuma: hip_flexor_stretch(L1 1x30sn/t r5), box_breathing(L1 1x64sn r5)
+    süre ≈ 14.0 dk
   #10
     Hareketlilik akışı · hf 4 gün 1 · TOPARLANMA
     ısınma: arm_circles(L1 1x30sn r5)
@@ -70,5 +70,5 @@ P03 · Esneklik + duruş, matı var, ara vermiş
     Hareketlilik akışı · hf 4 gün 3 · TOPARLANMA
     ısınma: chin_tuck(L1 1x10tk r5)
     ana: open_book(L1 1x10tk/t r30), scapular_retraction(L1 1x14tk r30), side_bend_stretch(L1 1x24sn/t r30), wrist_mobility(L1 1x36sn r30), childs_pose(L1 1x54sn r30), heel_toe_walk(L1 1x12tk r30)
-    soğuma: hip_flexor_stretch(L1 1x30sn/t r5), box_breathing(L1 1x60sn r5)
-    süre ≈ 10.9 dk
+    soğuma: hip_flexor_stretch(L1 1x30sn/t r5), box_breathing(L1 1x64sn r5)
+    süre ≈ 11.0 dk

@@ -4,8 +4,8 @@ P14 · Ara vermiş, esneklik, diz hassas, mat
     Hareketlilik akışı · hf 1 gün 1
     ısınma: ankle_circles(L1 1x30sn/t r5)
     ana: arm_circles(L1 1x30sn r30), chin_tuck(L1 1x10tk r30), hip_flexor_stretch(L1 1x30sn/t r30), neck_rotation(L1 1x6tk/t r30), upper_trap_stretch(L1 1x30sn/t r30), tandem_stance(L1 1x20sn/t r30), cat_cow(L1 1x10tk r30)
-    soğuma: calf_stretch(L1 1x30sn/t r5), box_breathing(L1 1x60sn r5)
-    süre ≈ 12.2 dk
+    soğuma: calf_stretch(L1 1x30sn/t r5), box_breathing(L1 1x64sn r5)
+    süre ≈ 12.3 dk
   #2
     Tüm vücut · hf 1 gün 2
     ısınma: arm_circles(L1 1x30sn r5), shadow_boxing(L1 1x40sn r5)
@@ -16,8 +16,8 @@ P14 · Ara vermiş, esneklik, diz hassas, mat
     Hareketlilik akışı · hf 2 gün 1
     ısınma: ankle_circles(L1 1x30sn/t r5)
     ana: arm_circles(L1 1x33sn r30), chin_tuck(L1 1x11tk r30), hip_flexor_stretch(L1 1x33sn/t r30), neck_rotation(L1 1x7tk/t r30), upper_trap_stretch(L1 1x33sn/t r30), tandem_stance(L1 1x22sn/t r30), cat_cow(L1 1x11tk r30)
-    soğuma: calf_stretch(L1 1x30sn/t r5), box_breathing(L1 1x60sn r5)
-    süre ≈ 12.7 dk
+    soğuma: calf_stretch(L1 1x30sn/t r5), box_breathing(L1 1x64sn r5)
+    süre ≈ 12.8 dk
   #4
     Tüm vücut · hf 2 gün 2
     ısınma: arm_circles(L1 1x30sn r5), shadow_boxing(L1 1x40sn r5)

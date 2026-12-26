@@ -70,8 +70,8 @@ P21 · Yeni başlayan, 3 hedef, 10 dk × 6 gün, ekipmansız
     Aktif toparlanma · hf 2 gün 6
     ısınma: pelvic_tilt(L1 1x12tk r5), ankle_circles(L1 1x30sn/t r5)
     ana: single_leg_stand(L1 2x25sn/t r20 skill), cat_cow(L1 2x10tk r10 mobility), arm_circles(L1 2x30sn r10 mobility)
-    soğuma: standing_quad_stretch(L1 1x30sn/t r5), box_breathing(L1 1x60sn r5)
-    süre ≈ 9.3 dk · notlar: v2.note.limitedTime
+    soğuma: standing_quad_stretch(L1 1x30sn/t r5), box_breathing(L1 1x64sn r5)
+    süre ≈ 9.4 dk · notlar: v2.note.limitedTime
   #13
     Tüm vücut (bacak, göğüs ve sırt) · hf 3 gün 1
     ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)

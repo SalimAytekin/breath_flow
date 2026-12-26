@@ -106,8 +106,8 @@ P21 · Yeni başlayan, 3 hedef, 10 dk × 6 gün, ekipmansız
     Aktif toparlanma · hf 3 gün 6
     ısınma: neck_rotation(L1 1x6tk/t r5)
     ana: arm_circles(L1 1x30sn r30), hip_hinge_drill(L1 1x10tk r30), heel_toe_walk(L1 1x10tk r30), childs_pose(L1 1x45sn r30), standing_pelvic_tilt(L1 1x12tk r30)
-    soğuma: upper_trap_stretch(L1 1x30sn/t r5), box_breathing(L1 1x60sn r5)
-    süre ≈ 8.7 dk
+    soğuma: upper_trap_stretch(L1 1x30sn/t r5), box_breathing(L1 1x64sn r5)
+    süre ≈ 8.8 dk
   #19
     Alt vücut · hf 4 gün 1 · TOPARLANMA
     ısınma: hip_circles(L1 1x8tk/t r5)

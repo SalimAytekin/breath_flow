@@ -33,7 +33,7 @@ E01 · Yeni başlayan, kas, diz hassas, dambıl, 30 dk × 3
   #6
     Tüm vücut (bacak, sırt ve omuz) · hf 2 gün 3
     ısınma: hip_circles(L1 1x8tk/t r5), ankle_circles(L1 1x30sn/t r5), march_in_place(L1 1x40sn r5)
-    ana: supported_partial_squat(L1 2x12tk r45 primary), towel_pull_apart(L1 2x10tk r45 primary), wall_push_up(L1 2x12tk r45 primary), dumbbell_glute_bridge(L1 2x14tk r75 secondary), quad_set(L1 2x8tk r30 accessory), bird_dog(L1 2x10tk/t r30 core)
+    ana: supported_partial_squat(L1 2x12tk r45 primary), towel_pull_apart(L1 2x10tk r45 primary), wall_push_up(L1 2x12tk r45 primary), dumbbell_glute_bridge(L1 2x14tk r75 secondary), quad_set(L1 2x4tk/t r30 accessory), bird_dog(L1 2x10tk/t r30 core)
     soğuma: calf_stretch(L1 1x30sn/t r5), doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 24.0 dk
   #7
@@ -45,15 +45,15 @@ E01 · Yeni başlayan, kas, diz hassas, dambıl, 30 dk × 3
   #8
     Tüm vücut (bacak, sırt ve omuz) · hf 3 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5), ankle_circles(L1 1x30sn/t r5), march_in_place(L1 1x40sn r5)
-    ana: supported_partial_squat(L1 2x12tk r45 primary), towel_pull_apart(L1 2x10tk r45 primary), wall_push_up(L1 2x12tk r45 primary), dumbbell_glute_bridge(L1 2x14tk r75 secondary), quad_set(L1 2x12tk r30 accessory), bird_dog(L1 2x8tk/t r30 core)
+    ana: supported_partial_squat(L1 2x12tk r45 primary), towel_pull_apart(L1 2x10tk r45 primary), wall_push_up(L1 2x12tk r45 primary), dumbbell_glute_bridge(L1 2x14tk r75 secondary), quad_set(L1 2x8tk/t r30 accessory), bird_dog(L1 2x8tk/t r30 core)
     soğuma: calf_stretch(L1 1x30sn/t r5), doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 24.4 dk
+    süre ≈ 25.2 dk
   #9
     Tüm vücut (bacak, göğüs ve sırt) · hf 3 gün 3
     ısınma: pelvic_tilt(L1 1x12tk r5), hip_hinge_drill(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)
-    ana: supported_partial_squat(L1 2x14tk r45 primary), wall_push_up(L1 2x14tk r45 primary), dumbbell_glute_bridge(L1 2x10tk r75 primary), towel_pull_apart(L1 2x8tk r45 primary), quad_set(L1 2x10tk r30 accessory), wall_plank(L1 2x20sn r30 core)
+    ana: supported_partial_squat(L1 2x14tk r45 primary), wall_push_up(L1 2x14tk r45 primary), dumbbell_glute_bridge(L1 2x10tk r75 primary), towel_pull_apart(L1 2x8tk r45 primary), quad_set(L1 2x6tk/t r30 accessory), wall_plank(L1 2x20sn r30 core)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5), hip_flexor_stretch(L1 1x30sn/t r5)
-    süre ≈ 22.0 dk · notlar: v2.note.short(22)
+    süre ≈ 22.4 dk · notlar: v2.note.short(22)
   #10
     Tüm vücut (bacak, sırt ve omuz) · hf 4 gün 1
     ısınma: hip_hinge_drill(L1 1x10tk r5), arm_circles(L1 1x30sn r5), step_jack(L1 1x40sn r5)

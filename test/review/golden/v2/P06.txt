@@ -86,10 +86,10 @@ P06 · Masa başı, duruş + esneklik, sandalye, 10 dk × 5 gün
     süre ≈ 10.3 dk · notlar: v2.note.limitedTime
   #15
     Hareketlilik ve esneme · hf 3 gün 5
-    ısınma: pelvic_tilt(L1 1x12tk r5), wrist_mobility(L1 1x30sn r5)
+    ısınma: pelvic_tilt(L1 1x12tk r5)
     ana: cat_cow(L1 2x10tk r10 mobility), thoracic_extension_chair(L1 2x8tk r10 mobility), hamstring_stretch(L1 2x30sn/t r10 flexibility)
-    soğuma: upper_trap_stretch(L1 1x30sn/t r5), box_breathing(L1 1x60sn r5)
-    süre ≈ 8.7 dk · notlar: v2.note.limitedTime
+    soğuma: upper_trap_stretch(L1 1x30sn/t r5), box_breathing(L1 1x64sn r5)
+    süre ≈ 8.1 dk · notlar: v2.note.limitedTime
   #16
     Sırt ve kürek kemiği · hf 4 gün 1
     ısınma: neck_rotation(L1 1x6tk/t r5), step_jack(L1 1x40sn r5)

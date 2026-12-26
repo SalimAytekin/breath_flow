@@ -106,8 +106,8 @@ E08 · Kas, ekipmansız, 6 gün × 15 dk
     Aktif toparlanma · hf 3 gün 6
     ısınma: neck_rotation(L1 1x6tk/t r5)
     ana: arm_circles(L1 1x36sn r30), hip_hinge_drill(L1 1x12tk r30), heel_toe_walk(L1 1x12tk r30), childs_pose(L1 1x54sn r30), standing_pelvic_tilt(L1 1x14tk r30), scapular_retraction(L1 1x14tk r30), hip_flexor_stretch(L1 1x36sn/t r30), single_leg_stand(L1 1x24sn/t r30)
-    soğuma: upper_trap_stretch(L1 1x30sn/t r5), box_breathing(L1 1x60sn r5)
-    süre ≈ 13.7 dk
+    soğuma: upper_trap_stretch(L1 1x30sn/t r5), box_breathing(L1 1x64sn r5)
+    süre ≈ 13.8 dk
   #19
     Alt vücut · hf 4 gün 1 · TOPARLANMA
     ısınma: hip_circles(L1 1x8tk/t r5), shadow_boxing(L1 1x40sn r5)
@@ -142,5 +142,5 @@ E08 · Kas, ekipmansız, 6 gün × 15 dk
     Aktif toparlanma · hf 4 gün 6 · TOPARLANMA
     ısınma: neck_rotation(L1 1x6tk/t r5)
     ana: arm_circles(L1 1x36sn r30), hip_hinge_drill(L1 1x12tk r30), heel_toe_walk(L1 1x12tk r30), childs_pose(L1 1x54sn r30), standing_pelvic_tilt(L1 1x14tk r30)
-    soğuma: upper_trap_stretch(L1 1x30sn/t r5), box_breathing(L1 1x60sn r5)
+    soğuma: upper_trap_stretch(L1 1x30sn/t r5), box_breathing(L1 1x64sn r5)
     süre ≈ 9.3 dk

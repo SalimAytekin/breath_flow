@@ -65,7 +65,7 @@ E04 · Yalnızca bant, duruş + kas, 20 dk × 3
     ısınma: open_book(L1 1x8tk/t r5), step_jack(L1 1x40sn r5)
     ana: ytw_raise(L2 3x6tk r45 primary), wall_angel(L1 2x13tk r45 secondary), tempo_squat(L2 2x10tk r45 secondary), wall_plank(L1 2x25sn r30 core), chin_tuck(L1 1x10tk r10 mobility)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 15.2 dk · notlar: v2.note.short(15)
+    süre ≈ 17.0 dk
   #12
     Tüm vücut (bacak, göğüs ve sırt) · hf 4 gün 3
     ısınma: pelvic_tilt(L1 1x12tk r5)

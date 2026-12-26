@@ -15,7 +15,7 @@ enum CameraSetup {
   const CameraSetup(this.art);
 
   /// Ayakta da yapılan yer hareketleri: telefon bel hizasında durmalı.
-  static const _needsStanding = {'burpee', 'floor_to_stand'};
+  static const _needsStanding = {'burpee', 'step_back_burpee', 'floor_to_stand'};
 
   /// Açı, analizin beklediği açıdır ([MovementSpec.view]); yerde yapılanlarda
   /// (önden izlenen yan plank dahil) kişi kadraja boydan boya uzanır.
