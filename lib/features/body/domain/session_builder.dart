@@ -100,17 +100,27 @@ class SessionBuilder {
     return false;
   }
 
+  /// Kişinin söylediği diz ya da bel hassasiyetini zorlamayan hareket mi?
+  static bool _spares(Exercise e, BuildContextData ctx) =>
+      (e.knee == Suitability.ok || !ctx.preferences.contains(MovementPreference.kneeFriendly)) &&
+      (e.back == Suitability.ok || !ctx.preferences.contains(MovementPreference.backFriendly));
+
   /// Kullanıcıya uygun hareketi bulur: önce açık uyarlama, sonra kolay versiyon.
+  /// Uyarlamalar arasında hassasiyetine uygun olan öne geçer (yere inmeyen ve
+  /// belini koruyan kişiye eğilerek yapılan karşılık verilmez).
   Exercise? resolve(Exercise e, BuildContextData ctx, [int depth = 0]) {
     if (depth > 4) return null;
     if (!conflicts(e, ctx)) return e;
+    Exercise? second;
     for (final p in ctx.preferences) {
       final alt = e.adaptations[p];
       if (alt != null && exercises[alt] != null) {
         final r = resolve(exercises[alt]!, ctx, depth + 1);
-        if (r != null) return r;
+        if (r != null && _spares(r, ctx)) return r;
+        second ??= r;
       }
     }
+    if (second != null) return second;
     final easier = e.easier == null ? null : exercises[e.easier!];
     if (easier != null) return resolve(easier, ctx, depth + 1);
     return null;

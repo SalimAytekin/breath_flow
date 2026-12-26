@@ -1568,6 +1568,7 @@
       "show1": "{} Übung anzeigen"
     },
     "ex": {
+      "needs": "Du brauchst: {}",
       "try": "Diese Übung ausprobieren",
       "how": "So geht’s",
       "cue": "Tipp vom Coach",

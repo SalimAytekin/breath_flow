@@ -162,6 +162,10 @@ class Exercise {
   final LText feel;
   final LTextList mistakes;
   final LText physioNote;
+
+  /// Alet listesine girmeyen ama yapmak için gereken şey (havlu, oturacak yer).
+  /// Yalnız bilgi: seçimi ve filtreleri etkilemez.
+  final LText requires;
   final String? easier;
   final String? harder;
   final List<MovementPreference> avoidFor;
@@ -214,6 +218,7 @@ class Exercise {
     required this.feel,
     required this.mistakes,
     required this.physioNote,
+    this.requires = const LText({}),
     this.easier,
     this.harder,
     this.avoidFor = const [],
@@ -258,6 +263,7 @@ class Exercise {
       feel: LText.fromJson(j['feel']),
       mistakes: LTextList.fromJson(j['mistakes']),
       physioNote: LText.fromJson(j['physioNote']),
+      requires: LText.fromJson(j['needs']),
       easier: j['easier'] as String?,
       harder: j['harder'] as String?,
       avoidFor: _enumList(MovementPreference.values, j['avoidFor']),

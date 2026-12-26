@@ -248,4 +248,86 @@ void main() {
       expect(p.customSessions.single.build(content.exercise).items.single.exercise.id, 'chair_dip');
     });
   });
+
+  group('bağlantılar', () {
+    test('kaldırılan "daha zor" ve değişen "daha kolay" bağlantıları', () {
+      for (final id in [
+        'dumbbell_split_squat',
+        'sit_to_stand',
+        'barbell_rdl',
+        'towel_pull_apart',
+        'dead_bug',
+        'plank',
+        'standing_side_crunch',
+        'standing_knee_drive',
+        'single_leg_stand',
+        'chin_tuck',
+      ]) {
+        expect(ex(id).harder, isNull, reason: id);
+      }
+      expect({
+        for (final id in ['dumbbell_shoulder_press', 'high_knees', 'single_leg_rdl', 'band_row', 'dumbbell_row', 'incline_mountain_climber']) id: ex(id).easier,
+      }, {
+        'dumbbell_shoulder_press': 'incline_push_up',
+        'high_knees': 'march_in_place',
+        'single_leg_rdl': 'hip_hinge_drill',
+        'band_row': 'seated_towel_row',
+        'dumbbell_row': 'band_row',
+        'incline_mountain_climber': 'march_in_place',
+      });
+    });
+
+    final builder = SessionBuilder(content.exercises);
+    String? got(String id, Set<MovementPreference> prefs, [Set<Equipment> eq = const {}]) =>
+        builder.resolve(ex(id), BuildContextData(preferences: prefs, equipment: eq))?.id;
+    const noFloor = MovementPreference.noFloor, back = MovementPreference.backFriendly, knee = MovementPreference.kneeFriendly;
+
+    test('yatarak arka kol: yere inmeyene kickback, belini de koruyana duvarda şınav', () {
+      const id = 'dumbbell_lying_triceps_extension';
+      const dumbbell = {Equipment.dumbbell};
+      expect(got(id, {}, dumbbell), id);
+      expect(got(id, {noFloor}, dumbbell), 'dumbbell_kickback');
+      expect(got(id, {noFloor, back}, dumbbell), 'wall_push_up');
+      expect(got(id, {back, noFloor}, dumbbell), 'wall_push_up');
+    });
+
+    test('aleti olmayan ya da yere inmeyen kişi karşılıksız kalmaz', () {
+      expect(got('dumbbell_row', {}), 'seated_towel_row');
+      expect(got('barbell_row', {back}, {Equipment.barbell}), 'seated_towel_row');
+      expect(got('band_row', {noFloor}), 'towel_pull_apart');
+      expect(got('dumbbell_shoulder_press', {}), 'wall_push_up');
+      expect(got('reverse_lunge', {knee}), 'supported_partial_squat');
+      expect(got('reverse_lunge', {knee}, {Equipment.chair}), 'box_squat');
+      expect(got('plank', {noFloor}), 'wall_plank');
+      expect(got('plank', {noFloor}, {Equipment.chair}), 'incline_plank');
+      expect(got('plank_jack', {noFloor}), 'march_in_place');
+    });
+  });
+
+  group('gerekenler satırı', () {
+    test('alet listesinde olmayan ama gereken şey dört dilde yazılı', () {
+      final with_ = content.exercises.values.where((e) => !e.requires.isEmpty).toList();
+      expect(with_.map((e) => e.id).toSet(), {
+        'barbell_glute_bridge',
+        'pick_up_hinge',
+        'quad_set',
+        'ankle_circles',
+        'chin_tuck',
+        'upper_trap_stretch',
+        'short_arc_quad',
+        'band_row',
+        'pallof_press',
+        'seated_towel_row',
+        'towel_pull_apart',
+        'prone_elbow_row',
+        'thoracic_extension_chair',
+        'doorway_chest_stretch',
+        'dumbbell_row',
+      });
+      for (final e in with_) {
+        expect(e.requires.values.keys.toSet(), {'tr', 'en', 'de', 'es'}, reason: e.id);
+        expect(e.requires.values.values.every((t) => t.trim() == t && t.isNotEmpty), isTrue, reason: e.id);
+      }
+    });
+  });
 }

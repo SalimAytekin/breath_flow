@@ -1568,6 +1568,7 @@
       "show1": "Ver {} ejercicio"
     },
     "ex": {
+      "needs": "Necesitas: {}",
       "try": "Probar este ejercicio",
       "how": "Cómo se hace",
       "cue": "Consejo del coach",

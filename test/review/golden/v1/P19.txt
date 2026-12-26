@@ -33,7 +33,7 @@ P19 · Deneyimli, kondisyon, 10 dk × 6 gün, sessiz
   #6
     Aktif toparlanma · hf 1 gün 6
     ısınma: hip_hinge_drill(L1 1x10tk r5)
-    ana: ankle_circles(L1 1x36sn/t r30), chin_tuck(L1 1x12tk r30), tandem_stance(L1 1x24sn/t r30), calf_stretch(L1 1x36sn/t r30), scapular_retraction(L1 1x14tk r30)
+    ana: ankle_circles(L1 1x36sn/t r30), chin_tuck(L1 1x12tk r30), tandem_stance(L1 1x24sn/t r30), calf_stretch(L1 1x36sn/t r30), pelvic_tilt(L1 1x14tk r30)
     soğuma: standing_quad_stretch(L1 1x30sn/t r5)
     süre ≈ 9.1 dk
   #7
@@ -69,7 +69,7 @@ P19 · Deneyimli, kondisyon, 10 dk × 6 gün, sessiz
   #12
     Aktif toparlanma · hf 2 gün 6
     ısınma: hip_hinge_drill(L1 1x10tk r5)
-    ana: ankle_circles(L1 1x36sn/t r30), chin_tuck(L1 1x12tk r30), tandem_stance(L1 1x24sn/t r30), calf_stretch(L1 1x36sn/t r30), scapular_retraction(L1 1x14tk r30)
+    ana: ankle_circles(L1 1x36sn/t r30), chin_tuck(L1 1x12tk r30), tandem_stance(L1 1x24sn/t r30), calf_stretch(L1 1x36sn/t r30), pelvic_tilt(L1 1x14tk r30)
     soğuma: standing_quad_stretch(L1 1x30sn/t r5)
     süre ≈ 9.1 dk
   #13
@@ -99,9 +99,9 @@ P19 · Deneyimli, kondisyon, 10 dk × 6 gün, sessiz
   #17
     Aktif toparlanma · hf 3 gün 5
     ısınma: hip_hinge_drill(L1 1x10tk r5)
-    ana: wall_angel(L1 1x12tk r30), cat_cow(L1 1x12tk r30), single_leg_rdl(L2 1x7tk/t r30), side_bend_stretch(L1 1x24sn/t r30), pelvic_tilt(L1 1x14tk r30)
+    ana: wall_angel(L1 1x12tk r30), arm_circles(L1 1x36sn r30), single_leg_rdl(L2 1x7tk/t r30), side_bend_stretch(L1 1x24sn/t r30), open_book(L1 1x10tk/t r30)
     soğuma: standing_quad_stretch(L1 1x30sn/t r5), extended_exhale(L1 1x60sn r5)
-    süre ≈ 9.2 dk
+    süre ≈ 9.4 dk
   #18
     Aktif toparlanma · hf 3 gün 6
     ısınma: neck_rotation(L1 1x6tk/t r5)
@@ -135,9 +135,9 @@ P19 · Deneyimli, kondisyon, 10 dk × 6 gün, sessiz
   #23
     Aktif toparlanma · hf 4 gün 5 · TOPARLANMA
     ısınma: hip_hinge_drill(L1 1x10tk r5)
-    ana: wall_angel(L1 1x12tk r30), cat_cow(L1 1x12tk r30), single_leg_rdl(L2 1x7tk/t r30), side_bend_stretch(L1 1x24sn/t r30), pelvic_tilt(L1 1x14tk r30)
+    ana: wall_angel(L1 1x12tk r30), arm_circles(L1 1x36sn r30), single_leg_rdl(L2 1x7tk/t r30), side_bend_stretch(L1 1x24sn/t r30), open_book(L1 1x10tk/t r30)
     soğuma: standing_quad_stretch(L1 1x30sn/t r5)
-    süre ≈ 8.0 dk
+    süre ≈ 8.3 dk
   #24
     Aktif toparlanma · hf 4 gün 6 · TOPARLANMA
     ısınma: neck_rotation(L1 1x6tk/t r5)

@@ -118,6 +118,10 @@ class ExerciseDetailScreen extends StatelessWidget {
                       [levelLabel(e.level), e.position.label, ...gear, if (e.highImpact) 'ev.ex.highImpact'.tr()].join(' · '),
                       style: GlassType.soft.copyWith(fontSize: 14),
                     ),
+                    if (!e.requires.isEmpty) ...[
+                      const SizedBox(height: 6),
+                      Text('ev.ex.needs'.tr(args: [e.requires.of(lang)]), style: GlassType.body.copyWith(fontSize: 14)),
+                    ],
                     if (e.cue.of(lang).isNotEmpty) ...[
                       const SizedBox(height: 18),
                       Row(
