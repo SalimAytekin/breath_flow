@@ -10,6 +10,7 @@
 ///   zamanı olmayan (eski sürüm) en eski sayılır, eşitlikte cihaz kalır.
 library;
 
+import '../../features/body/domain/merged_exercises.dart';
 import '../../features/body/domain/strength.dart' show trimLogs;
 import '../access/free_tier.dart';
 
@@ -75,7 +76,10 @@ Map<String, int> _ints(dynamic m) {
 /// kullanım). Hesabın kendi planı varsa plan, yoğunluk ve tercihler hesaptan
 /// alınır; misafir seansları geçmişe eklenir ama hesaptaki planı ilerletmez.
 Map<String, dynamic> mergeProgress(Map<String, dynamic> local, Map<String, dynamic>? remote, {bool accountWins = false}) {
+  // Bir tarafta birleşmiş hareketin eski kimliği durabilir; aynı kayıt iki kez sayılmasın.
+  local = withCurrentIds(local);
   if (remote == null) return local;
+  remote = withCurrentIds(remote);
   if (accountWins && _hasPlan(remote)) {
     final weeks = {for (final c in _maps(remote['checkpoints'])) c['week']};
     final custom = _maps(remote['custom']);
@@ -182,7 +186,8 @@ Map<String, dynamic> sanitizeCoachRecord(Map<String, dynamic> r) {
 ///   yok); hesaba yeni giden kayıtlar ayrıntısızdır.
 ({List<Map<String, dynamic>> device, List<Map<String, dynamic>> account}) mergeCoachSplit(
     List<Map<String, dynamic>> local, List<Map<String, dynamic>>? remote) {
-  final r = remote ?? const <Map<String, dynamic>>[];
+  local = [for (final e in local) withCurrentIds(e)];
+  final r = [for (final e in remote ?? const <Map<String, dynamic>>[]) withCurrentIds(e)];
   final localKeys = {for (final e in local) _coachKey(e)};
   final remoteKeys = {for (final e in r) _coachKey(e)};
   final device = _union(local, [for (final e in r) if (!localKeys.contains(_coachKey(e))) sanitizeCoachRecord(e)], _coachKey, coachCap);

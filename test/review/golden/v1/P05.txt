@@ -3,9 +3,9 @@ P05 · Yurtta kalan, sessiz olmalı, günde 10 dk
   #1
     Sırt ve kürek kemiği · hf 1 gün 1
     ısınma: arm_circles(L1 1x30sn r5)
-    ana: prone_elbow_row(L1 2x10tk r30), pick_up_hinge(L1 2x8tk r30), bird_dog(L1 2x8tk/t r30), open_book(L1 2x8tk/t r30)
+    ana: prone_elbow_row(L1 2x10tk r30), pick_up_hinge(L1 2x8tk r30), seated_towel_row(L1 2x6tk r30), bird_dog(L1 2x8tk/t r30)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 11.0 dk
+    süre ≈ 10.6 dk
   #2
     Core ve kalça · hf 1 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5)
@@ -15,9 +15,9 @@ P05 · Yurtta kalan, sessiz olmalı, günde 10 dk
   #3
     Sırt ve kürek kemiği · hf 2 gün 1
     ısınma: arm_circles(L1 1x30sn r5)
-    ana: prone_elbow_row(L1 2x10tk r30), pick_up_hinge(L1 2x8tk r30), bird_dog(L1 2x8tk/t r30), open_book(L1 2x8tk/t r30)
+    ana: prone_elbow_row(L1 2x10tk r30), pick_up_hinge(L1 2x8tk r30), seated_towel_row(L1 2x6tk r30), bird_dog(L1 2x8tk/t r30)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 11.0 dk
+    süre ≈ 10.6 dk
   #4
     Core ve kalça · hf 2 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5)
@@ -26,10 +26,10 @@ P05 · Yurtta kalan, sessiz olmalı, günde 10 dk
     süre ≈ 9.4 dk
   #5
     Sırt ve kürek kemiği · hf 3 gün 1
-    ısınma: chin_tuck(L1 1x10tk r5)
-    ana: towel_pull_apart(L1 2x8tk r30), standing_hip_extension(L1 2x10tk/t r30), side_plank(L1 2x20sn/t r30)
+    ısınma: chin_tuck(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)
+    ana: seated_towel_row(L1 1x6tk r30), standing_hip_extension(L1 1x10tk/t r30), prone_elbow_row(L1 1x10tk r30), side_plank(L1 1x20sn/t r30), wall_plank(L1 1x20sn r30)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
-    süre ≈ 9.8 dk
+    süre ≈ 8.5 dk
   #6
     Core ve kalça · hf 3 gün 2
     ısınma: hip_hinge_drill(L1 1x10tk r5)
@@ -39,9 +39,9 @@ P05 · Yurtta kalan, sessiz olmalı, günde 10 dk
   #7
     Sırt ve kürek kemiği · hf 4 gün 1 · TOPARLANMA
     ısınma: chin_tuck(L1 1x10tk r5)
-    ana: towel_pull_apart(L1 1x6tk r30), standing_hip_extension(L1 1x8tk/t r30), side_plank(L1 1x16sn/t r30), scapular_retraction(L1 1x10tk r30)
+    ana: seated_towel_row(L1 1x5tk r30), standing_hip_extension(L1 1x8tk/t r30), prone_elbow_row(L1 1x8tk r30), side_plank(L1 1x16sn/t r30), scapular_retraction(L1 1x10tk r30)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
-    süre ≈ 6.4 dk
+    süre ≈ 7.3 dk
   #8
     Core ve kalça · hf 4 gün 2 · TOPARLANMA
     ısınma: hip_hinge_drill(L1 1x10tk r5)

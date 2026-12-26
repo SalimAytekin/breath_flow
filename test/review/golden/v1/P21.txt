@@ -9,9 +9,9 @@ P21 · Yeni başlayan, 3 hedef, 10 dk × 6 gün, ekipmansız
   #2
     Üst vücut (göğüs, sırt ve kollar) · hf 1 gün 2
     ısınma: chin_tuck(L1 1x10tk r5)
-    ana: wall_push_up(L1 2x10tk r30), prone_elbow_row(L1 2x10tk r30), bird_dog(L1 2x8tk/t r30)
+    ana: wall_push_up(L1 2x10tk r30), seated_towel_row(L1 2x6tk r30), bird_dog(L1 2x8tk/t r30), prone_elbow_row(L1 2x10tk r30)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
-    süre ≈ 8.5 dk
+    süre ≈ 10.8 dk
   #3
     Kondisyon + core · hf 1 gün 3
     ısınma: cat_cow(L1 1x10tk r5)
@@ -45,9 +45,9 @@ P21 · Yeni başlayan, 3 hedef, 10 dk × 6 gün, ekipmansız
   #8
     Üst vücut (göğüs, sırt ve kollar) · hf 2 gün 2
     ısınma: chin_tuck(L1 1x10tk r5)
-    ana: wall_push_up(L1 2x10tk r30), prone_elbow_row(L1 2x10tk r30), bird_dog(L1 2x8tk/t r30)
+    ana: wall_push_up(L1 2x10tk r30), seated_towel_row(L1 2x6tk r30), bird_dog(L1 2x8tk/t r30), prone_elbow_row(L1 2x10tk r30)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
-    süre ≈ 8.5 dk
+    süre ≈ 10.8 dk
   #9
     Kondisyon + core · hf 2 gün 3
     ısınma: cat_cow(L1 1x10tk r5)
@@ -93,9 +93,9 @@ P21 · Yeni başlayan, 3 hedef, 10 dk × 6 gün, ekipmansız
   #16
     Tüm vücut · hf 3 gün 4
     ısınma: hip_circles(L1 1x8tk/t r5)
-    ana: squat(L1 2x12tk r30), wall_push_up(L1 2x10tk r30), glute_bridge(L1 2x12tk r30), towel_pull_apart(L1 2x8tk r30)
+    ana: squat(L1 2x12tk r30), wall_push_up(L1 2x10tk r30), glute_bridge(L1 2x12tk r30), seated_towel_row(L1 2x6tk r30)
     soğuma: side_bend_stretch(L1 1x20sn/t r5)
-    süre ≈ 11.0 dk
+    süre ≈ 10.6 dk
   #17
     Aktif toparlanma · hf 3 gün 5
     ısınma: hip_hinge_drill(L1 1x10tk r5)
@@ -129,9 +129,9 @@ P21 · Yeni başlayan, 3 hedef, 10 dk × 6 gün, ekipmansız
   #22
     Tüm vücut · hf 4 gün 4 · TOPARLANMA
     ısınma: hip_circles(L1 1x8tk/t r5)
-    ana: squat(L1 1x11tk r30), wall_push_up(L1 1x9tk r30), glute_bridge(L1 1x11tk r30), towel_pull_apart(L1 1x7tk r30), dead_bug(L1 1x7tk/t r30)
+    ana: squat(L1 1x11tk r30), wall_push_up(L1 1x9tk r30), glute_bridge(L1 1x11tk r30), seated_towel_row(L1 1x5tk r30), dead_bug(L1 1x7tk/t r30)
     soğuma: side_bend_stretch(L1 1x20sn/t r5)
-    süre ≈ 7.5 dk
+    süre ≈ 7.3 dk
   #23
     Aktif toparlanma · hf 4 gün 5 · TOPARLANMA
     ısınma: hip_hinge_drill(L1 1x10tk r5)

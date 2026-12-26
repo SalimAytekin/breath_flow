@@ -45,7 +45,6 @@ const _renamed = {
   'calf_raise': ('Topuk kaldırma', 'Parmak ucuna yükselme'),
   'dumbbell_rdl': ('Dambılla Rumen deadlift', 'Dumbbell Romanian Deadlift'),
   'pike_push_up': ('Pike şınav', 'Pike şınavı'),
-  'chair_dip': ('Sandalyede dips', 'Chair Dip'),
   'band_row': ('Bantla çekiş', 'Resistance Band Row'),
   'dumbbell_shoulder_press': ('Dambılla omuz pres', 'Dumbbell Shoulder Press'),
   'band_pull_apart': ('Bant açma', 'Band Pull-Apart'),
@@ -100,7 +99,7 @@ const _renamed = {
   'barbell_deadlift': ('Halter deadlift', 'Barbell Deadlift'),
   'barbell_rdl': ('Halter Rumen deadlift', 'Barbell Romanian Deadlift'),
   'barbell_row': ('Halter eğilerek çekiş', 'Barbell Bent-Over Row'),
-  'barbell_floor_press': ('Halter yer presi', 'Barbell Floor Press'),
+  'dumbbell_row': ('Dambılla çekiş', 'Destekli tek kol dambıl çekişi'),
   'barbell_glute_bridge': ('Halterli köprü', 'Barbell Glute Bridge'),
   'barbell_curl': ('Halter curl', 'Barbell Biceps Curl'),
   'quad_set': ('Dizi gergin tutma (quad set)', 'İzometrik kuadriseps egzersizi'),
@@ -115,8 +114,6 @@ const _renamed = {
 const _kept = {
   'box_squat': 'Sandalyeye dokunarak squat',
   'goblet_box_squat': 'Dambılla sandalyeye squat',
-  'dumbbell_row': 'Dambılla çekiş',
-  'supported_dumbbell_row': 'Destekli tek kol dambıl row',
 };
 
 void main() {
@@ -138,7 +135,7 @@ void main() {
 
   List<String> find_(String q) => searchLibrary(uxContent.exerciseList, const LibraryFilter(), q, 'tr').map((e) => e.id).toList();
 
-  test('onaylanan adlar uygulanmış, dört ad korunmuş, adlar tekil', () {
+  test('onaylanan adlar uygulanmış, iki ad korunmuş, adlar tekil', () {
     for (final e in _renamed.entries) {
       expect(uxContent.exercise(e.key)!.name.of('tr'), e.value.$2);
     }

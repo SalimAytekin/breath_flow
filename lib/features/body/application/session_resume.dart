@@ -9,6 +9,7 @@ import '../../../core/storage/local_owner.dart';
 import '../domain/body_models.dart';
 import '../domain/energy.dart';
 import '../domain/journey_v2/performance.dart' show ExerciseLog;
+import '../domain/merged_exercises.dart';
 import '../domain/same_movement.dart';
 import '../domain/session_builder.dart';
 import 'body_state.dart';
@@ -320,7 +321,7 @@ class ResumeStore extends ChangeNotifier {
         final d = await DeviceOnlyStore.readJson(sensitiveFile);
         r = d is Map && d['savedAt'] == r['savedAt'] ? {...r, 'discomfort': d['ids']} : null;
       }
-      _raw = r;
+      _raw = withCurrentIds(r);
     } catch (_) {
       _raw = null;
     }
@@ -337,7 +338,7 @@ class ResumeStore extends ChangeNotifier {
   Map<String, dynamic>? get raw => _raw;
 
   Future<void> replace(Map<String, dynamic>? raw) async {
-    _raw = raw;
+    _raw = withCurrentIds(raw);
     _loaded = true;
     notifyListeners();
     await _write();

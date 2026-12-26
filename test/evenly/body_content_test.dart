@@ -23,7 +23,9 @@ void main() {
   });
 
   test('içerik sayıları korunuyor', () {
-    expect(ex.length, 134); // 121 + 13 V2 hareketi (docs/journey/V2_DECISIONS.md K-17, K-19)
+    // 121 + 13 V2 hareketi (docs/journey/V2_DECISIONS.md K-17, K-19) − birleşen tek kol çekişi.
+    expect(ex.length, 133);
+    expect(ex.where((e) => !e.retired).length, 131, reason: 'kütüphanede görünen');
     expect(pr.length, 24);
     expect(byId.length, ex.length, reason: 'yinelenen hareket kimliği');
   });

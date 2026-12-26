@@ -117,9 +117,9 @@ void main() {
       }
     });
 
-    test('yalnız elle eklenen hareket (halter yer presi) yolculuğa girmez', () {
+    test('kaldırılan ve yalnız elle eklenen hareketler yolculuğa girmez', () {
       final manual = content.exercises.values.where((e) => e.manualOnly).map((e) => e.id).toSet();
-      expect(manual, contains('barbell_floor_press'));
+      expect(manual, containsAll(['barbell_floor_press', 'chair_dip']));
       for (final g in Goal.values) {
         for (final exp in Experience.values) {
           final plan = JourneyPlanner.create(goals: [g], experience: exp, daysPerWeek: 4);

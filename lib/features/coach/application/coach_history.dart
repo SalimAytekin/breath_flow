@@ -5,6 +5,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/storage/device_only_store.dart';
 import '../../../evenly/sync/evenly_backup_merge.dart';
+import '../../body/domain/merged_exercises.dart';
 import '../engine/movement_analyzer.dart';
 
 /// Tekrarın nereden geldiği. Kamerayla sayılan, tempoyla (sesli sayım)
@@ -76,8 +77,8 @@ class CoachHistory extends ChangeNotifier {
     try {
       final p = await SharedPreferences.getInstance();
       final raw = p.getString(_key);
-      final fromPrefs = raw == null ? <Map<String, dynamic>>[] : (jsonDecode(raw) as List).whereType<Map>().map((m) => Map<String, dynamic>.from(m)).toList();
-      final dev = await DeviceOnlyStore.readJson(deviceFile);
+      final fromPrefs = raw == null ? <Map<String, dynamic>>[] : withCurrentIds(jsonDecode(raw) as List).whereType<Map>().map((m) => Map<String, dynamic>.from(m)).toList();
+      final dev = withCurrentIds(await DeviceOnlyStore.readJson(deviceFile));
       final fromDevice = dev is List ? dev.whereType<Map>().map((m) => Map<String, dynamic>.from(m)).toList() : <Map<String, dynamic>>[];
       // Cihaz deposundaki ayrıntılı kayıt kazanır; yalnız prefs'te olan (eski
       // sürüm ya da depo yazılamadığı an) kayıtlar da korunur.

@@ -9,7 +9,7 @@ P04 · Kondisyon + kilo, deneyimli, ekipmansız, 5 gün
   #2
     Tüm vücut (bacak, göğüs ve sırt) · hf 1 gün 2
     ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
-    ana: tempo_squat(L2 3x10tk r45 primary), push_up(L2 3x13tk r45 primary), single_leg_glute_bridge(L2 2x10tk/t r45 primary), seated_towel_row(L2 2x8tk r45 primary), fast_feet(L2 3x30sn r30 conditioning), plank(L2 2x30sn r30 core)
+    ana: tempo_squat(L2 3x10tk r45 primary), push_up(L2 3x13tk r45 primary), single_leg_glute_bridge(L2 2x10tk/t r45 primary), seated_towel_row(L1 2x8tk r45 primary), fast_feet(L2 3x30sn r30 conditioning), plank(L2 2x30sn r30 core)
     soğuma: calf_stretch(L1 1x30sn/t r5)
     süre ≈ 24.1 dk
   #3
@@ -21,9 +21,9 @@ P04 · Kondisyon + kilo, deneyimli, ekipmansız, 5 gün
   #4
     Tüm vücut (bacak, sırt ve omuz) · hf 1 gün 4
     ısınma: pelvic_tilt(L1 1x12tk r5), step_jack(L1 1x40sn r5)
-    ana: reverse_lunge(L2 3x10tk/t r45 primary), seated_towel_row(L2 2x10tk r45 primary), push_up(L2 2x17tk r45 primary), single_leg_glute_bridge(L2 2x14tk/t r45 secondary), high_knees(L2 3x30sn r30 conditioning), shoulder_tap(L2 2x13tk/t r30 core)
+    ana: reverse_lunge(L2 3x10tk/t r45 primary), seated_towel_row(L1 2x12tk r45 primary), push_up(L2 2x17tk r45 primary), single_leg_glute_bridge(L2 2x14tk/t r45 secondary), high_knees(L2 3x30sn r30 conditioning), shoulder_tap(L2 2x13tk/t r30 core)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
-    süre ≈ 25.9 dk
+    süre ≈ 26.4 dk
   #5
     Aktif toparlanma · hf 1 gün 5
     ısınma: pelvic_tilt(L1 1x12tk r5), chin_tuck(L1 1x10tk r5)
@@ -39,9 +39,9 @@ P04 · Kondisyon + kilo, deneyimli, ekipmansız, 5 gün
   #7
     Tüm vücut (bacak, göğüs ve sırt) · hf 2 gün 2
     ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
-    ana: tempo_squat(L2 3x14tk r45 primary), push_up(L2 3x15tk r45 primary), single_leg_glute_bridge(L2 2x12tk/t r45 primary), seated_towel_row(L2 2x8tk r45 primary), fast_feet(L2 3x30sn r30 conditioning), plank(L2 2x40sn r30 core)
+    ana: tempo_squat(L2 3x14tk r45 primary), push_up(L2 3x15tk r45 primary), single_leg_glute_bridge(L2 2x12tk/t r45 primary), seated_towel_row(L1 2x12tk r45 primary), fast_feet(L2 3x30sn r30 conditioning), plank(L2 2x40sn r30 core)
     soğuma: calf_stretch(L1 1x30sn/t r5)
-    süre ≈ 26.3 dk
+    süre ≈ 27.1 dk
   #8
     Tüm vücut kuvvet devresi · hf 2 gün 3
     ısınma: hip_circles(L1 1x8tk/t r5), step_jack(L1 1x40sn r5)
@@ -51,7 +51,7 @@ P04 · Kondisyon + kilo, deneyimli, ekipmansız, 5 gün
   #9
     Tüm vücut (bacak, sırt ve omuz) · hf 2 gün 4
     ısınma: pelvic_tilt(L1 1x12tk r5), step_jack(L1 1x40sn r5)
-    ana: reverse_lunge(L2 3x12tk/t r45 primary), ytw_raise(L2 3x8tk r45 primary), push_up(L2 2x15tk r45 primary), single_leg_glute_bridge(L2 2x12tk/t r45 secondary), high_knees(L2 3x30sn r30 conditioning), side_plank(L1 2x20sn/t r30 core)
+    ana: reverse_lunge(L2 3x12tk/t r45 primary), seated_towel_row(L1 3x12tk r45 primary), push_up(L2 2x15tk r45 primary), single_leg_glute_bridge(L2 2x12tk/t r45 secondary), high_knees(L2 3x30sn r30 conditioning), side_plank(L1 2x20sn/t r30 core)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
     süre ≈ 27.0 dk
   #10
@@ -69,19 +69,19 @@ P04 · Kondisyon + kilo, deneyimli, ekipmansız, 5 gün
   #12
     Tüm vücut (bacak, göğüs ve sırt) · hf 3 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)
-    ana: tempo_squat(L2 3x14tk r45 primary), push_up(L2 3x17tk r45 primary), single_leg_glute_bridge(L2 3x14tk/t r45 primary), seated_towel_row(L2 2x10tk r45 primary), jumping_jack(L1 2x40sn r20 conditioning), dead_bug(L1 2x15tk/t r30 core)
+    ana: tempo_squat(L2 3x14tk r45 primary), push_up(L2 3x17tk r45 primary), single_leg_glute_bridge(L2 2x14tk/t r45 primary), seated_towel_row(L1 2x12tk r45 primary), jumping_jack(L1 2x40sn r20 conditioning), dead_bug(L1 2x15tk/t r30 core)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 30.5 dk
+    süre ≈ 28.8 dk
   #13
     Tüm vücut kuvvet devresi · hf 3 gün 3
     ısınma: pelvic_tilt(L1 1x12tk r5), step_jack(L1 1x40sn r5)
-    ana: tempo_squat(L2 3x12tk r15 primary), push_up(L2 3x19tk r15 primary), skater_jump(L2 3x40sn r20 conditioning), single_leg_glute_bridge(L2 3x12tk/t r15 primary), ytw_raise(L2 3x10tk r15 primary), plank(L2 2x50sn r30 core), high_knees(L2 3x40sn r20 conditioning)
+    ana: tempo_squat(L2 3x12tk r15 primary), push_up(L2 3x19tk r15 primary), skater_jump(L2 3x40sn r20 conditioning), single_leg_glute_bridge(L2 3x12tk/t r15 primary), ytw_raise(L2 3x8tk r15 primary), plank(L2 2x50sn r30 core), high_knees(L2 3x40sn r20 conditioning)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
-    süre ≈ 29.4 dk
+    süre ≈ 28.5 dk
   #14
     Tüm vücut (bacak, sırt ve omuz) · hf 3 gün 4
     ısınma: wall_angel(L1 1x10tk r5), march_in_place(L1 1x40sn r5)
-    ana: reverse_lunge(L2 3x14tk/t r45 primary), ytw_raise(L2 3x8tk r45 primary), push_up(L2 3x17tk r45 primary), single_leg_glute_bridge(L2 2x14tk/t r45 secondary), skater_jump(L2 3x40sn r20 conditioning), side_plank(L1 2x30sn/t r30 core)
+    ana: reverse_lunge(L2 3x14tk/t r45 primary), seated_towel_row(L1 3x12tk r45 primary), push_up(L2 3x17tk r45 primary), single_leg_glute_bridge(L2 2x14tk/t r45 secondary), skater_jump(L2 3x40sn r20 conditioning), side_plank(L1 2x30sn/t r30 core)
     soğuma: standing_quad_stretch(L1 1x30sn/t r5)
     süre ≈ 30.4 dk
   #15
@@ -99,21 +99,21 @@ P04 · Kondisyon + kilo, deneyimli, ekipmansız, 5 gün
   #17
     Tüm vücut (bacak, göğüs ve sırt) · hf 4 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5), march_in_place(L1 1x40sn r5)
-    ana: tempo_squat(L2 3x14tk r45 primary), push_up(L2 3x19tk r45 primary), single_leg_glute_bridge(L2 2x15tk/t r45 primary), ytw_raise(L2 2x10tk r45 primary), jumping_jack(L1 2x40sn r20 conditioning), dead_bug(L1 2x15tk/t r30 core)
+    ana: tempo_squat(L2 3x14tk r45 primary), push_up(L2 3x19tk r45 primary), single_leg_glute_bridge(L2 2x15tk/t r45 primary), seated_towel_row(L1 2x12tk r45 primary), jumping_jack(L1 2x40sn r20 conditioning), dead_bug(L1 2x15tk/t r30 core)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 29.9 dk
+    süre ≈ 29.3 dk
   #18
     Tüm vücut kuvvet devresi · hf 4 gün 3
     ısınma: pelvic_tilt(L1 1x12tk r5), step_jack(L1 1x40sn r5)
-    ana: tempo_squat(L2 3x12tk r15 primary), push_up(L2 3x17tk r15 primary), skater_jump(L2 3x40sn r20 conditioning), single_leg_glute_bridge(L2 3x13tk/t r15 primary), ytw_raise(L2 3x12tk r15 primary), plank(L2 2x50sn r30 core), high_knees(L2 3x40sn r20 conditioning)
+    ana: tempo_squat(L2 3x12tk r15 primary), push_up(L2 3x17tk r15 primary), skater_jump(L2 3x40sn r20 conditioning), single_leg_glute_bridge(L2 3x13tk/t r15 primary), ytw_raise(L2 3x10tk r15 primary), plank(L2 2x50sn r30 core), high_knees(L2 3x40sn r20 conditioning)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
-    süre ≈ 30.3 dk
+    süre ≈ 29.4 dk
   #19
     Tüm vücut (bacak, sırt ve omuz) · hf 4 gün 4
     ısınma: wall_angel(L1 1x10tk r5), march_in_place(L1 1x40sn r5)
-    ana: reverse_lunge(L2 3x12tk/t r45 primary), ytw_raise(L2 3x10tk r45 primary), push_up(L2 2x19tk r45 primary), single_leg_glute_bridge(L2 2x15tk/t r45 secondary), skater_jump(L2 2x40sn r20 conditioning), side_plank(L1 2x40sn/t r30 core)
+    ana: reverse_lunge(L2 3x12tk/t r45 primary), seated_towel_row(L1 3x12tk r45 primary), push_up(L2 3x19tk r45 primary), single_leg_glute_bridge(L2 2x15tk/t r45 secondary), skater_jump(L2 2x40sn r20 conditioning), side_plank(L1 2x40sn/t r30 core)
     soğuma: standing_quad_stretch(L1 1x30sn/t r5)
-    süre ≈ 29.2 dk
+    süre ≈ 30.0 dk
   #20
     Aktif toparlanma · hf 4 gün 5
     ısınma: pelvic_tilt(L1 1x12tk r5), chin_tuck(L1 1x10tk r5)

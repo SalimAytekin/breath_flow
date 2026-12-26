@@ -16,6 +16,7 @@ import '../domain/body_models.dart';
 import '../domain/journey.dart';
 import '../domain/journey_v2/engine.dart';
 import '../domain/journey_v2/performance.dart';
+import '../domain/merged_exercises.dart';
 import '../domain/session_builder.dart';
 import '../domain/set_tracking.dart' show maxLoadKg, minLoadKg;
 import '../domain/strength.dart' show trimLogs;
@@ -757,7 +758,7 @@ class BodyProgress extends ChangeNotifier {
         prefsHasScreening = j.containsKey('screening');
         legacySensitive = prefsHasScreening || exerciseLog.any((l) => l.discomfort);
       }
-      final dev = await DeviceOnlyStore.readJson(sensitiveFile);
+      final dev = withCurrentIds(await DeviceOnlyStore.readJson(sensitiveFile));
       if (dev is Map) {
         // prefs'teki değer (varsa) daha yenidir: depo yazılamadığında oraya düşülür.
         if (!prefsHasScreening) screening = dev['screening'] as String?;
@@ -779,7 +780,8 @@ class BodyProgress extends ChangeNotifier {
     if ((legacySensitive || firstTier) && persist) await _save();
   }
 
-  void _apply(Map<String, dynamic> j) {
+  void _apply(Map<String, dynamic> saved) {
+    final j = withCurrentIds(saved);
     history
       ..clear()
       ..addAll((j['history'] as List? ?? []).map(SessionRecord.tryJson).whereType<SessionRecord>());
@@ -933,7 +935,8 @@ class BodyProgress extends ChangeNotifier {
   bool get hasDiscomfort => exerciseLog.any((l) => l.discomfort);
 
   /// Aynı hesabın kasadaki ağrı işaretlerini ve sağlık sonucunu geri koyar.
-  Future<void> addSensitive(Map<String, dynamic> j) async {
+  Future<void> addSensitive(Map<String, dynamic> saved) async {
+    final j = withCurrentIds(saved);
     screening ??= j['screening'] as String?;
     for (final e in (j['discomfort'] as List? ?? const []).whereType<Map>()) {
       final l = ExerciseLog.fromJson(Map<String, dynamic>.from(e));

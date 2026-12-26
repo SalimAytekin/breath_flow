@@ -21,8 +21,12 @@ class BodyContent extends ChangeNotifier {
 
   bool get isLoaded => _loaded;
   Object? get error => _error;
+  /// Bütün hareketler; kaldırılanlar da (eski kayıtlar açılsın diye).
   Map<String, Exercise> get exercises => _exercises;
-  List<Exercise> get exerciseList => _exercises.values.toList(growable: false);
+
+  /// Kütüphanede görünen hareketler.
+  List<Exercise> get exerciseList => _listed.toList(growable: false);
+  Iterable<Exercise> get _listed => _exercises.values.where((e) => !e.retired);
   List<Program> get programs => _programs;
   SessionBuilder get builder => SessionBuilder(_exercises);
 
@@ -103,10 +107,10 @@ class BodyContent extends ChangeNotifier {
   List<Program> programsFor(Goal goal) => _programs.where((p) => p.goals.contains(goal)).toList();
 
   List<Exercise> byCategory(ExerciseCategory c) =>
-      _exercises.values.where((e) => e.category == c).toList()..sort((a, b) => a.level.compareTo(b.level));
+      _listed.where((e) => e.category == c).toList()..sort((a, b) => a.level.compareTo(b.level));
 
   List<Exercise> withCamera() =>
-      _exercises.values.where((e) => e.camera.status != CameraStatus.none).toList()
+      _listed.where((e) => e.camera.status != CameraStatus.none).toList()
         ..sort((a, b) => b.camera.status.index.compareTo(a.camera.status.index));
 
   /// Onboarding cevaplarına göre önerilen plan.

@@ -17,7 +17,6 @@ abstract final class SameMovement {
     ['calf_raise', 'dumbbell_calf_raise'],
     ['hip_hinge_drill', 'dumbbell_rdl', 'barbell_rdl'],
     ['single_leg_rdl', 'dumbbell_single_leg_rdl'],
-    ['dumbbell_row', 'supported_dumbbell_row'],
     ['dumbbell_floor_press', 'barbell_floor_press'],
     ['dumbbell_biceps_curl', 'barbell_curl', 'band_biceps_curl'],
   ];

@@ -9,9 +9,9 @@ P10 · Koşucu, kondisyon, 45 dk × 6 gün, mat + bant
   #2
     Üst vücut (göğüs, sırt ve kollar) · hf 1 gün 2
     ısınma: chin_tuck(L1 1x10tk r5)
-    ana: wall_push_up(L1 2x11tk r30), band_pull_apart(L1 2x13tk r30), pallof_press(L2 2x11tk/t r30), band_row(L1 2x13tk r30), wall_plank(L1 2x22sn r30), butt_kicks(L1 2x33sn r30), side_plank(L1 2x22sn/t r30), standing_side_crunch(L1 2x11tk/t r30), shadow_boxing(L1 2x44sn r30), standing_pelvic_tilt(L1 2x13tk r30), tandem_stance(L1 2x22sn/t r30), calf_raise(L1 2x17tk r30)
+    ana: wall_push_up(L1 2x11tk r30), band_pull_apart(L1 2x13tk r30), pallof_press(L2 2x11tk/t r30), seated_towel_row(L1 2x7tk r30), wall_plank(L1 2x22sn r30), butt_kicks(L1 2x33sn r30), side_plank(L1 2x22sn/t r30), standing_side_crunch(L1 2x11tk/t r30), shadow_boxing(L1 2x44sn r30), standing_pelvic_tilt(L1 2x13tk r30), tandem_stance(L1 2x22sn/t r30), calf_raise(L1 2x17tk r30)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
-    süre ≈ 32.0 dk
+    süre ≈ 32.1 dk
   #3
     Kondisyon + core · hf 1 gün 3
     ısınma: cat_cow(L1 1x10tk r5), march_in_place(L1 1x40sn r5)
@@ -45,7 +45,7 @@ P10 · Koşucu, kondisyon, 45 dk × 6 gün, mat + bant
   #8
     Üst vücut (göğüs, sırt ve kollar) · hf 2 gün 2
     ısınma: chin_tuck(L1 1x10tk r5)
-    ana: wall_push_up(L1 2x12tk r30), band_pull_apart(L1 2x14tk r30), pallof_press(L2 2x12tk/t r30), band_row(L1 2x14tk r30), wall_plank(L1 2x24sn r30), butt_kicks(L1 2x36sn r30), side_plank(L1 2x24sn/t r30), standing_side_crunch(L1 2x12tk/t r30), shadow_boxing(L1 2x48sn r30), standing_pelvic_tilt(L1 2x14tk r30), tandem_stance(L1 2x24sn/t r30), calf_raise(L1 2x18tk r30)
+    ana: wall_push_up(L1 2x12tk r30), band_pull_apart(L1 2x14tk r30), pallof_press(L2 2x12tk/t r30), seated_towel_row(L1 2x7tk r30), wall_plank(L1 2x24sn r30), butt_kicks(L1 2x36sn r30), side_plank(L1 2x24sn/t r30), standing_side_crunch(L1 2x12tk/t r30), shadow_boxing(L1 2x48sn r30), standing_pelvic_tilt(L1 2x14tk r30), tandem_stance(L1 2x24sn/t r30), calf_raise(L1 2x18tk r30)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
     süre ≈ 33.5 dk
   #9

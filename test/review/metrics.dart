@@ -88,8 +88,10 @@ int fillerCount(JourneySession s) {
 bool isStrengthSession(JourneySession s) => mainOf(s).where((i) => _compound.contains(i.exercise.pattern)).length >= 2;
 bool hasLoaded(JourneySession s) => mainOf(s).any((i) => i.exercise.equipment.any(loaded.contains));
 
-/// Ana blok dozu: set × tekrar/süre toplamı (geri bildirim monotonluğu için).
-int mainVolume(JourneySession s) => mainOf(s).fold(0, (a, i) => a + i.sets * i.dosage.amount);
+/// Ana blok dozu: set × çalışma saniyesi toplamı (geri bildirim monotonluğu için).
+/// Tekrar saniyeye çevrilir: 6 sn süren izometrik çekişle 3 sn süren squat aynı sayılmaz.
+int mainVolume(JourneySession s) => mainOf(s).fold(0, (a, i) => a + workOf(i));
+int workOf(BuiltItem i) => i.sets * i.dosage.amount * (i.dosage.type == DosageType.time ? 1 : i.dosage.secondsPerRep);
 
 /// Haftalık çalışma seti (V2 hacim kuralı, `volume.dart`): birincil 1, sinerjist 0,5;
 /// ısınma/soğuma, mobilite, esneme, kondisyon ve aktivasyon sayılmaz. V1 seansında

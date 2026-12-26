@@ -9,7 +9,7 @@ P19 · Deneyimli, kondisyon, 10 dk × 6 gün, sessiz
   #2
     Üst vücut (göğüs, sırt ve kollar) · hf 1 gün 2
     ısınma: chin_tuck(L1 1x10tk r5)
-    ana: wall_push_up(L1 2x10tk r30), prone_elbow_row(L1 2x10tk r30), bird_dog(L1 2x8tk/t r30), seated_towel_row(L2 2x6tk r30)
+    ana: wall_push_up(L1 2x10tk r30), seated_towel_row(L1 2x6tk r30), bird_dog(L1 2x8tk/t r30), prone_elbow_row(L1 2x10tk r30)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
     süre ≈ 10.8 dk
   #3
@@ -45,7 +45,7 @@ P19 · Deneyimli, kondisyon, 10 dk × 6 gün, sessiz
   #8
     Üst vücut (göğüs, sırt ve kollar) · hf 2 gün 2
     ısınma: chin_tuck(L1 1x10tk r5)
-    ana: wall_push_up(L1 2x10tk r30), prone_elbow_row(L1 2x10tk r30), bird_dog(L1 2x8tk/t r30), seated_towel_row(L2 2x6tk r30)
+    ana: wall_push_up(L1 2x10tk r30), seated_towel_row(L1 2x6tk r30), bird_dog(L1 2x8tk/t r30), prone_elbow_row(L1 2x10tk r30)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
     süre ≈ 10.8 dk
   #9

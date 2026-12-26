@@ -3,7 +3,7 @@ E02 · Deneyimli, kas, bel hassas, halter + dambıl + mat, 45 dk × 4
   #1
     Üst vücut (göğüs, sırt ve kollar) · hf 1 gün 1
     ısınma: chin_tuck(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)
-    ana: dumbbell_floor_press(L2 4x10tk r75 primary), seated_towel_row(L2 4x7tk r45 primary), ytw_raise(L2 3x7tk r45 secondary), barbell_curl(L2 3x10tk r30 accessory), dumbbell_lateral_raise(L1 3x12tk r30 accessory), dumbbell_lying_triceps_extension(L2 3x10tk r30 accessory), standing_bird_dog(L1 2x8tk/t r30 core), side_plank(L1 2x20sn/t r30 core)
+    ana: dumbbell_floor_press(L2 4x10tk r75 primary), seated_towel_row(L1 4x7tk r45 primary), ytw_raise(L2 3x7tk r45 secondary), barbell_curl(L2 3x10tk r30 accessory), dumbbell_lateral_raise(L1 3x12tk r30 accessory), dumbbell_lying_triceps_extension(L2 3x10tk r30 accessory), standing_bird_dog(L1 2x8tk/t r30 core), side_plank(L1 2x20sn/t r30 core)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 36.1 dk · notlar: v2.note.volumeLimitedDays(hamstrings)
   #2
@@ -27,9 +27,9 @@ E02 · Deneyimli, kas, bel hassas, halter + dambıl + mat, 45 dk × 4
   #5
     Üst vücut (göğüs, sırt ve kollar) · hf 2 gün 1
     ısınma: chin_tuck(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)
-    ana: dumbbell_floor_press(L2 4x12tk r75 primary), seated_towel_row(L2 4x9tk r45 primary), ytw_raise(L2 3x11tk r45 secondary), barbell_curl(L2 3x12tk r30 accessory), dumbbell_lateral_raise(L1 3x14tk r30 accessory), dumbbell_lying_triceps_extension(L2 3x12tk r30 accessory), standing_bird_dog(L1 2x9tk/t r30 core), side_plank(L1 2x40sn/t r30 core)
+    ana: dumbbell_floor_press(L2 4x12tk r75 primary), seated_towel_row(L1 4x11tk r45 primary), ytw_raise(L2 3x11tk r45 secondary), barbell_curl(L2 3x12tk r30 accessory), dumbbell_lateral_raise(L1 3x14tk r30 accessory), dumbbell_lying_triceps_extension(L2 3x12tk r30 accessory), standing_bird_dog(L1 2x9tk/t r30 core), side_plank(L1 2x40sn/t r30 core)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 41.6 dk · notlar: v2.note.volumeLimitedDays(hamstrings)
+    süre ≈ 42.4 dk · notlar: v2.note.volumeLimitedDays(hamstrings)
   #6
     Alt vücut (ön bacak ve kalça) · hf 2 gün 2
     ısınma: hip_hinge_drill(L1 1x10tk r5), step_jack(L1 1x40sn r5)
@@ -51,9 +51,9 @@ E02 · Deneyimli, kas, bel hassas, halter + dambıl + mat, 45 dk × 4
   #9
     Üst vücut (göğüs, sırt ve kollar) · hf 3 gün 1
     ısınma: neck_rotation(L1 1x6tk/t r5), step_jack(L1 1x40sn r5)
-    ana: dumbbell_floor_press(L2 5x8tk r75 primary), seated_towel_row(L2 5x11tk r45 primary), ytw_raise(L2 3x11tk r45 secondary), barbell_curl(L2 3x8tk r30 accessory), dumbbell_lateral_raise(L1 3x10tk r30 accessory), dumbbell_lying_triceps_extension(L2 3x8tk r30 accessory), shoulder_tap(L2 2x15tk/t r30 core)
+    ana: dumbbell_floor_press(L2 5x8tk r75 primary), seated_towel_row(L1 5x12tk r45 primary), ytw_raise(L2 3x11tk r45 secondary), barbell_curl(L2 3x8tk r30 accessory), dumbbell_lateral_raise(L1 3x10tk r30 accessory), dumbbell_lying_triceps_extension(L2 3x8tk r30 accessory), shoulder_tap(L2 2x15tk/t r30 core)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
-    süre ≈ 40.3 dk · notlar: v2.note.volumeLimitedDays(hamstrings)
+    süre ≈ 40.8 dk · notlar: v2.note.volumeLimitedDays(hamstrings)
   #10
     Alt vücut (ön bacak ve kalça) · hf 3 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5), pelvic_tilt(L1 1x12tk r5), step_jack(L1 1x40sn r5)
@@ -75,9 +75,9 @@ E02 · Deneyimli, kas, bel hassas, halter + dambıl + mat, 45 dk × 4
   #13
     Üst vücut (göğüs, sırt ve kollar) · hf 4 gün 1
     ısınma: neck_rotation(L1 1x6tk/t r5), step_jack(L1 1x40sn r5)
-    ana: dumbbell_floor_press(L2 5x12tk r75 primary), seated_towel_row(L2 5x9tk r45 primary), ytw_raise(L2 3x11tk r45 secondary), barbell_curl(L2 3x12tk r30 accessory), dumbbell_lateral_raise(L1 3x14tk r30 accessory), dumbbell_lying_triceps_extension(L2 3x10tk r30 accessory), shoulder_tap(L2 2x15tk/t r30 core)
+    ana: dumbbell_floor_press(L2 5x12tk r75 primary), seated_towel_row(L1 5x12tk r45 primary), ytw_raise(L2 3x11tk r45 secondary), barbell_curl(L2 3x12tk r30 accessory), dumbbell_lateral_raise(L1 3x14tk r30 accessory), dumbbell_lying_triceps_extension(L2 3x10tk r30 accessory), shoulder_tap(L2 2x15tk/t r30 core)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
-    süre ≈ 41.8 dk · notlar: v2.note.volumeLimitedDays(hamstrings)
+    süre ≈ 43.3 dk · notlar: v2.note.volumeLimitedDays(hamstrings)
   #14
     Alt vücut (ön bacak ve kalça) · hf 4 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5), pelvic_tilt(L1 1x12tk r5), step_jack(L1 1x40sn r5)

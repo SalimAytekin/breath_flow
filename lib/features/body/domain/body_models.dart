@@ -173,6 +173,10 @@ class Exercise {
   /// Yalnız kullanıcı kendisi ekler; yolculuk ve programlar otomatik seçmez.
   final bool manualOnly;
 
+  /// Kütüphaneden kaldırıldı: listede, aramada, programlarda ve otomatik planda
+  /// yoktur. Kaydı durur; geçmiş, favoriler ve kişisel seanslar açılmaya devam eder.
+  final bool retired;
+
   // ── Exercise Journey V2 alanları (docs/journey/EXERCISE_JOURNEY_V2_PLAN.md §5.1) ──
 
   /// Hareket ailesi: aynı görevin varyantları (ör. elbow_flexion, horizontal_push).
@@ -218,6 +222,7 @@ class Exercise {
     this.camera = const CameraSupport(),
     this.reviewed = false,
     this.manualOnly = false,
+    this.retired = false,
     this.family,
     this.primaryMuscles = const [],
     this.secondaryMuscles = const [],
@@ -260,7 +265,8 @@ class Exercise {
       media: j['media'] as String?,
       camera: CameraSupport.fromJson(j['camera']),
       reviewed: j['reviewed'] == true,
-      manualOnly: j['manualOnly'] == true,
+      manualOnly: j['manualOnly'] == true || j['retired'] == true,
+      retired: j['retired'] == true,
       family: j['family'] as String?,
       primaryMuscles: (j['muscles'] is Map ? (j['muscles']['p'] as List?) : null)?.map((e) => e.toString()).toList() ?? const [],
       secondaryMuscles: (j['muscles'] is Map ? (j['muscles']['s'] as List?) : null)?.map((e) => e.toString()).toList() ?? const [],

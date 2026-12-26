@@ -15,9 +15,9 @@ P21 · Yeni başlayan, 3 hedef, 10 dk × 6 gün, ekipmansız
   #3
     Tüm vücut (bacak, sırt ve omuz) · hf 1 gün 3
     ısınma: hip_circles(L1 1x8tk/t r5)
-    ana: split_squat(L1 2x8tk/t r45 primary), towel_pull_apart(L1 2x8tk r45 primary)
+    ana: split_squat(L1 2x8tk/t r45 primary), seated_towel_row(L1 2x6tk r45 primary), wall_plank(L1 2x20sn r30 core)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 8.3 dk · notlar: v2.note.goalsTrimmed(conditioning); v2.note.shortened(1)
+    süre ≈ 9.7 dk · notlar: v2.note.goalsTrimmed(conditioning); v2.note.shortened(1)
   #4
     Kondisyon aralıkları · hf 1 gün 4
     ısınma: pelvic_tilt(L1 1x12tk r5), march_in_place(L1 1x40sn r5)
@@ -51,9 +51,9 @@ P21 · Yeni başlayan, 3 hedef, 10 dk × 6 gün, ekipmansız
   #9
     Tüm vücut (bacak, sırt ve omuz) · hf 2 gün 3
     ısınma: hip_circles(L1 1x8tk/t r5)
-    ana: split_squat(L1 2x10tk/t r45 primary), towel_pull_apart(L1 2x10tk r45 primary)
+    ana: split_squat(L1 2x10tk/t r45 primary), seated_towel_row(L1 2x7tk r45 primary), wall_plank(L1 2x25sn r30 core)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 9.1 dk · notlar: v2.note.goalsTrimmed(conditioning); v2.note.shortened(1)
+    süre ≈ 10.4 dk · notlar: v2.note.goalsTrimmed(conditioning); v2.note.shortened(1)
   #10
     Kondisyon aralıkları · hf 2 gün 4
     ısınma: pelvic_tilt(L1 1x12tk r5), march_in_place(L1 1x40sn r5)
@@ -87,9 +87,9 @@ P21 · Yeni başlayan, 3 hedef, 10 dk × 6 gün, ekipmansız
   #15
     Tüm vücut (bacak, sırt ve omuz) · hf 3 gün 3
     ısınma: pelvic_tilt(L1 1x12tk r5)
-    ana: split_squat(L1 2x8tk/t r45 primary), towel_pull_apart(L1 2x8tk r45 primary)
+    ana: split_squat(L1 2x8tk/t r45 primary), seated_towel_row(L1 2x6tk r45 primary), wall_push_up(L1 2x11tk r45 primary)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
-    süre ≈ 8.1 dk · notlar: v2.note.goalsTrimmed(conditioning); v2.note.shortened(1)
+    süre ≈ 10.4 dk · notlar: v2.note.goalsTrimmed(conditioning)
   #16
     Kondisyon aralıkları · hf 3 gün 4
     ısınma: ankle_circles(L1 1x30sn/t r5), step_jack(L1 1x40sn r5)
@@ -123,9 +123,9 @@ P21 · Yeni başlayan, 3 hedef, 10 dk × 6 gün, ekipmansız
   #21
     Tüm vücut (bacak, sırt ve omuz) · hf 4 gün 3
     ısınma: pelvic_tilt(L1 1x12tk r5)
-    ana: split_squat(L1 2x10tk/t r45 primary), towel_pull_apart(L1 2x10tk r45 primary)
+    ana: split_squat(L1 2x8tk/t r45 primary), seated_towel_row(L1 2x6tk r45 primary), wall_push_up(L1 2x11tk r45 primary)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
-    süre ≈ 8.9 dk · notlar: v2.note.goalsTrimmed(conditioning); v2.note.shortened(1)
+    süre ≈ 10.4 dk · notlar: v2.note.goalsTrimmed(conditioning)
   #22
     Kondisyon aralıkları · hf 4 gün 4
     ısınma: ankle_circles(L1 1x30sn/t r5), step_jack(L1 1x40sn r5)
