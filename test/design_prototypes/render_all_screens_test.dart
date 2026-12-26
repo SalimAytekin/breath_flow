@@ -33,6 +33,7 @@ import 'package:breathe_flow/evenly/shell/evenly_shell.dart';
 import 'package:breathe_flow/evenly/widgets/ev_sheet.dart';
 import 'package:breathe_flow/evenly/widgets/evenly_widgets.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
+import 'package:breathe_flow/features/body/application/journey_reminder.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
 import 'package:breathe_flow/features/body/domain/custom_session.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
@@ -255,6 +256,18 @@ class _Case {
   final bool premium, signedIn, veteran, fresh, v2, trained, beginner;
   final Future<void> Function(WidgetTester)? act;
   const _Case(this.build, {this.premium = false, this.signedIn = true, this.veteran = false, this.fresh = false, this.v2 = false, this.trained = false, this.beginner = false, this.act});
+}
+
+/// Hatırlatma açıkken ayarlar.
+class _ReminderOn extends StatelessWidget {
+  final Widget child;
+  const _ReminderOn(this.child);
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder(
+    future: const JourneyReminderPrefs(on: true).save(),
+    builder: (_, s) => s.connectionState == ConnectionState.done ? child : const SizedBox(),
+  );
 }
 
 /// Bir düğmeyle açılan pencere/sayfa: arkada boş sayfa, önünde gerçek pencere.
@@ -573,6 +586,7 @@ final _cases = <String, _Case>{
   }),
   'acc_paywall': _Case(() => const EvenlyPaywall()),
   // Pencereler ve alttan açılan sayfalar
+  'acc_reminder_on': _Case(() => const _ReminderOn(EvenlyProfileScreen())),
   'dlg_custom_menu': _Case(() => const BodyTab(), act: _firstRow),
   'dlg_custom_delete': _Case(
     () => const BodyTab(),

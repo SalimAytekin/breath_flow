@@ -10,6 +10,7 @@ import '../../../evenly/widgets/evenly_widgets.dart';
 import '../domain/body_models.dart';
 import '../domain/journey_v2/performance.dart';
 import '../domain/set_tracking.dart';
+import '../domain/strength.dart';
 
 /// Yapılan setin gösterimi ve düzeltilmesi: oynatıcının dinlenme ekranı, seans özeti
 /// ve ağırlık penceresi aynı parçaları kullanır.
@@ -44,6 +45,38 @@ String? lastSetLabel(ExerciseLog? l, int set, String lang) {
   if (l == null) return null;
   if (l.sets.isEmpty) return resultsLabel(l, lang);
   return setLabel(l.sets[set.clamp(0, l.sets.length - 1)], lang, timed: l.timed);
+}
+
+/// "Dünkü sen", "3 gün önceki sen", "2 hafta önceki sen"; aynı gün ya da tarihsizse "Geçen sefer".
+String pastYouLabel(String result, DateTime? at, {DateTime? now}) {
+  final today = now ?? DateTime.now();
+  final days = at == null ? 0 : DateTime.utc(today.year, today.month, today.day).difference(DateTime.utc(at.year, at.month, at.day)).inDays;
+  if (days <= 0) return 'ev.player.lastTime'.tr(args: [result]);
+  if (days == 1) return 'ev.player.youYesterday'.tr(args: [result]);
+  return days < 14 ? 'ev.player.youDays'.tr(args: ['$days', result]) : 'ev.player.youWeeks'.tr(args: ['${days ~/ 7}', result]);
+}
+
+/// "+6 kg", "+4 tekrar", "−1 tekrar", "aynı".
+String changeText(SetChange c, String lang, {bool timed = false}) {
+  if (c.value == 0) return 'ev.progress.same'.tr();
+  final sign = c.value > 0 ? '+' : '−', v = c.value.abs();
+  if (c.isKg) return '$sign${kgLabel(v, lang)}';
+  return '$sign${timed ? 'ev.unit.sec'.tr(args: ['${v.round()}']) : countText('ev.unit.reps', v.round())}';
+}
+
+/// "8 → 14 kg", "10 kg × 8 → 12", "5 → 12 tekrar".
+String fromToLabel(SetResult a, SetResult b, String lang, {bool timed = false}) {
+  final n = '${a.amount} → ${b.amount}';
+  if (a.kg != null && b.kg != null && a.kg != b.kg) return '${kgNumber(a.kg!, lang)} → ${kgLabel(b.kg!, lang)}';
+  if (timed) return 'ev.unit.sec'.tr(args: [n]);
+  return b.kg == null ? 'ev.unit.reps'.tr(args: [n]) : '${kgLabel(b.kg!, lang)} × $n';
+}
+
+/// "Yeni rekor: +2 tekrar" ya da "Geçen sefere göre +2 tekrar".
+String winLabel(SetWin w, String lang, {bool timed = false}) {
+  final c = w.change;
+  if (c == null) return 'ev.player.recordOnly'.tr();
+  return (w.record ? 'ev.player.record' : 'ev.player.better').tr(args: [changeText(c, lang, timed: timed)]);
 }
 
 /// − değer + : iri düğmeler, terli elle de tutulur.

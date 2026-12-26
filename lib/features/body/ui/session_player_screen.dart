@@ -12,7 +12,7 @@ import '../../../core/analytics/analytics_service.dart';
 import '../../../core/storage/local_owner.dart';
 import '../../../evenly/account/guest_mode.dart';
 import '../../../evenly/intro/ev_intros.dart';
-import '../domain/body_models.dart' show Equipment, Exercise;
+import '../domain/body_models.dart' show DosageType, Equipment, Exercise, RepStyle;
 import '../domain/journey_v2/engine.dart';
 import '../domain/journey_v2/performance.dart' show ExerciseLog;
 import '../domain/journey_v2/readiness.dart';
@@ -41,6 +41,7 @@ import '../application/workout_interruptions.dart';
 import '../data/body_content.dart';
 import '../domain/same_movement.dart';
 import '../domain/session_builder.dart';
+import '../domain/strength.dart';
 import 'body_labels.dart';
 import 'session_coach_view.dart';
 import 'session_pause.dart';
@@ -140,6 +141,13 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   /// "Geçen sefer": bu seanstan önceki son gerçek sonuç (seans boyunca değişmez).
   ExerciseLog? _lastTime(Exercise e) => _last.putIfAbsent(e.id, () => _progress.lastResult(e.id));
   final Map<String, ExerciseLog?> _last = {};
+
+  /// Setin yarıştığı sayılar; seans boyunca değişmez.
+  SetRace? _race(BuiltItem it, int set, {required bool loaded}) => _races.putIfAbsent(
+    (it.exercise.id, it.dosage.style, it.dosage.type, loaded, set),
+    () => SetRace.of(_progress.exerciseLog, it.exercise.id, set: set, style: it.dosage.style, timed: it.dosage.type == DosageType.time, loaded: loaded),
+  );
+  final Map<(String, RepStyle, DosageType, bool, int), SetRace?> _races = {};
 
   /// Motorun ağırlık tavsiyesi hareketten önce söylenir. Önerilen kilo belliyse
   /// (halter ya da evdeki dambıllar) "Bugün 12 kg ile dene" ('tryKg') denir; kişi
@@ -261,6 +269,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       fitEasier: _fitEasier,
     )
       ..lastTime = _lastTime
+      ..race = _race
       ..suggestedLoad = ((e) => widget.journey?.infoFor(e.id)?.loadKg)
       ..loadAdvice = _loadAdvice
       ..addListener(_onChange);
@@ -652,6 +661,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
         final note = left == 3 && c.target >= 8 ? 'ev.voice.last3'.tr() : (left == 1 && c.target >= 5 ? 'ev.voice.lastOne'.tr() : null);
         _speakCue(const Cue('rep', CueKind.rep), note == null ? '${c.reps}' : '${c.reps}. $note');
         _countedAt = _now;
+        // Geçmişteki sen geride kaldı.
+        if (c.rivalReps case final n? when c.reps == n + 1) HapticFeedback.mediumImpact();
       case PlayerEvent.targetMet:
         HapticFeedback.mediumImpact();
         _say('ev.voice.targetMet'.tr(), interrupt: false);
@@ -668,7 +679,10 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
         _say(care != null ? 'ev.voice.nextSetCare'.tr(args: [care]) : (c.setIndex > 0 ? 'ev.voice.restSet'.tr() : 'ev.voice.restNext'.tr(args: [name])), interrupt: !_justCounted);
       case PlayerEvent.finished:
         HapticFeedback.heavyImpact();
-        _say('ev.voice.done'.tr());
+        // Geçmişe yazılmayacak kadar kısa seansta rekor da söylenmez.
+        final counts = (widget.resume?.point.workSeconds ?? 0) + c.workSeconds >= ResumePoint.minRecordSeconds;
+        final record = counts && sessionWins(_logs(), _progress.exerciseLog, _library).any((w) => w.$2.record);
+        _say((record ? 'ev.voice.doneRecord' : 'ev.voice.done').tr());
     }
   }
 

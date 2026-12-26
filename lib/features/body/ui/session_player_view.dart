@@ -10,7 +10,9 @@ import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../models/breathing_exercise.dart';
 import '../application/session_player_controller.dart';
+import '../domain/body_models.dart' show DosageType;
 import '../domain/set_tracking.dart';
+import '../domain/strength.dart';
 import 'body_labels.dart';
 import 'player_gauges.dart';
 import 'player_picture.dart';
@@ -360,11 +362,13 @@ class _MoveLayout extends MultiChildLayoutDelegate {
 const playerStudio = Color(0xFF7A9F8B); // stüdyonun gri zemini ve duvarı bununla çarpılır
 const _studioRest = Color(0xFF496F5F);
 
-/// "Geçen sefer: 10 kg × 9": yalnız gerçek sonucu yazılmış harekette.
+/// "3 gün önceki sen: 10 kg × 9": yalnız gerçek sonucu yazılmış harekette.
 class _LastTime extends StatelessWidget {
   final String? text;
+  final DateTime? at;
   final double height;
-  const _LastTime(this.text, this.height);
+  final bool passed;
+  const _LastTime(this.text, this.height, {this.at, this.passed = false});
 
   @override
   Widget build(BuildContext context) =>
@@ -373,11 +377,43 @@ class _LastTime extends StatelessWidget {
           : FittedBox(
             fit: BoxFit.scaleDown,
             child: Text(
-              'ev.player.lastTime'.tr(args: [text!]),
-              style: GlassType.strong(_paceSize(height)).copyWith(color: GlassColors.mintText, height: 1.3),
+              passed ? 'ev.player.passed'.tr() : pastYouLabel(text!, at),
+              style: GlassType.strong(_paceSize(height)).copyWith(color: passed ? GlassColors.amber : GlassColors.mintText, height: 1.3),
               maxLines: 1,
             ),
           );
+}
+
+/// Az önceki set geçen seferi ya da rekoru geçtiyse: "Yeni rekor: +2 tekrar". Geçmediyse
+/// hiçbir şey yazmaz; kötü gün yüze vurulmaz.
+class _Win extends StatelessWidget {
+  final SetWin win;
+  final bool timed;
+  final String lang;
+  const _Win(this.win, {required this.timed, required this.lang});
+
+  @override
+  Widget build(BuildContext context) {
+    final color = win.record ? GlassColors.amber : GlassColors.mintText;
+    return TweenAnimationBuilder<double>(
+      key: ValueKey((win.record, win.to)),
+      tween: Tween(begin: evReduceMotion(context) ? 1 : 0, end: 1),
+      duration: const Duration(milliseconds: 420),
+      curve: Curves.easeOutBack,
+      builder: (_, v, child) => Opacity(opacity: v.clamp(0, 1), child: Transform.scale(scale: 0.8 + 0.2 * v, child: child)),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(win.record ? Icons.emoji_events_rounded : Icons.trending_up_rounded, size: 20, color: color),
+            const SizedBox(width: 7),
+            Semantics(liveRegion: true, child: Text(winLabel(win, lang, timed: timed), style: GlassType.strong(17).copyWith(color: color, height: 1.25), maxLines: 1)),
+          ],
+        ),
+      ),
+    );
+  }
 }
 
 /// Hareketten önce ağırlık: seçili kilo ve (varsa) bugünkü tavsiye.
@@ -423,7 +459,9 @@ class _Move extends StatelessWidget {
         final big = (h * 0.165).clamp(56.0, 118.0);
         final gap = (h * 0.013).clamp(2.0, 12.0);
         final name = ex.name.of(lang), set = playerSetLine(c, lang);
-        final last = c.userEnds ? lastSetLabel(c.lastTime?.call(ex), c.setIndex, lang) : null;
+        // Aynı biçimde yapılmış son set; hiç yoksa son kayıt (eski kayıtta yalnız ağırlık olabilir).
+        final rival = c.rival, log = c.userEnds && rival == null ? c.lastTime?.call(ex) : null, mark = work ? c.rivalReps : null;
+        final last = rival == null ? lastSetLabel(log, c.setIndex, lang) : setLabel(rival.last, lang);
         return CustomMultiChildLayout(
           delegate: _MoveLayout(ex.id, 36),
           children: [
@@ -439,6 +477,7 @@ class _Move extends StatelessWidget {
                               ? PlayerGauge(
                                 value: c.reps / math.max(1, c.target),
                                 segments: PlayerGauge.segmentsFor(c.target, g.maxHeight),
+                                rival: mark == null ? null : mark / c.target,
                               )
                               : PlayerGauge(
                                 value: _ahead(c.workElapsed, c.dosage.amount, evReduceMotion(context) ? 0 : 1),
@@ -488,7 +527,8 @@ class _Move extends StatelessWidget {
                         maxLines: 1,
                       ),
                     ),
-                  _LastTime(last, h),
+                  // Geçtiği ancak kamera saydıysa söylenir; tempo sayacı kişiyi görmez.
+                  _LastTime(last, h, at: rival?.at ?? log?.at, passed: c.cameraReps && mark != null && c.reps > mark),
                   if (!work && tracksLoad(ex)) ...[SizedBox(height: gap * 0.6), _Load(c: c, lang: lang, onLoad: onLoad)],
                   // Hazırlıkta ağırlık düğmesi varsa ve yer darsa ipucu hareket başlayınca görünür.
                   if (work || !tracksLoad(ex) || (h >= 600 && MediaQuery.textScalerOf(context).scale(10) <= 12)) ...[
@@ -642,6 +682,10 @@ class _Rest extends StatelessWidget {
                       onChanged: (r) => c.editLastSet(amount: r.amount, kg: r.kg),
                       onTypeKg: onLoad == null ? null : () => onLoad!(done: true),
                     ),
+                    if (c.win case final w?) ...[
+                      SizedBox(height: small ? 4 : 8),
+                      _Win(w, timed: done.$1.dosage.type == DosageType.time, lang: lang),
+                    ],
                   ],
                 ),
               ),
@@ -663,7 +707,7 @@ class _Rest extends StatelessWidget {
                       maxLines: 1,
                     ),
                   ),
-                  _LastTime(lastText, h),
+                  _LastTime(lastText, h, at: last?.at),
                   if (next && tracksLoad(it.exercise)) ...[const SizedBox(height: 6), _Load(c: c, lang: lang, onLoad: onLoad)],
                   if (it.adaptedFrom != null)
                     Text('ev.plan.adaptedFrom'.tr(args: [it.adaptedFrom!.name.of(lang)]), style: _info(13), textAlign: TextAlign.center),

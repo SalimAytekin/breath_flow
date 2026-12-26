@@ -15,7 +15,7 @@ import 'body_common.dart';
 import '../domain/session_options.dart';
 import 'body_labels.dart';
 import 'checkpoint_screen.dart';
-import 'coach_message_widgets.dart';
+import 'reminder_widgets.dart';
 import 'gains_widgets.dart';
 import 'package:breathe_flow/utils/locale_case.dart';
 import 'package:breathe_flow/evenly/widgets/word_text.dart';

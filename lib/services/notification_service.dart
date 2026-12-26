@@ -1,9 +1,11 @@
 import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:permission_handler/permission_handler.dart';
 
-/// Antrenman günü hatırlatmaları (yerel bildirim). Metin çağıran tarafta çevrilir.
+/// Hatırlatmalar (yerel bildirim). Metin çağıran tarafta çevrilir.
 ///
 /// Android'de zamanlanmış bildirim, AndroidManifest'teki iki alıcı olmadan
 /// sessizce hiç gösterilmez (bkz. test/evenly/reminder_setup_test.dart).
@@ -29,7 +31,10 @@ class NotificationService {
         android: AndroidInitializationSettings(smallIcon),
         iOS: DarwinInitializationSettings(requestAlertPermission: false, requestBadgePermission: false, requestSoundPermission: false),
       );
-      _isInitialized = await _plugin.initialize(settings) != false;
+      _isInitialized = await _plugin.initialize(settings, onDidReceiveNotificationResponse: (r) => opened.value = r.payload) != false;
+      // Uygulama kapalıyken bildirime dokunuldu.
+      final launch = await _plugin.getNotificationAppLaunchDetails();
+      if (launch?.didNotificationLaunchApp ?? false) opened.value = launch!.notificationResponse?.payload;
       // Eski sürümün her günkü nefes ve uyku bildirimleri: kapatacak ayarları kalmadı.
       for (final id in legacyIds) {
         await cancelReminder(id);
@@ -64,34 +69,37 @@ class NotificationService {
     }
   }
 
-  static const journeyReminderId = 40;
-
-  /// Antrenman günü hatırlatmaları 40..46 kimliklerini kullanır (gün başına bir).
-  static const journeyReminderIds = [40, 41, 42, 43, 44, 45, 46];
+  /// Hatırlatma takviminin kimlikleri (bkz. ReminderPlanner). Eski sürümün haftalık
+  /// yedi bildirimi de bu aralıktadır; takvim kurulurken silinir.
+  static const reminderIds = (40, 63);
   static const legacyIds = [0, 1];
 
-  Future<void> cancelJourneyReminders() async {
-    for (final id in journeyReminderIds) {
+  /// Dokunulan bildirimin açacağı sekmenin adı; ana ekran okuyunca boşaltır.
+  static final ValueNotifier<String?> opened = ValueNotifier(null);
+
+  Future<void> cancelReminders() async {
+    for (var id = reminderIds.$1; id <= reminderIds.$2; id++) {
       await cancelReminder(id);
     }
   }
 
-  /// Her hafta aynı gün ve saatte; tam zamanlı alarm izni gerektirmez.
-  Future<bool> scheduleWeeklyJourneyReminder({
-    int id = journeyReminderId,
-    required DateTime firstAt,
+  /// Tek seferlik bildirim; tam zamanlı alarm izni gerektirmez.
+  Future<bool> schedule(
+    int id, {
+    required DateTime at,
     required String title,
     required String body,
     required String channelName,
+    String? tab,
   }) async {
     try {
-      if (!_isInitialized || !await checkNotificationsEnabled()) return false;
+      if (!_isInitialized) return false;
       await _plugin.zonedSchedule(
         id,
         title,
         body,
         // Cihaz saatindeki an, saat dilimi bilgisinden bağımsız olarak doğru anı verir.
-        tz.TZDateTime.from(firstAt, tz.local),
+        tz.TZDateTime.from(at, tz.local),
         NotificationDetails(
           android: AndroidNotificationDetails(
             'evenly_journey',
@@ -104,7 +112,7 @@ class NotificationService {
         ),
         androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
         uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
-        matchDateTimeComponents: DateTimeComponents.dayOfWeekAndTime,
+        payload: tab,
       );
       return true;
     } catch (_) {

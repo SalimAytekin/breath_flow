@@ -16,7 +16,7 @@ import 'evenly/sync/evenly_cloud_backup.dart';
 import 'evenly/sync/personal_prefs.dart';
 import 'evenly/widgets/evenly_widgets.dart' show EvPageRoute;
 import 'features/body/application/journey_reminder.dart';
-import 'features/body/ui/coach_message_widgets.dart' show applyJourneyReminder, refreshJourneyReminder;
+import 'features/body/ui/reminder_widgets.dart' show ReminderKeeper, applyJourneyReminder, refreshJourneyReminder;
 import 'services/user_data_sync_service.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'features/body/data/body_content.dart';
@@ -496,7 +496,7 @@ class _AppInitializerState extends State<AppInitializer> {
     }
     // Hesapsız: ilk antrenman, Mind ve kütüphane açık; sonraki antrenman hesap
     // ister (GuestMode). Kayıtlar yalnız cihazda, anonim hesap açılmaz.
-    return const MainNavigationScreen();
+    return const ReminderKeeper(child: MainNavigationScreen());
   }
 }
 

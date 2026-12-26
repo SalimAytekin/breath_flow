@@ -34,7 +34,7 @@ String? get _resumeKey => ResumeStore.instance.raw?['key'] as String?;
 /// Bir kişinin bütün yerel ayarları.
 Future<void> _personalise(Phone t, String who) async {
   await ResumeStore.instance.replace(_point('seans-$who', pain: ['agri-$who']));
-  await const JourneyReminderPrefs(on: true, weekdays: [2, 4], hour: 7).save();
+  await const JourneyReminderPrefs(on: true, daily: false, hour: 7).save();
   t.reminderSet = true;
   await SavedMixStore.instance.save('Karışım $who', {'rain': 0.5});
   await CheckpointPostpone.instance.postpone(4);
@@ -63,7 +63,7 @@ Future<void> _expectOwn(Phone t, String who) async {
   expect(_resumeKey, 'seans-$who');
   expect(ResumeStore.instance.raw!['discomfort'], ['agri-$who']);
   final r = await JourneyReminderPrefs.load();
-  expect((r.on, r.weekdays.join(','), r.hour, t.reminderSet), (true, '2,4', 7, true));
+  expect((r.on, r.daily, r.hour, t.reminderSet), (true, false, 7, true));
   expect(SavedMixStore.instance.mixes.map((m) => m.name), ['Karışım $who']);
   expect(CheckpointPostpone.instance.postponed(4), isTrue);
   expect(BreathStylePref.notifier.value, BreathStyle.wave);

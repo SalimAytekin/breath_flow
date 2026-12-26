@@ -15,7 +15,7 @@ import '../../features/body/domain/strength.dart';
 import '../../features/body/ui/body_common.dart' show ExerciseThumb;
 import '../../features/body/ui/exercise_detail_screen.dart';
 import '../../features/body/ui/player_picture.dart';
-import '../../features/body/ui/set_entry.dart' show kgLabel, kgNumber, setLabel;
+import '../../features/body/ui/set_entry.dart' show changeText, fromToLabel, kgLabel, kgNumber, setLabel;
 import '../glass/evenly_glass.dart';
 import '../theme/evenly_theme.dart';
 import '../widgets/ev_trend_chart.dart';
@@ -64,21 +64,8 @@ void openMove(BuildContext context, String id) => Navigator.of(context).push(EvP
 
 String _unit(BuildContext context, bool timed) => (timed ? 'ev.unit.sec' : 'ev.unit.reps').tr(args: ['']).trim();
 
-/// "8 → 14 kg", "10 kg × 8 → 12", "5 → 12 tekrar".
-String fromToText(MoveTrend m, String lang) {
-  final a = m.first, b = m.now, n = '${a.amount} → ${b.amount}';
-  if (m.change.isKg) return '${kgNumber(a.kg!, lang)} → ${kgLabel(b.kg!, lang)}';
-  if (m.timed) return 'ev.unit.sec'.tr(args: [n]);
-  return b.kg == null ? 'ev.unit.reps'.tr(args: [n]) : '${kgLabel(b.kg!, lang)} × $n';
-}
-
-/// "+6 kg", "+4 tekrar", "−1 tekrar", "aynı".
-String changeText(SetChange c, String lang, {bool timed = false}) {
-  if (c.value == 0) return 'ev.progress.same'.tr();
-  final sign = c.value > 0 ? '+' : '−', v = c.value.abs();
-  if (c.isKg) return '$sign${kgLabel(v, lang)}';
-  return '$sign${timed ? 'ev.unit.sec'.tr(args: ['${v.round()}']) : countText('ev.unit.reps', v.round())}';
-}
+/// Başladığı gün → bugün.
+String fromToText(MoveTrend m, String lang) => fromToLabel(m.first, m.now, lang, timed: m.timed);
 
 /// İlerleme'nin ilk görüntüsü: en çok gelişen hareket, başladığı ve bugünkü sayı.
 /// Henüz gelişim yoksa en iyi set, geçilecek hedef olarak durur.

@@ -5,7 +5,9 @@ import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/application/journey_logs.dart';
 import 'package:breathe_flow/features/body/application/session_player_controller.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
+import 'package:breathe_flow/features/body/domain/journey_v2/clinical_rules.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/engine.dart';
+import 'package:breathe_flow/features/body/domain/journey_v2/families.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/performance.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/progression.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/v2_engine.dart';
@@ -356,6 +358,120 @@ void main() {
       final p = press(const [], 10, n: 5);
       expect(p.length, greaterThan(3));
       expect(p.last.$2, 8);
+    });
+  });
+
+  /// [u] kişisinin [n] seansı: hedefler tutuyor, [effort] diyor; [kg] verilirse ağırlıklı
+  /// harekette hep o ağırlık kullanılır. Seans başına ana bölüm: (sıra, hareket, tekrar, kilo).
+  List<(int, Exercise, int, double?)> run(JourneyUser u, int n, {ItemEffort Function(int i, Exercise e)? effort, double? kg, double Function(int i)? kgOf}) {
+    final eng = V2JourneyEngine(uxContent.exercises);
+    var h = JourneyHistory(startedAt: _t0);
+    final out = <(int, Exercise, int, double?)>[];
+    for (var i = 0; i < n; i++) {
+      final at = _t0.add(Duration(days: i * 7 ~/ u.daysPerWeek));
+      final s = eng.session(u, h, i, now: at);
+      final logs = <ExerciseLog>[];
+      for (final it in s.built.block(BlockKind.main)) {
+        final e = it.exercise;
+        final w = isWeighted(e) ? kgOf?.call(i) ?? kg : null;
+        out.add((i, e, it.dosage.amount, w));
+        logs.add(ExerciseLog(
+          exerciseId: e.id,
+          family: s.infoFor(e.id)?.family ?? e.family,
+          at: at,
+          index: i,
+          setsPlanned: it.sets,
+          setsDone: it.sets,
+          target: it.dosage.amount,
+          done: it.dosage.amount,
+          timed: it.dosage.type == DosageType.time,
+          style: it.dosage.style,
+          effort: effort?.call(i, e) ?? ItemEffort.right,
+          loadKg: w,
+        ));
+      }
+      h = h.copyWith(sessions: [...h.sessions, SessionOutcome(at: at, index: i, effort: ItemEffort.right)], log: [...h.log, ...logs]);
+    }
+    return out;
+  }
+
+  group('ekipmansız başlangıç: basamak atlanmaz', () {
+    JourneyUser bare({Set<Equipment> gear = const {Equipment.none, Equipment.wall}, Goal goal = Goal.buildMuscle}) =>
+        JourneyUser(goals: [goal], experience: Experience.newcomer, activeDays: 0, minutes: 20, daysPerWeek: 3, equipment: gear);
+
+    /// Ailede sırayla gelen farklı hareketler.
+    List<String> path(List<(int, Exercise, int, double?)> r, String family) {
+      final out = <String>[];
+      for (final (_, e, _, _) in r) {
+        if (e.family == family && (out.isEmpty || out.last != e.id)) out.add(e.id);
+      }
+      return out;
+    }
+
+    test('duvar şınavı → dizler yerde şınav → şınav; yarım squat → squat → Tempo Squat', () {
+      for (final goal in [Goal.buildMuscle, Goal.loseWeight]) {
+        final r = run(bare(goal: goal), 30);
+        expect(path(r, 'horizontal_push'), ['wall_push_up', 'knee_push_up', 'push_up'], reason: goal.name);
+        expect(path(r, 'squat'), ['supported_partial_squat', 'squat', 'tempo_squat'], reason: goal.name);
+      }
+    });
+
+    test('yeni başlayan ilk 4 hafta tam şınava ve Tempo Squat\'a geçmez', () {
+      final early = run(bare(), 12).map((x) => x.$2.id).toSet();
+      expect(early, isNot(contains('push_up')));
+      expect(early, isNot(contains('tempo_squat')));
+    });
+
+    test('sandalyesi olanın sırası değişmez', () {
+      final r = run(bare(gear: const {Equipment.none, Equipment.wall, Equipment.chair}), 30);
+      expect(path(r, 'horizontal_push').take(4), ['wall_push_up', 'incline_push_up', 'knee_push_up', 'push_up']);
+      expect(path(r, 'squat').take(3), ['box_squat', 'squat', 'tempo_squat']);
+    });
+
+    test('ara basamak ağır gelirse bir öncekine dönülür', () {
+      const mid = {'knee_push_up', 'squat'};
+      final r = run(bare(), 24, effort: (_, e) => mid.contains(e.id) ? ItemEffort.hard : ItemEffort.right);
+      expect(path(r, 'horizontal_push').take(3), ['wall_push_up', 'knee_push_up', 'wall_push_up']);
+      expect(path(r, 'squat').take(3), ['supported_partial_squat', 'squat', 'supported_partial_squat']);
+    });
+  });
+
+  group('halterde ağırlık artmazsa', () {
+    const id = 'barbell_rdl';
+    const lifter = JourneyUser(
+        goals: [Goal.buildMuscle],
+        experience: Experience.regular,
+        activeDays: 3,
+        minutes: 45,
+        daysPerWeek: 3,
+        equipment: {Equipment.none, Equipment.wall, Equipment.mat, Equipment.chair, Equipment.barbell});
+    List<int> reps(List<(int, Exercise, int, double?)> r) => [for (final (_, e, n, _) in r) if (e.id == id) n];
+
+    test('önce ağırlık önerilir, sonra tekrar ilerler ve üst sınırı aşmaz', () {
+      // Planlı hafif haftalarda (5 haftada bir) tekrar bilerek düşer; onlar dışarıda.
+      bool light(int i) => (i ~/ 3 + 1) % ClinicalRules.plannedDeloadEvery == 0 && i ~/ 3 > 4;
+      final n = reps([for (final x in run(lifter, 60, kg: 20)) if (!light(x.$1)) x]);
+      expect(n.take(3), [8, 9, 10]);
+      final first = n.indexOf(6);
+      expect(n.sublist(first, first + 4), everyElement(6), reason: 'öneri 4 seans sürer');
+      expect(n.sublist(first + 4, first + 11), [10, 11, 12, 13, 14, 15, 16], reason: 'daha önce yaptığı sayıdan, birer birer');
+      expect(n.skip(first + 11), everyElement(16), reason: 'hareketin kendi dozunun iki katı');
+    });
+
+    test('öneri sürerken ya da tekrar artarken "zordu" denirse tekrar artmaz', () {
+      for (final from in [9, 16]) {
+        var seen = 0;
+        final n = reps(run(lifter, 60, kg: 20, effort: (_, e) => e.id == id && ++seen > from ? ItemEffort.hard : ItemEffort.right));
+        final best = n.take(from + 1).reduce((a, b) => a > b ? a : b);
+        expect(n.skip(from + 1), everyElement(lessThanOrEqualTo(best)), reason: '$from');
+        expect(n.last, lessThan(best), reason: '$from');
+      }
+    });
+
+    test('sonradan ağırlığı artırana yeniden kendi aralığı ve ağırlık önerisi gelir', () {
+      final r = run(lifter, 60, kgOf: (i) => i < 40 ? 20 : 22.5).where((x) => x.$2.id == id).toList();
+      expect(r.where((x) => x.$1 < 40).map((x) => x.$3).reduce((a, b) => a > b ? a : b), 16);
+      expect(r.where((x) => x.$1 > 41).map((x) => x.$3).take(4), everyElement(lessThanOrEqualTo(10)));
     });
   });
 

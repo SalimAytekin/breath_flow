@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:breathe_flow/features/body/application/journey_reminder.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
 import 'package:breathe_flow/features/body/domain/checkpoint.dart';
 import 'package:breathe_flow/features/body/domain/coach_messages.dart';
@@ -155,27 +154,13 @@ void main() {
     });
   });
 
-  group('aradan dönüş ve hatırlatma', () {
+  group('aradan dönüş', () {
     test('bir haftadan uzun aradan sonra yoğunluk %20 düşer', () {
       final now = DateTime(2026, 12, 9);
       expect(CoachMessages.comebackStep(1, now.subtract(const Duration(days: 8)), now), -2);
       expect(CoachMessages.comebackStep(-2, now.subtract(const Duration(days: 8)), now), -2);
       expect(CoachMessages.comebackStep(1, now.subtract(const Duration(days: 3)), now), 1);
       expect(CoachMessages.comebackStep(0, null, now), 0);
-    });
-
-    test('hatırlatma zamanı: sıradaki seçilen gün ve saat', () {
-      final mon = DateTime(2026, 12, 7, 8); // Pazartesi 08:00
-      expect(JourneyReminderPrefs.nextFire(mon, DateTime.monday, 9, 0), DateTime(2026, 12, 7, 9));
-      expect(JourneyReminderPrefs.nextFire(DateTime(2026, 12, 7, 10), DateTime.monday, 9, 0), DateTime(2026, 12, 14, 9));
-      expect(JourneyReminderPrefs.nextFire(wed, DateTime.monday, 9, 30), DateTime(2026, 12, 14, 9, 30));
-      expect(JourneyReminderPrefs.nextFire(wed, DateTime.friday, 18, 0), DateTime(2026, 12, 11, 18));
-      final p = JourneyReminderPrefs.fromJson(const JourneyReminderPrefs(on: true, hour: 7, minute: 15).toJson());
-      expect((p.on, p.weekday, p.hour, p.minute), (true, DateTime.monday, 7, 15));
-      expect(p.days, [DateTime.monday]); // eski tek günlük ayar
-      final t = JourneyReminderPrefs.fromJson(const JourneyReminderPrefs(on: true, weekdays: [1, 3, 5], hour: 19).toJson());
-      expect(t.days, [1, 3, 5]);
-      expect(JourneyReminderPrefs.fromJson(const {'on': true, 'weekdays': [0, 3, 9, 'x']}).days, [3]);
     });
   });
 

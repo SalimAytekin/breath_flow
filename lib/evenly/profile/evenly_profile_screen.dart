@@ -12,7 +12,7 @@ import '../../features/body/application/body_state.dart';
 import '../../features/body/ui/body_labels.dart';
 import '../../features/body/ui/body_info_screen.dart';
 import '../../features/body/ui/body_tab.dart' show openBodyOnboarding;
-import '../../features/body/ui/coach_message_widgets.dart' show JourneyReminderTile, refreshJourneyReminder;
+import '../../features/body/ui/reminder_widgets.dart' show JourneyReminderTile, refreshJourneyReminder;
 import '../../features/body/ui/journey_widgets.dart' show weekdayShort;
 import '../../providers/auth_provider.dart';
 import '../../providers/premium_provider.dart';

@@ -308,10 +308,10 @@ void main() {
 
     testWidgets('kendi seansı: tekrar ve ağırlık dinlenmede yazılır, son set özette düzeltilir, geçmişe gerçek sayı girer', (t) async {
       await progress.recordExerciseLogs([
-        _log('dumbbell_biceps_curl', const [SetResult(12, kg: 7.5), SetResult(10, kg: 7.5)], offPlan: true),
+        _log('dumbbell_biceps_curl', const [SetResult(12, kg: 7.5), SetResult(10, kg: 7.5)], at: DateTime.now().subtract(const Duration(days: 1)), offPlan: true),
       ]);
       await open(t, [_it('dumbbell_biceps_curl')]);
-      expect(find.text('Geçen sefer: 7,5 kg × 12'), findsOneWidget);
+      expect(find.text('Dünkü sen: 7,5 kg × 12'), findsOneWidget);
       expect(find.byType(LoadChip), findsOneWidget);
       await tap(t, 'ev.player.startNow'.tr());
       await wait(t, 30);
@@ -324,7 +324,7 @@ void main() {
       await t.pump();
       await tap(t, 'ev.player.startNow'.tr());
       expect(find.textContaining('8,5 kg'), findsWidgets, reason: 'ağırlık sonraki sette de görünür');
-      expect(find.text('Geçen sefer: 7,5 kg × 10'), findsOneWidget, reason: 'aynı setin geçen seferki sonucu');
+      expect(find.text('Dünkü sen: 7,5 kg × 10'), findsOneWidget, reason: 'aynı setin geçen seferki sonucu');
       await wait(t, 30);
       await tap(t, 'ev.player.doneSet'.tr());
       await t.pump(const Duration(seconds: 1));
