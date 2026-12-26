@@ -5,7 +5,7 @@ P10 · Koşucu, kondisyon, 45 dk × 6 gün, mat + bant
     ısınma: ankle_circles(L1 1x30sn/t r5)
     ana: squat(L1 2x12tk r30), pick_up_hinge(L1 2x8tk r30), split_squat(L1 2x8tk/t r30), standing_hip_extension(L1 2x10tk/t r30), calf_raise(L1 2x15tk r30), dead_bug(L1 2x8tk/t r30), march_in_place(L1 2x40sn r30), standing_bird_dog(L1 2x6tk/t r30), standing_side_crunch(L1 2x10tk/t r30), jumping_jack(L1 2x30sn r30), neck_side_bend(L1 2x6tk/t r30), heel_toe_walk(L1 2x10tk r30)
     soğuma: calf_stretch(L1 1x30sn/t r5)
-    süre ≈ 32.0 dk
+    süre ≈ 32.8 dk
   #2
     Üst vücut (göğüs, sırt ve kollar) · hf 1 gün 2
     ısınma: chin_tuck(L1 1x10tk r5)
@@ -41,7 +41,7 @@ P10 · Koşucu, kondisyon, 45 dk × 6 gün, mat + bant
     ısınma: ankle_circles(L1 1x30sn/t r5)
     ana: squat(L1 2x14tk r30), pick_up_hinge(L1 2x10tk r30), split_squat(L1 2x10tk/t r30), standing_hip_extension(L1 2x12tk/t r30), calf_raise(L1 2x18tk r30), dead_bug(L1 2x10tk/t r30), march_in_place(L1 2x48sn r30), standing_bird_dog(L1 2x7tk/t r30), standing_side_crunch(L1 2x12tk/t r30), jumping_jack(L1 2x36sn r30), neck_side_bend(L1 2x7tk/t r30), heel_toe_walk(L1 2x12tk r30)
     soğuma: calf_stretch(L1 1x30sn/t r5)
-    süre ≈ 35.4 dk
+    süre ≈ 36.4 dk
   #8
     Üst vücut (göğüs, sırt ve kollar) · hf 2 gün 2
     ısınma: chin_tuck(L1 1x10tk r5)

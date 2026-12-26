@@ -5,7 +5,7 @@
 
 Toplam 115 hareket. Eski elle yazılmış tanımlar (squat, boyun yana eğme, sandalyeden kalkma) için `MOVEMENT_RULES.md`.
 
-## Form ipuçlu sayım (35)
+## Form ipuçlu sayım (34)
 
 | Hareket | Açı | Desen | Form kuralları | Fizyo notu |
 |---|---|---|---|---|
@@ -21,11 +21,11 @@ Toplam 115 hareket. Eski elle yazılmış tanımlar (squat, boyun yana eğme, sa
 | Dumbbell Lateral Raise (`dumbbell_lateral_raise`) | önden | Tekrar · `raise` 32 → 72 | `shoulderHike`: `shrug` > 0.10<br>`noHigher`: `raise` > 108<br>`noLean`: `lean` > 10 | |
 | Dumbbell Romanian Deadlift (`dumbbell_rdl`) | yandan | Tekrar · `hip` 155 → 125 (hedef küçük) | `hipsBack`: `knee` < 130 | |
 | Dumbbell Reverse Lunge (`dumbbell_reverse_lunge`) | yandan | Tekrar · `knee` 150 → 112 (hedef küçük) | `torsoUpright`: `trunk` > 32 | |
-| Dambılla çekiş (`dumbbell_row`) · yerde | yandan | Tekrar · `elbow` 142 → 118 (hedef küçük) | `stayHinged`: `trunk` < 25 | |
+| Destekli tek kol dambıl çekişi (`dumbbell_row`) · yerde | yandan | Tekrar · `elbow` 142 → 118 (hedef küçük) | `stayHinged`: `trunk` < 25 | |
 | Dumbbell Shoulder Press (`dumbbell_shoulder_press`) | önden | Tekrar · `up` 0.32 → 0.88 | `noLean`: `lean` > 10 | |
 | Single-Leg Dumbbell RDL (`dumbbell_single_leg_rdl`) | yandan | Tekrar · `hip` 155 → 125 (hedef küçük) | `hipsBack`: `knee` < 130 | |
 | Dumbbell Split Squat (`dumbbell_split_squat`) | yandan | Tekrar · `knee` 150 → 112 (hedef küçük) | `torsoUpright`: `trunk` > 32 | |
-| Dumbbell Suitcase Carry (`dumbbell_suitcase_carry`) | önden | Sırayla sağ/sol · `alt` dinlenme 0.08, hedef 0.20 | `noLean`: `lean` > 10 | |
+| Tek dambılla yerinde yürüyüş (`dumbbell_suitcase_carry`) | önden | Sırayla sağ/sol · `alt` dinlenme 0.08, hedef 0.20 | `noLean`: `lean` > 10 | |
 | Dumbbell Sumo Squat (`dumbbell_sumo_squat`) | yandan | Tekrar · `knee` 158 → 122 (hedef küçük) | `chestUp`: `trunkVsTibia` > 25<br>`heelsDown`: `heelRise` > 0.18 | |
 | Dumbbell Thruster (`dumbbell_thruster`) | önden | Tekrar · `up` 0.32 → 0.88 | `noLean`: `lean` > 10 | |
 | Farmer's March (`farmer_carry_march`) | önden | Sırayla sağ/sol · `alt` dinlenme 0.09, hedef 0.22 | `noLean`: `lean` > 10 | |
@@ -39,13 +39,12 @@ Toplam 115 hareket. Eski elle yazılmış tanımlar (squat, boyun yana eğme, sa
 | Şınav (`push_up`) · yerde | yandan | Tekrar · `elbow` 146 → 115 (hedef küçük) | `hipsSag`: `hipOff` < -0.14<br>`hipsPike`: `hipOff` > 0.20 | |
 | Reverse Lunge (`reverse_lunge`) | yandan | Tekrar · `knee` 150 → 112 (hedef küçük) | `torsoUpright`: `trunk` > 32 | |
 | Shoulder Tap (`shoulder_tap`) · yerde | yandan | Sırayla sağ/sol · `alt` dinlenme 0.20, hedef 0.60 | `hipsSag`: `hipOff` < -0.14<br>`hipsPike`: `hipOff` > 0.20 | |
-| Side Lunge (`side_lunge`) | önden | Tekrar · `knee` 150 → 125 (hedef küçük) | `torsoUpright`: `trunk` > 25 | |
 | Single-Leg Romanian Deadlift (`single_leg_rdl`) | yandan | Tekrar · `hip` 155 → 125 (hedef küçük) | `hipsBack`: `knee` < 130 | |
 | Split Squat (`split_squat`) | yandan | Tekrar · `knee` 150 → 112 (hedef küçük) | `torsoUpright`: `trunk` > 32 | |
 | Sumo Squat (`sumo_squat`) | yandan | Tekrar · `knee` 158 → 122 (hedef küçük) | `chestUp`: `trunkVsTibia` > 25<br>`heelsDown`: `heelRise` > 0.18 | |
 | Tempo Squat (`tempo_squat`) | yandan | Tekrar · `knee` 158 → 120 (hedef küçük) | `chestUp`: `trunkVsTibia` > 25<br>`heelsDown`: `heelRise` > 0.18 | |
 
-## Yalnız sayım (47)
+## Yalnız sayım (48)
 
 | Hareket | Açı | Desen | Form kuralları | Fizyo notu |
 |---|---|---|---|---|
@@ -81,7 +80,8 @@ Toplam 115 hareket. Eski elle yazılmış tanımlar (squat, boyun yana eğme, sa
 | Oturarak kedi-deve (`seated_cat_cow`) | yandan | Tekrar · `v` -0.06 → -0.15 (hedef küçük) | — | |
 | Oturarak yürüyüş (`seated_march`) | önden | Sırayla sağ/sol · `alt` dinlenme 0.12, hedef 0.35 | — | |
 | Oturarak gövde döndürme (`seated_thoracic_rotation`) | önden | Tekrar · `turn` 0.45 → 1.25 | — | |
-| Oturarak havlu çekişi (`seated_towel_row`) | yandan | Tekrar · `elbow` 142 → 110 (hedef küçük) | — | |
+| Oturarak izometrik havlu çekişi (`seated_towel_row`) | yandan | Tekrar · `elbow` 142 → 110 (hedef küçük) | — | |
+| Side Lunge (`side_lunge`) | önden | Tekrar · `knee` 150 → 125 (hedef küçük) | — | |
 | Tek bacakla kalça köprüsü (`single_leg_glute_bridge`) · yerde | yandan | Tekrar · `hip` 148 → 160 | — | |
 | Patenci sıçrayışı (`skater_jump`) | önden | Sırayla sağ/sol · `alt` dinlenme 0.25, hedef 0.60 | — | |
 | Patenci adımı (`skater_step`) | önden | Sırayla sağ/sol · `alt` dinlenme 0.20, hedef 0.50 | — | |
@@ -112,10 +112,10 @@ Toplam 115 hareket. Eski elle yazılmış tanımlar (squat, boyun yana eğme, sa
 | Destekli tek ayak dengesi (`single_leg_stand`) | önden | Tutuş · `h` 0.05–Infinity (tolerans 900 ms) | `noLean`: `lean` > 10 | |
 | Ayakta ön uyluk esnetme (`standing_quad_stretch`) | yandan | Tutuş · `h` -Infinity–85 (tolerans 900 ms) | — | |
 | Tandem duruşu (`tandem_stance`) | önden | Tutuş · `h` -Infinity–0.75 (tolerans 900 ms) | `noLean`: `lean` > 10 | |
-| Havluyla izometrik çekiş (`towel_pull_apart`) | önden | Tutuş · `h` -0.45–1.30 (tolerans 900 ms) | — | |
+| Havluyla izometrik yana açış (`towel_pull_apart`) | önden | Tutuş · `h` -0.45–1.30 (tolerans 900 ms) | — | |
 | Boyun-omuz esnetme (`upper_trap_stretch`) | önden | Tutuş · `h` 12–Infinity (tolerans 900 ms) | — | |
 | Duvarda Plank (`wall_plank`) | yandan | Tutuş · `line` 150–Infinity (tolerans 900 ms) | `bodyLine`: `line` < 158 | |
-| Duvarda oturma (`wall_sit`) | yandan | Tutuş · `h` 70–125 (tolerans 900 ms) | `wallLower`: `h` > 112 | |
+| Duvarda oturma (`wall_sit`) | yandan | Tutuş · `h` 70–125 (tolerans 900 ms) | — | |
 
 ## Hareket/varlık izleme (18)
 
@@ -124,7 +124,7 @@ Toplam 115 hareket. Eski elle yazılmış tanımlar (squat, boyun yana eğme, sa
 | Ayak bileği çevirme (`ankle_circles`) | önden | Hareket izleme · `signal` genlik ≥ 0.06 gövde, 4000 ms durunca uyarı | — | |
 | Kol çevirme (`arm_circles`) | önden | Hareket izleme · `signal` genlik ≥ 0.12 gövde, 2500 ms durunca uyarı | — | |
 | Baldır esnetme (`calf_stretch`) | yandan | Tutuş · `tracked` 0.50–1.50 (tolerans 900 ms) | — | |
-| Saat yönlerine uzanma (`clock_reach`) | önden | Hareket izleme · `signal` genlik ≥ 0.09 gövde, 4000 ms durunca uyarı | — | |
+| Tek ayakta üç yöne uzanma (`clock_reach`) | önden | Hareket izleme · `signal` genlik ≥ 0.09 gövde, 4000 ms durunca uyarı | — | |
 | Kapıda göğüs esnetme (`doorway_chest_stretch`) | yandan | Tutuş · `tracked` 0.50–1.50 (tolerans 900 ms) | — | |
 | Yerinde hızlı adımlar (`fast_feet`) | önden | Hareket izleme · `signal` genlik ≥ 0.10 gövde, 2500 ms durunca uyarı | — | |
 | Oturarak kalça esnetme (`figure_four_stretch`) | yandan | Tutuş · `tracked` 0.50–1.50 (tolerans 900 ms) | — | |

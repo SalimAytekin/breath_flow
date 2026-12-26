@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import '../coach_trial.dart';
 import '../geometry.dart';
 import '../movement_spec.dart';
 import '../pose_frame.dart';
@@ -21,7 +22,7 @@ abstract final class CoachSpecs {
         'neckmovement' || 'neck_side_bend' || 'neck_lateral_flexion' => neckSideBend,
         'squat' => squat,
         'sit_to_stand' => sitToStand,
-        _ => key == null ? null : CoachFamilies.byExercise[key],
+        _ => key == null ? null : (CoachTrial.on ? CoachFamilies.trial[key] : null) ?? CoachFamilies.byExercise[key],
       };
 
   // ───────────────────────── ortak metrikler ─────────────────────────

@@ -84,7 +84,7 @@ void main() {
   test('kamera durumları dürüst', () {
     final validated = ex.where((e) => e.camera.status == CameraStatus.validated);
     expect(validated, isEmpty, reason: 'gerçek cihaz doğrulaması yapılmadan validated olamaz');
-    for (final e in ex.where((e) => e.camera.status == CameraStatus.beta)) {
+    for (final e in ex.where((e) => e.camera.status == CameraStatus.beta || e.camera.status == CameraStatus.inDevelopment)) {
       expect(e.camera.analyzerKey, isNotNull, reason: '${e.id} beta ama analizör yok');
       expect(e.camera.platforms, isNotEmpty, reason: e.id);
       final spec = CoachSpecs.byAnalyzerKey(e.camera.analyzerKey);

@@ -78,13 +78,13 @@ class _Person {
   }
 }
 
-BuiltItem _it(String id, {int sets = 2, int? amount, int rest = 20}) {
+BuiltItem _it(String id, {int sets = 2, int? amount, int rest = 20, bool? perSide}) {
   final e = uxContent.exercise(id)!, d = e.dosage;
   return BuiltItem(
     exercise: e,
     block: BlockKind.main,
     sets: sets,
-    dosage: Dosage(type: d.type, amount: amount ?? d.amount, perSide: d.perSide, secondsPerRep: d.secondsPerRep),
+    dosage: Dosage(type: d.type, amount: amount ?? d.amount, perSide: perSide ?? d.perSide, secondsPerRep: d.secondsPerRep),
     restSeconds: rest,
   );
 }
@@ -227,10 +227,11 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
-  testWidgets('kamera saymayan harekette (kürek kemiği sıkıştırma) tempo sayar, set biter', (t) async {
-    await _open(t, [_it('scapular_retraction', amount: 5), _it('squat')]);
-    final p = _Person(t, motions['scapular_retraction']!);
-    await p.still(32, pose: motions['scapular_retraction']!.target);
+  testWidgets('kamera saymayan harekette (kitap açma) tempo sayar, set biter', (t) async {
+    await _open(t, [_it('open_book', amount: 5, perSide: false), _it('squat')]);
+    final p = _Person(t, motions['open_book']!);
+    await p.still(10);
+    await p.reps(12);
     expect(find.text('ev.player.rest'.tr()), findsWidgets, reason: '$_spoken');
     await t.pumpWidget(const SizedBox());
   });

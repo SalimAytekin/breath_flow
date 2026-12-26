@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/storage/device_only_store.dart';
+import '../engine/coach_trial.dart';
 import '../engine/movement_analyzer.dart';
 import '../engine/pose_recording.dart';
 import '../platform/pose_stream.dart';
@@ -34,7 +35,7 @@ class CoachDevSettings extends ChangeNotifier {
   bool _loaded = false;
 
   /// Test derlemesi bayrağı: `--dart-define=EVENLY_DEV_TOOLS=true`.
-  static const testBuild = bool.fromEnvironment('EVENLY_DEV_TOOLS');
+  static const testBuild = CoachTrial.testBuild;
 
   /// Geliştirici araçları şu an açık mı?
   bool get enabled => unlocked || kDebugMode;

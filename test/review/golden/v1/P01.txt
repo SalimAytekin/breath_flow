@@ -5,7 +5,7 @@ P01 · Üniversiteli, hiç spor yapmamış, kilo vermek istiyor
     ısınma: ankle_circles(L1 1x30sn/t r5), march_in_place(L1 1x40sn r5)
     ana: squat(L1 2x12tk r30), pick_up_hinge(L1 2x8tk r30), split_squat(L1 2x8tk/t r30), wall_plank(L1 2x20sn r30), side_plank(L1 2x20sn/t r30), dead_bug(L1 2x8tk/t r30)
     soğuma: calf_stretch(L1 1x30sn/t r5)
-    süre ≈ 16.7 dk
+    süre ≈ 17.5 dk
   #2
     Üst vücut (göğüs, sırt ve kollar) · hf 1 gün 2
     ısınma: chin_tuck(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)
@@ -23,7 +23,7 @@ P01 · Üniversiteli, hiç spor yapmamış, kilo vermek istiyor
     ısınma: ankle_circles(L1 1x30sn/t r5), march_in_place(L1 1x40sn r5)
     ana: squat(L1 2x12tk r30), pick_up_hinge(L1 2x8tk r30), split_squat(L1 2x8tk/t r30), wall_plank(L1 2x20sn r30), side_plank(L1 2x20sn/t r30), dead_bug(L1 2x8tk/t r30)
     soğuma: calf_stretch(L1 1x30sn/t r5)
-    süre ≈ 16.7 dk
+    süre ≈ 17.5 dk
   #5
     Üst vücut (göğüs, sırt ve kollar) · hf 2 gün 2
     ısınma: chin_tuck(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)

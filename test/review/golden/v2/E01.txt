@@ -11,7 +11,7 @@ E01 · Yeni başlayan, kas, diz hassas, dambıl, 30 dk × 3
     ısınma: hip_hinge_drill(L1 1x10tk r5), arm_circles(L1 1x30sn r5), step_jack(L1 1x40sn r5)
     ana: supported_partial_squat(L1 2x12tk r45 primary), dumbbell_row(L1 2x10tk/t r75 primary), wall_push_up(L1 2x12tk r45 primary), pick_up_hinge(L1 2x6tk r45 secondary), dumbbell_lateral_raise(L1 2x11tk r30 accessory), side_plank(L1 2x20sn/t r30 core)
     soğuma: childs_pose(L1 1x45sn r5), calf_stretch(L1 1x30sn/t r5)
-    süre ≈ 21.0 dk · notlar: v2.note.short(21)
+    süre ≈ 21.6 dk · notlar: v2.note.short(22)
   #3
     Tüm vücut (bacak, göğüs ve sırt) · hf 1 gün 3
     ısınma: hip_circles(L1 1x8tk/t r5), ankle_circles(L1 1x30sn/t r5), march_in_place(L1 1x40sn r5)

@@ -350,7 +350,7 @@ abstract final class CoachFamilies {
 
   /// Lunge ailesi (yandan): bükülen dizin açısı; gövde dik. [rearBent]: arka diz
   /// hep bükük (Bulgar squat), ölçü daha düz olan ön dizdir.
-  static MovementSpec lunge(String id, {double target = 112, double rest = 150, CameraView view = CameraView.side, bool rearBent = false}) => MovementSpec(
+  static MovementSpec lunge(String id, {double target = 112, double rest = 150, CameraView view = CameraView.side, bool rearBent = false, bool leanFault = true}) => MovementSpec(
         id: id,
         view: view,
         required: _legs,
@@ -365,14 +365,14 @@ abstract final class CoachFamilies {
           'trunk': _m('trunk', view == CameraView.side ? trunkLean : trunkSideAbs, smoothMs: 120),
         },
         pattern: CyclicPattern(metric: 'knee', targetIsLower: true, rest: rest, target: target, hysteresis: 5, minRepMs: 700),
-        faults: [FaultRule(id: 'torsoUpright', metric: 'trunk', threshold: view == CameraView.side ? 32 : 25, phases: const {'atTarget', 'returning'}, minDurationMs: 300)],
+        faults: [if (leanFault) FaultRule(id: 'torsoUpright', metric: 'trunk', threshold: view == CameraView.side ? 32 : 25, phases: const {'atTarget', 'returning'}, minDurationMs: 300)],
         romMetric: 'knee',
         romTransform: (v) => 180 - v,
         romLabelKey: 'kneeFlexion',
       );
 
   /// Kalça menteşesi (yandan): kalça açısı küçülür; diz fazla bükülürse squat'a dönmüştür.
-  static MovementSpec hinge(String id, {double target = 125, double minKnee = 130, bool bilateral = false}) => MovementSpec(
+  static MovementSpec hinge(String id, {double target = 125, double minKnee = 130, bool bilateral = false, int cyclesPerRep = 1}) => MovementSpec(
         id: id,
         view: CameraView.side,
         required: _legs,
@@ -386,7 +386,7 @@ abstract final class CoachFamilies {
           'hip': _m('hip', bilateral ? hipMin : hipNear),
           'knee': _m('knee', kneeNear),
         },
-        pattern: CyclicPattern(metric: 'hip', targetIsLower: true, rest: 155, target: target, hysteresis: 5, minRepMs: 800),
+        pattern: CyclicPattern(metric: 'hip', targetIsLower: true, rest: 155, target: target, hysteresis: 5, minRepMs: 800, cyclesPerRep: cyclesPerRep),
         faults: [FaultRule(id: 'hipsBack', metric: 'knee', threshold: minKnee, above: false, phases: const {'atTarget'}, minDurationMs: 400)],
         romMetric: 'hip',
         romTransform: (v) => 180 - v,
@@ -957,6 +957,12 @@ abstract final class CoachFamilies {
   static const _trunk = [Lm.leftShoulder, Lm.leftHip];
 
   /// Hareket kimliğinden tanıma. Nefes hareketleri yok (Mind'da).
+  /// Telefonda doğrulanmamış deneme değerleri: yalnız [CoachTrial.on] iken
+  /// [byExercise] yerine kullanılır.
+  static final Map<String, MovementSpec> trial = {
+    'wall_sit': hold('wall_sit', fn: kneeNear, min: 70, max: 150, getIn: 'guide.wallSit'),
+  };
+
   static final Map<String, MovementSpec> byExercise = {
     for (final s in <MovementSpec>[
       // squat
@@ -966,21 +972,23 @@ abstract final class CoachFamilies {
       squat('goblet_squat'),
       squat('dumbbell_sumo_squat', target: 122),
       squat('jump_squat', target: 125, faults: false, minRepMs: 250, filterMs: 40),
-      hold('wall_sit', fn: kneeNear, min: 70, max: 125, getIn: 'guide.wallSit', faults: const [
-        FaultRule(id: 'wallLower', metric: 'h', threshold: 112, phases: {'holding'}, minDurationMs: 1500, severity: 1),
-      ]),
+      // Yukarıda kalmak hata değil, kolay seçenek: "biraz daha in" uyarısı yok.
+      // Sayılan en yüksek duruş 125°; 150° yalnız test sürümünde ([trial]).
+      hold('wall_sit', fn: kneeNear, min: 70, max: 125, getIn: 'guide.wallSit'),
       // lunge
       lunge('split_squat'),
       lunge('reverse_lunge'),
       lunge('bulgarian_split_squat', target: 115, rearBent: true),
       lunge('dumbbell_reverse_lunge'),
       lunge('dumbbell_split_squat'),
-      lunge('side_lunge', target: 125, view: CameraView.front),
+      // Yana adımda gövde doğal olarak eğilir: "gövdeni dik tut" uyarısı yok.
+      lunge('side_lunge', target: 125, view: CameraView.front, leanFault: false),
       // menteşe
       hinge('dumbbell_rdl'),
       hinge('barbell_rdl'),
       hinge('barbell_deadlift', target: 115, minKnee: 95),
-      hinge('pick_up_hinge', target: 115, minKnee: 80),
+      // Al ve bırak: iki eğilme bir tekrar.
+      hinge('pick_up_hinge', target: 115, minKnee: 80, cyclesPerRep: 2),
       hinge('hip_hinge_drill', target: 135),
       hinge('single_leg_rdl', target: 125, bilateral: true),
       hinge('dumbbell_single_leg_rdl', target: 125, bilateral: true),

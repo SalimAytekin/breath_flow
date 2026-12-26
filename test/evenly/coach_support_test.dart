@@ -4,6 +4,8 @@ import 'package:breathe_flow/features/body/data/body_content.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
 import 'package:breathe_flow/features/coach/application/coach_catalog.dart';
 import 'package:breathe_flow/features/coach/application/coach_support.dart';
+import 'package:breathe_flow/features/coach/engine/coach_trial.dart';
+import 'package:breathe_flow/features/coach/engine/movement_spec.dart';
 import 'package:breathe_flow/features/coach/engine/specs/specs.dart';
 import 'package:breathe_flow/features/coach/ui/coach_launcher.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,7 +22,10 @@ void main() {
     content = BodyContent.fromData(p.$1, p.$2);
   });
   setUp(() => CoachLauncher.debugPlatform = 'android');
-  tearDown(() => CoachLauncher.debugPlatform = null);
+  tearDown(() {
+    CoachLauncher.debugPlatform = null;
+    CoachTrial.debugOverride = null;
+  });
 
   Exercise ex(String id) => content.exercise(id)!;
 
@@ -68,6 +73,34 @@ void main() {
     for (final e in none) {
       expect(coachSupportOf(e), CoachSupport.none, reason: e.id);
     }
+  });
+
+  test('doğrulanmamış beş hareket yalnız test sürümünde kamerayla açılır', () {
+    const ids = {'pick_up_hinge', 'ytw_raise', 'standing_bird_dog', 'plank_to_push_up', 'dumbbell_thruster'};
+    expect(content.exerciseList.where((e) => e.camera.status == CameraStatus.inDevelopment).map((e) => e.id).toSet(), ids);
+    for (final id in ids) {
+      CoachTrial.debugOverride = false;
+      expect(coachSupportOf(ex(id)), CoachSupport.none, reason: id);
+      expect(coachMeasuresOf(ex(id)), isEmpty, reason: id);
+      CoachTrial.debugOverride = true;
+      expect(coachSupportOf(ex(id)), CoachSupport.available, reason: id);
+    }
+  });
+
+  test('kameranın işe yarar bir şey ölçmediği dokuz harekette kamera yok', () {
+    for (final id in ['seated_towel_row', 'towel_pull_apart', 'floor_to_stand', 'heel_toe_walk', 'clock_reach', 'scapular_retraction', 'shoulder_roll', 'thoracic_extension_chair', 'wrist_mobility']) {
+      expect(ex(id).camera.status, CameraStatus.none, reason: id);
+    }
+  });
+
+  test('Wall Sit: 150 derece yalnız test sürümünde; "daha in" uyarısı hiçbirinde yok', () {
+    double max() => (CoachSpecs.byAnalyzerKey('wall_sit')!.pattern as HoldPattern).max;
+    CoachTrial.debugOverride = false;
+    expect(max(), 125);
+    expect(CoachSpecs.byAnalyzerKey('wall_sit')!.faults, isEmpty);
+    CoachTrial.debugOverride = true;
+    expect(max(), 150);
+    expect(CoachSpecs.byAnalyzerKey('wall_sit')!.faults, isEmpty);
   });
 
   test('platform desteği üyelikten bağımsız: platform yoksa otherPlatform', () {
