@@ -90,6 +90,7 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
   Widget build(BuildContext context) {
     final work = c.phase == PlayerPhase.work;
     final rest = c.phase == PlayerPhase.rest && !c.restIsSideSwitch;
+    final trialReady = c.trialing && c.phase == PlayerPhase.ready;
     if (!rest) _restKey = null;
     final steps = rest || !c.item.exercise.isBreathing ? null : MindCatalog.forBodyExercise(c.item.exercise.id)?.steps;
     final scene = rest ? 'rest' : (steps != null ? 'breath' : 'move');
@@ -98,10 +99,10 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
     return Stack(
       fit: StackFit.expand,
       children: [
-        if (steps != null) const _Forest() else CustomPaint(painter: _BackdropPainter(rest: rest)),
+        if (steps != null) const _Forest() else PlayerBackdrop(rest: rest),
         Padding(
           padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top + SessionPlayerView.barHeight, bottom: bottom + panel + 10),
-          child: _Appear(
+          child: PlayerAppear(
             key: ValueKey(scene),
             child: switch (scene) {
               'rest' => _Rest(c: c, lang: widget.lang, total: _total, onLoad: widget.onLoad),
@@ -115,7 +116,7 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
           left: 6,
           right: 6,
           height: SessionPlayerView.barHeight,
-          child: _topBar(context, voice: rest),
+          child: _topBar(context, voice: rest || trialReady),
         ),
         Positioned(
           left: 12,
@@ -124,8 +125,13 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
           height: panel,
           child: PlayerPanel(
             onPause: widget.onPause,
-            // Ses hareket sırasında panelde, dinlenmede (+15 varken) üst çubuktadır.
-            left: rest ? PlayerAction('ev.player.plus15'.tr(), () => c.addRest(15)) : PlayerAction.sound(on: widget.voiceOn, onTap: widget.onVoice),
+            // Ses hareket sırasında panelde, dinlenmede (+15) ve denemeden önce (atla) üst çubuktadır.
+            left:
+                rest
+                    ? PlayerAction('ev.player.plus15'.tr(), () => c.addRest(15))
+                    : trialReady
+                    ? PlayerAction('ev.trial.skip'.tr(), c.skipTrial)
+                    : PlayerAction.sound(on: widget.voiceOn, onTap: widget.onVoice),
             right: PlayerAction(
               work ? (c.isReps ? 'ev.player.doneSet'.tr() : 'ev.player.skip'.tr()) : 'ev.player.startNow'.tr(),
               c.skip,
@@ -154,13 +160,8 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Builder(
-                  builder: (_) {
-                    final (n, of) = widget.stepOf?.call(c.itemIndex) ?? (c.itemIndex + 1, c.items.length);
-                    return Text('ev.player.step'.tr(args: ['$n', '$of']), style: GlassType.strong(16));
-                  },
-                ),
-                Text('ev.block.${c.item.block.name}'.tr(), style: EvenlyText.small.copyWith(color: GlassColors.textSoft)),
+                Text(playerStepLine(c, widget.stepOf), style: GlassType.strong(16)),
+                Text(c.trialing ? 'ev.trial.before'.tr() : 'ev.block.${c.item.block.name}'.tr(), style: EvenlyText.small.copyWith(color: GlassColors.textSoft)),
               ],
             ),
           ),
@@ -192,9 +193,19 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
   }
 }
 
+/// "Adım 3 / 8"; başlangıç ağırlığı denemesinde "Deneme 1 / 2".
+String playerStepLine(SessionPlayerController c, [(int, int) Function(int index)? stepOf]) {
+  if (c.trialing) return c.trialCount > 1 ? 'ev.trial.step'.tr(args: ['${c.trialNo}', '${c.trialCount}']) : 'ev.trial.set'.tr();
+  final (n, of) = stepOf?.call(c.itemIndex) ?? (c.itemIndex + 1, c.items.length);
+  return 'ev.player.step'.tr(args: ['$n', '$of']);
+}
+
 /// "Set 2 / 3 · 1. taraf · 10 kg". Tek setlik, tek taraflı harekette boştur: hedef zaten sayaçta.
 String playerSetLine(SessionPlayerController c, String lang) => [
-  if (c.item.sets > 1) 'ev.player.setOf'.tr(args: ['${c.setIndex + 1}', '${c.item.sets}']),
+  if (c.trialing)
+    c.phase == PlayerPhase.work ? (c.attempt > 1 ? 'ev.trial.last' : 'ev.trial.set').tr() : dosageLabel(c.item.dosage)
+  else if (c.item.sets > 1)
+    'ev.player.setOf'.tr(args: ['${c.setIndex + 1}', '${c.item.sets}']),
   if (c.sided) 'ev.player.side'.tr(args: ['${c.side + 1}']) else if (c.item.dosage.perSide) 'ev.player.alternating'.tr(),
   if (c.phase == PlayerPhase.work && c.load != null) kgLabel(c.load!, lang),
 ].join(' · ');
@@ -428,8 +439,10 @@ class _Load extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final e = c.item.exercise, starts = c.setIndex == 0 && !nextSet;
-    final advice = starts ? c.loadAdvice?.call(e) : null;
-    final hint = advice != null
+    final advice = starts && !c.trialing ? c.loadAdvice?.call(e) : null;
+    final hint = c.trialing
+        ? (c.load == null ? 'ev.trial.pickHint' : (c.trialMayBeHeavy ? 'ev.trial.heavyHint' : (c.attempt == 1 ? 'ev.trial.startHint' : null)))?.tr()
+        : advice != null
         ? 'ev.load.$advice'.tr(args: [if (advice == 'tryKg') kgLabel(c.load!, lang)])
         : (starts && c.workingAt(c.itemIndex).first ? 'ev.load.firstHint'.tr() : null);
     return Column(
@@ -438,7 +451,7 @@ class _Load extends StatelessWidget {
         LoadChip(
           kg: c.load,
           lang: lang,
-          note: loadKindLabel(e, c.dumbbellsAt(c.itemIndex)),
+          note: loadKindLabel(e, c.dumbbellsAt(c.at)),
           small: nextSet,
           nextSet: nextSet,
           onTap: onLoad == null ? null : () => onLoad!(),
@@ -505,7 +518,12 @@ class _Move extends StatelessWidget {
                 children: [
                   if (!work) ...[
                     Text(
-                      c.restIsSideSwitch && c.phase == PlayerPhase.rest ? 'ev.player.switchSide'.tr() : 'ev.player.getReady'.tr(),
+                      (c.restIsSideSwitch && c.phase == PlayerPhase.rest
+                              ? 'ev.player.switchSide'
+                              : c.trialing
+                              ? 'ev.trial.set'
+                              : 'ev.player.getReady')
+                          .tr(),
                       style: GlassType.strong(18).copyWith(color: GlassColors.amber, height: 1.25),
                       textAlign: TextAlign.center,
                     ),
@@ -519,7 +537,7 @@ class _Move extends StatelessWidget {
                   SizedBox(height: gap),
                   if (reps)
                     PlayerNumber('${c.reps}', big, unit: '/ ${c.target}')
-                  else
+                  else if (!c.needsTrialLoad)
                     PlayerNumber(
                       playerClock(c.remaining),
                       big,
@@ -722,7 +740,7 @@ class _Rest extends StatelessWidget {
                     child: Text(
                       [
                         dosageLabel(it.dosage),
-                        if (it.sets > 1) 'ev.player.setOf'.tr(args: ['${c.setIndex + 1}', '${it.sets}']),
+                        if (c.trialing) 'ev.trial.last'.tr() else if (it.sets > 1) 'ev.player.setOf'.tr(args: ['${c.setIndex + 1}', '${it.sets}']),
                       ].join(' · '),
                       style: _info(small ? 17 : 18),
                       maxLines: 1,
@@ -946,9 +964,9 @@ class PlayerPanel extends StatelessWidget {
 }
 
 /// Görünüm değişince içerik bir kez yumuşakça belirir.
-class _Appear extends StatelessWidget {
+class PlayerAppear extends StatelessWidget {
   final Widget child;
-  const _Appear({super.key, required this.child});
+  const PlayerAppear({super.key, required this.child});
 
   @override
   Widget build(BuildContext context) {
@@ -961,6 +979,15 @@ class _Appear extends StatelessWidget {
       child: child,
     );
   }
+}
+
+/// Oynatıcının zemini; dinlenmede daha yumuşak ışıklı.
+class PlayerBackdrop extends StatelessWidget {
+  final bool rest;
+  const PlayerBackdrop({super.key, required this.rest});
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(painter: _BackdropPainter(rest: rest));
 }
 
 class _BackdropPainter extends CustomPainter {

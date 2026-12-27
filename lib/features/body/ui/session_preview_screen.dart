@@ -30,6 +30,7 @@ import 'journey_v2_widgets.dart';
 import 'journey_widgets.dart' show dayFocusImage;
 import 'session_player_screen.dart';
 import 'set_entry.dart';
+import 'start_trial_card.dart';
 import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 /// Seans önizleme: süre seçimi (kısa / standart / uzun), uyarlama bilgisi ve
@@ -56,6 +57,9 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
 
   /// (yuva ya da hareket id, yeni hareket id; null = bugün atla)
   final List<(String, String?)> _ops = [];
+
+  /// Başlangıç ağırlığı bulunacak hareketler.
+  final _trial = StartTrialPlan();
 
   // Önizlemeden geri çıkışta artık Premium teklifi gösterilmez (UX V2 §4):
   // teklif ilk başarılı tam antrenman sonucundan sonra bir kez açılır
@@ -130,12 +134,23 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
 
   static String _dose(BuiltItem it) => it.sets > 1 ? '${it.sets} × ${dosageLabel(it.dosage)}' : dosageLabel(it.dosage);
 
+  /// Ağırlık penceresinden: bu hareket bugün yeniden denensin.
+  Future<void> _addTrial(Exercise e) async {
+    await _trial.add(context, [e]);
+    if (!mounted) return;
+    setState(() {});
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('ev.trial.added'.tr())));
+  }
+
   Future<void> _start(BuiltSession s, JourneySession? js, {required bool camera}) async {
     final nav = Navigator.of(context);
     if (!await SessionPlayerScreen.beforeStart(context, s) || !mounted) return;
+    final trials = _trial.begin(context);
     final coach = camera && await SessionPlayerScreen.wantsCoach(context, s);
     nav.pushReplacement(
-      EvPageRoute(builder: (_) => SessionPlayerScreen(session: s, coach: coach, journey: js, lowEnergy: js != null && _today.energy == Energy.low)),
+      EvPageRoute(
+        builder: (_) => SessionPlayerScreen(session: s, coach: coach, journey: js, lowEnergy: js != null && _today.energy == Energy.low, trials: trials),
+      ),
     );
   }
 
@@ -191,6 +206,8 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
     final open = !blocked;
     final kcalShown = premium || progress.kcalFreeForNext;
     final kcal = EnergyEstimate.display(EnergyEstimate.forItems(s.items, basis: context.watch<BodyProfile>().energyBasis));
+    // Düşük enerjili günde ağırlık denemesi önerilmez; hak yanmaz.
+    _trial.refresh(context, s, suggested: (e) => js?.infoFor(e.id)?.loadKg, enabled: open && !locked && _today.energy != Energy.low);
     final height = MediaQuery.sizeOf(context).height;
     final photo = (height * 0.40).clamp(250.0, 380.0);
     return EvPage(
@@ -317,6 +334,7 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                   ReadinessRow(today: _today, gear: context.watch<BodyProfile>().equipment, onChanged: (r) => setState(() => _today = r)),
                 ],
                 if (!blocked) DumbbellAskCard(exercises: s.items.map((i) => i.exercise)),
+                if (!blocked && !locked) StartTrialCard(plan: _trial, session: s, onChanged: () => setState(() {})),
                 if (!locked && withCoach) ...[const SizedBox(height: 12), _CameraLine(session: s, allowance: coachText)],
                 if (js != null && !blocked && js.notes.isNotEmpty) ...[const SizedBox(height: 10), JourneyNotesCard(notes: js.notes)],
                 // Motor önceki seanslara göre gerçekten basamak değiştirdiyse (yalnız o zaman).
@@ -351,7 +369,11 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                         trailingText: _dose(it),
                         extra:
                             k == BlockKind.main && tracksLoad(it.exercise)
-                                ? PlannedLoadChip(exercise: it.exercise, suggested: js?.infoFor(it.exercise.id)?.loadKg)
+                                ? PlannedLoadChip(
+                                  exercise: it.exercise,
+                                  suggested: js?.infoFor(it.exercise.id)?.loadKg,
+                                  onTry: locked || !_trial.canAdd(it) ? null : () => _addTrial(it.exercise),
+                                )
                                 : null,
                         trailing:
                             js == null || k != BlockKind.main

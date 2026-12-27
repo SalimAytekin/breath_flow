@@ -15,6 +15,7 @@ import '../data/body_content.dart';
 import '../domain/body_models.dart';
 import '../domain/home_weights.dart';
 import '../domain/set_tracking.dart';
+import '../domain/start_trial.dart';
 import 'dumbbell_sheet.dart';
 import 'set_entry.dart';
 
@@ -24,12 +25,21 @@ typedef LoadChoice = ({double kg, int? dumbbells});
 /// Ağırlık penceresi: düğmelerle, yazarak ya da evdeki (yoksa daha önce kullanılan)
 /// ağırlıklardan seçerek. Hareket ilk kez yapılıyorsa kısa bir seçme rehberi gösterir.
 /// Seçim yapılmadan kapatılırsa null döner.
-Future<LoadChoice?> showLoadSheet(BuildContext context, {required Exercise exercise, required String lang, double? current, int? dumbbells}) =>
+///
+/// [onTry]: bu harekette başlangıç ağırlığı denemesi başlatılabiliyorsa; pencere kapanır.
+Future<LoadChoice?> showLoadSheet(
+  BuildContext context, {
+  required Exercise exercise,
+  required String lang,
+  double? current,
+  int? dumbbells,
+  VoidCallback? onTry,
+}) =>
     showEvSheet<LoadChoice>(
       context,
       title: 'ev.load.sheetTitle'.tr(),
       subtitle: (usesBarbell(exercise) ? 'ev.load.barbell' : 'ev.load.dumbbell').tr(),
-      builder: (_) => _LoadForm(exercise: exercise, lang: lang, current: current, dumbbells: dumbbells),
+      builder: (_) => _LoadForm(exercise: exercise, lang: lang, current: current, dumbbells: dumbbells, onTry: onTry),
     );
 
 class _LoadForm extends StatefulWidget {
@@ -37,7 +47,8 @@ class _LoadForm extends StatefulWidget {
   final String lang;
   final double? current;
   final int? dumbbells;
-  const _LoadForm({required this.exercise, required this.lang, this.current, this.dumbbells});
+  final VoidCallback? onTry;
+  const _LoadForm({required this.exercise, required this.lang, this.current, this.dumbbells, this.onTry});
 
   @override
   State<_LoadForm> createState() => _LoadFormState();
@@ -100,7 +111,7 @@ class _LoadFormState extends State<_LoadForm> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_first) ...[const _LoadGuide(), const SizedBox(height: 16)],
+          if (_first) ...[_LoadGuide(trial: context.read<BodyProfile>().startTrials[widget.exercise.id], lang: widget.lang), const SizedBox(height: 16)],
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -150,6 +161,15 @@ class _LoadFormState extends State<_LoadForm> {
             const SizedBox(height: 4),
             EvTextButton('ev.load.ownTitle'.tr(), icon: Icons.fitness_center_rounded, onPressed: _editOwned),
           ],
+          if (widget.onTry != null)
+            EvTextButton(
+              (_first && widget.current == null ? 'ev.trial.find' : 'ev.trial.again').tr(),
+              icon: Icons.tune_rounded,
+              onPressed: () {
+                Navigator.of(context).pop();
+                widget.onTry!();
+              },
+            ),
         ],
       ),
     );
@@ -171,7 +191,10 @@ class _LoadFormState extends State<_LoadForm> {
 
 /// İlk kez yapılan ağırlıklı harekette: kilo nasıl seçilir.
 class _LoadGuide extends StatelessWidget {
-  const _LoadGuide();
+  /// Başlangıç denemesi yapıldıysa sonucu referans olarak yazılır.
+  final StartTrial? trial;
+  final String lang;
+  const _LoadGuide({this.trial, required this.lang});
 
   @override
   Widget build(BuildContext context) => DecoratedBox(
@@ -186,6 +209,10 @@ class _LoadGuide extends StatelessWidget {
             const SizedBox(height: 5),
             Text(t.tr(), style: GlassType.body.copyWith(height: 1.35)),
           ],
+          if (trial?.kg case final kg?) ...[
+            const SizedBox(height: 8),
+            Text('ev.trial.reference'.tr(args: [kgLabel(kg, lang)]), style: GlassType.strong(15).copyWith(height: 1.35)),
+          ],
         ],
       ),
     ),
@@ -199,7 +226,10 @@ class PlannedLoadChip extends StatelessWidget {
 
   /// Kişisel planın bugün için önerdiği kilo.
   final double? suggested;
-  const PlannedLoadChip({super.key, required this.exercise, this.suggested});
+
+  /// Pencereden bugünkü denemelere eklenebiliyorsa.
+  final VoidCallback? onTry;
+  const PlannedLoadChip({super.key, required this.exercise, this.suggested, this.onTry});
 
   @override
   Widget build(BuildContext context) {
@@ -212,7 +242,7 @@ class PlannedLoadChip extends StatelessWidget {
       small: true,
       onTap: () async {
         final profile = context.read<BodyProfile>();
-        final v = await showLoadSheet(context, exercise: exercise, lang: lang, current: load.kg, dumbbells: load.dumbbells);
+        final v = await showLoadSheet(context, exercise: exercise, lang: lang, current: load.kg, dumbbells: load.dumbbells, onTry: onTry);
         if (v != null) await profile.planLoad(exercise.id, v.kg, dumbbells: v.dumbbells);
       },
     );

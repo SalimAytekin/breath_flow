@@ -39,9 +39,11 @@ Future<PauseAction?> showPausePanel(
   bool canSwap = false,
   List<EaseOption> ease = const [],
   String? note,
+  String? skipLabel,
+  bool canSkip = true,
 }) => _showPanel(
   context,
-  (_) => _PausePanel(exercise: exercise, detail: detail, endNote: endNote, canEase: canEase, canSwap: canSwap, ease: ease, note: note),
+  (_) => _PausePanel(exercise: exercise, detail: detail, endNote: endNote, canEase: canEase, canSwap: canSwap, ease: ease, note: note, skipLabel: skipLabel, canSkip: canSkip),
   // Antrenman yalnız açık "Devam et" ile sürer: dışarı dokunmak paneli kapatmaz.
   dismissible: false,
 );
@@ -102,7 +104,21 @@ class _PausePanel extends StatefulWidget {
 
   /// Antrenman neden durdu (kendiliğinden durduysa).
   final String? note;
-  const _PausePanel({required this.exercise, required this.detail, required this.endNote, required this.canEase, required this.canSwap, this.ease = const [], this.note});
+
+  /// Atlanan şey hareketin kendisi değilse adı (deneme seti).
+  final String? skipLabel;
+  final bool canSkip;
+  const _PausePanel({
+    required this.exercise,
+    required this.detail,
+    required this.endNote,
+    required this.canEase,
+    required this.canSwap,
+    this.ease = const [],
+    this.note,
+    this.skipLabel,
+    this.canSkip = true,
+  });
 
   @override
   State<_PausePanel> createState() => _PausePanelState();
@@ -182,7 +198,7 @@ class _PausePanelState extends State<_PausePanel> {
       else if (widget.canEase)
         (Icons.south_rounded, 'ev.player.tooHard'.tr(), () => _pick(PauseAction.easier)),
       if (widget.canSwap) (Icons.swap_horiz_rounded, 'ev.swap.title'.tr(), () => _pick(PauseAction.swap)),
-      (Icons.skip_next_rounded, 'ev.player.skipExercise'.tr(), () => _pick(PauseAction.skipItem)),
+      if (widget.canSkip) (Icons.skip_next_rounded, widget.skipLabel ?? 'ev.player.skipExercise'.tr(), () => _pick(PauseAction.skipItem)),
     ];
     return Column(
       mainAxisSize: MainAxisSize.min,

@@ -60,7 +60,11 @@ class SessionCoachView extends StatelessWidget {
   static const placeSeconds = 5;
 
   bool get _isWork => player.phase == PlayerPhase.work;
-  bool get _resting => player.phase == PlayerPhase.rest && !player.restIsSideSwitch && !player.waitingForCoach && player.remaining > placeSeconds;
+  bool get _resting =>
+      (player.phase == PlayerPhase.rest || (player.trialing && player.phase == PlayerPhase.ready)) &&
+      !player.restIsSideSwitch &&
+      !player.waitingForCoach &&
+      (player.remaining > placeSeconds || player.needsTrialLoad);
   CoachState get _state => coach.paused || player.paused ? CoachState.paused : (coach.output?.state ?? CoachState.searching);
 
   /// Takip durumunun söylendiği anlar.
@@ -183,7 +187,7 @@ class SessionCoachView extends StatelessWidget {
         Expanded(
           child: FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text('ev.player.step'.tr(args: ['${player.itemIndex + 1}', '${player.items.length}']), style: GlassType.strong(16)),
+            child: Text(playerStepLine(player), style: GlassType.strong(16)),
           ),
         ),
         icon(Icons.cameraswitch_rounded, 'ev.live.switchCamera'.tr(), onSwitchCamera),
