@@ -15,6 +15,10 @@ class BuiltItem {
   /// asıl hareket.
   final Exercise? adaptedFrom;
 
+  /// "Zor geldi" ile hedef azaltıldıysa asıl hedef; kayıt ona göre yazılır, azaltılmış
+  /// hedefi tamamlamak ilerleme sayılmaz.
+  final int? fullAmount;
+
   const BuiltItem({
     required this.exercise,
     required this.block,
@@ -22,15 +26,20 @@ class BuiltItem {
     required this.dosage,
     required this.restSeconds,
     this.adaptedFrom,
+    this.fullAmount,
   });
 
-  BuiltItem copyWith({Exercise? exercise, Dosage? dosage, Exercise? adaptedFrom}) => BuiltItem(
+  /// Setin planlanan hedefi (azaltılmamış).
+  int get plannedAmount => fullAmount ?? dosage.amount;
+
+  BuiltItem copyWith({Exercise? exercise, Dosage? dosage, Exercise? adaptedFrom, int? fullAmount}) => BuiltItem(
         exercise: exercise ?? this.exercise,
         block: block,
         sets: sets,
         dosage: dosage ?? this.dosage,
         restSeconds: restSeconds,
         adaptedFrom: adaptedFrom ?? this.adaptedFrom,
+        fullAmount: fullAmount ?? (exercise == null ? this.fullAmount : null),
       );
 }
 

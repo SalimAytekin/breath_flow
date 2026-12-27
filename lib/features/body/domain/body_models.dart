@@ -112,10 +112,9 @@ class Dosage {
     );
   }
 
-  Dosage scaled(double factor) {
-    final v = (amount * factor).round();
-    return Dosage(type: type, amount: v < 1 ? 1 : v, perSide: perSide, secondsPerRep: secondsPerRep, style: style);
-  }
+  Dosage scaled(double factor) => withAmount((amount * factor).round());
+
+  Dosage withAmount(int v) => Dosage(type: type, amount: v < 1 ? 1 : v, perSide: perSide, secondsPerRep: secondsPerRep, style: style);
 
   /// Tek setin yaklaşık çalışma süresi (saniye).
   int get workSeconds {
@@ -158,6 +157,9 @@ class Exercise {
 
   /// Her tekrarda taraf değişir (ör. ölü böcek): iki taraf tek sette, sırayla yapılır.
   final bool alternates;
+
+  /// Dambıllı hareket kaç dambılla yapılır (1 ya da 2).
+  final int dumbbells;
   final LTextList steps;
   final LText cue;
   final LText feel;
@@ -218,6 +220,7 @@ class Exercise {
     required this.level,
     required this.dosage,
     this.alternates = false,
+    this.dumbbells = 2,
     required this.steps,
     required this.cue,
     required this.feel,
@@ -264,6 +267,7 @@ class Exercise {
       level: (j['level'] as num?)?.toInt() ?? 1,
       dosage: Dosage.fromJson(j['dosage']),
       alternates: (j['dosage'] as Map)['alternate'] == true,
+      dumbbells: j['dumbbells'] == 1 ? 1 : 2,
       steps: LTextList.fromJson(j['steps']),
       cue: LText.fromJson(j['cue']),
       feel: LText.fromJson(j['feel']),

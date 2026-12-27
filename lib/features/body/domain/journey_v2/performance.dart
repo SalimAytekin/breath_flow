@@ -8,12 +8,10 @@ library;
 import '../body_models.dart' show RepStyle;
 import '../set_tracking.dart';
 
+export '../set_tracking.dart' show PerfSource;
+
 /// Hareketin ne kadar zor geldiği (seans sonu ya da hareket bazlı).
 enum ItemEffort { easy, right, hard }
-
-/// Tekrarın nereden geldiği: kendi bildirimi, tempo sayımı ya da kamera.
-/// Kamera yalnızca doğrulanmış (validated) harekette karar verisi olur.
-enum PerfSource { self, tempo, camera }
 
 T? _byName<T extends Enum>(List<T> values, Object? name) {
   for (final v in values) {
@@ -92,22 +90,30 @@ class ExerciseLog {
     this.discomfort = false,
   });
 
-  /// Planın ne kadarı yapıldı (0..1+).
+  /// En az bir setin tekrarı bilinmiyor: ilerleme ya da gerileme kararı bu kayıttan çıkmaz.
+  bool get unverified => sets.any((s) => !s.verified);
+
+  /// Planın ne kadarı yapıldı (0..1+). Tekrar bilinmiyorsa yalnız set sayısına bakılır.
   double get completion {
     if (setsPlanned <= 0 || target <= 0) return skipped ? 0 : 1;
+    if (unverified) return setsDone / setsPlanned;
     return (setsDone * done) / (setsPlanned * target);
   }
 
   /// Gerçekten yapılan tekrar biliniyor ve hedefin üstünde.
   bool get exceeded => sets.isNotEmpty && !timed && fullyDone && done > target;
 
-  bool get fullyDone => !skipped && setsDone >= setsPlanned && done >= target;
+  bool get fullyDone => !skipped && !unverified && setsDone >= setsPlanned && done >= target;
 
   /// Setler elle düzeltilince ortalama ve ağırlık yeniden hesaplanır.
   ExerciseLog withSets(List<SetResult> v) => copyWith(sets: v, done: timed ? done : averageOf(v), loadKg: mainLoad(v));
 
   /// Set başına ortalama, aşağı yuvarlanır (eksik tekrar tamamlanmış sayılmaz).
-  static int averageOf(List<SetResult> v) => v.isEmpty ? 0 : v.fold<int>(0, (s, x) => s + x.amount) ~/ v.length;
+  /// Tekrarı bilinmeyen setler sayılmaz.
+  static int averageOf(List<SetResult> v) {
+    final known = v.where((s) => s.verified);
+    return known.isEmpty ? 0 : known.fold<int>(0, (s, x) => s + x.amount) ~/ known.length;
+  }
 
   ExerciseLog copyWith({ItemEffort? effort, double? loadKg, bool? discomfort, int? done, int? setsDone, List<SetResult>? sets, int? index}) => ExerciseLog(
         exerciseId: exerciseId,
@@ -146,6 +152,11 @@ class ExerciseLog {
         if (sets.isNotEmpty) 'r': [for (final s in sets) s.amount],
         // Ağırlık bütün setlerde aynıysa yalnız 'kg' yazılır.
         if (sets.any((s) => s.kg != loadKg)) 'ks': [for (final s in sets) s.kg],
+        // Dambıl sayısı da öyle: hepsinde aynıysa 'db', değilse set set 'dbs'.
+        if (sets.any((s) => s.dumbbells != null))
+          if (sets.every((s) => s.dumbbells == sets.first.dumbbells)) 'db': sets.first.dumbbells else 'dbs': [for (final s in sets) s.dumbbells],
+        // Tekrarın kaynağı, set başına bir harf ([_sourceCodes]).
+        if (sets.any((s) => s.source != null)) 'rs': sets.map((s) => _sourceCodes[s.source] ?? '-').join(),
         if (offPlan) 'op': true,
         if (style != RepStyle.normal) 'st': style.name,
         if (effort != null) 'e': effort!.name,
@@ -156,13 +167,30 @@ class ExerciseLog {
         if (withSensitive && discomfort) 'dc': true,
       };
 
+  static const _sourceCodes = {
+    PerfSource.self: 's',
+    PerfSource.tempo: 't',
+    PerfSource.camera: 'c',
+    PerfSource.corrected: 'e',
+    PerfSource.unverified: 'u',
+  };
+
   static ExerciseLog? fromJson(Map<String, dynamic> j) {
     final at = j['at'] is String ? DateTime.tryParse(j['at'] as String) : null;
     final id = j['ex'];
     if (at == null || id is! String) return null;
     int n(Object? v) => v is num ? v.toInt() : 0;
     final kg = (j['kg'] as num?)?.toDouble();
-    final r = j['r'] is List ? j['r'] as List : const [], ks = j['ks'];
+    final r = j['r'] is List ? j['r'] as List : const [], ks = j['ks'], dbs = j['dbs'], rs = j['rs'];
+    int? count(Object? v) => v == 1 || v == 2 ? v as int : null;
+    PerfSource? source(int i) {
+      if (rs is! String || i >= rs.length) return null;
+      for (final e in _sourceCodes.entries) {
+        if (e.value == rs[i]) return e.key;
+      }
+      return null;
+    }
+
     return ExerciseLog(
       exerciseId: id,
       family: j['fam'] as String?,
@@ -176,7 +204,12 @@ class ExerciseLog {
       loadKg: kg,
       sets: [
         for (var i = 0; i < r.length; i++)
-          SetResult(n(r[i]), kg: ks is List ? (i < ks.length && ks[i] is num ? (ks[i] as num).toDouble() : null) : kg),
+          SetResult(
+            n(r[i]),
+            kg: ks is List ? (i < ks.length && ks[i] is num ? (ks[i] as num).toDouble() : null) : kg,
+            dumbbells: dbs is List ? (i < dbs.length ? count(dbs[i]) : null) : count(j['db']),
+            source: source(i),
+          ),
       ],
       offPlan: j['op'] == true,
       style: _byName(RepStyle.values, j['st']) ?? RepStyle.normal,

@@ -6,9 +6,12 @@
 library;
 
 import '../body_models.dart';
+import '../set_tracking.dart' show nextDumbbell, prevDumbbell;
 import 'clinical_rules.dart';
 import 'families.dart';
 import 'performance.dart';
+
+export '../set_tracking.dart' show nextDumbbell, prevDumbbell;
 
 enum LoadAdvice { none, same, heavier, lighter }
 
@@ -118,11 +121,12 @@ int repsForJump(Exercise e, double kg, double next, int lo) {
 ///
 /// Kişinin hedefi yalnız kendi performansıyla değişir: hafif hafta, süreye
 /// sığmayan gün ya da kısa bir ara hedefi geriye almaz, kaldığı yerden sürer.
+/// Tekrarı doğrulanmamış set içeren kayıt da hedefi değiştirmez.
 /// [rangeOf] hareketin bugünkü tekrar/süre aralığı, [roomOf] önündeki seçenekler.
 FamilyState familyState(String family, List<ExerciseLog> logs, Map<String, Exercise> ex,
     (int, int) Function(Exercise e, RepStyle style, int? reach) rangeOf,
     [Headroom Function(Exercise e, double? load, bool noHeavier)? roomOf]) {
-  final rel = [for (final l in logs) if (l.family == family && !l.skipped && !l.lowEnergy && ex[l.exerciseId] != null) l];
+  final rel = [for (final l in logs) if (l.family == family && !l.skipped && !l.lowEnergy && (!l.unverified || l.discomfort) && ex[l.exerciseId] != null) l];
   if (rel.isEmpty) return FamilyState.fresh(family);
   final last = rel.last;
   final cur = ex[last.exerciseId]!;
@@ -268,10 +272,6 @@ Map<String, int> recentDiscomfort(List<ExerciseLog> logs, DateTime now, {int day
   return out;
 }
 
-/// Evdeki bir sonraki / bir önceki dambıl; liste boşsa ya da yoksa null.
-double? nextDumbbell(List<double> have, double kg) => have.where((x) => x > kg + 0.01).fold<double?>(null, (m, x) => m == null || x < m ? x : m);
-double? prevDumbbell(List<double> have, double kg) => have.where((x) => x < kg - 0.01).fold<double?>(null, (m, x) => m == null || x > m ? x : m);
-
 /// Önerilen yük: son kullanılan ağırlık ve tavsiyeye göre (K-33). [dumbbells] evdeki
 /// dambıllar; bilinmiyorsa yeni bir kg uydurulmaz: "bir üst ağırlığı dene" denir.
 /// Halterde güvenli küçük artış (+2,5 kg, ≤%10) önerilir.
@@ -291,10 +291,11 @@ double? suggestedLoad(Exercise e, FamilyState s, [List<double> dumbbells = const
 
 /// Bir hafif ağırlık: evdeki bir önceki dambıl; halterde −2,5 kg. Yoksa ya da
 /// bilinmiyorsa null.
-double? lighterLoad(Exercise e, FamilyState s, [List<double> dumbbells = const []]) {
-  final last = s.lastLoad;
-  if (last == null) return null;
-  if (!e.equipment.contains(Equipment.barbell)) return prevDumbbell(dumbbells, last);
+double? lighterLoad(Exercise e, FamilyState s, [List<double> dumbbells = const []]) =>
+    s.lastLoad == null ? null : lighterThan(e, s.lastLoad!, dumbbells);
+
+double? lighterThan(Exercise e, double kg, [List<double> dumbbells = const []]) {
+  if (!e.equipment.contains(Equipment.barbell)) return prevDumbbell(dumbbells, kg);
   const inc = ClinicalRules.barbellIncrementKg;
-  return last > 4 * inc ? last - inc : null;
+  return kg > 4 * inc ? kg - inc : null;
 }
