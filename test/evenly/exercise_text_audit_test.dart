@@ -32,7 +32,7 @@ void main() {
     ];
     expect(
       sha256.convert(utf8.encode(jsonEncode(rest))).toString(),
-      '07ce5e60b12f52c22178e9381a8a6417b709e77e18dea8e79248ffb86f18cfbd',
+      '4b91dba381b25448754bf57577e21ce7494c7a1aa45bb32a2bb2da88eb8640ed',
       reason: 'Kimlik, yabancı ad, doz, seviye ya da ilişki değişti. Bilerek değiştirdiysen özeti güncelle.',
     );
   });

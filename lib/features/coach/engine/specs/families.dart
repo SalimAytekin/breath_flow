@@ -973,7 +973,8 @@ abstract final class CoachFamilies {
       squat('dumbbell_sumo_squat', target: 122),
       squat('jump_squat', target: 125, faults: false, minRepMs: 250, filterMs: 40),
       // Yukarıda kalmak hata değil, kolay seçenek: "biraz daha in" uyarısı yok.
-      // Sayılan en yüksek duruş 125°; 150° yalnız test sürümünde ([trial]).
+      // Kart yukarıda kalmaya izin verir ama 125°'nin üstü sayılmıyor, 150° ([trial])
+      // telefonda doğrulanmadı: o zamana kadar normal sürümde süre sayacıyla yapılır.
       hold('wall_sit', fn: kneeNear, min: 70, max: 125, getIn: 'guide.wallSit'),
       // lunge
       lunge('split_squat'),

@@ -75,8 +75,8 @@ void main() {
     }
   });
 
-  test('doğrulanmamış beş hareket yalnız test sürümünde kamerayla açılır', () {
-    const ids = {'pick_up_hinge', 'ytw_raise', 'standing_bird_dog', 'plank_to_push_up', 'dumbbell_thruster'};
+  test('doğrulanmamış altı hareket yalnız test sürümünde kamerayla açılır', () {
+    const ids = {'pick_up_hinge', 'ytw_raise', 'standing_bird_dog', 'plank_to_push_up', 'dumbbell_thruster', 'wall_sit'};
     expect(content.exerciseList.where((e) => e.camera.status == CameraStatus.inDevelopment).map((e) => e.id).toSet(), ids);
     for (final id in ids) {
       CoachTrial.debugOverride = false;
