@@ -12,6 +12,7 @@ import 'package:breathe_flow/features/body/domain/session_builder.dart';
 import 'package:breathe_flow/features/body/domain/set_tracking.dart';
 import 'package:breathe_flow/features/body/domain/start_trial.dart';
 import 'package:breathe_flow/features/body/ui/custom_session_screen.dart';
+import 'package:breathe_flow/features/body/ui/dumbbell_kind_form.dart';
 import 'package:breathe_flow/features/body/ui/load_sheet.dart';
 import 'package:breathe_flow/features/body/ui/session_player_screen.dart';
 import 'package:breathe_flow/features/body/ui/session_player_view.dart';
@@ -38,7 +39,7 @@ BuiltItem _it(String id, {int sets = 3, BlockKind block = BlockKind.main}) {
   return BuiltItem(exercise: e, block: block, sets: sets, dosage: e.dosage, restSeconds: 40);
 }
 
-SessionPlayerController _player(List<BuiltItem> items, Set<String> trials, {List<double> owned = const [4, 6, 8, 10], List<PlayerEvent>? events}) =>
+SessionPlayerController _player(List<BuiltItem> items, Set<String> trials, {List<double> owned = const [2, 4, 5, 6, 8, 10], List<PlayerEvent>? events}) =>
     SessionPlayerController(items: items, library: uxContent.exercises, trials: trials, onEvent: (e, _) => events?.add(e))..ownedLoads = owned;
 
 /// Denemeyi yapar ve soruyu cevaplar (iki taraflı harekette iki taraf).
@@ -86,30 +87,64 @@ void main() {
       }
     });
 
-    test('5+ yalnız küçük artışı önerir; büyük aralıkta aynı ağırlık kalır', () {
-      expect(_advise(_squat, [(8, TrialAnswer.easy)], [8, 10, 16]).retry, 10);
-      expect(_advise(_curl, [(4, TrialAnswer.easy)], [4, 5, 8]).retry, 5);
-      final gap = _advise(_curl, [(4, TrialAnswer.easy)], [4, 10]);
-      expect((gap.kg, gap.retry, gap.gap), (4, null, true));
+    test('5+ artışı: alt vücutta %25, üst vücutta %20, izolasyonda %15; en çok 2,5 kg', () {
+      // Sınır tam tutar, bir üstü önerilmez; "en az bir kilo" istisnası yoktur.
+      for (final (id, kg, ok, no) in const [(_squat, 8.0, 10.0, 10.5), ('dumbbell_rdl', 6.0, 7.5, 8.0), (_row, 10.0, 12.0, 12.5), (_press, 5.0, 6.0, 6.5), (_curl, 10.0, 11.5, 12.0), ('dumbbell_calf_raise', 10.0, 11.5, 12.0)]) {
+        expect(_advise(id, [(kg, TrialAnswer.easy)], [kg, ok]).retry, ok, reason: id);
+        final gap = _advise(id, [(kg, TrialAnswer.easy)], [kg, no]);
+        expect((gap.kg, gap.retry, gap.gap), (kg, null, true), reason: '$id: aynı ağırlık kalır');
+      }
+      expect(_advise(_curl, [(2, TrialAnswer.easy)], [2, 3]).retry, isNull);
+      expect(_advise(_squat, [(20, TrialAnswer.easy)], [20, 22.5]).retry, 22.5);
+      expect(_advise(_squat, [(20, TrialAnswer.easy)], [20, 24]).retry, isNull);
       final none = _advise(_curl, [(4, TrialAnswer.easy)], const []);
       expect((none.kg, none.retry, none.gap), (4, null, false));
       expect(_advise(_squat, [(8, TrialAnswer.easy), (10, TrialAnswer.easy)], [8, 10, 12]).kg, 10, reason: 'denenmemiş ağırlık önerilmez');
       for (final e in uxContent.exercises.values.where((e) => usesDumbbells(e) && !usesBarbell(e))) {
         for (var kg = 1.0; kg <= 40; kg += 0.5) {
           final up = TrialRules.heavier(e, kg, [for (var x = 0.5; x <= 60; x += 0.5) x]);
-          expect(up! - kg, inInclusiveRange(0.5, 2.51), reason: '${e.id} $kg');
+          if (up != null) expect(up - kg, lessThanOrEqualTo(kg * TrialRules.raiseShare(e) > 2.5 ? 2.5 : kg * TrialRules.raiseShare(e) + 0.01), reason: '${e.id} $kg');
         }
       }
     });
 
-    test('evdeki en hafif dambıl da ağır gelebilir', () {
-      expect(TrialRules.startKg(_ex(_curl), [2, 4, 6]), 2);
-      expect(TrialRules.startKg(_ex(_curl), [8, 12]), 8);
-      expect(TrialRules.mayBeHeavy(_ex(_curl), 8), isTrue);
-      expect(TrialRules.mayBeHeavy(_ex(_curl), 2), isFalse);
+    test('deneme referansları: yeni başlayan / düzenli çalışan, tek dambıl', () {
+      final table = {
+        (4.0, 8.0): ['goblet_squat', 'goblet_box_squat', 'dumbbell_sumo_squat', 'dumbbell_glute_bridge'],
+        (3.0, 6.0): ['dumbbell_rdl', 'dumbbell_row', 'dumbbell_floor_press', 'farmer_carry_march', 'dumbbell_suitcase_carry'],
+        (4.0, 6.0): ['dumbbell_calf_raise'],
+        (2.0, 4.0): [
+          'dumbbell_reverse_lunge', 'dumbbell_split_squat', 'dumbbell_single_leg_rdl', 'dumbbell_biceps_curl', 'hammer_curl', 'concentration_curl', //
+          'dumbbell_shoulder_press', 'dumbbell_thruster',
+        ],
+        (1.0, 2.0): ['dumbbell_lateral_raise', 'dumbbell_reverse_fly', 'dumbbell_kickback', 'dumbbell_lying_triceps_extension'],
+      };
+      for (final MapEntry(key: (first, regular), value: ids) in table.entries) {
+        for (final id in ids) {
+          expect((TrialRules.referenceKg(_ex(id)), TrialRules.referenceKg(_ex(id), trained: true)), (first, regular), reason: id);
+        }
+      }
+      expect({for (final ids in table.values) ...ids}, {for (final e in uxContent.exerciseList) if (usesDumbbells(e)) e.id}, reason: 'değeri olmayan dambıllı hareket kalmaz');
+    });
+
+    test('evdeki hepsi referanstan ağırsa hiçbiri önerilmez', () {
+      expect(TrialRules.startKg(_ex(_curl), [1, 2, 4]), 2);
+      expect(TrialRules.startKg(_ex(_curl), [1, 2, 4], trained: true), 4);
+      expect(TrialRules.startKg(_ex(_curl), [2.5, 5]), isNull);
       expect(TrialRules.startKg(_ex(_curl), const []), isNull, reason: 'evdekiler bilinmiyorsa kişi seçer');
       expect(_advise(_curl, [(8, TrialAnswer.failed)], [8, 12]).verdict, TrialVerdict.lightest);
       expect(_advise(_curl, [(8, TrialAnswer.hard)], const []).pick, isTrue);
+    });
+
+    test('thruster yalnız düzenli çalışanda ya da kişisel plan verdiyse denenir', () {
+      final e = _ex('dumbbell_thruster');
+      expect(TrialRules.suits(e, trained: false), isFalse);
+      expect(TrialRules.suits(e, trained: true), isTrue);
+      expect(TrialRules.suits(e, trained: false, planned: true), isTrue);
+      expect(TrialRules.suits(_ex('dumbbell_single_leg_rdl'), trained: false), isTrue);
+      final c = _player([_it('dumbbell_thruster')], const {});
+      expect(c.canTryNow, isFalse);
+      expect((c..trained = true).canTryNow, isTrue);
     });
 
     test('en çok iki yeni hareket; bilinen, sorulmuş, halterli ve ısınma hareketi önerilmez', () {
@@ -141,7 +176,7 @@ void main() {
         c.tick();
       }
       _try(c, TrialAnswer.easy);
-      expect(c.advice!.retry, 6);
+      expect(c.advice!.retry, 5);
       c.undoTrialAnswer();
       expect(c.advice, isNull);
       c.answerTrial(TrialAnswer.easy);
@@ -149,7 +184,7 @@ void main() {
         c.tick();
       }
       c.retryTrial();
-      expect((c.phase, c.load, c.remaining, c.attempt), (PlayerPhase.rest, 6, TrialRules.minRest - 10, 2));
+      expect((c.phase, c.load, c.remaining, c.attempt), (PlayerPhase.rest, 5, TrialRules.minRest - 10, 2));
       _try(c, TrialAnswer.right);
       expect(c.advice!.retry, isNull);
       c.acceptTrial();
@@ -166,13 +201,13 @@ void main() {
       expect((c.setsDoneAt.length, c.workSeconds, c.trialSeconds, c.completedItems), (1, warm, 5, 1), reason: 'yalnız ısınma sayılır');
       expect(_logs(c), isEmpty);
       c.startMain();
-      expect((c.phase, c.trialing, c.itemIndex, c.load, c.loadAt(2), c.loadAt(3)), (PlayerPhase.rest, false, 1, 6, 4, 8));
+      expect((c.phase, c.trialing, c.itemIndex, c.load, c.loadAt(2), c.loadAt(3)), (PlayerPhase.rest, false, 1, 5, 2, 8));
       c
         ..skip()
         ..skip();
-      expect(c.results[1]!.single.kg, 6);
-      expect(saved[_squat]!.sets.map((s) => (s.kg, s.answer)), [(4, TrialAnswer.easy), (6, TrialAnswer.right)]);
-      expect(saved[_curl]!.kg, 4);
+      expect(c.results[1]!.single.kg, 5);
+      expect(saved[_squat]!.sets.map((s) => (s.kg, s.answer)), [(4, TrialAnswer.easy), (5, TrialAnswer.right)]);
+      expect(saved[_curl]!.kg, 2);
       expect(events.where((e) => e == PlayerEvent.trialsDone), hasLength(1));
     });
 
@@ -222,20 +257,36 @@ void main() {
       expect(c.phase, PlayerPhase.work);
     });
 
-    test('en hafifi de ağırsa: daha az tekrar ya da kolay hareket', () {
-      final a = _player([_it(_squat)], {_squat}, owned: const [10]);
-      expect(a.trialMayBeHeavy, isTrue);
-      _try(a, TrialAnswer.failed);
-      final n = a.dosage.amount;
-      a.acceptTrial(fewer: true);
-      expect((a.items[0].dosage.amount, a.items[0].plannedAmount), (n - 2, n));
+    test('evdeki hepsi ağırsa: hafifi eklenir, kişi seçer, kolay harekete geçilir ya da atlanır', () {
+      SessionPlayerController open() => _player([_it(_squat), _it(_curl)], {_squat}, owned: const [10, 12]);
+      final a = open();
+      expect((a.trialTooHeavy, a.load), (true, null));
+      a
+        ..tick()
+        ..skip();
+      expect((a.phase, a.remaining), (PlayerPhase.ready, TrialRules.readySeconds), reason: 'karar verilmeden başlamaz');
+      a.ownedLoads = [3, 10, 12];
+      expect((a.trialTooHeavy, a.load), (false, 3));
 
-      final b = _player([_it(_squat), _it(_curl)], {_squat}, owned: const [10]);
+      final b = open()..setLoad(10);
+      expect((b.trialTooHeavy, b.trialMayBeHeavy), (false, true));
       _try(b, TrialAnswer.failed);
-      final easier = b.easierOption!;
-      b.easierTrial();
-      expect(b.items[0].exercise.id, easier.id);
-      expect(b.reviewItems.map((i) => b.items[i].exercise.id), [_curl]);
+      final n = b.dosage.amount;
+      expect(b.advice!.verdict, TrialVerdict.lightest);
+      b.acceptTrial(fewer: true);
+      expect((b.items[0].dosage.amount, b.items[0].plannedAmount), (n - 2, n));
+
+      final c = open(), easier = c.easierOption!;
+      c.easierTrial();
+      expect((c.items[0].exercise.id, c.trialing, c.trialResults.length), (easier.id, false, 0));
+
+      final d = open()..skipTrial();
+      expect((d.trialing, d.load, d.trialResults.length), (false, null, 0));
+    });
+
+    test('geçmişi olan harekette referans tablosu kullanılmaz', () {
+      final c = _player([_it(_curl)], {_curl}, owned: const [10, 12])..lastTime = (e) => _log(e.id, 12);
+      expect((c.load, c.trialTooHeavy, c.trialMayBeHeavy), (12, false, false));
     });
 
     test('denemede ağrı: hareket çıkar, sonucu kullanılmaz, diğer denemeye geçilir', () {
@@ -334,7 +385,7 @@ void main() {
   group('ekran', () {
     late BodyProfile profile;
     late BodyProgress progress;
-    void fresh({List<double>? owned = const [4, 6, 8, 10]}) {
+    void fresh({List<double>? owned = const [1, 2, 3, 4, 5, 6, 8, 10]}) {
       ResumeStore.instance.debugReset();
       profile = BodyProfile()
         ..goals = [Goal.buildMuscle]
@@ -487,6 +538,34 @@ void main() {
       await close(t);
     });
 
+    testWidgets('evdeki hepsi ağırsa hiçbiri önerilmez; daha hafifi eklenince deneme sürer', (t) async {
+      fresh(owned: const [8, 10]);
+      await open(t, SessionPlayerScreen(session: BuiltSession(title: const LText({'tr': 'a'}), items: [_it(_squat), _it(_curl)]), trials: const {_squat}));
+      final c = player(t);
+      expect(find.text('ev.trial.tooHeavySub'.tr(args: ['4\u00A0kg', '8\u00A0kg'])), findsOneWidget);
+      expect(find.text('ev.player.easeMove'.tr(args: [c.easierOption!.name.of('tr')])), findsOneWidget);
+      expect(find.text('ev.trial.skip'.tr()).hitTestable(), findsOneWidget);
+      await tap(t, find.text('ev.trial.addLighter'.tr()));
+      await tap(t, find.descendant(of: find.byType(DumbbellKindForm), matching: find.text('4 kg')));
+      await tap(t, find.text('ev.common.save'.tr()));
+      expect(profile.dumbbells, contains(4));
+      expect((c.load, c.trialTooHeavy), (4, false));
+      expect(find.byType(TrialView), findsNothing);
+      await close(t);
+    });
+
+    testWidgets('evdeki hepsi ağırsa kişi yine kendi ağırlığını seçebilir', (t) async {
+      fresh(owned: const [8, 10]);
+      await open(t, SessionPlayerScreen(session: BuiltSession(title: const LText({'tr': 'a'}), items: [_it(_squat), _it(_curl)]), trials: const {_squat}));
+      await tap(t, find.text('ev.trial.pickOwn'.tr()));
+      await t.enterText(find.byType(TextField), '8');
+      await t.pump();
+      await tap(t, find.text('ev.common.save'.tr()));
+      expect(player(t).load, 8);
+      expect(find.text('ev.trial.heavyHint'.tr()), findsOneWidget);
+      await close(t);
+    });
+
     for (final locale in const [Locale('tr', 'TR'), Locale('en', 'US'), Locale('de', 'DE'), Locale('es', 'ES')]) {
       testWidgets('küçük ekranda taşma yok: ${locale.languageCode}', (t) async {
         for (final (size, text) in const [(Size(320, 640), 1.5), (Size(320, 640), 1.0), (Size(360, 640), 1.3), (Size(412, 915), 1.0)]) {
@@ -500,13 +579,18 @@ void main() {
           expect(t.takeException(), isNull, reason: '$where eklendi');
           await close(t);
 
-          for (final (owned, a) in const [([4.0, 6.0], TrialAnswer.easy), ([4.0, 20.0], TrialAnswer.easy), ([10.0], TrialAnswer.failed), (<double>[], TrialAnswer.hard)]) {
+          for (final (owned, a) in const [([4.0, 5.0], TrialAnswer.easy), ([4.0, 20.0], TrialAnswer.easy), ([10.0], TrialAnswer.failed), (<double>[], TrialAnswer.hard)]) {
             fresh(owned: owned);
             final items = [_it(_squat), _it(_row), _it('dumbbell_lying_triceps_extension')];
             await open(t, SessionPlayerScreen(session: BuiltSession(title: const LText({'tr': 'a'}), items: items), trials: const {_squat}), size: size, locale: locale, text: text);
             final c = player(t);
             expect(t.takeException(), isNull, reason: '$where hazırlık');
             if (owned.isEmpty) c.setLoad(6);
+            if (c.trialTooHeavy) {
+              expect(find.text('ev.trial.addLighter'.tr()), findsOneWidget);
+              expect(find.text('ev.trial.skip'.tr()).hitTestable(), findsOneWidget, reason: where);
+              c.setLoad(10);
+            }
             c
               ..skip()
               ..skip();

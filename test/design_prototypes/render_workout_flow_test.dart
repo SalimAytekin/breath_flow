@@ -616,38 +616,39 @@ void main() {
     await _open(t, const CustomSessionScreen(firstExerciseId: 'dumbbell_biceps_curl'), f: await gear(t, have: [4, 6]), premium: true);
     await _tick(t, 1);
   });
-  shot('5d_hazir', (t) => trial(t, [4, 6, 8, 10]));
+  shot('5d_hazir', (t) => trial(t, [3, 4, 5, 6, 8]));
   shot('5d_hazir_secilmedi', (t) => trial(t, const []));
   shot('5d_hazir_agir', (t) => trial(t, [8, 12]));
   shot('5d_set', (t) async {
-    await trial(t, [4, 6, 8, 10]);
+    await trial(t, [3, 4, 5, 6, 8]);
     await _tap(t, 'ev.player.startNow');
     await _tick(t, 10);
   });
   shot('5d_soru', (t) async {
-    await trial(t, [4, 6, 8, 10]);
+    await trial(t, [3, 4, 5, 6, 8]);
     await tried(t, null);
   });
   for (final (name, have, a) in const [
     ('uygun', [4.0, 6.0, 8.0], TrialAnswer.right),
-    ('hafif', [4.0, 6.0, 8.0], TrialAnswer.easy),
+    ('hafif', [4.0, 5.0, 8.0], TrialAnswer.easy),
     ('fark', [4.0, 10.0], TrialAnswer.easy),
     ('agir', [2.0, 4.0, 6.0], TrialAnswer.hard),
     ('en_hafif', [8.0, 12.0], TrialAnswer.failed),
   ]) {
     shot('5d_sonuc_$name', (t) async {
       await trial(t, have);
+      if (playing(t).trialTooHeavy) playing(t).setLoad(have.first);
       await tried(t, a);
     });
   }
   shot('5d_ek_deneme', (t) async {
-    await trial(t, [4, 6, 8, 10]);
+    await trial(t, [3, 4, 5, 6, 8]);
     await tried(t, TrialAnswer.easy);
     playing(t).retryTrial();
     await _tick(t, 2);
   });
   shot('5d_agirliklar', (t) async {
-    await trial(t, [4, 6, 8, 10]);
+    await trial(t, [3, 4, 5, 6, 8]);
     await tried(t, TrialAnswer.right);
     playing(t).acceptTrial();
     await _tick(t, 1);
@@ -661,7 +662,7 @@ void main() {
     await _tick(t, 1);
   });
   shot('5d_duraklat', wholeScreen: true, (t) async {
-    await trial(t, [4, 6, 8, 10]);
+    await trial(t, [3, 4, 5, 6, 8]);
     await t.tap(find.byKey(const ValueKey('player-pause')));
     await _tick(t, 1);
   });
