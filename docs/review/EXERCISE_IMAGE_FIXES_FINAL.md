@@ -7,6 +7,7 @@ Tarih: 23 Aralık 2026 · dal `feat/journey` · 134 hareketin bütün kareleri i
 - `dumbbell_row` listeden çıktı: görseli birleşen karttan geldi ve metne uyuyor.
 - `seated_towel_row` orta önceliğe eklendi: metin dizleri hafif bükük istiyor, görselde bacaklar düz.
 - Metni “sandalyeyi duvara daya” diyen yedi hareketin hiçbirinde duvar görünmüyor: `bulgarian_split_squat`, `box_squat`, `sit_to_stand`, `incline_push_up`, `decline_push_up`, `incline_plank`, `incline_mountain_climber`. Hareketin kendisi doğru; hepsi düşük öncelikte.
+- `wall_sit` düşük önceliğe eklendi: görselde eller uyluğun üstünde.
 - `upper_trap_stretch` metni değişti: el artık başa konmuyor. İstek metni buna göre düzeltildi.
 - `side_plank` kareleri iki ayrı varyasyon: ilki düz bacak ve kalça yukarıda, ikincisi bükük diz ve kalça yerde. Yeni Side Plank kartına **taşınmaz**.
 
@@ -16,8 +17,8 @@ Tarih: 23 Aralık 2026 · dal `feat/journey` · 134 hareketin bütün kareleri i
 |---|---|---|
 | Kritik | 6 | Yanlış hareketi ya da varyasyonu gösteriyor; yayından önce yenilenmeli |
 | Orta | 19 | Hareket anlaşılıyor ama metinle ya da ekipmanla uyuşmuyor; yenilenmeli |
-| Düşük | 30 | Hareket doğru; görünüş ya da kurulum ayrıntısı eksik. Yenilemek şart değil |
-| Sorunsuz | 76 | – |
+| Düşük | 31 | Hareket doğru; görünüş ya da kurulum ayrıntısı eksik. Yenilemek şart değil |
+| Sorunsuz | 75 | – |
 
 Yenilenecek toplam: **25 hareket, 55 kare.** Dosyalar `assets/evenly/exercises/` klasöründedir.
 
@@ -602,13 +603,14 @@ Frame 1: Sitting comfortably upright on a chair, hands resting on the thighs, sh
 Anatomically correct hands, feet and joints. No text, logos, arrows or extra objects.
 ```
 
-## Düşük öncelik (30)
+## Düşük öncelik (31)
 
 Hareket doğru anlaşılıyor. Yenilenirse bir sonraki görsel turunda birlikte yapılabilir.
 
 | Hareket | Not |
 |---|---|
 | `bulgarian_split_squat`, `box_squat`, `decline_push_up`, `incline_plank`, `incline_mountain_climber` | Metin sandalyeyi duvara dayatıyor, görselde duvar yok. Aynı eksik aşağıdaki `incline_push_up` ve `sit_to_stand` için de geçerli. |
+| `wall_sit` | Eller uyluğun üstünde duruyor; metin elleri uyluğa bastırmamayı söylüyor. |
 | `burpee`, `step_back_burpee` | Ayakta karesi solda, diğer kareler sağda; kişi yatayda yer değiştiriyor. Bir karede kıyafet farklı. |
 | `incline_push_up` | Sandalye kahverengi; öteki hareketlerde siyah ya da gri. |
 | `side_lunge` | Başlangıçta ayaklar metindekinden geniş. |
