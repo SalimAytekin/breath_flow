@@ -69,7 +69,7 @@ E06 · Deneyimli koşucu, kondisyon + kas, sessiz, 30 dk × 5
   #12
     Üst vücut (göğüs, sırt ve kollar) · hf 3 gün 2
     ısınma: neck_rotation(L1 1x6tk/t r5), skater_step(L1 1x30sn r5)
-    ana: dumbbell_floor_press(L2 4x12tk r30), ytw_raise(L2 4x7tk r30), dumbbell_shoulder_press(L2 4x12tk r30), shoulder_tap(L2 4x12tk/t r30), dumbbell_row(L1 4x12tk/t r30)
+    ana: dumbbell_floor_press(L2 4x13tk r30), ytw_raise(L2 4x5tk r30), dumbbell_shoulder_press(L2 4x13tk r30), shoulder_tap(L2 4x13tk/t r30), dumbbell_row(L1 4x13tk/t r30)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 31.4 dk
   #13
@@ -81,9 +81,9 @@ E06 · Deneyimli koşucu, kondisyon + kas, sessiz, 30 dk × 5
   #14
     Tüm vücut · hf 3 gün 4
     ısınma: hip_circles(L1 1x8tk/t r5), step_jack(L1 1x40sn r5)
-    ana: goblet_squat(L2 4x13tk r30), push_up(L2 4x13tk r30), dumbbell_glute_bridge(L1 4x16tk r30), ytw_raise(L2 4x8tk r30), leg_raise(L2 4x13tk r30)
+    ana: goblet_squat(L2 4x13tk r30), push_up(L2 4x13tk r30), dumbbell_glute_bridge(L1 4x16tk r30), ytw_raise(L2 4x5tk r30), leg_raise(L2 4x13tk r30)
     soğuma: side_bend_stretch(L1 1x20sn/t r5)
-    süre ≈ 28.7 dk
+    süre ≈ 26.9 dk
   #15
     Aktif toparlanma · hf 3 gün 5
     ısınma: hip_hinge_drill(L1 1x10tk r5)
@@ -99,9 +99,9 @@ E06 · Deneyimli koşucu, kondisyon + kas, sessiz, 30 dk × 5
   #17
     Üst vücut (göğüs, sırt ve kollar) · hf 4 gün 2 · TOPARLANMA
     ısınma: neck_rotation(L1 1x6tk/t r5), skater_step(L1 1x30sn r5)
-    ana: dumbbell_floor_press(L2 2x11tk r30), ytw_raise(L2 2x6tk r30), dumbbell_shoulder_press(L2 2x11tk r30), shoulder_tap(L2 2x11tk/t r30), dumbbell_row(L1 2x11tk/t r30), leg_raise(L2 2x11tk r30), step_back_burpee(L2 2x8tk r30)
+    ana: dumbbell_floor_press(L2 2x11tk r30), ytw_raise(L2 2x4tk r30), dumbbell_shoulder_press(L2 2x11tk r30), shoulder_tap(L2 2x11tk/t r30), dumbbell_row(L1 2x11tk/t r30), leg_raise(L2 2x11tk r30), step_back_burpee(L2 2x8tk r30)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
-    süre ≈ 21.1 dk
+    süre ≈ 20.5 dk
   #18
     Kondisyon + core · hf 4 gün 3 · TOPARLANMA
     ısınma: chin_tuck(L1 1x10tk r5), standing_knee_drive(L1 1x30sn/t r5)
@@ -111,9 +111,9 @@ E06 · Deneyimli koşucu, kondisyon + kas, sessiz, 30 dk × 5
   #19
     Tüm vücut · hf 4 gün 4 · TOPARLANMA
     ısınma: hip_circles(L1 1x8tk/t r5), step_jack(L1 1x40sn r5)
-    ana: goblet_squat(L2 2x11tk r30), push_up(L2 2x11tk r30), dumbbell_glute_bridge(L1 2x13tk r30), ytw_raise(L2 2x6tk r30), leg_raise(L2 2x11tk r30), plank(L2 2x32sn r30), step_back_burpee(L2 2x8tk r30)
+    ana: goblet_squat(L2 2x11tk r30), push_up(L2 2x11tk r30), dumbbell_glute_bridge(L1 2x13tk r30), ytw_raise(L2 2x4tk r30), leg_raise(L2 2x11tk r30), plank(L2 2x32sn r30), step_back_burpee(L2 2x8tk r30)
     soğuma: side_bend_stretch(L1 1x20sn/t r5)
-    süre ≈ 19.1 dk
+    süre ≈ 18.5 dk
   #20
     Aktif toparlanma · hf 4 gün 5 · TOPARLANMA
     ısınma: hip_hinge_drill(L1 1x10tk r5)
