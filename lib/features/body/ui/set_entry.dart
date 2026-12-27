@@ -7,6 +7,7 @@ import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../domain/body_models.dart';
+import '../domain/exercise_goal.dart' show MoveTip;
 import '../domain/journey_v2/performance.dart';
 import '../domain/set_tracking.dart';
 import '../domain/strength.dart';
@@ -18,6 +19,9 @@ import 'load_sheet.dart';
 /// "10 kg", "7,5 kg": ondalık yalnız gerektiğinde yazılır.
 String kgLabel(double kg, String lang) => '${kgNumber(kg, lang)} kg';
 String kgNumber(double kg, String lang) => NumberFormat('0.##', lang).format(kg);
+
+/// Tek satırlık tavsiye: "Bugün 12 kg ile dene", "İstersen 11 tekrar dene".
+String moveTipText(MoveTip t, String lang) => 'ev.load.${t.key}'.tr(args: [if (t.kg != null) kgLabel(t.kg!, lang), if (t.reps != null) '${t.reps}']);
 
 String _bare(String key) => key.tr(args: ['']).trim();
 

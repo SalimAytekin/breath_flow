@@ -183,15 +183,27 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   /// Motorun ağırlık tavsiyesi hareketten önce söylenir. Önerilen kilo belliyse
   /// (halter ya da evdeki dambıllar) "Bugün 12 kg ile dene" ('tryKg') denir; kişi
   /// başka ağırlık seçtiyse söylenmez.
-  String? _loadAdvice(Exercise e) {
+  MoveTip? _loadAdvice(Exercise e) {
+    // Kendi seansında ağırlık kişinindir: öneri yalnız söylenir, uygulanmaz.
+    if (widget.journey == null && _program == null) {
+      final reps = _c.item.plannedAmount;
+      final tip = _tips.putIfAbsent(
+        (e.id, reps, _c.load),
+        () => ExerciseGoal.tip(e, _progress.exerciseLog, reps: reps, kg: _c.load, goal: _profile.goals.firstOrNull, dumbbells: _profile.dumbbells ?? const [], now: DateTime.now()),
+      );
+      // Kamera seti yazılan tekrarda kapatır; fazlası orada değil, seansı düzenlerken seçilir.
+      return tip?.reps != null && _tracked ? null : tip;
+    }
     final info = widget.journey?.infoFor(e.id), goal = info == null ? _goal(e) : null;
     final advice = info?.loadAdvice ?? goal?.advice.name, kg = _suggested(e);
     if (!const ['heavier', 'lighter'].contains(advice)) return null;
     final last = _lastTime(e)?.workKg;
     final changed = kg != null && kg != last;
-    if (changed) return _c.load == kg ? 'tryKg' : null;
-    return _c.load == null || _c.load == last ? advice : null;
+    if (changed) return _c.load == kg ? (key: 'tryKg', kg: kg, reps: null) : null;
+    return _c.load == null || _c.load == last ? (key: advice!, kg: null, reps: null) : null;
   }
+
+  final Map<(String, int, double?), MoveTip?> _tips = {};
 
   /// Bugün önerilen ağırlık: kişisel planın ya da hazır programın.
   double? _suggested(Exercise e) => widget.journey?.infoFor(e.id)?.loadKg ?? _goal(e)?.loadKg;

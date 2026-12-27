@@ -141,6 +141,40 @@ void main() {
     expect(seen, [10, 11, 12, 13, 14, 15]);
   });
 
+  group('kendi seansı', () {
+    final now = _t0.add(const Duration(days: 60));
+    Exercise ex(String id) => uxContent.exercise(id)!;
+    List<ExerciseLog> weeks(String id, List<int> done, {double? kg, bool pain = false}) => [
+      for (final (i, n) in done.indexed) _log(ex(id), now.subtract(Duration(days: (done.length - i) * 7)), n, kg: kg),
+      if (pain) _log(ex(id), now.subtract(const Duration(days: 1)), 10, pain: true),
+    ];
+    MoveTip? tip(String id, List<ExerciseLog> log, int reps, {double? kg}) => ExerciseGoal.tip(ex(id), log, reps: reps, kg: kg, dumbbells: const [8, 10, 12], now: now);
+
+    test('tek öneri: önce tekrar, yeterince yapınca ağırlık; ikisi birden değil', () {
+      const press = 'dumbbell_floor_press';
+      expect(tip(press, weeks(press, const [10], kg: 10), 10, kg: 10), (key: 'tipReps', kg: null, reps: 11));
+      expect(tip(press, weeks(press, const [13, 14, 15, 16], kg: 10), 16, kg: 10), (key: 'tipKg', kg: 12.0, reps: null));
+      expect(tip('push_up', weeks('push_up', const [10]), 10), (key: 'tipReps', kg: null, reps: 12));
+    });
+
+    test('kişinin seçimi önce gelir: fazlasını ya da başka ağırlığı seçene öneri çıkmaz', () {
+      const press = 'dumbbell_floor_press';
+      expect(tip(press, weeks(press, const [10], kg: 10), 12, kg: 10), isNull);
+      expect(tip(press, weeks(press, const [10], kg: 10), 10, kg: 12), isNull);
+      expect(tip(press, weeks(press, const [13, 14, 15, 16], kg: 10), 8, kg: 12), isNull);
+    });
+
+    test('kaydı olmayan, ağrı bildiren, uzun ara veren ve süreli ya da rehberli harekete öneri çıkmaz', () {
+      const press = 'dumbbell_floor_press';
+      expect(tip(press, const [], 10, kg: 10), isNull);
+      expect(tip(press, weeks(press, const [10, 11], kg: 10, pain: true), 10, kg: 10), isNull);
+      expect(tip(press, [_log(ex(press), now.subtract(const Duration(days: 30)), 12, kg: 10)], 10, kg: 10), isNull);
+      expect(tip(press, [_log(ex(press), now.subtract(const Duration(days: 3)), 20, kg: 10, source: null)], 10, kg: 10), isNull);
+      expect(tip('plank', weeks('plank', const [30]), 30), isNull);
+      expect(tip('cat_cow', weeks('cat_cow', const [10]), 10), isNull);
+    });
+  });
+
   test('planın yeni getirdiği hareket: yakında başka akışta yapıldıysa oradan, uzun süre önceyse baştan', () {
     final plain = _run(1).single;
     final it = plain.firstWhere((x) => x.$4 != null), e = uxContent.exercise(it.$1)!;

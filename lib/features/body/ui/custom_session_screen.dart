@@ -13,12 +13,14 @@ import '../application/body_state.dart';
 import '../data/body_content.dart';
 import '../domain/body_models.dart';
 import '../domain/custom_session.dart';
+import '../domain/exercise_goal.dart';
 import '../domain/set_tracking.dart' show tracksLoad;
 import 'body_common.dart' show ExerciseThumb;
 import 'body_labels.dart';
 import 'library_screen.dart';
 import 'load_sheet.dart';
 import 'session_player_screen.dart';
+import 'set_entry.dart' show moveTipText;
 import 'start_trial_card.dart';
 import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
@@ -265,6 +267,20 @@ class _ItemCard extends StatelessWidget {
   final VoidCallback? onTry;
   const _ItemCard({required this.index, required this.exercise, required this.item, required this.onChanged, required this.onRemove, this.onTry});
 
+  /// Geçmiş performansa göre isteğe bağlı öneri; seansı kendiliğinden değiştirmez.
+  MoveTip? _tip(BuildContext context) {
+    final profile = context.watch<BodyProfile>(), progress = context.watch<BodyProgress>();
+    return ExerciseGoal.tip(
+      exercise,
+      progress.exerciseLog,
+      reps: item.amount,
+      kg: tracksLoad(exercise) ? profile.loadFor(exercise, last: progress.lastResult(exercise.id)).kg : null,
+      goal: profile.goals.firstOrNull,
+      dumbbells: profile.dumbbells ?? const [],
+      now: DateTime.now(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final d = exercise.dosage;
@@ -317,6 +333,11 @@ class _ItemCard extends StatelessWidget {
         // Ağırlık seansa değil harekete aittir: üç akışta da aynıdır.
         if (tracksLoad(exercise))
           Align(alignment: AlignmentDirectional.centerStart, child: Padding(padding: const EdgeInsets.only(top: 6), child: PlannedLoadChip(exercise: exercise, onTry: onTry))),
+        if (_tip(context) case final tip?)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Padding(padding: const EdgeInsets.only(top: 8), child: Text(moveTipText(tip, evLang(context)), style: GlassType.strong(15).copyWith(color: GlassColors.amber, height: 1.25))),
+          ),
       ],
     );
   }

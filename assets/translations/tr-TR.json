@@ -2989,6 +2989,8 @@
       "dumbbell": "Tek dambılın kilosu. İki dambıl kullanıyorsan toplamı değil, birini yaz.",
       "barbell": "Bar dahil toplam kilo.",
       "tryKg": "Bugün {} ile dene",
+      "tipKg": "İstersen {} dene",
+      "tipReps": "İstersen {} tekrar dene",
       "ownAsk": "Evde hangi dambıllar var?",
       "ownWhy": "Ağırlık seçerken ve önerirken bunları kullanırız.",
       "ownTitle": "Evdeki dambılların",

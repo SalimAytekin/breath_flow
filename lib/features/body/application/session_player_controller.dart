@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../domain/body_models.dart';
+import '../domain/exercise_goal.dart' show MoveTip;
 import '../domain/home_weights.dart';
 import '../domain/journey_v2/performance.dart' show ExerciseLog;
 import '../domain/journey_v2/progression.dart' show lighterThan;
@@ -160,8 +161,8 @@ class SessionPlayerController extends ChangeNotifier {
     return race?.call(e.$1, l.$2, loaded: e.$3.kg != null, dumbbells: e.$3.dumbbells)?.win(e.$3, earlier: results[l.$1]!.take(l.$2));
   }
 
-  /// Bugün için ağırlık tavsiyesi ('heavier' | 'lighter'); yoksa null.
-  String? Function(Exercise e)? loadAdvice;
+  /// Bugün için ağırlık tavsiyesi; yoksa null.
+  MoveTip? Function(Exercise e)? loadAdvice;
 
   /// Kullanıcının atladığı hareketler.
   final Set<int> skippedAt = {};

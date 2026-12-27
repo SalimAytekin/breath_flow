@@ -2984,6 +2984,8 @@
       "dumbbell": "Weight of one dumbbell. If you use two, enter one, not the total.",
       "barbell": "Total weight, including the bar.",
       "tryKg": "Try {} today",
+      "tipKg": "Try {} if you like",
+      "tipReps": "Try {} reps if you like",
       "ownAsk": "Which dumbbells do you have?",
       "ownWhy": "We use them when you pick a weight and when we suggest one.",
       "ownTitle": "Your dumbbells",

@@ -2971,6 +2971,8 @@
       "dumbbell": "Peso de una mancuerna. Si usas dos, escribe el de una, no la suma.",
       "barbell": "Peso total, con la barra.",
       "tryKg": "Hoy prueba con {}",
+      "tipKg": "Si quieres, prueba {}",
+      "tipReps": "Si quieres, prueba {} repeticiones",
       "ownAsk": "¿Qué mancuernas tienes?",
       "ownWhy": "Las usamos cuando eliges un peso y cuando te sugerimos uno.",
       "ownTitle": "Tus mancuernas",

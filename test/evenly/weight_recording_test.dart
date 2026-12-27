@@ -404,6 +404,35 @@ void main() {
       await close(t);
     });
 
+    testWidgets('kendi seansında öneri yalnız söylenir: ağırlık, set ve tekrar kişinin yazdığı gibi kalır', (t) async {
+      const id = 'dumbbell_floor_press';
+      Future<void> fill(int weeks) => progress.recordExerciseLogs([
+        for (var w = 0; w < weeks; w++)
+          _log(id, [for (var i = 0; i < 3; i++) SetResult(17 - weeks + w, kg: 10, dumbbells: 2, source: _self)],
+              at: DateTime.now().subtract(Duration(days: (weeks - w) * 7)), target: 17 - weeks + w).copyWith(effort: ItemEffort.right),
+      ]);
+      await profile.setDumbbells(const [8, 10, 12]);
+      await fill(4); // 13, 14, 15, 16 tekrar: sıradaki ağırlık
+      await open(t, CustomSessionScreen(firstExerciseId: id));
+      expect(find.descendant(of: find.byType(PlannedLoadChip), matching: find.text('10 kg')), findsOneWidget);
+      expect(find.text('ev.load.tipKg'.tr(args: ['12 kg'])), findsOneWidget);
+      expect(find.text('${_ex(id).dosage.amount}'), findsOneWidget, reason: 'tekrar kişinin');
+      await reopen(t);
+      await fill(4);
+      await open(t, SessionPlayerScreen(session: session([_it(id)])));
+      expect(player(t).load, 10);
+      expect(player(t).item.dosage.amount, _ex(id).dosage.amount);
+      expect(find.text('ev.load.tipKg'.tr(args: ['12 kg'])), findsOneWidget);
+      await close(t);
+      await reopen(t);
+      await fill(1); // tek çalışma, 16 tekrar: aynı ağırlıkta bir tekrar fazlası
+      await open(t, SessionPlayerScreen(session: session([_it(id)])));
+      expect((player(t).load, player(t).item.dosage.amount), (10, _ex(id).dosage.amount));
+      expect(find.text('ev.load.tipReps'.tr(args: ['16'])), findsOneWidget);
+      expect(find.text('ev.load.tipKg'.tr(args: ['12 kg'])), findsNothing);
+      await close(t);
+    });
+
     testWidgets('soru çarpıyla kapanır, bir daha gelmez; ağırlık seçilmeden de başlanır', (t) async {
       final p = uxContent.program('dumbbell_strength')!;
       await open(t, SessionPreviewScreen(program: p, sessionIndex: 0));

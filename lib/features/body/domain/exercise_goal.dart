@@ -24,6 +24,9 @@ import 'set_tracking.dart';
 /// Tekrar aralığı; [reach]: sıradaki ağırlık için gereken tekrara kadar uzar.
 typedef RepRange = (int, int) Function(RepStyle style, int? reach);
 
+/// Ekranda gösterilen tek satırlık tavsiye: metin anahtarı ('ev.load.…') ve sayısı.
+typedef MoveTip = ({String key, double? kg, int? reps});
+
 class ExerciseGoal {
   final int target;
   final RepStyle style;
@@ -53,22 +56,44 @@ class ExerciseGoal {
     final base = e.dosage.amount;
     if (!p.isPlan || isGuided(e)) return ExerciseGoal(target: base, low: base, same: base);
     if (!isWeighted(e) || e.dosage.type != DosageType.reps) return _Steps.of(e, p.weekFactors).goal(_days(e, log), now);
-    final ctx = DoseContext(goal: p.goals.firstOrNull ?? Goal.buildMuscle, phaseIndex: 0, cap: const Capacity(Tier.c1, 1));
-    return of(e, log, start: e.dosage.amount, dumbbells: dumbbells, now: now, range: (style, reach) {
+    return _replayed(e, log, start: e.dosage.amount, goal: p.goals.firstOrNull, dumbbells: dumbbells).goal(now);
+  }
+
+  /// Kendi seansındaki hareket için isteğe bağlı tek öneri: ağırlık ya da tekrar, ikisi birden
+  /// değil (K-49). [reps] kişinin yazdığı tekrar, [kg] seçili ağırlık; ikisi de değiştirilmez.
+  /// Doğrulanmış çalışma yoksa, ağrı beklemesindeyse ya da kişi zaten fazlasını seçtiyse null.
+  static MoveTip? tip(Exercise e, Iterable<ExerciseLog> log, {required int reps, double? kg, Goal? goal, List<double> dumbbells = const [], required DateTime now}) {
+    const still = {MovementPattern.balance, MovementPattern.cardio};
+    if (e.dosage.type != DosageType.reps || isGuided(e) || e.highImpact || still.contains(e.pattern)) return null;
+    final r = _replayed(e, log, start: reps, goal: goal, dumbbells: dumbbells);
+    if (r.seen.isEmpty) return null;
+    final g = r.goal(now);
+    if (isWeighted(e)) {
+      final work = g.workKg, next = g.loadKg;
+      if (kg == null || work == null || next == null) return null;
+      final up = g.advice == LoadAdvice.heavier;
+      if (up || g.advice == LoadAdvice.lighter) {
+        if (up ? kg > work + 0.01 : kg < work - 0.01) return null;
+        final known = up ? next > kg + 0.01 : next < kg - 0.01;
+        return known ? (key: 'tipKg', kg: next, reps: null) : (key: g.advice.name, kg: null, reps: null);
+      }
+      if ((kg - work).abs() > 0.01) return null;
+    }
+    return g.style == RepStyle.normal && g.target > reps ? (key: 'tipReps', kg: null, reps: g.target) : null;
+  }
+
+  static _Replay _replayed(Exercise e, Iterable<ExerciseLog> log, {required int start, Goal? goal, required List<double> dumbbells}) {
+    final ctx = DoseContext(goal: goal ?? Goal.buildMuscle, phaseIndex: 0, cap: const Capacity(Tier.c1, 1)), days = _days(e, log);
+    final r = _Replay(e, (style, reach) {
       final d = doseFor(e, Role.primary, ctx, style: style, reach: reach);
       return (d.lo, d.hi);
-    });
+    }, dumbbells, start: start, count: _dumbbellsOf(days));
+    days.forEach(r.add);
+    return r;
   }
 
   /// Hesaba katılan en çok çalışma günü.
   static const _maxDays = 40;
-
-  static ExerciseGoal of(Exercise e, Iterable<ExerciseLog> log, {required int start, required RepRange range, List<double> dumbbells = const [], required DateTime now}) {
-    final days = _days(e, log);
-    final r = _Replay(e, range, dumbbells, start: start, count: _dumbbellsOf(days));
-    days.forEach(r.add);
-    return r.goal(now);
-  }
 
   /// Hareketin çalışma günleri, eskiden yeniye: aynı gün yapılan aynı hareket tek çalışmadır.
   static List<List<ExerciseLog>> _days(Exercise e, Iterable<ExerciseLog> log) {

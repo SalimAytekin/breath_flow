@@ -446,7 +446,7 @@ class _Load extends StatelessWidget {
             ? 'ev.trial.pickHint'.tr(args: [kgLabel(TrialRules.referenceKg(e, trained: c.trained) ?? 2, lang)])
             : (c.trialMayBeHeavy ? 'ev.trial.heavyHint' : (c.attempt == 1 ? 'ev.trial.startHint' : null))?.tr())
         : advice != null
-        ? 'ev.load.$advice'.tr(args: [if (advice == 'tryKg') kgLabel(c.load!, lang)])
+        ? moveTipText(advice, lang)
         : (starts && c.workingAt(c.itemIndex).first ? 'ev.load.firstHint'.tr() : null);
     return Column(
       mainAxisSize: MainAxisSize.min,

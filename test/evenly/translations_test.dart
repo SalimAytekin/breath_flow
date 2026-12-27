@@ -90,7 +90,7 @@ Set<String> _usedKeys() {
     'ev.swap.scope.': SwapScope.values.map((e) => e.name).toList(),
     'ev.screen.q.': ScreeningQ.values.map((e) => e.name).toList(),
     'ev.reminder.m.': [for (final id in ReminderText.ids) ...['$id.t', '$id.b']],
-    'ev.load.': ['heavier', 'lighter', 'tryKg'],
+    'ev.load.': ['heavier', 'lighter', 'tryKg', 'tipKg', 'tipReps'],
     'ev.style.': [...SlowPhase.values.map((e) => e.name), ...PausePoint.values.map((e) => e.name)],
     'ev.swap.why.': ['muscles', 'pattern'],
     'ev.muscleGroup.': volumeGroups,

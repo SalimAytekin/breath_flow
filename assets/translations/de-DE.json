@@ -2971,6 +2971,8 @@
       "dumbbell": "Gewicht einer Hantel. Bei zwei Hanteln trägst du eine ein, nicht beide zusammen.",
       "barbell": "Gesamtgewicht mit der Stange.",
       "tryKg": "Nimm heute {}",
+      "tipKg": "Wenn du magst: {}",
+      "tipReps": "Wenn du magst: {} Wiederholungen",
       "ownAsk": "Welche Hanteln hast du?",
       "ownWhy": "Wir nutzen sie, wenn du ein Gewicht wählst und wenn wir eins vorschlagen.",
       "ownTitle": "Deine Hanteln",
