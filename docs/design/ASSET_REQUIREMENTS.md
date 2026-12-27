@@ -286,7 +286,7 @@ Oran **1:1**, **800×800**. Stil fotoğraf DEĞİL: sade, tek renkli insan silue
 | `assets/evenly/regions/upper_back.webp` | upper_back | Minimal flat illustration of a neutral standing human silhouette, front view, light stone color on warm charcoal background, the upper back region softly highlighted in sage green (#8FC1A1). No muscle fibers, no text, no labels. |
 | `assets/evenly/regions/wrists.webp` | wrists | Minimal flat illustration of a neutral standing human silhouette, front view, light stone color on warm charcoal background, the wrists region softly highlighted in sage green (#8FC1A1). No muscle fibers, no text, no labels. |
 
-## 6. Öğretici — hareket görselleri (134)
+## 6. Öğretici — hareket görselleri (137)
 
 Ekran: hareket detayı (`ExerciseMedia`, yükseklik 200–240 dp), seans önizleme, oynatıcı. Oran **4:3**, **1440×1080**. Figür ortada, tüm vücut kadrajda (gerekli eklemler kesilmez). Düz, sade, açık-kömür zemin; gölge yumuşak. **Fizyoterapist onayı zorunlu.** Gösterilen an: hareketin en öğretici fazı (genelde orta/son nokta). Kamera açısı: hareketin ana düzlemini gösteren açı (sagital hareketlerde yandan, frontal hareketlerde önden).
 
@@ -426,6 +426,9 @@ Ekran: hareket detayı (`ExerciseMedia`, yükseklik 200–240 dp), seans önizle
 | 132 | `assets/evenly/exercises/concentration_curl.webp` | Konsantrasyon curl | önden 3/4 | Curl the dumbbell toward your shoulder. |
 | 133 | `assets/evenly/exercises/band_biceps_curl.webp` | Bantla biceps curl | önden 3/4 | Keep your elbows still and curl toward your shoulders. |
 | 134 | `assets/evenly/exercises/dumbbell_kickback.webp` | Dambıl kickback | önden 3/4 | Keep the elbow still and straighten your arm back. |
+| 135 | `assets/evenly/exercises/close_grip_push_up.webp` | Dar Tutuş Şınav | yandan | Keep your elbows close to your body and lower your chest toward your hands; stay straight from head to heels. |
+| 136 | `assets/evenly/exercises/hamstring_walkout.webp` | Hamstring Walkout | yandan | With your hips up, walk your heels forward in small alternating steps, about two with each foot; stop sooner if your back starts to arch. |
+| 137 | `assets/evenly/exercises/side_plank_straight.webp` | Side Plank | yandan | Push through your forearm and foot to lift your hips; form a straight line from feet to head and hold, breathing. |
 
 <details><summary>Hareket promptları</summary>
 
@@ -563,6 +566,9 @@ Ekran: hareket detayı (`ExerciseMedia`, yükseklik 200–240 dp), seans önizle
 - **concentration_curl** — Instructional photo, aspect 4:3, full body in frame, front three-quarter view. An adult demonstrating "Concentration curl" (dumbbell, chair). Exact moment: Curl the dumbbell toward your shoulder. Correct technique: Elbow braced on your thigh. Plain light-charcoal seamless background, soft even light, no props except the listed equipment. Anatomically correct joints, both feet and hands visible. No text, no logos, no arrows.
 - **band_biceps_curl** — Instructional photo, aspect 4:3, full body in frame, front three-quarter view. An adult demonstrating "Band biceps curl" (band). Exact moment: Keep your elbows still and curl toward your shoulders. Correct technique: Elbows still. Plain light-charcoal seamless background, soft even light, no props except the listed equipment. Anatomically correct joints, both feet and hands visible. No text, no logos, no arrows.
 - **dumbbell_kickback** — Instructional photo, aspect 4:3, full body in frame, front three-quarter view. An adult demonstrating "Dumbbell kickback" (dumbbell). Exact moment: Keep the elbow still and straighten your arm back. Correct technique: Elbow still, flat back. Plain light-charcoal seamless background, soft even light, no props except the listed equipment. Anatomically correct joints, both feet and hands visible. No text, no logos, no arrows.
+- **close_grip_push_up** — Instructional photo, aspect 4:3, full body in frame, side view. An adult demonstrating "Close-grip push-up" (no equipment). Exact moment: Keep your elbows close to your body and lower your chest toward your hands; stay straight from head to heels. Correct technique: Keep your elbows close to your body. Plain light-charcoal seamless background, soft even light, no props except the listed equipment. Anatomically correct joints, both feet and hands visible. No text, no logos, no arrows.
+- **hamstring_walkout** — Instructional photo, aspect 4:3, full body in frame, side view. An adult demonstrating "Hamstring walkout" (no equipment). Exact moment: With your hips up, walk your heels forward in small alternating steps, about two with each foot; stop sooner if your back starts to arch. Correct technique: Hips up, small steps. Plain light-charcoal seamless background, soft even light, no props except the listed equipment. Anatomically correct joints, both feet and hands visible. No text, no logos, no arrows.
+- **side_plank_straight** — Instructional photo, aspect 4:3, full body in frame, side view. An adult demonstrating "Side plank" (no equipment). Exact moment: Push through your forearm and foot to lift your hips; form a straight line from feet to head and hold, breathing. Correct technique: One straight line, feet to head. Plain light-charcoal seamless background, soft even light, no props except the listed equipment. Anatomically correct joints, both feet and hands visible. No text, no logos, no arrows.
 </details>
 
 
