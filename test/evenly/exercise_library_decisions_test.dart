@@ -40,7 +40,7 @@ void main() {
         'burpee': 5,
       };
       seconds.forEach((id, s) => expect(ex(id).dosage.secondsPerRep, s, reason: id));
-      expect(ex('ytw_raise').dosage.workSeconds, 54);
+      expect((ex('ytw_raise').dosage.amount, ex('ytw_raise').dosage.workSeconds), (4, 36), reason: 'başlangıç 4 tam tur');
       expect(ex('clock_reach').dosage.workSeconds, 72);
     });
 
