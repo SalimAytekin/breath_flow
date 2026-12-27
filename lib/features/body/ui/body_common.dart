@@ -65,11 +65,11 @@ BuiltSession buildFor(BuildContext context, Program p, int index, {SessionLength
   final progress = context.read<BodyProgress>();
   final ctx = profile.buildContext(intensityStep: progress.intensityFor(p.id));
   return content.builder.build(p, index, ctx, length: length, goalOf: (e) =>
-      programGoal(context, p, e)?.dosage(e, freshPlan(profile.plannedLoads[e.id], progress.lastResult(e.id))));
+      programGoal(context, p, e).dosage(e, freshPlan(profile.plannedLoads[e.id], progress.lastResult(e.id))));
 }
 
-/// Hazır programdaki ağırlıklı hareketin bugünkü hedefi ve ağırlığı; diğerlerinde null.
-ExerciseGoal? programGoal(BuildContext context, Program p, Exercise e) => ExerciseGoal.forProgram(
+/// Hazır programdaki hareketin bugünkü hedefi ve (ağırlıklıysa) ağırlığı.
+ExerciseGoal programGoal(BuildContext context, Program p, Exercise e) => ExerciseGoal.forProgram(
       p,
       e,
       context.read<BodyProgress>().exerciseLog,

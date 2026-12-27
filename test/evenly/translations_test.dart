@@ -65,7 +65,7 @@ Set<String> _usedKeys() {
     'ev.block.': BlockKind.values.map((e) => e.name).toList(),
     'ev.length.': SessionLength.values.map((e) => e.name).toList(),
     'ev.effort.': Effort.values.map((e) => e.name).toList(),
-    'ev.effortResult.': Effort.values.map((e) => e.name).toList(),
+    'ev.effortResult.': [...Effort.values.map((e) => e.name), 'program', 'programHard'],
     'ev.sex.': Sex.values.map((e) => e.name).toList(),
     'ev.journey.phase.': JourneyPhase.values.map((e) => e.name).toList(),
     'ev.journey.phaseDesc.': JourneyPhase.values.map((e) => e.name).toList(),

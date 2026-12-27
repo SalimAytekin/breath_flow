@@ -12,6 +12,7 @@ import '../application/body_state.dart';
 import '../data/body_content.dart';
 import '../domain/body_models.dart';
 import '../domain/session_builder.dart';
+import '../domain/set_tracking.dart' show isGuided;
 import 'body_common.dart';
 import 'body_labels.dart';
 import 'journey_v2_widgets.dart' show SessionNote;
@@ -30,6 +31,8 @@ class ProgramDetailScreen extends StatelessWidget {
     final isActive = progress.activeProgramId == p.id;
     final next = p.isPlan ? done.clamp(0, p.totalSessions - 1) : 0;
     final first = buildFor(context, p, next);
+    // Esneme, eklem ve nefes hareketlerinin dozu artmaz.
+    final grows = first.block(BlockKind.main).any((it) => !isGuided(it.exercise));
     final locked = !premium && !p.isSessionFree(doneSessions: done);
     final gear = context.read<BodyContent>().gearFor(p).toList()..sort((a, b) => a.index.compareTo(b.index));
     final owned = context.watch<BodyProfile>().equipment;
@@ -146,7 +149,7 @@ class ProgramDetailScreen extends StatelessWidget {
                       const SizedBox(height: 26),
                       Semantics(header: true, child: Text('ev.plan.rotation'.tr(), style: GlassType.section)),
                       const SizedBox(height: 4),
-                      Text('ev.plan.rotationDesc'.tr(args: ['${p.sessions.length}']), style: GlassType.body),
+                      Text((grows ? 'ev.plan.rotationDesc' : 'ev.plan.rotationSame').tr(args: ['${p.sessions.length}']), style: GlassType.body),
                       const SizedBox(height: 10),
                       for (final (i, s) in p.sessions.indexed)
                         Padding(

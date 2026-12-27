@@ -69,7 +69,7 @@ List<String> _weeks(
   final out = <String>[];
   for (var w = 0; w < n; w++) {
     final at = _day(w * 7);
-    final g = ExerciseGoal.forProgram(_program(program), _ex(id), all, dumbbells: owned, now: at)!;
+    final g = ExerciseGoal.forProgram(_program(program), _ex(id), all, dumbbells: owned, now: at);
     final kg = g.loadKg ?? first;
     out.add('${kgText(kg)}×${g.target}${g.style == RepStyle.normal ? '' : 'y'}');
     all.add(does(g, kg, at, w));
@@ -83,7 +83,7 @@ String kgText(double kg) => kg == kg.roundToDouble() ? '${kg.round()}' : '$kg';
 ExerciseLog _exact(ExerciseGoal g, double kg, DateTime at, int w) => _log(_press, at, [for (var i = 0; i < 3; i++) (g.target, kg)], target: g.target, style: g.style, source: PerfSource.camera);
 
 ExerciseGoal _goal(List<ExerciseLog> log, {int day = 7, String id = _press, List<double> owned = const [8, 10, 12]}) =>
-    ExerciseGoal.forProgram(_program('dumbbell_strength'), _ex(id), log, dumbbells: owned, now: _day(day))!;
+    ExerciseGoal.forProgram(_program('dumbbell_strength'), _ex(id), log, dumbbells: owned, now: _day(day));
 
 void main() {
   setUpAll(uxSetUpAll);
@@ -227,6 +227,91 @@ void main() {
     });
   });
 
+  group('diğer hareketler', () {
+    /// Haftada [per] kez, 2 set; [done] o günkü sonucu verir (verilmezse hedefin tamamı).
+    List<int> days(String id, String program, int n, {int per = 1, int? Function(int day, int target)? done, ItemEffort? effort, double? Function(int day)? kg}) {
+      final log = <ExerciseLog>[], out = <int>[];
+      final p = _program(program), timed = _ex(id).dosage.type == DosageType.time;
+      for (var i = 0; i < n; i++) {
+        final day = (i ~/ per) * 7 + (i % per) * 2;
+        final g = ExerciseGoal.forProgram(p, _ex(id), log, now: _day(day));
+        out.add(g.target);
+        final v = done == null ? g.target : done(i, g.target);
+        if (v == null) continue;
+        final l = _log(id, _day(day), [(v, kg?.call(i)), (v, kg?.call(i))], target: g.target, effort: effort, source: timed ? null : PerfSource.camera);
+        log.add(timed ? ExerciseLog(exerciseId: id, family: l.family, at: l.at, index: 0, setsPlanned: 2, setsDone: 2, target: g.target, done: v, timed: true, loadKg: l.loadKg, sets: l.sets, effort: effort, offPlan: true) : l);
+      }
+      return out;
+    }
+
+    test('vücut ağırlığı, core ve bant: hedefi tamamlayan haftada bir basamak çıkar', () {
+      expect(days('push_up', 'bodyweight_strength', 7), [10, 11, 12, 13, 14, 14, 14]);
+      expect(days('plank', 'bodyweight_strength', 6), [30, 33, 36, 38, 39, 41]);
+      expect(days('band_row', 'upper_posture', 5), [12, 13, 14, 15, 15]);
+      // Aynı hafta içinde hedef değişmez.
+      expect(days('push_up', 'bodyweight_strength', 7, per: 3), [10, 10, 10, 11, 11, 11, 12]);
+    });
+
+    test('tamamlanmayan hedef artmaz; kaçan artışlar sonradan toplanmaz', () {
+      expect(days('push_up', 'bodyweight_strength', 6, done: (i, t) => i == 1 || i == 2 ? null : t), [10, 11, 10, 10, 11, 12], reason: '14 gün uzun ara: baştan');
+      expect(days('push_up', 'bodyweight_strength', 7, per: 2, done: (i, t) => i >= 2 && i < 4 ? (i == 2 ? 9 : t) : t), [10, 10, 11, 11, 12, 12, 13]);
+      expect(days('push_up', 'bodyweight_strength', 5, done: (i, t) => i == 1 ? t - 1 : t), [10, 11, 11, 12, 13]);
+    });
+
+    test('zorlanan bir basamak iner; "kolaydı" ikinci artış getirmez, "zordu" bir kez bekletir', () {
+      expect(days('push_up', 'bodyweight_strength', 4, done: (i, t) => i < 2 ? 6 : t), [10, 10, 9, 10]);
+      expect(days('push_up', 'bodyweight_strength', 3, done: (i, t) => i == 0 ? 6 : t, effort: ItemEffort.hard), [10, 9, 9]);
+      expect(days('push_up', 'bodyweight_strength', 4, effort: ItemEffort.easy), [10, 11, 12, 13]);
+      expect(days('push_up', 'bodyweight_strength', 4, effort: ItemEffort.hard), [10, 10, 11, 11]);
+    });
+
+    test('kardiyo: yalnız süre artar, o da tamamlanınca', () {
+      expect(days('march_in_place', 'active_start', 5), [40, 44, 48, 50, 50]);
+      expect(days('march_in_place', 'active_start', 3, done: (i, t) => t - 10), [40, 40, 36]);
+    });
+
+    test('denge: iki başarılı çalışmadan sonra küçük artış, en çok 40 saniye', () {
+      expect(days('single_leg_stand', 'balance_daily', 12, per: 3), [20, 20, 25, 25, 30, 30, 35, 35, 40, 40, 40, 40]);
+      expect(days('single_leg_stand', 'balance_daily', 5, per: 3, done: (i, t) => i == 1 ? 12 : t), [20, 20, 20, 20, 25]);
+      expect(days('clock_reach', 'balance_daily', 7, per: 3), [4, 4, 5, 5, 6, 6, 6]);
+    });
+
+    test('mobilite, esneme ve nefes ile tek seanslık programlar hep aynı dozda', () {
+      for (final p in uxContent.programs) {
+        for (final s in p.sessions) {
+          for (final it in s.main) {
+            final e = _ex(it.exerciseId);
+            if (p.isPlan && !isGuided(e)) continue;
+            final a = e.dosage.amount;
+            final log = [for (var w = 0; w < 5; w++) _log(e.id, _day(w * 7), [(a * 2, null), (a * 2, null)], target: a)];
+            expect(ExerciseGoal.forProgram(p, e, log, now: _day(35)).target, a, reason: '${p.id} ${e.id}');
+          }
+        }
+      }
+    });
+
+    test('dambıl taşıma: ağırlık arttığında süre artmaz', () {
+      const id = 'dumbbell_suitcase_carry';
+      expect(days(id, 'dumbbell_strength', 4, kg: (_) => 10), [30, 33, 36, 38]);
+      expect(days(id, 'dumbbell_strength', 5, kg: (i) => i < 2 ? 10 : 12), [30, 33, 36, 36, 38]);
+      final log = [for (var w = 0; w < 2; w++) ExerciseLog(exerciseId: id, family: 'carry', at: _day(w * 7), index: 0, setsPlanned: 3, setsDone: 3, target: 30 + 3 * w, done: 30 + 3 * w, timed: true, sets: [for (var i = 0; i < 3; i++) SetResult(30 + 3 * w, kg: 10, dumbbells: 1)], offPlan: true)];
+      final g = ExerciseGoal.forProgram(_program('dumbbell_strength'), _ex(id), log, now: _day(14));
+      expect((g.target, g.loadKg, g.advice), (36, 10, LoadAdvice.same));
+      expect(g.targetFor(PlannedLoad(12, at: _day(13))), 33);
+    });
+
+    test('ağrı ve uzun ara: başlangıç dozuna dönülür, ağrıda 14 gün artmaz', () {
+      ExerciseLog ok(int d, int n) => _log('push_up', _day(d), [(n, null), (n, null)], target: n);
+      int at(List<ExerciseLog> l, int d) => ExerciseGoal.forProgram(_program('bodyweight_strength'), _ex('push_up'), l, now: _day(d)).target;
+      final log = [ok(0, 10), ok(7, 11), _log('push_up', _day(8), const [], pain: true)];
+      expect(at(log, 9), 10);
+      expect(at([...log, ok(14, 10), ok(20, 10)], 22), 10);
+      expect(at([...log, ok(14, 10), ok(22, 10)], 23), 11);
+      expect(at([ok(0, 10), ok(7, 11), ok(14, 12)], 28), 10);
+      expect(at([ok(0, 14)], 1), 14, reason: 'hedeften fazla yapan yaptığı sayıdan sürer');
+    });
+  });
+
   group('program', () {
     BuiltSession build(String id, int i, List<ExerciseLog> log, {SessionLength length = SessionLength.standard}) {
       final p = _program(id);
@@ -235,20 +320,20 @@ void main() {
         i,
         BuildContextData(equipment: Equipment.values.toSet()),
         length: length,
-        goalOf: (e) => ExerciseGoal.forProgram(p, e, log, dumbbells: const [8, 10, 12], now: _day(200))?.dosage(e, null),
+        goalOf: (e) => ExerciseGoal.forProgram(p, e, log, dumbbells: const [8, 10, 12], now: _day(200)).dosage(e, null),
       );
     }
 
-    test('hareketler, sıra, set ve dinlenme değişmez; yalnız ağırlıklı hareketin hedefi kişiden gelir', () {
-      for (final id in ['dumbbell_strength', 'barbell_basics']) {
-        final p = _program(id);
-        for (var i = 0; i < p.totalSessions; i++) {
+    test('24 programda hareketler, sıra, set, dinlenme ve tempo değişmez; hedef yapılmadan artmaz', () {
+      for (final p in uxContent.programs) {
+        final id = p.id;
+        for (var i = 0; i < (p.isPlan ? p.totalSessions : 1); i++) {
           final old = uxContent.builder.build(p, i, BuildContextData(equipment: Equipment.values.toSet()));
           final now = build(id, i, const []);
           expect([for (final x in now.items) (x.exercise.id, x.sets, x.restSeconds, x.block)], [for (final x in old.items) (x.exercise.id, x.sets, x.restSeconds, x.block)]);
           for (final (k, x) in now.items.indexed) {
-            final mine = ExerciseGoal.forProgram(p, x.exercise, const [], now: _start) != null;
-            expect(x.dosage.amount, mine ? x.exercise.dosage.amount : old.items[k].dosage.amount, reason: '$id $i ${x.exercise.id}');
+            expect(x.dosage.amount, x.exercise.dosage.amount, reason: '$id $i ${x.exercise.id}: yapılmadan artmaz');
+            expect((x.dosage.type, x.dosage.perSide, x.dosage.secondsPerRep, x.dosage.style), (old.items[k].dosage.type, old.items[k].dosage.perSide, old.items[k].dosage.secondsPerRep, old.items[k].dosage.style));
           }
         }
       }
@@ -259,7 +344,7 @@ void main() {
       final log = [
         for (final s in p.sessions)
           for (final it in s.main)
-            if (ExerciseGoal.forProgram(p, _ex(it.exerciseId), const [], now: _start) != null)
+            if (tracksLoad(_ex(it.exerciseId)) && _ex(it.exerciseId).dosage.type == DosageType.reps)
               for (var w = 0; w < 5; w++)
                 _log(it.exerciseId, _day(200 - 35 + w * 7), [for (var i = 0; i < 3; i++) (20, 12)], target: 20, dumbbells: null),
       ];

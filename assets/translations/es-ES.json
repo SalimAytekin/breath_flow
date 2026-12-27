@@ -1359,7 +1359,8 @@
       "removedCount": "{} ejercicios quitados porque no hay una alternativa adecuada.",
       "removedCount1": "{} ejercicio quitado porque no hay una alternativa adecuada.",
       "rotation": "Rotación de sesiones",
-      "rotationDesc": "El programa alterna {} sesiones; la intensidad sube un poco cada semana.",
+      "rotationDesc": "El programa alterna {} sesiones; cada ejercicio sube un poco cuando completas su objetivo.",
+      "rotationSame": "El programa alterna {} sesiones.",
       "weeklyPlan": "Plan semanal",
       "week": "Semana {}",
       "leave": "Dejar el programa",
@@ -1738,7 +1739,9 @@
     "effortResult": {
       "easy": "Tu próxima sesión será un poco más exigente.",
       "right": "Mantendremos la misma intensidad.",
-      "hard": "Tu próxima sesión será un poco más ligera."
+      "hard": "Tu próxima sesión será un poco más ligera.",
+      "program": "El objetivo sube poco a poco en los ejercicios que completas.",
+      "programHard": "Como te costó, esta vez no subimos tus objetivos."
     },
     "onb": {
       "meetTitle": "Conoce a tu coach",

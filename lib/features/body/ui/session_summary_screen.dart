@@ -539,11 +539,19 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
     );
   }
 
+  /// Hazır programda cevap hedefi yüzdeyle değiştirmez: tamamlanan hareket artar, zor gelen
+  /// artmaz. Yalnız esneme, eklem ya da nefesten oluşan seansta doz hep aynıdır.
+  String get _effortNote {
+    if (!_program) return _effort!.name;
+    final grows = context.read<BodyContent>().program(widget.session.programId!)?.isPlan == true && widget.session.block(BlockKind.main).any((it) => !isGuided(it.exercise));
+    return !grows ? 'right' : (_effort == Effort.hard ? 'programHard' : 'program');
+  }
+
   List<Widget> _feeling(BuildContext context) => [
     const SizedBox(height: 30),
     Text('ev.summary.how'.tr(), style: GlassType.section),
     const SizedBox(height: 4),
-    Text((_effort == null ? 'ev.summary.howSub' : 'ev.effortResult.${_effort!.name}').tr(), style: GlassType.body),
+    Text((_effort == null ? 'ev.summary.howSub' : 'ev.effortResult.$_effortNote').tr(), style: GlassType.body),
     const SizedBox(height: 14),
     IntrinsicHeight(
       child: Row(

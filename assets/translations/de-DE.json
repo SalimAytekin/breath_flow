@@ -1359,7 +1359,8 @@
       "removedCount": "{} Übungen entfernt, weil es keine passende Alternative gibt.",
       "removedCount1": "{} Übung entfernt, weil es keine passende Alternative gibt.",
       "rotation": "Wechsel der Einheiten",
-      "rotationDesc": "Das Programm wechselt zwischen {} Einheiten; die Intensität steigt jede Woche etwas.",
+      "rotationDesc": "Das Programm wechselt zwischen {} Einheiten; schaffst du ein Ziel, steigt die Übung etwas.",
+      "rotationSame": "Das Programm wechselt zwischen {} Einheiten.",
       "weeklyPlan": "Wochenplan",
       "week": "Woche {}",
       "leave": "Programm verlassen",
@@ -1738,7 +1739,9 @@
     "effortResult": {
       "easy": "Deine nächste Einheit wird etwas anspruchsvoller.",
       "right": "Wir bleiben bei dieser Intensität.",
-      "hard": "Deine nächste Einheit wird etwas leichter."
+      "hard": "Deine nächste Einheit wird etwas leichter.",
+      "program": "Bei Übungen, die du schaffst, steigt das Ziel nach und nach.",
+      "programHard": "Weil es schwer war, erhöhen wir deine Ziele diesmal nicht."
     },
     "onb": {
       "meetTitle": "Lerne deinen Coach kennen",

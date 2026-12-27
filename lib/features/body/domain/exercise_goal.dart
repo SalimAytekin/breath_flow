@@ -2,9 +2,12 @@
 /// yaptığı bütün doğrulanmış çalışmalardan (kişisel plan, hazır program, kendi seansı) çıkar.
 ///
 /// Durum saklanmaz, kayıtlardan her seferinde türetilir: aynı başarı iki kez ilerletmez,
-/// programı yeniden başlatan kaldığı yerden sürer. İlerleme kuralları kişisel planınkiyle
-/// aynıdır ([familyState]); burada yalnız hangi kaydın sayılacağına karar verilir.
+/// programı yeniden başlatan kaldığı yerden sürer. Ağırlıklı harekette ilerleme kuralları
+/// kişisel planınkiyle aynıdır ([familyState]); burada yalnız hangi kaydın sayılacağına karar
+/// verilir. Diğer hareketlerde programın kendi haftalık basamakları kullanılır ([_Steps]).
 library;
+
+import 'dart:math' as math;
 
 import '../../../core/calendar.dart' show daysBetween;
 import 'body_models.dart';
@@ -42,12 +45,14 @@ class ExerciseGoal {
   }
 
   Dosage dosage(Exercise e, PlannedLoad? plan) =>
-      Dose(sets: 1, lo: low, hi: same, target: targetFor(plan), timed: false, rest: 0, style: style).dosageOf(e);
+      Dose(sets: 1, lo: low, hi: same, target: targetFor(plan), timed: e.dosage.type == DosageType.time, rest: 0, style: style).dosageOf(e);
 
-  /// Hazır programdaki ağırlıklı ve tekrarlı hareketin hedefi; diğerlerinde null (haftalık
-  /// artış sürer). Hiç yapılmadıysa programın ilk hafta tekrarından başlanır.
-  static ExerciseGoal? forProgram(Program p, Exercise e, Iterable<ExerciseLog> log, {List<double> dumbbells = const [], required DateTime now}) {
-    if (!isWeighted(e) || e.dosage.type != DosageType.reps) return null;
+  /// Hazır programdaki hareketin hedefi. Hiç yapılmadıysa programın ilk hafta dozudur;
+  /// esneme, eklem ve nefes hareketlerinde ve tek seanslık programlarda hep öyle kalır.
+  static ExerciseGoal forProgram(Program p, Exercise e, Iterable<ExerciseLog> log, {List<double> dumbbells = const [], required DateTime now}) {
+    final base = e.dosage.amount;
+    if (!p.isPlan || isGuided(e)) return ExerciseGoal(target: base, low: base, same: base);
+    if (!isWeighted(e) || e.dosage.type != DosageType.reps) return _Steps.of(e, p.weekFactors).goal(_days(e, log), now);
     final ctx = DoseContext(goal: p.goals.firstOrNull ?? Goal.buildMuscle, phaseIndex: 0, cap: const Capacity(Tier.c1, 1));
     return of(e, log, start: e.dosage.amount, dumbbells: dumbbells, now: now, range: (style, reach) {
       final d = doseFor(e, Role.primary, ctx, style: style, reach: reach);
@@ -59,17 +64,145 @@ class ExerciseGoal {
   static const _maxDays = 40;
 
   static ExerciseGoal of(Exercise e, Iterable<ExerciseLog> log, {required int start, required RepRange range, List<double> dumbbells = const [], required DateTime now}) {
+    final days = _days(e, log);
+    final r = _Replay(e, range, dumbbells, start: start, count: days.expand((d) => d).expand((l) => l.sets).map((s) => s.dumbbells).nonNulls.lastOrNull);
+    days.forEach(r.add);
+    return r.goal(now);
+  }
+
+  /// Hareketin çalışma günleri, eskiden yeniye: aynı gün yapılan aynı hareket tek çalışmadır.
+  static List<List<ExerciseLog>> _days(Exercise e, Iterable<ExerciseLog> log) {
     final mine = [for (final l in log) if (l.exerciseId == e.id && !l.skipped && (l.discomfort || l.setsDone > 0)) l]..sort((a, b) => a.at.compareTo(b.at));
-    // Aynı gün yapılan aynı hareket tek çalışmadır.
     final days = <List<ExerciseLog>>[];
     for (final l in mine) {
       days.isNotEmpty && daysBetween(days.last.last.at, l.at) == 0 ? days.last.add(l) : days.add([l]);
     }
-    final r = _Replay(e, range, dumbbells, start: start, count: mine.expand((l) => l.sets).map((s) => s.dumbbells).nonNulls.lastOrNull);
-    for (final d in days.skip(days.length > _maxDays ? days.length - _maxDays : 0)) {
-      r.add(d);
+    return days.length > _maxDays ? days.sublist(days.length - _maxDays) : days;
+  }
+}
+
+/// Kayıt, hedefi değiştirebilecek kadar tam ve güvenilir mi: yarım kalan, tek setlik, düşük
+/// enerjili, doğrulanmamış ve kaynağı bilinmeyen (eski) çalışma ne ilerletir ne geriletir.
+/// Süreli sette süreyi sayaç tutar.
+bool _fair(ExerciseLog l) =>
+    l.sets.length >= 2 && l.setsDone >= l.setsPlanned && !l.lowEnergy && l.sets.every((s) => s.verified && (l.timed || s.source != null));
+
+/// Vücut ağırlığı, core, bant, kardiyo, denge ve taşıma: hedef basamak basamak artar.
+///
+/// Basamaklar programın kendi haftalık artışlarıdır; sıradakine takvimle değil, eldeki hedef
+/// tamamlanınca ve haftada en çok bir kez geçilir (kaçan haftalar sonradan toplanmaz). Haftanın
+/// seans günleri kayabildiği için iki basamağın arası en az [everyDays] gündür.
+/// Dengede iki başarılı çalışma gerekir; sınır kişisel plandaki denge dozudur. Yalnız süre ya da tekrar artar; set, dinlenme, tempo
+/// ve ağırlık aynı kalır.
+class _Steps {
+  final Exercise e;
+  final List<int> rungs;
+  final int base, needed, everyDays;
+  _Steps._(this.e, this.rungs, {this.needed = 1, this.everyDays = 5}) : base = e.dosage.amount;
+
+  factory _Steps.of(Exercise e, List<double> weeks) {
+    final base = e.dosage.amount;
+    if (e.pattern == MovementPattern.balance) {
+      const ctx = DoseContext(goal: Goal.balance, phaseIndex: 0, cap: Capacity(Tier.c1, 1));
+      final d = doseFor(e, Role.skill, ctx), step = ProgressRule.of(e).step;
+      return _Steps._(e, [for (var v = d.lo; v <= d.hi; v += step) v], needed: 2, everyDays: 0);
     }
-    return r.goal(now);
+    // İlk ikisi: ağır gelen harekette inilen basamaklar.
+    return _Steps._(e, {for (final f in [0.8, 0.9, ...weeks]) math.max(1, (base * f).round())}.toList()..sort());
+  }
+
+  late int cur = base;
+
+  /// [cur] hedefine geçilmeden önceki hedef: ağırlığını artıranın süresi artmaz.
+  late int held = base;
+  double? work;
+  DateTime? since, lastAt, pain;
+  int wins = 0, fails = 0;
+  int? least;
+  bool wasHard = false, wasLighter = false;
+
+  void _reset([int? to]) {
+    if (to != null) cur = held = math.min(cur, to);
+    wins = fails = 0;
+    least = null;
+    since = null;
+    wasHard = wasLighter = false;
+  }
+
+  ExerciseGoal goal(List<List<ExerciseLog>> days, DateTime now) {
+    for (final d in days) {
+      _open(d.first.at);
+      _add(d);
+      lastAt = d.last.at;
+    }
+    _open(now);
+    return ExerciseGoal(target: cur, low: held, same: cur, workKg: work, loadKg: work);
+  }
+
+  /// [at] gününün hedefi: uzun aradan sonra başa dönülür, hak edilen basamak açılır.
+  void _open(DateTime at) {
+    if (lastAt != null && daysBetween(lastAt!, at) >= ClinicalRules.gapMedium) return _reset(base);
+    if (wins < needed || (since != null && daysBetween(since!, at) < everyDays)) return;
+    final next = rungs.where((v) => v > cur).firstOrNull ?? cur;
+    held = cur;
+    cur = math.max(next, math.min(least ?? 0, rungs.last));
+    wins = 0;
+    least = null;
+    since = null;
+  }
+
+  void _add(List<ExerciseLog> day) {
+    if (day.any((l) => l.discomfort)) {
+      pain = day.last.at;
+      return _reset(base);
+    }
+    final mine = [for (final l in day) if (_fair(l) && l.style == RepStyle.normal && l.timed == (e.dosage.type == DosageType.time)) l]..sort((a, b) => b.done.compareTo(a.done));
+    final l = mine.firstOrNull;
+    if (l == null) return;
+    final kg = l.workKg;
+    if (kg != null) {
+      // Daha hafif gün ilkinde sayılmaz; tekrarlanırsa normal ağırlık olur.
+      final lighter = work != null && kg < work! - 0.01;
+      if (lighter && !wasLighter) {
+        wasLighter = true;
+        return;
+      }
+      // Ağırlık değiştiyse o çalışma yalnız yeni ağırlığı oturtur, süreyi artırmaz.
+      final changed = work != null && (kg - work!).abs() > 0.01;
+      work = kg;
+      wasLighter = false;
+      if (changed) return _reset();
+    }
+    since ??= l.at;
+    if (l.done >= cur) {
+      fails = 0;
+      // Ağrıdan sonra bekleme bitmeden yapılan çalışma artış hakkı kazandırmaz.
+      if (pain != null && painHolds(pain!, l.at)) return;
+      // "Zordu" diyen aynı hedefi bir kez daha yapar; yine tamamlarsa ilerler.
+      final hard = l.effort == ItemEffort.hard && l.done <= cur + 1;
+      if (hard && !wasHard) {
+        wasHard = true;
+        return;
+      }
+      wasHard = false;
+      wins++;
+      least = math.min(least ?? l.done, l.done);
+      // Hedeften fazlasını yapan yaptığı sayıdan sürer; dengede iki çalışma beklenir.
+      if (needed == 1) cur = math.max(cur, math.min(l.done, rungs.last));
+      held = cur;
+      return;
+    }
+    // Kendi yazdığı daha küçük hedefi tamamladı: başarısızlık değildir.
+    if (l.done >= l.target) return;
+    wins = 0;
+    least = null;
+    wasHard = false;
+    fails++;
+    if (l.effort == ItemEffort.hard || fails >= 2) {
+      cur = held = rungs.where((v) => v < cur).lastOrNull ?? cur;
+      fails = 0;
+      since = null;
+    }
   }
 }
 
@@ -168,18 +301,12 @@ class _Replay {
     return ExerciseGoal(target: st.nextTarget!, low: normalLo, same: st.nextTarget!, style: st.style, workKg: kg, loadKg: kg);
   }
 
-  /// Yarım kalan, tek setlik, doğrulanmamış, düşük enerjili, kaynağı bilinmeyen (eski),
-  /// ağırlığı yazılmamış ya da farklı biçimde / dambıl sayısıyla yapılan çalışma ne ilerletir
-  /// ne geriletir.
+  /// Güvenilir olmayan ([_fair]), ağırlığı yazılmamış ya da farklı biçimde / dambıl sayısıyla
+  /// yapılan çalışma ne ilerletir ne geriletir.
   _Verdict _judge(ExerciseLog l, ExerciseGoal g) {
     final first = seen.isEmpty && work == null;
     final fair =
-        l.sets.length >= 2 &&
-        l.setsDone >= l.setsPlanned &&
-        !l.lowEnergy &&
-        !l.timed &&
-        (l.style == g.style || first) &&
-        l.sets.every((s) => s.verified && s.kg != null && s.source != null && sameDumbbells(s.dumbbells, count));
+        _fair(l) && !l.timed && (l.style == g.style || first) && l.sets.every((s) => s.kg != null && sameDumbbells(s.dumbbells, count));
     if (!fair) return _neutral;
 
     List<SetResult> at(double kg) => [for (final s in l.sets) if ((s.kg! - kg).abs() <= 0.01) s];
@@ -235,7 +362,8 @@ class _Replay {
         done: repeats ? goal - 1 : done,
         kg: kg,
         style: l.style,
-        effort: tight ? ItemEffort.right : l.effort,
+        // Programda "Nasıl geçti?" bütün seansadır: "kolaydı" tek hareketi ayrıca artırmaz.
+        effort: tight || (l.offPlan && l.effort == ItemEffort.easy) ? ItemEffort.right : l.effort,
       ),
       held: repeats,
       lighter: false,

@@ -1372,7 +1372,8 @@
       "removedCount": "{} exercises removed because no suitable alternative exists.",
       "removedCount1": "{} exercise removed because no suitable alternative exists.",
       "rotation": "Session rotation",
-      "rotationDesc": "The program rotates between {} sessions; intensity rises a little each week.",
+      "rotationDesc": "The program rotates between {} sessions; exercises go up a little as you complete their targets.",
+      "rotationSame": "The program rotates between {} sessions.",
       "weeklyPlan": "Weekly plan",
       "week": "Week {}",
       "leave": "Leave program",
@@ -1751,7 +1752,9 @@
     "effortResult": {
       "easy": "Your next session will be a little more challenging.",
       "right": "We'll keep the same intensity.",
-      "hard": "We'll make your next session a little lighter."
+      "hard": "We'll make your next session a little lighter.",
+      "program": "Targets go up little by little for the exercises you complete.",
+      "programHard": "Since it felt hard, we won't raise your targets this time."
     },
     "onb": {
       "meetTitle": "Meet your coach",

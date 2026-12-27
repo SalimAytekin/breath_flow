@@ -1377,7 +1377,8 @@
       "removedCount": "{} hareket uygun alternatifi olmadığı için çıkarıldı.",
       "removedCount1": "{} hareket uygun alternatifi olmadığı için çıkarıldı.",
       "rotation": "Seans döngüsü",
-      "rotationDesc": "Program {} farklı seans arasında döner; her hafta yoğunluk biraz artar.",
+      "rotationDesc": "Program {} farklı seans arasında döner; hedefini tamamladığın hareketler biraz artar.",
+      "rotationSame": "Program {} farklı seans arasında döner.",
       "weeklyPlan": "Haftalık plan",
       "week": "{}. hafta",
       "leave": "Programı bırak",
@@ -1756,7 +1757,9 @@
     "effortResult": {
       "easy": "Sonraki seans biraz daha zorlayıcı olacak.",
       "right": "Aynı yoğunlukta devam ediyoruz.",
-      "hard": "Sonraki seansı biraz hafifleteceğiz."
+      "hard": "Sonraki seansı biraz hafifleteceğiz.",
+      "program": "Tamamladığın hareketlerin hedefi yavaş yavaş artar.",
+      "programHard": "Zorlandığın için hedefleri bu kez artırmıyoruz."
     },
     "onb": {
       "meetTitle": "Koçunla tanış",

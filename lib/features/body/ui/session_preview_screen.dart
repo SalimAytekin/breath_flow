@@ -177,9 +177,9 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
     final js = v2Sessions?[length];
     final counts = sessionCounts(s);
     final blocked = js?.blockedReason == 'screening' || js?.blockedReason == 'screeningMissing';
-    // Ağırlıklı programda hedefi yüzde değil, kişinin kendi performansı belirler.
-    final goals = p == null ? const <String, ExerciseGoal?>{} : {for (final it in s.block(BlockKind.main)) it.exercise.id: programGoal(context, p, it.exercise)};
-    final step = goals.values.nonNulls.isNotEmpty ? 0 : progress.intensityFor(p?.id ?? BodyProgress.journeyId);
+    // Hazır programda hedefi yüzde değil, kişinin kendi performansı belirler.
+    final goals = p == null ? const <String, ExerciseGoal>{} : {for (final it in s.block(BlockKind.main)) it.exercise.id: programGoal(context, p, it.exercise)};
+    final step = p != null ? 0 : progress.intensityFor(BodyProgress.journeyId);
     final plan = p == null ? journeyPlan(context) : null;
     final pos = plan == null ? null : journeyPosition(context, plan);
     final premium = context.watch<EvenlyAccess>().isPremium;

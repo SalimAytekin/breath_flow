@@ -196,12 +196,12 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   /// Bugün önerilen ağırlık: kişisel planın ya da hazır programın.
   double? _suggested(Exercise e) => widget.journey?.infoFor(e.id)?.loadKg ?? _goal(e)?.loadKg;
 
-  /// Hazır programdaki ağırlıklı hareketin hedefi; seans boyunca aynı kalır.
+  /// Hazır programdaki hareketin hedefi; seans boyunca aynı kalır.
   ExerciseGoal? _goal(Exercise e) => switch (_program) {
     null => null,
     final p => _goals.putIfAbsent(e.id, () => ExerciseGoal.forProgram(p, e, _progress.exerciseLog, dumbbells: _profile.dumbbells ?? const [], now: DateTime.now())),
   };
-  final Map<String, ExerciseGoal?> _goals = {};
+  final Map<String, ExerciseGoal> _goals = {};
 
   /// Bu seansın hareket kayıtları; [before] verilirse yalnız bitmiş hareketler.
   /// Yarım kalan ilk bölümün henüz geçmişe yazılmamış kayıtları da eklenir.
