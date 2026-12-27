@@ -13,6 +13,7 @@ import '../../../core/storage/local_owner.dart';
 import '../../../evenly/account/guest_mode.dart';
 import '../../../evenly/intro/ev_intros.dart';
 import '../domain/body_models.dart' show DosageType, Equipment, Exercise, RepStyle;
+import '../domain/home_weights.dart';
 import '../domain/journey_v2/engine.dart';
 import '../domain/journey_v2/performance.dart' show ExerciseLog;
 import '../domain/journey_v2/readiness.dart';
@@ -41,8 +42,10 @@ import '../application/workout_interruptions.dart';
 import '../data/body_content.dart';
 import '../domain/same_movement.dart';
 import '../domain/session_builder.dart';
+import '../domain/set_tracking.dart';
 import '../domain/strength.dart';
 import 'body_labels.dart';
+import 'load_sheet.dart';
 import 'session_coach_view.dart';
 import 'session_pause.dart';
 import 'session_player_view.dart';
@@ -143,11 +146,33 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   final Map<String, ExerciseLog?> _last = {};
 
   /// Setin yarıştığı sayılar; seans boyunca değişmez.
-  SetRace? _race(BuiltItem it, int set, {required bool loaded}) => _races.putIfAbsent(
-    (it.exercise.id, it.dosage.style, it.dosage.type, loaded, set),
-    () => SetRace.of(_progress.exerciseLog, it.exercise.id, set: set, style: it.dosage.style, timed: it.dosage.type == DosageType.time, loaded: loaded),
+  SetRace? _race(BuiltItem it, int set, {required bool loaded, int? dumbbells}) => _races.putIfAbsent(
+    (it.exercise.id, it.dosage.style, it.dosage.type, loaded, dumbbells, set),
+    () => SetRace.of(
+      _progress.exerciseLog,
+      it.exercise.id,
+      set: set,
+      style: it.dosage.style,
+      timed: it.dosage.type == DosageType.time,
+      loaded: loaded,
+      dumbbells: dumbbells,
+    ),
   );
-  final Map<(String, RepStyle, DosageType, bool, int), SetRace?> _races = {};
+  final Map<(String, RepStyle, DosageType, bool, int?, int), SetRace?> _races = {};
+
+  /// Önizlemede seçilen ağırlık; yarım seansa devamda ilk bölümde kullanılan (hangisi yeniyse).
+  PlannedLoad? _plannedLoad(Exercise e) {
+    final plan = _profile.plannedLoads[e.id], point = widget.resume?.point;
+    final log = [...?point?.logs, if (point?.open case final o?) o].where((l) => l.exerciseId == e.id && l.loadKg != null).lastOrNull;
+    if (log == null || (plan != null && plan.at.isAfter(log.at))) return plan;
+    final set = log.sets.lastOrNull;
+    return PlannedLoad(set?.kg ?? log.loadKg!, dumbbells: set?.dumbbells, at: log.at);
+  }
+
+  /// Evdeki dambıllar pencerede değişmiş olabilir.
+  void _readHome() => _c
+    ..ownedLoads = _profile.dumbbells ?? const []
+    ..ownedDumbbells = _profile.dumbbellCount;
 
   /// Motorun ağırlık tavsiyesi hareketten önce söylenir. Önerilen kilo belliyse
   /// (halter ya da evdeki dambıllar) "Bugün 12 kg ile dene" ('tryKg') denir; kişi
@@ -155,8 +180,10 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   String? _loadAdvice(Exercise e) {
     final info = widget.journey?.infoFor(e.id);
     if (!const ['heavier', 'lighter'].contains(info?.loadAdvice)) return null;
-    final changed = info!.loadKg != null && info.loadKg != _lastTime(e)?.loadKg;
-    return !changed ? info.loadAdvice : (_c.load == info.loadKg ? 'tryKg' : null);
+    final last = _lastTime(e)?.loadKg;
+    final changed = info!.loadKg != null && info.loadKg != last;
+    if (changed) return _c.load == info.loadKg ? 'tryKg' : null;
+    return _c.load == null || _c.load == last ? info.loadAdvice : null;
   }
 
   /// Bu seansın hareket kayıtları; [before] verilirse yalnız bitmiş hareketler.
@@ -271,8 +298,10 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       ..lastTime = _lastTime
       ..race = _race
       ..suggestedLoad = ((e) => widget.journey?.infoFor(e.id)?.loadKg)
+      ..plannedLoad = _plannedLoad
       ..loadAdvice = _loadAdvice
       ..addListener(_onChange);
+    _readHome();
     WakelockPlus.enable().catchError((_) {});
     _interruptions.start();
     if (!ResumeStore.instance.loaded) ResumeStore.instance.load();
@@ -895,23 +924,47 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   Future<void> _openLoad({bool done = false}) async {
     if (_c.phase == PlayerPhase.done || _pauseOpen) return;
     final last = done ? _c.editable : null;
-    final ex = last?.$1.exercise ?? _c.item.exercise;
-    final owned = context.read<BodyProfile>().dumbbells ?? const <double>[];
-    bool barbell(Exercise? e) => e?.equipment.contains(Equipment.barbell) ?? false;
     _pauseOpen = true;
     _setPaused(true);
-    final kg = await showLoadSheet(
-      context,
-      exercise: ex,
-      lang: _lang,
-      current: last == null ? _c.load : last.$3.kg,
-      recent: !barbell(ex) && owned.isNotEmpty ? owned : _progress.recentLoads(where: (id) => barbell(_c.library[id]) == barbell(ex)),
-    );
+    final v = await _pickLoad(done: last);
     _pauseOpen = false;
     if (!mounted) return;
-    if (kg != null) last == null ? _c.setLoad(kg) : _c.editLastSet(kg: kg);
+    if (v != null) last == null ? _c.setLoad(v.kg, dumbbells: v.dumbbells) : _c.editLastSet(kg: v.kg, dumbbells: v.dumbbells);
     if (_recalibrate || _interruptions.inBackground) return _openPause();
     _setPaused(false);
+  }
+
+  Future<LoadChoice?> _pickLoad({(BuiltItem, int, SetResult)? done}) async {
+    final v = await showLoadSheet(
+      context,
+      exercise: done?.$1.exercise ?? _c.item.exercise,
+      lang: _lang,
+      current: done == null ? _c.load : done.$3.kg,
+      dumbbells: done == null ? _c.dumbbellsAt(_c.itemIndex) : done.$3.dumbbells,
+    );
+    if (mounted) _readHome();
+    return v;
+  }
+
+  /// "Hareket zor geldi" (ağırlıklı hareket): önce daha hafif ağırlık, sonra daha az
+  /// tekrar, varsa daha kolay hareket. Ağrı ayrı düğmededir.
+  List<EaseOption> _easeOptions() {
+    if (!tracksLoad(_c.item.exercise)) return const [];
+    final lighter = _c.lighterOption, fewer = _c.fewerOption, easier = _c.easierOption;
+    final cut = '${_c.dosage.amount} → $fewer';
+    return [
+      if (lighter != null)
+        (icon: Icons.fitness_center_rounded, label: 'ev.player.easeTo'.tr(args: [kgLabel(lighter, _lang)]), action: PauseAction.lighter)
+      else if (_c.picksLighter)
+        (icon: Icons.fitness_center_rounded, label: 'ev.player.easePick'.tr(), action: PauseAction.pickLighter),
+      if (fewer != null)
+        (
+          icon: Icons.remove_rounded,
+          label: _c.isReps ? 'ev.player.easeReps'.tr(args: [cut]) : 'ev.player.easeTime'.tr(args: ['ev.unit.sec'.tr(args: [cut])]),
+          action: PauseAction.fewer,
+        ),
+      if (easier != null) (icon: Icons.south_rounded, label: 'ev.player.easeMove'.tr(args: [easier.name.of(_lang)]), action: PauseAction.easier),
+    ];
   }
 
   Future<void> _openPause() async {
@@ -943,6 +996,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
         exercise: _c.item.exercise.name.of(_lang),
         detail: _setLine(_c),
         canEase: _c.easierOption != null,
+        ease: _easeOptions(),
         canSwap: _c.item.block == BlockKind.main && _alternatives(_c.item.exercise.id).isNotEmpty,
         endNote: _endNote(),
         note: _pauseNote,
@@ -953,6 +1007,16 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
         case PauseAction.easier:
           _c.makeEasier();
           _say('ev.voice.getReady'.tr(args: [_c.item.exercise.name.of(_lang)]));
+        case PauseAction.lighter:
+          _useLighter(_c.lighterOption!);
+        case PauseAction.pickLighter:
+          final v = await _pickLoad();
+          if (!mounted) return false;
+          // Seçim yapılmadan kapatıldı: duraklatmaya dönülür.
+          if (v == null) continue;
+          _useLighter(v.kg, dumbbells: v.dumbbells);
+        case PauseAction.fewer:
+          _c.useFewer();
         case PauseAction.skipItem:
           _c.skipItem();
         case PauseAction.swap:
@@ -970,6 +1034,12 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       }
       return true;
     }
+  }
+
+  void _useLighter(double kg, {int? dumbbells}) {
+    final again = _c.phase == PlayerPhase.work;
+    _c.useLighter(kg, dumbbells: dumbbells);
+    if (again) _say('ev.voice.getReady'.tr(args: [_c.item.exercise.name.of(_lang)]));
   }
 
   bool _stoppedForSafety = false;

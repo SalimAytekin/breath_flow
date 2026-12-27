@@ -13,6 +13,7 @@ import '../domain/checkpoint.dart';
 import '../domain/custom_session.dart';
 import '../domain/energy.dart';
 import '../domain/body_models.dart';
+import '../domain/home_weights.dart';
 import '../domain/journey.dart';
 import '../domain/journey_v2/engine.dart';
 import '../domain/journey_v2/performance.dart';
@@ -57,6 +58,15 @@ class BodyProfile extends ChangeNotifier {
   /// Evdeki dambılların kilosu (tek dambıl), küçükten büyüğe. null: daha sorulmadı;
   /// boş: soruldu, söylemedi.
   List<double>? dumbbells;
+
+  /// Dambılı tek mi (1) çift mi (2); null: söylemedi.
+  int? dumbbellCount;
+
+  /// Ayarlanabilir dambılın aralığı; [dumbbells] listesi buradan kurulur.
+  DumbbellRange? dumbbellRange;
+
+  /// Önizlemede seçilen, henüz yapılmamış ağırlıklar (hareket kimliği → seçim).
+  Map<String, PlannedLoad> plannedLoads = const {};
   Set<MovementPreference> preferences = {};
   bool onboardingDone = false;
   bool voiceGuide = true;
@@ -172,6 +182,14 @@ class BodyProfile extends ChangeNotifier {
         .toSet();
     final db = j['dumbbells'];
     dumbbells = db is List ? _cleanLoads(db.whereType<num>().map((e) => e.toDouble())) : null;
+    dumbbellCount = j['dumbbellCount'] == 1 || j['dumbbellCount'] == 2 ? j['dumbbellCount'] as int : null;
+    dumbbellRange = DumbbellRange.fromJson(j['dumbbellRange']);
+    final loads = j['loads'];
+    plannedLoads = {
+      if (loads is Map)
+        for (final e in loads.entries)
+          if (PlannedLoad.fromJson(e.value) case final p?) '${e.key}': p,
+    };
     preferences = (j['preferences'] as List? ?? [])
         .map((e) => _byName(MovementPreference.values, e as String, MovementPreference.noJumping))
         .toSet();
@@ -191,6 +209,26 @@ class BodyProfile extends ChangeNotifier {
     if (dumbbells!.isNotEmpty) equipment = {...equipment.where((e) => e != Equipment.none), Equipment.dumbbell};
     await save();
   }
+
+  /// Dambılın türü: tek ya da çift, ayarlanabiliyorsa aralığı. Kiloları [setDumbbells] yazar.
+  Future<void> setDumbbellKind({int? count, DumbbellRange? range}) async {
+    dumbbellCount = count;
+    dumbbellRange = range;
+    await save();
+  }
+
+  /// Önizlemede bir hareket için seçilen ağırlık; bütün akışlarda geçerlidir.
+  Future<void> planLoad(String exerciseId, double kg, {int? dumbbells}) async {
+    plannedLoads = PlannedLoad.trimmed({
+      ...plannedLoads,
+      exerciseId: PlannedLoad(kg.clamp(minLoadKg, maxLoadKg).toDouble(), dumbbells: dumbbells, at: DateTime.now()),
+    });
+    await save();
+  }
+
+  /// Hareketin bugünkü ağırlığı (bkz. [workingLoad]). [suggested]: kişisel planın önerisi.
+  WorkingLoad loadFor(Exercise e, {ExerciseLog? last, double? suggested}) =>
+      workingLoad(e, planned: plannedLoads[e.id], last: last, suggested: suggested, owned: dumbbellCount);
 
   /// Listesi olan kişi antrenmanda yeni bir ağırlık kullandıysa listeye eklenir.
   Future<void> learnDumbbells(Iterable<double> used) async {
@@ -216,6 +254,9 @@ class BodyProfile extends ChangeNotifier {
         if (trainingDays.isNotEmpty) 'trainingDays': trainingDays,
         'equipment': equipment.map((e) => e.name).toList(),
         if (dumbbells != null) 'dumbbells': dumbbells,
+        if (dumbbellCount != null) 'dumbbellCount': dumbbellCount,
+        if (dumbbellRange != null) 'dumbbellRange': dumbbellRange!.toJson(),
+        if (plannedLoads.isNotEmpty) 'loads': {for (final e in plannedLoads.entries) e.key: e.value.toJson()},
         'preferences': preferences.map((e) => e.name).toList(),
         'done': onboardingDone,
         'voice': voiceGuide,

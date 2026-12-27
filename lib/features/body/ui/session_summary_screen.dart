@@ -262,6 +262,8 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
   static Dosage _dosageOf(ExerciseLog l, Exercise e) =>
       Dosage(type: l.timed ? DosageType.time : DosageType.reps, amount: l.target, perSide: e.dosage.perSide, secondsPerRep: e.dosage.secondsPerRep, style: l.style);
 
+  List<double> get _owned => context.read<BodyProfile>().dumbbells ?? const [];
+
   /// Seansın son seti: ardından dinlenme ekranı gelmediği için burada düzeltilir.
   Widget _lastSet(BuildContext context) {
     final i = widget.lastSetOf == null ? -1 : _logs.lastIndexWhere((l) => l.exerciseId == widget.lastSetOf && l.sets.isNotEmpty);
@@ -275,7 +277,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
         children: [
           Text('ev.player.justDone'.tr(args: [ex.name.of(lang), '${n + 1}']), style: GlassType.strong(17)),
           const SizedBox(height: 8),
-          SetEntry(exercise: ex, dosage: _dosageOf(l, ex), result: l.sets[n], lang: lang, onChanged: (r) => _editSet(l, n, r)),
+          SetEntry(exercise: ex, dosage: _dosageOf(l, ex), result: l.sets[n], lang: lang, owned: _owned, onChanged: (r) => _editSet(l, n, r)),
         ],
       ),
     );
@@ -354,7 +356,10 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
           for (final l in rows)
             EvSheetOption(
               title: content.exercises[l.exerciseId]!.name.of(lang),
-              subtitle: resultsLabel(l, lang) ?? countText('ev.custom.sets', l.setsDone),
+              subtitle: [
+                resultsLabel(l, lang) ?? countText('ev.custom.sets', l.setsDone),
+                if (l.unverified) 'ev.player.uncounted'.tr(),
+              ].join(' · '),
               trailing: const Icon(Icons.edit_outlined, color: GlassColors.textSoft, size: 20),
               onTap: () => _openLog(l.key, content.exercises[l.exerciseId]!),
             ),
@@ -392,6 +397,8 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
                                   dosage: d,
                                   result: l.sets[i],
                                   lang: lang,
+                                  owned: _owned,
+                                  showSource: true,
                                   onChanged: (r) {
                                     _editSet(l, i, r);
                                     refresh(() {});

@@ -16,6 +16,7 @@ import 'body_common.dart' show isPremium, showEvenlyPremium;
 import 'body_labels.dart';
 import 'custom_session_screen.dart';
 import 'exercise_media.dart';
+import 'load_sheet.dart';
 import 'session_player_screen.dart';
 
 /// Kendi seansın (2026-12-13 kararı, bkz. FreeTier):
@@ -47,6 +48,8 @@ Future<void> playCustomSession(BuildContext context, CustomSession s) async {
   if (built.items.isEmpty) return;
   final nav = Navigator.of(context);
   if (!await SessionPlayerScreen.beforeStart(context, built) || !context.mounted) return;
+  await DumbbellAskCard.beforeStart(context, built.items.map((i) => i.exercise));
+  if (!context.mounted) return;
   final coach = await SessionPlayerScreen.wantsCoach(context, built);
   nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: built, coach: coach)));
 }

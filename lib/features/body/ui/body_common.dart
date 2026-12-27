@@ -436,9 +436,12 @@ class ExerciseTile extends StatelessWidget {
   final VoidCallback? onTap;
   final Widget? trailing;
 
+  /// Yazıların altındaki küçük düğme (seansta hareketin ağırlığı).
+  final Widget? extra;
+
   /// Kamera simgesi: tek tek hareket aranan listelerde. Seansta bir kez özetlenir.
   final bool camera;
-  const ExerciseTile({super.key, required this.exercise, this.trailingText, this.note, this.onTap, this.trailing, this.camera = true});
+  const ExerciseTile({super.key, required this.exercise, this.trailingText, this.note, this.onTap, this.trailing, this.extra, this.camera = true});
 
   @override
   Widget build(BuildContext context) {
@@ -474,6 +477,7 @@ class ExerciseTile extends StatelessWidget {
                       ],
                     ),
                   ],
+                  if (extra != null) ...[const SizedBox(height: 4), extra!],
                 ],
               ),
             ),

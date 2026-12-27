@@ -5,15 +5,15 @@ import 'package:flutter/services.dart';
 import '../../../constants/count_text.dart';
 import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/theme/evenly_theme.dart';
-import '../../../evenly/widgets/ev_sheet.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../domain/body_models.dart';
 import '../domain/journey_v2/performance.dart';
 import '../domain/set_tracking.dart';
 import '../domain/strength.dart';
+import 'load_sheet.dart';
 
 /// Yapılan setin gösterimi ve düzeltilmesi: oynatıcının dinlenme ekranı, seans özeti
-/// ve ağırlık penceresi aynı parçaları kullanır.
+/// ve ağırlık penceresi ([showLoadSheet]) aynı parçaları kullanır.
 
 /// "10 kg", "7,5 kg": ondalık yalnız gerektiğinde yazılır.
 String kgLabel(double kg, String lang) => '${kgNumber(kg, lang)} kg';
@@ -21,11 +21,18 @@ String kgNumber(double kg, String lang) => NumberFormat('0.##', lang).format(kg)
 
 String _bare(String key) => key.tr(args: ['']).trim();
 
+/// Yazılan kilonun ne olduğu: "her dambıl", "tek dambıl" ya da "bar dahil".
+String loadKindLabel(Exercise e, int? dumbbells) =>
+    (usesBarbell(e) ? 'ev.load.withBar' : ((dumbbells ?? e.dumbbells) == 1 ? 'ev.load.one' : 'ev.load.each')).tr();
+
+/// Tekrar sayısı; kameranın saymadığı ve kişinin yazmadığı sette "?".
+String _amount(SetResult s) => s.verified ? '${s.amount}' : '?';
+
 /// Tek set: "10 kg × 9", "9 tekrar", "30 sn".
 String setLabel(SetResult s, String lang, {bool timed = false}) {
-  final amount = timed ? 'ev.unit.sec'.tr(args: ['${s.amount}']) : countText('ev.unit.reps', s.amount);
+  final amount = timed ? 'ev.unit.sec'.tr(args: ['${s.amount}']) : countText('ev.unit.reps', s.amount, args: [_amount(s)]);
   if (s.kg == null) return amount;
-  return '${kgLabel(s.kg!, lang)} × ${timed ? amount : s.amount}';
+  return '${kgLabel(s.kg!, lang)} × ${timed ? amount : _amount(s)}';
 }
 
 /// Bütün setler: "12 · 12 · 9 tekrar", "10 kg × 12 · 12 · 9"; ağırlık değiştiyse set set.
@@ -34,17 +41,21 @@ String? resultsLabel(ExerciseLog l, String lang) {
   if (l.sets.isEmpty) return l.loadKg == null ? null : kgLabel(l.loadKg!, lang);
   final kg = l.sets.first.kg;
   if (l.sets.any((s) => s.kg != kg)) return [for (final s in l.sets) setLabel(s, lang, timed: l.timed)].join(' · ');
-  final amounts = l.sets.map((s) => s.amount).join(' · ');
+  final amounts = l.sets.map(_amount).join(' · ');
   final unit =
       l.timed ? 'ev.unit.sec'.tr(args: [amounts]) : countText('ev.unit.reps', l.sets.length == 1 ? l.sets.single.amount : 2, args: [amounts]);
   return kg == null ? unit : '${kgLabel(kg, lang)} × ${l.timed ? unit : amounts}';
 }
 
-/// Aynı setin geçen seferki sonucu; o kadar set yoksa sonuncusu.
+/// Aynı setin geçen seferki sonucu; o kadar set yoksa sonuncusu. Tekrarı bilinmeyen
+/// setler atlanır; hiçbiri bilinmiyorsa yalnız ağırlık yazılır.
 String? lastSetLabel(ExerciseLog? l, int set, String lang) {
   if (l == null) return null;
   if (l.sets.isEmpty) return resultsLabel(l, lang);
-  return setLabel(l.sets[set.clamp(0, l.sets.length - 1)], lang, timed: l.timed);
+  final same = l.sets[set.clamp(0, l.sets.length - 1)];
+  final s = same.verified ? same : l.sets.where((s) => s.verified).lastOrNull;
+  if (s == null) return l.loadKg == null ? null : kgLabel(l.loadKg!, lang);
+  return setLabel(s, lang, timed: l.timed);
 }
 
 /// "Dünkü sen", "3 gün önceki sen", "2 hafta önceki sen"; aynı gün ya da tarihsizse "Geçen sefer".
@@ -82,8 +93,12 @@ String winLabel(SetWin w, String lang, {bool timed = false}) {
 /// − değer + : iri düğmeler, terli elle de tutulur.
 class SetStepper extends StatelessWidget {
   final String value, unit;
+
+  /// Birimin solundaki küçük simge ve ekran okuyucuda karşılığı (tekrarı kim saydı).
+  final IconData? icon;
+  final String? iconLabel;
   final VoidCallback? onMinus, onPlus, onValue;
-  const SetStepper({super.key, required this.value, required this.unit, this.onMinus, this.onPlus, this.onValue});
+  const SetStepper({super.key, required this.value, required this.unit, this.icon, this.iconLabel, this.onMinus, this.onPlus, this.onValue});
 
   @override
   Widget build(BuildContext context) {
@@ -107,7 +122,7 @@ class SetStepper extends StatelessWidget {
     return Semantics(
       container: true,
       excludeSemantics: true,
-      label: unit,
+      label: iconLabel == null ? unit : '$unit, $iconLabel',
       value: value,
       increasedValue: onPlus == null ? null : '+',
       decreasedValue: onMinus == null ? null : '-',
@@ -131,15 +146,22 @@ class SetStepper extends StatelessWidget {
                   onTap: onValue,
                   child: MediaQuery.withClampedTextScaling(
                     maxScaleFactor: 1.15,
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(value, style: GlassType.strong(24).copyWith(height: 1.1)),
-                          Text(unit, style: GlassType.soft.copyWith(height: 1.15)),
-                        ],
-                      ),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        FittedBox(fit: BoxFit.scaleDown, child: Text(value, style: GlassType.strong(24).copyWith(height: 1.1))),
+                        const SizedBox(height: 2),
+                        FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (icon != null) ...[Icon(icon, size: 14, color: GlassColors.mintText), const SizedBox(width: 4)],
+                              Text(unit, style: GlassType.soft.copyWith(height: 1.15)),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
@@ -153,13 +175,31 @@ class SetStepper extends StatelessWidget {
   }
 }
 
-/// Yapılan setin tekrarı ve (varsa) ağırlığı, yan yana.
+/// Tekrarı kim saydı: "Kamera saydı", "Elle girildi"… Eski kayıtta ve süreli sette null.
+String? repSourceLabel(SetResult s) => switch (s.source) {
+  PerfSource.camera => 'ev.player.srcCamera'.tr(),
+  PerfSource.corrected => 'ev.player.srcCorrected'.tr(),
+  PerfSource.self => 'ev.player.srcSelf'.tr(),
+  PerfSource.unverified => 'ev.player.uncounted'.tr(),
+  PerfSource.tempo || null => null,
+};
+
+/// Yapılan setin tekrarı ve (varsa) ağırlığı, yan yana. Kamera sayamadıysa tekrar "?"
+/// gelir; tek dokunuşla onaylanır ya da düğmelerle yazılır, istenmezse öyle kalır.
 class SetEntry extends StatelessWidget {
   final Exercise exercise;
+
+  /// [Dosage.amount]: setin hedefi (doğrulanmamış sette önerilen sayı).
   final Dosage dosage;
   final SetResult result;
   final String lang;
   final ValueChanged<SetResult> onChanged;
+
+  /// Evdeki dambıllar: − ve + bunların arasında gezer.
+  final List<double> owned;
+
+  /// Tekrarın kaynağı yazıyla da gösterilsin (özet).
+  final bool showSource;
 
   /// Ağırlık penceresini açar (oynatıcı önce sayacı durdurur); yoksa pencere burada açılır.
   final VoidCallback? onTypeKg;
@@ -170,179 +210,143 @@ class SetEntry extends StatelessWidget {
     required this.result,
     required this.lang,
     required this.onChanged,
+    this.owned = const [],
+    this.showSource = false,
     this.onTypeKg,
   });
 
   Future<void> _type(BuildContext context) async {
     if (onTypeKg != null) return onTypeKg!();
-    final kg = await showLoadSheet(context, exercise: exercise, lang: lang, current: result.kg);
-    if (kg != null) onChanged(result.copyWith(kg: kg));
+    final v = await showLoadSheet(context, exercise: exercise, lang: lang, current: result.kg, dumbbells: result.dumbbells);
+    if (v != null) onChanged(result.copyWith(kg: v.kg, dumbbells: v.dumbbells));
   }
 
   @override
   Widget build(BuildContext context) {
-    final r = result, kg = r.kg;
-    return Row(
+    final r = result, kg = r.kg, known = r.verified, goal = dosage.amount;
+    final reps = dosage.type == DosageType.reps, source = reps ? repSourceLabel(r) : null;
+    void step(int by) => onChanged(r.copyWith(kg: stepLoad(exercise, kg!, by, owned)));
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        if (dosage.type == DosageType.reps)
-          Expanded(
-            child: SetStepper(
-              value: '${r.amount}',
-              unit: _bare(dosage.perSide ? 'ev.unit.perSide' : 'ev.unit.reps'),
-              onMinus: r.amount > 0 ? () => onChanged(r.copyWith(amount: r.amount - 1)) : null,
-              onPlus: r.amount < maxSetReps ? () => onChanged(r.copyWith(amount: r.amount + 1)) : null,
+        Row(
+          children: [
+            if (reps)
+              Expanded(
+                child: SetStepper(
+                  value: _amount(r),
+                  unit: _bare(dosage.perSide ? 'ev.unit.perSide' : 'ev.unit.reps'),
+                  icon: switch (r.source) {
+                    PerfSource.camera => Icons.videocam_rounded,
+                    PerfSource.corrected => Icons.edit_rounded,
+                    _ => null,
+                  },
+                  iconLabel: source,
+                  onMinus: known && r.amount <= 0 ? null : () => onChanged(r.entered((known ? r.amount : goal) - 1)),
+                  onPlus: known && r.amount >= maxSetReps ? null : () => onChanged(r.entered(known ? r.amount + 1 : goal)),
+                ),
+              ),
+            if (tracksLoad(exercise)) ...[
+              if (reps) const SizedBox(width: 8),
+              Expanded(
+                child: SetStepper(
+                  value: kg == null ? '–' : kgLabel(kg, lang),
+                  unit: kg == null ? 'kg' : loadKindLabel(exercise, r.dumbbells),
+                  onMinus: kg == null || kg <= minLoadKg ? null : () => step(-1),
+                  // Ağırlık hiç yazılmadıysa ilk değer pencerede seçilir.
+                  onPlus: kg == null ? () => _type(context) : () => step(1),
+                  onValue: () => _type(context),
+                ),
+              ),
+            ],
+          ],
+        ),
+        if (reps && !known)
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: MediaQuery.withClampedTextScaling(
+              maxScaleFactor: 1.15,
+              child: Row(
+                children: [
+                  Expanded(child: Text(source!, style: GlassType.strong(14).copyWith(color: GlassColors.amber, height: 1.2), maxLines: 2, overflow: TextOverflow.ellipsis)),
+                  const SizedBox(width: 8),
+                  EvChip(countText('ev.player.didReps', goal), icon: Icons.check_rounded, selected: true, onTap: () => onChanged(r.entered(goal))),
+                ],
+              ),
             ),
-          ),
-        if (tracksLoad(exercise)) ...[
-          if (dosage.type == DosageType.reps) const SizedBox(width: 8),
-          Expanded(
-            child: SetStepper(
-              value: kg == null ? '–' : kgNumber(kg, lang),
-              unit: 'kg',
-              onMinus:
-                  kg == null || kg <= minLoadKg
-                      ? null
-                      : () => onChanged(r.copyWith(kg: (kg - loadStep(exercise, kg - 0.01)).clamp(minLoadKg, maxLoadKg).toDouble())),
-              // Ağırlık hiç yazılmadıysa ilk değer pencerede seçilir.
-              onPlus:
-                  kg == null
-                      ? () => _type(context)
-                      : () => onChanged(r.copyWith(kg: (kg + loadStep(exercise, kg)).clamp(minLoadKg, maxLoadKg).toDouble())),
-              onValue: () => _type(context),
-            ),
-          ),
-        ],
+          )
+        else if (showSource && source != null)
+          Padding(padding: const EdgeInsets.only(top: 4, left: 6), child: Text(source, style: GlassType.soft)),
       ],
     );
   }
 }
 
-/// Hareketten önce: seçili ağırlık ya da "Kilonu yaz". Dokununca pencere açılır.
+/// Hareketten önce: seçili ağırlık ya da "Ağırlık seç". Dokununca pencere açılır.
 class LoadChip extends StatelessWidget {
   final double? kg;
   final String lang;
+
+  /// Kilonun ne olduğu ([loadKindLabel]); ağırlık yazılıysa yanında durur.
+  final String? note;
+
+  /// Liste ve dinlenme ekranı için ince görünüm; dokunma alanı aynıdır.
+  final bool small;
+
+  /// Dinlenmede "Sonraki set: 12 kg".
+  final bool nextSet;
   final VoidCallback? onTap;
-  const LoadChip({super.key, required this.kg, required this.lang, this.onTap});
+  const LoadChip({super.key, required this.kg, required this.lang, this.note, this.small = false, this.nextSet = false, this.onTap});
 
   @override
-  Widget build(BuildContext context) => EvPressable(
-    child: Semantics(
-      button: true,
-      child: GlassTouch(
-        borderRadius: BorderRadius.circular(22),
-        onTap: onTap ?? () {},
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 44),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(
-            color: const Color(0x4D0A1410),
-            borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: const Color(0x4DEDF5EF)),
-          ),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.fitness_center_rounded, size: 20, color: GlassColors.mintText),
-              const SizedBox(width: 9),
-              Flexible(child: Text(kg == null ? 'ev.load.add'.tr() : kgLabel(kg!, lang), style: GlassType.strong(17).copyWith(height: 1.2))),
-              const SizedBox(width: 8),
-              const Icon(Icons.edit_rounded, size: 17, color: GlassColors.textSoft),
-            ],
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(small ? 18 : 22);
+    final label = kg == null ? 'ev.load.add'.tr() : kgLabel(kg!, lang);
+    return EvPressable(
+      child: Semantics(
+        button: true,
+        child: GlassTouch(
+          borderRadius: radius,
+          onTap: onTap ?? () {},
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: small ? 4 : 0),
+            child: Container(
+              constraints: BoxConstraints(minHeight: small ? 36 : 44),
+              padding: EdgeInsets.symmetric(horizontal: small ? 12 : 16, vertical: small ? 5 : 8),
+              decoration: BoxDecoration(
+                color: const Color(0x4D0A1410),
+                borderRadius: radius,
+                border: Border.all(color: const Color(0x4DEDF5EF)),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.fitness_center_rounded, size: small ? 16 : 20, color: GlassColors.mintText),
+                  SizedBox(width: small ? 7 : 9),
+                  Flexible(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.baseline,
+                        textBaseline: TextBaseline.alphabetic,
+                        children: [
+                          Text(nextSet && kg != null ? 'ev.load.nextSet'.tr(args: [label]) : label, style: GlassType.strong(small ? 14.5 : 17).copyWith(height: 1.2)),
+                          if (note != null && kg != null) ...[const SizedBox(width: 6), Text(note!, style: GlassType.soft.copyWith(height: 1.2))],
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Icon(Icons.edit_rounded, size: small ? 14 : 17, color: GlassColors.textSoft),
+                ],
+              ),
+            ),
           ),
         ),
       ),
-    ),
-  );
-}
-
-/// Ağırlık penceresi: düğmelerle, yazarak ya da daha önce kullanılanlardan seçerek.
-/// Seçim yapılmadan kapatılırsa null döner.
-Future<double?> showLoadSheet(
-  BuildContext context, {
-  required Exercise exercise,
-  required String lang,
-  double? current,
-  List<double> recent = const [],
-}) => showEvSheet<double>(
-  context,
-  title: 'ev.load.sheetTitle'.tr(),
-  subtitle: (exercise.equipment.contains(Equipment.barbell) ? 'ev.load.barbell' : 'ev.load.dumbbell').tr(),
-  builder: (_) => _LoadForm(exercise: exercise, lang: lang, current: current, recent: recent),
-);
-
-class _LoadForm extends StatefulWidget {
-  final Exercise exercise;
-  final String lang;
-  final double? current;
-  final List<double> recent;
-  const _LoadForm({required this.exercise, required this.lang, this.current, required this.recent});
-
-  @override
-  State<_LoadForm> createState() => _LoadFormState();
-}
-
-class _LoadFormState extends State<_LoadForm> {
-  late final _text = TextEditingController(text: widget.current == null ? '' : kgNumber(widget.current!, widget.lang));
-
-  double? get _kg {
-    final v = double.tryParse(_text.text.trim().replaceAll(',', '.'));
-    return v == null || v < minLoadKg || v > maxLoadKg ? null : (v * 100).round() / 100;
+    );
   }
-
-  void _set(double kg) => setState(() => _text.text = kgNumber(kg.clamp(minLoadKg, maxLoadKg).toDouble(), widget.lang));
-
-  void _step(int by) {
-    final kg = _kg;
-    // Boş kutuda ilk dokunuş, en hafif sık ağırlıktan başlar.
-    if (kg == null) return _set(widget.exercise.equipment.contains(Equipment.barbell) ? 20 : 5);
-    _set(kg + by * loadStep(widget.exercise, by > 0 ? kg : kg - 0.01));
-  }
-
-  @override
-  void dispose() {
-    _text.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            GlassIconButton(icon: Icons.remove_rounded, label: '−', onTap: () => _step(-1)),
-            const SizedBox(width: 14),
-            SizedBox(
-              width: 132,
-              child: TextField(
-                controller: _text,
-                textAlign: TextAlign.center,
-                keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]')), LengthLimitingTextInputFormatter(6)],
-                style: GlassType.strong(32),
-                decoration: const InputDecoration(hintText: '0', suffixText: 'kg'),
-                onChanged: (_) => setState(() {}),
-              ),
-            ),
-            const SizedBox(width: 14),
-            GlassIconButton(icon: Icons.add_rounded, label: '+', onTap: () => _step(1)),
-          ],
-        ),
-        if (widget.recent.isNotEmpty) ...[
-          const SizedBox(height: 16),
-          Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
-            children: [for (final kg in widget.recent) EvChip(kgLabel(kg, widget.lang), selected: _kg == kg, onTap: () => _set(kg))],
-          ),
-        ],
-        const SizedBox(height: 18),
-        EvButton('ev.common.save'.tr(), onPressed: _kg == null ? null : () => Navigator.of(context).pop(_kg)),
-      ],
-    ),
-  );
 }

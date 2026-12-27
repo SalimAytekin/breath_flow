@@ -416,25 +416,38 @@ class _Win extends StatelessWidget {
   }
 }
 
-/// Hareketten önce ağırlık: seçili kilo ve (varsa) bugünkü tavsiye.
+/// Hareketten önce ağırlık: seçili kilo ve (varsa) bugünkü tavsiye; hareket ilk kez
+/// yapılıyorsa kısa ipucu. [nextSet]: aynı hareketin setleri arasında, sonraki setin kilosu.
 class _Load extends StatelessWidget {
   final SessionPlayerController c;
   final String lang;
   final OpenLoad? onLoad;
-  const _Load({required this.c, required this.lang, this.onLoad});
+  final bool nextSet;
+  const _Load({required this.c, required this.lang, this.onLoad, this.nextSet = false});
 
   @override
   Widget build(BuildContext context) {
-    final advice = c.setIndex == 0 ? c.loadAdvice?.call(c.item.exercise) : null;
+    final e = c.item.exercise, starts = c.setIndex == 0 && !nextSet;
+    final advice = starts ? c.loadAdvice?.call(e) : null;
+    final hint = advice != null
+        ? 'ev.load.$advice'.tr(args: [if (advice == 'tryKg') kgLabel(c.load!, lang)])
+        : (starts && c.workingAt(c.itemIndex).first ? 'ev.load.firstHint'.tr() : null);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        LoadChip(kg: c.load, lang: lang, onTap: onLoad == null ? null : () => onLoad!()),
-        if (advice != null) ...[
+        LoadChip(
+          kg: c.load,
+          lang: lang,
+          note: loadKindLabel(e, c.dumbbellsAt(c.itemIndex)),
+          small: nextSet,
+          nextSet: nextSet,
+          onTap: onLoad == null ? null : () => onLoad!(),
+        ),
+        if (hint != null) ...[
           const SizedBox(height: 4),
           FittedBox(
             fit: BoxFit.scaleDown,
-            child: Text('ev.load.$advice'.tr(args: [if (advice == 'tryKg') kgLabel(c.load!, lang)]), style: GlassType.strong(15).copyWith(color: GlassColors.amber, height: 1.25), maxLines: 1),
+            child: Text(hint, style: GlassType.strong(15).copyWith(color: GlassColors.amber, height: 1.25), maxLines: 1),
           ),
         ],
       ],
@@ -679,7 +692,15 @@ class _Rest extends StatelessWidget {
                       dosage: done.$1.dosage,
                       result: done.$3,
                       lang: lang,
-                      onChanged: (r) => c.editLastSet(amount: r.amount, kg: r.kg),
+                      owned: c.ownedLoads,
+                      onChanged: (r) {
+                        final old = done.$3;
+                        c.editLastSet(
+                          amount: r.amount == old.amount && r.source == old.source ? null : r.amount,
+                          kg: r.kg == old.kg ? null : r.kg,
+                          dumbbells: r.dumbbells == old.dumbbells ? null : r.dumbbells,
+                        );
+                      },
                       onTypeKg: onLoad == null ? null : () => onLoad!(done: true),
                     ),
                     if (c.win case final w?) ...[
@@ -708,7 +729,7 @@ class _Rest extends StatelessWidget {
                     ),
                   ),
                   _LastTime(lastText, h, at: last?.at),
-                  if (next && tracksLoad(it.exercise)) ...[const SizedBox(height: 6), _Load(c: c, lang: lang, onLoad: onLoad)],
+                  if (tracksLoad(it.exercise)) ...[SizedBox(height: next ? 6 : 2), _Load(c: c, lang: lang, onLoad: onLoad, nextSet: !next)],
                   if (it.adaptedFrom != null)
                     Text('ev.plan.adaptedFrom'.tr(args: [it.adaptedFrom!.name.of(lang)]), style: _info(13), textAlign: TextAlign.center),
                 ],

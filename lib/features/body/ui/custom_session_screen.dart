@@ -13,9 +13,11 @@ import '../application/body_state.dart';
 import '../data/body_content.dart';
 import '../domain/body_models.dart';
 import '../domain/custom_session.dart';
+import '../domain/set_tracking.dart' show tracksLoad;
 import 'body_common.dart' show ExerciseThumb;
 import 'body_labels.dart';
 import 'library_screen.dart';
+import 'load_sheet.dart';
 import 'session_player_screen.dart';
 import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
@@ -166,6 +168,7 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
                         ],
                       ),
                     ),
+                  DumbbellAskCard(exercises: built.items.map((i) => i.exercise)),
                 ],
               ),
             ),
@@ -295,6 +298,9 @@ class _ItemCard extends StatelessWidget {
             ],
           ),
         ),
+        // Ağırlık seansa değil harekete aittir: üç akışta da aynıdır.
+        if (tracksLoad(exercise))
+          Align(alignment: AlignmentDirectional.centerStart, child: Padding(padding: const EdgeInsets.only(top: 6), child: PlannedLoadChip(exercise: exercise))),
       ],
     );
   }

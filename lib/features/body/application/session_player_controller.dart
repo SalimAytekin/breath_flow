@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../domain/body_models.dart';
+import '../domain/home_weights.dart';
 import '../domain/journey_v2/performance.dart' show ExerciseLog;
+import '../domain/journey_v2/progression.dart' show lighterThan;
 import '../domain/same_movement.dart';
 import '../domain/session_builder.dart';
 import '../domain/set_tracking.dart';
@@ -97,6 +99,12 @@ class SessionPlayerController extends ChangeNotifier {
   /// Hareket sırası → kişinin seçtiği ağırlık (sonraki setlere taşınır).
   final Map<int, double> _loads = {};
 
+  /// Hareket sırası → kişinin seçtiği dambıl sayısı.
+  final Map<int, int> _dumbbells = {};
+
+  /// Dinlenmede sonraki setin ağırlığı ayrıca seçildi: biten setin düzeltmesi onu değiştirmez.
+  bool _nextChosen = false;
+
   /// Son biten set: (hareket sırası, set sırası). Dinlenmede düzeltilebilir.
   (int, int)? lastSet;
 
@@ -107,11 +115,16 @@ class SessionPlayerController extends ChangeNotifier {
   ExerciseLog? Function(Exercise e)? lastTime;
   double? Function(Exercise e)? suggestedLoad;
 
+  /// Önizlemede seçilen ağırlık, evdeki dambıllar ve sayısı (oynatıcı ekranı verir).
+  PlannedLoad? Function(Exercise e)? plannedLoad;
+  List<double> ownedLoads = const [];
+  int? ownedDumbbells;
+
   /// Bu setin yarıştığı sayılar ([loaded]: ağırlığı yazılı mı).
-  SetRace? Function(BuiltItem it, int set, {required bool loaded})? race;
+  SetRace? Function(BuiltItem it, int set, {required bool loaded, int? dumbbells})? race;
 
   /// Süren setin yarışı; yalnız kişinin bitirdiği setlerde.
-  SetRace? get rival => userEnds ? race?.call(item, setIndex, loaded: load != null) : null;
+  SetRace? get rival => userEnds ? race?.call(item, setIndex, loaded: load != null, dumbbells: dumbbellsAt(itemIndex)) : null;
 
   /// Geçen seferki tekrar, bugünkü sayaçla aynı ölçüde. Ağırlık değiştiyse ya da
   /// bugünün hedefinden çoksa yok.
@@ -126,7 +139,7 @@ class SessionPlayerController extends ChangeNotifier {
   SetWin? get win {
     final l = lastSet, e = editable;
     if (l == null || e == null) return null;
-    return race?.call(e.$1, l.$2, loaded: e.$3.kg != null)?.win(e.$3, earlier: results[l.$1]!.take(l.$2));
+    return race?.call(e.$1, l.$2, loaded: e.$3.kg != null, dumbbells: e.$3.dumbbells)?.win(e.$3, earlier: results[l.$1]!.take(l.$2));
   }
 
   /// Bugün için ağırlık tavsiyesi ('heavier' | 'lighter'); yoksa null.
@@ -150,6 +163,9 @@ class SessionPlayerController extends ChangeNotifier {
 
   /// Taraf başına yapılan sette ilk tarafta kameranın saydığı tekrar.
   int? _firstSideReps;
+
+  /// Bu tarafta kamera açıldı mı, tekrar saydı mı; sette hiç sayamadığı bir taraf oldu mu.
+  bool _cameraOn = false, _cameraCounted = false, _cameraBlind = false;
 
   /// Kamera koçu açıkken: hazırlık/dinlenme bitince çalışmaya geçiş koçun
   /// kişiyi görüp kalibre olmasını bekler ([canStartWork]); kameranın saymadığı
@@ -186,17 +202,24 @@ class SessionPlayerController extends ChangeNotifier {
   /// Tempo hedefe ulaştı, kişi hâlâ yapıyor olabilir: "Bitti" bekleniyor.
   bool get targetMet => phase == PlayerPhase.work && userEnds && !cameraReps && reps >= target;
 
-  /// Hareketin ağırlığı: kişinin seçtiği, yoksa önerilen, yoksa geçen seferki.
+  /// Hareketin ağırlığı: kişinin seçtiği, yoksa [workingLoad].
   double? get load => loadAt(itemIndex);
-  double? loadAt(int i) {
+  double? loadAt(int i) => tracksLoad(items[i].exercise) ? _loads[i] ?? workingAt(i).kg : null;
+
+  /// Dambıllı harekette kaç dambıl; diğerlerinde null.
+  int? dumbbellsAt(int i) => usesDumbbells(items[i].exercise) ? _dumbbells[i] ?? workingAt(i).dumbbells : null;
+
+  WorkingLoad workingAt(int i) {
     final e = items[i].exercise;
-    if (!tracksLoad(e)) return null;
-    return _loads[i] ?? suggestedLoad?.call(e) ?? lastTime?.call(e)?.loadKg;
+    return workingLoad(e, planned: plannedLoad?.call(e), last: lastTime?.call(e), suggested: suggestedLoad?.call(e), owned: ownedDumbbells);
   }
 
-  void setLoad(double kg) {
+  /// Sıradaki setin ağırlığı. Dinlenmede de seçilebilir; biten setin kaydı değişmez.
+  void setLoad(double kg, {int? dumbbells}) {
     if (!tracksLoad(item.exercise)) return;
     _loads[itemIndex] = kg;
+    if (dumbbells != null) _dumbbells[itemIndex] = dumbbells;
+    _nextChosen = phase == PlayerPhase.rest;
     notifyListeners();
   }
 
@@ -208,13 +231,20 @@ class SessionPlayerController extends ChangeNotifier {
     return userEndsSet(it) || tracksLoad(it.exercise) ? (it, l.$2, results[l.$1]![l.$2]) : null;
   }
 
-  /// Dinlenmede: az önceki setin gerçek tekrarı ve ağırlığı.
-  void editLastSet({int? amount, double? kg}) {
+  /// Dinlenmede: az önceki setin gerçek tekrarı ve ağırlığı. Ağırlık sonraki sete de
+  /// taşınır; o ayrıca seçildiyse taşınmaz. [amount] verildiyse tekrarı kişi yazmıştır.
+  void editLastSet({int? amount, double? kg, int? dumbbells}) {
     final l = lastSet;
     if (l == null || editable == null) return;
-    final list = results[l.$1]!;
-    list[l.$2] = list[l.$2].copyWith(amount: amount?.clamp(0, maxSetReps), kg: kg?.clamp(minLoadKg, maxLoadKg).toDouble());
-    if (kg != null) _loads[l.$1] = list[l.$2].kg!;
+    final list = results[l.$1]!, old = list[l.$2];
+    list[l.$2] = (amount == null ? old : old.entered(amount.clamp(0, maxSetReps))).copyWith(
+      kg: kg?.clamp(minLoadKg, maxLoadKg).toDouble(),
+      dumbbells: dumbbells,
+    );
+    if (!(_nextChosen && l.$1 == itemIndex)) {
+      if (kg != null) _loads[l.$1] = list[l.$2].kg!;
+      if (dumbbells != null) _dumbbells[l.$1] = dumbbells;
+    }
     notifyListeners();
   }
 
@@ -297,7 +327,13 @@ class SessionPlayerController extends ChangeNotifier {
     workElapsed = 0;
     reps = 0;
     remaining = isReps ? 0 : target;
-    if (side == 0) _firstSideReps = null;
+    if (side == 0) {
+      _firstSideReps = null;
+      _cameraBlind = false;
+    }
+    _cameraOn = isReps && cameraReps;
+    _cameraCounted = false;
+    _nextChosen = false;
     restIsSideSwitch = false;
     _emit(PlayerEvent.workStarted);
   }
@@ -309,18 +345,29 @@ class SessionPlayerController extends ChangeNotifier {
     _emit(sideSwitch ? PlayerEvent.sideSwitch : PlayerEvent.restStarted);
   }
 
-  /// Biten sette yazılan sonuç (taraf başına). Kamera sayıyorsa ve set hedeften önce
-  /// bitirildiyse gerçekten sayılan yazılır; kamera hiç sayamadıysa hedef yazılır, kişi düzeltir.
-  int _doneAmount() {
-    if (!isReps) return dosage.amount - remaining.clamp(0, dosage.amount);
+  /// Biten sette yazılan sonuç (taraf başına). Kamera saydıysa sayılan yazılır. Kamera
+  /// açıktı ama hiç tekrar görmediyse hedef yapılmış sayılmaz: tekrar bilinmiyor diye
+  /// yazılır, kişi isterse doğrular. Kamerasız sette hedef hazır gelir, kişi düzeltir.
+  SetResult _doneSet() {
+    final kg = load, n = dumbbellsAt(itemIndex);
+    if (!isReps) return SetResult(dosage.amount - remaining.clamp(0, dosage.amount), kg: kg, dumbbells: n);
+    if (_cameraBlind) return SetResult(0, kg: kg, dumbbells: n, source: PerfSource.unverified);
     final counted = [
       if (cameraReps && reps > 0) sided || !dosage.perSide ? reps : (reps / 2).ceil(),
       if (_firstSideReps != null) _firstSideReps!,
     ];
-    return counted.fold(dosage.amount, (a, b) => b < a ? b : a);
+    final amount = counted.fold(dosage.amount, (a, b) => b < a ? b : a);
+    final source =
+        cameraReps || amount < dosage.amount
+            ? PerfSource.camera
+            : userEnds
+            ? PerfSource.self
+            : PerfSource.tempo;
+    return SetResult(amount, kg: kg, dumbbells: n, source: source);
   }
 
   void _completeWork() {
+    if (_cameraOn && !_cameraCounted) _cameraBlind = true;
     if (sided && side == 0) {
       if (isReps && cameraReps && reps > 0) _firstSideReps = reps;
       side = 1;
@@ -331,7 +378,7 @@ class SessionPlayerController extends ChangeNotifier {
     setsDoneAt[itemIndex] = (setsDoneAt[itemIndex] ?? 0) + 1;
     if (item.block == BlockKind.main) {
       final list = results.putIfAbsent(itemIndex, () => []);
-      list.add(SetResult(_doneAmount(), kg: load));
+      list.add(_doneSet());
       lastSet = (itemIndex, list.length - 1);
     }
     if (setIndex < item.sets - 1) {
@@ -371,6 +418,7 @@ class SessionPlayerController extends ChangeNotifier {
   void setCameraReps(int n) {
     if (!cameraReps || !isReps || phase != PlayerPhase.work || paused || n <= reps) return;
     reps = n > target ? target : n;
+    _cameraCounted = true;
     _emit(PlayerEvent.rep);
     if (reps >= target) _completeWork();
     notifyListeners();
@@ -378,11 +426,12 @@ class SessionPlayerController extends ChangeNotifier {
 
   void setCameraMode(bool on) {
     cameraReps = on;
+    if (on && phase == PlayerPhase.work && isReps) _cameraOn = true;
     notifyListeners();
   }
 
-  /// Kamera bu sette hiç sayamadı: geçen çalışma süresi kadar tekrar yapılmış sayılır,
-  /// gerisi tempoyla sürer. Hedef tamamlanmaz; son sözü kişi ya da tempo söyler.
+  /// Kamera bu sette hiç sayamadı: ekrandaki sayaç geçen süreden devralır, gerisi
+  /// tempoyla sürer. Setin tekrarı bilinmiyor diye yazılır, son sözü kişi söyler.
   void continueByTempo() {
     cameraReps = false;
     if (phase == PlayerPhase.work && isReps) {
@@ -438,7 +487,54 @@ class SessionPlayerController extends ChangeNotifier {
     final done = results.remove(itemIndex);
     if (done != null && done.isNotEmpty) leftBehind.add((item, done));
     _loads.remove(itemIndex);
+    _dumbbells.remove(itemIndex);
     lastSet = null;
+  }
+
+  // ── "Zor geldi" (ağırlıklı hareketler): önce daha hafif ağırlık, sonra daha az tekrar ──
+
+  /// Bir önceki hafif ağırlık: evdeki dambıl ya da halterde bir adım. Bilinmiyorsa null.
+  double? get lighterOption => load == null ? null : lighterThan(item.exercise, load!, ownedLoads);
+
+  /// Evdeki dambıllar ya da bu hareketin ağırlığı bilinmiyor: hafifini kişi seçer.
+  bool get picksLighter => tracksLoad(item.exercise) && (load == null || (usesDumbbells(item.exercise) && ownedLoads.isEmpty && load! > minLoadKg));
+
+  /// Azaltılmış hedef; zaten çok azsa null.
+  int? get fewerOption {
+    final n = dosage.amount;
+    if (isReps) return n < 3 ? null : n - (n < 6 ? 1 : 2);
+    return n < 15 ? null : n - (n < 30 ? 5 : 10);
+  }
+
+  /// Hafif ağırlıkla sürer. Çalışırken seçildiyse ağırlığı değiştirmeye zaman verilir ve
+  /// set (iki taraflıda yalnız o taraf) baştan başlar.
+  void useLighter(double kg, {int? dumbbells}) {
+    if (phase == PlayerPhase.done) return;
+    final working = phase == PlayerPhase.work;
+    setLoad(kg, dumbbells: dumbbells);
+    if (working) _rest(loadReadySeconds);
+    notifyListeners();
+  }
+
+  /// Bu ve kalan setlerin hedefini azaltır; süren set kesilmez. Kayıt asıl hedefe göre yazılır.
+  void useFewer() {
+    final n = fewerOption;
+    if (n == null || phase == PlayerPhase.done) return;
+    final cut = dosage.amount - n;
+    items[itemIndex] = item.copyWith(dosage: dosage.withAmount(n), fullAmount: item.plannedAmount);
+    if (phase == PlayerPhase.work) {
+      if (!isReps) {
+        remaining -= cut;
+        if (remaining <= 0) {
+          remaining = 0;
+          _completeWork();
+        }
+      } else if (reps >= target) {
+        reps = target;
+        if (cameraReps) _completeWork();
+      }
+    }
+    notifyListeners();
   }
 
   /// Şu anki hareketi kolay versiyonuyla değiştirir ve seti baştan başlatır.

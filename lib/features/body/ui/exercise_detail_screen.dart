@@ -19,6 +19,7 @@ import '../domain/body_models.dart';
 import 'body_common.dart';
 import 'body_labels.dart';
 import 'custom_session_widgets.dart';
+import 'load_sheet.dart';
 import 'journey_v2_widgets.dart' show SessionNote;
 import 'player_picture.dart';
 import 'session_player_view.dart' show playerStudio;
@@ -197,7 +198,8 @@ class ExerciseDetailScreen extends StatelessWidget {
     }
     final s = context.read<BodyContent>().builder.single(exercise, context.read<BodyProfile>().buildContext());
     final nav = Navigator.of(context);
-    if (!await SessionPlayerScreen.beforeStart(context, s)) return;
+    if (!await SessionPlayerScreen.beforeStart(context, s) || !context.mounted) return;
+    await DumbbellAskCard.beforeStart(context, [exercise]);
     nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: s)));
   }
 

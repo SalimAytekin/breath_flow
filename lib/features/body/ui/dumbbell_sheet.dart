@@ -13,6 +13,7 @@ import '../application/body_state.dart';
 import '../data/body_content.dart';
 import '../domain/body_models.dart';
 import '../domain/set_tracking.dart';
+import 'dumbbell_kind_form.dart';
 import 'set_entry.dart';
 
 /// Sık bulunan dambıllar (tek dambıl, kg); diğerleri yazılarak eklenir.
@@ -27,14 +28,24 @@ List<double> usedDumbbells(BuildContext context) {
   return context.read<BodyProgress>().recentLoads(where: (id) => library[id]?.equipment.contains(Equipment.dumbbell) ?? false);
 }
 
-/// Seçilen kilolar; kaydetmeden kapatılırsa null.
-Future<List<double>?> showDumbbellSheet(BuildContext context, {required String lang, List<double> selected = const []}) =>
-    showEvSheet<List<double>>(
-      context,
-      title: 'ev.load.ownTitle'.tr(),
-      subtitle: 'ev.load.ownSub'.tr(),
-      builder: (_) => _DumbbellForm(lang: lang, selected: selected),
-    );
+/// Seçilen kilolar; kaydetmeden kapatılırsa null. Tek, çift ya da ayarlanabilir oluşu
+/// profile burada yazılır, kiloları çağıran yazar.
+Future<List<double>?> showDumbbellSheet(BuildContext context, {required String lang, List<double> selected = const []}) async {
+  final profile = context.read<BodyProfile>();
+  final kind = DumbbellKind(count: profile.dumbbellCount, range: profile.dumbbellRange);
+  // Ayarlanabilir dambılın kiloları tek tek seçilmiş sayılmaz.
+  final list = kind.adjustable ? const <double>[] : selected;
+  final v = await showEvSheet<List<double>>(
+    context,
+    title: 'ev.load.ownTitle'.tr(),
+    subtitle: 'ev.load.ownSub'.tr(),
+    builder: (_) => DumbbellKindForm(kind: kind, lang: lang, fixed: _DumbbellForm(lang: lang, selected: list)),
+  );
+  if (v != null) {
+    await profile.setDumbbellKind(count: v.isEmpty ? null : kind.count, range: v.isNotEmpty && kind.adjustable ? kind.range : null);
+  }
+  return v;
+}
 
 class _DumbbellForm extends StatefulWidget {
   final String lang;

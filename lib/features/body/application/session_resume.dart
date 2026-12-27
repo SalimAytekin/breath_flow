@@ -168,6 +168,7 @@ class ResumePoint {
                 if (it.dosage.style != RepStyle.normal) 'style': it.dosage.style.name,
               },
               if (it.adaptedFrom != null) 'from': it.adaptedFrom!.id,
+              if (it.fullAmount != null) 'full': it.fullAmount,
             },
         ],
         'itemIndex': itemIndex,
@@ -199,6 +200,7 @@ class ResumePoint {
           restSeconds: (m['rest'] as num).toInt(),
           dosage: Dosage.fromJson(m['dosage']),
           adaptedFrom: m['from'] == null ? null : library[m['from']],
+          fullAmount: (m['full'] as num?)?.toInt(),
         ));
       }
       final p = ResumePoint(
