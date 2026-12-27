@@ -105,7 +105,7 @@ void main() {
       expect(e.steps.values['tr']!.first, allOf(contains('Sağlam'.toLowerCase()), contains('kaymayan'), contains('ağırlığını taşıyan')));
     });
 
-    test('beline nazik isteyen ilk 4 hafta havlu çekişi yapar, sonra dambıllı çekişe geçer', () {
+    test('beline nazik isteyene ilk 4 hafta oturarak havlu çekişi gelmez, sırtı yine çalışır; sonra dambıllı çekişe geçer', () {
       const user = JourneyUser(
         goals: [Goal.buildMuscle], experience: Experience.returning, activeDays: 1, minutes: 30, daysPerWeek: 3,
         equipment: {Equipment.none, Equipment.chair, Equipment.mat, Equipment.dumbbell},
@@ -117,7 +117,7 @@ void main() {
       for (var i = 0; i < 24; i++) {
         final day = DateTime(2026, 1, 5).add(Duration(days: (i ~/ 3) * 7 + (i % 3) * 2));
         final s = eng.session(user, h, i, now: day);
-        for (final it in s.built.items.where((x) => x.block == BlockKind.main && x.exercise.family == 'horizontal_pull')) {
+        for (final it in s.built.items.where((x) => x.block == BlockKind.main && x.exercise.pattern == MovementPattern.pullH)) {
           rows.putIfAbsent(i ~/ 3, () => {}).add(it.exercise.id);
         }
         h = h.copyWith(sessions: [...h.sessions, SessionOutcome(at: day, index: i, effort: ItemEffort.right)], log: [
@@ -127,8 +127,12 @@ void main() {
                 target: it.dosage.amount, done: it.dosage.amount, timed: it.dosage.type == DosageType.time, loadKg: it.exercise.equipment.contains(Equipment.dumbbell) ? 8 : null, effort: ItemEffort.right),
         ]);
       }
-      expect({for (var w = 0; w < 4; w++) ...?rows[w]}, {'seated_towel_row'});
-      expect({for (var w = 5; w < 8; w++) ...?rows[w]}, {now});
+      expect(ex('seated_towel_row').back, Suitability.later);
+      expect({for (var w = 0; w < 4; w++) ...?rows[w]}, allOf(isNotEmpty, isNot(contains('seated_towel_row')), isNot(contains(now))));
+      for (var w = 0; w < 4; w++) {
+        expect(rows[w], isNotNull, reason: '$w. hafta sırt hareketi yok');
+      }
+      expect({for (var w = 5; w < 8; w++) ...?rows[w]}, contains(now));
     });
 
     test('kayıtlı ağırlık, favori, tercih ve kişisel seans yeni kimlikle açılır', () async {
@@ -266,9 +270,8 @@ void main() {
         expect(ex(id).harder, isNull, reason: id);
       }
       expect({
-        for (final id in ['dumbbell_shoulder_press', 'high_knees', 'single_leg_rdl', 'band_row', 'dumbbell_row', 'incline_mountain_climber']) id: ex(id).easier,
+        for (final id in ['high_knees', 'single_leg_rdl', 'band_row', 'dumbbell_row', 'incline_mountain_climber']) id: ex(id).easier,
       }, {
-        'dumbbell_shoulder_press': 'incline_push_up',
         'high_knees': 'march_in_place',
         'single_leg_rdl': 'hip_hinge_drill',
         'band_row': 'seated_towel_row',
@@ -295,7 +298,9 @@ void main() {
       expect(got('dumbbell_row', {}), 'seated_towel_row');
       expect(got('barbell_row', {back}, {Equipment.barbell}), 'seated_towel_row');
       expect(got('band_row', {noFloor}), 'towel_pull_apart');
-      expect(got('dumbbell_shoulder_press', {}), 'wall_push_up');
+      // Omuz presin kolayı artık şınav değil; dambılı olmayanda programdan çıkar.
+      expect(ex('dumbbell_shoulder_press').easier, isNull);
+      expect(got('dumbbell_shoulder_press', {}), isNull);
       expect(got('reverse_lunge', {knee}), 'supported_partial_squat');
       expect(got('reverse_lunge', {knee}, {Equipment.chair}), 'box_squat');
       expect(got('plank', {noFloor}), 'wall_plank');
