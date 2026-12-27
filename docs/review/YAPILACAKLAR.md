@@ -158,6 +158,8 @@ Hiçbiri uygulanmadı.
 
 **27 Aralık 2026**
 - [x] Ağırlık ve performans kaydı: tek, çift ve ayarlanabilir dambıl; ağırlık önizlemede ve dinlenmede seçilir, üç akışta ortaktır; kamera sayamadıysa hedef yapılmış sayılmaz, kişi onaylar; "zor geldi" önce ağırlığı, sonra tekrarı azaltır
+- [x] Başlangıç ağırlıklarını bul: ağırlık geçmişi olmayan en çok iki dambıllı harekette, ısınmadan sonra isteğe bağlı deneme; her hareket için bir kez önerilir, ağırlık penceresinden yeniden açılır, kayda ve rekora girmez
+- [ ] Başlangıç denemesinin hafif başlangıç kiloları (`TrialRules.lightKg`) fizyoterapist gözüyle kontrol edilecek
 
 **25 Aralık 2026**
 - [x] İlerleme'nin ilk açılışı: kişi neleri takip edeceğini örneklerle görür; kilosunu yazmaya ve ilk fotoğrafına antrenmandan önce başlayabilir

@@ -17,6 +17,7 @@ import 'package:breathe_flow/features/body/domain/journey_v2/performance.dart';
 import 'package:breathe_flow/features/body/domain/home_weights.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
 import 'package:breathe_flow/features/body/domain/set_tracking.dart';
+import 'package:breathe_flow/features/body/domain/start_trial.dart';
 import 'package:breathe_flow/features/body/ui/custom_session_screen.dart';
 import 'package:breathe_flow/features/body/ui/dumbbell_sheet.dart';
 import 'package:breathe_flow/features/body/ui/load_sheet.dart';
@@ -584,6 +585,87 @@ void main() {
       await _tick(t, 1);
     });
   }
+  // 5d. Başlangıç ağırlıklarını bul: önizleme, deneme, soru, sonuç ve ağırlık listesi
+  Future<void> trial(WidgetTester t, List<double>? have, {String id = 'goblet_squat'}) async {
+    final f = await gear(t, have: have);
+    f.profile.experience = Experience.newcomer;
+    final items = [_it('dumbbell_row', rest: 60), _it('dumbbell_shoulder_press', rest: 60), _it('plank', sets: 2)];
+    await _open(t, SessionPlayerScreen(session: BuiltSession(title: _session().title, items: [_it(id, rest: 60), ...items]), trials: {id, 'dumbbell_row'}), f: f);
+    await _tick(t, 1);
+  }
+
+  SessionPlayerController playing(WidgetTester t) => t.widget<SessionPlayerView>(find.byType(SessionPlayerView)).player;
+  Future<void> tried(WidgetTester t, TrialAnswer? a) async {
+    await _tap(t, 'ev.player.startNow');
+    await _tap(t, 'ev.player.doneSet');
+    if (a != null) playing(t).answerTrial(a);
+    await _tick(t, 1);
+  }
+
+  for (final added in [false, true]) {
+    shot(added ? '5d_onizleme_eklendi' : '5d_onizleme', (t) async {
+      final f = await gear(t, have: added ? [4, 6, 8, 10] : null);
+      await _open(t, SessionPreviewScreen(program: uxContent.program('dumbbell_strength')!, sessionIndex: 0), f: f, premium: true);
+      await t.drag(find.byType(ListView).first, const Offset(0, -260));
+      await _tick(t, 1);
+      if (added) await _tap(t, 'ev.trial.add');
+      await _tick(t, 1);
+    });
+  }
+  shot('5d_kendi', (t) async {
+    await _open(t, const CustomSessionScreen(firstExerciseId: 'dumbbell_biceps_curl'), f: await gear(t, have: [4, 6]), premium: true);
+    await _tick(t, 1);
+  });
+  shot('5d_hazir', (t) => trial(t, [4, 6, 8, 10]));
+  shot('5d_hazir_secilmedi', (t) => trial(t, const []));
+  shot('5d_hazir_agir', (t) => trial(t, [8, 12]));
+  shot('5d_set', (t) async {
+    await trial(t, [4, 6, 8, 10]);
+    await _tap(t, 'ev.player.startNow');
+    await _tick(t, 10);
+  });
+  shot('5d_soru', (t) async {
+    await trial(t, [4, 6, 8, 10]);
+    await tried(t, null);
+  });
+  for (final (name, have, a) in const [
+    ('uygun', [4.0, 6.0, 8.0], TrialAnswer.right),
+    ('hafif', [4.0, 6.0, 8.0], TrialAnswer.easy),
+    ('fark', [4.0, 10.0], TrialAnswer.easy),
+    ('agir', [2.0, 4.0, 6.0], TrialAnswer.hard),
+    ('en_hafif', [8.0, 12.0], TrialAnswer.failed),
+  ]) {
+    shot('5d_sonuc_$name', (t) async {
+      await trial(t, have);
+      await tried(t, a);
+    });
+  }
+  shot('5d_ek_deneme', (t) async {
+    await trial(t, [4, 6, 8, 10]);
+    await tried(t, TrialAnswer.easy);
+    playing(t).retryTrial();
+    await _tick(t, 2);
+  });
+  shot('5d_agirliklar', (t) async {
+    await trial(t, [4, 6, 8, 10]);
+    await tried(t, TrialAnswer.right);
+    playing(t).acceptTrial();
+    await _tick(t, 1);
+    await _tap(t, 'ev.player.startNow');
+    playing(t)
+      ..skip()
+      ..skip()
+      ..skip()
+      ..answerTrial(TrialAnswer.unsure)
+      ..acceptTrial();
+    await _tick(t, 1);
+  });
+  shot('5d_duraklat', wholeScreen: true, (t) async {
+    await trial(t, [4, 6, 8, 10]);
+    await t.tap(find.byKey(const ValueKey('player-pause')));
+    await _tick(t, 1);
+  });
+
   // 5c. Ağırlık seçimi ve kaydı: hazır program, kendi seansı, pencereler, dinlenme, zor geldi, özet
   shot('5c_program', (t) async {
     final f = await gear(t);
