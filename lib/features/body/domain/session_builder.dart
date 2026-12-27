@@ -32,10 +32,10 @@ class BuiltItem {
   /// Setin planlanan hedefi (azaltılmamış).
   int get plannedAmount => fullAmount ?? dosage.amount;
 
-  BuiltItem copyWith({Exercise? exercise, Dosage? dosage, Exercise? adaptedFrom, int? fullAmount}) => BuiltItem(
+  BuiltItem copyWith({Exercise? exercise, int? sets, Dosage? dosage, Exercise? adaptedFrom, int? fullAmount}) => BuiltItem(
         exercise: exercise ?? this.exercise,
         block: block,
-        sets: sets,
+        sets: sets ?? this.sets,
         dosage: dosage ?? this.dosage,
         restSeconds: restSeconds,
         adaptedFrom: adaptedFrom ?? this.adaptedFrom,

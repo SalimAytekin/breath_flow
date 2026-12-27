@@ -19,6 +19,7 @@ import '../domain/journey_v2/engine.dart';
 import '../domain/journey_v2/performance.dart';
 import '../domain/merged_exercises.dart';
 import '../domain/session_builder.dart';
+import '../domain/start_trial.dart';
 import '../domain/set_tracking.dart' show maxLoadKg, minLoadKg;
 import '../domain/strength.dart' show trimLogs;
 
@@ -67,6 +68,9 @@ class BodyProfile extends ChangeNotifier {
 
   /// Önizlemede seçilen, henüz yapılmamış ağırlıklar (hareket kimliği → seçim).
   Map<String, PlannedLoad> plannedLoads = const {};
+
+  /// Başlangıç ağırlığı denemeleri (hareket kimliği → kayıt); atlananlar da durur.
+  Map<String, StartTrial> startTrials = const {};
   Set<MovementPreference> preferences = {};
   bool onboardingDone = false;
   bool voiceGuide = true;
@@ -190,6 +194,12 @@ class BodyProfile extends ChangeNotifier {
         for (final e in loads.entries)
           if (PlannedLoad.fromJson(e.value) case final p?) '${e.key}': p,
     };
+    final trials = j['trials'];
+    startTrials = {
+      if (trials is Map)
+        for (final e in trials.entries)
+          if (StartTrial.fromJson(e.value) case final t?) '${e.key}': t,
+    };
     preferences = (j['preferences'] as List? ?? [])
         .map((e) => _byName(MovementPreference.values, e as String, MovementPreference.noJumping))
         .toSet();
@@ -226,6 +236,20 @@ class BodyProfile extends ChangeNotifier {
     await save();
   }
 
+  /// Deneme bu hareketlerde önerildi: yapılsa da atlansa da bir daha kendiliğinden önerilmez.
+  Future<void> askedTrials(Iterable<String> exerciseIds) async {
+    final now = DateTime.now(), fresh = {for (final id in exerciseIds) if (!startTrials.containsKey(id)) id: StartTrial(at: now)};
+    if (fresh.isEmpty) return;
+    startTrials = {...startTrials, ...fresh};
+    await save();
+  }
+
+  /// Denemenin sonucu: başlangıç referansı ve bugünkü ağırlık. Hareket kaydına yazılmaz.
+  Future<void> saveTrial(String exerciseId, StartTrial t, {int? dumbbells}) async {
+    startTrials = {...startTrials, exerciseId: t};
+    t.kg == null ? await save() : await planLoad(exerciseId, t.kg!, dumbbells: dumbbells);
+  }
+
   /// Hareketin bugünkü ağırlığı (bkz. [workingLoad]). [suggested]: kişisel planın önerisi.
   WorkingLoad loadFor(Exercise e, {ExerciseLog? last, double? suggested}) =>
       workingLoad(e, planned: plannedLoads[e.id], last: last, suggested: suggested, owned: dumbbellCount);
@@ -257,6 +281,7 @@ class BodyProfile extends ChangeNotifier {
         if (dumbbellCount != null) 'dumbbellCount': dumbbellCount,
         if (dumbbellRange != null) 'dumbbellRange': dumbbellRange!.toJson(),
         if (plannedLoads.isNotEmpty) 'loads': {for (final e in plannedLoads.entries) e.key: e.value.toJson()},
+        if (startTrials.isNotEmpty) 'trials': {for (final e in startTrials.entries) e.key: e.value.toJson()},
         'preferences': preferences.map((e) => e.name).toList(),
         'done': onboardingDone,
         'voice': voiceGuide,
@@ -954,6 +979,15 @@ class BodyProgress extends ChangeNotifier {
     }
     return null;
   }
+
+  /// Bu harekette ağırlığı da tekrarı da bilinen gerçek bir sonuç var mı.
+  bool hasLoadHistory(String exerciseId) => exerciseLog.any(
+    (l) =>
+        l.exerciseId == exerciseId &&
+        !l.skipped &&
+        !l.discomfort &&
+        (l.sets.isEmpty ? l.loadKg != null && l.setsDone > 0 : l.sets.any((s) => s.kg != null && s.verified)),
+  );
 
   /// Daha önce kullanılan ağırlıklar, en son kullanılan önce (hızlı seçim için).
   List<double> recentLoads({int limit = 6, required bool Function(String exerciseId) where}) {

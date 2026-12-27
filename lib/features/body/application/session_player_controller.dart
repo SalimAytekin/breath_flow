@@ -9,12 +9,15 @@ import '../domain/journey_v2/progression.dart' show lighterThan;
 import '../domain/same_movement.dart';
 import '../domain/session_builder.dart';
 import '../domain/set_tracking.dart';
+import '../domain/start_trial.dart';
 import '../domain/strength.dart';
 
-enum PlayerPhase { ready, work, rest, done }
+/// [check] ve [review] yalnız başlangıç ağırlığı denemesinde: soru ile sonucu, ardından
+/// bugünkü ağırlıklar.
+enum PlayerPhase { ready, work, rest, check, review, done }
 
 /// Oynatıcı olayları: sesli rehber ve titreşim bunları dinler.
-enum PlayerEvent { workStarted, restStarted, rep, targetMet, sideSwitch, countdown, finished }
+enum PlayerEvent { workStarted, restStarted, rep, targetMet, sideSwitch, countdown, finished, trialStarted, trialAsked, trialsDone, needLoad }
 
 /// Seans oynatıcısının durum makinesi. Arayüzden bağımsızdır ve
 /// [tick] elle çağrılarak test edilebilir.
@@ -51,6 +54,7 @@ class SessionPlayerController extends ChangeNotifier {
     this.onEvent,
     Set<String> reported = const {},
     this.fitEasier,
+    Set<String> trials = const {},
   }) : items = List.of(items),
        reportedIds = {...reported} {
     final first = _nextAllowed(0);
@@ -58,8 +62,22 @@ class SessionPlayerController extends ChangeNotifier {
       removedAt.addAll([for (var i = 0; i < first; i++) i]);
       itemIndex = first;
     }
-    if (itemIndex < this.items.length && tracksLoad(item.exercise)) remaining = loadReadySeconds;
+    if (itemIndex >= this.items.length) return;
+    if (tracksLoad(item.exercise)) remaining = loadReadySeconds;
+    for (var i = itemIndex; i < this.items.length && _trialQueue.length < TrialRules.maxMoves; i++) {
+      final it = this.items[i];
+      if (trials.contains(it.exercise.id) && TrialRules.canTry(it) && _trialQueue.every((x) => this.items[x].exercise.id != it.exercise.id)) _trialQueue.add(i);
+    }
+    // Isınması olmayan seans doğrudan denemeyle başlar.
+    if (_trialQueue.isNotEmpty && item.block == BlockKind.main) {
+      _quiet = true;
+      _nextTrial();
+      _quiet = false;
+    }
   }
+
+  /// Kurulurken olay gönderilmez: dinleyen henüz hazır değildir.
+  bool _quiet = false;
 
   /// Bu seansta ağrı bildirildi mi (aynı hareketin başka kimliği de sayılır).
   bool isReported(Exercise e) => SameMovement.isIn(e, reportedIds);
@@ -124,7 +142,7 @@ class SessionPlayerController extends ChangeNotifier {
   SetRace? Function(BuiltItem it, int set, {required bool loaded, int? dumbbells})? race;
 
   /// Süren setin yarışı; yalnız kişinin bitirdiği setlerde.
-  SetRace? get rival => userEnds ? race?.call(item, setIndex, loaded: load != null, dumbbells: dumbbellsAt(itemIndex)) : null;
+  SetRace? get rival => userEnds && !trialing ? race?.call(item, setIndex, loaded: load != null, dumbbells: dumbbellsAt(itemIndex)) : null;
 
   /// Geçen seferki tekrar, bugünkü sayaçla aynı ölçüde. Ağırlık değiştiyse ya da
   /// bugünün hedefinden çoksa yok.
@@ -185,7 +203,10 @@ class SessionPlayerController extends ChangeNotifier {
 
   Timer? _timer;
 
-  BuiltItem get item => items[itemIndex];
+  /// Ekrandaki hareketin sırası; denemede denenen hareket. [itemIndex] denemede ana bölümün
+  /// başında durur: kayıt ve devam denemeden etkilenmez.
+  int get at => _trialAt ?? itemIndex;
+  BuiltItem get item => items[at];
   Dosage get dosage => item.dosage;
   bool get isReps => dosage.type == DosageType.reps;
 
@@ -203,8 +224,8 @@ class SessionPlayerController extends ChangeNotifier {
   bool get targetMet => phase == PlayerPhase.work && userEnds && !cameraReps && reps >= target;
 
   /// Hareketin ağırlığı: kişinin seçtiği, yoksa [workingLoad].
-  double? get load => loadAt(itemIndex);
-  double? loadAt(int i) => tracksLoad(items[i].exercise) ? _loads[i] ?? workingAt(i).kg : null;
+  double? get load => loadAt(at);
+  double? loadAt(int i) => tracksLoad(items[i].exercise) ? _loads[i] ?? workingAt(i).kg ?? (i == _trialAt && phase != PlayerPhase.review ? _trialStart : null) : null;
 
   /// Dambıllı harekette kaç dambıl; diğerlerinde null.
   int? dumbbellsAt(int i) => usesDumbbells(items[i].exercise) ? _dumbbells[i] ?? workingAt(i).dumbbells : null;
@@ -217,8 +238,8 @@ class SessionPlayerController extends ChangeNotifier {
   /// Sıradaki setin ağırlığı. Dinlenmede de seçilebilir; biten setin kaydı değişmez.
   void setLoad(double kg, {int? dumbbells}) {
     if (!tracksLoad(item.exercise)) return;
-    _loads[itemIndex] = kg;
-    if (dumbbells != null) _dumbbells[itemIndex] = dumbbells;
+    _loads[at] = kg;
+    if (dumbbells != null) _dumbbells[at] = dumbbells;
     _nextChosen = phase == PlayerPhase.rest;
     notifyListeners();
   }
@@ -269,10 +290,16 @@ class SessionPlayerController extends ChangeNotifier {
     notifyListeners();
   }
 
-  void _emit(PlayerEvent e) => onEvent?.call(e, this);
+  void _emit(PlayerEvent e) => _quiet ? null : onEvent?.call(e, this);
 
   void tick() {
     if (paused || phase == PlayerPhase.done) return;
+    // Soru ve ağırlık listesi beklerken süre işlemez, yalnız dinlenmeye sayılır.
+    if (phase == PlayerPhase.check || phase == PlayerPhase.review) {
+      _sinceTrial++;
+      return;
+    }
+    if (needsTrialLoad) return;
     totalSeconds++;
     switch (phase) {
       case PlayerPhase.ready:
@@ -296,7 +323,7 @@ class SessionPlayerController extends ChangeNotifier {
         workElapsed++;
         final spr = dosage.secondsPerRep < 1 ? 1 : dosage.secondsPerRep;
         // Telefon unutulursa bekleyen set çalışma süresini (ve kaloriyi) şişirmez.
-        if (!isReps || workElapsed <= target * spr * 3) workSeconds++;
+        if (!isReps || workElapsed <= target * spr * 3) trialing ? trialSeconds++ : workSeconds++;
         if (isReps && cameraReps) {
           // sayım kameradan gelir
         } else if (isReps) {
@@ -313,6 +340,8 @@ class SessionPlayerController extends ChangeNotifier {
           if (remaining > 0 && remaining <= 3) _emit(PlayerEvent.countdown);
           if (remaining <= 0) _completeWork();
         }
+      case PlayerPhase.check:
+      case PlayerPhase.review:
       case PlayerPhase.done:
         break;
     }
@@ -349,7 +378,7 @@ class SessionPlayerController extends ChangeNotifier {
   /// açıktı ama hiç tekrar görmediyse hedef yapılmış sayılmaz: tekrar bilinmiyor diye
   /// yazılır, kişi isterse doğrular. Kamerasız sette hedef hazır gelir, kişi düzeltir.
   SetResult _doneSet() {
-    final kg = load, n = dumbbellsAt(itemIndex);
+    final kg = load, n = dumbbellsAt(at);
     if (!isReps) return SetResult(dosage.amount - remaining.clamp(0, dosage.amount), kg: kg, dumbbells: n);
     if (_cameraBlind) return SetResult(0, kg: kg, dumbbells: n, source: PerfSource.unverified);
     final counted = [
@@ -375,6 +404,12 @@ class SessionPlayerController extends ChangeNotifier {
       return;
     }
     side = 0;
+    if (trialing) {
+      phase = PlayerPhase.check;
+      _sinceTrial = 0;
+      _emit(PlayerEvent.trialAsked);
+      return;
+    }
     setsDoneAt[itemIndex] = (setsDoneAt[itemIndex] ?? 0) + 1;
     if (item.block == BlockKind.main) {
       final list = results.putIfAbsent(itemIndex, () => []);
@@ -404,7 +439,243 @@ class SessionPlayerController extends ChangeNotifier {
     itemIndex = next;
     setIndex = 0;
     side = 0;
+    if (_trialQueue.isNotEmpty && item.block == BlockKind.main) {
+      _nextTrial();
+      return;
+    }
     _rest(rest);
+  }
+
+  // ── Başlangıç ağırlığı denemesi (bkz. [TrialRules]) ──
+  // Isınmadan sonra, ana bölümden önce. Deneme setleri [results], [setsDoneAt] ve
+  // [workSeconds] içine yazılmaz: kayda, rekora, haftalık hedefe ve ilerlemeye girmez.
+
+  final List<int> _trialQueue = [];
+  int? _trialAt;
+
+  /// Bugün denenen hareketler: aynı harekette ikinci kez başlatılmaz.
+  final Set<String> _tried = {};
+
+  /// Denemeden çıkan sonuçlar (hareket kimliği → kayıt).
+  final Map<String, StartTrial> trialResults = {};
+
+  /// Deneme yerine bir seti azalan hareketler: sıra → asıl set sayısı.
+  final Map<int, int> replacedSets = {};
+
+  /// Kaçıncı hareket deneniyor, toplam kaç hareket; bu harekette kaçıncı deneme.
+  int trialNo = 0, trialCount = 0;
+  int get attempt => _sets.length + (_advice == null ? 1 : 0);
+  final List<TrialSet> _sets = [];
+
+  /// Denemelerde çalışılan süre: kaloriye girer, kayda değer çalışma süresine girmez.
+  int trialSeconds = 0;
+
+  /// Son deneme setinden bu yana ekranda geçen süre.
+  int _sinceTrial = 0;
+
+  /// Cevaptan sonraki sonuç; soru beklenirken null.
+  TrialAdvice? get advice => phase == PlayerPhase.check ? _advice : null;
+  TrialAdvice? _advice;
+
+  /// Düzenli çalışan kişi hafif sayılan ağırlığa biraz yukarıdan başlar.
+  bool trained = false;
+  void Function(Exercise e, StartTrial t, int? dumbbells)? onTrial;
+
+  bool get trialing => _trialAt != null;
+  double? get _trialStart => TrialRules.startKg(item.exercise, ownedLoads, trained: trained);
+
+  /// Denemenin ağırlığı seçilmedi (evdeki dambıllar bilinmiyor): sayaç bekler.
+  bool get needsTrialLoad => trialing && (phase == PlayerPhase.ready || phase == PlayerPhase.rest) && load == null;
+
+  /// İlk denemede evdeki en hafif dambıl da ağır gelebilir.
+  bool get trialMayBeHeavy => trialing && _sets.isEmpty && load != null && load == _trialStart && TrialRules.mayBeHeavy(item.exercise, load!, trained: trained);
+
+  /// Ağırlık penceresinden deneme başlatılabilir mi: hareketin ilk setinden önce.
+  bool get canTryNow =>
+      !trialing &&
+      (phase == PlayerPhase.ready || phase == PlayerPhase.rest) &&
+      !restIsSideSwitch &&
+      setIndex == 0 &&
+      TrialRules.canTry(item) &&
+      !_tried.contains(item.exercise.id) &&
+      (results[itemIndex]?.isEmpty ?? true);
+
+  void tryNow() {
+    if (!canTryNow) return;
+    _trialQueue
+      ..clear()
+      ..add(itemIndex);
+    _nextTrial();
+    notifyListeners();
+  }
+
+  void _nextTrial() {
+    if (!trialing) {
+      trialNo = 0;
+      trialCount = _trialQueue.length;
+    }
+    _sets.clear();
+    _advice = null;
+    lastSet = null;
+    setIndex = 0;
+    side = 0;
+    while (_trialQueue.isNotEmpty) {
+      final i = _trialQueue.removeAt(0);
+      if (isReported(items[i].exercise)) continue;
+      _trialAt = i;
+      _tried.add(items[i].exercise.id);
+      trialNo++;
+      phase = PlayerPhase.ready;
+      restIsSideSwitch = false;
+      waitingForCoach = false;
+      remaining = TrialRules.readySeconds;
+      _emit(PlayerEvent.trialStarted);
+      return;
+    }
+    if (trialResults.isEmpty || reviewItems.isEmpty) {
+      startMain();
+      return;
+    }
+    phase = PlayerPhase.review;
+    _emit(PlayerEvent.trialsDone);
+  }
+
+  /// "Kaç tekrar daha yapabilirdin?"
+  void answerTrial(TrialAnswer a) {
+    if (phase != PlayerPhase.check || _advice != null) return;
+    final done = _doneSet();
+    // Tamamlayamadıysa tekrar ancak kamera saydıysa bilinir.
+    _sets.add(TrialSet(load!, a, reps: done.verified && (a != TrialAnswer.failed || done.source == PerfSource.camera) ? done.amount : null));
+    _advice = TrialRules.advise(item.exercise, _sets, ownedLoads);
+    notifyListeners();
+  }
+
+  /// Yanlış dokunuldu: soruya dönülür.
+  void undoTrialAnswer() {
+    if (advice == null) return;
+    _sets.removeLast();
+    _advice = null;
+    notifyListeners();
+  }
+
+  /// Sonuçta önerilenin yerine kişinin seçtiği ağırlık; hakkı varsa onu da deneyebilir.
+  void chooseTrialLoad(double kg, {int? dumbbells}) {
+    final a = advice;
+    if (a == null) return;
+    if (dumbbells != null) _dumbbells[at] = dumbbells;
+    _advice = TrialAdvice(a.verdict, kg, retry: _sets.length < TrialRules.maxAttempts && kg != _sets.last.kg ? kg : null, gap: a.gap);
+    notifyListeners();
+  }
+
+  /// Tek ek deneme, dinlendikten sonra.
+  void retryTrial() {
+    final kg = advice?.retry;
+    if (kg == null) return;
+    _loads[at] = kg;
+    // Vazgeçilirse ilk denemenin sonucu geçerlidir.
+    _before = _advice;
+    _advice = null;
+    final rest = item.restSeconds > TrialRules.minRest ? item.restSeconds : TrialRules.minRest;
+    _rest(rest - _sinceTrial < loadReadySeconds ? loadReadySeconds : rest - _sinceTrial);
+    notifyListeners();
+  }
+
+  TrialAdvice? _before;
+
+  /// Sonucu kabul eder. [fewer]: bugün daha az tekrarla.
+  void acceptTrial({bool fewer = false}) {
+    if (advice == null) return;
+    if (fewer) {
+      final n = fewerOption;
+      if (n != null) items[at] = item.copyWith(dosage: dosage.withAmount(n), fullAmount: item.plannedAmount);
+    }
+    _closeTrial(_advice!.kg);
+    notifyListeners();
+  }
+
+  /// Elindeki en hafif dambıl da ağır: daha kolay hareketle değiştirir.
+  void easierTrial() {
+    final e = easierOption;
+    if (advice == null || e == null) return;
+    _record(null);
+    _loads.remove(at);
+    _dumbbells.remove(at);
+    items[at] = item.copyWith(exercise: e, dosage: e.dosage, adaptedFrom: item.adaptedFrom ?? item.exercise);
+    easierSwaps++;
+    _nextTrial();
+    notifyListeners();
+  }
+
+  /// Denemeyi atlar; ilk denemesi yapıldıysa onun sonucu kalır.
+  void skipTrial() {
+    if (!trialing || phase == PlayerPhase.review) return;
+    final kept = _sets.isEmpty ? null : (_advice ?? _before);
+    kept == null ? _nextTrial() : _closeTrial(kept.kg);
+    notifyListeners();
+  }
+
+  void _closeTrial(double kg) {
+    setLoadAt(at, kg);
+    if (TrialRules.replacesSet(item.sets, _sets)) {
+      replacedSets[at] = item.sets;
+      items[at] = item.copyWith(sets: item.sets - 1);
+    }
+    _record(kg);
+    _nextTrial();
+  }
+
+  void _record(double? kg) {
+    final t = trialResults[item.exercise.id] = StartTrial(at: DateTime.now(), kg: kg, sets: List.of(_sets));
+    onTrial?.call(item.exercise, t, dumbbellsAt(at));
+  }
+
+  /// Bugünkü ağırlıklı ana hareketler (kalanlar), her hareket bir kez.
+  List<int> get reviewItems {
+    final seen = <String>{};
+    return [
+      for (var i = itemIndex; i < items.length; i++)
+        if (items[i].block == BlockKind.main && tracksLoad(items[i].exercise) && !isReported(items[i].exercise) && seen.add(items[i].exercise.id)) i,
+    ];
+  }
+
+  /// Listede düzenlenen ağırlık; seansta yinelenen aynı harekete de geçer.
+  void setLoadAt(int i, double kg, {int? dumbbells}) {
+    final id = items[i].exercise.id;
+    for (var k = itemIndex; k < items.length; k++) {
+      if (items[k].exercise.id != id) continue;
+      _loads[k] = kg;
+      if (dumbbells != null) _dumbbells[k] = dumbbells;
+    }
+    notifyListeners();
+  }
+
+  /// Deneme yerine sayılan seti geri verir.
+  void restoreSet(int i) {
+    final n = replacedSets.remove(i);
+    if (n == null) return;
+    items[i] = items[i].copyWith(sets: n);
+    notifyListeners();
+  }
+
+  /// Ağırlıklar onaylandı: ana bölüm başlar. Az önce denenen hareketle başlıyorsa dinlenme
+  /// tamamlanır.
+  void startMain() {
+    if (!trialing) return;
+    final tried = _trialAt;
+    _trialAt = null;
+    _trialQueue.clear();
+    final from = _nextAllowed(itemIndex);
+    removedAt.addAll([for (var i = itemIndex; i < from; i++) i]);
+    if (from >= items.length) {
+      _finish();
+      notifyListeners();
+      return;
+    }
+    itemIndex = from;
+    final full = item.restSeconds > TrialRules.minRest ? item.restSeconds : TrialRules.minRest;
+    final rest = tried == from && trialResults.containsKey(item.exercise.id) ? full - _sinceTrial : 0;
+    _rest(rest < loadReadySeconds ? loadReadySeconds : rest);
+    notifyListeners();
   }
 
   void _finish() {
@@ -444,7 +715,8 @@ class SessionPlayerController extends ChangeNotifier {
 
   /// Çalışmada: seti bitirir. Dinlenmede: dinlenmeyi atlar.
   void skip() {
-    if (phase == PlayerPhase.done) return;
+    if (phase == PlayerPhase.done || phase == PlayerPhase.check || phase == PlayerPhase.review) return;
+    if (needsTrialLoad) return _emit(PlayerEvent.needLoad);
     if (phase == PlayerPhase.work) {
       if (!isReps && remaining > 0) {
         final done = dosage.amount - remaining;
@@ -461,6 +733,7 @@ class SessionPlayerController extends ChangeNotifier {
   /// Hareketin kalan setlerini atlar.
   void skipItem() {
     if (phase == PlayerPhase.done) return;
+    if (trialing) return skipTrial();
     skippedItems++;
     skippedAt.add(itemIndex);
     _nextItem();
@@ -572,8 +845,18 @@ class SessionPlayerController extends ChangeNotifier {
   /// yoksa hareket bu seanstan çıkarılır. Kayıt yalnızca cihazda tutulur.
   void reportDiscomfort({BuiltItem? replacement}) {
     if (phase == PlayerPhase.done) return;
-    stoppedForDiscomfort.add((item, setsDoneAt[itemIndex] ?? 0));
+    stoppedForDiscomfort.add((item, trialing ? 0 : setsDoneAt[itemIndex] ?? 0));
     reportedIds.add(item.exercise.id);
+    if (_trialAt case final t?) {
+      _loads.remove(t);
+      _dumbbells.remove(t);
+      trialResults.remove(item.exercise.id);
+      replacedSets.remove(t);
+      replacement == null ? removedAt.add(t) : items[t] = replacement;
+      _nextTrial();
+      notifyListeners();
+      return;
+    }
     if (replacement != null) {
       replaceCurrent(replacement);
       return;
@@ -589,7 +872,9 @@ class SessionPlayerController extends ChangeNotifier {
   /// Kullanıcı seansı erken bitirir.
   void finishNow() {
     if (phase == PlayerPhase.done) return;
-    endedAt = itemIndex;
+    // Denemede ana bölüm başlamamıştır.
+    endedAt = trialing ? itemIndex - 1 : itemIndex;
+    _trialAt = null;
     _finish();
     notifyListeners();
   }
