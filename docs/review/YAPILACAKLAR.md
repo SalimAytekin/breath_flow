@@ -156,6 +156,9 @@ Hiçbiri uygulanmadı.
 
 ## Tamamlananlar
 
+**27 Aralık 2026**
+- [x] Ağırlık ve performans kaydı: tek, çift ve ayarlanabilir dambıl; ağırlık önizlemede ve dinlenmede seçilir, üç akışta ortaktır; kamera sayamadıysa hedef yapılmış sayılmaz, kişi onaylar; "zor geldi" önce ağırlığı, sonra tekrarı azaltır
+
 **25 Aralık 2026**
 - [x] İlerleme'nin ilk açılışı: kişi neleri takip edeceğini örneklerle görür; kilosunu yazmaya ve ilk fotoğrafına antrenmandan önce başlayabilir
 - [x] Gelişim fotoğrafı: önden, yandan, arkadan; geri sayımlı ve sesli çekim, önceki fotoğraf üstte soluk durur, ilk ve son hal yan yana ya da kaydırarak. Yalnız telefonda durur, hesaplar arasında karışmaz
