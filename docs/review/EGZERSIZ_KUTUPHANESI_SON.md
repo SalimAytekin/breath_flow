@@ -1003,7 +1003,7 @@ Bu dosya yalnız başvuru içindir: tablo ve kartlar. Son değişiklikler, bekle
 - **Nerede hissedilir:** Üst sırtta ve arka omuzda çalışma.
 - **Dikkat, sık yapılan hatalar:** Omuzları kulağa çekmek · Kolları savurmak
 - **Kolayı → zoru:** Kürek kemiklerini birbirine yaklaştırma → **bu** → yok
-- **Kime uygun:** özel bir kısıt yok
+- **Kime uygun:** “Belime nazik” diyene ilk haftalarda gelmez, sonra gelebilir
 - **AI koç:** Normal sürümde kapalı, yalnız test sürümünde denenir; hareket sayaçla ve anlatımla yapılır.
 - **Nerede geçiyor:** Hazır program: Üst Vücut ve Duruş, Sırt ve Kürek Kemiği. Kişisel plan: 13 / 23 örnek planda ana bölümde.
 - **Durum:** metin onayı düştü, yeniden gerekli · görsel sorunsuz

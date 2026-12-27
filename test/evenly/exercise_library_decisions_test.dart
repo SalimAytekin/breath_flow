@@ -105,7 +105,7 @@ void main() {
       expect(e.steps.values['tr']!.first, allOf(contains('Sağlam'.toLowerCase()), contains('kaymayan'), contains('ağırlığını taşıyan')));
     });
 
-    test('beline nazik isteyene ilk 4 hafta oturarak havlu çekişi gelmez, sırtı yine çalışır; sonra dambıllı çekişe geçer', () {
+    test('beline nazik isteyene ilk 4 hafta oturarak havlu çekişi ve Y-T-W gelmez, sırtı yine çalışır; sonra dambıllı çekişe geçer', () {
       const user = JourneyUser(
         goals: [Goal.buildMuscle], experience: Experience.returning, activeDays: 1, minutes: 30, daysPerWeek: 3,
         equipment: {Equipment.none, Equipment.chair, Equipment.mat, Equipment.dumbbell},
@@ -113,10 +113,11 @@ void main() {
       );
       final eng = V2JourneyEngine(content.exercises);
       var h = JourneyHistory(startedAt: DateTime(2026, 1, 5));
-      final rows = <int, Set<String>>{};
+      final rows = <int, Set<String>>{}, all = <int, Set<String>>{};
       for (var i = 0; i < 24; i++) {
         final day = DateTime(2026, 1, 5).add(Duration(days: (i ~/ 3) * 7 + (i % 3) * 2));
         final s = eng.session(user, h, i, now: day);
+        all.putIfAbsent(i ~/ 3, () => {}).addAll(s.built.items.map((x) => x.exercise.id));
         for (final it in s.built.items.where((x) => x.block == BlockKind.main && x.exercise.pattern == MovementPattern.pullH)) {
           rows.putIfAbsent(i ~/ 3, () => {}).add(it.exercise.id);
         }
@@ -128,6 +129,8 @@ void main() {
         ]);
       }
       expect(ex('seated_towel_row').back, Suitability.later);
+      expect(ex('ytw_raise').back, Suitability.later);
+      expect({for (var w = 0; w < 4; w++) ...?all[w]}, allOf(isNotEmpty, isNot(contains('ytw_raise'))), reason: 'ısınma ve soğuma dahil');
       expect({for (var w = 0; w < 4; w++) ...?rows[w]}, allOf(isNotEmpty, isNot(contains('seated_towel_row')), isNot(contains(now))));
       for (var w = 0; w < 4; w++) {
         expect(rows[w], isNotNull, reason: '$w. hafta sırt hareketi yok');
