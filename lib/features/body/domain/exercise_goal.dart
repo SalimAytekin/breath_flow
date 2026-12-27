@@ -65,7 +65,7 @@ class ExerciseGoal {
 
   static ExerciseGoal of(Exercise e, Iterable<ExerciseLog> log, {required int start, required RepRange range, List<double> dumbbells = const [], required DateTime now}) {
     final days = _days(e, log);
-    final r = _Replay(e, range, dumbbells, start: start, count: days.expand((d) => d).expand((l) => l.sets).map((s) => s.dumbbells).nonNulls.lastOrNull);
+    final r = _Replay(e, range, dumbbells, start: start, count: _dumbbellsOf(days));
     days.forEach(r.add);
     return r.goal(now);
   }
@@ -80,6 +80,32 @@ class ExerciseGoal {
     return days.length > _maxDays ? days.sublist(days.length - _maxDays) : days;
   }
 }
+
+/// Kişisel plandaki hareketin durumu, başka akışlardaki (hazır program, kendi seansı)
+/// karşılaştırılabilir çalışmalarla birlikte (K-48). Planın kendi kayıtları olduğu gibi
+/// kalır; [elsewhere] kayıtları planın o günkü hedefine göre değerlendirilip araya eklenir.
+/// Eklenecek kayıt yoksa null: planın kendi durumu geçerlidir.
+FamilyState? sharedState(
+  Exercise e, {
+  required Iterable<ExerciseLog> plan,
+  required Iterable<ExerciseLog> elsewhere,
+  required int start,
+  required RepRange range,
+  required Headroom Function(double? load, bool noHeavier) room,
+  required bool current,
+  List<double> dumbbells = const [],
+  required DateTime now,
+}) {
+  if (isGuided(e) || !elsewhere.any((l) => !l.discomfort && _fair(l))) return null;
+  final days = ExerciseGoal._days(e, [...plan, for (final l in elsewhere) if (!l.discomfort) l]);
+  final r = _Replay(e, range, dumbbells,
+      start: start, count: _dumbbellsOf(days), room: room, pains: [for (final l in elsewhere) if (l.discomfort) l.at], inPlan: true);
+  days.forEach(r.add);
+  // Planın yeni getirdiği hareket uzun süredir yapılmadıysa planın kendi başlangıcı geçerlidir.
+  return r.joined && (current || !r._away(now)) ? r.state : null;
+}
+
+int? _dumbbellsOf(List<List<ExerciseLog>> days) => days.expand((d) => d).expand((l) => l.sets).map((s) => s.dumbbells).nonNulls.lastOrNull;
 
 /// Kayıt, hedefi değiştirebilecek kadar tam ve güvenilir mi: yarım kalan, tek setlik, düşük
 /// enerjili, doğrulanmamış ve kaynağı bilinmeyen (eski) çalışma ne ilerletir ne geriletir.
@@ -220,7 +246,18 @@ class _Replay {
 
   /// Karşılaştırılan dambıl sayısı: en son kullanılan.
   final int? count;
-  _Replay(this.e, this.range, this.dumbbells, {required this.start, required this.count});
+
+  /// Kişisel planda: hareketin önündeki seçenekleri plan bilir, planın kendi kayıtları
+  /// değerlendirilmeden geçer, uzun arayı plan yönetir ([sharedState]).
+  final bool inPlan;
+  final Headroom Function(double? load, bool noHeavier)? room;
+
+  /// Kayıt olarak eklenmeyen ağrılar: yalnız artışı bekletir.
+  final List<DateTime> pains;
+  _Replay(this.e, this.range, this.dumbbells, {required this.start, required this.count, this.room, this.pains = const [], this.inPlan = false});
+
+  /// Başka akıştan en az bir çalışma hesaba katıldı.
+  bool joined = false;
 
   /// [familyState]'in gördüğü kayıtlar; uzun aradan sonra boşalır ve [work] ağırlığında
   /// [start] tekrardan yeniden başlanır.
@@ -235,12 +272,15 @@ class _Replay {
   bool wasLighter = false, wasHard = false;
 
   String get _family => e.family ?? e.id;
+  int get _low => range(RepStyle.normal, null).$1;
+  Headroom _room(double? load, bool noHeavier) => room?.call(load, noHeavier) ?? loadRoom(e, load, noHeavier, dumbbells, _low);
+  FamilyState get state => familyState(_family, seen, {e.id: e}, (_, s, reach) => range(s, reach), (_, load, none) => _room(load, none), (_) => pains);
   bool _heavier(double a, double b) => a > b + 0.01;
 
   void add(List<ExerciseLog> day) {
     final at = day.first.at;
     final g = goal(at);
-    if (_away(at)) {
+    if (_away(at) && !inPlan) {
       start = g.target;
       style = g.style;
       work = g.workKg;
@@ -248,6 +288,12 @@ class _Replay {
       wasLighter = wasHard = false;
     }
     lastAt = day.last.at;
+    final own = [for (final l in day) if (inPlan && !l.offPlan) l];
+    if (own.isNotEmpty) {
+      seen.addAll(own);
+      wasLighter = wasHard = false;
+      return;
+    }
     final pain = day.where((l) => l.discomfort).lastOrNull;
     if (pain != null) {
       seen.add(_log(pain.at, sets: const [], target: g.target, done: 0, kg: g.workKg, style: g.style, pain: true));
@@ -257,6 +303,7 @@ class _Replay {
     final all = [for (final l in day) _judge(l, g)];
     final counted = [for (final v in all) if (v.log != null) v]
       ..sort((a, b) => a.log!.loadKg != b.log!.loadKg ? b.log!.loadKg!.compareTo(a.log!.loadKg!) : b.log!.done.compareTo(a.log!.done));
+    joined = joined || all.any((v) => v != _neutral);
     if (counted.isNotEmpty) {
       seen.add(counted.first.log!);
       wasHard = counted.first.held;
@@ -273,20 +320,22 @@ class _Replay {
   bool _away(DateTime at) => lastAt != null && daysBetween(lastAt!, at) >= ClinicalRules.gapMedium;
 
   ExerciseGoal goal(DateTime at) {
-    final (normalLo, _) = range(RepStyle.normal, null);
+    final normalLo = _low;
     if (seen.isEmpty) {
       final (lo, hi) = range(style, null);
       final t = _away(at) ? lo : start.clamp(lo, hi);
       return ExerciseGoal(target: t, low: normalLo, same: t, style: style, workKg: work, loadKg: work);
     }
-    final st = familyState(_family, seen, {e.id: e}, (_, s, reach) => range(s, reach), (_, load, none) => loadRoom(e, load, none, dumbbells, normalLo));
-    final kg = st.lastLoad;
+    final st = state, kg = st.lastLoad;
     final (lo, _) = range(st.style, null);
+    if (kg == null && !_away(at) && !st.discomfort && !isWeighted(e)) {
+      return ExerciseGoal(target: st.nextTarget!, low: normalLo, same: st.nextTarget!, style: st.style);
+    }
     if (_away(at) || kg == null || st.discomfort) {
       return ExerciseGoal(target: lo, low: normalLo, same: lo, style: st.style, workKg: kg, loadKg: kg);
     }
     if (st.loadAdvice == LoadAdvice.heavier) {
-      final top = range(RepStyle.normal, loadRoom(e, kg, st.noHeavier, dumbbells, normalLo).reach).$2;
+      final top = range(RepStyle.normal, _room(kg, st.noHeavier).reach).$2;
       final next = suggestedLoad(e, st, dumbbells) ?? kg;
       // Hangi ağırlığa geçileceği bilinmiyorsa "bir üst ağırlığı dene" denir, tekrar düşürülmez.
       return ExerciseGoal(target: _heavier(next, kg) ? normalLo : top, low: normalLo, same: top, style: st.style, workKg: kg, loadKg: next, advice: LoadAdvice.heavier);
@@ -305,9 +354,9 @@ class _Replay {
   /// yapılan çalışma ne ilerletir ne geriletir.
   _Verdict _judge(ExerciseLog l, ExerciseGoal g) {
     final first = seen.isEmpty && work == null;
-    final fair =
-        _fair(l) && !l.timed && (l.style == g.style || first) && l.sets.every((s) => s.kg != null && sameDumbbells(s.dumbbells, count));
-    if (!fair) return _neutral;
+    if (!_fair(l) || l.timed != (e.dosage.type == DosageType.time) || (l.style != g.style && !first)) return _neutral;
+    if (!isWeighted(e)) return _verdict(l, g, first: first, done: l.done, goal: first && l.style != g.style ? l.target : g.target, sets: l.sets);
+    if (!l.sets.every((s) => s.kg != null && sameDumbbells(s.dumbbells, count))) return _neutral;
 
     List<SetResult> at(double kg) => [for (final s in l.sets) if ((s.kg! - kg).abs() <= 0.01) s];
     final main = mainLoad(l.sets)!, was = g.workKg;
@@ -347,7 +396,11 @@ class _Replay {
         // Önerilen ağırlığa geçmeyen, kendisine verilen tekrarı tamamladıysa başarılıdır.
         ? (g.advice == LoadAdvice.heavier ? l.target.clamp(g.low, g.same) : g.same)
         : g.target;
-    final done = ExerciseLog.averageOf(sets), met = done >= goal;
+    return _verdict(l, g, first: first, done: ExerciseLog.averageOf(sets), goal: goal, raised: raised, kg: kg, sets: [for (final s in sets) SetResult(s.amount, kg: kg, dumbbells: s.dumbbells, source: s.source)]);
+  }
+
+  _Verdict _verdict(ExerciseLog l, ExerciseGoal g, {required bool first, required int done, required int goal, required List<SetResult> sets, bool raised = false, double? kg}) {
+    final met = done >= goal;
     // Kendi yazdığı daha az tekrarı tamamladı: başarısızlık değildir, hedefi de geçirmez.
     if (!met && !raised && !first && done >= l.target) return _neutral;
     // Hedefi yapıp "zordu" diyen aynı hedefi bir kez daha yapar; yine tamamlarsa ilerler.
@@ -357,8 +410,9 @@ class _Replay {
     return (
       log: _log(
         l.at,
-        sets: [for (final s in sets) SetResult(s.amount, kg: kg, dumbbells: s.dumbbells, source: s.source)],
-        target: met || raised || l.target > goal ? goal : l.target,
+        sets: sets,
+        // Süreli sette yapılan süre kaydın kendi hedefidir: ulaşılan süreden sürer.
+        target: met && l.timed && !repeats ? done : (met || raised || l.target > goal ? goal : l.target),
         done: repeats ? goal - 1 : done,
         kg: kg,
         style: l.style,
@@ -379,6 +433,7 @@ class _Replay {
         setsDone: sets.length,
         target: target,
         done: done,
+        timed: e.dosage.type == DosageType.time,
         loadKg: kg,
         sets: sets,
         style: style,

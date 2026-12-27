@@ -11,6 +11,7 @@ library;
 import 'dart:math' as math;
 
 import '../body_models.dart';
+import '../exercise_goal.dart' show sharedState;
 import '../journey.dart';
 import '../session_builder.dart';
 import 'capacity.dart';
@@ -327,18 +328,36 @@ class V2JourneyEngine implements JourneyEngine {
     }
 
     final states = <(String, SlotV2), FamilyState>{};
+    (int, int) rangeOf(Exercise e, SlotV2 s, RepStyle style, int? reach) {
+      final d = doseFor(e, s.role, dctx, style: style, reach: reach);
+      return (d.lo, d.hi);
+    }
+
+    List<DateTime> painsElsewhere(String id) => [for (final l in h.elsewhere[id] ?? const <ExerciseLog>[]) if (l.discomfort) l.at];
     FamilyState stateOf(String fam, SlotV2 s) => states.putIfAbsent(
-        (fam, s),
-        () => familyState(fam, h.log, exercises, (e, style, reach) {
-              final d = doseFor(e, s.role, dctx, style: style, reach: reach);
-              return (d.lo, d.hi);
-            }, (e, load, none) => roomOf(e, s, load, none), (id) => h.pains[id] ?? const []));
+        (fam, s), () => familyState(fam, h.log, exercises, (e, style, reach) => rangeOf(e, s, style, reach), (e, load, none) => roomOf(e, s, load, none), painsElsewhere));
+
+    /// Hedef ve ağırlık için: planın durumuna ([st]) aynı hareketin hazır programda ve kendi
+    /// seansında yapılan çalışmaları eklenir (K-48). Hareket seçimi yalnız [st] ile yapılır.
+    FamilyState sharedOf(Exercise e, SlotV2 s, FamilyState st) => switch (h.elsewhere[e.id]) {
+          null => st,
+          final off => sharedState(e,
+                  plan: [for (final l in h.log) if (l.exerciseId == e.id) l],
+                  elsewhere: off,
+                  start: doseFor(e, s.role, dctx).target,
+                  range: (style, reach) => rangeOf(e, s, style, reach),
+                  room: (load, none) => roomOf(e, s, load, none),
+                  current: st.currentId == e.id,
+                  dumbbells: u.dumbbells,
+                  now: at) ??
+              st,
+        };
 
     /// Bu harekette bildirilen ağrının beklemesi, ailedeki son çalışmada hâlâ sürüyordu:
     /// ona geri çıkılmaz (K-46).
     bool sore(Exercise x) {
       final last = h.log.where((l) => l.family == x.family && !l.skipped && !l.discomfort).lastOrNull?.at;
-      final pains = [for (final l in h.log) if (l.discomfort && l.exerciseId == x.id) l.at, ...?h.pains[x.id]];
+      final pains = [for (final l in h.log) if (l.discomfort && l.exerciseId == x.id) l.at, ...painsElsewhere(x.id)];
       return pains.any((p) => last == null || p.isAfter(last) || painHolds(p, last));
     }
 
@@ -919,6 +938,7 @@ class V2JourneyEngine implements JourneyEngine {
     final lowEnergy = today.energy == Energy.low;
     final infos = <ItemInfo>[];
     final extraSet = <_Pick>{};
+    final shared = <_Pick, Dose>{};
     var slotNo = 0;
     for (final p in picks) {
       final st = stateOf(p.family, p.slot);
@@ -961,41 +981,48 @@ class V2JourneyEngine implements JourneyEngine {
           ..remove(p.base.id)
           ..add(e.id);
       }
-      final same = change == 0 && st.currentId == e.id;
-      var d = doseFor(e, p.slot.role, dctx.copyWithDeload(rec.deload),
-          personalTarget: same ? st.nextTarget : null,
-          style: same ? st.style : RepStyle.normal,
-          reach: same ? roomOf(e, p.slot, st.lastLoad, st.noHeavier).reach : null);
-      if (change != 0) d = d.copyWith(target: d.lo); // K-26: yeni basamak aralığın altından
-      // Ağır geldiği için inen, daha kolayında en baştan değil aralığın ortasından sürer.
-      if (mine && st.regress && !st.discomfort && !cap.conservative && rec.levelShift == 0 && (change < 0 || (lighten && lighterLoad(e, st, u.dumbbells) != null))) {
-        d = d.copyWith(target: (d.lo + d.hi) ~/ 2);
+      final own = change == 0 ? sharedOf(e, p.slot, st) : st;
+      Dose doseOf(FamilyState x) {
+        final same = change == 0 && x.currentId == e.id;
+        var d = doseFor(e, p.slot.role, dctx.copyWithDeload(rec.deload),
+            personalTarget: same ? x.nextTarget : null,
+            style: same ? x.style : RepStyle.normal,
+            reach: same ? roomOf(e, p.slot, x.lastLoad, x.noHeavier).reach : null);
+        if (change != 0) d = d.copyWith(target: d.lo); // K-26: yeni basamak aralığın altından
+        // Ağır geldiği için inen, daha kolayında en baştan değil aralığın ortasından sürer.
+        final lighter = canLighten(e, x) && lighterLoad(e, x, u.dumbbells) != null;
+        if ((mine || !identical(x, st)) && x.regress && !x.discomfort && !cap.conservative && rec.levelShift == 0 && (change < 0 || lighter)) {
+          d = d.copyWith(target: (d.lo + d.hi) ~/ 2);
+        }
+        if (rec.deload) d = d.copyWith(target: d.lo);
+        final amount = rec.volumeFactor < 1 ? math.max(1, (d.target * rec.volumeFactor).round()) : d.target;
+        return Dose(sets: d.sets, lo: d.lo, hi: d.hi, target: amount, timed: d.timed, rest: d.rest, style: d.style);
       }
-      if (rec.deload) d = d.copyWith(target: d.lo);
+
+      final d = doseOf(st), mixed = identical(own, st) ? d : doseOf(own);
       var sets = p.sets;
       // Toparlanma: 3+ setli hareketlerde bir set az, hepsinde aralığın altı (K-30).
       if (rec.deload && sets >= 3) sets--;
       if (extraSet.contains(p) && !rec.deload) sets++;
       if (!mayAddSets) sets = math.max(1, sets - (balanceSets[p] ?? 0));
-      var amount = d.target;
-      if (rec.volumeFactor < 1) amount = math.max(1, (amount * rec.volumeFactor).round());
       p
         ..base = e
         ..sets = sets
-        ..dose = Dose(sets: sets, lo: d.lo, hi: d.hi, target: amount, timed: d.timed, rest: d.rest, style: d.style);
+        ..dose = Dose(sets: sets, lo: d.lo, hi: d.hi, target: d.target, timed: d.timed, rest: d.rest, style: d.style);
+      if (!identical(mixed, d)) shared[p] = mixed;
       // Hafif haftada ağırlık artmaz; hak kaybolmaz, haftadan sonra önerilir.
-      final lighterWeek = rec.deload && st.loadAdvice == LoadAdvice.heavier;
+      final lighterWeek = rec.deload && own.loadAdvice == LoadAdvice.heavier;
       // Dambıllı bir üst basamağa geçen, elindeki ağırlıkla başlar.
-      final load = !isWeighted(e) ? null : (st.currentId == e.id ? (lighterWeek ? st.lastLoad : suggestedLoad(e, st, u.dumbbells)) : (change > 0 && isWeighted(p.base) ? st.lastLoad : null));
+      final load = !isWeighted(e) ? null : (own.currentId == e.id ? (lighterWeek ? own.lastLoad : suggestedLoad(e, own, u.dumbbells)) : (change > 0 && isWeighted(p.base) ? st.lastLoad : null));
       infos.add(ItemInfo(
         exerciseId: e.id,
         role: p.slot.role.name,
         family: p.family,
         goal: p.slot.goal ?? u.primary,
-        min: d.lo,
-        max: d.hi,
+        min: mixed.lo,
+        max: mixed.hi,
         loadKg: load,
-        loadAdvice: isWeighted(e) && st.currentId == e.id ? (lighterWeek ? LoadAdvice.same : st.loadAdvice).name : null,
+        loadAdvice: isWeighted(e) && own.currentId == e.id ? (lighterWeek ? LoadAdvice.same : own.loadAdvice).name : null,
         levelChange: change,
         slot: 'd${day}s${slotNo++}',
       ));
@@ -1046,6 +1073,18 @@ class V2JourneyEngine implements JourneyEngine {
       high.dose = high.dose.copyWith(target: high.dose.target - 1);
     }
     while (dur() > limit && cutSet((p) => p.sets > 1)) {}
+    // Başka akıştaki performans en sonda ve yalnız hedefe uygulanır: süre aşılırsa set değil,
+    // hedef planın kendi hedefine doğru iner (K-48).
+    for (final p in picks) {
+      final d = shared[p], mine = p.dose;
+      if (d == null) continue;
+      Dose at(int target) => Dose(sets: p.sets, lo: d.lo, hi: d.hi, target: target, timed: d.timed, rest: d.rest, style: d.style);
+      p.dose = at(d.target);
+      while (dur() > limit && p.dose.target > mine.target) {
+        p.dose = at(p.dose.target - 1);
+      }
+      if (dur() > limit) p.dose = mine;
+    }
     // Düşük enerji en son: aynı hareketler, bir set az; ilerlemeye sayılmaz (K-34).
     if (lowEnergy) {
       for (final p in picks) {

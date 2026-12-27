@@ -518,7 +518,7 @@ void main() {
     final pain = progress.exerciseLog.where((l) => l.discomfort).single;
     expect((pain.exerciseId, pain.offPlan), ('squat', true));
     expect(progress.journeyHistory().log, isEmpty);
-    expect(progress.journeyHistory().pains.keys, ['squat']);
+    expect(progress.journeyHistory().elsewhere['squat']!.single.discomfort, isTrue);
     await t.pumpWidget(const SizedBox());
   });
 

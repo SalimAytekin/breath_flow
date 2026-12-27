@@ -1062,10 +1062,10 @@ class BodyProgress extends ChangeNotifier {
             effort: switch (r.effort) { Effort.easy => ItemEffort.easy, Effort.hard => ItemEffort.hard, Effort.right => ItemEffort.right, null => null },
           ),
       ],
-      // Kendi seansları ve hazır programlar yolculuğun hesabını değiştirmez.
+      // Kendi seansları ve hazır programlar yalnız hareketin hedefini etkiler ([JourneyHistory.elsewhere]).
       log: [for (final l in exerciseLog) if (!l.offPlan && inJourney(l.at)) shift == 0 ? l : l.copyWith(index: (l.index + shift).clamp(0, 1 << 20))],
       prefs: exercisePrefs,
-      pains: _offPlanPains(),
+      elsewhere: _elsewhere(),
       checkpoints: journeyCheckpoints,
       startedAt: journeyAt,
       screening: screening,
@@ -1073,10 +1073,10 @@ class BodyProgress extends ChangeNotifier {
     );
   }
 
-  Map<String, List<DateTime>> _offPlanPains() {
-    final out = <String, List<DateTime>>{};
+  Map<String, List<ExerciseLog>> _elsewhere() {
+    final out = <String, List<ExerciseLog>>{};
     for (final l in exerciseLog) {
-      if (l.offPlan && l.discomfort) (out[l.exerciseId] ??= []).add(l.at);
+      if (l.offPlan) (out[l.exerciseId] ??= []).add(l);
     }
     return out;
   }
