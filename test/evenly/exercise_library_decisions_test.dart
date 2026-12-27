@@ -323,6 +323,9 @@ void main() {
         'thoracic_extension_chair',
         'doorway_chest_stretch',
         'dumbbell_row',
+        'dumbbell_calf_raise',
+        'standing_bird_dog',
+        'hip_circles',
       });
       for (final e in with_) {
         expect(e.requires.values.keys.toSet(), {'tr', 'en', 'de', 'es'}, reason: e.id);
