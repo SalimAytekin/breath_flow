@@ -140,12 +140,14 @@ class SessionBuilder {
     int sessionIndex,
     BuildContextData ctx, {
     SessionLength length = SessionLength.standard,
+    Dosage? Function(Exercise e)? goalOf,
   }) {
     final week = program.isPlan ? sessionIndex ~/ program.sessionsPerWeek : 0;
     final factor = program.factorForWeek(week) * (1 + 0.1 * ctx.intensityStep);
     final tpl = program.templateFor(sessionIndex);
     return buildTemplate(tpl, ctx,
         factor: factor,
+        goalOf: goalOf,
         baseSets: program.sets,
         rest: program.restSeconds,
         length: length,
@@ -154,10 +156,13 @@ class SessionBuilder {
         title: tpl.name.isEmpty ? program.name : tpl.name);
   }
 
+  /// [goalOf]: ana hareketin kişinin kendi performansından gelen hedefi; haftalık artışın
+  /// ([factor]) yerine geçer. null dönerse haftalık artış sürer.
   BuiltSession buildTemplate(
     SessionTemplate tpl,
     BuildContextData ctx, {
     double factor = 1.0,
+    Dosage? Function(Exercise e)? goalOf,
     int baseSets = 1,
     int rest = 20,
     SessionLength length = SessionLength.standard,
@@ -182,7 +187,7 @@ class SessionBuilder {
         if (isMain && length == SessionLength.short) sets = 1;
         if (isMain && length == SessionLength.long) sets += 1;
         final base = ex.id == original.id ? (si.dosage ?? ex.dosage) : ex.dosage;
-        final dosage = isMain ? base.scaled(factor) : base;
+        final dosage = isMain ? goalOf?.call(ex) ?? base.scaled(factor) : base;
         items.add(BuiltItem(
           exercise: ex,
           block: kind,

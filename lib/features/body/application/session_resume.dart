@@ -108,23 +108,26 @@ class ResumePoint {
   /// Kalan adım sayısı (devam ekranındaki "4/10" için: [itemIndex] + 1 / [items]).
   int get total => items.length;
 
-  /// Ağrı işaretleri geçmişe yazılacak biçimde (yalnız yolculukta tutulur).
+  /// Ağrı işaretleri geçmişe yazılacak biçimde.
   /// Kendileri ayrı, yedeğe girmeyen depoda durur; [logs] içinde yer almaz.
-  List<ExerciseLog> discomfortLogs(int journeyFrom) => [
-        if (programId == BodyProgress.journeyId)
-          for (final (i, id) in discomfortIds.indexed)
-            ExerciseLog(
-              exerciseId: id,
-              family: items.where((x) => x.exercise.id == id).firstOrNull?.exercise.family,
-              at: savedAt.add(Duration(milliseconds: 500 + i)),
-              index: (sessionIndex ?? 0) - journeyFrom,
-              setsPlanned: 0,
-              setsDone: 0,
-              target: 0,
-              done: 0,
-              discomfort: true,
-            ),
-      ];
+  List<ExerciseLog> discomfortLogs(int journeyFrom) {
+    final journey = programId == BodyProgress.journeyId;
+    return [
+      for (final (i, id) in discomfortIds.indexed)
+        ExerciseLog(
+          exerciseId: id,
+          family: items.where((x) => x.exercise.id == id).firstOrNull?.exercise.family,
+          at: savedAt.add(Duration(milliseconds: 500 + i)),
+          index: journey ? (sessionIndex ?? 0) - journeyFrom : 0,
+          setsPlanned: 0,
+          setsDone: 0,
+          target: 0,
+          done: 0,
+          offPlan: !journey,
+          discomfort: true,
+        ),
+    ];
+  }
 
   BuiltSession get session => BuiltSession(programId: programId, sessionIndex: sessionIndex, title: title, items: items);
 

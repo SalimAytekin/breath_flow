@@ -178,7 +178,7 @@ void main() {
       expect(logsFromPlayer(c, index: 0, at: _at, offPlan: true), isEmpty);
     });
 
-    test('kendi seansında ve hazır programda yalnız yapılanlar yazılır, ağrı işareti yazılmaz', () {
+    test('kendi seansında ve hazır programda yapılanlar yazılır; ağrı da yazılır ama set saymaz', () {
       final c = _player([_it('push_up', sets: 2), _it('squat', sets: 2), _it('plank', sets: 1)]);
       _set(c);
       c.reportDiscomfort();
@@ -186,7 +186,10 @@ void main() {
       c.finishNow();
       final logs = logsFromPlayer(c, index: 0, at: _at, offPlan: true);
       expect(logs.map((l) => l.exerciseId).toSet(), {'push_up', 'squat'});
-      expect(logs.every((l) => l.offPlan && !l.discomfort), isTrue);
+      expect(logs.every((l) => l.offPlan), isTrue);
+      final pain = logs.where((l) => l.discomfort).single;
+      expect((pain.exerciseId, pain.setsDone), ('push_up', 0));
+      expect(pain.sets, isEmpty);
     });
 
     test('yarıda kolaylaştırılan hareketin yapılmış setleri kaybolmaz, yolculuğun hesabına girmez', () {

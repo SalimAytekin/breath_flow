@@ -15,6 +15,8 @@ import '../../../evenly/access/evenly_access.dart';
 import '../../../evenly/access/free_tier.dart';
 import '../application/body_state.dart';
 import '../data/body_content.dart';
+import '../domain/exercise_goal.dart';
+import '../domain/home_weights.dart' show freshPlan;
 import '../domain/body_models.dart';
 import '../domain/coach_messages.dart';
 import '../domain/energy.dart';
@@ -62,8 +64,18 @@ BuiltSession buildFor(BuildContext context, Program p, int index, {SessionLength
   final profile = context.read<BodyProfile>();
   final progress = context.read<BodyProgress>();
   final ctx = profile.buildContext(intensityStep: progress.intensityFor(p.id));
-  return content.builder.build(p, index, ctx, length: length);
+  return content.builder.build(p, index, ctx, length: length, goalOf: (e) =>
+      programGoal(context, p, e)?.dosage(e, freshPlan(profile.plannedLoads[e.id], progress.lastResult(e.id))));
 }
+
+/// Hazır programdaki ağırlıklı hareketin bugünkü hedefi ve ağırlığı; diğerlerinde null.
+ExerciseGoal? programGoal(BuildContext context, Program p, Exercise e) => ExerciseGoal.forProgram(
+      p,
+      e,
+      context.read<BodyProgress>().exerciseLog,
+      dumbbells: context.read<BodyProfile>().dumbbells ?? const [],
+      now: DateTime.now(),
+    );
 
 // ───────────── Hedef Yolculuğu ─────────────
 

@@ -12,7 +12,8 @@ import '../../../core/analytics/analytics_service.dart';
 import '../../../core/storage/local_owner.dart';
 import '../../../evenly/account/guest_mode.dart';
 import '../../../evenly/intro/ev_intros.dart';
-import '../domain/body_models.dart' show DosageType, Equipment, Exercise, Experience, RepStyle;
+import '../domain/body_models.dart' show DosageType, Equipment, Exercise, Experience, Program, RepStyle;
+import '../domain/exercise_goal.dart';
 import '../domain/home_weights.dart';
 import '../domain/journey_v2/engine.dart';
 import '../domain/journey_v2/performance.dart' show ExerciseLog;
@@ -183,13 +184,24 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   /// (halter ya da evdeki dambıllar) "Bugün 12 kg ile dene" ('tryKg') denir; kişi
   /// başka ağırlık seçtiyse söylenmez.
   String? _loadAdvice(Exercise e) {
-    final info = widget.journey?.infoFor(e.id);
-    if (!const ['heavier', 'lighter'].contains(info?.loadAdvice)) return null;
-    final last = _lastTime(e)?.loadKg;
-    final changed = info!.loadKg != null && info.loadKg != last;
-    if (changed) return _c.load == info.loadKg ? 'tryKg' : null;
-    return _c.load == null || _c.load == last ? info.loadAdvice : null;
+    final info = widget.journey?.infoFor(e.id), goal = info == null ? _goal(e) : null;
+    final advice = info?.loadAdvice ?? goal?.advice.name, kg = _suggested(e);
+    if (!const ['heavier', 'lighter'].contains(advice)) return null;
+    final last = _lastTime(e)?.workKg;
+    final changed = kg != null && kg != last;
+    if (changed) return _c.load == kg ? 'tryKg' : null;
+    return _c.load == null || _c.load == last ? advice : null;
   }
+
+  /// Bugün önerilen ağırlık: kişisel planın ya da hazır programın.
+  double? _suggested(Exercise e) => widget.journey?.infoFor(e.id)?.loadKg ?? _goal(e)?.loadKg;
+
+  /// Hazır programdaki ağırlıklı hareketin hedefi; seans boyunca aynı kalır.
+  ExerciseGoal? _goal(Exercise e) => switch (_program) {
+    null => null,
+    final p => _goals.putIfAbsent(e.id, () => ExerciseGoal.forProgram(p, e, _progress.exerciseLog, dumbbells: _profile.dumbbells ?? const [], now: DateTime.now())),
+  };
+  final Map<String, ExerciseGoal?> _goals = {};
 
   /// Bu seansın hareket kayıtları; [before] verilirse yalnız bitmiş hareketler.
   /// Yarım kalan ilk bölümün henüz geçmişe yazılmamış kayıtları da eklenir.
@@ -217,6 +229,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   late final BodyProgress _progress;
   late final BodyProfile _profile;
   late final Map<String, Exercise> _library;
+  late final Program? _program;
   late final bool _guest;
   late final bool _isWorkout;
 
@@ -292,6 +305,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     _isWorkout = GuestMode.isWorkout(context, widget.session);
     final profile = _profile = context.read<BodyProfile>();
     _library = context.read<BodyContent>().exercises;
+    _program = context.read<BodyContent>().program(widget.session.programId ?? '');
     _voice = EvenlyVoice(enabled: profile.voiceGuide);
     _c = SessionPlayerController(
       items: widget.resume?.items ?? widget.session.items,
@@ -306,7 +320,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       ..onTrial = ((e, t, n) => profile.saveTrial(e.id, t, dumbbells: n))
       ..lastTime = _lastTime
       ..race = _race
-      ..suggestedLoad = ((e) => widget.journey?.infoFor(e.id)?.loadKg)
+      ..suggestedLoad = _suggested
       ..plannedLoad = _plannedLoad
       ..loadAdvice = _loadAdvice
       ..addListener(_onChange);

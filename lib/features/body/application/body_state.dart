@@ -1065,11 +1065,20 @@ class BodyProgress extends ChangeNotifier {
       // Kendi seansları ve hazır programlar yolculuğun hesabını değiştirmez.
       log: [for (final l in exerciseLog) if (!l.offPlan && inJourney(l.at)) shift == 0 ? l : l.copyWith(index: (l.index + shift).clamp(0, 1 << 20))],
       prefs: exercisePrefs,
+      pains: _offPlanPains(),
       checkpoints: journeyCheckpoints,
       startedAt: journeyAt,
       screening: screening,
       v1IntensityStep: intensityFor(journeyId),
     );
+  }
+
+  Map<String, List<DateTime>> _offPlanPains() {
+    final out = <String, List<DateTime>>{};
+    for (final l in exerciseLog) {
+      if (l.offPlan && l.discomfort) (out[l.exerciseId] ??= []).add(l.at);
+    }
+    return out;
   }
 
   int completedFor(String programId) => completed[programId] ?? 0;

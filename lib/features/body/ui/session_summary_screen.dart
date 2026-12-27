@@ -106,10 +106,14 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
     Effort.hard => ItemEffort.hard,
   };
 
+  /// Hazır programda "Nasıl geçti?" cevabı hareketlere de yazılır; yolculukta yarıda bırakılan
+  /// harekete yazılmaz.
+  bool get _program => widget.session.programId != null && widget.session.programId != BodyProgress.journeyId;
+
   /// Genel cevap, hareket bazında seçilmeyenlere uygulanır.
   List<ExerciseLog> _resolved() => [
     for (final l in _logs)
-      l.discomfort || l.offPlan ? l : l.copyWith(effort: _itemEffort[l.exerciseId] ?? (_effort == null ? null : _item(_effort!))),
+      l.discomfort || (l.offPlan && !_program) ? l : l.copyWith(effort: _itemEffort[l.exerciseId] ?? (_effort == null ? null : _item(_effort!))),
   ];
 
   Future<void> _saveLogs() async {

@@ -63,6 +63,10 @@ class JourneyHistory {
   final List<SessionOutcome> sessions; // eskiden yeniye
   final List<ExerciseLog> log; // eskiden yeniye
   final ExercisePrefs prefs;
+
+  /// Hazır programda ya da kendi seansında ağrı bildirilen hareketler ve zamanları. Yalnız
+  /// o hareketin artışını bekletir (K-46); planın hareket seçimini değiştirmez.
+  final Map<String, List<DateTime>> pains;
   final List<CheckpointResult> checkpoints;
   final DateTime? startedAt;
 
@@ -76,6 +80,7 @@ class JourneyHistory {
     this.sessions = const [],
     this.log = const [],
     this.prefs = const ExercisePrefs(),
+    this.pains = const {},
     this.checkpoints = const [],
     this.startedAt,
     this.screening,
@@ -91,6 +96,7 @@ class JourneyHistory {
         sessions: sessions ?? this.sessions,
         log: log ?? this.log,
         prefs: prefs ?? this.prefs,
+        pains: pains,
         checkpoints: checkpoints ?? this.checkpoints,
         startedAt: startedAt,
         screening: screening ?? this.screening,

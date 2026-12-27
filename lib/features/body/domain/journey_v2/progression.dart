@@ -5,9 +5,13 @@
 /// Eşikler hareket türüne göre farklıdır (izolasyon, vücut ağırlığı, yüklü, denge…).
 library;
 
+import 'dart:math' as math;
+
+import '../../../../core/calendar.dart' show daysBetween;
 import '../body_models.dart';
-import '../set_tracking.dart' show nextDumbbell, prevDumbbell;
+import '../set_tracking.dart' show mainLoad, nextDumbbell, prevDumbbell;
 import 'clinical_rules.dart';
+import 'dose.dart' show repCeilingOf;
 import 'families.dart';
 import 'performance.dart';
 
@@ -106,6 +110,20 @@ class Headroom {
   const Headroom({this.reach, this.styles = false, this.heavier = true});
 }
 
+/// Ağırlıklı hareketin önü (K-33, K-40): evdeki sıradaki ağırlık ve ondan önce gereken tekrar.
+/// [lo]: yeni ağırlıkta başlanacak tekrar. Kişisel plan ve hazır program aynı hesabı kullanır.
+Headroom loadRoom(Exercise e, double? load, bool noHeavier, List<double> dumbbells, int lo, {bool conservative = false}) {
+  // Halter: öneriye rağmen hep aynı ağırlıkta kalanın tekrarı uzar (K-33); ağırlığı
+  // artırınca hareketin kendi aralığına dönülür.
+  if (!e.equipment.contains(Equipment.dumbbell)) return Headroom(reach: noHeavier && !conservative ? repCeilingOf(e) : null, heavier: !noHeavier);
+  if (load == null) return const Headroom();
+  final next = noHeavier ? null : dumbbells.isEmpty ? load + ClinicalRules.usualDumbbellStep : nextDumbbell(dumbbells, load);
+  if (conservative) return Headroom(heavier: next != null);
+  final top = repCeilingOf(e);
+  final need = next == null ? top + 1 : repsForJump(e, load, next, lo);
+  return Headroom(reach: math.min(need, top), styles: need > top, heavier: next != null);
+}
+
 /// [kg] ile kaç tekrar yapan kişi [next] ile [lo] tekrar yapabilir (Epley).
 int repsForJump(Exercise e, double kg, double next, int lo) {
   final body = switch (e.pattern) {
@@ -117,16 +135,47 @@ int repsForJump(Exercise e, double kg, double next, int lo) {
   return (k * ((1 + lo / k) * (next + body) / (kg + body) - 1)).ceil();
 }
 
+/// Tek ağır set denemedir (bütün akışlarda): normal ağırlığı değiştirmez, tekrarı ortalamayı
+/// düşürmez; hareket kalan setlerden değerlendirilir. Geriye tek set kalırsa null: karar çıkmaz.
+ExerciseLog? _withoutTry(ExerciseLog l) {
+  final kg = mainLoad(l.sets);
+  if (kg == null || l.discomfort) return l;
+  final heavy = [for (final s in l.sets) if (s.kg != null && s.kg! > kg + 0.01) s];
+  final single = heavy.isNotEmpty && heavy.map((s) => s.kg).toSet().length == heavy.length;
+  if (!single || heavy.every((s) => s.amount >= l.target)) return l.loadKg == kg ? l : l.copyWith(loadKg: kg);
+  final rest = [for (final s in l.sets) if (!heavy.contains(s)) s];
+  if (rest.length < 2) return null;
+  return l.copyWith(
+    sets: rest,
+    done: l.timed ? l.done : ExerciseLog.averageOf(rest),
+    setsPlanned: math.max(1, l.setsPlanned - heavy.length),
+    setsDone: math.max(0, l.setsDone - heavy.length),
+    loadKg: kg,
+  );
+}
+
+/// [at] günü, [pain] gününde bildirilen ağrının bekleme süresi içinde mi (K-46).
+bool painHolds(DateTime pain, DateTime at) => !pain.isAfter(at) && daysBetween(pain, at) < ClinicalRules.discomfortPauseDays;
+
 /// Ailenin durumu, kayıtlar baştan oynatılarak bulunur. [logs] eskiden yeniye.
 ///
 /// Kişinin hedefi yalnız kendi performansıyla değişir: hafif hafta, süreye
 /// sığmayan gün ya da kısa bir ara hedefi geriye almaz, kaldığı yerden sürer.
 /// Tekrarı doğrulanmamış set içeren kayıt da hedefi değiştirmez.
 /// [rangeOf] hareketin bugünkü tekrar/süre aralığı, [roomOf] önündeki seçenekler.
+///
+/// Ağrıdan sonra hedef ve ağırlık [ClinicalRules.discomfortPauseDays] gün artmaz; sonra da
+/// artış için yeni, ağrısız ve başarılı bir çalışma gerekir (K-46). [painOf]: aynı harekette
+/// başka akışta (hazır program, kendi seansı) bildirilen ağrılar.
 FamilyState familyState(String family, List<ExerciseLog> logs, Map<String, Exercise> ex,
     (int, int) Function(Exercise e, RepStyle style, int? reach) rangeOf,
-    [Headroom Function(Exercise e, double? load, bool noHeavier)? roomOf]) {
-  final rel = [for (final l in logs) if (l.family == family && !l.skipped && !l.lowEnergy && (!l.unverified || l.discomfort) && ex[l.exerciseId] != null) l];
+    [Headroom Function(Exercise e, double? load, bool noHeavier)? roomOf,
+    Iterable<DateTime> Function(String exerciseId)? painOf]) {
+  final rel = [
+    for (final l in logs)
+      if (l.family == family && !l.skipped && !l.lowEnergy && (!l.unverified || l.discomfort) && ex[l.exerciseId] != null)
+        if (_withoutTry(l) case final x?) x
+  ];
   if (rel.isEmpty) return FamilyState.fresh(family);
   final last = rel.last;
   final cur = ex[last.exerciseId]!;
@@ -145,8 +194,21 @@ FamilyState familyState(String family, List<ExerciseLog> logs, Map<String, Exerc
   var offered = false, ignored = 0;
   bool noHeavier() => ignored >= ClinicalRules.ignoredLoadOffers;
   var eased = false, noLighter = false;
+  final elsewhere = [...?painOf?.call(cur.id)];
+  final pains = [for (final l in logs) if (l.discomfort && l.exerciseId == cur.id) l.at, ...elsewhere];
+  // Son çalışmadan önceki hal: ardından başka akışta ağrı bildirildiyse kazandığı artış geri alınır.
+  var before = (goal, style, since);
+  void undo(int i) {
+    final from = at[i].at, to = i + 1 < at.length ? at[i + 1].at : null;
+    if (!elsewhere.any((p) => p.isAfter(from) && (to == null || !p.isAfter(to)))) return;
+    if (offered || style != before.$2 || goal > before.$1) (goal, style, since) = before;
+    offered = ready = false;
+  }
+
   for (var i = 0; i < at.length; i++) {
     final l = at[i];
+    if (i > 0) undo(i - 1);
+    before = (goal, style, since);
     if (l.style != style) {
       style = l.style;
       goal = l.target;
@@ -165,6 +227,7 @@ FamilyState familyState(String family, List<ExerciseLog> logs, Map<String, Exerc
     final back = i > 0 && l.at.difference(at[i - 1].at).inDays >= ClinicalRules.gapMedium;
     if (l.target > goal || back) goal = l.target;
     ready = false;
+    final hold = pains.any((p) => painHolds(p, l.at));
     // Kendi isteğiyle daha ağırını alanın tekrarı düşer; bu başarısızlık değildir:
     // yeni ağırlıkta yaptığı sayıdan sürer (K-33).
     if (_choseHeavier(at, i)) {
@@ -175,6 +238,7 @@ FamilyState familyState(String family, List<ExerciseLog> logs, Map<String, Exerc
     // Ağırlık artmadıysa kazanılan hak kaybolmaz: öneri sürer. Hep aynı ağırlıkta
     // kalanın daha ağırı yok sayılır; tekrar ve tempo ile ilerler.
     if (offered && !raised && (_success(l) || l.exceeded)) {
+      if (hold) continue;
       if (room.heavier) {
         ready = true;
         continue;
@@ -203,6 +267,7 @@ FamilyState familyState(String family, List<ExerciseLog> logs, Map<String, Exerc
         goal = lo;
       }
     } else if (_success(l) || l.exceeded) {
+      if (hold) continue;
       // Hedeften fazla yapan yaptığı sayıdan sürer; "kolaydı" artışı iki katına çıkarır.
       // Fazlasını yapıp "zordu" diyenin hedefi yaptığının bir çentik altıdır.
       final reached = l.exceeded ? l.done - (hard ? rule.step : 0) : l.target;
@@ -227,6 +292,7 @@ FamilyState familyState(String family, List<ExerciseLog> logs, Map<String, Exerc
       goal = goal.clamp(lo, hi);
     }
   }
+  undo(at.length - 1);
   final room = roomOf?.call(cur, last.loadKg, noHeavier()) ?? const Headroom();
   final advice = !weighted
       ? LoadAdvice.none

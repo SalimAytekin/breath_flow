@@ -72,17 +72,18 @@ double? prevDumbbell(List<double> have, double kg) => have.where((x) => x < kg -
 
 const minLoadKg = 0.5, maxLoadKg = 300.0, maxSetReps = 200;
 
-/// Hareketin ağırlığı: en çok sette kullanılan; eşitse daha ağır olanı.
+/// Hareketin normal çalışma ağırlığı: en çok sette kullanılan; eşitse daha ağır olanı.
+/// Her set başka ağırlıkla yapıldıysa ortadaki (iki setse hafifi): tek ağır set denemedir,
+/// normal ağırlık olmaz.
 double? mainLoad(Iterable<SetResult> sets) {
+  final kgs = [for (final s in sets) if (s.kg != null) s.kg!]..sort();
+  if (kgs.isEmpty) return null;
   final count = <double, int>{};
-  for (final s in sets) {
-    if (s.kg != null) count[s.kg!] = (count[s.kg!] ?? 0) + 1;
+  for (final kg in kgs) {
+    count[kg] = (count[kg] ?? 0) + 1;
   }
-  double? best;
-  count.forEach((kg, n) {
-    if (best == null || n > count[best]! || (n == count[best]! && kg > best!)) best = kg;
-  });
-  return best;
+  final most = count.values.reduce((a, b) => b > a ? b : a);
+  return most < 2 ? kgs[(kgs.length - 1) ~/ 2] : count.keys.lastWhere((kg) => count[kg] == most);
 }
 
 /// Bir set aynı sayıda dambılla mı yapıldı: bilinmeyen (eski) kayıt karşılaştırılır,

@@ -85,8 +85,8 @@ List<ExerciseLog> logsFromPlayer(
       offPlan: true,
     ));
   }
-  // Ağrı kaydı yalnız yolculukta tutulur (güvenlik hesabı için, yalnız cihazda).
-  if (offPlan) return out;
+  // Ağrı bütün akışlarda yazılır (güvenlik hesabı için, yalnız cihazda). Yolculuk dışında
+  // yapılmış setler yukarıda zaten yazıldı: ağrı kaydı set saymaz.
   for (final (it, sets) in c.stoppedForDiscomfort) {
     if (it.block != BlockKind.main) continue;
     out.add(ExerciseLog(
@@ -95,10 +95,11 @@ List<ExerciseLog> logsFromPlayer(
       at: stamp(),
       index: index,
       setsPlanned: it.sets,
-      setsDone: sets,
+      setsDone: offPlan ? 0 : sets,
       target: it.plannedAmount,
       done: it.dosage.amount,
       timed: it.dosage.type == DosageType.time,
+      offPlan: offPlan,
       effort: ItemEffort.hard,
       lowEnergy: lowEnergy,
       discomfort: true,

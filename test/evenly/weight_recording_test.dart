@@ -13,6 +13,7 @@ import 'package:breathe_flow/features/body/domain/journey_v2/progression.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
 import 'package:breathe_flow/features/body/domain/set_tracking.dart';
 import 'package:breathe_flow/features/body/domain/strength.dart';
+import 'package:breathe_flow/features/body/ui/body_common.dart' show buildFor;
 import 'package:breathe_flow/features/body/ui/custom_session_screen.dart';
 import 'package:breathe_flow/features/body/ui/dumbbell_kind_form.dart';
 import 'package:breathe_flow/features/body/ui/dumbbell_sheet.dart';
@@ -370,6 +371,36 @@ void main() {
       await reopen(t);
       await open(t, SessionPlayerScreen(session: session([_it(e.id)])));
       expect(player(t).load, 12.5);
+      await close(t);
+    });
+
+    testWidgets('ağırlıklı programda hedef ve ağırlık kişinin kendi kaydından gelir; elle seçilen önceliklidir', (t) async {
+      final p = uxContent.program('dumbbell_strength')!;
+      const id = 'dumbbell_floor_press';
+      Future<void> fill() => progress.recordExerciseLogs([
+        for (var w = 0; w < 7; w++)
+          _log(id, [for (var i = 0; i < 3; i++) SetResult(10 + w, kg: 10, dumbbells: 2, source: _camera)],
+              at: DateTime.now().subtract(Duration(days: (7 - w) * 7)), target: 10 + w).copyWith(effort: ItemEffort.right),
+      ]);
+      await profile.setDumbbells(const [8, 10, 12]);
+      await fill();
+      await open(t, SessionPreviewScreen(program: p, sessionIndex: 0));
+      final chip = find.byWidgetPredicate((w) => w is PlannedLoadChip && w.exercise.id == id);
+      expect(find.descendant(of: chip, matching: find.text('12 kg')), findsOneWidget);
+      final built = buildFor(t.element(find.byType(SessionPreviewScreen)), p, 0);
+      expect(built.items.firstWhere((x) => x.exercise.id == id).dosage.amount, 8);
+      await reopen(t);
+      await fill();
+      final one = BuiltSession(programId: p.id, sessionIndex: 0, title: p.name, items: [built.items.firstWhere((x) => x.exercise.id == id)]);
+      await open(t, SessionPlayerScreen(session: one));
+      expect(player(t).load, 12);
+      expect(find.text('ev.load.tryKg'.tr(args: ['12 kg'])), findsOneWidget);
+      await reopen(t);
+      await fill();
+      await profile.planLoad(id, 10, dumbbells: 2);
+      await open(t, SessionPreviewScreen(program: p, sessionIndex: 0));
+      expect(find.descendant(of: chip, matching: find.text('10 kg')), findsOneWidget);
+      expect(buildFor(t.element(find.byType(SessionPreviewScreen)), p, 0).items.firstWhere((x) => x.exercise.id == id).dosage.amount, 16);
       await close(t);
     });
 

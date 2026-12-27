@@ -72,15 +72,18 @@ class PlannedLoad {
   }
 }
 
+/// Kişinin son çalışmadan sonra elle seçtiği (ya da denemede bulduğu) ağırlık; her öneriden önce gelir.
+PlannedLoad? freshPlan(PlannedLoad? planned, ExerciseLog? last) => planned != null && (last == null || planned.at.isAfter(last.at)) ? planned : null;
+
 /// Hareketin bugünkü ağırlığı: önizlemede seçilen; yoksa motorun önerdiği ([suggested],
-/// yalnız kişisel planda); yoksa geçen seferki. Bilinmiyorsa kilo uydurulmaz.
+/// kişisel planda ve ağırlıklı hazır programda); yoksa geçen seferki. Bilinmiyorsa kilo uydurulmaz.
 ///
 /// Geçen seferin tekrarı doğrulanmadıysa motor onu hesaba katmamıştır: eski önerisi
 /// yerine kişinin en son kullandığı ağırlık gelir.
 WorkingLoad workingLoad(Exercise e, {PlannedLoad? planned, ExerciseLog? last, double? suggested, int? owned}) {
   if (!tracksLoad(e)) return const WorkingLoad();
-  final plan = planned != null && (last == null || planned.at.isAfter(last.at)) ? planned : null;
-  final lastKg = last?.loadKg;
+  final plan = freshPlan(planned, last);
+  final lastKg = last?.workKg;
   return WorkingLoad(
     kg: plan?.kg ?? (last != null && last.unverified ? lastKg ?? suggested : suggested ?? lastKg),
     dumbbells: !usesDumbbells(e) ? null : plan?.dumbbells ?? last?.sets.map((s) => s.dumbbells).nonNulls.lastOrNull ?? usualDumbbells(e, owned),

@@ -133,6 +133,34 @@ void main() {
       expect(s.nextTarget, 9);
     });
 
+    test('ağrıdan sonra 14 gün artış yok; sonra da yeni, ağrısız ve başarılı çalışma gerekir (K-46)', () {
+      final log = [_log('push_up', 0, 10), _log('push_up', 2, 8, pain: true), _log('push_up', 9, 8), _log('push_up', 15, 8)];
+      expect(_state(log).nextTarget, 8);
+      expect(_state([...log, _log('push_up', 16, 8)]).nextTarget, 10);
+
+      // Başka akışta bildirilen ağrı: bekleyen artış geri alınır, bekleme aynıdır.
+      FamilyState st(List<ExerciseLog> logs, int painDay) => familyState(uxContent.exercise('push_up')!.family!, logs, uxContent.exercises, (e, style, r) => (8, 12), null,
+          (id) => id == 'push_up' ? [_t0.add(Duration(days: painDay))] : const []);
+      expect(st([_log('push_up', 0, 8)], 1).nextTarget, 8);
+      expect(st([_log('push_up', 0, 8), _log('push_up', 10, 8)], 1).nextTarget, 8);
+      expect(st([_log('push_up', 0, 8), _log('push_up', 10, 8), _log('push_up', 15, 8)], 1).nextTarget, 10);
+      expect(st([_log('push_up', 0, 8)], -20).nextTarget, 10);
+    });
+
+    test('tek ağır set normal ağırlığı değiştirmez, hedefi düşürmez (K-46)', () {
+      ExerciseLog sets(List<(int, double)> v) {
+        final s = [for (final (n, kg) in v) SetResult(n, kg: kg)];
+        return ExerciseLog(exerciseId: 'dumbbell_floor_press', family: 'horizontal_push', at: _t0, index: 0, setsPlanned: v.length, setsDone: v.length, target: 10, done: ExerciseLog.averageOf(s), loadKg: 14, sets: s);
+      }
+
+      final one = _state([sets(const [(10, 10), (10, 10), (4, 14)])]);
+      expect((one.lastLoad, one.nextTarget), (10, 11));
+      expect(_state([sets(const [(11, 10), (4, 14)])]).lastLoad, null, reason: 'tek set kaldı: karar çıkmaz');
+      expect(mainLoad(sets(const [(12, 8), (10, 10), (8, 12)]).sets), 10);
+      expect(mainLoad(sets(const [(11, 10), (4, 14)]).sets), 10);
+      expect(mainLoad(sets(const [(10, 10), (10, 10), (8, 12), (8, 12)]).sets), 12);
+    });
+
     test('ağrı bildiren eskisi gibi geri alınır', () {
       final s = _state([_log('push_up', 0, 12), _log('push_up', 2, 12, pain: true)]);
       expect(s.regress, isTrue);

@@ -316,21 +316,12 @@ class V2JourneyEngine implements JourneyEngine {
     bool weightedStep(Exercise e, Exercise x) => x.id == e.harder && isWeighted(x) && x.level <= topOf(e);
 
     Headroom roomOf(Exercise e, SlotV2 s, double? load, bool noHeavier) {
-      if (e.equipment.contains(Equipment.dumbbell)) {
-        if (load == null) return const Headroom();
-        final next = noHeavier ? null : u.dumbbells.isEmpty ? load + ClinicalRules.usualDumbbellStep : nextDumbbell(u.dumbbells, load);
-        if (cap.conservative) return Headroom(heavier: next != null);
+      if (isWeighted(e)) {
+        final room = loadRoom(e, load, noHeavier, u.dumbbells, doseFor(e, s.role, dctx).lo, conservative: cap.conservative);
         // Yine dambıllı bir üst basamağa geçebilecek olan ağırlık için tekrar biriktirmez.
-        if (e.level == 1 && e.family != null && harderIn(e.family!, e, s, (x) => weightedStep(e, x)) != null) {
-          return Headroom(heavier: next != null);
-        }
-        final top = repCeilingOf(e);
-        final need = next == null ? top + 1 : repsForJump(e, load, next, doseFor(e, s.role, dctx).lo);
-        return Headroom(reach: math.min(need, top), styles: need > top, heavier: next != null);
+        final climbs = load != null && !cap.conservative && e.equipment.contains(Equipment.dumbbell) && e.level == 1 && e.family != null;
+        return climbs && harderIn(e.family!, e, s, (x) => weightedStep(e, x)) != null ? Headroom(heavier: room.heavier) : room;
       }
-      // Halter: öneriye rağmen hep aynı ağırlıkta kalanın tekrarı uzar (K-33); ağırlığı
-      // artırınca hareketin kendi aralığına dönülür.
-      if (isWeighted(e)) return Headroom(reach: noHeavier && !cap.conservative ? repCeilingOf(e) : null, heavier: !noHeavier);
       final topped = !cap.conservative && e.family != null && harderIn(e.family!, e, s, (_) => true) == null;
       return Headroom(reach: topped ? repCeilingOf(e) : null, styles: topped, heavier: false);
     }
@@ -341,7 +332,15 @@ class V2JourneyEngine implements JourneyEngine {
         () => familyState(fam, h.log, exercises, (e, style, reach) {
               final d = doseFor(e, s.role, dctx, style: style, reach: reach);
               return (d.lo, d.hi);
-            }, (e, load, none) => roomOf(e, s, load, none)));
+            }, (e, load, none) => roomOf(e, s, load, none), (id) => h.pains[id] ?? const []));
+
+    /// Bu harekette bildirilen ağrının beklemesi, ailedeki son çalışmada hâlâ sürüyordu:
+    /// ona geri çıkılmaz (K-46).
+    bool sore(Exercise x) {
+      final last = h.log.where((l) => l.family == x.family && !l.skipped && !l.discomfort).lastOrNull?.at;
+      final pains = [for (final l in h.log) if (l.discomfort && l.exerciseId == x.id) l.at, ...?h.pains[x.id]];
+      return pains.any((p) => last == null || p.isAfter(last) || painHolds(p, last));
+    }
 
     /// Ağırlık fazla geldiyse hareket değişmeden ağırlık inebilir mi. Evdeki dambıllar
     /// bilinmiyorsa önce hafifi denenir; inmezse daha kolay harekete geçilir.
@@ -949,7 +948,7 @@ class V2JourneyEngine implements JourneyEngine {
       } else if (mine && st.ready && !rec.deload && (!isWeighted(p.base) || p.base.level == 1)) {
         final top = topOf(p.base);
         final up = harderIn(p.family, p.base, p.slot,
-            (x) => x.level <= top && !usedIds.contains(x.id) && (!isWeighted(p.base) || weightedStep(p.base, x)));
+            (x) => x.level <= top && !usedIds.contains(x.id) && !sore(x) && (!isWeighted(p.base) || weightedStep(p.base, x)));
         if (up != null) {
           e = up;
           change = 1;

@@ -16,6 +16,7 @@ import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
 import '../domain/energy.dart';
 import '../domain/body_models.dart';
+import '../domain/exercise_goal.dart';
 import '../domain/session_builder.dart';
 import '../domain/set_tracking.dart';
 import 'body_common.dart';
@@ -176,7 +177,9 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
     final js = v2Sessions?[length];
     final counts = sessionCounts(s);
     final blocked = js?.blockedReason == 'screening' || js?.blockedReason == 'screeningMissing';
-    final step = progress.intensityFor(p?.id ?? BodyProgress.journeyId);
+    // Ağırlıklı programda hedefi yüzde değil, kişinin kendi performansı belirler.
+    final goals = p == null ? const <String, ExerciseGoal?>{} : {for (final it in s.block(BlockKind.main)) it.exercise.id: programGoal(context, p, it.exercise)};
+    final step = goals.values.nonNulls.isNotEmpty ? 0 : progress.intensityFor(p?.id ?? BodyProgress.journeyId);
     final plan = p == null ? journeyPlan(context) : null;
     final pos = plan == null ? null : journeyPosition(context, plan);
     final premium = context.watch<EvenlyAccess>().isPremium;
@@ -377,7 +380,7 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                             k == BlockKind.main && tracksLoad(it.exercise)
                                 ? PlannedLoadChip(
                                   exercise: it.exercise,
-                                  suggested: js?.infoFor(it.exercise.id)?.loadKg,
+                                  suggested: js?.infoFor(it.exercise.id)?.loadKg ?? goals[it.exercise.id]?.loadKg,
                                   onTry: locked || !_trial.canAdd(it) ? null : () => _addTrial(it.exercise),
                                 )
                                 : null,

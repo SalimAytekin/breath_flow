@@ -503,7 +503,7 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
-  testWidgets('hazır program ve özel seans: ağrılı hareket durur, ilerideki tekrarı da gelmez, kalıcı sağlık kaydı oluşmaz', (t) async {
+  testWidgets('hazır program ve özel seans: ağrılı hareket durur, ilerideki tekrarı da gelmez; ağrı yolculuğun hesabı dışında yazılır', (t) async {
     final s = BuiltSession(title: const LText({'tr': 'Özel'}), items: [_it('squat'), _it('push_up'), _it('goblet_squat')]);
     await _open(t, session: s);
     await _wait(t, 8);
@@ -515,7 +515,10 @@ void main() {
     await _tap(t, 'ev.player.skipExercise'.tr());
     await t.pump(const Duration(seconds: 1));
     expect(find.byType(SessionSummaryScreen), findsOneWidget, reason: 'goblet squat aynı hareket: seans biter');
-    expect(progress.exerciseLog.where((l) => l.discomfort), isEmpty);
+    final pain = progress.exerciseLog.where((l) => l.discomfort).single;
+    expect((pain.exerciseId, pain.offPlan), ('squat', true));
+    expect(progress.journeyHistory().log, isEmpty);
+    expect(progress.journeyHistory().pains.keys, ['squat']);
     await t.pumpWidget(const SizedBox());
   });
 

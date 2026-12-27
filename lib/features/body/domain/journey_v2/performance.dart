@@ -42,6 +42,9 @@ class ExerciseLog {
   /// Hareketin ağırlığı (setlerde farklıysa en çok kullanılan).
   final double? loadKg;
 
+  /// Normal çalışma ağırlığı. Eski kayıtta tek ağır set de [loadKg] olarak yazılmış olabilir.
+  double? get workKg => mainLoad(sets) ?? loadKg;
+
   /// Gerçekten yapılan setler, sırasıyla. Boşsa kayıt eskidir ya da hareket
   /// tempoyla kendiliğinden akmıştır: o zaman tekrar "yapıldı" diye gösterilmez.
   final List<SetResult> sets;
@@ -115,12 +118,12 @@ class ExerciseLog {
     return known.isEmpty ? 0 : known.fold<int>(0, (s, x) => s + x.amount) ~/ known.length;
   }
 
-  ExerciseLog copyWith({ItemEffort? effort, double? loadKg, bool? discomfort, int? done, int? setsDone, List<SetResult>? sets, int? index}) => ExerciseLog(
+  ExerciseLog copyWith({ItemEffort? effort, double? loadKg, bool? discomfort, int? done, int? setsPlanned, int? setsDone, List<SetResult>? sets, int? index}) => ExerciseLog(
         exerciseId: exerciseId,
         family: family,
         at: at,
         index: index ?? this.index,
-        setsPlanned: setsPlanned,
+        setsPlanned: setsPlanned ?? this.setsPlanned,
         setsDone: setsDone ?? this.setsDone,
         target: target,
         done: done ?? this.done,
