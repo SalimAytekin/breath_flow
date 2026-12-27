@@ -2,14 +2,22 @@
 
 Tarih: 23 Aralık 2026 · dal `feat/journey` · 134 hareketin bütün kareleri incelendi. Karşılaştırılanlar: hareket kimliği, varyasyon, başlangıç, bitiş ve yeni açıklama metni.
 
+**27 Aralık 2026 güncellemesi.** Sayılar bugün listede olan 131 harekete göredir (kaldırılan 35, 41 ve birleşen eski 48 sayılmaz; görseli henüz olmayan üç yeni hareket ayrıdır).
+
+- `dumbbell_row` listeden çıktı: görseli birleşen karttan geldi ve metne uyuyor.
+- `seated_towel_row` orta önceliğe eklendi: metin dizleri hafif bükük istiyor, görselde bacaklar düz.
+- Metni “sandalyeyi duvara daya” diyen yedi hareketin hiçbirinde duvar görünmüyor: `bulgarian_split_squat`, `box_squat`, `sit_to_stand`, `incline_push_up`, `decline_push_up`, `incline_plank`, `incline_mountain_climber`. Hareketin kendisi doğru; hepsi düşük öncelikte.
+- `upper_trap_stretch` metni değişti: el artık başa konmuyor. İstek metni buna göre düzeltildi.
+- `side_plank` kareleri iki ayrı varyasyon: ilki düz bacak ve kalça yukarıda, ikincisi bükük diz ve kalça yerde. Yeni Side Plank kartına **taşınmaz**.
+
 **Hiçbir görsele dokunulmadı.** Metin, yanlış görsele uydurulmadı. Klinik onay fizyoterapistindir.
 
 | Öncelik | Hareket | Anlamı |
 |---|---|---|
 | Kritik | 6 | Yanlış hareketi ya da varyasyonu gösteriyor; yayından önce yenilenmeli |
 | Orta | 19 | Hareket anlaşılıyor ama metinle ya da ekipmanla uyuşmuyor; yenilenmeli |
-| Düşük | 25 | Yalnızca görünüş tutarlılığı; yenilemek şart değil |
-| Sorunsuz | 84 | – |
+| Düşük | 30 | Hareket doğru; görünüş ya da kurulum ayrıntısı eksik. Yenilemek şart değil |
+| Sorunsuz | 76 | – |
 
 Yenilenecek toplam: **25 hareket, 55 kare.** Dosyalar `assets/evenly/exercises/` klasöründedir.
 
@@ -311,9 +319,9 @@ Anatomically correct hands, feet and joints. No text, logos, arrows or extra obj
 ### `upper_trap_stretch` · Boyun-omuz esnetme
 
 - **Hatalı dosya:** `upper_trap_stretch.webp`, `upper_trap_stretch_b.webp`
-- **Sorun:** Kişi ayakta, sandalye yok; metin oturup sandalyenin kenarını tutmayı söylüyor.
+- **Sorun:** Kişi ayakta ve eli başında; metin oturup oturduğu yerin kenarını tutmayı söylüyor, el başa konmuyor.
 - **Doğru başlangıç:** Dik oturur, bir el sandalyenin kenarında
-- **Doğru bitiş:** Baş karşı yana eğik, diğer el başın üzerinde, çekmiyor
+- **Doğru bitiş:** Baş kendi gücüyle karşı yana eğik, diğer kol serbest; başa dokunan el yok
 - **Gereken kare:** 2
 
 ```
@@ -326,16 +334,16 @@ Identical camera, framing, body size, clothing and light in every frame. Do not 
 Keep the parts of the body that stay in contact with the floor in the same place in every frame unless the frame text says otherwise.
 Exercise: Seated upper trapezius stretch. Equipment: one sturdy chair.
 Frame 1: Sitting tall on a chair, RIGHT hand holding the side edge of the seat, head upright.
-Frame 2: Head tilted to the LEFT, LEFT hand resting lightly on top of the head without pulling, RIGHT shoulder low, RIGHT hand still holding the seat.
+Frame 2: Head gently tilted to the LEFT on its own, LEFT hand resting relaxed on the left thigh, no hand touching the head, RIGHT shoulder low, RIGHT hand still holding the seat.
 Anatomically correct hands, feet and joints. No text, logos, arrows or extra objects.
 ```
 
-### `dumbbell_row` · Dambılla çekiş
+### `seated_towel_row` · Oturarak izometrik havlu çekişi
 
-- **Hatalı dosya:** `dumbbell_row.webp`, `dumbbell_row_b.webp`
-- **Sorun:** Diz ve el sehpa üzerinde; uygulamada sehpa ekipmanı yok, metinde el destekte ve ayaklar yerde.
-- **Doğru başlangıç:** Bir el sandalyede, iki ayak yerde, kol aşağıda uzun
-- **Doğru bitiş:** Dirsek gövdeye yakın geride, dambıl kalça hizasında
+- **Hatalı dosya:** `seated_towel_row.webp`, `seated_towel_row_b.webp`
+- **Sorun:** Bacaklar düz; metin dizleri hafif bükük istiyor.
+- **Doğru başlangıç:** Yerde dik oturur, dizler hafif bükük, havlu ayak tabanlarının ortasında, kollar önde
+- **Doğru bitiş:** Dirsekler geride, sırt dik, ayaklar havluyu itiyor; dizler hâlâ hafif bükük
 - **Gereken kare:** 2
 
 ```
@@ -343,12 +351,12 @@ Use the attached photo as the reference for the model, clothing, studio and ligh
 Photorealistic fitness instruction photos, 4:3, 2 separate frames of the same shoot.
 Same woman: athletic, dark hair in a ponytail, sage-green fitted sports top, long dark olive leggings, light grey-white sneakers.
 Seamless warm-grey studio backdrop and floor, soft even light from the front-left, soft contact shadow.
-Camera: exact side view, hip height, 50 mm look, full body visible with space above the head and below the feet.
+Camera: side view, hip height, 50 mm look, full body visible with space above the head and below the feet.
 Identical camera, framing, body size, clothing and light in every frame. Do not zoom, crop or re-frame.
 Keep the parts of the body that stay in contact with the floor in the same place in every frame unless the frame text says otherwise.
-Exercise: One-arm dumbbell row. Equipment: one dumbbell and one sturdy chair.
-Frame 1: Hinged forward from the hips with a flat back, BOTH feet on the floor, one hand on a chair seat, the other arm hanging straight down with a dumbbell.
-Frame 2: Same body position, elbow pulled back close to the torso, dumbbell beside the hip, shoulders level.
+Exercise: Seated isometric towel row. Equipment: exercise mat and one strong towel.
+Frame 1: Sitting tall on the mat, knees slightly bent, towel looped around the middle of both soles, one end in each hand, arms reaching forward.
+Frame 2: Same seat and same slight knee bend, elbows pulled back beside the ribs, towel tight, feet pressing into it, back tall.
 Anatomically correct hands, feet and joints. No text, logos, arrows or extra objects.
 ```
 
@@ -594,12 +602,13 @@ Frame 1: Sitting comfortably upright on a chair, hands resting on the thighs, sh
 Anatomically correct hands, feet and joints. No text, logos, arrows or extra objects.
 ```
 
-## Düşük öncelik (25)
+## Düşük öncelik (30)
 
 Hareket doğru anlaşılıyor. Yenilenirse bir sonraki görsel turunda birlikte yapılabilir.
 
 | Hareket | Not |
 |---|---|
+| `bulgarian_split_squat`, `box_squat`, `decline_push_up`, `incline_plank`, `incline_mountain_climber` | Metin sandalyeyi duvara dayatıyor, görselde duvar yok. Aynı eksik aşağıdaki `incline_push_up` ve `sit_to_stand` için de geçerli. |
 | `burpee`, `step_back_burpee` | Ayakta karesi solda, diğer kareler sağda; kişi yatayda yer değiştiriyor. Bir karede kıyafet farklı. |
 | `incline_push_up` | Sandalye kahverengi; öteki hareketlerde siyah ya da gri. |
 | `side_lunge` | Başlangıçta ayaklar metindekinden geniş. |
