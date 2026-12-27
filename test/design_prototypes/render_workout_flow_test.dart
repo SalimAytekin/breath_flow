@@ -637,7 +637,10 @@ void main() {
   ]) {
     shot('5d_sonuc_$name', (t) async {
       await trial(t, have);
-      if (playing(t).trialTooHeavy) playing(t).setLoad(have.first);
+      if (playing(t).trialTooHeavy) {
+        playing(t).setLoad(have.first);
+        await _tick(t, 1);
+      }
       await tried(t, a);
     });
   }
