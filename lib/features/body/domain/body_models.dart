@@ -13,11 +13,12 @@ enum ExerciseCategory { cardio, strength, mobility, flexibility, balance, functi
 /// Hareket kalıbı: Hedef Yolculuğu seans yuvaları bununla doldurulur.
 enum MovementPattern {
   squat, lunge, hinge, pushH, pushV, pullH, coreAntiExt, coreAntiRot, coreFlex, carry,
-  cardio, mobility, flexibility, balance, breathing, accessory;
+  cardio, mobility, flexibility, balance, breathing, accessory, coreAntiLat;
 
   static MovementPattern? parse(String? raw) => switch (raw) {
         'squat' => squat, 'lunge' => lunge, 'hinge' => hinge, 'push_h' => pushH, 'push_v' => pushV,
         'pull_h' => pullH, 'core_anti_ext' => coreAntiExt, 'core_anti_rot' => coreAntiRot,
+        'core_anti_lat' => coreAntiLat, // yana eğilmeye direnç (Side Plank)
         'core_flex' => coreFlex, 'carry' => carry, 'cardio' => cardio, 'mobility' => mobility,
         'flexibility' => flexibility, 'balance' => balance, 'breathing' => breathing, 'accessory' => accessory,
         _ => null,
@@ -181,6 +182,10 @@ class Exercise {
   /// yoktur. Kaydı durur; geçmiş, favoriler ve kişisel seanslar açılmaya devam eder.
   final bool retired;
 
+  /// Kütüphaneye yazıldı ama görseli olmadığı için henüz kimseye gösterilmiyor:
+  /// listede, aramada, programlarda ve otomatik planda yoktur.
+  final bool hidden;
+
   // ── Exercise Journey V2 alanları (docs/journey/EXERCISE_JOURNEY_V2_PLAN.md §5.1) ──
 
   /// Hareket ailesi: aynı görevin varyantları (ör. elbow_flexion, horizontal_push).
@@ -228,6 +233,7 @@ class Exercise {
     this.reviewed = false,
     this.manualOnly = false,
     this.retired = false,
+    this.hidden = false,
     this.family,
     this.primaryMuscles = const [],
     this.secondaryMuscles = const [],
@@ -271,8 +277,9 @@ class Exercise {
       media: j['media'] as String?,
       camera: CameraSupport.fromJson(j['camera']),
       reviewed: j['reviewed'] == true,
-      manualOnly: j['manualOnly'] == true || j['retired'] == true,
+      manualOnly: j['manualOnly'] == true || j['retired'] == true || j['hidden'] == true,
       retired: j['retired'] == true,
+      hidden: j['hidden'] == true,
       family: j['family'] as String?,
       primaryMuscles: (j['muscles'] is Map ? (j['muscles']['p'] as List?) : null)?.map((e) => e.toString()).toList() ?? const [],
       secondaryMuscles: (j['muscles'] is Map ? (j['muscles']['s'] as List?) : null)?.map((e) => e.toString()).toList() ?? const [],

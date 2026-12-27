@@ -135,4 +135,7 @@ const exerciseAliases = <String, List<String>>{
   'concentration_curl': ['Konsantrasyon curl', 'Concentration Curl', 'tek kol curl'],
   'band_biceps_curl': ['Bantla biceps curl', 'direnç bandıyla biceps curl', 'lastikle biceps'],
   'dumbbell_kickback': ['Dambıl kickback', 'Triceps Kickback', 'triceps', 'arka kol'],
+  'close_grip_push_up': ['Dar tutuş şınav', 'Close-Grip Push-Up', 'dar şınav', 'triceps şınavı'],
+  'hamstring_walkout': ['Hamstring Walkout', 'köprüde topuk yürüyüşü', 'arka bacak yürüyüşü'],
+  'side_plank_straight': ['Side Plank', 'düz bacak yan plank', 'yan plank'],
 };

@@ -24,8 +24,11 @@ void main() {
 
   test('içerik sayıları korunuyor', () {
     // 121 + 13 V2 hareketi (docs/journey/V2_DECISIONS.md K-17, K-19) − birleşen tek kol çekişi.
-    expect(ex.length, 133);
-    expect(ex.where((e) => !e.retired).length, 131, reason: 'kütüphanede görünen');
+    // + görseli beklenen üç yeni hareket (26 Aralık 2026).
+    expect(ex.length, 136);
+    expect(ex.where((e) => e.retired).length, 2, reason: 'kaldırılan');
+    expect(ex.where((e) => e.hidden).length, 3, reason: 'görseli beklenen');
+    expect(ex.where((e) => !e.retired && !e.hidden).length, 131, reason: 'kütüphanede görünen');
     expect(pr.length, 24);
     expect(byId.length, ex.length, reason: 'yinelenen hareket kimliği');
   });

@@ -21,12 +21,12 @@ class BodyContent extends ChangeNotifier {
 
   bool get isLoaded => _loaded;
   Object? get error => _error;
-  /// Bütün hareketler; kaldırılanlar da (eski kayıtlar açılsın diye).
+  /// Bütün hareketler; kaldırılanlar da (eski kayıtlar açılsın diye), görseli beklenenler de.
   Map<String, Exercise> get exercises => _exercises;
 
   /// Kütüphanede görünen hareketler.
   List<Exercise> get exerciseList => _listed.toList(growable: false);
-  Iterable<Exercise> get _listed => _exercises.values.where((e) => !e.retired);
+  Iterable<Exercise> get _listed => _exercises.values.where((e) => !e.retired && !e.hidden);
   List<Program> get programs => _programs;
   SessionBuilder get builder => SessionBuilder(_exercises);
 
