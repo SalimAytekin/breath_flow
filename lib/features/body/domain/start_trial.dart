@@ -106,39 +106,72 @@ abstract final class TrialRules {
     return out;
   }
 
-  static bool _legs(Exercise e) => const {'squat', 'hip_hinge', 'bridge', 'calf_raise', 'split_stance', 'single_leg_hinge'}.contains(e.family);
+  /// İlk denemenin ihtiyatlı referansı (tek dambıl, kg): yeni başlayan / düzenli çalışan.
+  /// Kuvvet tahmini ya da hedef değildir; ağırlığı bilinen harekette kullanılmaz. Ara vermiş
+  /// kişi yeni başlayanın değerini alır. Taşımalar süreli olduğu için denenmez, değerleri
+  /// yalnız ağırlık penceresinin ilk adımıdır.
+  static const _reference = <String, (double, double)>{
+    'goblet_squat': (4, 8),
+    'goblet_box_squat': (4, 8),
+    'dumbbell_sumo_squat': (4, 8),
+    'dumbbell_glute_bridge': (4, 8),
+    'dumbbell_rdl': (3, 6),
+    'dumbbell_row': (3, 6),
+    'dumbbell_floor_press': (3, 6),
+    'dumbbell_calf_raise': (4, 6),
+    'dumbbell_reverse_lunge': (2, 4),
+    'dumbbell_split_squat': (2, 4),
+    'dumbbell_single_leg_rdl': (2, 4),
+    'dumbbell_biceps_curl': (2, 4),
+    'hammer_curl': (2, 4),
+    'concentration_curl': (2, 4),
+    'dumbbell_shoulder_press': (2, 4),
+    'dumbbell_lateral_raise': (1, 2),
+    'dumbbell_reverse_fly': (1, 2),
+    'dumbbell_kickback': (1, 2),
+    'dumbbell_lying_triceps_extension': (1, 2),
+    'farmer_carry_march': (3, 6),
+    'dumbbell_suitcase_carry': (3, 6),
+    'dumbbell_thruster': (2, 4),
+  };
 
-  /// İlk deneme için hafif sayılan kilo (tek dambıl). Hedef ağırlık değildir; kişi dilerse
-  /// değiştirir. Düzenli çalışan biraz daha yukarıdan başlar.
-  static double lightKg(Exercise e, {bool trained = false}) =>
-      (trained ? 1.6 : 1) *
-      switch (e.family) {
-        'squat' || 'hip_hinge' || 'bridge' || 'calf_raise' || 'horizontal_pull' => 5,
-        'split_stance' || 'single_leg_hinge' || 'horizontal_push' => 4,
-        'scapular_pull' || 'shoulder_abduction' || 'elbow_extension' => 2,
-        _ => 3,
-      };
-
-  /// İlk denemenin ağırlığı: evdeki dambıllardan hafif sayılanı aşmayan en ağırı, yoksa en
-  /// hafifi. Evdekiler bilinmiyorsa null: kişi seçer.
-  static double? startKg(Exercise e, List<double> owned, {bool trained = false}) {
-    if (owned.isEmpty) return null;
-    final want = lightKg(e, trained: trained) + 0.01;
-    double? best;
-    for (final x in owned) {
-      if (x <= want && (best == null || x > best)) best = x;
-    }
-    return best ?? owned.reduce((a, b) => a < b ? a : b);
+  /// Hareketin deneme referansı; tabloda yoksa null (kişi seçer).
+  static double? referenceKg(Exercise e, {bool trained = false}) {
+    final r = _reference[e.id];
+    return r == null ? null : (trained ? r.$2 : r.$1);
   }
 
-  /// Evdeki en hafif dambıl da bu hareket için ağır olabilir.
-  static bool mayBeHeavy(Exercise e, double kg, {bool trained = false}) => kg > lightKg(e, trained: trained) * 1.3;
+  /// Hareket kişinin seviyesine uygun mu. Thruster yalnız düzenli çalışanda ya da kişisel plan
+  /// verdiyse ([planned]; seviyeyi plan zaten denetler) denenir.
+  static bool suits(Exercise e, {required bool trained, bool planned = false}) => e.id != 'dumbbell_thruster' || trained || planned;
 
-  /// Uygun küçük artış: evdeki dambıllardan, bacakta yarısını, üst vücutta üçte birini ve
-  /// hiçbirinde 2,5 kiloyu aşmayan (en az bir kiloluk) ilk adım. Yoksa null.
+  /// İlk denemenin ağırlığı: evdeki dambıllardan referansı aşmayan en ağırı. Evdekiler
+  /// bilinmiyorsa ya da hepsi referanstan ağırsa null: hiçbiri önerilmez, kişi seçer.
+  static double? startKg(Exercise e, List<double> owned, {bool trained = false}) {
+    final most = referenceKg(e, trained: trained);
+    if (most == null) return null;
+    double? best;
+    for (final x in owned) {
+      if (x <= most + 0.01 && (best == null || x > best)) best = x;
+    }
+    return best;
+  }
+
+  /// "5+" cevabında artışın üst sınırı: alt vücut temel hareketinde %25, üst vücut temel
+  /// hareketinde %20, izolasyonda %15. Yalnız denemede; ilerleme motorunun kuralı ayrıdır.
+  static double raiseShare(Exercise e) => switch (e.family) {
+    'squat' || 'hip_hinge' || 'bridge' || 'split_stance' || 'single_leg_hinge' => 0.25,
+    'horizontal_push' || 'horizontal_pull' || 'vertical_push' || 'thruster' || 'carry' => 0.20,
+    _ => 0.15,
+  };
+
+  /// Hiçbir harekette bundan büyük artış önerilmez (kg).
+  static const maxRaise = 2.5;
+
+  /// Uygun küçük artış: evdeki dambıllardan [raiseShare] ve [maxRaise] sınırını aşmayan ilk
+  /// adım. Yoksa null.
   static double? heavier(Exercise e, double kg, List<double> owned) {
-    final share = kg * (_legs(e) ? 0.5 : 0.34);
-    final limit = kg + (share < 1 ? 1 : (share > 2.5 ? 2.5 : share)) + 0.01;
+    final share = kg * raiseShare(e), limit = kg + (share > maxRaise ? maxRaise : share) + 0.001;
     final fit = [for (final x in owned) if (x > kg + 0.01 && x <= limit) x]..sort();
     return fit.where((x) => x >= kg + 0.9).firstOrNull ?? fit.lastOrNull;
   }

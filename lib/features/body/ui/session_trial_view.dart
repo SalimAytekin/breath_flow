@@ -18,8 +18,9 @@ import 'session_pause.dart' show SafetyColors;
 import 'session_player_view.dart';
 import 'set_entry.dart';
 
-/// Başlangıç ağırlığı denemesinin oynatıcı üstündeki üç ekranı: "Kaç tekrar daha
-/// yapabilirdin?", sonucu ve antrenmandan önce bugünkü ağırlıklar.
+/// Başlangıç ağırlığı denemesinin oynatıcı üstündeki ekranları: "Kaç tekrar daha
+/// yapabilirdin?", sonucu ve antrenmandan önce bugünkü ağırlıklar. Evdeki dambılların hepsi
+/// deneme için ağırsa önce o söylenir.
 class TrialView extends StatelessWidget {
   final SessionPlayerController c;
   final String lang;
@@ -28,12 +29,15 @@ class TrialView extends StatelessWidget {
 
   /// Ağırlık penceresi: sıra verilmezse denenen hareketin sonucu değişir.
   final void Function([int? index]) onLoad;
-  const TrialView({super.key, required this.c, required this.lang, required this.onPause, required this.onPain, required this.onLoad});
+
+  /// Evdeki dambıllara daha hafifini ekler.
+  final VoidCallback onOwned;
+  const TrialView({super.key, required this.c, required this.lang, required this.onPause, required this.onPain, required this.onLoad, required this.onOwned});
 
   @override
   Widget build(BuildContext context) {
     final advice = c.advice;
-    final scene = c.phase == PlayerPhase.review ? 'review' : (advice == null ? 'ask' : 'result');
+    final scene = c.phase == PlayerPhase.review ? 'review' : (c.trialTooHeavy ? 'heavy' : (advice == null ? 'ask' : 'result'));
     return BlockSemantics(
       child: Stack(
         fit: StackFit.expand,
@@ -49,6 +53,7 @@ class TrialView extends StatelessWidget {
                     key: ValueKey((scene, c.at, c.attempt)),
                     child: switch (scene) {
                       'review' => _Review(c: c, lang: lang, onLoad: onLoad),
+                      'heavy' => _TooHeavy(c: c, lang: lang, onLoad: onLoad, onOwned: onOwned),
                       'result' => _Result(c: c, a: advice!, lang: lang, onLoad: onLoad),
                       _ => _Ask(c: c, lang: lang, onPain: onPain),
                     },
@@ -250,6 +255,45 @@ class _Ask extends StatelessWidget {
   }
 }
 
+/// Evdeki dambılların hepsi deneme referansından ağır: hiçbiri önerilmez.
+class _TooHeavy extends StatelessWidget {
+  final SessionPlayerController c;
+  final String lang;
+  final void Function([int? index]) onLoad;
+  final VoidCallback onOwned;
+  const _TooHeavy({required this.c, required this.lang, required this.onLoad, required this.onOwned});
+
+  @override
+  Widget build(BuildContext context) {
+    final e = c.item.exercise, easier = c.easierOption;
+    final least = c.ownedLoads.reduce(math.min), reference = TrialRules.referenceKg(e, trained: c.trained);
+    return _Scene(
+      c: c,
+      need: 400 + (easier == null ? 0 : 60),
+      actions: [
+        EvButton('ev.trial.addLighter'.tr(), onPressed: onOwned),
+        const SizedBox(height: 8),
+        EvButton('ev.trial.pickOwn'.tr(), kind: EvButtonKind.secondary, onPressed: onLoad),
+        if (easier != null) ...[
+          const SizedBox(height: 8),
+          EvButton('ev.player.easeMove'.tr(args: [easier.name.of(lang)]), kind: EvButtonKind.secondary, onPressed: c.easierTrial),
+        ],
+        EvTextButton('ev.trial.skip'.tr(), onPressed: c.skipTrial),
+      ],
+      children: [
+        _Title('ev.trial.tooHeavy'.tr(), e.name.of(lang)),
+        const SizedBox(height: 12),
+        if (reference != null)
+          Text(
+            'ev.trial.tooHeavySub'.tr(args: [for (final kg in [reference, least]) kgLabel(kg, lang).replaceAll(' ', '\u00A0')]),
+            style: GlassType.body.copyWith(fontSize: 16, height: 1.4),
+            textAlign: TextAlign.center,
+          ),
+      ],
+    );
+  }
+}
+
 class _Result extends StatelessWidget {
   final SessionPlayerController c;
   final TrialAdvice a;
@@ -371,8 +415,8 @@ class _Review extends StatelessWidget {
                 const SizedBox(height: 4),
                 LoadChip(kg: kg, lang: lang, note: kg == null || !usesDumbbells(e) ? null : loadKindLabel(e, c.dumbbellsAt(i)), small: true, onTap: () => onLoad(i)),
                 if (was != null) ...[
-                  const SizedBox(height: 4),
-                  Text('ev.trial.replaced'.tr(args: ['$was', '${it.sets}']), style: GlassType.soft),
+                  const SizedBox(height: 8),
+                  Text('ev.trial.replaced'.tr(args: ['$was', '${it.sets}']), style: GlassType.body.copyWith(height: 1.35)),
                   Semantics(
                     button: true,
                     child: GlassTouch(

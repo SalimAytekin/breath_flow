@@ -45,6 +45,7 @@ import '../domain/session_builder.dart';
 import '../domain/set_tracking.dart';
 import '../domain/strength.dart';
 import 'body_labels.dart';
+import 'dumbbell_sheet.dart';
 import 'load_sheet.dart';
 import 'session_coach_view.dart';
 import 'session_pause.dart';
@@ -301,6 +302,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       trials: widget.trials,
     )
       ..trained = profile.experience == Experience.regular
+      ..planned = widget.journey != null
       ..onTrial = ((e, t, n) => profile.saveTrial(e.id, t, dumbbells: n))
       ..lastTime = _lastTime
       ..race = _race
@@ -1184,8 +1186,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     fit: StackFit.expand,
     children: [
       _player(context),
-      if (_c.phase == PlayerPhase.check || _c.phase == PlayerPhase.review)
-        TrialView(c: _c, lang: _lang, onPause: _openPause, onPain: _reportPain, onLoad: _pickTrialLoad),
+      if (_c.phase == PlayerPhase.check || _c.phase == PlayerPhase.review || _c.trialTooHeavy)
+        TrialView(c: _c, lang: _lang, onPause: _openPause, onPain: _reportPain, onLoad: _c.trialTooHeavy ? ([_]) => _openLoad() : _pickTrialLoad, onOwned: _editOwned),
     ],
   );
 
@@ -1200,6 +1202,19 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     if (!mounted || _c.phase == PlayerPhase.done) return;
     if (_recalibrate || _interruptions.inBackground) return _openPause();
     _setPaused(false);
+  }
+
+  /// Evdeki dambıllara daha hafif bir ağırlık eklenir.
+  Future<void> _editOwned() async {
+    if (_pauseOpen) return;
+    _pauseOpen = true;
+    final v = await showDumbbellSheet(context, lang: _lang, selected: _profile.dumbbells ?? const []);
+    if (v != null) await _profile.setDumbbells(v);
+    _pauseOpen = false;
+    if (!mounted) return;
+    _readHome();
+    _c.refreshOwned();
+    if (_c.paused) await _openPause();
   }
 
   /// Sonuçtaki ([i] yok) ya da listedeki hareketin ağırlığını kişi seçer.

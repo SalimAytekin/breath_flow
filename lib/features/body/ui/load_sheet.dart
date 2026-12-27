@@ -72,8 +72,9 @@ class _LoadFormState extends State<_LoadForm> {
 
   void _step(int by, List<double> owned) {
     final kg = _kg;
-    // Boş kutuda ilk dokunuş, evdeki en hafif dambıldan ya da en hafif sık ağırlıktan başlar.
-    if (kg == null) return _set(_barbell ? 20 : owned.firstOrNull ?? 5);
+    // Boş kutuda ilk dokunuş, evdeki en hafif dambıldan ya da hareketin deneme referansından başlar.
+    final trained = context.read<BodyProfile>().experience == Experience.regular;
+    if (kg == null) return _set(_barbell ? 20 : owned.firstOrNull ?? TrialRules.referenceKg(widget.exercise, trained: trained) ?? 2);
     _set(stepLoad(widget.exercise, kg, by, owned));
   }
 

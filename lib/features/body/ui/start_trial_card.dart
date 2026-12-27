@@ -22,16 +22,22 @@ class StartTrialPlan {
   /// "Kendim seçerim": bu seansta başka hareket için de sorulmaz.
   bool _declined = false;
 
-  /// [suggested]: kişisel planın, kişinin kendi geçmişinden önerdiği ağırlık.
-  void refresh(BuildContext context, BuiltSession s, {double? Function(Exercise e)? suggested, bool enabled = true}) {
+  /// Denenebilir ve kişinin seviyesine uygun mu.
+  bool Function(BuiltItem it) _fits = TrialRules.canTry;
+
+  /// [suggested]: kişisel planın, kişinin kendi geçmişinden önerdiği ağırlık. [planned]:
+  /// seansı kişisel plan verdi.
+  void refresh(BuildContext context, BuiltSession s, {double? Function(Exercise e)? suggested, bool planned = false, bool enabled = true}) {
     final profile = context.watch<BodyProfile>(), progress = context.watch<BodyProgress>();
-    final can = {for (final it in s.items) if (TrialRules.canTry(it)) it.exercise.id};
+    final trained = profile.experience == Experience.regular;
+    _fits = (it) => TrialRules.canTry(it) && TrialRules.suits(it.exercise, trained: trained, planned: planned);
+    final can = {for (final it in s.items) if (_fits(it)) it.exercise.id};
     chosen.retainWhere(can.contains);
     offers =
         !enabled || _declined
             ? const []
             : TrialRules.offer(
-              s.items,
+              s.items.where(_fits),
               asked: profile.startTrials,
               known: (e) => profile.plannedLoads.containsKey(e.id) || progress.hasLoadHistory(e.id) || suggested?.call(e) != null,
             );
@@ -40,7 +46,7 @@ class StartTrialPlan {
   bool get visible => offers.isNotEmpty || chosen.isNotEmpty;
 
   /// Ağırlık penceresinden eklenebilir mi.
-  bool canAdd(BuiltItem it) => TrialRules.canTry(it) && chosen.length < TrialRules.maxMoves && !chosen.contains(it.exercise.id);
+  bool canAdd(BuiltItem it) => _fits(it) && chosen.length < TrialRules.maxMoves && !chosen.contains(it.exercise.id);
 
   /// Evdeki dambıllar hiç sorulmadıysa denemeden önce bir kez sorulur.
   Future<void> add(BuildContext context, Iterable<Exercise> moves) async {

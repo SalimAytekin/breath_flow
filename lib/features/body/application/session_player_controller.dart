@@ -477,8 +477,8 @@ class SessionPlayerController extends ChangeNotifier {
   TrialAdvice? get advice => phase == PlayerPhase.check ? _advice : null;
   TrialAdvice? _advice;
 
-  /// Düzenli çalışan kişi hafif sayılan ağırlığa biraz yukarıdan başlar.
-  bool trained = false;
+  /// Düzenli çalışan kişinin deneme referansı ayrıdır; [planned]: seansı kişisel plan verdi.
+  bool trained = false, planned = false;
   void Function(Exercise e, StartTrial t, int? dumbbells)? onTrial;
 
   bool get trialing => _trialAt != null;
@@ -487,8 +487,14 @@ class SessionPlayerController extends ChangeNotifier {
   /// Denemenin ağırlığı seçilmedi (evdeki dambıllar bilinmiyor): sayaç bekler.
   bool get needsTrialLoad => trialing && (phase == PlayerPhase.ready || phase == PlayerPhase.rest) && load == null;
 
-  /// İlk denemede evdeki en hafif dambıl da ağır gelebilir.
-  bool get trialMayBeHeavy => trialing && _sets.isEmpty && load != null && load == _trialStart && TrialRules.mayBeHeavy(item.exercise, load!, trained: trained);
+  /// Evdeki dambılların hepsi deneme referansından ağır: hiçbiri önerilmez, kişi karar verir.
+  bool get trialTooHeavy => needsTrialLoad && ownedLoads.isNotEmpty;
+
+  /// Kişi referansın üstündeki en hafif dambılını seçti.
+  bool get trialMayBeHeavy {
+    final kg = load, most = TrialRules.referenceKg(item.exercise, trained: trained);
+    return trialing && _sets.isEmpty && kg != null && most != null && workingAt(at).kg == null && kg > most && ownedLoads.isNotEmpty && ownedLoads.every((x) => x >= kg);
+  }
 
   /// Ağırlık penceresinden deneme başlatılabilir mi: hareketin ilk setinden önce.
   bool get canTryNow =>
@@ -497,6 +503,7 @@ class SessionPlayerController extends ChangeNotifier {
       !restIsSideSwitch &&
       setIndex == 0 &&
       TrialRules.canTry(item) &&
+      TrialRules.suits(item.exercise, trained: trained, planned: planned) &&
       !_tried.contains(item.exercise.id) &&
       (results[itemIndex]?.isEmpty ?? true);
 
@@ -596,8 +603,8 @@ class SessionPlayerController extends ChangeNotifier {
   /// Elindeki en hafif dambıl da ağır: daha kolay hareketle değiştirir.
   void easierTrial() {
     final e = easierOption;
-    if (advice == null || e == null) return;
-    _record(null);
+    if (e == null || (advice == null && !trialTooHeavy)) return;
+    if (_sets.isNotEmpty) _record(null);
     _loads.remove(at);
     _dumbbells.remove(at);
     items[at] = item.copyWith(exercise: e, dosage: e.dosage, adaptedFrom: item.adaptedFrom ?? item.exercise);
@@ -637,6 +644,9 @@ class SessionPlayerController extends ChangeNotifier {
         if (items[i].block == BlockKind.main && tracksLoad(items[i].exercise) && !isReported(items[i].exercise) && seen.add(items[i].exercise.id)) i,
     ];
   }
+
+  /// Evdeki dambıllar değişti.
+  void refreshOwned() => notifyListeners();
 
   /// Listede düzenlenen ağırlık; seansta yinelenen aynı harekete de geçer.
   void setLoadAt(int i, double kg, {int? dumbbells}) {

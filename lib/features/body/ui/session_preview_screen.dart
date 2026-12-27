@@ -207,7 +207,13 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
     final kcalShown = premium || progress.kcalFreeForNext;
     final kcal = EnergyEstimate.display(EnergyEstimate.forItems(s.items, basis: context.watch<BodyProfile>().energyBasis));
     // Düşük enerjili günde ağırlık denemesi önerilmez; hak yanmaz.
-    _trial.refresh(context, s, suggested: (e) => js?.infoFor(e.id)?.loadKg, enabled: open && !locked && _today.energy != Energy.low);
+    _trial.refresh(
+      context,
+      s,
+      suggested: (e) => js?.infoFor(e.id)?.loadKg,
+      planned: js != null,
+      enabled: open && !locked && _today.energy != Energy.low,
+    );
     final height = MediaQuery.sizeOf(context).height;
     final photo = (height * 0.40).clamp(250.0, 380.0);
     return EvPage(

@@ -12,6 +12,7 @@ import '../../../models/breathing_exercise.dart';
 import '../application/session_player_controller.dart';
 import '../domain/body_models.dart' show DosageType;
 import '../domain/set_tracking.dart';
+import '../domain/start_trial.dart';
 import '../domain/strength.dart';
 import 'body_labels.dart';
 import 'player_gauges.dart';
@@ -441,7 +442,9 @@ class _Load extends StatelessWidget {
     final e = c.item.exercise, starts = c.setIndex == 0 && !nextSet;
     final advice = starts && !c.trialing ? c.loadAdvice?.call(e) : null;
     final hint = c.trialing
-        ? (c.load == null ? 'ev.trial.pickHint' : (c.trialMayBeHeavy ? 'ev.trial.heavyHint' : (c.attempt == 1 ? 'ev.trial.startHint' : null)))?.tr()
+        ? (c.load == null
+            ? 'ev.trial.pickHint'.tr(args: [kgLabel(TrialRules.referenceKg(e, trained: c.trained) ?? 2, lang)])
+            : (c.trialMayBeHeavy ? 'ev.trial.heavyHint' : (c.attempt == 1 ? 'ev.trial.startHint' : null))?.tr())
         : advice != null
         ? 'ev.load.$advice'.tr(args: [if (advice == 'tryKg') kgLabel(c.load!, lang)])
         : (starts && c.workingAt(c.itemIndex).first ? 'ev.load.firstHint'.tr() : null);
