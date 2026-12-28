@@ -416,7 +416,10 @@ void main() {
   test('her karenin maskesi ve her hareketin kişi alanı var', () {
     for (final e in uxContent.exerciseList) {
       final frames = EvenlyAssets.exerciseFrames(e.id);
-      expect(frames, isNotEmpty, reason: e.id);
+      // Doğru karesi olmayan hareket yanlış pozla gösterilmez; yer tutucusu çizilir.
+      final missing = EvenlyAssets.wrongFrames.contains(e.id) && EvenlyAssets.wrongFrames.contains('${e.id}_b');
+      expect(frames.isEmpty, missing, reason: e.id);
+      expect(frames.map((f) => f.split('/').last.split('.').first).where(EvenlyAssets.wrongFrames.contains), isEmpty, reason: e.id);
       expect(playerPictureBounds[e.id], isNotNull, reason: e.id);
       expect(playerPictureFirstTop[e.id], isNotNull, reason: e.id);
       for (final f in frames) {

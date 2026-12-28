@@ -430,6 +430,8 @@ Ekran: hareket detayı (`ExerciseMedia`, yükseklik 200–240 dp), seans önizle
 | 136 | `assets/evenly/exercises/hamstring_walkout.webp` | Hamstring Walkout | yandan | With your hips up, walk your heels forward in small alternating steps, about two with each foot; stop sooner if your back starts to arch. |
 | 137 | `assets/evenly/exercises/side_plank_straight.webp` | Side Plank | yandan | Push through your forearm and foot to lift your hips; form a straight line from feet to head and hold, breathing. |
 
+İlk karesi yanlış olan iki harekette şimdilik ikinci kare gösterilir (`EvenlyAssets.wrongFrames`): `assets/evenly/exercises/side_plank_b.webp`, `assets/evenly/exercises/dead_bug_b.webp`.
+
 <details><summary>Hareket promptları</summary>
 
 - **march_in_place** — Instructional photo, aspect 4:3, full body in frame, front three-quarter view. An adult demonstrating "March in place" (no equipment). Exact moment: Lift your knees in turn toward hip height. Correct technique: Stay tall, breathe easy. Plain light-charcoal seamless background, soft even light, no props except the listed equipment. Anatomically correct joints, both feet and hands visible. No text, no logos, no arrows.
