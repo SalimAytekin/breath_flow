@@ -193,7 +193,7 @@ class SessionBuilder {
           block: kind,
           sets: sets,
           dosage: dosage,
-          restSeconds: ex.isBreathing || kind != BlockKind.main ? 5 : rest,
+          restSeconds: ex.isBreathing || kind != BlockKind.main ? 5 : si.rest ?? rest,
           adaptedFrom: ex.id == original.id ? null : original,
         ));
       }

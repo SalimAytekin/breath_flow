@@ -98,6 +98,7 @@ Bu bulgular "katı tekrar → set → yük sırası" yerine **esnek progresyon**
 | K-48 | Kişisel plan, aynı hareketin hazır programda ve kendi seansında yapılan karşılaştırılabilir çalışmalarını yalnız hedef ve ağırlık için kullanır. Hareket seçimi, basamak, set sayısı, haftalık dağılım ve toparlanma yalnız planın kendi kayıtlarından çıkar. Süre sınırı aşılırsa set değil, ortak performanstan gelen fazla tekrar kırpılır. Planın yeni getirdiği hareket son 14 günde başka akışta yapıldıysa oradan sürer | Ürün kararı (27 Aralık 2026) |
 | K-49 | Kendi seansında set, tekrar, ağırlık ve sıra kendiliğinden değişmez. Doğrulanmış çalışmalara göre tek satırlık isteğe bağlı öneri gösterilir: ağırlık ya da tekrar, ikisi birden değil. Ağrı beklemesinde, uzun aradan sonra ve kişi zaten fazlasını seçtiyse öneri çıkmaz | Ürün kararı (27 Aralık 2026) |
 | K-50 | Tek kolla ya da tek bacakla yapılan dambıl hareketinde, evdeki bir sonraki ağırlığa geçmek için gereken tekrar taraf sınırına (15) takılmaz; iki taraflı hareketlerdeki gibi en çok 20'dir (10 → 12 kg için 16). Gereken tekrar 20'yi aşıyorsa ya da daha ağır dambıl yoksa K-40 aynen sürer: her taraf 15, sonra yavaş iniş. Üç akışta da geçerlidir | Kullanıcının onayı (28 Aralık 2026) |
+| K-51 | Hazır programda bir hareket kendi dinlenme süresini taşıyabilir (`rest`); yoksa programınki geçerlidir. Dambılla Güç yenilendi: ana hareketler haftada iki kez, ana hareketlerde 90 sn, tek taraflı ve kol/omuz hareketlerinde 60 sn, haftada 40 set, bant gerekmez | Kullanıcının onayı (28 Aralık 2026) |
 
 ## Bayraklar (varsayılanlar)
 

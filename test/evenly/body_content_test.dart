@@ -2,6 +2,9 @@ import 'dart:io';
 
 import 'package:breathe_flow/features/body/data/body_content.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
+import 'package:breathe_flow/features/body/domain/journey_v2/day_types.dart';
+import 'package:breathe_flow/features/body/domain/journey_v2/volume.dart';
+import 'package:breathe_flow/features/body/domain/session_builder.dart';
 import 'package:breathe_flow/features/coach/engine/specs/specs.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -152,6 +155,35 @@ void main() {
       expect(r, isNotNull);
       expect(r!.goals, contains(g), reason: g.name);
       expect(r.level, 1, reason: 'yeni başlayana ileri plan önerilmemeli (${g.name})');
+    }
+  });
+
+  test('Dambılla Güç: üç gün, setler, dinlenme, süre ve kas dağılımı (K-51)', () {
+    final content = BodyContent.fromData(ex, pr), p = content.program('dumbbell_strength')!;
+    BuiltSession day(int i) => content.builder.build(p, i, const BuildContextData(equipment: {Equipment.dumbbell, Equipment.chair}));
+    List<(String, int, int)> main(int i) => [for (final x in day(i).block(BlockKind.main)) (x.exercise.id, x.sets, x.restSeconds)];
+    expect((p.weeks, p.sessionsPerWeek, p.level, p.premium), (6, 3, 2, true));
+    expect(main(0), [('goblet_squat', 3, 90), ('dumbbell_floor_press', 3, 90), ('dumbbell_row', 3, 60), ('dumbbell_rdl', 2, 90), ('dead_bug', 2, 45)]);
+    expect(main(1), [('dumbbell_rdl', 3, 90), ('dumbbell_shoulder_press', 3, 90), ('dumbbell_split_squat', 2, 60), ('dumbbell_biceps_curl', 3, 60), ('dumbbell_lying_triceps_extension', 3, 60)]);
+    expect(main(2), [('dumbbell_floor_press', 3, 90), ('dumbbell_row', 3, 60), ('goblet_squat', 3, 90), ('dumbbell_reverse_fly', 2, 60), ('dumbbell_lateral_raise', 2, 60)]);
+    for (var i = 0; i < 3; i++) {
+      expect(day(i).totalMinutes, inInclusiveRange(27, 29), reason: 'gün $i');
+      expect((day(i).adaptedCount, day(i).removedCount), (0, 0));
+    }
+    // Bant gerekmez; dambılı olmayana önerilmez.
+    expect(content.gearFor(p), {Equipment.dumbbell});
+    expect(content.gearOk(p, {Equipment.none}), isFalse);
+    expect(volumeOf([for (var i = 0; i < 3; i++) for (final x in day(i).block(BlockKind.main)) (x.exercise, x.sets, Role.primary.name)]),
+        {'quads': 8, 'glutes': 13, 'chest': 6, 'triceps': 7.5, 'shoulders': 8, 'back': 8, 'biceps': 6, 'hamstrings': 5, 'core': 2});
+  });
+
+  test('hareketin kendi dinlenmesi yoksa programınki geçerlidir', () {
+    final builder = BodyContent.fromData(ex, pr).builder;
+    for (final p in pr.where((p) => p.id != 'dumbbell_strength')) {
+      for (var i = 0; i < p.sessions.length; i++) {
+        final s = builder.build(p, i, BuildContextData(equipment: Equipment.values.toSet()));
+        expect(s.block(BlockKind.main).where((x) => !x.exercise.isBreathing).every((x) => x.restSeconds == p.restSeconds), isTrue, reason: p.id);
+      }
     }
   });
 

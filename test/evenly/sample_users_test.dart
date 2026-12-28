@@ -39,14 +39,20 @@ class _Person {
   ExerciseGoal goal(Exercise e, DateTime at) =>
       ExerciseGoal.forProgram(uxContent.program('dumbbell_strength')!, e, progress.exerciseLog, dumbbells: owned, now: at);
 
-  /// Hazır programın sıradaki seansı.
-  Future<String> program(DateTime at, _Does does, {ItemEffort? effort, String? pain}) {
+  /// Hazır programın haftadaki ilk seansı; [index] verilirse o seans.
+  Future<String> program(DateTime at, _Does does, {ItemEffort? effort, String? pain, int? index}) {
     final p = uxContent.program('dumbbell_strength')!;
-    final s = uxContent.builder.build(p, _n * 3, const BuildContextData(equipment: {Equipment.dumbbell, Equipment.mat, Equipment.band, Equipment.chair}),
+    final s = uxContent.builder.build(p, index ?? _n * 3, const BuildContextData(equipment: {Equipment.dumbbell, Equipment.mat, Equipment.chair}),
         goalOf: (e) => goal(e, at).dosage(e, freshPlan(picked[e.id], progress.lastResult(e.id))));
     _n++;
     return play(s, at, does, suggested: (e) => goal(e, at).loadKg, effort: effort, pain: pain);
   }
+
+  /// Hareketin kayıtları: her çalışmada "kilo×tekrar".
+  List<String> done(String id) => [
+        for (final l in progress.exerciseLog)
+          if (l.exerciseId == id) '${l.loadKg == null ? '' : '${l.loadKg!.toInt()}×'}${l.done}${l.style == RepStyle.normal ? '' : 'y'}',
+      ];
 
   /// Kişinin kendi seansı: yalnız bu hareket, kendi yazdığı set ve tekrarla.
   Future<String> own(DateTime at, int reps, _Does does) => play(
@@ -114,6 +120,30 @@ void main() {
     final logs = p.progress.exerciseLog.where((l) => l.exerciseId == _press);
     expect(logs.expand((l) => l.sets).every((s) => s.source == PerfSource.camera), isTrue);
     expect(logs.every((l) => l.done <= l.target), isTrue, reason: 'hedefin üstü hiç yazılmadı');
+  });
+
+  test('Dambılla Güç, altı hafta, kamerayla yalnız hedefler: haftada iki kez gelen hareket geçen seferden sürer', () async {
+    Future<_Person> all(List<double> owned) async {
+      final p = _Person(camera: true, owned: owned);
+      for (var i = 0; i < 18; i++) {
+        await p.program(_t0.add(Duration(days: i ~/ 3 * 7 + i % 3 * 2)), _exact, index: i);
+      }
+      return p;
+    }
+
+    final p = await all(const [10, 12]);
+    const twelve = ['10×10', '10×11', '10×12', '10×13', '10×14', '10×15', '10×16', '12×8', '12×9', '12×10', '12×11', '12×12'];
+    expect(p.done(_press), twelve);
+    expect(p.done('dumbbell_row'), twelve, reason: 'tek kolda da 16 tekrardan sonra 12 kg (K-50)');
+    expect(p.done('goblet_squat').last, startsWith('12×'));
+    expect(p.done('dumbbell_rdl').last, startsWith('12×'));
+    expect(p.done('dumbbell_biceps_curl'), ['10×12', '10×13', '10×14', '10×15', '10×16', '10×17']);
+    expect(p.done('dead_bug'), hasLength(6));
+
+    // Tek sabit çift: ağırlık önerilmez, tekrarla sürer.
+    final one = await all(const [10]);
+    expect(one.done(_press).every((x) => x.startsWith('10×')), isTrue);
+    expect(one.done(_press)[10], '10×20');
   });
 
   test('başarılı: hedefin üstünü yapan daha çabuk ilerler', () async {

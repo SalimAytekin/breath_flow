@@ -302,7 +302,10 @@ class SessionItem {
   final String exerciseId;
   final int? sets;
   final Dosage? dosage;
-  const SessionItem({required this.exerciseId, this.sets, this.dosage});
+
+  /// Bu harekette setler arası dinlenme (sn); yoksa programın dinlenmesi.
+  final int? rest;
+  const SessionItem({required this.exerciseId, this.sets, this.dosage, this.rest});
 
   factory SessionItem.fromJson(dynamic raw) {
     if (raw is String) return SessionItem(exerciseId: raw);
@@ -311,6 +314,7 @@ class SessionItem {
       exerciseId: m['id'] as String,
       sets: (m['sets'] as num?)?.toInt(),
       dosage: m['dosage'] == null ? null : Dosage.fromJson(m['dosage']),
+      rest: (m['rest'] as num?)?.toInt(),
     );
   }
 }
