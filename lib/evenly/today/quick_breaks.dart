@@ -21,7 +21,7 @@ abstract final class QuickBreaks {
   static const max = 5;
 
   /// Bugün'ün dört molası (K-53): saat sırası aynıdır. [deskDone]: masa başı molası bugün
-  /// yapıldıysa yerine boyun ve omuz molası gelir; ikisi yan yana durmaz.
+  /// yapıldıysa listeden çıkar; aynı bölgeye ikinci öneri olarak boyun ve omuz molası gelmez (K-56).
   static const four = ['morning_opener', 'desk_break', 'low_back_hips_break', 'evening_unwind'];
 
   static QuickBreakPick pickFour({
@@ -31,7 +31,7 @@ abstract final class QuickBreaks {
     bool restDay = false,
     bool deskDone = false,
   }) {
-    final base = pick(hour: hour, restDay: restDay, trainedToday: trainedToday);
+    final base = _ordered(hour: hour, restDay: restDay, trainedToday: trainedToday);
     final day = hour >= 5 && hour < 17;
     final ids = [
       // Antrenmandan sonra esneme önce; akşam gevşemesi gündüz önerilmez.
@@ -39,10 +39,18 @@ abstract final class QuickBreaks {
       for (final id in base.ids)
         if (four.contains(id) && !(day && id == 'evening_unwind')) id,
     ];
-    return QuickBreakPick([for (final id in {...ids}) id == 'desk_break' && deskDone ? 'neck_shoulder_break' : id], base.reasonKey);
+    return QuickBreakPick([for (final id in {...ids}) if (id != 'desk_break' || !deskDone) id], base.reasonKey);
   }
 
+  /// Masa başı ile boyun ve omuz aynı bölgeye çalışır: ikisinden önde olan kalır (K-56).
   static QuickBreakPick pick({required int hour, bool posture = false, bool trainedToday = false, bool restDay = false}) {
+    final all = _ordered(hour: hour, posture: posture, trainedToday: trainedToday, restDay: restDay);
+    const neck = {'desk_break', 'neck_shoulder_break'};
+    final first = all.ids.where(neck.contains).firstOrNull;
+    return QuickBreakPick([for (final id in all.ids) if (!neck.contains(id) || id == first) id], all.reasonKey);
+  }
+
+  static QuickBreakPick _ordered({required int hour, bool posture = false, bool trainedToday = false, bool restDay = false}) {
     final (List<String> order, String reason) = switch (hour) {
       >= 5 && < 10 => (['morning_opener', 'low_back_hips_break', 'neck_shoulder_break', 'desk_break', 'breath_break'], 'ev.today.quickMorning'),
       >= 10 && < 17 => (['desk_break', 'neck_shoulder_break', 'low_back_hips_break', 'breath_break', 'hip_opener'], 'ev.today.quickWork'),

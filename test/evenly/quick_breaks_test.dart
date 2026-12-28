@@ -52,12 +52,18 @@ void main() {
       }
     });
 
-    test('masa başı molası yapıldıysa yerine boyun ve omuz gelir; ikisi birlikte durmaz', () {
+    test('masa başı molası yapıldıysa boyun ve omuz onun yerine gelmez; diğer molalar kalır (K-56)', () {
       for (var h = 0; h < 24; h++) {
         final before = QuickBreaks.pickFour(hour: h, posture: true).ids, after = QuickBreaks.pickFour(hour: h, posture: true, deskDone: true).ids;
         expect(before, isNot(contains('neck_shoulder_break')));
         expect(after, isNot(contains('desk_break')));
-        expect(after.contains('neck_shoulder_break'), before.contains('desk_break'));
+        expect(after, [for (final id in before) if (id != 'desk_break') id]);
+        expect(after, isNotEmpty);
+        // Eski listede de ikisi aynı anda önerilmez.
+        for (final posture in [true, false]) {
+          final all = QuickBreaks.pick(hour: h, posture: posture).ids;
+          expect(all.where({'desk_break', 'neck_shoulder_break'}.contains).length, lessThanOrEqualTo(1));
+        }
       }
     });
 
