@@ -8,6 +8,7 @@ import 'package:breathe_flow/features/body/ui/journey_v2_widgets.dart' show show
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'onboarding_helpers.dart';
 import 'ux_harness.dart';
@@ -22,6 +23,8 @@ bool _enabledIn(WidgetTester t) => t.widget<EvButton>(find.byType(EvButton, skip
 
 void main() {
   setUpAll(uxSetUpAll);
+  // Dambıl penceresi seçimi hemen kaydeder; önceki testin profili okunmasın.
+  setUp(() => SharedPreferences.setMockInitialValues({}));
 
   for (final size in const [Size(320, 640), Size(412, 915)]) {
     testWidgets('${size.width.toInt()}: geri dönünce cevaplar durur, ölçü adımı atlanabilir, sağlık isteğe bağlı', (t) async {

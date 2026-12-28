@@ -217,7 +217,7 @@ TodayFixture trainedFixture({bool beginner = false}) {
     for (var i = 0; i < sessions; i++) {
       final last = w == perWeek.length - 1;
       final offset = last ? [0, 2][i].clamp(0, now.weekday - 1) : days[i];
-      final at = DateTime(monday.year, monday.month, monday.day - 7 * (perWeek.length - 1 - w) + offset, 18, 40);
+      final at = DateTime(monday.year, monday.month, monday.day - 7 * (perWeek.length - 1 - w) + offset, last ? 12 + 6 * i : 18, 40); // pazartesi ikisi aynı güne düşer
       final (title, moves) = plans[n % 3];
       for (final (k, m) in moves.indexed) {
         var id = m;
