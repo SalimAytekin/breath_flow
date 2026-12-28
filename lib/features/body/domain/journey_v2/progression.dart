@@ -11,7 +11,7 @@ import '../../../../core/calendar.dart' show daysBetween;
 import '../body_models.dart';
 import '../set_tracking.dart' show mainLoad, nextDumbbell, prevDumbbell;
 import 'clinical_rules.dart';
-import 'dose.dart' show repCeilingOf;
+import 'dose.dart' show jumpCeilingOf, repCeilingOf;
 import 'families.dart';
 import 'performance.dart';
 
@@ -119,9 +119,10 @@ Headroom loadRoom(Exercise e, double? load, bool noHeavier, List<double> dumbbel
   if (load == null) return const Headroom();
   final next = noHeavier ? null : dumbbells.isEmpty ? load + ClinicalRules.usualDumbbellStep : nextDumbbell(dumbbells, load);
   if (conservative) return Headroom(heavier: next != null);
-  final top = repCeilingOf(e);
-  final need = next == null ? top + 1 : repsForJump(e, load, next, lo);
-  return Headroom(reach: math.min(need, top), styles: need > top, heavier: next != null);
+  final need = next == null ? null : repsForJump(e, load, next, lo);
+  if (need != null && need <= jumpCeilingOf(e)) return Headroom(reach: need);
+  // Uygun ağırlık yok ya da sıçrama çok büyük: önce tekrar, sonra tempo (K-40).
+  return Headroom(reach: repCeilingOf(e), styles: true, heavier: next != null);
 }
 
 /// [kg] ile kaç tekrar yapan kişi [next] ile [lo] tekrar yapabilir (Epley).

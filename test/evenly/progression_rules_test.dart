@@ -5,7 +5,10 @@ import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/application/journey_logs.dart';
 import 'package:breathe_flow/features/body/application/session_player_controller.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
+import 'package:breathe_flow/features/body/domain/journey_v2/capacity.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/clinical_rules.dart';
+import 'package:breathe_flow/features/body/domain/journey_v2/day_types.dart';
+import 'package:breathe_flow/features/body/domain/journey_v2/dose.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/engine.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/families.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/performance.dart';
@@ -131,6 +134,23 @@ void main() {
       final s = _state([_log('push_up', 0, 12, done: 9), _log('push_up', 2, 12, done: 9)]);
       expect(s.regress, isFalse);
       expect(s.nextTarget, 9);
+    });
+
+    test('tek taraflı dambılda taraf sınırı ağırlığa geçişi engellemez (K-50)', () {
+      final row = uxContent.exercise('dumbbell_row')!;
+      ({int? reach, bool styles, bool heavier}) room(double kg, List<double> owned) {
+        final r = loadRoom(row, kg, false, owned, 8);
+        return (reach: r.reach, styles: r.styles, heavier: r.heavier);
+      }
+
+      expect(room(10, const [10, 12]), (reach: 16, styles: false, heavier: true));
+      expect(room(8, const [8, 10]), (reach: 18, styles: false, heavier: true));
+      // Çok uzak ağırlık ya da daha ağırı yoksa K-40 aynen sürer: her taraf 15, sonra tempo.
+      expect(room(10, const [10, 16]), (reach: 15, styles: true, heavier: true));
+      expect(room(10, const [10]), (reach: 15, styles: true, heavier: false));
+      const ctx = DoseContext(goal: Goal.buildMuscle, phaseIndex: 0, cap: Capacity(Tier.c1, 1));
+      expect(doseFor(row, Role.primary, ctx, reach: 16).hi, 16);
+      expect(doseFor(uxContent.exercise('split_squat')!, Role.primary, ctx, reach: 20).hi, lessThanOrEqualTo(15));
     });
 
     test('ağrıdan sonra 14 gün artış yok; sonra da yeni, ağrısız ve başarılı çalışma gerekir (K-46)', () {

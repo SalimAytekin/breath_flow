@@ -62,6 +62,13 @@ int repCeilingOf(Exercise e) {
   return math.min(e.dosage.amount * 2, long ? ClinicalRules.repCeilingPerSide : ClinicalRules.repCeiling);
 }
 
+/// Evdeki bir sonraki dambıla geçmek için tekrarın uzayabileceği en üst sayı. Tek kolla ya da
+/// tek bacakla yapılanda taraf sınırı (15) burada aranmaz: 10 → 12 kg için 16 tekrar gerekir,
+/// sınırda kalan kişi ağırlığı artırmadan aylarca yavaş inişle sürerdi (K-50).
+int jumpCeilingOf(Exercise e) => e.dosage.perSide && isWeighted(e) && e.dosage.secondsPerRep < ClinicalRules.holdTempo
+    ? math.min(e.dosage.amount * 2, ClinicalRules.repCeiling)
+    : repCeilingOf(e);
+
 /// [personalTarget]: ailenin ilerleme durumundan gelen hedef (yoksa başlangıç).
 /// [reach]: bir sonraki basamak ya da ağırlık için gereken tekrar; aralık oraya uzar (K-33, K-40).
 Dose doseFor(Exercise e, Role role, DoseContext c, {int? personalTarget, RepStyle style = RepStyle.normal, int? reach}) {
@@ -117,7 +124,7 @@ Dose doseFor(Exercise e, Role role, DoseContext c, {int? personalTarget, RepStyl
   }
 
   final firstHi = hi;
-  if (reach != null && !timed && style == RepStyle.normal && _growsByReps(role)) hi = math.max(hi, math.min(reach, repCeilingOf(e)));
+  if (reach != null && !timed && style == RepStyle.normal && _growsByReps(role)) hi = math.max(hi, math.min(reach, jumpCeilingOf(e)));
 
   // Set (K-23 ve faz yükü)
   final tierRow = switch (c.cap.tier) {
