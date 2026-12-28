@@ -1,8 +1,9 @@
 /// Oynatıcının sonucundan hareket bazında performans kaydı (Exercise Journey V2).
 ///
 /// Kişinin kendi bitirdiği setlerde ([userEndsSet]) gerçek tekrar ve ağırlık
-/// yazılır: hedef hazır gelir, kişi farklı yaptıysa düzeltir. Kamera tekrar sayısı
-/// doğrulanmadığı sürece kayda girmez (K-35). Süreli sette yapılan süre yazılır.
+/// yazılır: hedef hazır gelir, kişi farklı yaptıysa düzeltir. Her setin tekrarının
+/// nereden geldiği de yazılır; kameranın hiç saymadığı ve kişinin doğrulamadığı set
+/// "bilinmiyor" kalır. Süreli sette yapılan süre yazılır.
 ///
 /// [offPlan]: kendi seansı ya da hazır program (yolculuğun hesabına girmez).
 /// [before]: yalnız bu sıradan önceki hareketler (yarım seansın saklanan kısmı).
@@ -51,7 +52,7 @@ List<ExerciseLog> logsFromPlayer(
       index: index,
       setsPlanned: it.sets,
       setsDone: c.setsDoneAt[i] ?? 0,
-      target: it.dosage.amount,
+      target: it.plannedAmount,
       done: real ? ExerciseLog.averageOf(sets) : (timed && short != null ? short : it.dosage.amount),
       timed: timed,
       loadKg: mainLoad(sets),
@@ -75,7 +76,7 @@ List<ExerciseLog> logsFromPlayer(
       index: index,
       setsPlanned: it.sets,
       setsDone: sets.length,
-      target: it.dosage.amount,
+      target: it.plannedAmount,
       done: ExerciseLog.averageOf(sets),
       timed: it.dosage.type == DosageType.time,
       loadKg: mainLoad(sets),
@@ -84,8 +85,8 @@ List<ExerciseLog> logsFromPlayer(
       offPlan: true,
     ));
   }
-  // Ağrı kaydı yalnız yolculukta tutulur (güvenlik hesabı için, yalnız cihazda).
-  if (offPlan) return out;
+  // Ağrı bütün akışlarda yazılır (güvenlik hesabı için, yalnız cihazda). Yolculuk dışında
+  // yapılmış setler yukarıda zaten yazıldı: ağrı kaydı set saymaz.
   for (final (it, sets) in c.stoppedForDiscomfort) {
     if (it.block != BlockKind.main) continue;
     out.add(ExerciseLog(
@@ -94,10 +95,11 @@ List<ExerciseLog> logsFromPlayer(
       at: stamp(),
       index: index,
       setsPlanned: it.sets,
-      setsDone: sets,
-      target: it.dosage.amount,
+      setsDone: offPlan ? 0 : sets,
+      target: it.plannedAmount,
       done: it.dosage.amount,
       timed: it.dosage.type == DosageType.time,
+      offPlan: offPlan,
       effort: ItemEffort.hard,
       lowEnergy: lowEnergy,
       discomfort: true,

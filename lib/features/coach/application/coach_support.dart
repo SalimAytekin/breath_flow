@@ -1,4 +1,5 @@
 import '../../body/domain/body_models.dart';
+import '../engine/coach_trial.dart';
 import '../engine/movement_spec.dart';
 import '../engine/specs/specs.dart';
 import '../ui/coach_launcher.dart';
@@ -10,7 +11,7 @@ import 'coach_catalog.dart';
 /// Teknik destek üyelikten bağımsızdır: Premium kilidi ya da ücretsiz hak
 /// burada hesaba katılmaz; onlar [CoachAccess] ile ayrıca sorulur.
 enum CoachSupport {
-  /// Kamera bu harekette kullanılmaz (tanım yok, geliştiriliyor ya da Guided).
+  /// Kamera bu harekette kullanılmaz (tanım yok, doğrulanmayı bekliyor ya da Guided).
   none,
 
   /// Kamera tanımı var ama bu platformda henüz yok (ör. yalnız Android).
@@ -22,8 +23,13 @@ enum CoachSupport {
 
 /// Teknik destek: yalnız durum, analiz tanımı, koçluk modu ve platform.
 CoachSupport coachSupportOf(Exercise e) {
-  final s = e.camera.status;
-  if (s != CameraStatus.beta && s != CameraStatus.validated) return CoachSupport.none;
+  final open = switch (e.camera.status) {
+    CameraStatus.beta || CameraStatus.validated => true,
+    // Doğrulanana kadar yalnız test sürümünde denenir.
+    CameraStatus.inDevelopment => CoachTrial.on,
+    CameraStatus.none => false,
+  };
+  if (!open) return CoachSupport.none;
   if (CoachSpecs.byAnalyzerKey(e.camera.analyzerKey) == null) return CoachSupport.none;
   // Guided hareketlerde (ör. chin tuck) kamera vaadi yok.
   if (coachModeOf(e) == CoachMode.guided) return CoachSupport.none;

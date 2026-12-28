@@ -1,4 +1,5 @@
 import 'body_models.dart';
+import 'body_regions.dart' show HomeSupport, SupportRules;
 
 enum BlockKind { warmup, main, cooldown }
 
@@ -15,6 +16,10 @@ class BuiltItem {
   /// asıl hareket.
   final Exercise? adaptedFrom;
 
+  /// "Zor geldi" ile hedef azaltıldıysa asıl hedef; kayıt ona göre yazılır, azaltılmış
+  /// hedefi tamamlamak ilerleme sayılmaz.
+  final int? fullAmount;
+
   const BuiltItem({
     required this.exercise,
     required this.block,
@@ -22,15 +27,20 @@ class BuiltItem {
     required this.dosage,
     required this.restSeconds,
     this.adaptedFrom,
+    this.fullAmount,
   });
 
-  BuiltItem copyWith({Exercise? exercise, Dosage? dosage, Exercise? adaptedFrom}) => BuiltItem(
+  /// Setin planlanan hedefi (azaltılmamış).
+  int get plannedAmount => fullAmount ?? dosage.amount;
+
+  BuiltItem copyWith({Exercise? exercise, int? sets, Dosage? dosage, Exercise? adaptedFrom, int? fullAmount}) => BuiltItem(
         exercise: exercise ?? this.exercise,
         block: block,
-        sets: sets,
+        sets: sets ?? this.sets,
         dosage: dosage ?? this.dosage,
         restSeconds: restSeconds,
         adaptedFrom: adaptedFrom ?? this.adaptedFrom,
+        fullAmount: fullAmount ?? (exercise == null ? this.fullAmount : null),
       );
 }
 
@@ -58,11 +68,17 @@ class BuildContextData {
   final Set<Equipment> equipment;
   final int intensityStep; // -2..+2, her adım %10
 
-  const BuildContextData({this.preferences = const {}, this.equipment = const {}, this.intensityStep = 0});
+
+  /// Kişi evinde havlu olmadığını söyledi: havlu isteyen hareket kendiliğinden seçilmez.
+  final bool noTowel;
+  const BuildContextData({this.preferences = const {}, this.equipment = const {}, this.intensityStep = 0, this.noTowel = false});
 }
 
 class SessionBuilder {
   static const int transitionSeconds = 5;
+
+  /// Tarafı değiştirmek için oynatıcının verdiği süre: iki tarafı ayrı ayrı yapılan her sette bir.
+  static const int sideSwitchSeconds = 5;
   final Map<String, Exercise> exercises;
 
   const SessionBuilder(this.exercises);
@@ -72,6 +88,7 @@ class SessionBuilder {
     for (var i = 0; i < items.length; i++) {
       final it = items[i];
       total += it.sets * it.dosage.workSeconds;
+      if (it.dosage.perSide && !it.exercise.alternates) total += it.sets * sideSwitchSeconds;
       total += (it.sets - 1) * it.restSeconds;
       if (i < items.length - 1) total += it.restSeconds + transitionSeconds;
     }
@@ -89,6 +106,7 @@ class SessionBuilder {
 
   static bool conflicts(Exercise e, BuildContextData ctx) {
     if (!hasEquipment(e, ctx.equipment)) return true;
+    if (ctx.noTowel && SupportRules.supportOf(e) == HomeSupport.towel) return true;
     for (final p in e.avoidFor) {
       if (ctx.preferences.contains(p)) return true;
     }
@@ -100,17 +118,27 @@ class SessionBuilder {
     return false;
   }
 
+  /// Kişinin söylediği diz ya da bel hassasiyetini zorlamayan hareket mi?
+  static bool _spares(Exercise e, BuildContextData ctx) =>
+      (e.knee == Suitability.ok || !ctx.preferences.contains(MovementPreference.kneeFriendly)) &&
+      (e.back == Suitability.ok || !ctx.preferences.contains(MovementPreference.backFriendly));
+
   /// Kullanıcıya uygun hareketi bulur: önce açık uyarlama, sonra kolay versiyon.
+  /// Uyarlamalar arasında hassasiyetine uygun olan öne geçer (yere inmeyen ve
+  /// belini koruyan kişiye eğilerek yapılan karşılık verilmez).
   Exercise? resolve(Exercise e, BuildContextData ctx, [int depth = 0]) {
     if (depth > 4) return null;
     if (!conflicts(e, ctx)) return e;
+    Exercise? second;
     for (final p in ctx.preferences) {
       final alt = e.adaptations[p];
       if (alt != null && exercises[alt] != null) {
         final r = resolve(exercises[alt]!, ctx, depth + 1);
-        if (r != null) return r;
+        if (r != null && _spares(r, ctx)) return r;
+        second ??= r;
       }
     }
+    if (second != null) return second;
     final easier = e.easier == null ? null : exercises[e.easier!];
     if (easier != null) return resolve(easier, ctx, depth + 1);
     return null;
@@ -121,12 +149,14 @@ class SessionBuilder {
     int sessionIndex,
     BuildContextData ctx, {
     SessionLength length = SessionLength.standard,
+    Dosage? Function(Exercise e)? goalOf,
   }) {
     final week = program.isPlan ? sessionIndex ~/ program.sessionsPerWeek : 0;
     final factor = program.factorForWeek(week) * (1 + 0.1 * ctx.intensityStep);
     final tpl = program.templateFor(sessionIndex);
     return buildTemplate(tpl, ctx,
         factor: factor,
+        goalOf: goalOf,
         baseSets: program.sets,
         rest: program.restSeconds,
         length: length,
@@ -135,10 +165,13 @@ class SessionBuilder {
         title: tpl.name.isEmpty ? program.name : tpl.name);
   }
 
+  /// [goalOf]: ana hareketin kişinin kendi performansından gelen hedefi; haftalık artışın
+  /// ([factor]) yerine geçer. null dönerse haftalık artış sürer.
   BuiltSession buildTemplate(
     SessionTemplate tpl,
     BuildContextData ctx, {
     double factor = 1.0,
+    Dosage? Function(Exercise e)? goalOf,
     int baseSets = 1,
     int rest = 20,
     SessionLength length = SessionLength.standard,
@@ -163,13 +196,13 @@ class SessionBuilder {
         if (isMain && length == SessionLength.short) sets = 1;
         if (isMain && length == SessionLength.long) sets += 1;
         final base = ex.id == original.id ? (si.dosage ?? ex.dosage) : ex.dosage;
-        final dosage = isMain ? base.scaled(factor) : base;
+        final dosage = isMain ? goalOf?.call(ex) ?? base.scaled(factor) : base;
         items.add(BuiltItem(
           exercise: ex,
           block: kind,
           sets: sets,
           dosage: dosage,
-          restSeconds: ex.isBreathing || kind != BlockKind.main ? 5 : rest,
+          restSeconds: ex.isBreathing || kind != BlockKind.main ? 5 : si.rest ?? rest,
           adaptedFrom: ex.id == original.id ? null : original,
         ));
       }

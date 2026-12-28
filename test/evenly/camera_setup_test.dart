@@ -41,7 +41,9 @@ void main() {
     expect(of('jumping_jack'), CameraSetup.front);
     expect(of('glute_bridge'), CameraSetup.floor);
     expect(of('side_plank'), CameraSetup.floor);
-    expect(of('burpee'), CameraSetup.side, reason: 'ayakta da yapılır: telefon yere konmaz');
+    for (final id in ['burpee', 'step_back_burpee']) {
+      expect(of(id), CameraSetup.side, reason: '$id ayakta da yapılır: telefon yere konmaz');
+    }
     expect(CameraSetup.of(null), CameraSetup.front);
   });
 

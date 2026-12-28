@@ -1359,7 +1359,8 @@
       "removedCount": "{} ejercicios quitados porque no hay una alternativa adecuada.",
       "removedCount1": "{} ejercicio quitado porque no hay una alternativa adecuada.",
       "rotation": "Rotación de sesiones",
-      "rotationDesc": "El programa alterna {} sesiones; la intensidad sube un poco cada semana.",
+      "rotationDesc": "El programa alterna {} sesiones; cada ejercicio sube un poco cuando completas su objetivo.",
+      "rotationSame": "El programa alterna {} sesiones.",
       "weeklyPlan": "Plan semanal",
       "week": "Semana {}",
       "leave": "Dejar el programa",
@@ -1392,7 +1393,15 @@
       "nextUp": "Tu próximo entrenamiento",
       "keepsWeek": "Sigues en la semana {}; tus resultados y pesos se conservan.",
       "restarts": "Tu objetivo principal cambió: tu recorrido empezará en la semana 1. Tu historial se conserva.",
-      "healthLink": "¿Tienes alguna enfermedad, un embarazo o una operación reciente? Dínoslo y ajustamos tu plan."
+      "healthLink": "¿Tienes alguna enfermedad, un embarazo o una operación reciente? Dínoslo y ajustamos tu plan.",
+      "needs": "Lo que necesitas en casa: {}",
+      "need": {
+        "chair": "una silla",
+        "door": "un marco de puerta",
+        "wall": "una pared o un apoyo firme",
+        "floor": "espacio para tumbarte",
+        "towel": "una toalla"
+      }
     },
     "pref": {
       "noJumping": "Sin saltos",
@@ -1566,7 +1575,210 @@
       "show": "Ver {} ejercicios",
       "show1": "Ver {} ejercicio"
     },
+    "make": {
+      "ask": "¿Cómo quieres entrenar hoy?",
+      "mode": {
+        "region": "Por zonas",
+        "full": "Cuerpo entero",
+        "cardio": "Resistencia",
+        "mobility": "Estiramiento y movilidad"
+      },
+      "modeSub": {
+        "region": "Elige una, dos o tres zonas",
+        "full": "Sesión equilibrada sin elegir músculos",
+        "cardio": "Marca tu ritmo, sin saltos si quieres",
+        "mobility": "Una zona o todo el cuerpo"
+      },
+      "head": {
+        "region": "¿Qué zonas quieres entrenar?",
+        "full": "¿Cuánto tiempo tienes hoy?",
+        "cardio": "Elige tu ritmo",
+        "mobility": "¿Qué quieres estirar?"
+      },
+      "sub": {
+        "region": "Puedes elegir hasta tres zonas.",
+        "full": "Piernas, pecho, hombros y espalda trabajan juntos. Con más tiempo se suman glúteos y abdomen.",
+        "cardio": "Rondas cortas de trabajo y descanso que suben tus pulsaciones.",
+        "mobility": "Solo estiramientos y movimientos articulares, sin pesas."
+      },
+      "region": {
+        "chest": "Pecho",
+        "shoulders": "Hombros",
+        "biceps": "Bíceps",
+        "triceps": "Tríceps",
+        "back": "Espalda",
+        "abs": "Abdomen",
+        "glutes": "Glúteos",
+        "quads": "Cuádriceps",
+        "hamstrings": "Isquiotibiales",
+        "calves": "Pantorrillas"
+      },
+      "muscles": {
+        "chest": "Pectoral mayor",
+        "shoulders": "Deltoides · anterior, medio, posterior",
+        "biceps": "Parte delantera del brazo · Bíceps braquial",
+        "triceps": "Parte trasera del brazo · Tríceps braquial",
+        "back": "Dorsal ancho, trapecio",
+        "abs": "Recto abdominal, oblicuos",
+        "glutes": "Glúteo mayor, glúteo medio",
+        "quads": "Parte delantera del muslo · Cuádriceps",
+        "hamstrings": "Parte trasera del muslo · Isquiotibiales",
+        "calves": "Gastrocnemio, sóleo"
+      },
+      "remove": {
+        "chest": "Quitar pecho",
+        "shoulders": "Quitar hombros",
+        "biceps": "Quitar bíceps",
+        "triceps": "Quitar tríceps",
+        "back": "Quitar espalda",
+        "abs": "Quitar abdomen",
+        "glutes": "Quitar glúteos",
+        "quads": "Quitar cuádriceps",
+        "hamstrings": "Quitar isquiotibiales",
+        "calves": "Quitar pantorrillas"
+      },
+      "none": {
+        "tool": "No hay ningún ejercicio que encaje con tu nivel y tu equipo actuales.",
+        "gear": "{}: no hay ejercicio adecuado con este equipamiento.",
+        "level": "{}: no hay ejercicio adecuado para tu nivel de hoy.",
+        "settings": "{}: ningún ejercicio encaja con tus preferencias y avisos de dolor."
+      },
+      "helps": "Con uno de estos basta: {}",
+      "tileNone": "Sin ejercicio adecuado",
+      "tilePart": "Sin ejercicio directo",
+      "idle": "La zona que llevas más sin entrenar · {}",
+      "sets": "{} · {} series",
+      "sets1": "{} · {} serie",
+      "today": "Hoy",
+      "yesterday": "Ayer",
+      "max": "Puedes elegir hasta tres zonas. Quita una para añadir otra.",
+      "moreTime": "Elige {} para dedicar más tiempo a cada zona.",
+      "pickMinutes": "Elegir {}",
+      "tooShort": "Esta selección no cabe en {}.",
+      "sameMove": "Con este equipamiento no hay un ejercicio distinto para cada zona.",
+      "half": {
+        "legs": "Con esta selección no queda ningún ejercicio de piernas adecuado, así que no sería una sesión de cuerpo entero.",
+        "upper": "Con esta selección solo quedan ejercicios de piernas, así que no sería una sesión de cuerpo entero."
+      },
+      "empty": "Con esta selección no queda ningún ejercicio adecuado.",
+      "missing": {
+        "push": "No hay un ejercicio adecuado de pecho u hombros, así que falta en esta sesión.",
+        "pull": "No hay un ejercicio adecuado de espalda, así que falta en esta sesión."
+      },
+      "part": {
+        "name": {
+          "triceps": "Tríceps de apoyo",
+          "biceps": "Bíceps de apoyo",
+          "hamstrings": "Práctica de bisagra de cadera",
+          "shoulders": "Espalda alta y hombro posterior"
+        },
+        "why": {
+          "triceps": "{} trabaja el pecho. El tríceps también ayuda en el movimiento.",
+          "biceps": "{} trabaja la espalda. El bíceps también ayuda en el movimiento.",
+          "hamstrings": "Con {} aprendes a inclinarte desde la cadera. No cuenta como sesión para desarrollar los isquiotibiales.",
+          "shoulders": "Con esta elección podemos preparar una sesión corta para la espalda alta y la parte posterior del hombro.",
+          "tricepsPress": "{} trabaja los hombros. El tríceps también ayuda en el movimiento."
+        },
+        "accept": {
+          "triceps": "Seguir con este ejercicio",
+          "biceps": "Seguir con este ejercicio",
+          "hamstrings": "Practicar la bisagra",
+          "shoulders": "Ver la sesión corta",
+          "pushUp": "Seguir con flexiones"
+        },
+        "note": {
+          "triceps": "El tríceps solo ayuda en esta sesión: {}. No hay series directas de tríceps.",
+          "biceps": "El bíceps solo ayuda en el tirón: {}. No hay series directas de bíceps.",
+          "hamstrings": "{}: práctica de bisagra de cadera. No cuenta como desarrollo de los isquiotibiales.",
+          "shoulders": "Trabajo de espalda alta y hombro posterior: {}. Las partes frontal y lateral no están en esta sesión."
+        },
+        "front": "Al empujar con el pecho también trabaja el hombro frontal, pero no es una sesión completa de hombros."
+      },
+      "changeGear": "Cambiar equipamiento",
+      "duration": "Duración",
+      "gear": "Equipamiento",
+      "gearTitle": "¿Qué vas a usar en esta sesión?",
+      "gearSub": "Solo para esta sesión. El equipamiento de tu perfil no cambia.",
+      "use": {
+        "auto": "Automático",
+        "dumbbell": "Solo mancuernas",
+        "barbell": "Solo barra",
+        "band": "Solo banda",
+        "bodyweight": "Peso corporal",
+        "custom": "A medida"
+      },
+      "useSub": {
+        "auto": "Se usan tu equipamiento y tu peso corporal.",
+        "dumbbell": "Todos los ejercicios principales son con mancuernas. El calentamiento y la vuelta a la calma son libres.",
+        "barbell": "Todos los ejercicios principales son con barra. El calentamiento y la vuelta a la calma son libres.",
+        "band": "Todos los ejercicios principales son con banda. El calentamiento y la vuelta a la calma son libres.",
+        "bodyweight": "Sin pesas, banda ni resistencia con toalla.",
+        "custom": "Solo se usa lo que marques. No hace falta que se use todo."
+      },
+      "useAuto": "Elegir automático",
+      "usable": "¿Qué puedes usar hoy?",
+      "seat": "Para sentarte o apoyarte",
+      "towelWork": "Resistencia con toalla",
+      "howMany": "¿Cuántas mancuernas vas a usar?",
+      "have": "¿Tienes esto en casa?",
+      "haveSub": "Algunos ejercicios lo necesitan. Recordaremos tu respuesta.",
+      "apply": "Listo",
+      "support": {
+        "towel": "Toalla",
+        "lean": "Mesa o banco que no resbale",
+        "anchor": "Un punto firme para la banda"
+      },
+      "prepare": "Preparar sesión",
+      "pick": "Elige primero una zona",
+      "tempo": {
+        "light": "Suave",
+        "medium": "Medio",
+        "high": "Alto"
+      },
+      "interval": "{} s de trabajo, {} s de descanso",
+      "noJump": "Sin saltos",
+      "noJumpSub": "Se quitan los saltos, también al cambiar un ejercicio.",
+      "noJumpAlways": "En tu perfil elegiste no saltar.",
+      "area": {
+        "whole": "Cuerpo entero",
+        "neckShoulders": "Cuello y hombros",
+        "backTrunk": "Espalda y tronco",
+        "hips": "Cadera",
+        "legs": "Piernas"
+      },
+      "needs": "Necesitas: {}",
+      "rest": "{} s de descanso",
+      "note": {
+        "short": "Elegiste {}, pero los ejercicios adecuados dan para una sesión más corta. No la alargamos repitiendo los mismos.",
+        "enough": "Elegiste {}, pero ya hay series suficientes para una sesión, por eso es más corta.",
+        "rearDelts": "Enfoque en el hombro posterior: con esta selección no hay ejercicio adecuado para las partes frontal y lateral.",
+        "trial": "La prueba de peso no está incluida en este tiempo y añade unos {} min.",
+        "week": "Elegiste {}, pero ya has trabajado bastante esta zona en los últimos 7 días, por eso es más corta.",
+        "sideDelts": "Enfoque en el hombro lateral: con esta selección no hay ejercicio adecuado para la parte frontal.",
+        "carry": "El abdomen trabaja al mantener el tronco erguido mientras llevas peso."
+      },
+      "save": "Guardar en mis sesiones",
+      "saved": "Guardada en tus sesiones",
+      "blank": "Crear una sesión vacía",
+      "full": "Puedes guardar hasta {} sesiones. Borra una primero.",
+      "restOwn": "Cada ejercicio tiene su propio descanso. Elige uno para usarlo en todos los ejercicios principales.",
+      "programs": "Programas por objetivo",
+      "own": "Tus programas en curso",
+      "favorites": "Mis favoritos",
+      "noFavorites": "Aún no tienes favoritos. Toca el corazón en la página de un ejercicio y aparecerá aquí.",
+      "noMatch": "No hay ejercicios para «{}».",
+      "plan": {
+        "title": "Crea tu plan semanal",
+        "body": "Elige tu objetivo y tus días, y prepararemos cada día de entrenamiento para ti.",
+        "go": "Crear mi plan"
+      },
+      "single": {
+        "line": "{} · {} series · unos {} min",
+        "why": "Con el equipo que elegiste encaja un ejercicio."
+      }
+    },
     "ex": {
+      "needs": "Necesitas: {}",
       "try": "Probar este ejercicio",
       "how": "Cómo se hace",
       "cue": "Consejo del coach",
@@ -1646,6 +1858,17 @@
       "cameraHelp": "¿Cómo funciona la cámara?",
       "cameraMoves": "Ejercicios que sigue la cámara",
       "tooHard": "Me cuesta demasiado",
+      "easeTo": "Seguir con {}",
+      "easePick": "Elegir menos peso",
+      "easeReps": "Menos repeticiones: {}",
+      "easeTime": "Menos tiempo: {}",
+      "easeMove": "Ejercicio más fácil: {}",
+      "uncounted": "La cámara no pudo contar",
+      "didReps": "Hice {} rep.",
+      "didReps1": "Hice {} rep.",
+      "srcCamera": "Contado por la cámara",
+      "srcSelf": "Anotado a mano",
+      "srcCorrected": "Contado por la cámara, corregido por ti",
       "pacedUser": "tempo guía · toca Hecho al terminar",
       "targetMet": "Objetivo cumplido · sigue si quieres",
       "lastTime": "Última vez: {}",
@@ -1715,7 +1938,8 @@
         "record": "Récord de hoy",
         "records": "Récords de hoy",
         "better": "Mejor que la última vez"
-      }
+      },
+      "resumeKeptBody": "Dónde lo dejaste se guarda solo en este dispositivo y solo por hoy; puedes continuar desde la pantalla Body."
     },
     "effort": {
       "easy": "Fácil",
@@ -1725,7 +1949,9 @@
     "effortResult": {
       "easy": "Tu próxima sesión será un poco más exigente.",
       "right": "Mantendremos la misma intensidad.",
-      "hard": "Tu próxima sesión será un poco más ligera."
+      "hard": "Tu próxima sesión será un poco más ligera.",
+      "program": "El objetivo sube poco a poco en los ejercicios que completas.",
+      "programHard": "Como te costó, esta vez no subimos tus objetivos."
     },
     "onb": {
       "meetTitle": "Conoce a tu coach",
@@ -2679,7 +2905,13 @@
       "totalOf": "{} en total",
       "stopIn": "Punto de control en {} semanas",
       "stopInOne": "Punto de control la próxima semana",
-      "path": "Semanas"
+      "path": "Semanas",
+      "towel": {
+        "needs": "Esta sesión necesita una toalla: {}.",
+        "none": "No tengo toalla",
+        "without": "Se han quitado los ejercicios con toalla.",
+        "have": "Tengo una toalla"
+      }
     },
     "check": {
       "baselineTitle": "Prueba inicial",
@@ -2879,6 +3111,8 @@
         "deload": "Semana de recuperación: algo más ligera, los mismos ejercicios.",
         "adaptiveDeload": "Las últimas sesiones te costaron, así que esta semana hemos bajado la carga.",
         "comeback": "Has descansado {} días; esta sesión es más ligera para que vuelvas poco a poco.",
+        "comebackMoves": "Los ejercicios que llevas tiempo sin hacer son hoy más suaves: {}.",
+        "otherWork": "En los últimos 7 días has entrenado por tu cuenta. Hoy hay menos para: {}.",
         "lowEnergy": "Poca energía: menos series y una sesión más corta. No afecta a tu progreso.",
         "slotSkipped": "No había una opción adecuada para {} ejercicio(s), así que no hemos forzado ninguno.",
         "goalsTrimmed": "Hoy no hubo tiempo para este objetivo: {}. Lo trabajarás otros días de esta semana.",
@@ -2931,6 +3165,23 @@
       "instead": "O sigue con otro ejercicio"
     },
     "load": {
+      "each": "por mancuerna",
+      "one": "una mancuerna",
+      "withBar": "con barra",
+      "nextSet": "Siguiente serie: {}",
+      "count1": "1 mancuerna",
+      "count2": "2 mancuernas",
+      "kindOne": "Una mancuerna",
+      "kindPair": "Un par",
+      "kindAdjust": "Ajustables",
+      "adjFrom": "Mínimo",
+      "adjTo": "Máximo",
+      "adjStep": "¿De cuánto en cuánto sube?",
+      "guideTitle": "¿Es tu primera vez?",
+      "guide1": "Empieza con poco peso, uno que levantes sin esfuerzo.",
+      "guide2": "Al llegar al objetivo deberías poder hacer 2 o 3 más.",
+      "guide3": "¿Muy fácil? Sube en la siguiente serie. ¿Muy difícil? Baja.",
+      "firstHint": "Primera vez: empieza con poco peso",
       "heavier": "Hoy prueba con el siguiente peso",
       "lighter": "Hoy usa un poco menos de peso",
       "add": "Elegir peso",
@@ -2938,13 +3189,68 @@
       "dumbbell": "Peso de una mancuerna. Si usas dos, escribe el de una, no la suma.",
       "barbell": "Peso total, con la barra.",
       "tryKg": "Hoy prueba con {}",
+      "tipKg": "Si quieres, prueba {}",
+      "tipReps": "Si quieres, prueba {} repeticiones",
       "ownAsk": "¿Qué mancuernas tienes?",
-      "ownWhy": "Así podemos decirte a qué peso pasar.",
+      "ownWhy": "Las usamos cuando eliges un peso y cuando te sugerimos uno.",
       "ownTitle": "Tus mancuernas",
-      "ownSub": "Peso de una mancuerna. Si son ajustables, elige los pesos que puedes montar.",
+      "ownSub": "Escribe el peso de una mancuerna.",
       "ownOther": "Otro peso",
       "ownAdd": "Añadir",
       "ownSkip": "No lo sé, lo añado luego"
+    },
+    "trial": {
+      "title": "Encuentra tus pesos iniciales",
+      "sub": "Aún no hay ningún peso anotado. Tras el calentamiento, una serie de prueba corta te ayuda a encontrarlo. Son 1-3 minutos por ejercicio.",
+      "subCold": "Aún no hay ningún peso anotado. Calienta un poco y una serie de prueba corta te ayudará a encontrarlo. Son 1-3 minutos por ejercicio.",
+      "add": "Añadir la prueba",
+      "own": "Lo elijo yo",
+      "added": "Prueba añadida",
+      "addedSub": "Empieza tras el calentamiento. Puedes saltártela en ese momento.",
+      "addedSubCold": "Va al principio de la sesión. Calienta un poco antes de empezar.",
+      "remove": "Quitar la prueba",
+      "skip": "Saltar la prueba",
+      "step": "Prueba {} de {}",
+      "set": "Serie de prueba",
+      "last": "Última prueba",
+      "before": "Antes de la parte principal",
+      "startHint": "Empieza con poco, puedes cambiarlo",
+      "heavyHint": "Más de lo recomendado, para si cuesta",
+      "pickHint": "Elige una mancuerna ligera, unos {}",
+      "ask": "¿Cuántas repeticiones más podrías haber hecho?",
+      "reps": "rep. más",
+      "failed": "No pude terminar",
+      "unsure": "No lo tengo claro",
+      "today": "Tu peso de hoy · {}",
+      "fits": "Este peso te va bien",
+      "fitsSub": "Has llegado al objetivo y aún te quedaba algo. Empieza hoy con este.",
+      "light": "Ha sido un poco ligero",
+      "lightTry": "Puedes empezar con él o probar una vez con un poco más.",
+      "lightGap": "Tu siguiente mancuerna es un salto grande por ahora. Empieza con esta y sube cuando ganes fuerza.",
+      "lightStay": "Empieza hoy con este. Si sigue siendo fácil, puedes subir entre series.",
+      "heavy": "Ha sido un poco pesado",
+      "heavySub": "Es mejor empezar con una mancuerna más ligera.",
+      "heavyPick": "Si tienes una mancuerna más ligera, elígela abajo.",
+      "tooHeavy": "Tus mancuernas pueden pesar mucho para la prueba",
+      "tooHeavySub": "En este ejercicio recomendamos empezar la prueba con {} como máximo. Tu mancuerna más ligera es de {}.",
+      "addLighter": "Añadir un peso más ligero",
+      "pickOwn": "Elijo el peso yo",
+      "lightest": "Incluso tu mancuerna más ligera pesa",
+      "lightestSub": "No pasa nada. Hoy haz menos repeticiones o elige un ejercicio más fácil.",
+      "unsureTitle": "No pasa nada",
+      "unsureSub": "Empieza con este peso. Puedes cambiarlo tras la primera serie.",
+      "retry": "Probar {} una vez",
+      "review": "Tus pesos de hoy",
+      "reviewSub": "Toca un peso para cambiarlo.",
+      "found": "Encontrado en la prueba",
+      "replaced": "La prueba te cansó como una serie de trabajo. Por eso hoy, en vez de {}, harás {} series.",
+      "restore": "Hacer {} series",
+      "start": "Empezar el entrenamiento",
+      "find": "Encontrarlo con una prueba",
+      "again": "Volver a evaluar",
+      "reference": "Tu prueba inicial: {}",
+      "voiceStart": "Serie de prueba. {}",
+      "voiceReady": "Tus pesos están listos. Toca para empezar."
     },
     "screen": {
       "title": "Control de salud rápido",

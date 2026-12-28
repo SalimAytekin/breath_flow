@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/calendar.dart';
 import '../../../core/storage/device_only_store.dart';
+import '../../../evenly/access/body_v2_access.dart';
 import '../../../evenly/access/free_tier.dart';
 import '../../../evenly/today/quick_breaks.dart';
 
@@ -14,10 +15,14 @@ import '../domain/checkpoint.dart';
 import '../domain/custom_session.dart';
 import '../domain/energy.dart';
 import '../domain/body_models.dart';
+import '../domain/home_weights.dart';
 import '../domain/journey.dart';
 import '../domain/journey_v2/engine.dart';
 import '../domain/journey_v2/performance.dart';
+import '../domain/merged_exercises.dart';
 import '../domain/session_builder.dart';
+import '../domain/session_maker.dart' show HomeSupport, MakerMode;
+import '../domain/start_trial.dart';
 import '../domain/set_tracking.dart' show maxLoadKg, minLoadKg;
 import '../domain/strength.dart' show trimLogs;
 
@@ -57,6 +62,24 @@ class BodyProfile extends ChangeNotifier {
   /// Evdeki dambılların kilosu (tek dambıl), küçükten büyüğe. null: daha sorulmadı;
   /// boş: soruldu, söylemedi.
   List<double>? dumbbells;
+
+  /// Dambılı tek mi (1) çift mi (2); null: söylemedi.
+  int? dumbbellCount;
+
+  /// Ayarlanabilir dambılın aralığı; [dumbbells] listesi buradan kurulur.
+  DumbbellRange? dumbbellRange;
+
+  /// Evde var dediği destekler (havlu, kaymayan masa, bant bağlantısı); söylenmeyen varsayılmaz.
+  Set<HomeSupport> supports = const {};
+
+  /// Sorulup "yok" denen destekler. İki listede de olmayan destek henüz bilinmiyor.
+  Set<HomeSupport> noSupports = const {};
+
+  /// Önizlemede seçilen, henüz yapılmamış ağırlıklar (hareket kimliği → seçim).
+  Map<String, PlannedLoad> plannedLoads = const {};
+
+  /// Başlangıç ağırlığı denemeleri (hareket kimliği → kayıt); atlananlar da durur.
+  Map<String, StartTrial> startTrials = const {};
   Set<MovementPreference> preferences = {};
   bool onboardingDone = false;
   bool voiceGuide = true;
@@ -116,7 +139,7 @@ class BodyProfile extends ChangeNotifier {
   }
 
   BuildContextData buildContext({int intensityStep = 0}) =>
-      BuildContextData(preferences: preferences, equipment: equipment, intensityStep: intensityStep);
+      BuildContextData(preferences: preferences, equipment: equipment, intensityStep: intensityStep, noTowel: noSupports.contains(HomeSupport.towel));
 
   Future<void> _load() async {
     String? raw;
@@ -176,6 +199,22 @@ class BodyProfile extends ChangeNotifier {
         .toSet();
     final db = j['dumbbells'];
     dumbbells = db is List ? _cleanLoads(db.whereType<num>().map((e) => e.toDouble())) : null;
+    dumbbellCount = j['dumbbellCount'] == 1 || j['dumbbellCount'] == 2 ? j['dumbbellCount'] as int : null;
+    dumbbellRange = DumbbellRange.fromJson(j['dumbbellRange']);
+    supports = {if (j['supports'] case final List l) ...l.map(HomeSupport.parse).nonNulls};
+    noSupports = {if (j['noSupports'] case final List l) ...l.map(HomeSupport.parse).nonNulls};
+    final loads = j['loads'];
+    plannedLoads = {
+      if (loads is Map)
+        for (final e in loads.entries)
+          if (PlannedLoad.fromJson(e.value) case final p?) '${e.key}': p,
+    };
+    final trials = j['trials'];
+    startTrials = {
+      if (trials is Map)
+        for (final e in trials.entries)
+          if (StartTrial.fromJson(e.value) case final t?) '${e.key}': t,
+    };
     preferences = (j['preferences'] as List? ?? [])
         .map((e) => _byName(MovementPreference.values, e as String, MovementPreference.noJumping))
         .toSet();
@@ -196,6 +235,47 @@ class BodyProfile extends ChangeNotifier {
     if (dumbbells!.isNotEmpty) equipment = {...equipment.where((e) => e != Equipment.none), Equipment.dumbbell};
     await save();
   }
+
+  /// Dambılın türü: tek ya da çift, ayarlanabiliyorsa aralığı. Kiloları [setDumbbells] yazar.
+  Future<void> setDumbbellKind({int? count, DumbbellRange? range}) async {
+    dumbbellCount = count;
+    dumbbellRange = range;
+    await save();
+  }
+
+  /// [asked]: bu cevapta sorulanlar; işaretlenmeyen "yok" sayılır, sorulmayanın bilgisi değişmez.
+  Future<void> setSupports(Set<HomeSupport> v, {Set<HomeSupport> asked = const {}}) async {
+    supports = {...v};
+    noSupports = {...noSupports, ...asked}.difference(v);
+    await save();
+  }
+
+  /// Önizlemede bir hareket için seçilen ağırlık; bütün akışlarda geçerlidir.
+  Future<void> planLoad(String exerciseId, double kg, {int? dumbbells}) async {
+    plannedLoads = PlannedLoad.trimmed({
+      ...plannedLoads,
+      exerciseId: PlannedLoad(kg.clamp(minLoadKg, maxLoadKg).toDouble(), dumbbells: dumbbells, at: DateTime.now()),
+    });
+    await save();
+  }
+
+  /// Deneme bu hareketlerde önerildi: yapılsa da atlansa da bir daha kendiliğinden önerilmez.
+  Future<void> askedTrials(Iterable<String> exerciseIds) async {
+    final now = DateTime.now(), fresh = {for (final id in exerciseIds) if (!startTrials.containsKey(id)) id: StartTrial(at: now)};
+    if (fresh.isEmpty) return;
+    startTrials = {...startTrials, ...fresh};
+    await save();
+  }
+
+  /// Denemenin sonucu: başlangıç referansı ve bugünkü ağırlık. Hareket kaydına yazılmaz.
+  Future<void> saveTrial(String exerciseId, StartTrial t, {int? dumbbells}) async {
+    startTrials = {...startTrials, exerciseId: t};
+    t.kg == null ? await save() : await planLoad(exerciseId, t.kg!, dumbbells: dumbbells);
+  }
+
+  /// Hareketin bugünkü ağırlığı (bkz. [workingLoad]). [suggested]: kişisel planın önerisi.
+  WorkingLoad loadFor(Exercise e, {ExerciseLog? last, double? suggested}) =>
+      workingLoad(e, planned: plannedLoads[e.id], last: last, suggested: suggested, owned: dumbbellCount);
 
   /// Listesi olan kişi antrenmanda yeni bir ağırlık kullandıysa listeye eklenir.
   Future<void> learnDumbbells(Iterable<double> used) async {
@@ -221,6 +301,12 @@ class BodyProfile extends ChangeNotifier {
         if (trainingDays.isNotEmpty) 'trainingDays': trainingDays,
         'equipment': equipment.map((e) => e.name).toList(),
         if (dumbbells != null) 'dumbbells': dumbbells,
+        if (dumbbellCount != null) 'dumbbellCount': dumbbellCount,
+        if (dumbbellRange != null) 'dumbbellRange': dumbbellRange!.toJson(),
+        if (supports.isNotEmpty) 'supports': [for (final s in supports) s.name],
+        if (noSupports.isNotEmpty) 'noSupports': [for (final s in noSupports) s.name],
+        if (plannedLoads.isNotEmpty) 'loads': {for (final e in plannedLoads.entries) e.key: e.value.toJson()},
+        if (startTrials.isNotEmpty) 'trials': {for (final e in startTrials.entries) e.key: e.value.toJson()},
         'preferences': preferences.map((e) => e.name).toList(),
         'done': onboardingDone,
         'voice': voiceGuide,
@@ -500,6 +586,9 @@ class SessionRecord {
   /// Nefes seansında egzersizin kimliği: ad, seçili dilde buradan yazılır.
   final String? ref;
 
+  /// Seans kurucuyla hazırlandıysa modu (K-52).
+  final MakerMode? make;
+
   const SessionRecord({
     required this.at,
     required this.title,
@@ -514,6 +603,7 @@ class SessionRecord {
     this.kcalOpen = false,
     this.kind = kindBody,
     this.ref,
+    this.make,
   });
 
   Map<String, dynamic> toJson() => {
@@ -530,6 +620,7 @@ class SessionRecord {
         if (kcalOpen) 'kcalOpen': true,
         if (kind != kindBody) 'kind': kind,
         if (ref != null) 'ref': ref,
+        if (make != null) 'make': make!.name,
       };
 
   /// Okunamayan tek kayıt atlanır (null); kalan geçmişi düşürmez.
@@ -555,6 +646,7 @@ class SessionRecord {
         kcalOpen: j['kcalOpen'] == true,
         kind: j['kind'] as String? ?? kindBody,
         ref: j['ref'] as String?,
+        make: MakerMode.parse(j['make']),
       );
 }
 
@@ -710,7 +802,8 @@ class BodyProgress extends ChangeNotifier {
   /// Sıradaki seansın kalori tahmini ücretsiz mi: ilk [FreeTier.kcalFreeSessions]
   /// tamamlanmış hareket seansı.
   bool get kcalFreeForNext =>
-      FreeTier.kcalBasicFree || history.where((x) => x.full && x.kcalOpen && !x.isMind).length < FreeTier.kcalFreeSessions;
+      FreeTier.kcalBasicFree ||
+      history.where((x) => x.full && x.kcalOpen && !x.isMind && BodyV2Access.spends(made: x.make != null)).length < FreeTier.kcalFreeSessions;
 
   CustomSession? customSession(String id) {
     for (final c in customSessions) {
@@ -773,7 +866,7 @@ class BodyProgress extends ChangeNotifier {
         prefsHasScreening = j.containsKey('screening');
         legacySensitive = prefsHasScreening || exerciseLog.any((l) => l.discomfort);
       }
-      final dev = await DeviceOnlyStore.readJson(sensitiveFile);
+      final dev = withCurrentIds(await DeviceOnlyStore.readJson(sensitiveFile));
       if (dev is Map) {
         // prefs'teki değer (varsa) daha yenidir: depo yazılamadığında oraya düşülür.
         if (!prefsHasScreening) screening = dev['screening'] as String?;
@@ -795,7 +888,8 @@ class BodyProgress extends ChangeNotifier {
     if ((legacySensitive || firstTier) && persist) await _save();
   }
 
-  void _apply(Map<String, dynamic> j) {
+  void _apply(Map<String, dynamic> saved) {
+    final j = withCurrentIds(saved);
     history
       ..clear()
       ..addAll((j['history'] as List? ?? []).map(SessionRecord.tryJson).whereType<SessionRecord>());
@@ -928,6 +1022,15 @@ class BodyProgress extends ChangeNotifier {
     return null;
   }
 
+  /// Bu harekette ağırlığı da tekrarı da bilinen gerçek bir sonuç var mı.
+  bool hasLoadHistory(String exerciseId) => exerciseLog.any(
+    (l) =>
+        l.exerciseId == exerciseId &&
+        !l.skipped &&
+        !l.discomfort &&
+        (l.sets.isEmpty ? l.loadKg != null && l.setsDone > 0 : l.sets.any((s) => s.kg != null && s.verified)),
+  );
+
   /// Daha önce kullanılan ağırlıklar, en son kullanılan önce (hızlı seçim için).
   List<double> recentLoads({int limit = 6, required bool Function(String exerciseId) where}) {
     final out = <double>{};
@@ -949,7 +1052,8 @@ class BodyProgress extends ChangeNotifier {
   bool get hasDiscomfort => exerciseLog.any((l) => l.discomfort);
 
   /// Aynı hesabın kasadaki ağrı işaretlerini ve sağlık sonucunu geri koyar.
-  Future<void> addSensitive(Map<String, dynamic> j) async {
+  Future<void> addSensitive(Map<String, dynamic> saved) async {
+    final j = withCurrentIds(saved);
     screening ??= j['screening'] as String?;
     for (final e in (j['discomfort'] as List? ?? const []).whereType<Map>()) {
       final l = ExerciseLog.fromJson(Map<String, dynamic>.from(e));
@@ -1000,14 +1104,24 @@ class BodyProgress extends ChangeNotifier {
             effort: switch (r.effort) { Effort.easy => ItemEffort.easy, Effort.hard => ItemEffort.hard, Effort.right => ItemEffort.right, null => null },
           ),
       ],
-      // Kendi seansları ve hazır programlar yolculuğun hesabını değiştirmez.
+      // Kendi seansları ve hazır programlar yalnız hareketin hedefini etkiler ([JourneyHistory.elsewhere]).
       log: [for (final l in exerciseLog) if (!l.offPlan && inJourney(l.at)) shift == 0 ? l : l.copyWith(index: (l.index + shift).clamp(0, 1 << 20))],
       prefs: exercisePrefs,
+      elsewhere: _elsewhere(),
+      sharedLoad: SharedLoad.on,
       checkpoints: journeyCheckpoints,
       startedAt: journeyAt,
       screening: screening,
       v1IntensityStep: intensityFor(journeyId),
     );
+  }
+
+  Map<String, List<ExerciseLog>> _elsewhere() {
+    final out = <String, List<ExerciseLog>>{};
+    for (final l in exerciseLog) {
+      if (l.offPlan) (out[l.exerciseId] ??= []).add(l);
+    }
+    return out;
   }
 
   int completedFor(String programId) => completed[programId] ?? 0;
@@ -1102,6 +1216,7 @@ class BodyProgress extends ChangeNotifier {
       full: r.full,
       kcalOpen: r.kcalOpen || old.kcalOpen,
       ref: r.ref,
+      make: r.make ?? old.make,
     );
     history.insert(0, merged);
     await _afterRecord(merged);
@@ -1156,6 +1271,7 @@ class BodyProgress extends ChangeNotifier {
       kcalOpen: r.kcalOpen,
       kind: r.kind,
       ref: r.ref,
+      make: r.make,
     );
     if (r.programId != null) applyEffort(r.programId!, effort);
     await _save();

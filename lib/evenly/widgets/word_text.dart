@@ -8,6 +8,19 @@ class WordText extends Text {
   const WordText(super.data, {super.key, super.style, super.textAlign, super.maxLines, super.overflow});
   const WordText.rich(super.textSpan, {super.key, super.style, super.textAlign}) : super.rich();
 
+  /// En uzun kelime, izin verilen kadar küçülünce bu genişliğe sığar mı.
+  static bool fits(BuildContext context, String text, TextStyle style, double width) {
+    final base = MediaQuery.textScalerOf(context).scale(16) / 16, least = _RenderWords._smallest;
+    final p = TextPainter(
+      text: TextSpan(text: text, style: DefaultTextStyle.of(context).style.merge(style)),
+      textDirection: Directionality.of(context),
+      textScaler: TextScaler.linear(base < least ? base : least),
+    )..layout();
+    final word = p.minIntrinsicWidth;
+    p.dispose();
+    return word <= width;
+  }
+
   @override
   Widget build(BuildContext context) {
     final built = super.build(context);

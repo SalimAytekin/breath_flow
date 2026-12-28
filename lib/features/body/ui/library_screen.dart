@@ -12,9 +12,11 @@ import '../../../evenly/widgets/ev_sheet.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
 import '../domain/body_models.dart';
+import '../domain/body_regions.dart';
 import '../domain/library_search.dart';
 import 'body_common.dart';
 import 'body_labels.dart';
+import 'make_session_data.dart' show BodyRegionUi;
 
 /// Tüm hareket kütüphanesi: arama, kategori, hedef ve ekipman filtreleri.
 class LibraryScreen extends StatefulWidget {
@@ -27,7 +29,10 @@ class LibraryScreen extends StatefulWidget {
 
   /// Body'deki arama girişinden açılınca klavye hazır gelir.
   final bool autofocusSearch;
-  const LibraryScreen({super.key, this.category, this.picked, this.maxPick = 15, this.autofocusSearch = false});
+
+  /// Favoriler açık gelir.
+  final bool favorites;
+  const LibraryScreen({super.key, this.category, this.picked, this.maxPick = 15, this.autofocusSearch = false, this.favorites = false});
 
   /// Seçme kipinde açar; vazgeçilirse null.
   static Future<List<String>?> pick(BuildContext context, {Set<String> already = const {}, int max = 15}) =>
@@ -47,6 +52,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   bool _cameraOnly = false;
   int? _level;
   String? _area;
+  late bool _onlyFavs = widget.favorites;
   String _q = '';
   final List<String> _sel = [];
   bool get _picking => widget.picked != null;
@@ -57,8 +63,8 @@ class _LibraryScreenState extends State<LibraryScreen> {
     _cat = widget.category;
   }
 
-  LibraryFilter get _filter =>
-      LibraryFilter(category: _cat, goal: _goal, area: _area, noEquipment: _noEquipment, gear: _gear, cameraOnly: _cameraOnly, level: _level);
+  LibraryFilter _filter(Set<String> favs) =>
+      LibraryFilter(only: _onlyFavs ? favs : null, category: _cat, goal: _goal, area: _area, noEquipment: _noEquipment, gear: _gear, cameraOnly: _cameraOnly, level: _level);
 
   /// "Filtreler" penceresinde seçili olanların sayısı.
   int get _extra => [_goal != null, _noEquipment || _gear != null, _cameraOnly, _level != null].where((on) => on).length;
@@ -66,6 +72,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   void _clear() {
     _cat = null;
     _area = null;
+    _onlyFavs = false;
     _clearExtra();
   }
 
@@ -95,7 +102,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 children: [Text(title, style: GlassType.strong(15)), const SizedBox(height: 8), Wrap(spacing: 8, runSpacing: 8, children: chips)],
               ),
             );
-            final count = searchLibrary(all, _filter, _q, lang, favorites: favs).length;
+            final count = searchLibrary(all, _filter(favs), _q, lang, favorites: _picking ? favs : const {}, regions: _regionNames).length;
             return Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -161,7 +168,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   Widget build(BuildContext context) {
     final lang = evLang(context);
     final room = widget.maxPick - (widget.picked?.length ?? 0) - _sel.length;
-    final favs = _picking ? context.watch<BodyProgress>().favorites.toSet() : const <String>{};
+    final favs = context.watch<BodyProgress>().favorites.toSet(), first = _picking ? favs : const <String>{};
     return EvPage(
       title: _picking ? 'ev.custom.pickTitle'.tr() : (_cat?.label ?? 'ev.lib.title'.tr()),
       bottom:
@@ -174,9 +181,9 @@ class _LibraryScreenState extends State<LibraryScreen> {
               ),
       child: ContentGate(
         builder: (content) {
-          final filter = _filter;
-          final list = searchLibrary(content.exerciseList, filter, _q, lang, favorites: favs);
-          final hidden = hiddenByFilters(content.exerciseList, filter, _q, lang);
+          final filter = _filter(favs);
+          final list = searchLibrary(content.exerciseList, filter, _q, lang, favorites: first, regions: _regionNames);
+          final hidden = hiddenByFilters(content.exerciseList, filter, _q, lang, regions: _regionNames);
           return CustomScrollView(
             slivers: [
               SliverToBoxAdapter(
@@ -201,6 +208,12 @@ class _LibraryScreenState extends State<LibraryScreen> {
                     icon: Icons.tune_rounded,
                     selected: _extra > 0,
                     onTap: () => _openFilters(content.exerciseList, lang, favs),
+                  ),
+                  EvChip(
+                    'ev.make.favorites'.tr(),
+                    icon: _onlyFavs ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                    selected: _onlyFavs,
+                    onTap: () => setState(() => _onlyFavs = !_onlyFavs),
                   ),
                   EvChip('ev.common.all'.tr(), selected: _cat == null, onTap: () => setState(() => _cat = null)),
                   for (final c in ExerciseCategory.values.where((c) => c != ExerciseCategory.breathing))
@@ -237,7 +250,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 SliverToBoxAdapter(
                   child: Padding(
                     padding: const EdgeInsets.all(40),
-                    child: Text('ev.lib.empty'.tr(), style: EvenlyText.caption, textAlign: TextAlign.center),
+                    child: Text(_emptyText(favs), style: EvenlyText.caption, textAlign: TextAlign.center),
                   ),
                 ),
               SliverPadding(
@@ -283,10 +296,21 @@ class _LibraryScreenState extends State<LibraryScreen> {
     );
   }
 
+  /// Bölge adıyla arama ("Omuz", "Sırt").
+  static Map<BodyRegion, String> get _regionNames => {for (final r in BodyRegion.values) r: r.label};
+
+  String _emptyText(Set<String> favs) =>
+      _onlyFavs && favs.isEmpty
+          ? 'ev.make.noFavorites'.tr()
+          : _q.trim().isNotEmpty && !_filter(favs).any
+          ? 'ev.make.noMatch'.tr(args: [_q.trim()])
+          : 'ev.lib.empty'.tr();
+
   /// Vücut bölgesi seçici: silüet görselli kutular, içerikte en çok geçen bölge önce.
   Widget _areaRow(List<Exercise> all) {
     final counts = <String, int>{};
-    for (final e in all) {
+    // Nefes egzersizleri Mind'da: burada karşılığı olmayan bölge kutusu çıkmaz.
+    for (final e in all.where((e) => !e.isBreathing)) {
       for (final a in e.areas) {
         counts[a] = (counts[a] ?? 0) + 1;
       }

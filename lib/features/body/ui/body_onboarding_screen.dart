@@ -19,6 +19,7 @@ import '../application/body_state.dart';
 import '../data/body_content.dart';
 import '../application/first_session.dart';
 import '../domain/body_models.dart';
+import '../domain/body_regions.dart' show HomeSupport;
 import '../domain/journey.dart';
 import '../domain/journey_v2/engine.dart' show JourneyUser;
 import 'reminder_widgets.dart' show refreshJourneyReminder;
@@ -43,7 +44,10 @@ class BodyOnboardingScreen extends StatefulWidget {
 
   /// Oturum açık (hesap var ama planı yok): "Hesabım var" gösterilmez.
   final bool signedIn;
-  const BodyOnboardingScreen({super.key, this.root = false, this.signedIn = false});
+
+  /// Bitince yalnız açıldığı ekrana dönülür: orada yarım kalan seçim sürer.
+  final bool returnAfter;
+  const BodyOnboardingScreen({super.key, this.root = false, this.signedIn = false, this.returnAfter = false});
 
   @override
   State<BodyOnboardingScreen> createState() => _BodyOnboardingScreenState();
@@ -361,7 +365,9 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Güvenlik kontrolü engelliyorsa antrenman düğmesi hiç çıkmaz.
-        if (blocked)
+        if (widget.returnAfter)
+          EvButton('ev.common.continue'.tr(), onPressed: ready ? () => _finish(startNow: false) : null)
+        else if (blocked)
           EvButton('ev.plan.open'.tr(), onPressed: ready ? () => _finish(startNow: false) : null)
         else if (_editing)
           EvButton('ev.onb.saveEdit'.tr(), onPressed: ready ? () => _finish(startNow: false) : null)
@@ -369,7 +375,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
           EvButton('ev.plan.start'.tr(), icon: Icons.play_arrow_rounded, onPressed: ready ? () => _finish(startNow: true) : null),
         const SizedBox(height: 4),
         EvTextButton('ev.plan.full'.tr(), onPressed: ready ? _openFullPlan : null),
-        if (!widget.root && !blocked && !_editing) EvTextButton('ev.onb.later'.tr(), onPressed: () => _finish(startNow: false)),
+        if (!widget.root && !widget.returnAfter && !blocked && !_editing) EvTextButton('ev.onb.later'.tr(), onPressed: () => _finish(startNow: false)),
       ],
     );
   }
@@ -665,6 +671,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
       preferences: Set.of(_prefs),
       weightKg: _metrics.touched.contains('weight') ? _metrics.weight?.toDouble() : p.weightKg,
       targetWeightKg: _metrics.touched.contains('target') ? _metrics.target?.toDouble() : p.targetWeightKg,
+      noTowel: p.noSupports.contains(HomeSupport.towel),
     );
   }
 }

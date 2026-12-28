@@ -12,7 +12,7 @@ Tek liste budur; öncelik sırasıyla. Son güncelleme: 25 Aralık 2026, dal `fe
 | 2 | **Sağlık kontrolü karar tablosu.** Sekiz soru, dokuz genel karar; ardından bütün girişlere tek ortak kontrol noktası | Fizyoterapist kararı | `docs/review/SAGLIK_KONTROLU_KARAR_TABLOSU.md` |
 | 3 | **Ağrı sonrası önerilen alternatiflerin klinik uygunluğu** (A3–A9) ve 12 "aynı hareket" grubunun onayı | Fizyoterapist kararı | `SAGLIK_KONTROLU_KARAR_TABLOSU.md` bölüm 4 |
 | 5 | **Egzersiz onayı.** 86 hareket onaysız. Onaylı 48 hareketin de metni değişti, yeniden okunmalı. Karşılama ve Premium "Fizyoterapist tarafından tasarlandı" diyor | Fizyoterapist | `EXERCISE_CONTENT_AUDIT_FINAL.md`, E2 |
-| 6 | **25 hareketin görselini yenilemek**; önce 6 kritik, sonra 19 orta. Promptlar hazır | Sen + Claude | `EXERCISE_IMAGE_FIXES_FINAL.md` |
+| 6 | **25 hareketin görselini yenilemek**; önce 6 kritik, sonra 19 orta. Promptlar hazır. 6 kritik hareketin yanlış kareleri uygulamada artık gösterilmiyor. **Eksik dosyalar:** `standing_bird_dog_b.webp` ve `dead_bug.webp` (çapraz kol ve bacak), `wall_plank.webp` ve `wall_plank_b.webp` (ön kollar duvarda; şu an hiç görseli yok), `side_plank.webp` (kalça yukarıda, dizler bükük), `standing_knee_drive_b.webp` (başlangıç: ayak geride, kollar yukarıda), `plank_b.webp` (isteğe bağlı). Dosya gelince adı `EvenlyAssets.wrongFrames` listesinden silinir | Sen + Claude | `EXERCISE_IMAGE_FIXES_FINAL.md` |
 | 7 | **Hukuki metinler ve rızalar** (25 madde) | Hukukçu + sen | `docs/legal/HESAPSIZ_KULLANIM_DEGISIKLIK_RAPORU.md` |
 | 7b | **Gizlilik metnine kamera ve gelişim fotoğrafı cümlesi.** Bugünkü metinde kamera hiç geçmiyor. Öneri: "Kamera koçunun görüntüsü yalnızca telefonunuzda işlenir, kaydedilmez. İsteğe bağlı gelişim fotoğrafları yalnızca telefonunuzda saklanır; hesabınıza, sunucularımıza ya da galerinize gönderilmez, uygulama silinince silinir." | Sen (hukukçuyla) | `assets/legal`, `docs/legal` |
 | 8 | **Analytics ve reklam izni, dönüşüm ölçümü** | Senin kararın | `docs/analytics/REKLAM_VE_DONUSUM_INCELEMESI.md` |
@@ -155,6 +155,11 @@ Hiçbiri uygulanmadı.
 | O17 | İkisi | Planı düzenle (gün ya da süre) | Hafta ve sonuçlar kalır; yalnız ana hedef değişirse baştan başlar |
 
 ## Tamamlananlar
+
+**27 Aralık 2026**
+- [x] Ağırlık ve performans kaydı: tek, çift ve ayarlanabilir dambıl; ağırlık önizlemede ve dinlenmede seçilir, üç akışta ortaktır; kamera sayamadıysa hedef yapılmış sayılmaz, kişi onaylar; "zor geldi" önce ağırlığı, sonra tekrarı azaltır
+- [x] Başlangıç ağırlıklarını bul: ağırlık geçmişi olmayan en çok iki dambıllı harekette, ısınmadan sonra isteğe bağlı deneme; her hareket için bir kez önerilir, ağırlık penceresinden yeniden açılır, kayda ve rekora girmez
+- [x] Başlangıç denemesinin referans kiloları ve artış sınırları fizyoterapist tarafından belirlendi (`TrialRules`)
 
 **25 Aralık 2026**
 - [x] İlerleme'nin ilk açılışı: kişi neleri takip edeceğini örneklerle görür; kilosunu yazmaya ve ilk fotoğrafına antrenmandan önce başlayabilir

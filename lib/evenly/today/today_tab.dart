@@ -11,6 +11,7 @@ import '../../features/body/ui/body_labels.dart';
 import '../../features/body/ui/checkpoint_screen.dart';
 import '../../features/body/ui/coach_message_widgets.dart';
 import '../../features/body/ui/journey_widgets.dart';
+import '../access/body_v2_access.dart';
 import '../glass/evenly_glass.dart';
 import '../../features/body/domain/checkpoint.dart' show testsFor;
 import '../../features/body/domain/coach_messages.dart' show CoachMessages;
@@ -66,7 +67,9 @@ class _TodayTabState extends State<TodayTab> {
               final profile = context.watch<BodyProfile>();
               final progress = context.watch<BodyProgress>();
               final active = progress.activeProgramId == null ? null : content.program(progress.activeProgramId!);
-              final rec = profile.onboardingDone && active == null
+              // Yeni Body'de hazır program önerilmez: haftalık planı olmayan kişi kuruluma girer (K-53).
+              final v2 = BodyV2Access.on, setup = v2 && profile.onboardingDone && !progress.onJourney;
+              final rec = !v2 && profile.onboardingDone && active == null
                   ? content.recommend(goals: profile.goals, experience: profile.experience, minutes: profile.minutes, equipment: profile.equipment)
                   : null;
               final due = profile.onboardingDone && progress.onJourney ? dueCheckpointWeek(context) : null;
@@ -77,7 +80,8 @@ class _TodayTabState extends State<TodayTab> {
                   if (mounted) ResumeTodayCard._settle(this.context);
                 });
               }
-              final resume = profile.onboardingDone ? ResumeStore.instance.runFor(content.exercises, now) : null;
+              final kept = profile.onboardingDone ? ResumeStore.instance.runFor(content.exercises, now) : null;
+              final resume = kept != null && kept.point.onToday ? kept : null;
               final restDay = profile.onboardingDone && !profile.weekdays.contains(now.weekday);
               final main = resolveToday(TodayInputs(
                 onboardingDone: profile.onboardingDone,
@@ -91,14 +95,19 @@ class _TodayTabState extends State<TodayTab> {
                 restDay: restDay,
                 missedThisWeek: missedThisWeek(progress, profile.weekdays, now),
                 hasActiveProgram: active != null,
-                hasSuggestion: rec != null,
+                hasSuggestion: rec != null || setup,
               ));
-              final pick = QuickBreaks.pick(
-                hour: now.hour,
-                posture: profile.goals.contains(Goal.posture),
-                trainedToday: progress.weekDays(now)[now.weekday - 1],
-                restDay: restDay,
-              );
+              final posture = profile.goals.contains(Goal.posture), trained = progress.weekDays(now)[now.weekday - 1];
+              final pick =
+                  v2
+                      ? QuickBreaks.pickFour(
+                        hour: now.hour,
+                        posture: posture,
+                        trainedToday: trained,
+                        restDay: restDay,
+                        deskDone: progress.history.any((r) => r.programId == 'desk_break' && DateUtils.isSameDay(r.at, now)),
+                      )
+                      : QuickBreaks.pick(hour: now.hour, posture: posture, trainedToday: trained, restDay: restDay);
               final quick = [for (final id in pick.ids) content.program(id)].whereType<Program>().toList();
               Widget page(Widget child, {double top = 0}) =>
                   Padding(padding: EdgeInsets.fromLTRB(GlassSpace.page, top, GlassSpace.page, 0), child: child);
@@ -123,6 +132,12 @@ class _TodayTabState extends State<TodayTab> {
                   if (progress.onJourney && !onboarding) page(_CoachLine(main: main)),
                   // Ek program yolculukla birlikteyse ikinci büyük kart değil, kısa satır.
                   if (progress.onJourney && active != null) page(TodayExtraProgram(program: active), top: GlassSpace.block),
+                  // Programı olan ama haftalık planı olmayan kişi de kuruluma buradan girer.
+                  if (setup && active != null)
+                    page(
+                      GlassButton('ev.make.plan.title'.tr(), kind: GlassButtonKind.quiet, icon: Icons.event_available_rounded, onPressed: () => openBodyOnboarding(context)),
+                      top: 10,
+                    ),
                   GlassSection('ev.today.quick'.tr(), subtitle: pick.reasonKey.tr()),
                   SingleChildScrollView(
                     scrollDirection: Axis.horizontal,
@@ -192,7 +207,7 @@ class _TodayTabState extends State<TodayTab> {
       case TodayMain.program:
         return TodayProgramCard(program: active!);
       case TodayMain.suggested:
-        return TodaySuggestedCard(program: rec!);
+        return rec == null ? TodayMeetCard(plan: true, onTap: () => openBodyOnboarding(context)) : TodaySuggestedCard(program: rec);
       case TodayMain.none:
         return const SizedBox.shrink();
     }
@@ -223,7 +238,7 @@ class ResumeTodayCard extends StatelessWidget {
     if (!context.mounted) return;
     // İlk bölüm henüz geçmişe yazılmadıysa (uygulama kapanmıştı) önce yazılır.
     await _settle(context, force: true);
-    nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: p.session, lowEnergy: p.lowEnergy, reported: p.discomfortIds)));
+    nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: p.session, made: p.made, rules: p.rules, lowEnergy: p.lowEnergy, reported: p.discomfortIds)));
   }
 
   /// Devam edilmeyecek yarım kaydı geçmişe yazar (bkz. [ResumeStore.settle]).

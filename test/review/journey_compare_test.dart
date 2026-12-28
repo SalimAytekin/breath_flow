@@ -63,10 +63,12 @@ bool moreVolume(JourneySession worse, JourneySession better) {
     final p = i < w.length ? w[i] : null, q = i < b.length ? b[i] : null;
     if (p != null && q != null) {
       final up = q.exercise.id == p.exercise.id ? q.dosage.style.index > p.dosage.style.index : q.exercise.level > p.exercise.level;
-      if (up) continue;
+      // Kolay diyenin tekrarı arttı, süre dolduğu için bir seti kesildi: işi azalmış sayılmaz.
+      final trimmed = q.exercise.id == p.exercise.id && q.dosage.amount > p.dosage.amount && q.sets < p.sets;
+      if (up || trimmed) continue;
     }
-    vw += p == null ? 0 : p.sets * p.dosage.amount;
-    vb += q == null ? 0 : q.sets * q.dosage.amount;
+    vw += p == null ? 0 : workOf(p);
+    vb += q == null ? 0 : workOf(q);
   }
   return vw > vb;
 }

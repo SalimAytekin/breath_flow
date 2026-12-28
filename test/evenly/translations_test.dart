@@ -16,6 +16,7 @@ import 'package:breathe_flow/features/body/domain/journey_v2/volume.dart';
 import 'package:breathe_flow/features/coach/application/coach_catalog.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
+import 'package:breathe_flow/features/body/domain/session_maker.dart';
 import 'package:breathe_flow/features/coach/application/coach_history.dart';
 import 'package:breathe_flow/features/coach/engine/movement_analyzer.dart';
 import 'package:breathe_flow/features/coach/engine/specs/specs.dart';
@@ -64,9 +65,21 @@ Set<String> _usedKeys() {
     'ev.camera.': CameraStatus.values.map((e) => e.name).toList(),
     'ev.coach.measures.': const ['reps', 'range', 'hold', 'movement', 'formBeta'],
     'ev.block.': BlockKind.values.map((e) => e.name).toList(),
+    for (final g in const ['mode', 'modeSub', 'head', 'sub']) 'ev.make.$g.': MakerMode.values.map((e) => e.name).toList(),
+    for (final g in const ['region', 'muscles', 'remove']) 'ev.make.$g.': BodyRegion.values.map((e) => e.name).toList(),
+    'ev.make.tempo.': Tempo.values.map((e) => e.name).toList(),
+    'ev.make.area.': StretchArea.values.map((e) => e.name).toList(),
+    'ev.make.support.': HomeSupport.values.map((e) => e.name).toList(),
+    for (final g in const ['use', 'useSub']) 'ev.make.$g.': GearUse.values.map((e) => e.name).toList(),
+    for (final g in const ['name', 'why', 'accept', 'note'])
+      'ev.make.part.$g.': ['triceps', 'biceps', 'hamstrings', 'shoulders', if (g == 'why') 'tricepsPress', if (g == 'accept') 'pushUp'],
+    'ev.plan.need.': const ['chair', 'door', 'wall', 'floor', 'towel'],
+    'ev.make.none.': MakerReason.values.map((e) => e.name).toList(),
+    // Bacak yoksa seans hiç kurulmaz; eksik not yalnız itiş ve çekiş içindir.
+    'ev.make.missing.': [BodyPart.push.name, BodyPart.pull.name],
     'ev.length.': SessionLength.values.map((e) => e.name).toList(),
     'ev.effort.': Effort.values.map((e) => e.name).toList(),
-    'ev.effortResult.': Effort.values.map((e) => e.name).toList(),
+    'ev.effortResult.': [...Effort.values.map((e) => e.name), 'program', 'programHard'],
     'ev.sex.': Sex.values.map((e) => e.name).toList(),
     'ev.journey.phase.': JourneyPhase.values.map((e) => e.name).toList(),
     'ev.journey.phaseDesc.': JourneyPhase.values.map((e) => e.name).toList(),
@@ -91,7 +104,7 @@ Set<String> _usedKeys() {
     'ev.swap.scope.': SwapScope.values.map((e) => e.name).toList(),
     'ev.screen.q.': ScreeningQ.values.map((e) => e.name).toList(),
     'ev.reminder.m.': [for (final id in ReminderText.ids) ...['$id.t', '$id.b']],
-    'ev.load.': ['heavier', 'lighter', 'tryKg'],
+    'ev.load.': ['heavier', 'lighter', 'tryKg', 'tipKg', 'tipReps'],
     'ev.style.': [...SlowPhase.values.map((e) => e.name), ...PausePoint.values.map((e) => e.name)],
     'ev.swap.why.': ['muscles', 'pattern'],
     'ev.muscleGroup.': volumeGroups,

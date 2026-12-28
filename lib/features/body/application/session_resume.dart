@@ -9,8 +9,10 @@ import '../../../core/storage/local_owner.dart';
 import '../domain/body_models.dart';
 import '../domain/energy.dart';
 import '../domain/journey_v2/performance.dart' show ExerciseLog;
+import '../domain/merged_exercises.dart';
 import '../domain/same_movement.dart';
 import '../domain/session_builder.dart';
+import '../domain/session_maker.dart' show MakeRequest;
 import 'body_state.dart';
 import 'session_player_controller.dart';
 
@@ -27,8 +29,9 @@ import 'session_player_controller.dart';
 /// - Ağrı/rahatsızlık işaretlenen hareket kalan listeden çıkarılır (yerine
 ///   alternatif seçildiyse alternatif listede zaten durur).
 /// - Kullanıcı her zaman "Baştan başla" diyebilir.
-/// - Devam yalnız kişinin planında teklif edilir ([ResumePoint.offered]): yolculuk ve
-///   Body'den başlattığı haftalık program. Yarım kalan kısa mola, tek seans ya da
+/// - Bugün'de devam yalnız kişinin planında teklif edilir ([ResumePoint.onToday]): yolculuk ve
+///   Body'den başlattığı haftalık program. Body'de hazırlanan seans yalnız orada sürer ve
+///   planın bekleyen seansının yerini almaz. Yarım kalan kısa mola, tek seans ya da
 ///   kendi kurduğu seans yalnız geçmişe yazılır (2026-12-26 kararı).
 ///
 /// Kayıt YALNIZ cihazda tutulur (sunucuya, yedeğe gitmez) ve gün bitince
@@ -79,12 +82,21 @@ class ResumePoint {
   /// kapandı). Geçmişe yazılınca buradan silinir ([ResumeStore.attachRecord]).
   final List<ExerciseLog> logs;
 
+  /// Seans kurucuyla hazırlandıysa seçimi: devam ederken değiştirme ve kolaylaştırma da ona uyar.
+  final MakeRequest? made;
+
+  /// Seanslarım'dan başlatıldıysa kaydın taşıdığı seçim ([CustomSession.rules]).
+  final MakeRequest? rules;
+
   /// Yarım kalan hareketin yapılmış setleri. Devam edilirse hareket baştan
   /// başladığı için kullanılmaz; edilmezse geçmişe yazılır ([ResumeStore.settle]).
   final ExerciseLog? open;
 
-  /// Yarım kalırsa Bugün'de "devam et" denir mi (yalnız planın seansı).
+  /// Yarım kalırsa "devam et" denir mi: planın seansı ya da Body'de bugün için hazırlanan seans.
   final bool offered;
+
+  /// Bugün'deki devam kartı yalnız planın seansı içindir; hazırlanan seans Body'de sürer (K-52).
+  bool get onToday => offered && made == null;
 
   const ResumePoint({
     required this.key,
@@ -104,6 +116,8 @@ class ResumePoint {
     this.logs = const [],
     this.open,
     this.offered = true,
+    this.made,
+    this.rules,
   });
 
   static String keyOf(BuiltSession s) =>
@@ -114,23 +128,26 @@ class ResumePoint {
   /// Kalan adım sayısı (devam ekranındaki "4/10" için: [itemIndex] + 1 / [items]).
   int get total => items.length;
 
-  /// Ağrı işaretleri geçmişe yazılacak biçimde (yalnız yolculukta tutulur).
+  /// Ağrı işaretleri geçmişe yazılacak biçimde.
   /// Kendileri ayrı, yedeğe girmeyen depoda durur; [logs] içinde yer almaz.
-  List<ExerciseLog> discomfortLogs(int journeyFrom) => [
-        if (programId == BodyProgress.journeyId)
-          for (final (i, id) in discomfortIds.indexed)
-            ExerciseLog(
-              exerciseId: id,
-              family: items.where((x) => x.exercise.id == id).firstOrNull?.exercise.family,
-              at: savedAt.add(Duration(milliseconds: 500 + i)),
-              index: (sessionIndex ?? 0) - journeyFrom,
-              setsPlanned: 0,
-              setsDone: 0,
-              target: 0,
-              done: 0,
-              discomfort: true,
-            ),
-      ];
+  List<ExerciseLog> discomfortLogs(int journeyFrom) {
+    final journey = programId == BodyProgress.journeyId;
+    return [
+      for (final (i, id) in discomfortIds.indexed)
+        ExerciseLog(
+          exerciseId: id,
+          family: items.where((x) => x.exercise.id == id).firstOrNull?.exercise.family,
+          at: savedAt.add(Duration(milliseconds: 500 + i)),
+          index: journey ? (sessionIndex ?? 0) - journeyFrom : 0,
+          setsPlanned: 0,
+          setsDone: 0,
+          target: 0,
+          done: 0,
+          offPlan: !journey,
+          discomfort: true,
+        ),
+    ];
+  }
 
   BuiltSession get session => BuiltSession(programId: programId, sessionIndex: sessionIndex, title: title, items: items);
 
@@ -152,6 +169,8 @@ class ResumePoint {
         logs: logs,
         open: open,
         offered: offered,
+        made: made,
+        rules: rules,
       );
 
   Map<String, dynamic> toJson() => {
@@ -175,6 +194,7 @@ class ResumePoint {
                 if (it.dosage.style != RepStyle.normal) 'style': it.dosage.style.name,
               },
               if (it.adaptedFrom != null) 'from': it.adaptedFrom!.id,
+              if (it.fullAmount != null) 'full': it.fullAmount,
             },
         ],
         'itemIndex': itemIndex,
@@ -189,6 +209,8 @@ class ResumePoint {
         if (logs.isNotEmpty) 'logs': [for (final l in logs) l.toJson(withSensitive: false)],
         if (open != null) 'open': open!.toJson(withSensitive: false),
         if (!offered) 'offered': false,
+        if (made != null) 'make': made!.toJson(),
+        if (rules != null) 'rules': rules!.toJson(),
       };
 
   /// Kütüphanede artık olmayan bir hareket varsa null (eski içerik): devam
@@ -207,6 +229,7 @@ class ResumePoint {
           restSeconds: (m['rest'] as num).toInt(),
           dosage: Dosage.fromJson(m['dosage']),
           adaptedFrom: m['from'] == null ? null : library[m['from']],
+          fullAmount: (m['full'] as num?)?.toInt(),
         ));
       }
       final p = ResumePoint(
@@ -227,6 +250,8 @@ class ResumePoint {
         logs: [for (final l in (j['logs'] as List? ?? const [])) ExerciseLog.fromJson(Map<String, dynamic>.from(l as Map))].whereType<ExerciseLog>().toList(),
         open: j['open'] == null ? null : ExerciseLog.fromJson(Map<String, dynamic>.from(j['open'] as Map)),
         offered: j['offered'] != false,
+        made: MakeRequest.fromJson(j['make']),
+        rules: MakeRequest.fromJson(j['rules']),
       );
       return p.valid ? p : null;
     } catch (_) {
@@ -330,7 +355,7 @@ class ResumeStore extends ChangeNotifier {
         final d = await DeviceOnlyStore.readJson(sensitiveFile);
         r = d is Map && d['savedAt'] == r['savedAt'] ? {...r, 'discomfort': d['ids']} : null;
       }
-      _raw = r;
+      _raw = withCurrentIds(r);
     } catch (_) {
       _raw = null;
     }
@@ -347,7 +372,7 @@ class ResumeStore extends ChangeNotifier {
   Map<String, dynamic>? get raw => _raw;
 
   Future<void> replace(Map<String, dynamic>? raw) async {
-    _raw = raw;
+    _raw = withCurrentIds(raw);
     _loaded = true;
     notifyListeners();
     await _write();
@@ -410,6 +435,7 @@ class ResumeStore extends ChangeNotifier {
           kcal: EnergyEstimate.display(EnergyEstimate.forPerformed(p.items, seconds: p.seconds, workSeconds: p.workSeconds, basis: basis)),
           full: false,
           kcalOpen: progress.kcalFreeForNext,
+          make: p.made?.mode,
         ));
       }
     }

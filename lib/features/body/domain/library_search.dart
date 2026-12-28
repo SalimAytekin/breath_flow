@@ -1,5 +1,6 @@
 import '../../coach/application/coach_support.dart';
 import 'body_models.dart';
+import 'body_regions.dart';
 import 'exercise_aliases.dart';
 
 /// Kütüphane filtreleri. Filtreler aramada da her zaman uygulanır; arama
@@ -12,12 +13,16 @@ class LibraryFilter {
   final Equipment? gear;
   final bool cameraOnly;
   final int? level;
-  const LibraryFilter({this.category, this.goal, this.area, this.noEquipment = false, this.gear, this.cameraOnly = false, this.level});
 
-  bool get any => category != null || goal != null || area != null || noEquipment || gear != null || cameraOnly || level != null;
+  /// Verilirse yalnız bu hareketler (favoriler).
+  final Set<String>? only;
+  const LibraryFilter({this.only, this.category, this.goal, this.area, this.noEquipment = false, this.gear, this.cameraOnly = false, this.level});
+
+  bool get any => only != null || category != null || goal != null || area != null || noEquipment || gear != null || cameraOnly || level != null;
 
   bool accepts(Exercise e) {
     if (e.isBreathing) return false; // Nefes egzersizleri Mind'da.
+    if (only != null && !only!.contains(e.id)) return false;
     if (category != null && e.category != category) return false;
     if (goal != null && !e.goals.contains(goal)) return false;
     if (area != null && !e.areas.contains(area)) return false;
@@ -72,14 +77,25 @@ int? nameMatchRank(Exercise e, String lang, String query) {
 /// Arama varken: 1) tam yerel ad, 2) temel seviye ve ekipmansız olan,
 /// 3) varyasyonlar (daha uzun adlar). "Squat" aramasında temel Squat önce gelir.
 /// Arama yokken: [favorites] önce, sonra kategori, seviye ve ad.
-List<Exercise> searchLibrary(Iterable<Exercise> all, LibraryFilter f, String query, String lang, {Set<String> favorites = const {}}) {
+///
+/// [regions]: bölge adları. "Omuz" ya da "Sırt" yazılınca o bölgenin hareketleri de gelir
+/// ([searchRegionsOf]); adı eşleşenler önde kalır.
+List<Exercise> searchLibrary(
+  Iterable<Exercise> all,
+  LibraryFilter f,
+  String query,
+  String lang, {
+  Set<String> favorites = const {},
+  Map<BodyRegion, String> regions = const {},
+}) {
+  final asked = _norm(query).length < 3 ? const <BodyRegion>{} : {for (final r in regions.entries) if ((_rank(r.value, _norm(query)) ?? 3) < 3) r.key};
   final q = query.trim();
   final ranks = <String, int>{};
   final out = <Exercise>[];
   for (final e in all) {
     if (!f.accepts(e)) continue;
     if (q.isNotEmpty) {
-      final r = nameMatchRank(e, lang, q);
+      final r = nameMatchRank(e, lang, q) ?? (searchRegionsOf(e).any(asked.contains) ? 8 : null);
       if (r == null) continue;
       ranks[e.id] = r;
     }
@@ -109,8 +125,8 @@ List<Exercise> searchLibrary(Iterable<Exercise> all, LibraryFilter f, String que
 }
 
 /// Filtreler yüzünden gizlenen arama sonucu sayısı (kullanıcıya söylenir).
-int hiddenByFilters(Iterable<Exercise> all, LibraryFilter f, String query, String lang) {
+int hiddenByFilters(Iterable<Exercise> all, LibraryFilter f, String query, String lang, {Map<BodyRegion, String> regions = const {}}) {
   if (query.trim().isEmpty || !f.any) return 0;
-  final everything = searchLibrary(all, const LibraryFilter(), query, lang).length;
-  return everything - searchLibrary(all, f, query, lang).length;
+  final everything = searchLibrary(all, const LibraryFilter(), query, lang, regions: regions).length;
+  return everything - searchLibrary(all, f, query, lang, regions: regions).length;
 }

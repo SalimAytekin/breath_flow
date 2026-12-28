@@ -1372,7 +1372,8 @@
       "removedCount": "{} exercises removed because no suitable alternative exists.",
       "removedCount1": "{} exercise removed because no suitable alternative exists.",
       "rotation": "Session rotation",
-      "rotationDesc": "The program rotates between {} sessions; intensity rises a little each week.",
+      "rotationDesc": "The program rotates between {} sessions; exercises go up a little as you complete their targets.",
+      "rotationSame": "The program rotates between {} sessions.",
       "weeklyPlan": "Weekly plan",
       "week": "Week {}",
       "leave": "Leave program",
@@ -1405,7 +1406,15 @@
       "nextUp": "Your next workout",
       "keepsWeek": "You continue from week {}; your results and weights are kept.",
       "restarts": "Your main goal changed: your journey will start from week 1. Your history stays.",
-      "healthLink": "Do you have a health condition, a pregnancy or recent surgery? Tell us and we'll adjust your plan."
+      "healthLink": "Do you have a health condition, a pregnancy or recent surgery? Tell us and we'll adjust your plan.",
+      "needs": "What you need at home: {}",
+      "need": {
+        "chair": "a chair",
+        "door": "a door frame",
+        "wall": "a wall or a steady support",
+        "floor": "space to lie down",
+        "towel": "a towel"
+      }
     },
     "pref": {
       "noJumping": "No jumping",
@@ -1579,7 +1588,210 @@
       "show": "Show {} exercises",
       "show1": "Show {} exercise"
     },
+    "make": {
+      "ask": "How do you want to train today?",
+      "mode": {
+        "region": "Target Areas",
+        "full": "Full Body",
+        "cardio": "Conditioning",
+        "mobility": "Stretch & Mobility"
+      },
+      "modeSub": {
+        "region": "Pick one, two or three areas",
+        "full": "A balanced session, no muscles to pick",
+        "cardio": "Set your pace, jump-free if you like",
+        "mobility": "One area or the whole body"
+      },
+      "head": {
+        "region": "Which areas do you want to train?",
+        "full": "How much time do you have today?",
+        "cardio": "Choose your pace",
+        "mobility": "What do you want to stretch?"
+      },
+      "sub": {
+        "region": "You can pick up to three areas.",
+        "full": "Legs, chest, shoulders and back work together. With more time, glutes and abs join in.",
+        "cardio": "Short rounds of work and rest that raise your heart rate.",
+        "mobility": "Only stretches and joint movements, no weights."
+      },
+      "region": {
+        "chest": "Chest",
+        "shoulders": "Shoulders",
+        "biceps": "Biceps",
+        "triceps": "Triceps",
+        "back": "Back",
+        "abs": "Abs",
+        "glutes": "Glutes",
+        "quads": "Quads",
+        "hamstrings": "Hamstrings",
+        "calves": "Calves"
+      },
+      "muscles": {
+        "chest": "Pectoralis major",
+        "shoulders": "Deltoid · front, side, rear",
+        "biceps": "Front of the upper arm · Biceps brachii",
+        "triceps": "Back of the upper arm · Triceps brachii",
+        "back": "Latissimus dorsi, trapezius",
+        "abs": "Rectus abdominis, obliques",
+        "glutes": "Gluteus maximus, gluteus medius",
+        "quads": "Front of the thigh · Quadriceps",
+        "hamstrings": "Back of the thigh · Hamstrings",
+        "calves": "Gastrocnemius, soleus"
+      },
+      "remove": {
+        "chest": "Remove chest",
+        "shoulders": "Remove shoulders",
+        "biceps": "Remove biceps",
+        "triceps": "Remove triceps",
+        "back": "Remove back",
+        "abs": "Remove abs",
+        "glutes": "Remove glutes",
+        "quads": "Remove quads",
+        "hamstrings": "Remove hamstrings",
+        "calves": "Remove calves"
+      },
+      "none": {
+        "tool": "No exercise fits your current level and equipment.",
+        "gear": "{}: no suitable exercise with this equipment.",
+        "level": "{}: no suitable exercise for your level today.",
+        "settings": "{}: no exercise fits your preferences and pain reports."
+      },
+      "helps": "One of these is enough: {}",
+      "tileNone": "No suitable exercise",
+      "tilePart": "No direct exercise",
+      "idle": "Not trained for the longest time · {}",
+      "sets": "{} · {} sets",
+      "sets1": "{} · {} set",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "max": "You can pick up to three areas. Remove one to add another.",
+      "moreTime": "Choose {} to give each area more time.",
+      "pickMinutes": "Choose {}",
+      "tooShort": "This selection does not fit into {}.",
+      "sameMove": "This equipment does not allow a separate exercise for each area.",
+      "half": {
+        "legs": "No suitable leg exercise is left with this selection, so it would not be a full body session.",
+        "upper": "Only leg exercises are left with this selection, so it would not be a full body session."
+      },
+      "empty": "No suitable exercise is left with this selection.",
+      "missing": {
+        "push": "No suitable chest or shoulder exercise was found, so this session has none.",
+        "pull": "No suitable back exercise was found, so this session has none."
+      },
+      "part": {
+        "name": {
+          "triceps": "Triceps assisting",
+          "biceps": "Biceps assisting",
+          "hamstrings": "Hip hinge practice",
+          "shoulders": "Upper back and rear shoulders"
+        },
+        "why": {
+          "triceps": "{} works your chest. Your triceps help with the movement too.",
+          "biceps": "{} works your back. Your biceps help with the movement too.",
+          "hamstrings": "{} teaches you to bend from the hips. It does not count as a hamstring building session.",
+          "shoulders": "With this choice we can put together a short session for your upper back and rear shoulders.",
+          "tricepsPress": "{} works your shoulders. Your triceps help with the movement too."
+        },
+        "accept": {
+          "triceps": "Continue with this exercise",
+          "biceps": "Continue with this exercise",
+          "hamstrings": "Do hip hinge practice",
+          "shoulders": "See the short session",
+          "pushUp": "Continue with push-ups"
+        },
+        "note": {
+          "triceps": "Triceps only assist in this session: {}. There are no direct triceps sets.",
+          "biceps": "Biceps only assist the pull in this session: {}. There are no direct biceps sets.",
+          "hamstrings": "{}: hip hinge practice. It does not count as building the hamstrings.",
+          "shoulders": "Upper back and rear shoulder work: {}. The front and side of the shoulders are not in this session."
+        },
+        "front": "Chest presses also work the front of the shoulders, but that does not make a full shoulder session."
+      },
+      "changeGear": "Change equipment",
+      "duration": "Duration",
+      "gear": "Equipment",
+      "gearTitle": "What will you use in this session?",
+      "gearSub": "Only for this session. The equipment in your profile stays the same.",
+      "use": {
+        "auto": "Automatic",
+        "dumbbell": "Dumbbells only",
+        "barbell": "Barbell only",
+        "band": "Band only",
+        "bodyweight": "Bodyweight",
+        "custom": "Custom"
+      },
+      "useSub": {
+        "auto": "Uses the equipment you have together with your bodyweight.",
+        "dumbbell": "Every main exercise uses dumbbells. Warm-up and cool-down are free.",
+        "barbell": "Every main exercise uses the barbell. Warm-up and cool-down are free.",
+        "band": "Every main exercise uses the band. Warm-up and cool-down are free.",
+        "bodyweight": "No weights, bands or towel resistance.",
+        "custom": "Only what you tick is used. Not everything has to be used."
+      },
+      "useAuto": "Choose automatic",
+      "usable": "What can you use today?",
+      "seat": "To sit on or hold on to",
+      "towelWork": "Towel resistance",
+      "howMany": "How many dumbbells will you use?",
+      "have": "Do you have these at home?",
+      "haveSub": "Some exercises need them. We'll remember your answer.",
+      "apply": "Done",
+      "support": {
+        "towel": "Towel",
+        "lean": "A table or bench that won't slip",
+        "anchor": "A sturdy place to anchor the band"
+      },
+      "prepare": "Prepare session",
+      "pick": "Choose an area first",
+      "tempo": {
+        "light": "Light",
+        "medium": "Medium",
+        "high": "High"
+      },
+      "interval": "{} sec work, {} sec rest",
+      "noJump": "No jumping",
+      "noJumpSub": "Jumping exercises are left out, also when you swap an exercise.",
+      "noJumpAlways": "You chose no jumping in your profile.",
+      "area": {
+        "whole": "Full body",
+        "neckShoulders": "Neck and shoulders",
+        "backTrunk": "Back and trunk",
+        "hips": "Hips",
+        "legs": "Legs"
+      },
+      "needs": "You need: {}",
+      "rest": "{} sec rest",
+      "note": {
+        "short": "You chose {}, but the suitable exercises make a shorter session. We did not pad it out with repeats.",
+        "enough": "You chose {}, but there are already enough sets for one session, so it is shorter.",
+        "rearDelts": "Rear shoulder focus: no suitable exercise for the front and side with this selection.",
+        "trial": "The test set for your weights is not included in this time and adds about {} min.",
+        "week": "You chose {}, but you have trained this area enough in the last 7 days, so it is shorter.",
+        "sideDelts": "Side shoulder focus: no suitable exercise for the front with this selection.",
+        "carry": "Your abs work by keeping your trunk upright while you carry weight."
+      },
+      "save": "Save to my sessions",
+      "saved": "Saved to your sessions",
+      "blank": "Create an empty session",
+      "full": "You can save up to {} sessions. Delete one first.",
+      "restOwn": "Each exercise has its own rest. Choose one to use it for all main exercises.",
+      "programs": "Goal programs",
+      "own": "Programs in progress",
+      "favorites": "My favorites",
+      "noFavorites": "No favorites yet. Tap the heart on an exercise page to see it here.",
+      "noMatch": "No exercise found for “{}”.",
+      "plan": {
+        "title": "Set up your weekly plan",
+        "body": "Choose your goal and your days, and we'll prepare every training day for you.",
+        "go": "Set up my plan"
+      },
+      "single": {
+        "line": "{} · {} sets · about {} min",
+        "why": "One exercise fits the equipment you chose."
+      }
+    },
     "ex": {
+      "needs": "You'll need: {}",
       "try": "Try this exercise",
       "how": "How to do it",
       "cue": "Coach cue",
@@ -1659,6 +1871,17 @@
       "cameraHelp": "How does the camera work?",
       "cameraMoves": "Exercises the camera tracks",
       "tooHard": "This exercise is too hard",
+      "easeTo": "Continue with {}",
+      "easePick": "Choose a lighter weight",
+      "easeReps": "Fewer reps: {}",
+      "easeTime": "Shorter time: {}",
+      "easeMove": "Easier exercise: {}",
+      "uncounted": "The camera couldn't count",
+      "didReps": "I did {} reps",
+      "didReps1": "I did {} rep",
+      "srcCamera": "Counted by the camera",
+      "srcSelf": "Entered by hand",
+      "srcCorrected": "Counted by the camera, corrected by you",
       "pacedUser": "tempo count · tap Done when you finish",
       "targetMet": "Target reached · keep going if you like",
       "lastTime": "Last time: {}",
@@ -1728,7 +1951,8 @@
         "record": "Today's record",
         "records": "Today's records",
         "better": "Better than last time"
-      }
+      },
+      "resumeKeptBody": "Where you stopped is kept only on this device, for today; you can continue from the Body screen."
     },
     "effort": {
       "easy": "Easy",
@@ -1738,7 +1962,9 @@
     "effortResult": {
       "easy": "Your next session will be a little more challenging.",
       "right": "We'll keep the same intensity.",
-      "hard": "We'll make your next session a little lighter."
+      "hard": "We'll make your next session a little lighter.",
+      "program": "Targets go up little by little for the exercises you complete.",
+      "programHard": "Since it felt hard, we won't raise your targets this time."
     },
     "onb": {
       "meetTitle": "Meet your coach",
@@ -2692,7 +2918,13 @@
       "totalOf": "{} in total",
       "stopIn": "Checkpoint in {} weeks",
       "stopInOne": "Checkpoint next week",
-      "path": "Weeks"
+      "path": "Weeks",
+      "towel": {
+        "needs": "This session needs a towel: {}.",
+        "none": "I don't have a towel",
+        "without": "Exercises that need a towel were left out.",
+        "have": "I have a towel"
+      }
     },
     "check": {
       "baselineTitle": "Starting test",
@@ -2892,6 +3124,8 @@
         "deload": "Recovery week: a bit lighter, same exercises.",
         "adaptiveDeload": "Recent sessions felt hard, so we eased the load this week.",
         "comeback": "You took a {}-day break; this session is lighter so you can ease back in.",
+        "comebackMoves": "Moves you haven't done for a while are lighter today: {}.",
+        "otherWork": "You did extra work in the last 7 days, so today has less for: {}.",
         "lowEnergy": "Low energy: fewer sets and a shorter session. It won't affect your progress.",
         "slotSkipped": "No suitable option for {} exercise(s), so we didn't force one in.",
         "goalsTrimmed": "Time didn't fit this goal today: {}. It's on your other days this week.",
@@ -2944,6 +3178,23 @@
       "instead": "Or go on with another move"
     },
     "load": {
+      "each": "per dumbbell",
+      "one": "one dumbbell",
+      "withBar": "incl. bar",
+      "nextSet": "Next set: {}",
+      "count1": "1 dumbbell",
+      "count2": "2 dumbbells",
+      "kindOne": "One dumbbell",
+      "kindPair": "A pair",
+      "kindAdjust": "Adjustable",
+      "adjFrom": "Lightest",
+      "adjTo": "Heaviest",
+      "adjStep": "How much does each step add?",
+      "guideTitle": "First time doing this?",
+      "guide1": "Start light, with a weight you lift easily.",
+      "guide2": "When you hit the target, you should have 2-3 more in you.",
+      "guide3": "Too easy? Go up next set. Too hard? Go down.",
+      "firstHint": "First time: start light",
       "heavier": "Try the next weight up today",
       "lighter": "Go a little lighter today",
       "add": "Choose weight",
@@ -2951,13 +3202,68 @@
       "dumbbell": "Weight of one dumbbell. If you use two, enter one, not the total.",
       "barbell": "Total weight, including the bar.",
       "tryKg": "Try {} today",
+      "tipKg": "Try {} if you like",
+      "tipReps": "Try {} reps if you like",
       "ownAsk": "Which dumbbells do you have?",
-      "ownWhy": "So we can tell you which weight to move up to.",
+      "ownWhy": "We use them when you pick a weight and when we suggest one.",
       "ownTitle": "Your dumbbells",
-      "ownSub": "Weight of one dumbbell. If yours are adjustable, pick the weights you can set.",
+      "ownSub": "Enter the weight of one dumbbell.",
       "ownOther": "Another weight",
       "ownAdd": "Add",
       "ownSkip": "I'm not sure, I'll add it later"
+    },
+    "trial": {
+      "title": "Find your starting weights",
+      "sub": "No weight on record yet. After the warm-up, a short test set helps you find the right one. It takes 1-3 minutes per exercise.",
+      "subCold": "No weight on record yet. Warm up a little first, then a short test set helps you find the right one. It takes 1-3 minutes per exercise.",
+      "add": "Add a test set",
+      "own": "I'll choose myself",
+      "added": "Test set added",
+      "addedSub": "Starts after the warm-up. You can still skip it then.",
+      "addedSubCold": "Comes first in the session. Warm up a little before you start.",
+      "remove": "Remove the test set",
+      "skip": "Skip the test",
+      "step": "Test {} of {}",
+      "set": "Test set",
+      "last": "Last test",
+      "before": "Before the main part",
+      "startHint": "Start light, change it if you like",
+      "heavyHint": "Heavier than we suggest, stop if it is hard",
+      "pickHint": "Pick a light dumbbell, about {}",
+      "ask": "How many more reps could you have done?",
+      "reps": "more reps",
+      "failed": "I couldn't finish",
+      "unsure": "I'm not sure",
+      "today": "Today's weight · {}",
+      "fits": "This weight suits you",
+      "fitsSub": "You hit the target with a little left. Start with this today.",
+      "light": "That was a bit light",
+      "lightTry": "You can start with it, or try one slightly heavier weight once.",
+      "lightGap": "Your next dumbbell is a big step for now. Start with this and move up as you get stronger.",
+      "lightStay": "Start with this today. If it stays easy, you can go up between sets.",
+      "heavy": "That was a bit heavy",
+      "heavySub": "It is better to start with a lighter dumbbell.",
+      "heavyPick": "If you have a lighter dumbbell, choose it below.",
+      "tooHeavy": "Your dumbbells may be too heavy for a test",
+      "tooHeavySub": "For this exercise we suggest starting the test with {} at most. Your lightest dumbbell is {}.",
+      "addLighter": "Add a lighter weight",
+      "pickOwn": "I'll choose the weight myself",
+      "lightest": "Even your lightest dumbbell is heavy",
+      "lightestSub": "No problem. Do fewer reps today or choose an easier exercise.",
+      "unsureTitle": "No problem",
+      "unsureSub": "Start with this weight. You can change it after the first set.",
+      "retry": "Try {} once",
+      "review": "Today's weights",
+      "reviewSub": "Tap a weight to change it.",
+      "found": "Found in your test",
+      "replaced": "Your test tired you as much as a working set, so today you go from {} to {} sets.",
+      "restore": "Do {} sets",
+      "start": "Start the workout",
+      "find": "Find it with a test set",
+      "again": "Test it again",
+      "reference": "Your starting test: {}",
+      "voiceStart": "Test set. {}",
+      "voiceReady": "Your weights are ready. Tap to start."
     },
     "screen": {
       "title": "Quick health check",

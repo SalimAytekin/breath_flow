@@ -39,8 +39,8 @@ class SetChange {
 }
 
 /// "Geçmişteki sen": bugünkü setin yarıştığı sayılar. Yalnız aynı biçimde yapılmış
-/// (yavaş ya da beklemeli tekrar normal tekrarla yarışmaz) ve ağırlığı da onun gibi
-/// yazılmış ya da yazılmamış setlere bakar.
+/// (yavaş ya da beklemeli tekrar normal tekrarla yarışmaz), ağırlığı da onun gibi
+/// yazılmış ya da yazılmamış, dambıl sayısı farklı olmayan ve tekrarı bilinen setlere bakar.
 class SetRace {
   /// Geçen seferki aynı set; o kadar set yapılmadıysa sonuncusu.
   final SetResult last;
@@ -58,10 +58,14 @@ class SetRace {
     required RepStyle style,
     required bool timed,
     required bool loaded,
+    int? dumbbells,
   }) {
     ExerciseLog? log;
     SetResult? best;
-    List<SetResult> comparable(ExerciseLog l) => [for (final s in l.sets) if ((s.kg != null) == loaded) s];
+    List<SetResult> comparable(ExerciseLog l) => [
+      for (final s in l.sets)
+        if (s.verified && (s.kg != null) == loaded && sameDumbbells(s.dumbbells, dumbbells)) s,
+    ];
     for (final l in before) {
       if (l.exerciseId != exerciseId || l.skipped || l.discomfort || l.style != style || l.timed != timed) continue;
       final sets = comparable(l);
@@ -81,7 +85,8 @@ class SetRace {
   /// geçilmiş olmalı), değilse [from] (geçen seferin aynı seti). Geçmediyse null:
   /// kötü gün söylenmez.
   SetWin? win(SetResult now, {Iterable<SetResult> earlier = const [], SetResult? from}) {
-    final top = strongest([best, ...earlier.where((s) => (s.kg != null) == (now.kg != null))]);
+    if (!now.verified) return null;
+    final top = strongest([best, ...earlier.where((s) => s.verified && (s.kg != null) == (now.kg != null) && sameDumbbells(s.dumbbells, now.dumbbells))]);
     if (strengthOf(now) > strengthOf(top)) return SetWin(top, now, record: true);
     final rival = from ?? last;
     if (strengthOf(now) > strengthOf(rival) && SetChange.between(rival, now).value > 0) return SetWin(rival, now, record: false);
@@ -111,9 +116,10 @@ List<(ExerciseLog, SetWin)> sessionWins(Iterable<ExerciseLog> logs, Iterable<Exe
   final out = <(ExerciseLog, SetWin)>[];
   for (final l in logs) {
     final e = library[l.exerciseId];
-    if (e == null || l.sets.isEmpty || l.skipped || l.discomfort || isGuided(e)) continue;
-    final withKg = l.sets.where((s) => s.kg != null).toList(), top = SetRace.strongest(withKg.isEmpty ? l.sets : withKg);
-    final race = SetRace.of(before, l.exerciseId, style: l.style, timed: l.timed, loaded: top.kg != null);
+    final sets = l.sets.where((s) => s.verified).toList();
+    if (e == null || sets.isEmpty || l.skipped || l.discomfort || isGuided(e)) continue;
+    final withKg = sets.where((s) => s.kg != null).toList(), top = SetRace.strongest(withKg.isEmpty ? sets : withKg);
+    final race = SetRace.of(before, l.exerciseId, style: l.style, timed: l.timed, loaded: top.kg != null, dumbbells: top.dumbbells);
     if (race?.win(top, from: race.lastTop) case final w?) out.add((l, w));
   }
   double gain(SetWin w) => strengthOf(w.to) / strengthOf(w.from);
@@ -131,7 +137,8 @@ class MoveTrend {
   final List<MovePoint> all;
 
   /// Karşılaştırılabilen kayıtlar: bugünkü biçimde (yavaş ya da beklemeli tekrar normal
-  /// tekrarla kıyaslanmaz) ve ağırlık yazılan harekette ağırlığı yazılmış olanlar.
+  /// tekrarla kıyaslanmaz), ağırlık yazılan harekette ağırlığı yazılmış ve dambıl
+  /// sayısı farklı olmayanlar.
   final List<MovePoint> points;
   MoveTrend._(this.exercise, this.all, this.points);
 
@@ -173,7 +180,7 @@ class MoveTrend {
     final by = <String, List<ExerciseLog>>{};
     for (final l in logs) {
       final e = library[l.exerciseId];
-      if (e == null || l.sets.isEmpty || l.skipped || l.discomfort || isGuided(e)) continue;
+      if (e == null || !l.sets.any((s) => s.verified) || l.skipped || l.discomfort || isGuided(e)) continue;
       (by[l.exerciseId] ??= []).add(l);
     }
     final out = [for (final e in by.entries) _build(library[e.key]!, e.value..sort((a, b) => a.at.compareTo(b.at)))];
@@ -196,27 +203,31 @@ class MoveTrend {
       days.add((at: joins ? old.at : l.at, sets: [if (joins) ...old.sets, ...l.sets], style: l.style, timed: l.timed));
     }
     final all = <MovePoint>[];
-    final best = <(RepStyle, bool, bool), double>{};
     for (final d in days) {
-      final withKg = d.sets.where((s) => s.kg != null);
-      final top = (withKg.isEmpty ? d.sets : withKg).reduce((a, b) => strengthOf(b) > strengthOf(a) ? b : a);
-      final kind = (d.style, d.timed, top.kg != null), v = strengthOf(top), old = best[kind];
-      all.add(MovePoint(at: d.at, sets: d.sets, style: d.style, timed: d.timed, top: top, record: old != null && v > old));
-      if (old == null || v > old) best[kind] = v;
+      final known = d.sets.where((s) => s.verified), withKg = known.where((s) => s.kg != null);
+      final top = (withKg.isEmpty ? known : withKg).reduce((a, b) => strengthOf(b) > strengthOf(a) ? b : a);
+      final old = [for (final p in all) if (_comparable(p, d.style, d.timed, top.kg != null, top.dumbbells)) strengthOf(p.top)];
+      all.add(
+        MovePoint(at: d.at, sets: d.sets, style: d.style, timed: d.timed, top: top, record: old.isNotEmpty && old.every((v) => strengthOf(top) > v)),
+      );
     }
     final last = all.last;
     // Ağırlık bir kez bile yazıldıysa gidiş ağırlıklı setlerden çizilir.
-    final loaded = all.any((p) => p.top.kg != null && p.style == last.style && p.timed == last.timed);
-    return MoveTrend._(e, all, [for (final p in all) if (_comparable(p, last.style, last.timed, loaded)) p]);
+    final heavy = all.lastWhere((p) => p.top.kg != null && p.style == last.style && p.timed == last.timed, orElse: () => last);
+    return MoveTrend._(e, all, [
+      for (final p in all)
+        if (_comparable(p, last.style, last.timed, heavy.top.kg != null, heavy.top.dumbbells)) p,
+    ]);
   }
 
-  static bool _comparable(MovePoint p, RepStyle style, bool timed, bool loaded) => p.style == style && p.timed == timed && (p.top.kg != null) == loaded;
+  static bool _comparable(MovePoint p, RepStyle style, bool timed, bool loaded, int? dumbbells) =>
+      p.style == style && p.timed == timed && (p.top.kg != null) == loaded && sameDumbbells(p.top.dumbbells, dumbbells);
 
   /// [i]. kaydın kendinden önceki karşılaştırılabilir kayda göre farkı; yoksa null.
   SetChange? versusLast(MovePoint p) {
     final i = all.indexOf(p);
     for (final o in all.take(i < 0 ? 0 : i).toList().reversed) {
-      if (_comparable(o, p.style, p.timed, p.top.kg != null)) return SetChange.between(o.top, p.top);
+      if (_comparable(o, p.style, p.timed, p.top.kg != null, p.top.dumbbells)) return SetChange.between(o.top, p.top);
     }
     return null;
   }

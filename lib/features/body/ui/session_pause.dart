@@ -12,9 +12,13 @@ import '../../../evenly/widgets/evenly_widgets.dart' show evReduceMotion;
 /// Duraklatma: üstte "Devam et", altta "Ağrı hissediyorum" ve bitir hep görünür;
 /// yalnız aradaki seçenekler (sığmazsa) kayar. Bitirmek aynı pencerede kısa bir onay ister.
 /// Geri tuşu ve dışarı dokunma antrenmanı sürdürmez; yalnız "Devam et" sürdürür.
+/// "Hareket zor geldi" ağırlıklı harekette aynı pencerede seçeneklerini açar.
 /// Ağrı: hareket durmuştur, hiçbir seçenek ona devam ettirmez. Ciddi belirtiler
 /// üstte ve hep görünür; acil yönlendirme yalnız o seçilince (SafetyStopView) gelir.
-enum PauseAction { resume, easier, swap, skipItem, pain, end }
+enum PauseAction { resume, easier, lighter, pickLighter, fewer, swap, skipItem, pain, end }
+
+/// "Hareket zor geldi" altındaki bir seçenek.
+typedef EaseOption = ({IconData icon, String label, PauseAction action});
 
 /// Güvenlik eylemlerinin yüzeyi: opak, camdan ve öbür seçeneklerden ayrı.
 abstract final class SafetyColors {
@@ -33,10 +37,13 @@ Future<PauseAction?> showPausePanel(
   required String endNote,
   bool canEase = false,
   bool canSwap = false,
+  List<EaseOption> ease = const [],
   String? note,
+  String? skipLabel,
+  bool canSkip = true,
 }) => _showPanel(
   context,
-  (_) => _PausePanel(exercise: exercise, detail: detail, endNote: endNote, canEase: canEase, canSwap: canSwap, note: note),
+  (_) => _PausePanel(exercise: exercise, detail: detail, endNote: endNote, canEase: canEase, canSwap: canSwap, ease: ease, note: note, skipLabel: skipLabel, canSkip: canSkip),
   // Antrenman yalnız açık "Devam et" ile sürer: dışarı dokunmak paneli kapatmaz.
   dismissible: false,
 );
@@ -92,16 +99,33 @@ class _PausePanel extends StatefulWidget {
   final bool canEase;
   final bool canSwap;
 
+  /// Ağırlıklı harekette "zor geldi" seçenekleri; boşsa hareket doğrudan kolayına geçer.
+  final List<EaseOption> ease;
+
   /// Antrenman neden durdu (kendiliğinden durduysa).
   final String? note;
-  const _PausePanel({required this.exercise, required this.detail, required this.endNote, required this.canEase, required this.canSwap, this.note});
+
+  /// Atlanan şey hareketin kendisi değilse adı (deneme seti).
+  final String? skipLabel;
+  final bool canSkip;
+  const _PausePanel({
+    required this.exercise,
+    required this.detail,
+    required this.endNote,
+    required this.canEase,
+    required this.canSwap,
+    this.ease = const [],
+    this.note,
+    this.skipLabel,
+    this.canSkip = true,
+  });
 
   @override
   State<_PausePanel> createState() => _PausePanelState();
 }
 
 class _PausePanelState extends State<_PausePanel> {
-  bool _confirm = false;
+  bool _confirm = false, _ease = false;
 
   /// Onaydaki "bitir" ilk düğmeyle aynı yere denk gelir: çift dokunuş onay
   /// sayılmasın diye çok kısa bir süre sonra dinlemeye başlar.
@@ -127,18 +151,18 @@ class _PausePanelState extends State<_PausePanel> {
 
   @override
   Widget build(BuildContext context) {
-    final body = _confirm ? _confirmBody(context) : _options(context);
+    final body = _confirm ? _confirmBody(context) : (_ease ? _easeBody() : _options(context));
     return PopScope(
-      // Geri tuşu antrenmanı başlatmaz: onaydayken seçeneklere döner, yoksa panel açık kalır.
+      // Geri tuşu antrenmanı başlatmaz: ikinci sayfadayken seçeneklere döner, yoksa panel açık kalır.
       canPop: false,
       onPopInvokedWithResult: (didPop, _) {
-        if (!didPop) setState(() => _confirm = false);
+        if (!didPop) setState(() => _confirm = _ease = false);
       },
       child: Semantics(
         scopesRoute: true,
         namesRoute: true,
         explicitChildNodes: true,
-        label: (_confirm ? 'ev.player.endTitle' : 'ev.player.paused').tr(),
+        label: (_confirm ? 'ev.player.endTitle' : (_ease ? 'ev.player.tooHard' : 'ev.player.paused')).tr(),
         child: GlassQualityBuilder(
           builder:
               (context, q) => DecoratedBox(
@@ -169,9 +193,12 @@ class _PausePanelState extends State<_PausePanel> {
 
   Widget _options(BuildContext context) {
     final rows = [
-      if (widget.canEase) (Icons.south_rounded, 'ev.player.tooHard'.tr(), PauseAction.easier),
-      if (widget.canSwap) (Icons.swap_horiz_rounded, 'ev.swap.title'.tr(), PauseAction.swap),
-      (Icons.skip_next_rounded, 'ev.player.skipExercise'.tr(), PauseAction.skipItem),
+      if (widget.ease.isNotEmpty)
+        (Icons.south_rounded, 'ev.player.tooHard'.tr(), () => setState(() => _ease = true))
+      else if (widget.canEase)
+        (Icons.south_rounded, 'ev.player.tooHard'.tr(), () => _pick(PauseAction.easier)),
+      if (widget.canSwap) (Icons.swap_horiz_rounded, 'ev.swap.title'.tr(), () => _pick(PauseAction.swap)),
+      if (widget.canSkip) (Icons.skip_next_rounded, widget.skipLabel ?? 'ev.player.skipExercise'.tr(), () => _pick(PauseAction.skipItem)),
     ];
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -195,7 +222,7 @@ class _PausePanelState extends State<_PausePanel> {
         const SizedBox(height: 14),
         GlassButton('ev.player.resume'.tr(), icon: Icons.play_arrow_rounded, onPressed: () => _pick(PauseAction.resume)),
         const SizedBox(height: 6),
-        Flexible(child: _Scroll(child: _Rows([for (final (icon, label, a) in rows) _Row(icon: icon, label: label, onTap: () => _pick(a))]))),
+        Flexible(child: _Scroll(child: _Rows([for (final (icon, label, f) in rows) _Row(icon: icon, label: label, onTap: f)]))),
         const _Line(),
         _Row(icon: Icons.healing_outlined, label: 'ev.pain.button'.tr(), tint: SafetyColors.accent, onTap: () => _pick(PauseAction.pain)),
         const SizedBox(height: 2),
@@ -203,6 +230,29 @@ class _PausePanelState extends State<_PausePanel> {
       ],
     );
   }
+
+  /// Hareket zor geldi: önce hafif ağırlık, sonra az tekrar, varsa kolay hareket.
+  Widget _easeBody() => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 4),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('ev.player.tooHard'.tr(), style: GlassType.greeting.copyWith(fontSize: 22)),
+            const SizedBox(height: 2),
+            Text('${widget.exercise} · ${widget.detail}', style: GlassType.soft, maxLines: 2, overflow: TextOverflow.ellipsis),
+          ],
+        ),
+      ),
+      const SizedBox(height: 10),
+      Flexible(child: _Scroll(child: _Rows([for (final o in widget.ease) _Row(icon: o.icon, label: o.label, onTap: () => _pick(o.action))]))),
+      const _Line(),
+      _TextAction('ev.common.back'.tr(), onTap: () => setState(() => _ease = false)),
+    ],
+  );
 
   Widget _confirmBody(BuildContext context) => Column(
     mainAxisSize: MainAxisSize.min,

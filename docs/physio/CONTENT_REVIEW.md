@@ -155,7 +155,7 @@ Her hareket ve program şu başlıklarda kontrol edildi:
 | `quiet_cardio` Sessiz Kardiyo | plan | 1 | 3×4 | 12 | 2 / 15 sn | 1.0→1.1→1.2 | Uygun |
 | `strength_start` Güçlenmeye Başla | plan | 1 | 4×3 | 15 | 2 / 40 sn | 1.0→1.1→1.2→1.25 | Uygun |
 | `bodyweight_strength` Vücut Ağırlığıyla Güç | plan | 2 | 6×3 | 25 | 3 / 45 sn | 1.0→1.1→1.2→1.25→1.3→1.35 | DEĞİŞTİ: seans b'de pike_push_up (Sv3) → push_up (Sv2). |
-| `dumbbell_strength` Dambılla Güç | plan | 2 | 6×3 | 25 | 3 / 50 sn | 1.0→1.1→1.2→1.25→1.3→1.35 | Uygun |
+| `dumbbell_strength` Dambılla Güç | plan | 2 | 6×3 | 30 | 2–3 / 45–90 sn | 1.0→1.1→1.2→1.25→1.3→1.35 | DEĞİŞTİ (28 Aralık 2026): hareketler, setler ve dinlenme yenilendi (K-51). |
 | `lower_body` Alt Vücut Gücü | plan | 2 | 4×2 | 20 | 3 / 40 sn | 1.0→1.1→1.2→1.25 | Uygun |
 | `upper_posture` Üst Vücut ve Duruş | plan | 2 | 4×3 | 18 | 3 / 35 sn | 1.0→1.1→1.2→1.25 | Uygun |
 | `upright_easy` Dik ve Rahat | plan | 1 | 4×3 | 10 | 2 / 15 sn | 1.0→1.1→1.2→1.25 | Uygun |

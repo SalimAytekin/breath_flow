@@ -91,14 +91,31 @@ abstract final class EvenlyAssets {
       AssetSlot('coach_${pose.name}', '$root/brand/coach_${pose.name}.webp', aspect: 1, focal: Alignment.topCenter);
 
   // ── öğretici hareket görselleri ──
-  static AssetSlot exercise(String id) =>
-      AssetSlot('exercise_$id', '$root/exercises/$id.webp', aspect: 4 / 3, kind: AssetKind.instructional, focal: Alignment.center);
+  static AssetSlot exercise(String id) {
+    final suffix = wrongFrames.contains(id) && !wrongFrames.contains('${id}_b') ? '_b' : '';
+    return AssetSlot('exercise_$id', '$root/exercises/$id$suffix.webp', aspect: 4 / 3, kind: AssetKind.instructional, focal: Alignment.center);
+  }
+
+  static const _suffixes = ['', '_b', '_c', '_d'];
+
+  /// Pozu kartın anlattığına uymayan kareler: gösterilmez, doğru karesi varsa o kalır. Yerine
+  /// gelecek dosyalar docs/review/YAPILACAKLAR.md'de; yenisi konunca adı buradan silinir.
+  static const wrongFrames = {
+    'dead_bug', // aynı taraftaki kol ve bacak uzanıyor
+    'plank_b', // dizler yerde
+    'side_plank', // dizler düz
+    'standing_bird_dog_b', // aynı taraftaki kol ve bacak uzanıyor
+    'standing_knee_drive_b', // diz yukarıdayken kollar tepede; başlangıç pozu değil
+    'wall_plank', // ön kollar değil eller duvarda
+    'wall_plank_b', // yalnız ayakta duruyor
+  };
 
   /// Hareketin pozları sırayla: `<id>.webp`, `<id>_b.webp`, `<id>_c.webp`,
   /// `<id>_d.webp`. Sıra bozulursa (ör. `_b` yok) sonrakiler alınmaz.
   static List<String> exerciseFrames(String id) {
     final out = <String>[];
-    for (final suffix in const ['', '_b', '_c', '_d']) {
+    for (final suffix in _suffixes) {
+      if (wrongFrames.contains('$id$suffix')) continue;
       final path = '$root/exercises/$id$suffix.webp';
       if (!has(AssetSlot('exercise_$id$suffix', path, aspect: 4 / 3))) break;
       out.add(path);
@@ -127,7 +144,9 @@ abstract final class EvenlyAssets {
   @visibleForTesting
   static void debugSetAvailable(Set<String>? paths) => _available = paths;
 
-  static bool has(AssetSlot s) => _available?.contains(s.path) ?? false;
+  static bool has(AssetSlot s) => (_available?.contains(s.path) ?? false) && !_isWrong(s.path);
+
+  static bool _isWrong(String path) => path.startsWith('$root/exercises/') && wrongFrames.contains(path.substring(root.length + 11, path.length - 5));
 }
 
 /// Görselin ekranda gerekenden büyük açılmaması için çözme genişliği.

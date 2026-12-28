@@ -15,6 +15,7 @@ import 'body_common.dart' show isPremium, showEvenlyPremium;
 import 'body_labels.dart';
 import 'custom_session_screen.dart';
 import 'exercise_media.dart';
+import 'load_sheet.dart';
 import 'session_player_screen.dart';
 
 /// Kendi seansın (2026-12-13 kararı, bkz. FreeTier):
@@ -28,12 +29,20 @@ bool canCreateCustomSession(BuildContext context) =>
 /// Bu seans ücretsiz kullanıcıya açık mı (etkin ücretsiz seans).
 bool customSessionOpen(BuildContext context, CustomSession s) => isPremium(context) || context.read<BodyProgress>().activeFreeCustom?.id == s.id;
 
+/// Liste dolu mu: yeni kayıt en eskisini sessizce silmesin, kişi kendisi seçsin.
+bool customSessionsFull(BuildContext context) {
+  final full = context.read<BodyProgress>().customSessions.length >= CustomSession.maxSessions;
+  if (full) ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('ev.make.full'.tr(args: ['${CustomSession.maxSessions}']))));
+  return full;
+}
+
 void openCustomSessionEditor(BuildContext context, {CustomSession? session, String? firstExerciseId}) {
   final allowed = session == null ? canCreateCustomSession(context) : customSessionOpen(context, session);
   if (!allowed) {
     showEvenlyPremium(context, source: 'custom_session');
     return;
   }
+  if (session == null && customSessionsFull(context)) return;
   Navigator.of(context).push(EvPageRoute(builder: (_) => CustomSessionScreen(initial: session, firstExerciseId: firstExerciseId)));
 }
 
@@ -46,14 +55,18 @@ Future<void> playCustomSession(BuildContext context, CustomSession s) async {
   if (built.items.isEmpty) return;
   final nav = Navigator.of(context);
   if (!await SessionPlayerScreen.beforeStart(context, built) || !context.mounted) return;
+  await DumbbellAskCard.beforeStart(context, built.items.map((i) => i.exercise));
+  if (!context.mounted) return;
   final coach = await SessionPlayerScreen.wantsCoach(context, built);
-  nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: built, coach: coach)));
+  nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: built, coach: coach, rules: s.rules)));
 }
 
 /// Body'deki "Seanslarım": kayıtlı seanslar ve "oluştur" aynı cam yüzeyde.
-/// Çok seans varsa ilk üçü görünür, kalanı "Tümü" ile açılır.
+/// Çok seans varsa ilk üçü görünür, kalanı "Tümü" ile açılır. [latest]: yeni Body'de yalnız
+/// son kayıt ve boş seans oluşturma (K-53).
 class CustomSessionRow extends StatefulWidget {
-  const CustomSessionRow({super.key});
+  final bool latest;
+  const CustomSessionRow({super.key, this.latest = false});
   static const collapsed = 3;
 
   @override
@@ -66,7 +79,8 @@ class _CustomSessionRowState extends State<CustomSessionRow> {
   @override
   Widget build(BuildContext context) {
     final sessions = context.watch<BodyProgress>().customSessions;
-    final more = !_all && sessions.length > CustomSessionRow.collapsed + 1;
+    final shown = widget.latest ? 1 : CustomSessionRow.collapsed;
+    final more = !_all && sessions.length > (widget.latest ? 1 : CustomSessionRow.collapsed + 1);
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: GlassSpace.page),
       child: Column(
@@ -74,7 +88,7 @@ class _CustomSessionRowState extends State<CustomSessionRow> {
         children: [
           GlassGroup(
             children: [
-              for (final s in more ? sessions.take(CustomSessionRow.collapsed) : sessions) _SessionRow(session: s),
+              for (final s in more ? sessions.take(shown) : sessions) _SessionRow(session: s),
               if (more)
                 Align(
                   child: GlassLink(
@@ -92,7 +106,7 @@ class _CustomSessionRowState extends State<CustomSessionRow> {
                   ),
                   child: const Icon(Icons.add_rounded, color: GlassColors.mintText),
                 ),
-                title: 'ev.custom.create'.tr(),
+                title: (widget.latest ? 'ev.make.blank' : 'ev.custom.create').tr(),
                 subtitle: 'ev.custom.createSub'.tr(),
                 onTap: () => openCustomSessionEditor(context),
               ),
@@ -237,7 +251,7 @@ Future<void> addExerciseToSession(BuildContext context, String exerciseId) async
     return;
   }
   await progress.saveCustomSession(
-    CustomSession(id: s.id, name: s.name, items: [...s.items, CustomItem.of(e)], restSeconds: s.restSeconds, updatedAt: DateTime.now()),
+    CustomSession(id: s.id, name: s.name, items: CustomSession.added(s.items, CustomItem.of(e)), restSeconds: s.restSeconds, updatedAt: DateTime.now()),
   );
   if (context.mounted) {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('ev.custom.added'.tr(args: [s.name]))));

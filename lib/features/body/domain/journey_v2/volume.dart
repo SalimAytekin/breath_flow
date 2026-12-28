@@ -46,7 +46,7 @@ Set<String> _synergists(MovementPattern p) => switch (p) {
       MovementPattern.pullH => const {'biceps', 'shoulders', 'back'},
       MovementPattern.squat || MovementPattern.lunge => const {'glutes', 'quads'},
       MovementPattern.hinge => const {'hamstrings', 'glutes', 'quads', 'back'},
-      MovementPattern.coreAntiExt || MovementPattern.coreAntiRot || MovementPattern.coreFlex => const {'core'},
+      MovementPattern.coreAntiExt || MovementPattern.coreAntiRot || MovementPattern.coreAntiLat || MovementPattern.coreFlex => const {'core'},
       _ => const {},
     };
 
@@ -64,6 +64,7 @@ bool isWorkPattern(MovementPattern p) => switch (p) {
       MovementPattern.accessory ||
       MovementPattern.coreAntiExt ||
       MovementPattern.coreAntiRot ||
+      MovementPattern.coreAntiLat ||
       MovementPattern.coreFlex =>
         true,
       _ => false,
@@ -86,6 +87,9 @@ Map<String, double> setShare(Exercise e) {
   }
   return out;
 }
+
+/// Hareketin asıl çalıştırdığı gruplar.
+Set<String> mainGroups(Exercise e) => {for (final x in setShare(e).entries) if (x.value == 1) x.key};
 
 /// Çalışma rolü mü (ısınma/soğuma blokları zaten dışarıda; ana bloktaki mobilite,
 /// esneme, kondisyon ve beceri yuvaları da sayılmaz).

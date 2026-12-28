@@ -5,12 +5,13 @@ import '../glass/evenly_glass.dart';
 import '../premium/premium_button.dart';
 import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
-/// Cam sekmelerin üst başlığı: küçük üst satır, büyük başlık, Premium ve profil.
+/// Cam sekmelerin üst başlığı: küçük üst satır, büyük başlık, arama, Premium ve profil.
 class GlassHeader extends StatelessWidget {
-  final String overline;
+  /// Yoksa başlık tek kısa satırdır.
+  final String? overline;
   final String title;
-  final VoidCallback? onProfile;
-  const GlassHeader({super.key, required this.overline, required this.title, this.onProfile});
+  final VoidCallback? onProfile, onSearch;
+  const GlassHeader({super.key, this.overline, required this.title, this.onProfile, this.onSearch});
 
   /// Tarih ve başlık [width] genişliğe sığıyor mu (en çok [lines] satır başlık).
   bool _fits(BuildContext context, double width, {int lines = 1}) {
@@ -26,18 +27,19 @@ class GlassHeader extends StatelessWidget {
       return fits;
     }
 
-    return ok(title, GlassType.greeting, lines) && ok(overline, GlassType.soft, lines);
+    return ok(title, GlassType.greeting, lines) && (overline == null || ok(overline!, GlassType.soft, lines));
   }
 
   @override
   Widget build(BuildContext context) {
     final titles = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [Text(overline, style: GlassType.soft), const SizedBox(height: 2), Text(title, style: GlassType.greeting)],
+      children: [if (overline != null) ...[Text(overline!, style: GlassType.soft), const SizedBox(height: 2)], Text(title, style: GlassType.greeting)],
     );
     Widget actions({bool compact = false}) => Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (onSearch != null) ...[GlassIconButton(icon: Icons.search_rounded, label: 'ev.lib.search'.tr(), onTap: onSearch!), const SizedBox(width: 8)],
         EvPremiumButton(glass: true, compact: compact),
         if (onProfile != null) ...[
           const SizedBox(width: 8),
@@ -45,15 +47,15 @@ class GlassHeader extends StatelessWidget {
         ],
       ],
     );
-    final profile = onProfile == null ? 0.0 : GlassSpace.touch + 8;
+    final others = [onProfile, onSearch].nonNulls.length * (GlassSpace.touch + 8);
     return Padding(
       padding: const EdgeInsets.fromLTRB(GlassSpace.page, 12, GlassSpace.page, 0),
       child: LayoutBuilder(
         builder: (context, c) {
           // Başlık düğmelerle aynı satırda durur. Yer daralınca önce Premium yalnız
           // simgeye iner, sonra başlık iki satıra bölünür; alta inmesi son çaredir.
-          final full = c.maxWidth - profile - EvPremiumButton.width(context) - 8;
-          final small = c.maxWidth - profile - EvPremiumButton.width(context, compact: true) - 8;
+          final full = c.maxWidth - others - EvPremiumButton.width(context) - 8;
+          final small = c.maxWidth - others - EvPremiumButton.width(context, compact: true) - 8;
           Widget beside({bool compact = false}) =>
               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: titles), const SizedBox(width: 8), actions(compact: compact)]);
           if (_fits(context, full)) return beside();

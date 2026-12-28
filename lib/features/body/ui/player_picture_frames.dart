@@ -15,7 +15,6 @@ const playerPictureFrames = <String, List<(int, int, int)>>{
   'doorway_chest_stretch': [(912, 606, 926), (1000, 410, 900)],
   'dumbbell_calf_raise': [(929, 494, 970), (1000, 534, 937)],
   'dumbbell_rdl': [(889, 493, 933), (1000, 493, 933)],
-  'dumbbell_row': [(954, 371, 961), (1000, 370, 930)],
   'dumbbell_shoulder_press': [(921, 479, 970), (1000, 479, 920)],
   'dumbbell_split_squat': [(1000, 571, 972), (943, 639, 898)],
   'figure_four_stretch': [(913, 622, 972), (1000, 634, 950)],

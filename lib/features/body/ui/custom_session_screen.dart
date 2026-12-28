@@ -13,10 +13,16 @@ import '../application/body_state.dart';
 import '../data/body_content.dart';
 import '../domain/body_models.dart';
 import '../domain/custom_session.dart';
+import '../domain/exercise_goal.dart';
+import '../domain/session_builder.dart' show BlockKind;
+import '../domain/set_tracking.dart' show tracksLoad;
 import 'body_common.dart' show ExerciseThumb;
 import 'body_labels.dart';
 import 'library_screen.dart';
+import 'load_sheet.dart';
 import 'session_player_screen.dart';
+import 'set_entry.dart' show moveTipText;
+import 'start_trial_card.dart';
 import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 /// Kendi seansını oluştur ya da düzenle: hareketleri seç, sırala, set ve
@@ -44,9 +50,14 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
     final first = widget.firstExerciseId;
     if (first != null && _items.every((i) => i.exerciseId != first)) {
       final e = context.read<BodyContent>().exercise(first);
-      if (e != null) _items.add(CustomItem.of(e));
+      if (e != null) _put(CustomItem.of(e));
     }
   }
+
+  void _put(CustomItem v) => _set(CustomSession.added(_items, v));
+  void _set(List<CustomItem> v) => _items
+    ..clear()
+    ..addAll(v);
 
   @override
   void dispose() {
@@ -65,6 +76,7 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
     items: List.of(_items),
     restSeconds: _rest,
     updatedAt: DateTime.now(),
+    rules: widget.initial?.rules,
   );
 
   Future<void> _add() async {
@@ -74,9 +86,25 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
     _change(() {
       for (final id in ids) {
         final e = content.exercise(id);
-        if (e != null && _items.length < CustomSession.maxItems) _items.add(CustomItem.of(e));
+        if (e != null && _items.length < CustomSession.maxItems) _put(CustomItem.of(e));
       }
     });
+  }
+
+  /// Seçilen dinlenme bütün ana hareketlere geçer; ısınma ve soğuma kendi kısa arasını korur.
+  void _shareRest(int seconds) {
+    _rest = seconds;
+    _set([for (final i in _items) i.block == BlockKind.main ? i.copyWith(sharedRest: true) : i]);
+  }
+
+  /// Başlangıç ağırlığı bulunacak hareketler.
+  final _trial = StartTrialPlan();
+
+  Future<void> _addTrial(Exercise e) async {
+    await _trial.add(context, [e]);
+    if (!mounted) return;
+    setState(() {});
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('ev.trial.added'.tr())));
   }
 
   Future<void> _save({bool play = false}) async {
@@ -90,9 +118,10 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
     final built = s.build(content.exercise);
     if (play && !await SessionPlayerScreen.beforeStart(context, built)) return; // seans kaydedildi
     if (!mounted) return;
+    final trials = play ? _trial.begin(context) : const <String>{};
     final coach = play && await SessionPlayerScreen.wantsCoach(context, built);
     nav.pop();
-    if (play) nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: built, coach: coach)));
+    if (play) nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: built, coach: coach, trials: trials, rules: s.rules)));
   }
 
   Future<bool> _confirmLeave() async {
@@ -112,7 +141,8 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
   Widget build(BuildContext context) {
     final content = context.watch<BodyContent>();
     final built = _session().build(content.exercise);
-    final can = _items.isNotEmpty;
+    final can = _items.isNotEmpty, ownRest = _items.any((i) => i.block == BlockKind.main && i.rest != null);
+    _trial.refresh(context, built);
     return PopScope(
       canPop: !_dirty || _items.isEmpty,
       onPopInvokedWithResult: (didPop, _) async {
@@ -140,7 +170,7 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
                   TextField(
                     controller: _name,
                     onChanged: (_) => _dirty = true,
-                    maxLength: 40,
+                    maxLength: CustomSession.maxName,
                     textCapitalization: TextCapitalization.sentences,
                     style: GlassType.strong(18),
                     cursorColor: EvenlyColors.move,
@@ -166,6 +196,8 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
                         ],
                       ),
                     ),
+                  DumbbellAskCard(exercises: built.items.map((i) => i.exercise)),
+                  StartTrialCard(plan: _trial, session: built, onChanged: () => setState(() {})),
                 ],
               ),
             ),
@@ -176,7 +208,7 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
                 onReorder:
                     (from, to) => _change(() {
                       if (to > from) to--;
-                      _items.insert(to, _items.removeAt(from));
+                      _set(CustomSession.moved(_items, from, to));
                     }),
                 itemBuilder: (_, i) {
                   final it = _items[i];
@@ -193,6 +225,7 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
                               item: it,
                               onChanged: (v) => _change(() => _items[i] = v),
                               onRemove: () => _change(() => _items.removeAt(i)),
+                              onTry: built.items.any((b) => b.exercise.id == e.id && _trial.canAdd(b)) ? () => _addTrial(e) : null,
                             ),
                   );
                 },
@@ -213,19 +246,19 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
                     const SizedBox(height: 26),
                     Text('ev.custom.rest'.tr(), style: GlassType.section),
                     const SizedBox(height: 2),
-                    Text('ev.custom.restSub'.tr(), style: GlassType.soft),
+                    Text((ownRest ? 'ev.make.restOwn' : 'ev.custom.restSub').tr(), style: GlassType.soft),
                     const SizedBox(height: 10),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: [
                         for (final r in CustomSession.restOptions)
-                          EvChip('ev.custom.seconds'.tr(args: ['$r']), selected: _rest == r, onTap: () => _change(() => _rest = r)),
+                          EvChip('ev.custom.seconds'.tr(args: ['$r']), selected: !ownRest && _rest == r, onTap: () => _change(() => _shareRest(r))),
                       ],
                     ),
                   ],
                   const SizedBox(height: 20),
-                  Text('ev.custom.safety'.tr(), style: GlassType.soft),
+                  if (_items.every((i) => i.block == BlockKind.main)) Text('ev.custom.safety'.tr(), style: GlassType.soft),
                   const SizedBox(height: 32),
                 ],
               ),
@@ -244,29 +277,65 @@ class _ItemCard extends StatelessWidget {
   final CustomItem item;
   final ValueChanged<CustomItem> onChanged;
   final VoidCallback onRemove;
-  const _ItemCard({required this.index, required this.exercise, required this.item, required this.onChanged, required this.onRemove});
+  final VoidCallback? onTry;
+  const _ItemCard({required this.index, required this.exercise, required this.item, required this.onChanged, required this.onRemove, this.onTry});
+
+  /// Geçmiş performansa göre isteğe bağlı öneri; seansı kendiliğinden değiştirmez.
+  MoveTip? _tip(BuildContext context) {
+    final profile = context.watch<BodyProfile>(), progress = context.watch<BodyProgress>();
+    return ExerciseGoal.tip(
+      exercise,
+      progress.exerciseLog,
+      reps: item.amount,
+      kg: tracksLoad(exercise) ? profile.loadFor(exercise, last: progress.lastResult(exercise.id)).kg : null,
+      goal: profile.goals.firstOrNull,
+      dumbbells: profile.dumbbells ?? const [],
+      now: DateTime.now(),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final d = exercise.dosage;
     final r = CustomItem.range(d);
-    final timed = d.type == DosageType.time;
+    final timed = d.type == DosageType.time, main = item.block == BlockKind.main;
+    // Hazırlanan seanstan gelen bölüm, tempo ve dinlenme.
+    final own = [
+      if (!main) 'ev.block.${item.block.name}'.tr(),
+      if (styleCue(exercise, item.style) case final cue?) cue,
+      if (main && item.rest != null) 'ev.make.rest'.tr(args: ['${item.rest}']),
+    ];
     return Column(
       children: [
-        Row(
-          children: [
-            ExerciseThumb(exercise),
-            const SizedBox(width: 14),
-            Expanded(child: WordText(exercise.name.of(evLang(context)), style: GlassType.strong(17).copyWith(height: 1.25))),
-            IconButton(tooltip: 'ev.custom.remove'.tr(), onPressed: onRemove, icon: const Icon(Icons.close_rounded, color: GlassColors.textSoft)),
-            ReorderableDragStartListener(
-              index: index,
-              child: const Padding(
-                padding: EdgeInsets.fromLTRB(4, 12, 0, 12),
-                child: Icon(Icons.drag_indicator_rounded, color: GlassColors.textSoft),
-              ),
-            ),
-          ],
+        LayoutBuilder(
+          builder: (context, c) {
+            final title = exercise.name.of(evLang(context)), style = GlassType.strong(17).copyWith(height: 1.25);
+            final name = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                WordText(title, style: style),
+                if (own.isNotEmpty) ...[const SizedBox(height: 2), WordText(own.join(' · '), style: GlassType.soft)],
+              ],
+            );
+            // Çok uzun kelime (Almanca) düğmelerin yanına sığmıyorsa ad kendi satırına iner.
+            final beside = WordText.fits(context, title, style, c.maxWidth - 92 - 14 - 48 - 28);
+            final row = Row(
+              children: [
+                ExerciseThumb(exercise),
+                const SizedBox(width: 14),
+                Expanded(child: beside ? name : const SizedBox()),
+                IconButton(tooltip: 'ev.custom.remove'.tr(), onPressed: onRemove, icon: const Icon(Icons.close_rounded, color: GlassColors.textSoft)),
+                ReorderableDragStartListener(
+                  index: index,
+                  child: const Padding(
+                    padding: EdgeInsets.fromLTRB(4, 12, 0, 12),
+                    child: Icon(Icons.drag_indicator_rounded, color: GlassColors.textSoft),
+                  ),
+                ),
+              ],
+            );
+            return beside ? row : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [row, const SizedBox(height: 8), name]);
+          },
         ),
         const SizedBox(height: 10),
         IntrinsicHeight(
@@ -295,6 +364,14 @@ class _ItemCard extends StatelessWidget {
             ],
           ),
         ),
+        // Ağırlık seansa değil harekete aittir: üç akışta da aynıdır.
+        if (tracksLoad(exercise))
+          Align(alignment: AlignmentDirectional.centerStart, child: Padding(padding: const EdgeInsets.only(top: 6), child: PlannedLoadChip(exercise: exercise, onTry: onTry))),
+        if (_tip(context) case final tip?)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: Padding(padding: const EdgeInsets.only(top: 8), child: Text(moveTipText(tip, evLang(context)), style: GlassType.strong(15).copyWith(color: GlassColors.amber, height: 1.25))),
+          ),
       ],
     );
   }

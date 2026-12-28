@@ -403,14 +403,18 @@ void main() {
       final a = MovementAnalyzer(CoachSpecs.neckSideBend);
       run(a, still((t) => frontNeck(t), 0, 2500));
       final (_, spoken) = run(a, neckRep(2500, shoulderHike: 10));
-      expect(spoken, contains('shoulderHike'));
+      // Sağ ve sol için iki kural, tek uyarı: tekrar başına bir kez söylenir ve sayılır.
+      expect(spoken.where((k) => k == 'shoulderHike'), hasLength(1));
+      expect(a.summary().faultCounts, {'shoulderHike': 1});
     });
 
     test('yana eğmek yerine dönme yakalanır', () {
       final a = MovementAnalyzer(CoachSpecs.neckSideBend);
       run(a, still((t) => frontNeck(t), 0, 2500));
       final (_, spoken) = run(a, neckRep(2500, turn: 0.45));
-      expect(spoken, contains('noTurn'));
+      // Sağ ve sol için iki kural, tek uyarı: tekrar başına bir kez söylenir ve sayılır.
+      expect(spoken.where((k) => k == 'noTurn'), hasLength(1));
+      expect(a.summary().faultCounts, {'noTurn': 1});
     });
 
     test('gürültülü veride tekrar sayısı kararlı', () {

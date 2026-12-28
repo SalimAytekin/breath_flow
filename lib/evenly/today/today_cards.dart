@@ -202,7 +202,12 @@ class _WeekDot extends StatelessWidget {
 /// İlk açılış: koçla tanışma.
 class TodayMeetCard extends StatelessWidget {
   final VoidCallback onTap;
-  const TodayMeetCard({super.key, required this.onTap});
+
+  /// Profili olan ama haftalık planı olmayan kişi: aynı kurulum, planı anlatan metinle.
+  final bool plan;
+  const TodayMeetCard({super.key, required this.onTap, this.plan = false});
+
+  String get _title => (plan ? 'ev.make.plan.title' : 'ev.onb.meetTitle').tr();
 
   @override
   Widget build(BuildContext context) => GlassPhotoCard(
@@ -212,19 +217,19 @@ class TodayMeetCard extends StatelessWidget {
     textFrom: 0.86,
     fadeFrom: 0.64,
     onTap: onTap,
-    semanticsLabel: 'ev.onb.meetTitle'.tr(),
+    semanticsLabel: _title,
     text: Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ExcludeSemantics(child: Text('ev.onb.meetTitle'.tr(), style: GlassType.hero)),
+        ExcludeSemantics(child: Text(_title, style: GlassType.hero)),
         const SizedBox(height: 6),
-        Text('ev.today.meetBody'.tr(), style: GlassType.body),
+        Text((plan ? 'ev.make.plan.body' : 'ev.today.meetBody').tr(), style: GlassType.body),
         const SizedBox(height: 18),
       ],
     ),
     actions: Padding(
       padding: const EdgeInsets.only(bottom: GlassSpace.inset),
-      child: GlassButton('ev.onb.start'.tr(), icon: Icons.arrow_forward_rounded, onPressed: onTap),
+      child: GlassButton((plan ? 'ev.make.plan.go' : 'ev.onb.start').tr(), icon: Icons.arrow_forward_rounded, onPressed: onTap),
     ),
   );
 }

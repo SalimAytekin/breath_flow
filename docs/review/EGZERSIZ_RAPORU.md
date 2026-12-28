@@ -21,6 +21,8 @@ Tarih: 26 Aralık 2026. Kaynak: uygulamanın `feat/journey` dalındaki içerik d
 
 **Nasıl okunmalı?** Karar için 1–11. bölümler yeter. Bir hareketin talimatı gerekince Ek A'ya, bir programın içi gerekince Ek B'ye, planın gün gün hâli gerekince Ek C'ye bakılır. Parantez içindeki `kod_adı` hareketin uygulamadaki kimliğidir; önerilerde bu kimlik kullanılmalıdır.
 
+**Bu rapor kütüphane değişikliğinden önceki hâli anlatır.** Güncel hareketler, onay listesi ve yeni taslaklar: `EGZERSIZ_KUTUPHANESI_SON.md`. Program ve plan bölümleri (6–8, 13, 14) için hâlâ bu dosyaya bakılır; plan sayıları eski kütüphaneyle ölçüldü.
+
 **Güncelleme (26 Aralık 2026):** 1. bölümdeki 3. madde (P-2, atlanan ara basamaklar) ve 9. maddenin tekrar kısmı (P-7, halterde takılma) düzeltildi. Aşağıdaki tablolar ve örnek planlar düzeltmeden önceki hâli gösterir.
 
 **Sayılar nereden geliyor?** Hareket ve program bilgileri doğrudan içerik dosyalarındandır. Planla ilgili sayılar, uygulamanın gerçek plan motoru 1.770 farklı kullanıcı kurulumuyla 16 hafta çalıştırılarak alındı. Bunlar bilgisayarda denenen örnek kişilerdir, gerçek kullanıcı değildir.

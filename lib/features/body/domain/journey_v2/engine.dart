@@ -33,6 +33,9 @@ class JourneyUser {
   final double? weightKg;
   final double? targetWeightKg;
 
+  /// Bkz. [BuildContextData.noTowel].
+  final bool noTowel;
+
   const JourneyUser({
     required this.goals,
     required this.experience,
@@ -44,10 +47,11 @@ class JourneyUser {
     this.preferences = const {},
     this.weightKg,
     this.targetWeightKg,
+    this.noTowel = false,
   });
 
   Goal get primary => goals.isEmpty ? Goal.posture : goals.first;
-  BuildContextData context([int step = 0]) => BuildContextData(preferences: preferences, equipment: equipment, intensityStep: step);
+  BuildContextData context([int step = 0]) => BuildContextData(preferences: preferences, equipment: equipment, intensityStep: step, noTowel: noTowel);
 }
 
 /// Tamamlanmış bir yolculuk seansının özeti.
@@ -63,11 +67,20 @@ class JourneyHistory {
   final List<SessionOutcome> sessions; // eskiden yeniye
   final List<ExerciseLog> log; // eskiden yeniye
   final ExercisePrefs prefs;
+
+  /// Hazır programdaki ve kendi seansındaki kayıtlar, harekete göre. Yalnız o hareketin
+  /// hedefini ve ağırlığını etkiler (K-48), ağrı artışını bekletir (K-46); planın hareket
+  /// seçimini, set sayısını ve toparlanmasını değiştirmez.
+  final Map<String, List<ExerciseLog>> elsewhere;
   final List<CheckpointResult> checkpoints;
   final DateTime? startedAt;
 
   /// Uygunluk taraması sonucu (yoksa sorulmamış).
   final String? screening;
+
+  /// Diğer akışlarda gerçekten yapılan kuvvet çalışması ara hesabına ve haftalık yüke girsin mi
+  /// (K-54). Kapalıyken [elsewhere] yalnız kendi hareketinin hedefini ve ağırlığını etkiler.
+  final bool sharedLoad;
 
   /// V1'in saklanan yoğunluk adımı; yoksa oturum zorluklarından hesaplanır.
   final int? v1IntensityStep;
@@ -76,6 +89,8 @@ class JourneyHistory {
     this.sessions = const [],
     this.log = const [],
     this.prefs = const ExercisePrefs(),
+    this.elsewhere = const {},
+    this.sharedLoad = false,
     this.checkpoints = const [],
     this.startedAt,
     this.screening,
@@ -91,6 +106,8 @@ class JourneyHistory {
         sessions: sessions ?? this.sessions,
         log: log ?? this.log,
         prefs: prefs ?? this.prefs,
+        elsewhere: elsewhere,
+        sharedLoad: sharedLoad,
         checkpoints: checkpoints ?? this.checkpoints,
         startedAt: startedAt,
         screening: screening ?? this.screening,

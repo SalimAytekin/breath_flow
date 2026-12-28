@@ -45,7 +45,6 @@ const _renamed = {
   'calf_raise': ('Topuk kaldırma', 'Parmak ucuna yükselme'),
   'dumbbell_rdl': ('Dambılla Rumen deadlift', 'Dumbbell Romanian Deadlift'),
   'pike_push_up': ('Pike şınav', 'Pike şınavı'),
-  'chair_dip': ('Sandalyede dips', 'Chair Dip'),
   'band_row': ('Bantla çekiş', 'Resistance Band Row'),
   'dumbbell_shoulder_press': ('Dambılla omuz pres', 'Dumbbell Shoulder Press'),
   'band_pull_apart': ('Bant açma', 'Band Pull-Apart'),
@@ -76,12 +75,12 @@ const _renamed = {
   'single_leg_stand': ('Tek ayak denge (destekli)', 'Destekli tek ayak dengesi'),
   'tandem_stance': ('Tandem duruş', 'Tandem duruşu'),
   'single_leg_rdl': ('Tek bacak menteşe', 'Single-Leg Romanian Deadlift'),
-  'clock_reach': ('Saat uzanışı', 'Saat yönlerine uzanma'),
+  'clock_reach': ('Saat uzanışı', 'Tek ayakta üç yöne uzanma'),
   'farmer_carry_march': ("Dambılla yerinde taşıma", "Farmer's March"),
   'box_breathing': ('Kutu nefes', 'Kutu nefesi'),
-  'towel_pull_apart': ('Havlu açma (izometrik)', 'Havluyla izometrik çekiş'),
+  'towel_pull_apart': ('Havlu açma (izometrik)', 'Havluyla izometrik yana açış'),
   'prone_elbow_row': ('Yüzüstü dirsek kürek', 'Yüzüstü dirsek çekişi'),
-  'seated_towel_row': ('Havlulu oturarak kürek', 'Oturarak havlu çekişi'),
+  'seated_towel_row': ('Havlulu oturarak kürek', 'Oturarak izometrik havlu çekişi'),
   'wall_plank': ('Duvarda plank', 'Duvarda Plank'),
   'standing_bird_dog': ('Ayakta kuş-köpek', 'Destekli Standing Bird Dog'),
   'dumbbell_floor_press': ('Dambıl yer presi', 'Dumbbell Floor Press'),
@@ -94,13 +93,13 @@ const _renamed = {
   'dumbbell_reverse_fly': ('Dambıllı ters açış', 'Dumbbell Reverse Fly'),
   'dumbbell_biceps_curl': ('Biceps curl', 'Dumbbell Biceps Curl'),
   'dumbbell_lying_triceps_extension': ('Yerde triceps açış', 'Lying Dumbbell Triceps Extension'),
-  'dumbbell_suitcase_carry': ('Tek elle taşıma', 'Dumbbell Suitcase Carry'),
+  'dumbbell_suitcase_carry': ('Tek elle taşıma', 'Tek dambılla yerinde yürüyüş'),
   'dumbbell_thruster': ('Dambıllı thruster', 'Dumbbell Thruster'),
   'dumbbell_calf_raise': ('Dambıllı parmak ucu yükselme', 'Dambılla parmak ucuna yükselme'),
   'barbell_deadlift': ('Halter deadlift', 'Barbell Deadlift'),
   'barbell_rdl': ('Halter Rumen deadlift', 'Barbell Romanian Deadlift'),
   'barbell_row': ('Halter eğilerek çekiş', 'Barbell Bent-Over Row'),
-  'barbell_floor_press': ('Halter yer presi', 'Barbell Floor Press'),
+  'dumbbell_row': ('Dambılla çekiş', 'Destekli tek kol dambıl çekişi'),
   'barbell_glute_bridge': ('Halterli köprü', 'Barbell Glute Bridge'),
   'barbell_curl': ('Halter curl', 'Barbell Biceps Curl'),
   'quad_set': ('Dizi gergin tutma (quad set)', 'İzometrik kuadriseps egzersizi'),
@@ -115,8 +114,6 @@ const _renamed = {
 const _kept = {
   'box_squat': 'Sandalyeye dokunarak squat',
   'goblet_box_squat': 'Dambılla sandalyeye squat',
-  'dumbbell_row': 'Dambılla çekiş',
-  'supported_dumbbell_row': 'Destekli tek kol dambıl row',
 };
 
 void main() {
@@ -138,7 +135,7 @@ void main() {
 
   List<String> find_(String q) => searchLibrary(uxContent.exerciseList, const LibraryFilter(), q, 'tr').map((e) => e.id).toList();
 
-  test('onaylanan adlar uygulanmış, dört ad korunmuş, adlar tekil', () {
+  test('onaylanan adlar uygulanmış, iki ad korunmuş, adlar tekil', () {
     for (final e in _renamed.entries) {
       expect(uxContent.exercise(e.key)!.name.of('tr'), e.value.$2);
     }

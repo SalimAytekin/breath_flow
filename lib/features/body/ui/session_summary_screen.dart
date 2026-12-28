@@ -6,6 +6,7 @@ import '../../../constants/count_text.dart';
 import '../../../evenly/account/account_gate_screen.dart' show AccountPrompt;
 import '../../../evenly/account/guest_mode.dart';
 import '../application/first_workout.dart';
+import '../../../evenly/access/body_v2_access.dart';
 import '../../../evenly/access/evenly_access.dart';
 import '../../../evenly/premium/intro_paywall.dart';
 import '../../../evenly/glass/evenly_glass.dart';
@@ -27,6 +28,7 @@ import '../domain/set_tracking.dart';
 import '../domain/strength.dart';
 import '../domain/energy.dart';
 import '../domain/session_builder.dart';
+import '../domain/session_maker.dart' show MakerMode;
 import '../domain/coach_messages.dart';
 import 'body_common.dart';
 import 'body_labels.dart' show elapsedLabel;
@@ -44,11 +46,18 @@ class SessionSummaryScreen extends StatefulWidget {
   final BuiltSession session;
   final int seconds;
   final int workSeconds;
+
+  /// Başlangıç ağırlığı denemelerinde çalışılan süre: kaloriye girer, seansın kayda
+  /// değer sayılmasına girmez.
+  final int trialSeconds;
   final int completedItems;
   final int easierSwaps;
 
   /// V2 yolculuk seansı (hareket bilgisi ve yük önerisi için).
   final JourneySession? journey;
+
+  /// Seans kurucuyla hazırlandıysa modu.
+  final MakerMode? make;
 
   /// Hareket bazında kayıtlar (gerçek tekrar ve ağırlık). Burada düzeltilebilir;
   /// yolculukta zorluk da eklenir.
@@ -72,9 +81,11 @@ class SessionSummaryScreen extends StatefulWidget {
     required this.session,
     required this.seconds,
     required this.workSeconds,
+    this.trialSeconds = 0,
     required this.completedItems,
     this.easierSwaps = 0,
     this.journey,
+    this.make,
     this.exerciseLogs = const [],
     this.lastSetOf,
     this.stoppedForSafety = false,
@@ -102,10 +113,14 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
     Effort.hard => ItemEffort.hard,
   };
 
+  /// Hazır programda ve kurulan seansta "Nasıl geçti?" cevabı hareketlere de yazılır; yolculukta
+  /// yarıda bırakılan harekete yazılmaz.
+  bool get _program => widget.make != null || (widget.session.programId != null && widget.session.programId != BodyProgress.journeyId);
+
   /// Genel cevap, hareket bazında seçilmeyenlere uygulanır.
   List<ExerciseLog> _resolved() => [
     for (final l in _logs)
-      l.discomfort || l.offPlan ? l : l.copyWith(effort: _itemEffort[l.exerciseId] ?? (_effort == null ? null : _item(_effort!))),
+      l.discomfort || (l.offPlan && !_program) ? l : l.copyWith(effort: _itemEffort[l.exerciseId] ?? (_effort == null ? null : _item(_effort!))),
   ];
 
   Future<void> _saveLogs() async {
@@ -157,7 +172,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
   }
 
   int _kcal(EnergyBasis basis) => EnergyEstimate.display(
-    EnergyEstimate.forPerformed(widget.session.items, seconds: widget.seconds, workSeconds: widget.workSeconds, basis: basis),
+    EnergyEstimate.forPerformed(widget.session.items, seconds: widget.seconds, workSeconds: widget.workSeconds + widget.trialSeconds, basis: basis),
   );
 
   /// İlk başarılı tam antrenman sonucu: tanıtım Premium teklifi bu sonuçtan
@@ -191,7 +206,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
       // Seans geçmişe yazılmadan önce: "ilk" olup olmadığı geçmişten anlaşılır.
       FirstWorkout.ended(context.read<BodyProgress>(), full: _full && _counts, seconds: widget.seconds, guest: GuestMode.isGuest(context));
     }
-    if (_guestWorkout) GuestMode.record();
+    if (_guestWorkout && BodyV2Access.spends(made: widget.make != null)) GuestMode.record();
     if (_counts) {
       final coach = CoachAfterSessionLine.forSession(context, widget.session.programId, _step);
       // "N. hafta tamam" gibi kutlamalar yalnız tam seansta: yarım seans haftayı kutlatmaz.
@@ -219,6 +234,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
           kcal: _kcal(context.read<BodyProfile>().energyBasis),
           full: _full,
           kcalOpen: _kcalShown,
+          make: widget.make,
         );
         if (widget.mergeWith != null) {
           await progress.mergeSession(record, partialAt: widget.mergeWith);
@@ -263,6 +279,8 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
   static Dosage _dosageOf(ExerciseLog l, Exercise e) =>
       Dosage(type: l.timed ? DosageType.time : DosageType.reps, amount: l.target, perSide: e.dosage.perSide, secondsPerRep: e.dosage.secondsPerRep, style: l.style);
 
+  List<double> get _owned => context.read<BodyProfile>().dumbbells ?? const [];
+
   /// Seansın son seti: ardından dinlenme ekranı gelmediği için burada düzeltilir.
   Widget _lastSet(BuildContext context) {
     final i = widget.lastSetOf == null ? -1 : _logs.lastIndexWhere((l) => l.exerciseId == widget.lastSetOf && l.sets.isNotEmpty);
@@ -276,7 +294,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
         children: [
           Text('ev.player.justDone'.tr(args: [ex.name.of(lang), '${n + 1}']), style: GlassType.strong(17)),
           const SizedBox(height: 8),
-          SetEntry(exercise: ex, dosage: _dosageOf(l, ex), result: l.sets[n], lang: lang, onChanged: (r) => _editSet(l, n, r)),
+          SetEntry(exercise: ex, dosage: _dosageOf(l, ex), result: l.sets[n], lang: lang, owned: _owned, onChanged: (r) => _editSet(l, n, r)),
         ],
       ),
     );
@@ -355,7 +373,10 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
           for (final l in rows)
             EvSheetOption(
               title: content.exercises[l.exerciseId]!.name.of(lang),
-              subtitle: resultsLabel(l, lang) ?? countText('ev.custom.sets', l.setsDone),
+              subtitle: [
+                resultsLabel(l, lang) ?? countText('ev.custom.sets', l.setsDone),
+                if (l.unverified) 'ev.player.uncounted'.tr(),
+              ].join(' · '),
               trailing: const Icon(Icons.edit_outlined, color: GlassColors.textSoft, size: 20),
               onTap: () => _openLog(l.key, content.exercises[l.exerciseId]!),
             ),
@@ -393,6 +414,8 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
                                   dosage: d,
                                   result: l.sets[i],
                                   lang: lang,
+                                  owned: _owned,
+                                  showSource: true,
                                   onChanged: (r) {
                                     _editSet(l, i, r);
                                     refresh(() {});
@@ -509,7 +532,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
     return ListenableBuilder(
       listenable: ResumeStore.instance,
       builder: (context, _) {
-        final parts = [if (_counts) 'ev.summary.partialSaved'.tr(), if (_resumable(context)) 'ev.summary.resumeKept'.tr()];
+        final parts = [if (_counts) 'ev.summary.partialSaved'.tr(), if (_resumable(context)) (widget.make == null ? 'ev.summary.resumeKept' : 'ev.summary.resumeKeptBody').tr()];
         if (parts.isEmpty) return const SizedBox.shrink();
         return Padding(
           padding: const EdgeInsets.only(top: 20),
@@ -526,11 +549,20 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
     );
   }
 
+  /// Hazır programda cevap hedefi yüzdeyle değiştirmez: tamamlanan hareket artar, zor gelen
+  /// artmaz. Yalnız esneme, eklem ya da nefesten oluşan seansta doz hep aynıdır.
+  String get _effortNote {
+    if (!_program) return _effort!.name;
+    final repeats = widget.make != null || context.read<BodyContent>().program(widget.session.programId!)?.isPlan == true;
+    final grows = repeats && widget.session.block(BlockKind.main).any((it) => !isGuided(it.exercise));
+    return !grows ? 'right' : (_effort == Effort.hard ? 'programHard' : 'program');
+  }
+
   List<Widget> _feeling(BuildContext context) => [
     const SizedBox(height: 30),
     Text('ev.summary.how'.tr(), style: GlassType.section),
     const SizedBox(height: 4),
-    Text((_effort == null ? 'ev.summary.howSub' : 'ev.effortResult.${_effort!.name}').tr(), style: GlassType.body),
+    Text((_effort == null ? 'ev.summary.howSub' : 'ev.effortResult.$_effortNote').tr(), style: GlassType.body),
     const SizedBox(height: 14),
     IntrinsicHeight(
       child: Row(

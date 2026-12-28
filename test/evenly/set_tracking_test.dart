@@ -76,7 +76,7 @@ void main() {
       expect(events.where((e) => e == PlayerEvent.targetMet), hasLength(1));
       c.skip();
       expect(c.phase, PlayerPhase.rest);
-      expect(c.results[0], [SetResult(it.dosage.amount)]);
+      expect(c.results[0], [SetResult(it.dosage.amount, source: PerfSource.self)]);
     });
 
     test('esneklik ve eklem hareketi ana bölümde de kendiliğinden akar', () {
@@ -114,7 +114,10 @@ void main() {
       expect(c.editable!.$3.kg, isNull, reason: 'bilinmeyen ağırlık uydurulmaz');
       c.editLastSet(amount: 9, kg: 7.5);
       _set(c);
-      expect(c.results[0], [const SetResult(9, kg: 7.5), SetResult(it.dosage.amount, kg: 7.5)]);
+      expect(c.results[0], [
+        const SetResult(9, kg: 7.5, dumbbells: 2, source: PerfSource.self),
+        SetResult(it.dosage.amount, kg: 7.5, dumbbells: 2, source: PerfSource.self),
+      ]);
       c.skip();
       expect(c.editable, isNull, reason: 'sonraki set başlayınca önceki elle değişmez');
     });
@@ -161,7 +164,7 @@ void main() {
         c.editLastSet(amount: n, kg: kg);
       }
       final l = logsFromPlayer(c, index: 0, at: _at).single;
-      expect(l.sets, const [SetResult(12, kg: 10), SetResult(12, kg: 10), SetResult(11, kg: 12)]);
+      expect(l.sets, [for (final (n, kg) in const [(12, 10.0), (12, 10.0), (11, 12.0)]) SetResult(n, kg: kg, dumbbells: 1, source: PerfSource.self)]);
       expect(l.done, 11);
       expect(l.loadKg, 10, reason: 'en çok sette kullanılan');
       expect(l.setsDone, 3);
@@ -175,7 +178,7 @@ void main() {
       expect(logsFromPlayer(c, index: 0, at: _at, offPlan: true), isEmpty);
     });
 
-    test('kendi seansında ve hazır programda yalnız yapılanlar yazılır, ağrı işareti yazılmaz', () {
+    test('kendi seansında ve hazır programda yapılanlar yazılır; ağrı da yazılır ama set saymaz', () {
       final c = _player([_it('push_up', sets: 2), _it('squat', sets: 2), _it('plank', sets: 1)]);
       _set(c);
       c.reportDiscomfort();
@@ -183,7 +186,10 @@ void main() {
       c.finishNow();
       final logs = logsFromPlayer(c, index: 0, at: _at, offPlan: true);
       expect(logs.map((l) => l.exerciseId).toSet(), {'push_up', 'squat'});
-      expect(logs.every((l) => l.offPlan && !l.discomfort), isTrue);
+      expect(logs.every((l) => l.offPlan), isTrue);
+      final pain = logs.where((l) => l.discomfort).single;
+      expect((pain.exerciseId, pain.setsDone), ('push_up', 0));
+      expect(pain.sets, isEmpty);
     });
 
     test('yarıda kolaylaştırılan hareketin yapılmış setleri kaybolmaz, yolculuğun hesabına girmez', () {
@@ -334,7 +340,7 @@ void main() {
       await t.pump(const Duration(milliseconds: 100));
       final l = progress.exerciseLog.last;
       final target = uxContent.exercise('dumbbell_biceps_curl')!.dosage.amount;
-      expect(l.sets, [SetResult(target - 1, kg: 8.5), SetResult(target + 1, kg: 8.5)]);
+      expect(l.sets, [for (final n in [target - 1, target + 1]) SetResult(n, kg: 8.5, dumbbells: 2, source: PerfSource.self)]);
       expect(l.offPlan, isTrue);
       expect(progress.exerciseLog, hasLength(2), reason: 'düzeltme yeni kayıt açmaz');
       await t.pumpWidget(const SizedBox());

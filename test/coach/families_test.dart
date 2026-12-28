@@ -48,7 +48,7 @@ void main() {
         // doğrulama çalışması ayrı yürür).
         if (cam?['status'] == 'none') continue;
         final key = cam?['analyzer'] as String?;
-        if (cam == null || cam['status'] != 'beta' || !(cam['platforms'] as List).contains('android') || CoachSpecs.byAnalyzerKey(key) == null) {
+        if (cam == null || !const {'beta', 'inDevelopment'}.contains(cam['status']) || !(cam['platforms'] as List).contains('android') || CoachSpecs.byAnalyzerKey(key) == null) {
           missing.add(e['id'] as String);
         }
       }

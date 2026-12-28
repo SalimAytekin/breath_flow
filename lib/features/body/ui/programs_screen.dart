@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../evenly/access/body_v2_access.dart';
 import '../../../evenly/access/evenly_access.dart';
 import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/glass/evenly_glass.dart';
@@ -9,8 +10,11 @@ import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
 import '../domain/body_models.dart';
+import '../domain/goal_programs.dart';
+import '../domain/session_maker.dart' show MakerMode;
 import 'body_common.dart';
 import 'body_labels.dart';
+import 'make_session_data.dart' show MakerModeUi;
 
 /// Hazır antrenman programları: hedefe göre süzülür, kullanıcının ekipmanıyla
 /// yapılabilenler önce. Body sekmesinin kaydırma konumundan bağımsız, doğrudan
@@ -33,6 +37,7 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    if (BodyV2Access.on) return const _GoalProgramList();
     final profile = context.watch<BodyProfile>();
     final goalOrder = [...profile.goals, ...Goal.values.where((g) => !profile.goals.contains(g))];
     return EvPage(
@@ -78,10 +83,78 @@ class _ProgramsScreenState extends State<ProgramsScreen> {
   }
 }
 
+/// Üç hedef kartı ve kişinin kendi başlattığı programlar (K-53).
+class _GoalProgramList extends StatelessWidget {
+  const _GoalProgramList();
+
+  @override
+  Widget build(BuildContext context) => EvPage(
+    title: 'ev.make.programs'.tr(),
+    child: ContentGate(
+      builder: (content) {
+        final progress = context.watch<BodyProgress>(), experience = context.watch<BodyProfile>().experience;
+        final own = GoalPrograms.own(content.plans, active: progress.activeProgramId, done: progress.completedFor);
+        Widget row(Widget child) => Padding(padding: const EdgeInsets.fromLTRB(EvenlySpace.page, 0, EvenlySpace.page, 28), child: child);
+        return ListView(
+          padding: const EdgeInsets.only(top: 8, bottom: 32),
+          children: [
+            if (own.isNotEmpty) ...[
+              row(Text('ev.make.own'.tr(), style: GlassType.section)),
+              for (final p in own) row(_ProgramRow(program: p)),
+            ],
+            for (final card in GoalPrograms.cards)
+              if ([for (final id in card) content.program(id)].nonNulls.toList() case final list when list.isNotEmpty)
+                row(
+                  _GoalCard(
+                    programs: list,
+                    first: GoalPrograms.pick(list, active: progress.activeProgramId, done: progress.completedFor, experience: experience),
+                  ),
+                ),
+          ],
+        );
+      },
+    ),
+  );
+}
+
+/// Aynı amacın seviyeleri tek kartta; seçilen seviye kartın açtığı programı belirler.
+class _GoalCard extends StatefulWidget {
+  final List<Program> programs;
+  final Program first;
+  const _GoalCard({required this.programs, required this.first});
+
+  @override
+  State<_GoalCard> createState() => _GoalCardState();
+}
+
+class _GoalCardState extends State<_GoalCard> {
+  late Program _p = widget.first;
+
+  @override
+  Widget build(BuildContext context) {
+    if (widget.programs.length == 1) return _ProgramRow(program: widget.programs.single);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _ProgramRow(program: _p, title: MakerMode.cardio.label),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [for (final p in widget.programs) EvChip(levelLabel(p.level), selected: p.id == _p.id, onTap: () => setState(() => _p = p))],
+        ),
+      ],
+    );
+  }
+}
+
 /// Programın kendi fotoğrafı, altında adı, ne işe yaradığı ve süresi.
 class _ProgramRow extends StatelessWidget {
   final Program program;
-  const _ProgramRow({required this.program});
+
+  /// Birkaç seviyeyi taşıyan kartın ortak adı.
+  final String? title;
+  const _ProgramRow({required this.program, this.title});
 
   @override
   Widget build(BuildContext context) {
@@ -90,11 +163,10 @@ class _ProgramRow extends StatelessWidget {
     final premium = context.watch<EvenlyAccess>().isPremium;
     final progress = context.watch<BodyProgress>();
     final done = progress.completedFor(p.id);
-    final minutes = buildFor(context, p, done.clamp(0, p.totalSessions - 1)).totalMinutes;
     final slot = EvenlyAssets.program(p.id);
-    final name = p.name.of(lang);
+    final name = title ?? p.name.of(lang);
     final meta = [
-      minutesLabel(minutes),
+      programMinutesLabel(context, p),
       if (p.isPlan) 'ev.unit.weeks'.tr(args: ['${p.weeks}']),
       if (p.isPlan) 'ev.plan.perWeekN'.tr(args: ['${p.sessionsPerWeek}']),
       levelLabel(p.level),

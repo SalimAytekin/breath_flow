@@ -13,11 +13,12 @@ enum ExerciseCategory { cardio, strength, mobility, flexibility, balance, functi
 /// Hareket kalıbı: Hedef Yolculuğu seans yuvaları bununla doldurulur.
 enum MovementPattern {
   squat, lunge, hinge, pushH, pushV, pullH, coreAntiExt, coreAntiRot, coreFlex, carry,
-  cardio, mobility, flexibility, balance, breathing, accessory;
+  cardio, mobility, flexibility, balance, breathing, accessory, coreAntiLat;
 
   static MovementPattern? parse(String? raw) => switch (raw) {
         'squat' => squat, 'lunge' => lunge, 'hinge' => hinge, 'push_h' => pushH, 'push_v' => pushV,
         'pull_h' => pullH, 'core_anti_ext' => coreAntiExt, 'core_anti_rot' => coreAntiRot,
+        'core_anti_lat' => coreAntiLat, // yana eğilmeye direnç (Side Plank)
         'core_flex' => coreFlex, 'carry' => carry, 'cardio' => cardio, 'mobility' => mobility,
         'flexibility' => flexibility, 'balance' => balance, 'breathing' => breathing, 'accessory' => accessory,
         _ => null,
@@ -111,10 +112,9 @@ class Dosage {
     );
   }
 
-  Dosage scaled(double factor) {
-    final v = (amount * factor).round();
-    return Dosage(type: type, amount: v < 1 ? 1 : v, perSide: perSide, secondsPerRep: secondsPerRep, style: style);
-  }
+  Dosage scaled(double factor) => withAmount((amount * factor).round());
+
+  Dosage withAmount(int v) => Dosage(type: type, amount: v < 1 ? 1 : v, perSide: perSide, secondsPerRep: secondsPerRep, style: style);
 
   /// Tek setin yaklaşık çalışma süresi (saniye).
   int get workSeconds {
@@ -157,11 +157,18 @@ class Exercise {
 
   /// Her tekrarda taraf değişir (ör. ölü böcek): iki taraf tek sette, sırayla yapılır.
   final bool alternates;
+
+  /// Dambıllı hareket kaç dambılla yapılır (1 ya da 2).
+  final int dumbbells;
   final LTextList steps;
   final LText cue;
   final LText feel;
   final LTextList mistakes;
   final LText physioNote;
+
+  /// Alet listesine girmeyen ama yapmak için gereken şey (havlu, oturacak yer).
+  /// Yalnız bilgi: seçimi ve filtreleri etkilemez.
+  final LText requires;
   final String? easier;
   final String? harder;
   final List<MovementPreference> avoidFor;
@@ -172,6 +179,14 @@ class Exercise {
 
   /// Yalnız kullanıcı kendisi ekler; yolculuk ve programlar otomatik seçmez.
   final bool manualOnly;
+
+  /// Kütüphaneden kaldırıldı: listede, aramada, programlarda ve otomatik planda
+  /// yoktur. Kaydı durur; geçmiş, favoriler ve kişisel seanslar açılmaya devam eder.
+  final bool retired;
+
+  /// Kütüphaneye yazıldı ama görseli olmadığı için henüz kimseye gösterilmiyor:
+  /// listede, aramada, programlarda ve otomatik planda yoktur.
+  final bool hidden;
 
   // ── Exercise Journey V2 alanları (docs/journey/EXERCISE_JOURNEY_V2_PLAN.md §5.1) ──
 
@@ -205,11 +220,13 @@ class Exercise {
     required this.level,
     required this.dosage,
     this.alternates = false,
+    this.dumbbells = 2,
     required this.steps,
     required this.cue,
     required this.feel,
     required this.mistakes,
     required this.physioNote,
+    this.requires = const LText({}),
     this.easier,
     this.harder,
     this.avoidFor = const [],
@@ -218,6 +235,8 @@ class Exercise {
     this.camera = const CameraSupport(),
     this.reviewed = false,
     this.manualOnly = false,
+    this.retired = false,
+    this.hidden = false,
     this.family,
     this.primaryMuscles = const [],
     this.secondaryMuscles = const [],
@@ -248,11 +267,13 @@ class Exercise {
       level: (j['level'] as num?)?.toInt() ?? 1,
       dosage: Dosage.fromJson(j['dosage']),
       alternates: (j['dosage'] as Map)['alternate'] == true,
+      dumbbells: j['dumbbells'] == 1 ? 1 : 2,
       steps: LTextList.fromJson(j['steps']),
       cue: LText.fromJson(j['cue']),
       feel: LText.fromJson(j['feel']),
       mistakes: LTextList.fromJson(j['mistakes']),
       physioNote: LText.fromJson(j['physioNote']),
+      requires: LText.fromJson(j['needs']),
       easier: j['easier'] as String?,
       harder: j['harder'] as String?,
       avoidFor: _enumList(MovementPreference.values, j['avoidFor']),
@@ -260,7 +281,9 @@ class Exercise {
       media: j['media'] as String?,
       camera: CameraSupport.fromJson(j['camera']),
       reviewed: j['reviewed'] == true,
-      manualOnly: j['manualOnly'] == true,
+      manualOnly: j['manualOnly'] == true || j['retired'] == true || j['hidden'] == true,
+      retired: j['retired'] == true,
+      hidden: j['hidden'] == true,
       family: j['family'] as String?,
       primaryMuscles: (j['muscles'] is Map ? (j['muscles']['p'] as List?) : null)?.map((e) => e.toString()).toList() ?? const [],
       secondaryMuscles: (j['muscles'] is Map ? (j['muscles']['s'] as List?) : null)?.map((e) => e.toString()).toList() ?? const [],
@@ -279,7 +302,10 @@ class SessionItem {
   final String exerciseId;
   final int? sets;
   final Dosage? dosage;
-  const SessionItem({required this.exerciseId, this.sets, this.dosage});
+
+  /// Bu harekette setler arası dinlenme (sn); yoksa programın dinlenmesi.
+  final int? rest;
+  const SessionItem({required this.exerciseId, this.sets, this.dosage, this.rest});
 
   factory SessionItem.fromJson(dynamic raw) {
     if (raw is String) return SessionItem(exerciseId: raw);
@@ -288,6 +314,7 @@ class SessionItem {
       exerciseId: m['id'] as String,
       sets: (m['sets'] as num?)?.toInt(),
       dosage: m['dosage'] == null ? null : Dosage.fromJson(m['dosage']),
+      rest: (m['rest'] as num?)?.toInt(),
     );
   }
 }

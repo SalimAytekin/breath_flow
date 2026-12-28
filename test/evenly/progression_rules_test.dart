@@ -5,7 +5,10 @@ import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/application/journey_logs.dart';
 import 'package:breathe_flow/features/body/application/session_player_controller.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
+import 'package:breathe_flow/features/body/domain/journey_v2/capacity.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/clinical_rules.dart';
+import 'package:breathe_flow/features/body/domain/journey_v2/day_types.dart';
+import 'package:breathe_flow/features/body/domain/journey_v2/dose.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/engine.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/families.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/performance.dart';
@@ -131,6 +134,51 @@ void main() {
       final s = _state([_log('push_up', 0, 12, done: 9), _log('push_up', 2, 12, done: 9)]);
       expect(s.regress, isFalse);
       expect(s.nextTarget, 9);
+    });
+
+    test('tek taraflı dambılda taraf sınırı ağırlığa geçişi engellemez (K-50)', () {
+      final row = uxContent.exercise('dumbbell_row')!;
+      ({int? reach, bool styles, bool heavier}) room(double kg, List<double> owned) {
+        final r = loadRoom(row, kg, false, owned, 8);
+        return (reach: r.reach, styles: r.styles, heavier: r.heavier);
+      }
+
+      expect(room(10, const [10, 12]), (reach: 16, styles: false, heavier: true));
+      expect(room(8, const [8, 10]), (reach: 18, styles: false, heavier: true));
+      // Çok uzak ağırlık ya da daha ağırı yoksa K-40 aynen sürer: her taraf 15, sonra tempo.
+      expect(room(10, const [10, 16]), (reach: 15, styles: true, heavier: true));
+      expect(room(10, const [10]), (reach: 15, styles: true, heavier: false));
+      const ctx = DoseContext(goal: Goal.buildMuscle, phaseIndex: 0, cap: Capacity(Tier.c1, 1));
+      expect(doseFor(row, Role.primary, ctx, reach: 16).hi, 16);
+      expect(doseFor(uxContent.exercise('split_squat')!, Role.primary, ctx, reach: 20).hi, lessThanOrEqualTo(15));
+    });
+
+    test('ağrıdan sonra 14 gün artış yok; sonra da yeni, ağrısız ve başarılı çalışma gerekir (K-46)', () {
+      final log = [_log('push_up', 0, 10), _log('push_up', 2, 8, pain: true), _log('push_up', 9, 8), _log('push_up', 15, 8)];
+      expect(_state(log).nextTarget, 8);
+      expect(_state([...log, _log('push_up', 16, 8)]).nextTarget, 10);
+
+      // Başka akışta bildirilen ağrı: bekleyen artış geri alınır, bekleme aynıdır.
+      FamilyState st(List<ExerciseLog> logs, int painDay) => familyState(uxContent.exercise('push_up')!.family!, logs, uxContent.exercises, (e, style, r) => (8, 12), null,
+          (id) => id == 'push_up' ? [_t0.add(Duration(days: painDay))] : const []);
+      expect(st([_log('push_up', 0, 8)], 1).nextTarget, 8);
+      expect(st([_log('push_up', 0, 8), _log('push_up', 10, 8)], 1).nextTarget, 8);
+      expect(st([_log('push_up', 0, 8), _log('push_up', 10, 8), _log('push_up', 15, 8)], 1).nextTarget, 10);
+      expect(st([_log('push_up', 0, 8)], -20).nextTarget, 10);
+    });
+
+    test('tek ağır set normal ağırlığı değiştirmez, hedefi düşürmez (K-46)', () {
+      ExerciseLog sets(List<(int, double)> v) {
+        final s = [for (final (n, kg) in v) SetResult(n, kg: kg)];
+        return ExerciseLog(exerciseId: 'dumbbell_floor_press', family: 'horizontal_push', at: _t0, index: 0, setsPlanned: v.length, setsDone: v.length, target: 10, done: ExerciseLog.averageOf(s), loadKg: 14, sets: s);
+      }
+
+      final one = _state([sets(const [(10, 10), (10, 10), (4, 14)])]);
+      expect((one.lastLoad, one.nextTarget), (10, 11));
+      expect(_state([sets(const [(11, 10), (4, 14)])]).lastLoad, null, reason: 'tek set kaldı: karar çıkmaz');
+      expect(mainLoad(sets(const [(12, 8), (10, 10), (8, 12)]).sets), 10);
+      expect(mainLoad(sets(const [(11, 10), (4, 14)]).sets), 10);
+      expect(mainLoad(sets(const [(10, 10), (10, 10), (8, 12), (8, 12)]).sets), 12);
     });
 
     test('ağrı bildiren eskisi gibi geri alınır', () {

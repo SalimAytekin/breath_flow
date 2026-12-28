@@ -44,10 +44,10 @@ P16 · Yeni başlayan, denge + esneklik, yere inmez, zıplamaz
     süre ≈ 8.6 dk
   #8
     Tüm vücut · hf 3 gün 2
-    ısınma: chin_tuck(L1 1x10tk r5)
-    ana: box_squat(L1 2x10tk r30), wall_push_up(L1 2x10tk r30), pick_up_hinge(L1 2x8tk r30), towel_pull_apart(L1 2x8tk r30)
+    ısınma: chin_tuck(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)
+    ana: box_squat(L1 1x10tk r30), wall_push_up(L1 1x10tk r30), pick_up_hinge(L1 1x8tk r30), towel_pull_apart(L1 1x8tk r30), skater_step(L1 1x30sn r30)
     soğuma: figure_four_stretch(L1 1x30sn/t r5)
-    süre ≈ 10.4 dk
+    süre ≈ 8.5 dk
   #9
     Denge ve bacaklar · hf 3 gün 3
     ısınma: standing_pelvic_tilt(L1 1x12tk r5)
@@ -65,7 +65,7 @@ P16 · Yeni başlayan, denge + esneklik, yere inmez, zıplamaz
     ısınma: chin_tuck(L1 1x10tk r5)
     ana: box_squat(L1 1x9tk r30), wall_push_up(L1 1x9tk r30), pick_up_hinge(L1 1x7tk r30), towel_pull_apart(L1 1x7tk r30), incline_plank(L1 1x26sn r30)
     soğuma: figure_four_stretch(L1 1x30sn/t r5)
-    süre ≈ 7.0 dk
+    süre ≈ 7.3 dk
   #12
     Denge ve bacaklar · hf 4 gün 3 · TOPARLANMA
     ısınma: standing_pelvic_tilt(L1 1x12tk r5)

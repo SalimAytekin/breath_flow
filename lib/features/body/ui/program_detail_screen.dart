@@ -12,6 +12,7 @@ import '../application/body_state.dart';
 import '../data/body_content.dart';
 import '../domain/body_models.dart';
 import '../domain/session_builder.dart';
+import '../domain/set_tracking.dart' show isGuided;
 import 'body_common.dart';
 import 'body_labels.dart';
 import 'journey_v2_widgets.dart' show SessionNote;
@@ -30,7 +31,10 @@ class ProgramDetailScreen extends StatelessWidget {
     final isActive = progress.activeProgramId == p.id;
     final next = p.isPlan ? done.clamp(0, p.totalSessions - 1) : 0;
     final first = buildFor(context, p, next);
+    // Esneme, eklem ve nefes hareketlerinin dozu artmaz.
+    final grows = first.block(BlockKind.main).any((it) => !isGuided(it.exercise));
     final locked = !premium && !p.isSessionFree(doneSessions: done);
+    final needs = programNeeds(context, p);
     final gear = context.read<BodyContent>().gearFor(p).toList()..sort((a, b) => a.index.compareTo(b.index));
     final owned = context.watch<BodyProfile>().equipment;
     final missing = gear.where((g) => !owned.contains(g)).toList();
@@ -71,7 +75,7 @@ class ProgramDetailScreen extends StatelessWidget {
           final facts = [
             if (p.isPlan) 'ev.unit.weeks'.tr(args: ['${p.weeks}']),
             if (p.isPlan) 'ev.plan.perWeekN'.tr(args: ['${p.sessionsPerWeek}']),
-            minutesLabel(first.totalMinutes),
+            programMinutesLabel(context, p),
             levelLabel(p.level),
           ];
           return ListView(
@@ -117,6 +121,7 @@ class ProgramDetailScreen extends StatelessWidget {
                         icon: Icons.fitness_center_rounded,
                         color: missing.isEmpty ? GlassColors.mintText : GlassColors.amber,
                       ),
+                    if (needs.isNotEmpty) SessionNote('ev.plan.needs'.tr(args: [needs.join(', ')]), icon: Icons.home_outlined),
                     if (first.adaptedCount > 0 || first.removedCount > 0)
                       SessionNote(
                         [
@@ -126,7 +131,10 @@ class ProgramDetailScreen extends StatelessWidget {
                         icon: Icons.tune_rounded,
                       ),
                     const SizedBox(height: 26),
-                    Text(p.isPlan ? 'ev.plan.nextSession'.tr(args: ['${next + 1}']) : 'ev.plan.content'.tr(), style: GlassType.soft),
+                    Text(
+                      p.isPlan ? '${'ev.plan.nextSession'.tr(args: ['${next + 1}'])} · ${minutesLabel(first.totalMinutes)}' : 'ev.plan.content'.tr(),
+                      style: GlassType.soft,
+                    ),
                     Semantics(header: true, child: Text(first.title.of(lang), style: GlassType.section)),
                     for (final k in BlockKind.values)
                       if (first.block(k).isNotEmpty) ...[
@@ -146,7 +154,7 @@ class ProgramDetailScreen extends StatelessWidget {
                       const SizedBox(height: 26),
                       Semantics(header: true, child: Text('ev.plan.rotation'.tr(), style: GlassType.section)),
                       const SizedBox(height: 4),
-                      Text('ev.plan.rotationDesc'.tr(args: ['${p.sessions.length}']), style: GlassType.body),
+                      Text((grows ? 'ev.plan.rotationDesc' : 'ev.plan.rotationSame').tr(args: ['${p.sessions.length}']), style: GlassType.body),
                       const SizedBox(height: 10),
                       for (final (i, s) in p.sessions.indexed)
                         Padding(

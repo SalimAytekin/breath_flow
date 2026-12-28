@@ -1359,7 +1359,8 @@
       "removedCount": "{} Übungen entfernt, weil es keine passende Alternative gibt.",
       "removedCount1": "{} Übung entfernt, weil es keine passende Alternative gibt.",
       "rotation": "Wechsel der Einheiten",
-      "rotationDesc": "Das Programm wechselt zwischen {} Einheiten; die Intensität steigt jede Woche etwas.",
+      "rotationDesc": "Das Programm wechselt zwischen {} Einheiten; schaffst du ein Ziel, steigt die Übung etwas.",
+      "rotationSame": "Das Programm wechselt zwischen {} Einheiten.",
       "weeklyPlan": "Wochenplan",
       "week": "Woche {}",
       "leave": "Programm verlassen",
@@ -1392,7 +1393,15 @@
       "nextUp": "Dein nächstes Training",
       "keepsWeek": "Du machst in Woche {} weiter; deine Ergebnisse und Gewichte bleiben erhalten.",
       "restarts": "Dein Hauptziel hat sich geändert: Deine Reise beginnt wieder in Woche 1. Dein Verlauf bleibt erhalten.",
-      "healthLink": "Hast du eine Erkrankung, bist du schwanger oder wurdest du kürzlich operiert? Sag es uns, wir passen deinen Plan an."
+      "healthLink": "Hast du eine Erkrankung, bist du schwanger oder wurdest du kürzlich operiert? Sag es uns, wir passen deinen Plan an.",
+      "needs": "Das brauchst du zu Hause: {}",
+      "need": {
+        "chair": "einen Stuhl",
+        "door": "einen Türrahmen",
+        "wall": "eine Wand oder einen festen Halt",
+        "floor": "Platz zum Hinlegen",
+        "towel": "ein Handtuch"
+      }
     },
     "pref": {
       "noJumping": "Keine Sprünge",
@@ -1566,7 +1575,210 @@
       "show": "{} Übungen anzeigen",
       "show1": "{} Übung anzeigen"
     },
+    "make": {
+      "ask": "Wie möchtest du heute trainieren?",
+      "mode": {
+        "region": "Muskelgruppen",
+        "full": "Ganzkörper",
+        "cardio": "Kondition",
+        "mobility": "Dehnen und Mobilität"
+      },
+      "modeSub": {
+        "region": "Wähle eine, zwei oder drei Regionen",
+        "full": "Ausgewogen, ohne Muskelauswahl",
+        "cardio": "Tempo wählen, auf Wunsch ohne Sprünge",
+        "mobility": "Eine Region oder der ganze Körper"
+      },
+      "head": {
+        "region": "Welche Regionen möchtest du trainieren?",
+        "full": "Wie viel Zeit hast du heute?",
+        "cardio": "Wähle dein Tempo",
+        "mobility": "Was möchtest du dehnen?"
+      },
+      "sub": {
+        "region": "Du kannst bis zu drei Regionen wählen.",
+        "full": "Beine, Brust, Schultern und Rücken arbeiten zusammen. Bei mehr Zeit kommen Gesäß und Bauch dazu.",
+        "cardio": "Kurze Runden aus Belastung und Pause bringen deinen Puls hoch.",
+        "mobility": "Nur Dehnungen und Gelenkübungen, ohne Gewichte."
+      },
+      "region": {
+        "chest": "Brust",
+        "shoulders": "Schultern",
+        "biceps": "Bizeps",
+        "triceps": "Trizeps",
+        "back": "Rücken",
+        "abs": "Bauch",
+        "glutes": "Gesäß",
+        "quads": "Vordere Oberschenkel",
+        "hamstrings": "Hintere Oberschenkel",
+        "calves": "Waden"
+      },
+      "muscles": {
+        "chest": "Großer Brustmuskel · Pectoralis major",
+        "shoulders": "Deltamuskel · vorn, seitlich, hinten",
+        "biceps": "Vorderer Oberarm · Biceps brachii",
+        "triceps": "Hinterer Oberarm · Triceps brachii",
+        "back": "Latissimus dorsi, Trapezius",
+        "abs": "Rectus abdominis, schräge Bauchmuskeln",
+        "glutes": "Gluteus maximus, Gluteus medius",
+        "quads": "Vorderseite · Quadrizeps",
+        "hamstrings": "Rückseite · Hamstrings",
+        "calves": "Gastrocnemius, Soleus"
+      },
+      "remove": {
+        "chest": "Brust entfernen",
+        "shoulders": "Schultern entfernen",
+        "biceps": "Bizeps entfernen",
+        "triceps": "Trizeps entfernen",
+        "back": "Rücken entfernen",
+        "abs": "Bauch entfernen",
+        "glutes": "Gesäß entfernen",
+        "quads": "Vordere Oberschenkel entfernen",
+        "hamstrings": "Hintere Oberschenkel entfernen",
+        "calves": "Waden entfernen"
+      },
+      "none": {
+        "tool": "Zu deinem aktuellen Niveau und deiner Ausrüstung passt keine Übung.",
+        "gear": "{}: keine passende Übung mit dieser Ausrüstung.",
+        "level": "{}: keine passende Übung für dein heutiges Niveau.",
+        "settings": "{}: keine Übung passt zu deinen Vorlieben und Schmerzmeldungen."
+      },
+      "helps": "Eines davon genügt: {}",
+      "tileNone": "Keine passende Übung",
+      "tilePart": "Keine direkte Übung",
+      "idle": "Am längsten nicht trainiert · {}",
+      "sets": "{} · {} Sätze",
+      "sets1": "{} · {} Satz",
+      "today": "Heute",
+      "yesterday": "Gestern",
+      "max": "Du kannst bis zu drei Regionen wählen. Entferne zuerst eine.",
+      "moreTime": "Mit {} bekommt jede Region mehr Zeit.",
+      "pickMinutes": "{} wählen",
+      "tooShort": "Diese Auswahl passt nicht in {}",
+      "sameMove": "Mit dieser Ausrüstung gibt es nicht für jede Region eine eigene Übung.",
+      "half": {
+        "legs": "Mit dieser Auswahl bleibt keine passende Beinübung übrig. Das wäre kein Ganzkörpertraining.",
+        "upper": "Mit dieser Auswahl bleiben nur Beinübungen übrig. Das wäre kein Ganzkörpertraining."
+      },
+      "empty": "Mit dieser Auswahl bleibt keine passende Übung übrig.",
+      "missing": {
+        "push": "Keine passende Übung für Brust oder Schultern gefunden, sie fehlt in dieser Einheit.",
+        "pull": "Keine passende Übung für den Rücken gefunden, sie fehlt in dieser Einheit."
+      },
+      "part": {
+        "name": {
+          "triceps": "Trizeps hilft mit",
+          "biceps": "Bizeps hilft mit",
+          "hamstrings": "Hüftbeuge üben",
+          "shoulders": "Oberer Rücken und hintere Schultern"
+        },
+        "why": {
+          "triceps": "{} trainiert deine Brust. Der Trizeps hilft bei der Bewegung mit.",
+          "biceps": "{} trainiert deinen Rücken. Der Bizeps hilft bei der Bewegung mit.",
+          "hamstrings": "Mit {} lernst du, dich aus der Hüfte zu beugen. Als Muskelaufbau für die hinteren Oberschenkel zählt das nicht.",
+          "shoulders": "Mit dieser Auswahl können wir eine kurze Einheit für den oberen Rücken und die hintere Schulter zusammenstellen.",
+          "tricepsPress": "{} trainiert deine Schultern. Der Trizeps hilft bei der Bewegung mit."
+        },
+        "accept": {
+          "triceps": "Weiter mit dieser Übung",
+          "biceps": "Weiter mit dieser Übung",
+          "hamstrings": "Hüftbeuge üben",
+          "shoulders": "Kurze Einheit ansehen",
+          "pushUp": "Weiter mit Liegestützen"
+        },
+        "note": {
+          "triceps": "Der Trizeps hilft in dieser Einheit nur mit: {}. Direkte Trizepssätze gibt es nicht.",
+          "biceps": "Der Bizeps hilft in dieser Einheit nur beim Ziehen: {}. Direkte Bizepssätze gibt es nicht.",
+          "hamstrings": "{}: Übung für die Hüftbeuge. Als Muskelaufbau für die hinteren Oberschenkel zählt das nicht.",
+          "shoulders": "Training für oberen Rücken und hintere Schultern: {}. Vorn und seitlich fehlen die Schultern."
+        },
+        "front": "Beim Drücken für die Brust arbeiten auch die vorderen Schultern mit. Ein volles Schultertraining ist das nicht."
+      },
+      "changeGear": "Ausrüstung ändern",
+      "duration": "Dauer",
+      "gear": "Ausrüstung",
+      "gearTitle": "Was nutzt du in dieser Einheit?",
+      "gearSub": "Nur für diese Einheit. Die Ausrüstung in deinem Profil bleibt gleich.",
+      "use": {
+        "auto": "Automatisch",
+        "dumbbell": "Nur Hanteln",
+        "barbell": "Nur Langhantel",
+        "band": "Nur Band",
+        "bodyweight": "Körpergewicht",
+        "custom": "Eigene Auswahl"
+      },
+      "useSub": {
+        "auto": "Deine Ausrüstung und dein Körpergewicht werden zusammen genutzt.",
+        "dumbbell": "Alle Hauptübungen nutzen Hanteln. Aufwärmen und Ausklang sind frei.",
+        "barbell": "Alle Hauptübungen nutzen die Langhantel. Aufwärmen und Ausklang sind frei.",
+        "band": "Alle Hauptübungen nutzen das Band. Aufwärmen und Ausklang sind frei.",
+        "bodyweight": "Keine Gewichte, kein Band und kein Widerstand mit dem Handtuch.",
+        "custom": "Nur was du markierst, wird genutzt. Es muss nicht alles vorkommen."
+      },
+      "useAuto": "Automatisch wählen",
+      "usable": "Was kannst du heute nutzen?",
+      "seat": "Zum Sitzen oder Festhalten",
+      "towelWork": "Widerstand mit Handtuch",
+      "howMany": "Wie viele Kurzhanteln nutzt du?",
+      "have": "Hast du das zu Hause?",
+      "haveSub": "Manche Übungen brauchen das. Wir merken uns deine Antwort.",
+      "apply": "Fertig",
+      "support": {
+        "towel": "Handtuch",
+        "lean": "Rutschfester Tisch oder Bank",
+        "anchor": "Fester Punkt für das Band"
+      },
+      "prepare": "Einheit vorbereiten",
+      "pick": "Wähle zuerst eine Region",
+      "tempo": {
+        "light": "Leicht",
+        "medium": "Mittel",
+        "high": "Hoch"
+      },
+      "interval": "{} Sek. Belastung, {} Sek. Pause",
+      "noJump": "Ohne Sprünge",
+      "noJumpSub": "Sprünge entfallen, auch wenn du eine Übung tauschst.",
+      "noJumpAlways": "In deinem Profil hast du Sprünge abgewählt.",
+      "area": {
+        "whole": "Ganzer Körper",
+        "neckShoulders": "Nacken und Schultern",
+        "backTrunk": "Rücken und Rumpf",
+        "hips": "Hüfte",
+        "legs": "Beine"
+      },
+      "needs": "Du brauchst: {}",
+      "rest": "{} Sek. Pause",
+      "note": {
+        "short": "Du hast {} gewählt, aber die passenden Übungen ergeben eine kürzere Einheit. Wir haben sie nicht durch Wiederholen verlängert.",
+        "enough": "Du hast {} gewählt, aber für eine Einheit sind schon genug Sätze dabei. Deshalb ist sie kürzer.",
+        "rearDelts": "Schwerpunkt hintere Schultern: Für vorn und seitlich gibt es mit dieser Auswahl keine passende Übung.",
+        "trial": "Der Gewichtstest ist in dieser Zeit nicht enthalten. Er dauert etwa {} Min. länger.",
+        "week": "Du hast {} gewählt, aber diese Region in den letzten 7 Tagen schon genug trainiert. Deshalb ist die Einheit kürzer.",
+        "sideDelts": "Schwerpunkt seitliche Schultern: Für vorn gibt es mit dieser Auswahl keine passende Übung.",
+        "carry": "Der Bauch arbeitet, indem du beim Tragen den Rumpf aufrecht hältst."
+      },
+      "save": "In meinen Einheiten speichern",
+      "saved": "In deinen Einheiten gespeichert",
+      "blank": "Leere Einheit erstellen",
+      "full": "Du kannst bis zu {} Einheiten speichern. Lösche zuerst eine.",
+      "restOwn": "Jede Übung hat ihre eigene Pause. Wähle eine, damit sie für alle Hauptübungen gilt.",
+      "programs": "Zielprogramme",
+      "own": "Deine laufenden Programme",
+      "favorites": "Meine Favoriten",
+      "noFavorites": "Noch keine Favoriten. Tippe auf der Seite einer Übung auf das Herz, dann erscheint sie hier.",
+      "noMatch": "Keine Übung für „{}“ gefunden.",
+      "plan": {
+        "title": "Richte deinen Wochenplan ein",
+        "body": "Wähle dein Ziel und deine Tage, wir bereiten jeden Trainingstag für dich vor.",
+        "go": "Plan einrichten"
+      },
+      "single": {
+        "line": "{} · {} Sätze · etwa {} Min.",
+        "why": "Mit der gewählten Ausrüstung passt eine Übung."
+      }
+    },
     "ex": {
+      "needs": "Du brauchst: {}",
       "try": "Diese Übung ausprobieren",
       "how": "So geht’s",
       "cue": "Tipp vom Coach",
@@ -1646,6 +1858,17 @@
       "cameraHelp": "Wie funktioniert die Kamera?",
       "cameraMoves": "Diese Übungen verfolgt die Kamera",
       "tooHard": "Übung ist zu schwer",
+      "easeTo": "Mit {} weitermachen",
+      "easePick": "Leichteres Gewicht wählen",
+      "easeReps": "Weniger Wdh.: {}",
+      "easeTime": "Kürzere Zeit: {}",
+      "easeMove": "Leichtere Übung: {}",
+      "uncounted": "Die Kamera konnte nicht zählen",
+      "didReps": "{} Wdh. geschafft",
+      "didReps1": "{} Wdh. geschafft",
+      "srcCamera": "Von der Kamera gezählt",
+      "srcSelf": "Von Hand eingetragen",
+      "srcCorrected": "Von der Kamera gezählt, von dir korrigiert",
       "pacedUser": "Tempo-Zähler · am Ende „Fertig“ tippen",
       "targetMet": "Ziel erreicht · mach gern weiter",
       "lastTime": "Letztes Mal: {}",
@@ -1715,7 +1938,8 @@
         "record": "Rekord des Tages",
         "records": "Rekorde des Tages",
         "better": "Besser als letztes Mal"
-      }
+      },
+      "resumeKeptBody": "Wo du aufgehört hast, wird nur auf diesem Gerät und nur für heute gespeichert; du kannst über „Body“ weitermachen."
     },
     "effort": {
       "easy": "Leicht",
@@ -1725,7 +1949,9 @@
     "effortResult": {
       "easy": "Deine nächste Einheit wird etwas anspruchsvoller.",
       "right": "Wir bleiben bei dieser Intensität.",
-      "hard": "Deine nächste Einheit wird etwas leichter."
+      "hard": "Deine nächste Einheit wird etwas leichter.",
+      "program": "Bei Übungen, die du schaffst, steigt das Ziel nach und nach.",
+      "programHard": "Weil es schwer war, erhöhen wir deine Ziele diesmal nicht."
     },
     "onb": {
       "meetTitle": "Lerne deinen Coach kennen",
@@ -2679,7 +2905,13 @@
       "totalOf": "Insgesamt {}",
       "stopIn": "Zwischentest in {} Wochen",
       "stopInOne": "Zwischentest nächste Woche",
-      "path": "Wochen"
+      "path": "Wochen",
+      "towel": {
+        "needs": "Für diese Einheit brauchst du ein Handtuch: {}.",
+        "none": "Ich habe kein Handtuch",
+        "without": "Übungen mit Handtuch wurden weggelassen.",
+        "have": "Ich habe ein Handtuch"
+      }
     },
     "check": {
       "baselineTitle": "Starttest",
@@ -2879,6 +3111,8 @@
         "deload": "Erholungswoche: etwas leichter, gleiche Übungen.",
         "adaptiveDeload": "Die letzten Einheiten waren anstrengend, deshalb haben wir die Belastung diese Woche gesenkt.",
         "comeback": "Du hattest {} Tage Pause; diese Einheit ist leichter, damit du gut zurückfindest.",
+        "comebackMoves": "Übungen, die du länger nicht gemacht hast, sind heute leichter: {}.",
+        "otherWork": "Du hast in den letzten 7 Tagen zusätzlich trainiert. Deshalb gibt es heute weniger für: {}.",
         "lowEnergy": "Wenig Energie: weniger Sätze und eine kürzere Einheit. Dein Fortschritt leidet nicht darunter.",
         "slotSkipped": "Für {} Übung(en) gab es keine passende Option, deshalb haben wir nichts erzwungen.",
         "goalsTrimmed": "Dieses Ziel passte heute zeitlich nicht: {}. Es kommt an deinen anderen Tagen dieser Woche dran.",
@@ -2931,6 +3165,23 @@
       "instead": "Oder mach mit einer anderen Übung weiter"
     },
     "load": {
+      "each": "pro Hantel",
+      "one": "eine Hantel",
+      "withBar": "mit Stange",
+      "nextSet": "Nächster Satz: {}",
+      "count1": "1 Hantel",
+      "count2": "2 Hanteln",
+      "kindOne": "Eine Hantel",
+      "kindPair": "Zwei Hanteln",
+      "kindAdjust": "Verstellbar",
+      "adjFrom": "Leichtestes",
+      "adjTo": "Schwerstes",
+      "adjStep": "In welchen Schritten?",
+      "guideTitle": "Machst du das zum ersten Mal?",
+      "guide1": "Fang leicht an, mit einem Gewicht, das dir leichtfällt.",
+      "guide2": "Am Ziel solltest du noch 2-3 Wiederholungen schaffen können.",
+      "guide3": "Zu leicht? Nimm im nächsten Satz mehr. Zu schwer? Nimm weniger.",
+      "firstHint": "Zum ersten Mal: fang leicht an",
       "heavier": "Nimm heute das nächste Gewicht",
       "lighter": "Nimm heute etwas weniger Gewicht",
       "add": "Gewicht wählen",
@@ -2938,13 +3189,68 @@
       "dumbbell": "Gewicht einer Hantel. Bei zwei Hanteln trägst du eine ein, nicht beide zusammen.",
       "barbell": "Gesamtgewicht mit der Stange.",
       "tryKg": "Nimm heute {}",
+      "tipKg": "Wenn du magst: {}",
+      "tipReps": "Wenn du magst: {} Wiederholungen",
       "ownAsk": "Welche Hanteln hast du?",
-      "ownWhy": "So können wir dir sagen, welches Gewicht als Nächstes dran ist.",
+      "ownWhy": "Wir nutzen sie, wenn du ein Gewicht wählst und wenn wir eins vorschlagen.",
       "ownTitle": "Deine Hanteln",
-      "ownSub": "Gewicht einer Hantel. Wenn deine verstellbar sind, wähle die Gewichte, die du einstellen kannst.",
+      "ownSub": "Trag das Gewicht einer Hantel ein.",
       "ownOther": "Anderes Gewicht",
       "ownAdd": "Hinzufügen",
       "ownSkip": "Weiß ich nicht, trage ich später ein"
+    },
+    "trial": {
+      "title": "Finde deine Startgewichte",
+      "sub": "Noch kein Gewicht eingetragen. Nach dem Aufwärmen findest du es mit einem kurzen Testsatz. Das dauert 1-3 Minuten pro Übung.",
+      "subCold": "Noch kein Gewicht eingetragen. Wärm dich kurz auf, dann findest du es mit einem kurzen Testsatz. Das dauert 1-3 Minuten pro Übung.",
+      "add": "Testsatz hinzufügen",
+      "own": "Ich wähle selbst",
+      "added": "Test hinzugefügt",
+      "addedSub": "Startet nach dem Aufwärmen. Du kannst ihn dann noch überspringen.",
+      "addedSubCold": "Kommt am Anfang. Wärm dich vorher kurz auf.",
+      "remove": "Test entfernen",
+      "skip": "Test überspringen",
+      "step": "Test {} von {}",
+      "set": "Testsatz",
+      "last": "Letzter Test",
+      "before": "Vor dem Hauptteil",
+      "startHint": "Fang leicht an, Gewicht ist änderbar",
+      "heavyHint": "Schwerer als empfohlen, stopp bei Mühe",
+      "pickHint": "Wähl eine leichte Hantel, etwa {}",
+      "ask": "Wie viele Wiederholungen wären noch gegangen?",
+      "reps": "Wdh. mehr",
+      "failed": "Nicht geschafft",
+      "unsure": "Bin nicht sicher",
+      "today": "Dein Gewicht heute · {}",
+      "fits": "Dieses Gewicht passt zu dir",
+      "fitsSub": "Ziel geschafft und noch etwas Reserve. Fang heute damit an.",
+      "light": "Das war etwas leicht",
+      "lightTry": "Du kannst damit anfangen oder einmal etwas mehr testen.",
+      "lightGap": "Deine nächste Hantel ist noch ein großer Schritt. Fang hiermit an und steigere dich später.",
+      "lightStay": "Fang heute damit an. Bleibt es leicht, kannst du zwischen den Sätzen steigern.",
+      "heavy": "Das war etwas schwer",
+      "heavySub": "Fang besser mit einer leichteren Hantel an.",
+      "heavyPick": "Wenn du eine leichtere Hantel hast, wähl sie unten.",
+      "tooHeavy": "Deine Hanteln können für den Test zu schwer sein",
+      "tooHeavySub": "Bei dieser Übung empfehlen wir zum Start höchstens {}. Deine leichteste Hantel hat {}.",
+      "addLighter": "Leichteres Gewicht hinzufügen",
+      "pickOwn": "Gewicht selbst wählen",
+      "lightest": "Auch deine leichteste Hantel ist schwer",
+      "lightestSub": "Kein Problem. Mach heute weniger Wiederholungen oder nimm eine leichtere Übung.",
+      "unsureTitle": "Kein Problem",
+      "unsureSub": "Fang mit diesem Gewicht an. Nach dem ersten Satz kannst du es ändern.",
+      "retry": "Einmal {} testen",
+      "review": "Deine Gewichte heute",
+      "reviewSub": "Tippe auf ein Gewicht, um es zu ändern.",
+      "found": "Im Test gefunden",
+      "replaced": "Der Test hat dich so gefordert wie ein Arbeitssatz. Darum machst du heute statt {} nur {} Sätze.",
+      "restore": "{} Sätze machen",
+      "start": "Training starten",
+      "find": "Mit einem Testsatz finden",
+      "again": "Neu testen",
+      "reference": "Dein Starttest: {}",
+      "voiceStart": "Testsatz. {}",
+      "voiceReady": "Deine Gewichte stehen. Tippe zum Starten."
     },
     "screen": {
       "title": "Kurzer Gesundheitscheck",
