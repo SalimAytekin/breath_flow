@@ -12,6 +12,7 @@ import '../domain/journey_v2/performance.dart' show ExerciseLog;
 import '../domain/merged_exercises.dart';
 import '../domain/same_movement.dart';
 import '../domain/session_builder.dart';
+import '../domain/session_maker.dart' show MakeRequest;
 import 'body_state.dart';
 import 'session_player_controller.dart';
 
@@ -77,6 +78,9 @@ class ResumePoint {
   /// kapandı). Geçmişe yazılınca buradan silinir ([ResumeStore.attachRecord]).
   final List<ExerciseLog> logs;
 
+  /// Seans kurucuyla hazırlandıysa seçimi: devam ederken değiştirme ve kolaylaştırma da ona uyar.
+  final MakeRequest? made;
+
   /// Yarım kalan hareketin yapılmış setleri. Devam edilirse hareket baştan
   /// başladığı için kullanılmaz; edilmezse geçmişe yazılır ([ResumeStore.settle]).
   final ExerciseLog? open;
@@ -98,6 +102,7 @@ class ResumePoint {
     this.recordAt,
     this.logs = const [],
     this.open,
+    this.made,
   });
 
   static String keyOf(BuiltSession s) =>
@@ -148,6 +153,7 @@ class ResumePoint {
         recordAt: recordAt ?? this.recordAt,
         logs: logs,
         open: open,
+        made: made,
       );
 
   Map<String, dynamic> toJson() => {
@@ -185,6 +191,7 @@ class ResumePoint {
         if (recordAt != null) 'recordAt': recordAt!.toIso8601String(),
         if (logs.isNotEmpty) 'logs': [for (final l in logs) l.toJson(withSensitive: false)],
         if (open != null) 'open': open!.toJson(withSensitive: false),
+        if (made != null) 'make': made!.toJson(),
       };
 
   /// Kütüphanede artık olmayan bir hareket varsa null (eski içerik): devam
@@ -223,6 +230,7 @@ class ResumePoint {
         recordAt: j['recordAt'] == null ? null : DateTime.tryParse(j['recordAt'] as String),
         logs: [for (final l in (j['logs'] as List? ?? const [])) ExerciseLog.fromJson(Map<String, dynamic>.from(l as Map))].whereType<ExerciseLog>().toList(),
         open: j['open'] == null ? null : ExerciseLog.fromJson(Map<String, dynamic>.from(j['open'] as Map)),
+        made: MakeRequest.fromJson(j['make']),
       );
       return p.valid ? p : null;
     } catch (_) {
@@ -400,6 +408,7 @@ class ResumeStore extends ChangeNotifier {
           kcal: EnergyEstimate.display(EnergyEstimate.forPerformed(p.items, seconds: p.seconds, workSeconds: p.workSeconds, basis: basis)),
           full: false,
           kcalOpen: progress.kcalFreeForNext,
+          make: p.made?.mode,
         ));
       }
     }

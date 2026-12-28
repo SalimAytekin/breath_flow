@@ -63,6 +63,17 @@ class Eligibility {
     this.excluded = const {},
   });
 
+  /// Aynı kişi, başka alet ya da tercihle (bkz. session_maker.dart).
+  Eligibility within(BuildContextData ctx) => Eligibility(
+        ctx: ctx,
+        noImpact: noImpact,
+        sensitiveStart: sensitiveStart,
+        pausedFamilies: pausedFamilies,
+        recentKneeDiscomfort: recentKneeDiscomfort,
+        recentBackDiscomfort: recentBackDiscomfort,
+        excluded: excluded,
+      );
+
   bool get _knee => ctx.preferences.contains(MovementPreference.kneeFriendly);
   bool get _back => ctx.preferences.contains(MovementPreference.backFriendly);
 

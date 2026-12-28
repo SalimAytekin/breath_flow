@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../../evenly/access/body_v2_access.dart';
 import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/shell/evenly_shell.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
@@ -14,6 +15,7 @@ import 'body_labels.dart';
 import 'body_onboarding_screen.dart';
 import 'custom_session_widgets.dart';
 import 'library_screen.dart';
+import 'make_session_widgets.dart';
 
 /// Body sekmesi: yolculuk, yolculuğa ek programlar, favori hareketler ve
 /// hareket kütüphanesi. Kısa molalar Bugün sekmesinde (saate göre).
@@ -54,19 +56,25 @@ class _BodyTabState extends State<BodyTab> {
               final favs = [for (final id in progress.favorites.reversed) content.exercise(id)].whereType<Exercise>().toList();
               // Kullanıcının kendi hedefleri önce; yolculuktayken bu programlar "ek".
               final goalOrder = [...profile.goals, ...Goal.values.where((g) => !profile.goals.contains(g))];
+              void search() => Navigator.of(context).push(EvPageRoute(builder: (_) => const LibraryScreen(autofocusSearch: true)));
               Widget page(Widget child, {double top = 0}) =>
                   Padding(padding: EdgeInsets.fromLTRB(GlassSpace.page, top, GlassSpace.page, 0), child: child);
               return CustomScrollView(
                 slivers: [
                   SliverList.list(
                     children: [
-                      EvFadeIn(child: GlassHeader(overline: 'ev.nav.body'.tr(), title: 'ev.body.title'.tr())),
-                      // 1) Arama
-                      page(
-                        BodySearchEntry(onTap: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const LibraryScreen(autofocusSearch: true)))),
-                        top: 16,
-                      ),
-                      if (!profile.onboardingDone && profile.loaded) page(BodyMeetCard(onTap: () => openBodyOnboarding(context)), top: GlassSpace.block),
+                      if (BodyV2Access.on) ...[
+                        EvFadeIn(child: GlassHeader(title: 'ev.nav.body'.tr(), onSearch: search)),
+                        // 1) Yarım kalan seans, 2) bugünün tek seansı (K-52)
+                        const BodyResumeRow(),
+                        GlassSection('ev.make.ask'.tr()),
+                        page(const MakeEntries()),
+                      ] else ...[
+                        EvFadeIn(child: GlassHeader(overline: 'ev.nav.body'.tr(), title: 'ev.body.title'.tr())),
+                        // 1) Arama
+                        page(BodySearchEntry(onTap: search), top: 16),
+                        if (!profile.onboardingDone && profile.loaded) page(BodyMeetCard(onTap: () => openBodyOnboarding(context)), top: GlassSpace.block),
+                      ],
                       // 2) Kayıtlı seanslar ve seans oluştur
                       GlassSection('ev.custom.section'.tr()),
                       const CustomSessionRow(),

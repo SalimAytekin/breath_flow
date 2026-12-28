@@ -15,6 +15,7 @@ import 'package:breathe_flow/features/body/domain/journey_v2/volume.dart';
 import 'package:breathe_flow/features/coach/application/coach_catalog.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
+import 'package:breathe_flow/features/body/domain/session_maker.dart';
 import 'package:breathe_flow/features/coach/application/coach_history.dart';
 import 'package:breathe_flow/features/coach/engine/movement_analyzer.dart';
 import 'package:breathe_flow/features/coach/engine/specs/specs.dart';
@@ -63,6 +64,14 @@ Set<String> _usedKeys() {
     'ev.camera.': CameraStatus.values.map((e) => e.name).toList(),
     'ev.coach.measures.': const ['reps', 'range', 'hold', 'movement', 'formBeta'],
     'ev.block.': BlockKind.values.map((e) => e.name).toList(),
+    for (final g in const ['mode', 'modeSub', 'head', 'sub']) 'ev.make.$g.': MakerMode.values.map((e) => e.name).toList(),
+    for (final g in const ['region', 'muscles', 'remove']) 'ev.make.$g.': BodyRegion.values.map((e) => e.name).toList(),
+    'ev.make.tempo.': Tempo.values.map((e) => e.name).toList(),
+    'ev.make.area.': StretchArea.values.map((e) => e.name).toList(),
+    'ev.make.support.': HomeSupport.values.map((e) => e.name).toList(),
+    'ev.make.none.': MakerReason.values.map((e) => e.name).toList(),
+    // Bacak yoksa seans hiç kurulmaz; eksik not yalnız itiş ve çekiş içindir.
+    'ev.make.missing.': [BodyPart.push.name, BodyPart.pull.name],
     'ev.length.': SessionLength.values.map((e) => e.name).toList(),
     'ev.effort.': Effort.values.map((e) => e.name).toList(),
     'ev.effortResult.': [...Effort.values.map((e) => e.name), 'program', 'programHard'],

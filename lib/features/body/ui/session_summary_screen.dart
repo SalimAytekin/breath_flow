@@ -6,6 +6,7 @@ import '../../../constants/count_text.dart';
 import '../../../evenly/account/account_gate_screen.dart' show AccountPrompt;
 import '../../../evenly/account/guest_mode.dart';
 import '../application/first_workout.dart';
+import '../../../evenly/access/body_v2_access.dart';
 import '../../../evenly/access/evenly_access.dart';
 import '../../../evenly/premium/intro_paywall.dart';
 import '../../../evenly/glass/evenly_glass.dart';
@@ -26,6 +27,7 @@ import '../domain/set_tracking.dart';
 import '../domain/strength.dart';
 import '../domain/energy.dart';
 import '../domain/session_builder.dart';
+import '../domain/session_maker.dart' show MakerMode;
 import '../domain/coach_messages.dart';
 import 'body_common.dart';
 import 'body_labels.dart' show elapsedLabel;
@@ -53,6 +55,9 @@ class SessionSummaryScreen extends StatefulWidget {
   /// V2 yolculuk seansı (hareket bilgisi ve yük önerisi için).
   final JourneySession? journey;
 
+  /// Seans kurucuyla hazırlandıysa modu.
+  final MakerMode? make;
+
   /// Hareket bazında kayıtlar (gerçek tekrar ve ağırlık). Burada düzeltilebilir;
   /// yolculukta zorluk da eklenir.
   final List<ExerciseLog> exerciseLogs;
@@ -79,6 +84,7 @@ class SessionSummaryScreen extends StatefulWidget {
     required this.completedItems,
     this.easierSwaps = 0,
     this.journey,
+    this.make,
     this.exerciseLogs = const [],
     this.lastSetOf,
     this.stoppedForSafety = false,
@@ -106,9 +112,9 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
     Effort.hard => ItemEffort.hard,
   };
 
-  /// Hazır programda "Nasıl geçti?" cevabı hareketlere de yazılır; yolculukta yarıda bırakılan
-  /// harekete yazılmaz.
-  bool get _program => widget.session.programId != null && widget.session.programId != BodyProgress.journeyId;
+  /// Hazır programda ve kurulan seansta "Nasıl geçti?" cevabı hareketlere de yazılır; yolculukta
+  /// yarıda bırakılan harekete yazılmaz.
+  bool get _program => widget.make != null || (widget.session.programId != null && widget.session.programId != BodyProgress.journeyId);
 
   /// Genel cevap, hareket bazında seçilmeyenlere uygulanır.
   List<ExerciseLog> _resolved() => [
@@ -199,7 +205,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
       // Seans geçmişe yazılmadan önce: "ilk" olup olmadığı geçmişten anlaşılır.
       FirstWorkout.ended(context.read<BodyProgress>(), full: _full && _counts, seconds: widget.seconds, guest: GuestMode.isGuest(context));
     }
-    if (_guestWorkout) GuestMode.record();
+    if (_guestWorkout && BodyV2Access.spends(made: widget.make != null)) GuestMode.record();
     if (_counts) {
       final coach = CoachAfterSessionLine.forSession(context, widget.session.programId, _step);
       // "N. hafta tamam" gibi kutlamalar yalnız tam seansta: yarım seans haftayı kutlatmaz.
@@ -227,6 +233,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
           kcal: _kcal(context.read<BodyProfile>().energyBasis),
           full: _full,
           kcalOpen: _kcalShown,
+          make: widget.make,
         );
         if (widget.mergeWith != null) {
           await progress.mergeSession(record, partialAt: widget.mergeWith);
@@ -543,7 +550,8 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
   /// artmaz. Yalnız esneme, eklem ya da nefesten oluşan seansta doz hep aynıdır.
   String get _effortNote {
     if (!_program) return _effort!.name;
-    final grows = context.read<BodyContent>().program(widget.session.programId!)?.isPlan == true && widget.session.block(BlockKind.main).any((it) => !isGuided(it.exercise));
+    final repeats = widget.make != null || context.read<BodyContent>().program(widget.session.programId!)?.isPlan == true;
+    final grows = repeats && widget.session.block(BlockKind.main).any((it) => !isGuided(it.exercise));
     return !grows ? 'right' : (_effort == Effort.hard ? 'programHard' : 'program');
   }
 

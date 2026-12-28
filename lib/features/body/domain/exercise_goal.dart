@@ -59,6 +59,22 @@ class ExerciseGoal {
     return _replayed(e, log, start: e.dosage.amount, goal: p.goals.firstOrNull, dumbbells: dumbbells).goal(now);
   }
 
+  /// Tek seanslık antrenmandaki (K-52) hareketin hedefi: ağırlıklıda hazır programdakiyle aynı
+  /// kural, diğerlerinde hazır programların haftalık basamakları. Esneme ve eklem hareketi
+  /// kartın dozunda kalır.
+  static ExerciseGoal forSession(Exercise e, Iterable<ExerciseLog> log, {Goal? goal, List<double> dumbbells = const [], required DateTime now}) {
+    final base = e.dosage.amount;
+    if (isGuided(e)) return ExerciseGoal(target: base, low: base, same: base);
+    if (!isWeighted(e) || e.dosage.type != DosageType.reps) return _Steps.of(e, _sessionWeeks).goal(_days(e, log), now);
+    return _replayed(e, log, start: base, goal: goal, dumbbells: dumbbells).goal(now);
+  }
+
+  /// Hazır programlardaki en uzun haftalık artış.
+  static const _sessionWeeks = [1.0, 1.1, 1.2, 1.25, 1.3, 1.35];
+
+  /// [forSession]'ın ağırlıksız harekette çıktığı en yüksek hedef.
+  static int sessionTop(Exercise e) => _Steps.of(e, _sessionWeeks).rungs.last;
+
   /// Kendi seansındaki hareket için isteğe bağlı tek öneri: ağırlık ya da tekrar, ikisi birden
   /// değil (K-49). [reps] kişinin yazdığı tekrar, [kg] seçili ağırlık; ikisi de değiştirilmez.
   /// Doğrulanmış çalışma yoksa, ağrı beklemesindeyse ya da kişi zaten fazlasını seçtiyse null.

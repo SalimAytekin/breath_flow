@@ -7,6 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/calendar.dart';
 import '../../../core/storage/device_only_store.dart';
+import '../../../evenly/access/body_v2_access.dart';
 import '../../../evenly/access/free_tier.dart';
 
 import '../domain/checkpoint.dart';
@@ -19,6 +20,7 @@ import '../domain/journey_v2/engine.dart';
 import '../domain/journey_v2/performance.dart';
 import '../domain/merged_exercises.dart';
 import '../domain/session_builder.dart';
+import '../domain/session_maker.dart' show HomeSupport, MakerMode;
 import '../domain/start_trial.dart';
 import '../domain/set_tracking.dart' show maxLoadKg, minLoadKg;
 import '../domain/strength.dart' show trimLogs;
@@ -65,6 +67,9 @@ class BodyProfile extends ChangeNotifier {
 
   /// Ayarlanabilir dambılın aralığı; [dumbbells] listesi buradan kurulur.
   DumbbellRange? dumbbellRange;
+
+  /// Evde var dediği destekler (havlu, kaymayan masa, bant bağlantısı); söylenmeyen varsayılmaz.
+  Set<HomeSupport> supports = const {};
 
   /// Önizlemede seçilen, henüz yapılmamış ağırlıklar (hareket kimliği → seçim).
   Map<String, PlannedLoad> plannedLoads = const {};
@@ -188,6 +193,7 @@ class BodyProfile extends ChangeNotifier {
     dumbbells = db is List ? _cleanLoads(db.whereType<num>().map((e) => e.toDouble())) : null;
     dumbbellCount = j['dumbbellCount'] == 1 || j['dumbbellCount'] == 2 ? j['dumbbellCount'] as int : null;
     dumbbellRange = DumbbellRange.fromJson(j['dumbbellRange']);
+    supports = {if (j['supports'] case final List l) ...l.map(HomeSupport.parse).nonNulls};
     final loads = j['loads'];
     plannedLoads = {
       if (loads is Map)
@@ -224,6 +230,11 @@ class BodyProfile extends ChangeNotifier {
   Future<void> setDumbbellKind({int? count, DumbbellRange? range}) async {
     dumbbellCount = count;
     dumbbellRange = range;
+    await save();
+  }
+
+  Future<void> setSupports(Set<HomeSupport> v) async {
+    supports = {...v};
     await save();
   }
 
@@ -280,6 +291,7 @@ class BodyProfile extends ChangeNotifier {
         if (dumbbells != null) 'dumbbells': dumbbells,
         if (dumbbellCount != null) 'dumbbellCount': dumbbellCount,
         if (dumbbellRange != null) 'dumbbellRange': dumbbellRange!.toJson(),
+        if (supports.isNotEmpty) 'supports': [for (final s in supports) s.name],
         if (plannedLoads.isNotEmpty) 'loads': {for (final e in plannedLoads.entries) e.key: e.value.toJson()},
         if (startTrials.isNotEmpty) 'trials': {for (final e in startTrials.entries) e.key: e.value.toJson()},
         'preferences': preferences.map((e) => e.name).toList(),
@@ -551,6 +563,9 @@ class SessionRecord {
   /// Nefes seansında egzersizin kimliği: ad, seçili dilde buradan yazılır.
   final String? ref;
 
+  /// Seans kurucuyla hazırlandıysa modu (K-52).
+  final MakerMode? make;
+
   const SessionRecord({
     required this.at,
     required this.title,
@@ -565,6 +580,7 @@ class SessionRecord {
     this.kcalOpen = false,
     this.kind = kindBody,
     this.ref,
+    this.make,
   });
 
   Map<String, dynamic> toJson() => {
@@ -581,6 +597,7 @@ class SessionRecord {
         if (kcalOpen) 'kcalOpen': true,
         if (kind != kindBody) 'kind': kind,
         if (ref != null) 'ref': ref,
+        if (make != null) 'make': make!.name,
       };
 
   /// Okunamayan tek kayıt atlanır (null); kalan geçmişi düşürmez.
@@ -606,6 +623,7 @@ class SessionRecord {
         kcalOpen: j['kcalOpen'] == true,
         kind: j['kind'] as String? ?? kindBody,
         ref: j['ref'] as String?,
+        make: MakerMode.parse(j['make']),
       );
 }
 
@@ -761,7 +779,8 @@ class BodyProgress extends ChangeNotifier {
   /// Sıradaki seansın kalori tahmini ücretsiz mi: ilk [FreeTier.kcalFreeSessions]
   /// tamamlanmış hareket seansı.
   bool get kcalFreeForNext =>
-      FreeTier.kcalBasicFree || history.where((x) => x.full && x.kcalOpen && !x.isMind).length < FreeTier.kcalFreeSessions;
+      FreeTier.kcalBasicFree ||
+      history.where((x) => x.full && x.kcalOpen && !x.isMind && BodyV2Access.spends(made: x.make != null)).length < FreeTier.kcalFreeSessions;
 
   CustomSession? customSession(String id) {
     for (final c in customSessions) {
@@ -1173,6 +1192,7 @@ class BodyProgress extends ChangeNotifier {
       full: r.full,
       kcalOpen: r.kcalOpen || old.kcalOpen,
       ref: r.ref,
+      make: r.make ?? old.make,
     );
     history.insert(0, merged);
     await _afterRecord(merged);
@@ -1227,6 +1247,7 @@ class BodyProgress extends ChangeNotifier {
       kcalOpen: r.kcalOpen,
       kind: r.kind,
       ref: r.ref,
+      make: r.make,
     );
     if (r.programId != null) applyEffort(r.programId!, effort);
     await _save();

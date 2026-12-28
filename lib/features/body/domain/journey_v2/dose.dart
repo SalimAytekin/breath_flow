@@ -51,6 +51,10 @@ class DoseContext {
   DoseContext copyWithDeload(bool d) => DoseContext(goal: goal, phaseIndex: phaseIndex, cap: cap, circuit: circuit, light: light, deload: d);
 }
 
+/// Kişinin bugünkü sınırları: uygunluk, seviye tavanı, hiç yapmadığı aileye başlama
+/// seviyesi ve doz bağlamı.
+typedef PersonLimits = ({Eligibility safe, int level, int freshLevel, DoseContext dose});
+
 int _r(double v) => v.round() < 1 ? 1 : v.round();
 
 /// Tekrarı, sonra temposu zorlaştırılabilen roller (K-40).

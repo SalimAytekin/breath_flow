@@ -221,6 +221,18 @@ class V2JourneyEngine implements JourneyEngine {
     return _Prep(cap, rec, week, day, phaseIdx, type, t, minutes, gear, prefs, hasLoadedGear, el, capLevel, dctx);
   }
 
+  /// Kişinin [index] sırasındaki sınırları. Plan dışındaki tek seans da bunlarla kurulur
+  /// (session_maker.dart, K-52): uygunluk ve seviye kuralları tek yerde kalır.
+  PersonLimits limitsFor(JourneyUser u, JourneyHistory h, int index, {DateTime? now}) {
+    final p = _prepare(u, h, index, Readiness.normal, now ?? DateTime.now());
+    return (
+      safe: p.el,
+      level: p.capLevel,
+      freshLevel: math.min(p.capLevel, p.cap.startLevel),
+      dose: DoseContext(goal: u.primary, phaseIndex: p.phaseIdx == 3 ? 1 : p.phaseIdx, cap: p.cap),
+    );
+  }
+
   @override
   JourneySession session(JourneyUser u, JourneyHistory h, int index, {Readiness today = Readiness.normal, DateTime? now}) =>
       _build(u, h, index, today: today, now: now);

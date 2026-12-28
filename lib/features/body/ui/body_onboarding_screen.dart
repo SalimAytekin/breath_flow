@@ -42,7 +42,10 @@ class BodyOnboardingScreen extends StatefulWidget {
 
   /// Oturum açık (hesap var ama planı yok): "Hesabım var" gösterilmez.
   final bool signedIn;
-  const BodyOnboardingScreen({super.key, this.root = false, this.signedIn = false});
+
+  /// Bitince yalnız açıldığı ekrana dönülür: orada yarım kalan seçim sürer.
+  final bool returnAfter;
+  const BodyOnboardingScreen({super.key, this.root = false, this.signedIn = false, this.returnAfter = false});
 
   @override
   State<BodyOnboardingScreen> createState() => _BodyOnboardingScreenState();
@@ -321,7 +324,9 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         // Güvenlik kontrolü engelliyorsa antrenman düğmesi hiç çıkmaz.
-        if (blocked)
+        if (widget.returnAfter)
+          EvButton('ev.common.continue'.tr(), onPressed: ready ? () => _finish(startNow: false) : null)
+        else if (blocked)
           EvButton('ev.plan.open'.tr(), onPressed: ready ? () => _finish(startNow: false) : null)
         else if (_editing)
           EvButton('ev.onb.saveEdit'.tr(), onPressed: ready ? () => _finish(startNow: false) : null)
@@ -329,7 +334,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
           EvButton('ev.plan.start'.tr(), icon: Icons.play_arrow_rounded, onPressed: ready ? () => _finish(startNow: true) : null),
         const SizedBox(height: 4),
         EvTextButton('ev.plan.full'.tr(), onPressed: ready ? _openFullPlan : null),
-        if (!widget.root && !blocked && !_editing) EvTextButton('ev.onb.later'.tr(), onPressed: () => _finish(startNow: false)),
+        if (!widget.root && !widget.returnAfter && !blocked && !_editing) EvTextButton('ev.onb.later'.tr(), onPressed: () => _finish(startNow: false)),
       ],
     );
   }

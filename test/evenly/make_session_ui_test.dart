@@ -1,0 +1,237 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:breathe_flow/evenly/access/body_v2_access.dart';
+import 'package:breathe_flow/evenly/shell/evenly_shell.dart';
+import 'package:breathe_flow/evenly/widgets/evenly_widgets.dart';
+import 'package:breathe_flow/features/body/application/body_state.dart';
+import 'package:breathe_flow/features/body/application/session_resume.dart';
+import 'package:breathe_flow/features/body/domain/body_models.dart';
+import 'package:breathe_flow/features/body/domain/session_builder.dart';
+import 'package:breathe_flow/features/body/domain/session_maker.dart';
+import 'package:breathe_flow/features/body/ui/body_cards.dart';
+import 'package:breathe_flow/features/body/ui/body_onboarding_screen.dart';
+import 'package:breathe_flow/features/body/ui/make_session_data.dart';
+import 'package:breathe_flow/features/body/ui/make_session_screen.dart';
+import 'package:breathe_flow/features/body/ui/make_session_widgets.dart';
+import 'package:breathe_flow/features/body/ui/session_player_screen.dart';
+import 'package:breathe_flow/features/body/ui/session_preview_screen.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../design_prototypes/proto_harness.dart' show brokenWords;
+import 'today_fixtures.dart';
+import 'ux_harness.dart';
+
+/// Yeni Body'nin dört girişi, seçim ekranı ve önizlemesi (K-52).
+const _langs = [Locale('tr', 'TR'), Locale('en', 'US'), Locale('de', 'DE'), Locale('es', 'ES')];
+
+BodyProfile _person({Set<Equipment> gear = const {Equipment.none}, int? dumbbells, bool done = true}) => BodyProfile()
+  ..goals = [Goal.buildMuscle]
+  ..onboardingDone = done
+  ..minutes = 20
+  ..equipment = gear
+  ..dumbbellCount = dumbbells;
+
+BodyProgress _progress() => BodyProgress(persist: false)..screening = 'clear';
+
+Future<void> _open(WidgetTester t, Widget child, {BodyProfile? profile, BodyProgress? progress, Size size = const Size(412, 2200), Locale locale = const Locale('tr', 'TR')}) async {
+  // MediaQuery de gerçek genişliği söylesin (dar ekran kuralları ona bakar).
+  t.view.devicePixelRatio = 1;
+  t.view.physicalSize = size;
+  addTearDown(t.view.reset);
+  await t.pumpWidget(const SizedBox());
+  await pumpUx(t, Navigator(onGenerateRoute: (_) => EvPageRoute(builder: (_) => child)), profile: profile ?? _person(), progress: progress ?? _progress(), size: size, locale: locale);
+  await t.pump(const Duration(seconds: 1));
+}
+
+Future<void> _pick(WidgetTester t, String name) async {
+  await t.tap(find.widgetWithText(MakeTile, name));
+  await t.pump();
+}
+
+Future<void> _go(WidgetTester t, String button) async {
+  await t.tap(find.text(button));
+  await t.pump();
+  await t.pump(const Duration(seconds: 1));
+}
+
+SessionPreviewScreen _preview(WidgetTester t) => t.widget(find.byType(SessionPreviewScreen));
+
+void main() {
+  setUpAll(() async {
+    await uxSetUpAll();
+    const files = {500: 'Medium', 600: 'SemiBold', 700: 'Bold', 800: 'ExtraBold'};
+    for (final e in files.entries) {
+      final bytes = File('google_fonts/Manrope-${e.value}.ttf').readAsBytesSync();
+      await (FontLoader('Manrope_${e.key}')..addFont(Future.value(ByteData.sublistView(bytes)))).load();
+    }
+  });
+  setUp(() => BodyV2Access.debugOverride = true);
+  tearDown(() {
+    BodyV2Access.debugOverride = false;
+    ResumeStore.instance.debugReset();
+  });
+
+  testWidgets('ekipmansız biceps sessizce düşmez; çıkarınca göğüs seçili kalır', (t) async {
+    await _open(t, const MakeSessionScreen(mode: MakerMode.region));
+    await _pick(t, 'Göğüs');
+    await _pick(t, 'Biceps');
+    expect(find.text('Biceps için bu ekipmanla uygun hareket yok.'), findsOneWidget);
+    expect(find.text('Ekipmanı değiştir'), findsOneWidget);
+    await _go(t, 'Seansı hazırla');
+    expect(find.byType(SessionPreviewScreen), findsNothing);
+    await t.tap(find.text("Biceps'i çıkar"));
+    await t.pump();
+    expect(t.widget<MakeTile>(find.widgetWithText(MakeTile, 'Göğüs')).selected, isTrue);
+    await _go(t, 'Seansı hazırla');
+    expect(_preview(t).request!.regions, [BodyRegion.chest]);
+  });
+
+  testWidgets('en çok üç bölge; kısa sürede 20 dk önerilir, engel olmaz', (t) async {
+    await _open(t, const MakeSessionScreen(mode: MakerMode.region), profile: _person()..minutes = 15);
+    for (final n in ['Göğüs', 'Karın', 'Kalça', 'Baldır']) {
+      await _pick(t, n);
+    }
+    expect(t.widget<MakeTile>(find.widgetWithText(MakeTile, 'Baldır')).selected, isFalse);
+    expect(find.textContaining('Her bölgeye daha fazla zaman ayırmak için 20 dk'), findsOneWidget);
+    await _go(t, 'Seansı hazırla');
+    expect(find.byType(SessionPreviewScreen), findsOneWidget);
+  });
+
+  testWidgets('profil yoksa seçim incelenir; kurulumdan dönünce seçim durur', (t) async {
+    final p = _person(done: false);
+    await _open(t, const MakeSessionScreen(mode: MakerMode.region), profile: p);
+    await _pick(t, 'Göğüs');
+    await _go(t, 'Seansı hazırla');
+    final setup = find.byType(BodyOnboardingScreen);
+    expect(t.widget<BodyOnboardingScreen>(setup).returnAfter, isTrue);
+    p.onboardingDone = true;
+    Navigator.of(t.element(setup)).pop();
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(_preview(t).request!.regions, [BodyRegion.chest]);
+  });
+
+  testWidgets('önizlemede değişen hareket geri dönüşte korunur; antrenman aynı seçimle başlar', (t) async {
+    await _open(t, const MakeSessionScreen(mode: MakerMode.region), profile: _person(gear: {Equipment.chair, Equipment.dumbbell}, dumbbells: 1));
+    await _pick(t, 'Göğüs');
+    await _go(t, 'Seansı hazırla');
+    final v = _preview(t), context = t.element(find.byType(SessionPreviewScreen));
+    final first = makeSession(context, v.request!, v.swaps).session!;
+    final from = first.items.firstWhere((i) => i.block == BlockKind.main).exercise.id;
+    final to = makerFor(context, v.request!).alternatives(first, from).first.exercise.id;
+    v.swaps.add((from, to));
+    Navigator.of(context).pop();
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    await _go(t, 'Seansı hazırla');
+    final again = _preview(t);
+    final ids = [for (final i in makeSession(t.element(find.byType(SessionPreviewScreen)), again.request!, again.swaps).session!.items) i.exercise.id];
+    expect(ids, contains(to));
+    expect(ids, isNot(contains(from)));
+
+    await _go(t, 'Seansı başlat');
+    final player = t.widget<SessionPlayerScreen>(find.byType(SessionPlayerScreen));
+    expect([for (final i in player.session.items) i.exercise.id], ids);
+    expect(player.made!.key, again.request!.key);
+    expect(find.byType(MakeSessionScreen, skipOffstage: false), findsNothing);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('zıplamasız kondisyonda değiştirme de zıplamasız', (t) async {
+    await _open(t, const MakeSessionScreen(mode: MakerMode.cardio));
+    await t.tap(find.byType(Switch));
+    await t.pump();
+    await _go(t, 'Seansı hazırla');
+    final v = _preview(t), context = t.element(find.byType(SessionPreviewScreen));
+    expect(v.request!.noJump, isTrue);
+    final maker = makerFor(context, v.request!), s = makeSession(context, v.request!).session!;
+    for (final i in s.block(BlockKind.main)) {
+      expect(i.exercise.highImpact, isFalse);
+      expect(maker.alternatives(s, i.exercise.id).where((o) => o.exercise.highImpact), isEmpty);
+    }
+  });
+
+  testWidgets('sağlık kontrolü yoksa seans başlamaz', (t) async {
+    await _open(t, const MakeSessionScreen(mode: MakerMode.full), progress: BodyProgress(persist: false));
+    await _go(t, 'Seansı hazırla');
+    expect(find.text('Kısa kontrolü yap'), findsOneWidget);
+    expect(t.widget<EvButton>(find.widgetWithText(EvButton, 'Seansı başlat')).onPressed, isNull);
+  });
+
+  testWidgets('Body: yarım seans tek satır, dört giriş; kapalıyken önceki ekran', (t) async {
+    await t.runAsync(() => ResumeStore.instance.save(resumePoint()));
+    await _open(t, const Scaffold(body: BodyTab()));
+    expect(find.text('Kaldığın yerden devam et (4/6)'), findsOneWidget);
+    for (final n in ['Bölgesel', 'Tüm Vücut', 'Kondisyon', 'Esneme ve Mobilite']) {
+      expect(find.descendant(of: find.byType(MakeEntries), matching: find.text(n)), findsOneWidget);
+    }
+    expect(find.byType(BodySearchEntry), findsNothing);
+    await t.tap(find.text('Kondisyon').first);
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(find.text('Temponu seç'), findsOneWidget);
+
+    BodyV2Access.debugOverride = false;
+    await _open(t, const Scaffold(body: BodyTab()));
+    expect(find.byType(MakeEntries), findsNothing);
+    expect(find.byType(BodySearchEntry), findsOneWidget);
+  });
+
+  test('yarım seans seçimini saklar; kurulan seans ücretsiz kalori hakkını tüketmez', () {
+    const q = MakeRequest(mode: MakerMode.cardio, minutes: 20, noJump: true, tempo: Tempo.high);
+    final p = resumePoint();
+    final made = ResumePoint(key: p.key, title: p.title, items: p.items, itemIndex: 3, seconds: 1, workSeconds: 1, completedItems: 1, savedAt: p.savedAt, made: q);
+    final back = ResumePoint.fromJson(jsonDecode(jsonEncode(made.toJson())) as Map<String, dynamic>, uxContent.exercises)!;
+    expect(back.made!.key, q.key);
+    expect(back.copyWith().made!.noJump, isTrue);
+
+    final progress = _progress();
+    SessionRecord r(MakerMode? m) => SessionRecord(at: DateTime(2026), title: 't', seconds: 60, exercises: 5, kcalOpen: true, make: m);
+    progress.history.addAll([for (var i = 0; i < 5; i++) r(MakerMode.full)]);
+    expect(progress.kcalFreeForNext, isTrue);
+    progress.history.addAll([for (var i = 0; i < 3; i++) r(null)]);
+    expect(progress.kcalFreeForNext, isFalse);
+    expect(SessionRecord.fromJson(jsonDecode(jsonEncode(r(MakerMode.region).toJson())) as Map<String, dynamic>).make, MakerMode.region);
+  });
+
+  for (final l in _langs) {
+    testWidgets('320 dp, yazı 1.4: ${l.languageCode}', (t) async {
+      t.platformDispatcher.textScaleFactorTestValue = 1.4;
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      void clean(String at) {
+        expect(t.takeException(), isNull, reason: at);
+        expect(brokenWords(), isEmpty, reason: at);
+      }
+
+      final p = _person(gear: {Equipment.dumbbell, Equipment.chair}, dumbbells: 1);
+      await _open(t, const Scaffold(body: BodyTab()), profile: p, size: const Size(320, 5000), locale: l);
+      clean('body');
+      for (final m in MakerMode.values) {
+        final who = _person(gear: m == MakerMode.region ? {Equipment.none} : {Equipment.dumbbell, Equipment.chair}, dumbbells: 1);
+        await _open(t, MakeSessionScreen(mode: m), profile: who, size: const Size(320, 4000), locale: l);
+        if (m == MakerMode.region) {
+          for (final i in const [0, 2, 7]) {
+            await t.tap(find.byType(MakeTile).at(i));
+            await t.pump();
+          }
+          clean('${m.name} sorun');
+          await t.tap(find.byIcon(Icons.close_rounded).at(1));
+          await t.pump();
+        }
+        clean(m.name);
+        await t.tap(find.byType(EvButton).last);
+        await t.pump();
+        await t.pump(const Duration(seconds: 1));
+        expect(find.byType(SessionPreviewScreen), findsOneWidget, reason: m.name);
+        clean('${m.name} önizleme');
+      }
+      showMakeGearSheet(t.element(find.byType(EvButton).last), const MakeRequest(mode: MakerMode.full, minutes: 20, equipment: {Equipment.dumbbell, Equipment.band}));
+      await t.pump();
+      await t.pump(const Duration(seconds: 1));
+      clean('ekipman');
+    });
+  }
+}

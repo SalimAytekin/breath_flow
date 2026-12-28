@@ -10,6 +10,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../../../core/analytics/analytics_service.dart';
 import '../../../core/storage/local_owner.dart';
+import '../../../evenly/access/body_v2_access.dart';
 import '../../../evenly/account/guest_mode.dart';
 import '../../../evenly/intro/ev_intros.dart';
 import '../domain/body_models.dart' show DosageType, Equipment, Exercise, Experience, Program, RepStyle;
@@ -43,11 +44,13 @@ import '../application/workout_interruptions.dart';
 import '../data/body_content.dart';
 import '../domain/same_movement.dart';
 import '../domain/session_builder.dart';
+import '../domain/session_maker.dart';
 import '../domain/set_tracking.dart';
 import '../domain/strength.dart';
 import 'body_labels.dart';
 import 'dumbbell_sheet.dart';
 import 'load_sheet.dart';
+import 'make_session_data.dart' show makerFor;
 import 'session_coach_view.dart';
 import 'session_pause.dart';
 import 'session_player_view.dart';
@@ -63,6 +66,9 @@ class SessionPlayerScreen extends StatefulWidget {
 
   /// V2 yolculuk seansı: hareket bilgisi, seans içi değiştirme ve ağrıda alternatif.
   final JourneySession? journey;
+
+  /// Seans kurucuyla hazırlandıysa seçimi: değiştirme, kolaylaştırma ve ağırlık önerisi ona uyar.
+  final MakeRequest? made;
 
   /// Bugün düşük enerji seçildi (kayıtlar ilerlemeye sayılmaz).
   final bool lowEnergy;
@@ -88,13 +94,23 @@ class SessionPlayerScreen extends StatefulWidget {
   @visibleForTesting
   static int Function()? debugNow;
 
-  const SessionPlayerScreen({super.key, required this.session, this.coach = false, this.journey, this.lowEnergy = false, this.resume, this.reported = const {}, this.trials = const {}});
+  const SessionPlayerScreen({
+    super.key,
+    required this.session,
+    this.coach = false,
+    this.journey,
+    this.made,
+    this.lowEnergy = false,
+    this.resume,
+    this.reported = const {},
+    this.trials = const {},
+  });
 
   /// Bugün kartından devam: kamera koçu açılmaz (yeni kamera hakkı harcamasın).
   static Future<void> openResume(BuildContext context, ResumeRun run) async {
     final nav = Navigator.of(context);
     if (!await beforeStart(context, run.point.session)) return;
-    nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: run.point.session, resume: run, lowEnergy: run.point.lowEnergy)));
+    nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: run.point.session, made: run.point.made, resume: run, lowEnergy: run.point.lowEnergy)));
   }
 
   /// Bu seansta kamera koçu kullanılabilir mi (Android'de en az bir hareket).
@@ -139,6 +155,10 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   /// gerektiriyorsa kütüphanenin uyarlama zinciri izlenir. Sandalye ve seansta
   /// zaten kullanılan alet var sayılır.
   Exercise? _fitEasier(Exercise e) {
+    if (_maker case final m?) {
+      final to = m.fits(e) ? e : m.easierOf(e);
+      return to == null || to.level > _c.item.exercise.level ? null : to;
+    }
     final ctx = context.read<BodyProfile>().buildContext();
     final r = SessionBuilder(_c.library).resolve(
       e,
@@ -185,7 +205,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   /// başka ağırlık seçtiyse söylenmez.
   MoveTip? _loadAdvice(Exercise e) {
     // Kendi seansında ağırlık kişinindir: öneri yalnız söylenir, uygulanmaz.
-    if (widget.journey == null && _program == null) {
+    if (widget.journey == null && _program == null && _maker == null) {
       final reps = _c.item.plannedAmount;
       final tip = _tips.putIfAbsent(
         (e.id, reps, _c.load),
@@ -205,14 +225,19 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
 
   final Map<(String, int, double?), MoveTip?> _tips = {};
 
-  /// Bugün önerilen ağırlık: kişisel planın ya da hazır programın.
+  /// Bugün önerilen ağırlık: kişisel planın, hazır programın ya da kurulan seansın.
   double? _suggested(Exercise e) => widget.journey?.infoFor(e.id)?.loadKg ?? _goal(e)?.loadKg;
 
-  /// Hazır programdaki hareketin hedefi; seans boyunca aynı kalır.
-  ExerciseGoal? _goal(Exercise e) => switch (_program) {
-    null => null,
-    final p => _goals.putIfAbsent(e.id, () => ExerciseGoal.forProgram(p, e, _progress.exerciseLog, dumbbells: _profile.dumbbells ?? const [], now: DateTime.now())),
-  };
+  /// Hazır programdaki ya da kurulan seanstaki hareketin hedefi; seans boyunca aynı kalır.
+  ExerciseGoal? _goal(Exercise e) {
+    final p = _program, m = _maker;
+    if (p == null && m == null) return null;
+    return _goals.putIfAbsent(
+      e.id,
+      () => m != null ? m.goalOf(e) : ExerciseGoal.forProgram(p!, e, _progress.exerciseLog, dumbbells: _profile.dumbbells ?? const [], now: DateTime.now()),
+    );
+  }
+
   final Map<String, ExerciseGoal> _goals = {};
 
   /// Bu seansın hareket kayıtları; [before] verilirse yalnız bitmiş hareketler.
@@ -242,6 +267,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   late final BodyProfile _profile;
   late final Map<String, Exercise> _library;
   late final Program? _program;
+  late final SessionMaker? _maker;
   late final bool _guest;
   late final bool _isWorkout;
 
@@ -318,6 +344,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     final profile = _profile = context.read<BodyProfile>();
     _library = context.read<BodyContent>().exercises;
     _program = context.read<BodyContent>().program(widget.session.programId ?? '');
+    _maker = widget.made == null ? null : makerFor(context, widget.made!);
     _voice = EvenlyVoice(enabled: profile.voiceGuide);
     _c = SessionPlayerController(
       items: widget.resume?.items ?? widget.session.items,
@@ -328,7 +355,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       trials: widget.trials,
     )
       ..trained = profile.experience == Experience.regular
-      ..planned = widget.journey != null
+      ..planned = widget.journey != null || widget.made != null
       ..onTrial = ((e, t, n) => profile.saveTrial(e.id, t, dumbbells: n))
       ..lastTime = _lastTime
       ..race = _race
@@ -575,7 +602,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     // bu seansın hakkı bir kez harcanır. Kalibrasyon ya da yalnız görünmek saymaz.
     if (out.state == CoachState.active && FreeTier.coachUseQualifies(reps: out.reps, heldMs: out.heldMs, doneSides: out.doneSides.length)) {
       final access = context.read<CoachAccess>();
-      if (!access.claimed(_coachSessionId)) access.claim(_coachSessionId, isPremium: isPremium(context));
+      if (BodyV2Access.spends(made: widget.made != null) && !access.claimed(_coachSessionId)) access.claim(_coachSessionId, isPremium: isPremium(context));
     }
     final n = _countOf(_coach!.spec, out);
     if (n > _lastReps) _lastRepAt = _c.totalSeconds;
@@ -822,6 +849,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
             resumeKey: _resumeKey,
             mergeWith: run?.point.recordAt,
             journey: widget.journey,
+            make: widget.made?.mode,
             exerciseLogs: _logs(),
             // Son setin ardından dinlenme yok: sonucu özetin başında düzeltilir.
             lastSetOf: _c.editable?.$1.exercise.id,
@@ -837,7 +865,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   void _log(String name, [Map<String, Object?> params = const {}]) {
     final pid = widget.session.programId;
     AnalyticsService.instance.logEvent(name, {
-      'kind': pid == BodyProgress.journeyId ? 'journey' : (pid ?? 'quick'),
+      'kind': pid == BodyProgress.journeyId ? 'journey' : (pid ?? (widget.made == null ? 'quick' : 'make_${widget.made!.mode.name}')),
       'coach_on': _coach != null ? 1 : 0,
       ...params,
     });
@@ -898,6 +926,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       savedAt: DateTime.now(),
       recordAt: run?.point.recordAt,
       logs: closed,
+      made: widget.made,
       open: _logs(before: _c.itemIndex + 1).where((l) => l.exerciseId == _c.item.exercise.id && l.setsDone > 0 && !l.discomfort && !closed.any((x) => x.exerciseId == l.exerciseId)).firstOrNull,
     );
   }
@@ -1097,7 +1126,14 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   bool _stoppedForSafety = false;
 
   List<SwapOption> _alternatives(String id, {bool afterDiscomfort = false}) {
-    final js = widget.journey;
+    final js = widget.journey, maker = _maker;
+    // Bu seansta ağrı bildirilen hareket hiçbir listeden geri gelmez; ağrıda
+    // bildirilmek üzere olan hareketin başka kimlikleri de önerilmez.
+    List<SwapOption> open(List<SwapOption> all) => [
+      for (final o in all)
+        if (!_c.isReported(o.exercise) && !(afterDiscomfort && SameMovement.isIn(o.exercise, [id]))) o,
+    ];
+    if (maker != null) return open(maker.alternatives(BuiltSession(title: widget.session.title, items: _c.items), id, afterDiscomfort: afterDiscomfort));
     if (js == null) return const [];
     final progress = context.read<BodyProgress>();
     final s = JourneySession(
@@ -1110,12 +1146,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     );
     final all = journeyEngineV2(context).alternatives(journeyUserOf(context.read<BodyProfile>()), progress.journeyHistory(), s, progress.journeyIndex, id,
         today: Readiness(energy: widget.lowEnergy ? Energy.low : Energy.normal), afterDiscomfort: afterDiscomfort);
-    // Bu seansta ağrı bildirilen hareket hiçbir listeden geri gelmez; ağrıda
-    // bildirilmek üzere olan hareketin başka kimlikleri de önerilmez.
-    return [
-      for (final o in all)
-        if (!_c.isReported(o.exercise) && !(afterDiscomfort && SameMovement.isIn(o.exercise, [id]))) o,
-    ];
+    return open(all);
   }
 
   BuiltItem _itemOf(SwapOption o) {
@@ -1138,6 +1169,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       context,
       from: from,
       options: _alternatives(from.id),
+      persist: _maker == null,
       currentDose: '${_c.item.sets} × ${dosageLabel(_c.dosage)}',
     );
     if (!mounted) return true;

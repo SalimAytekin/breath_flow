@@ -5,22 +5,24 @@ import '../glass/evenly_glass.dart';
 import '../premium/premium_button.dart';
 import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
-/// Cam sekmelerin üst başlığı: küçük üst satır, büyük başlık, Premium ve profil.
+/// Cam sekmelerin üst başlığı: küçük üst satır, büyük başlık, arama, Premium ve profil.
 class GlassHeader extends StatelessWidget {
-  final String overline;
+  /// Yoksa başlık tek kısa satırdır.
+  final String? overline;
   final String title;
-  final VoidCallback? onProfile;
-  const GlassHeader({super.key, required this.overline, required this.title, this.onProfile});
+  final VoidCallback? onProfile, onSearch;
+  const GlassHeader({super.key, this.overline, required this.title, this.onProfile, this.onSearch});
 
   @override
   Widget build(BuildContext context) {
     final titles = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
-      children: [Text(overline, style: GlassType.soft), const SizedBox(height: 2), Text(title, style: GlassType.greeting)],
+      children: [if (overline != null) ...[Text(overline!, style: GlassType.soft), const SizedBox(height: 2)], Text(title, style: GlassType.greeting)],
     );
     final actions = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
+        if (onSearch != null) ...[GlassIconButton(icon: Icons.search_rounded, label: 'ev.lib.search'.tr(), onTap: onSearch!), const SizedBox(width: 8)],
         const EvPremiumButton(glass: true),
         if (onProfile != null) ...[
           const SizedBox(width: 8),
@@ -33,7 +35,7 @@ class GlassHeader extends StatelessWidget {
       child: LayoutBuilder(
         builder:
             (context, c) =>
-                glassRoomy(context, c.maxWidth, 330)
+                glassRoomy(context, c.maxWidth, overline == null ? 280 : 330)
                     ? Row(children: [Expanded(child: titles), actions])
                     : Column(
                       crossAxisAlignment: CrossAxisAlignment.start,

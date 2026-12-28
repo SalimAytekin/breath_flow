@@ -1581,6 +1581,135 @@
       "show": "Show {} exercises",
       "show1": "Show {} exercise"
     },
+    "make": {
+      "ask": "How do you want to train today?",
+      "mode": {
+        "region": "Target Areas",
+        "full": "Full Body",
+        "cardio": "Conditioning",
+        "mobility": "Stretch & Mobility"
+      },
+      "modeSub": {
+        "region": "Pick one, two or three areas",
+        "full": "A balanced session, no muscles to pick",
+        "cardio": "Set your pace, jump-free if you like",
+        "mobility": "One area or the whole body"
+      },
+      "head": {
+        "region": "Which areas do you want to train?",
+        "full": "How much time do you have today?",
+        "cardio": "Choose your pace",
+        "mobility": "What do you want to stretch?"
+      },
+      "sub": {
+        "region": "You can pick up to three areas.",
+        "full": "Legs, chest, shoulders and back work together. With more time, glutes and abs join in.",
+        "cardio": "Short rounds of work and rest that raise your heart rate.",
+        "mobility": "Only stretches and joint movements, no weights."
+      },
+      "region": {
+        "chest": "Chest",
+        "shoulders": "Shoulders",
+        "biceps": "Biceps",
+        "triceps": "Triceps",
+        "back": "Back",
+        "abs": "Abs",
+        "glutes": "Glutes",
+        "quads": "Quads",
+        "hamstrings": "Hamstrings",
+        "calves": "Calves"
+      },
+      "muscles": {
+        "chest": "Pectoralis major",
+        "shoulders": "Deltoid · front, side, rear",
+        "biceps": "Front of the upper arm · Biceps brachii",
+        "triceps": "Back of the upper arm · Triceps brachii",
+        "back": "Latissimus dorsi, trapezius",
+        "abs": "Rectus abdominis, obliques",
+        "glutes": "Gluteus maximus, gluteus medius",
+        "quads": "Front of the thigh · Quadriceps",
+        "hamstrings": "Back of the thigh · Hamstrings",
+        "calves": "Gastrocnemius, soleus"
+      },
+      "remove": {
+        "chest": "Remove chest",
+        "shoulders": "Remove shoulders",
+        "biceps": "Remove biceps",
+        "triceps": "Remove triceps",
+        "back": "Remove back",
+        "abs": "Remove abs",
+        "glutes": "Remove glutes",
+        "quads": "Remove quads",
+        "hamstrings": "Remove hamstrings",
+        "calves": "Remove calves"
+      },
+      "none": {
+        "gear": "{}: no suitable exercise with this equipment.",
+        "level": "{}: no suitable exercise for your level today.",
+        "settings": "{}: no exercise fits your preferences and pain reports."
+      },
+      "helps": "One of these is enough: {}",
+      "tileNone": "No suitable exercise",
+      "idle": "Not trained for the longest time · {}",
+      "sets": "{} · {} sets",
+      "sets1": "{} · {} set",
+      "today": "Today",
+      "yesterday": "Yesterday",
+      "max": "You can pick up to three areas. Remove one to add another.",
+      "moreTime": "Choose {} to give each area more time.",
+      "pickMinutes": "Choose {}",
+      "tooShort": "This selection does not fit into {}.",
+      "sameMove": "This equipment does not allow a separate exercise for each area.",
+      "half": {
+        "legs": "No suitable leg exercise is left with this selection, so it would not be a full body session.",
+        "upper": "Only leg exercises are left with this selection, so it would not be a full body session."
+      },
+      "empty": "No suitable exercise is left with this selection.",
+      "missing": {
+        "push": "No suitable chest or shoulder exercise was found, so this session has none.",
+        "pull": "No suitable back exercise was found, so this session has none."
+      },
+      "changeGear": "Change equipment",
+      "duration": "Duration",
+      "gear": "Equipment",
+      "gearTitle": "What will you use in this session?",
+      "gearSub": "Only for this session. The equipment in your profile stays the same.",
+      "howMany": "How many dumbbells will you use?",
+      "have": "Do you have these at home?",
+      "haveSub": "Some exercises need them. We'll remember your answer.",
+      "apply": "Done",
+      "support": {
+        "towel": "Towel",
+        "lean": "A table or bench that won't slip",
+        "anchor": "A sturdy place to anchor the band"
+      },
+      "prepare": "Prepare session",
+      "pick": "Choose an area first",
+      "tempo": {
+        "light": "Light",
+        "medium": "Medium",
+        "high": "High"
+      },
+      "interval": "{} sec work, {} sec rest",
+      "noJump": "No jumping",
+      "noJumpSub": "Jumping exercises are left out, also when you swap an exercise.",
+      "noJumpAlways": "You chose no jumping in your profile.",
+      "area": {
+        "whole": "Full body",
+        "neckShoulders": "Neck and shoulders",
+        "backTrunk": "Back and trunk",
+        "hips": "Hips",
+        "legs": "Legs"
+      },
+      "needs": "You need: {}",
+      "rest": "{} sec rest",
+      "note": {
+        "short": "You chose {}, but the suitable exercises make a shorter session. We did not pad it out with repeats.",
+        "enough": "You chose {}, but there are already enough sets for one session, so it is shorter.",
+        "rearDelts": "With this equipment, only the rear of the shoulders gets trained.",
+        "trial": "The test set for your weights is not included in this time."
+      }
+    },
     "ex": {
       "needs": "You'll need: {}",
       "try": "Try this exercise",

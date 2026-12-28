@@ -125,25 +125,27 @@ class SwapChoice {
 
 /// Hareket değiştirme: en uygun 3–5 seçenek, "Tüm uygun hareketleri gör", kapsam.
 /// Seçilen hareket yerinde açılır: büyük görsel, çalışan kaslar ve ana ipucu.
+/// [persist]: kalıcı tercihler sunulur. [canSkip]: hareket bugün atlanabilir.
 Future<SwapChoice?> showSwapSheet(
   BuildContext context, {
   required Exercise from,
   required List<SwapOption> options,
   bool persist = true,
+  bool canSkip = true,
   String? currentDose,
 }) => showEvSheet<SwapChoice>(
   context,
   title: 'ev.swap.title'.tr(),
   padding: EdgeInsets.zero,
-  builder: (_) => _SwapSheet(from: from, options: options, persist: persist, currentDose: currentDose),
+  builder: (_) => _SwapSheet(from: from, options: options, persist: persist, canSkip: canSkip, currentDose: currentDose),
 );
 
 class _SwapSheet extends StatefulWidget {
   final Exercise from;
   final List<SwapOption> options;
-  final bool persist;
+  final bool persist, canSkip;
   final String? currentDose;
-  const _SwapSheet({required this.from, required this.options, required this.persist, this.currentDose});
+  const _SwapSheet({required this.from, required this.options, required this.persist, required this.canSkip, this.currentDose});
 
   @override
   State<_SwapSheet> createState() => _SwapSheetState();
@@ -237,7 +239,9 @@ class _SwapSheetState extends State<_SwapSheet> {
                   icon: Icons.swap_horiz_rounded,
                   onPressed: _picked == null ? null : () => Navigator.pop(context, SwapChoice(option: _picked, scope: _scope)),
                 ),
-              if (options.isEmpty)
+              if (!widget.canSkip)
+                const SizedBox.shrink()
+              else if (options.isEmpty)
                 EvButton(
                   'ev.swap.skipToday'.tr(),
                   icon: Icons.skip_next_rounded,

@@ -1568,6 +1568,135 @@
       "show": "{} Übungen anzeigen",
       "show1": "{} Übung anzeigen"
     },
+    "make": {
+      "ask": "Wie möchtest du heute trainieren?",
+      "mode": {
+        "region": "Muskelgruppen",
+        "full": "Ganzkörper",
+        "cardio": "Kondition",
+        "mobility": "Dehnen und Mobilität"
+      },
+      "modeSub": {
+        "region": "Wähle eine, zwei oder drei Regionen",
+        "full": "Ausgewogen, ohne Muskelauswahl",
+        "cardio": "Tempo wählen, auf Wunsch ohne Sprünge",
+        "mobility": "Eine Region oder der ganze Körper"
+      },
+      "head": {
+        "region": "Welche Regionen möchtest du trainieren?",
+        "full": "Wie viel Zeit hast du heute?",
+        "cardio": "Wähle dein Tempo",
+        "mobility": "Was möchtest du dehnen?"
+      },
+      "sub": {
+        "region": "Du kannst bis zu drei Regionen wählen.",
+        "full": "Beine, Brust, Schultern und Rücken arbeiten zusammen. Bei mehr Zeit kommen Gesäß und Bauch dazu.",
+        "cardio": "Kurze Runden aus Belastung und Pause bringen deinen Puls hoch.",
+        "mobility": "Nur Dehnungen und Gelenkübungen, ohne Gewichte."
+      },
+      "region": {
+        "chest": "Brust",
+        "shoulders": "Schultern",
+        "biceps": "Bizeps",
+        "triceps": "Trizeps",
+        "back": "Rücken",
+        "abs": "Bauch",
+        "glutes": "Gesäß",
+        "quads": "Vordere Oberschenkel",
+        "hamstrings": "Hintere Oberschenkel",
+        "calves": "Waden"
+      },
+      "muscles": {
+        "chest": "Großer Brustmuskel · Pectoralis major",
+        "shoulders": "Deltamuskel · vorn, seitlich, hinten",
+        "biceps": "Vorderer Oberarm · Biceps brachii",
+        "triceps": "Hinterer Oberarm · Triceps brachii",
+        "back": "Latissimus dorsi, Trapezius",
+        "abs": "Rectus abdominis, schräge Bauchmuskeln",
+        "glutes": "Gluteus maximus, Gluteus medius",
+        "quads": "Vorderseite · Quadrizeps",
+        "hamstrings": "Rückseite · Hamstrings",
+        "calves": "Gastrocnemius, Soleus"
+      },
+      "remove": {
+        "chest": "Brust entfernen",
+        "shoulders": "Schultern entfernen",
+        "biceps": "Bizeps entfernen",
+        "triceps": "Trizeps entfernen",
+        "back": "Rücken entfernen",
+        "abs": "Bauch entfernen",
+        "glutes": "Gesäß entfernen",
+        "quads": "Vordere Oberschenkel entfernen",
+        "hamstrings": "Hintere Oberschenkel entfernen",
+        "calves": "Waden entfernen"
+      },
+      "none": {
+        "gear": "{}: keine passende Übung mit dieser Ausrüstung.",
+        "level": "{}: keine passende Übung für dein heutiges Niveau.",
+        "settings": "{}: keine Übung passt zu deinen Vorlieben und Schmerzmeldungen."
+      },
+      "helps": "Eines davon genügt: {}",
+      "tileNone": "Keine passende Übung",
+      "idle": "Am längsten nicht trainiert · {}",
+      "sets": "{} · {} Sätze",
+      "sets1": "{} · {} Satz",
+      "today": "Heute",
+      "yesterday": "Gestern",
+      "max": "Du kannst bis zu drei Regionen wählen. Entferne zuerst eine.",
+      "moreTime": "Mit {} bekommt jede Region mehr Zeit.",
+      "pickMinutes": "{} wählen",
+      "tooShort": "Diese Auswahl passt nicht in {}",
+      "sameMove": "Mit dieser Ausrüstung gibt es nicht für jede Region eine eigene Übung.",
+      "half": {
+        "legs": "Mit dieser Auswahl bleibt keine passende Beinübung übrig. Das wäre kein Ganzkörpertraining.",
+        "upper": "Mit dieser Auswahl bleiben nur Beinübungen übrig. Das wäre kein Ganzkörpertraining."
+      },
+      "empty": "Mit dieser Auswahl bleibt keine passende Übung übrig.",
+      "missing": {
+        "push": "Keine passende Übung für Brust oder Schultern gefunden, sie fehlt in dieser Einheit.",
+        "pull": "Keine passende Übung für den Rücken gefunden, sie fehlt in dieser Einheit."
+      },
+      "changeGear": "Ausrüstung ändern",
+      "duration": "Dauer",
+      "gear": "Ausrüstung",
+      "gearTitle": "Was nutzt du in dieser Einheit?",
+      "gearSub": "Nur für diese Einheit. Die Ausrüstung in deinem Profil bleibt gleich.",
+      "howMany": "Wie viele Kurzhanteln nutzt du?",
+      "have": "Hast du das zu Hause?",
+      "haveSub": "Manche Übungen brauchen das. Wir merken uns deine Antwort.",
+      "apply": "Fertig",
+      "support": {
+        "towel": "Handtuch",
+        "lean": "Rutschfester Tisch oder Bank",
+        "anchor": "Fester Punkt für das Band"
+      },
+      "prepare": "Einheit vorbereiten",
+      "pick": "Wähle zuerst eine Region",
+      "tempo": {
+        "light": "Leicht",
+        "medium": "Mittel",
+        "high": "Hoch"
+      },
+      "interval": "{} Sek. Belastung, {} Sek. Pause",
+      "noJump": "Ohne Sprünge",
+      "noJumpSub": "Sprünge entfallen, auch wenn du eine Übung tauschst.",
+      "noJumpAlways": "In deinem Profil hast du Sprünge abgewählt.",
+      "area": {
+        "whole": "Ganzer Körper",
+        "neckShoulders": "Nacken und Schultern",
+        "backTrunk": "Rücken und Rumpf",
+        "hips": "Hüfte",
+        "legs": "Beine"
+      },
+      "needs": "Du brauchst: {}",
+      "rest": "{} Sek. Pause",
+      "note": {
+        "short": "Du hast {} gewählt, aber die passenden Übungen ergeben eine kürzere Einheit. Wir haben sie nicht durch Wiederholen verlängert.",
+        "enough": "Du hast {} gewählt, aber für eine Einheit sind schon genug Sätze dabei. Deshalb ist sie kürzer.",
+        "rearDelts": "Mit dieser Ausrüstung wird bei den Schultern nur der hintere Teil trainiert.",
+        "trial": "Der Gewichtstest ist in dieser Zeit nicht enthalten."
+      }
+    },
     "ex": {
       "needs": "Du brauchst: {}",
       "try": "Diese Übung ausprobieren",

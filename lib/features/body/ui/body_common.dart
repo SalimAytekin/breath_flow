@@ -493,7 +493,8 @@ class ExerciseTile extends StatelessWidget {
                 ],
               ),
             ),
-            const SizedBox(width: 8),
+            // Düğmenin kendi iç boşluğu vardır; dar ekranda o yer hareketin adına kalır.
+            if (trailing is! IconButton) const SizedBox(width: 8),
             trailing ?? const Icon(Icons.chevron_right_rounded, color: GlassColors.textSoft, size: 22),
           ],
         ),

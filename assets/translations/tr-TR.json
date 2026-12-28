@@ -1586,6 +1586,135 @@
       "show": "{} hareketi göster",
       "show1": "{} hareketi göster"
     },
+    "make": {
+      "ask": "Bugün nasıl çalışmak istersin?",
+      "mode": {
+        "region": "Bölgesel",
+        "full": "Tüm Vücut",
+        "cardio": "Kondisyon",
+        "mobility": "Esneme ve Mobilite"
+      },
+      "modeSub": {
+        "region": "Bir, iki ya da üç bölge seç",
+        "full": "Kas seçmeden dengeli seans",
+        "cardio": "Temponu belirle, istersen zıplamasız",
+        "mobility": "Bir bölge ya da tüm vücut"
+      },
+      "head": {
+        "region": "Hangi bölgeleri çalışmak istersin?",
+        "full": "Bugün ne kadar vaktin var?",
+        "cardio": "Temponu seç",
+        "mobility": "Nereyi esnetmek istersin?"
+      },
+      "sub": {
+        "region": "En çok üç bölge seçebilirsin.",
+        "full": "Bacak, göğüs, omuz ve sırt birlikte çalışır. Süre kaldıkça kalça ve karın da eklenir.",
+        "cardio": "Kısa çalışma ve dinlenme turlarıyla nabzını yükseltir.",
+        "mobility": "Yalnız esneme ve eklem hareketleri, ağırlık yok."
+      },
+      "region": {
+        "chest": "Göğüs",
+        "shoulders": "Omuz",
+        "biceps": "Biceps",
+        "triceps": "Triceps",
+        "back": "Sırt",
+        "abs": "Karın",
+        "glutes": "Kalça",
+        "quads": "Ön bacak",
+        "hamstrings": "Arka bacak",
+        "calves": "Baldır"
+      },
+      "muscles": {
+        "chest": "Pectoralis major",
+        "shoulders": "Deltoid · ön, orta, arka",
+        "biceps": "Üst kol önü · Biceps brachii",
+        "triceps": "Üst kol arkası · Triceps brachii",
+        "back": "Latissimus dorsi, trapezius",
+        "abs": "Rectus abdominis, oblikler",
+        "glutes": "Gluteus maximus, gluteus medius",
+        "quads": "Üst bacak önü · Quadriceps",
+        "hamstrings": "Üst bacak arkası · Hamstringler",
+        "calves": "Gastrocnemius, soleus"
+      },
+      "remove": {
+        "chest": "Göğsü çıkar",
+        "shoulders": "Omzu çıkar",
+        "biceps": "Biceps'i çıkar",
+        "triceps": "Triceps'i çıkar",
+        "back": "Sırtı çıkar",
+        "abs": "Karnı çıkar",
+        "glutes": "Kalçayı çıkar",
+        "quads": "Ön bacağı çıkar",
+        "hamstrings": "Arka bacağı çıkar",
+        "calves": "Baldırı çıkar"
+      },
+      "none": {
+        "gear": "{} için bu ekipmanla uygun hareket yok.",
+        "level": "{} için bugünkü seviyene uygun hareket yok.",
+        "settings": "{} için tercihlerine ve ağrı bildirimlerine uyan hareket yok."
+      },
+      "helps": "Şunlardan biri yeter: {}",
+      "tileNone": "Uygun hareket yok",
+      "idle": "En uzun süredir çalışmadığın bölge · {}",
+      "sets": "{} · {} set",
+      "sets1": "{} · {} set",
+      "today": "Bugün",
+      "yesterday": "Dün",
+      "max": "En çok üç bölge seçebilirsin. Yenisi için önce birini çıkar.",
+      "moreTime": "Her bölgeye daha fazla zaman ayırmak için {} seçebilirsin.",
+      "pickMinutes": "{} seç",
+      "tooShort": "Bu seçim {} içine sığmıyor.",
+      "sameMove": "Bu ekipmanla her bölgeye ayrı bir hareket düşmüyor.",
+      "half": {
+        "legs": "Bu seçimle uygun bacak hareketi kalmıyor, bu yüzden tüm vücut seansı çıkmıyor.",
+        "upper": "Bu seçimle yalnız bacak hareketleri kalıyor, bu yüzden tüm vücut seansı çıkmıyor."
+      },
+      "empty": "Bu seçimle uygun hareket kalmıyor.",
+      "missing": {
+        "push": "Göğüs ve omuz için uygun hareket bulunamadı, bu seansta yok.",
+        "pull": "Sırt için uygun hareket bulunamadı, bu seansta yok."
+      },
+      "changeGear": "Ekipmanı değiştir",
+      "duration": "Süre",
+      "gear": "Ekipman",
+      "gearTitle": "Bu seansta ne kullanacaksın?",
+      "gearSub": "Yalnız bu seans için. Profilindeki ekipman değişmez.",
+      "howMany": "Kaç dambıl kullanacaksın?",
+      "have": "Evinde bunlar var mı?",
+      "haveSub": "Bazı hareketler bunlara ihtiyaç duyar. Cevabını hatırlarız.",
+      "apply": "Tamam",
+      "support": {
+        "towel": "Havlu",
+        "lean": "Kaymayan masa ya da bank",
+        "anchor": "Bandı bağlayacak sağlam yer"
+      },
+      "prepare": "Seansı hazırla",
+      "pick": "Önce bir bölge seç",
+      "tempo": {
+        "light": "Hafif",
+        "medium": "Orta",
+        "high": "Yüksek"
+      },
+      "interval": "{} sn çalış, {} sn dinlen",
+      "noJump": "Zıplamasız",
+      "noJumpSub": "Zıplayan hareketler çıkar. Hareket değiştirirken de önerilmez.",
+      "noJumpAlways": "Profilinde zıplama istemediğini seçtin.",
+      "area": {
+        "whole": "Tüm vücut",
+        "neckShoulders": "Boyun ve omuz",
+        "backTrunk": "Sırt ve gövde",
+        "hips": "Kalça",
+        "legs": "Bacak"
+      },
+      "needs": "Gerekenler: {}",
+      "rest": "{} sn dinlenme",
+      "note": {
+        "short": "Seçtiğin süre {}, ama uygun hareketler daha kısa bir seansa yetiyor. Aynı hareketleri tekrarlayarak uzatmadık.",
+        "enough": "Seçtiğin süre {}, ama bir seans için yeterli set zaten var. Bu yüzden daha kısa.",
+        "rearDelts": "Bu ekipmanla omzun yalnız arka kısmı çalışıyor.",
+        "trial": "Ağırlık denemesi bu süreye dahil değil."
+      }
+    },
     "ex": {
       "needs": "Gerekenler: {}",
       "try": "Hareketi dene",

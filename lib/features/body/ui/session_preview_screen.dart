@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../constants/count_text.dart';
+import '../../../evenly/access/body_v2_access.dart';
 import '../../../evenly/access/evenly_access.dart';
 import '../../../evenly/access/free_tier.dart';
 import '../../../evenly/intro/ev_intros.dart';
@@ -16,12 +17,13 @@ import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
 import '../domain/energy.dart';
 import '../domain/body_models.dart';
-import '../domain/exercise_goal.dart';
 import '../domain/session_builder.dart';
+import '../domain/session_maker.dart';
 import '../domain/set_tracking.dart';
 import 'body_common.dart';
 import 'body_labels.dart';
 import 'load_sheet.dart';
+import 'make_session_data.dart';
 import '../domain/journey_v2/clinical_rules.dart';
 import '../domain/journey_v2/engine.dart';
 import '../domain/journey_v2/readiness.dart';
@@ -39,12 +41,19 @@ import 'package:breathe_flow/evenly/widgets/word_text.dart';
 class SessionPreviewScreen extends StatefulWidget {
   final Program? program;
   final int sessionIndex;
-  const SessionPreviewScreen({super.key, required Program this.program, required this.sessionIndex});
+
+  /// Body'de seçilen tek seans (K-52) ve burada yapılan değişiklikler; liste taslağındır.
+  final MakeRequest? request;
+  final MakeSwaps swaps;
+  const SessionPreviewScreen({super.key, required Program this.program, required this.sessionIndex}) : request = null, swaps = const [];
 
   /// Hedef Yolculuğu'nun sıradaki seansı.
-  const SessionPreviewScreen.journey({super.key}) : program = null, sessionIndex = 0;
+  const SessionPreviewScreen.journey({super.key}) : program = null, sessionIndex = 0, request = null, swaps = const [];
 
-  bool get isJourney => program == null;
+  /// Antrenman başlayınca true ile kapanır.
+  const SessionPreviewScreen.made({super.key, required MakeRequest this.request, required this.swaps}) : program = null, sessionIndex = 0;
+
+  bool get isJourney => program == null && request == null;
 
   @override
   State<SessionPreviewScreen> createState() => _SessionPreviewScreenState();
@@ -126,6 +135,13 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
     setState(() => _ops.add((key, o.exercise.id)));
   }
 
+  Future<void> _swapMade(SessionMaker maker, BuiltSession s, BuiltItem it) async {
+    final options = maker.alternatives(s, it.exercise.id);
+    final c = await showSwapSheet(context, from: it.exercise, options: options, persist: false, canSkip: false, currentDose: _dose(it));
+    final to = c?.option?.exercise.id;
+    if (to != null && mounted) setState(() => widget.swaps.add((it.exercise.id, to)));
+  }
+
   /// "Geçen sefer: 10 kg × 12 · 12 · 9".
   static String? _lastTime(BodyProgress progress, String id, String lang) {
     final last = progress.lastResult(id);
@@ -150,23 +166,60 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
     final coach = camera && await SessionPlayerScreen.wantsCoach(context, s);
     nav.pushReplacement(
       EvPageRoute(
-        builder: (_) => SessionPlayerScreen(session: s, coach: coach, journey: js, lowEnergy: js != null && _today.energy == Energy.low, trials: trials),
+        builder:
+            (_) => SessionPlayerScreen(
+              session: s,
+              coach: coach,
+              journey: js,
+              made: widget.request,
+              lowEnergy: js != null && _today.energy == Energy.low,
+              trials: trials,
+            ),
       ),
+      result: widget.request == null ? null : true,
     );
+  }
+
+  /// Seçilen seansta söylenmesi gerekenler: ne lazım, neden kısa, ne eksik kaldı.
+  List<Widget> _madeNotes(MadeSession m, BuiltSession s, String lang) {
+    final needs = needsOfSession(s, m.request), minutes = minutesLabel(m.request.minutes);
+    return [
+      const SizedBox(height: 14),
+      if (needs.isNotEmpty) SessionNote('ev.make.needs'.tr(args: [needs.join(', ')]), icon: Icons.fitness_center_rounded),
+      for (final n in m.notes)
+        SessionNote(switch (n.kind) {
+          MakerNoteKind.short => 'ev.make.note.short'.tr(args: [minutes]),
+          MakerNoteKind.enough => 'ev.make.note.enough'.tr(args: [minutes]),
+          MakerNoteKind.rearDelts => 'ev.make.note.rearDelts'.tr(),
+          MakerNoteKind.missing => 'ev.make.missing.${n.missing!.name}'.tr(),
+        }),
+      if (_trial.chosen.isNotEmpty) SessionNote('ev.make.note.trial'.tr()),
+    ];
   }
 
   @override
   Widget build(BuildContext context) {
     final lang = evLang(context);
-    final p = widget.program;
+    final p = widget.program, q = widget.request, journey = widget.isJourney;
     final progress = context.watch<BodyProgress>();
-    final v2 = p == null && progress.journeyIsV2;
+    final v2 = journey && progress.journeyIsV2;
+    // Tek seans da kişisel planın sağlık kontrolüne uyar.
+    final screening = parseScreening(progress.screening);
+    final unscreened = q != null && screening == null, stopped = q != null && (screening?.blocksSessions ?? false);
+    final maker = q == null ? null : makerFor(context, q);
+    final made = q == null ? null : makeSession(context, q, widget.swaps);
+    if (made != null && made.session == null) {
+      // Ayarlar bu arada değişti: seçime dönülür, nedeni orada yazar.
+      WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? Navigator.of(context).pop() : null);
+    }
     final v2Sessions = v2 ? {for (final l in SessionLength.values) l: _v2For(l)} : null;
     final sessions = {
       for (final l in SessionLength.values)
         l:
             v2Sessions != null
                 ? v2Sessions[l]!.built
+                : made != null
+                ? (unscreened || stopped ? null : made.session) ?? BuiltSession(title: makeTitleText(q!), items: const [])
                 : (p == null ? buildJourneySession(context, length: l) : buildFor(context, p, widget.sessionIndex, length: l)),
     };
     // Aynı içerik ve dozu veren uzunluklar tek seçenek olur; seçim ve oynatıcı
@@ -176,22 +229,37 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
     final s = sessions[length]!;
     final js = v2Sessions?[length];
     final counts = sessionCounts(s);
-    final blocked = js?.blockedReason == 'screening' || js?.blockedReason == 'screeningMissing';
+    final missing = unscreened || js?.blockedReason == 'screeningMissing', blocked = missing || stopped || js?.blockedReason == 'screening';
     // Hazır programda hedefi yüzde değil, kişinin kendi performansı belirler.
-    final goals = p == null ? const <String, ExerciseGoal>{} : {for (final it in s.block(BlockKind.main)) it.exercise.id: programGoal(context, p, it.exercise)};
-    final step = p != null ? 0 : progress.intensityFor(BodyProgress.journeyId);
-    final plan = p == null ? journeyPlan(context) : null;
+    final goals = {
+      if (!journey)
+        for (final it in s.block(BlockKind.main)) it.exercise.id: maker?.goalOf(it.exercise) ?? programGoal(context, p!, it.exercise),
+    };
+    final step = journey ? progress.intensityFor(BodyProgress.journeyId) : 0;
+    final plan = journey ? journeyPlan(context) : null;
     final pos = plan == null ? null : journeyPosition(context, plan);
     final premium = context.watch<EvenlyAccess>().isPremium;
     // Ön izleme ücretsiz; kilit yalnız "Başla"da.
-    final locked = p == null ? !journeySessionOpen(context) : !programSessionOpen(context, p);
-    final source = p == null ? 'journey' : 'program';
+    final locked =
+        q != null
+            ? !BodyV2Access.canStart(q.mode, premium: premium)
+            : p == null
+            ? !journeySessionOpen(context)
+            : !programSessionOpen(context, p);
+    final source = q != null ? 'make_${q.mode.name}' : (p == null ? 'journey' : 'program');
     final withCoach = s.items.isNotEmpty && SessionPlayerScreen.coachAvailable(s);
     final coachText = !premium && withCoach ? coachAllowanceText(context, context.watch<CoachAccess>(), false) : null;
     final levelChanges = js == null ? const <ItemInfo>[] : js.info.where((i) => i.levelChange != 0).toList();
-    final slot = p != null ? EvenlyAssets.program(p.id) : dayFocusImage(plan!.week[(js?.day ?? pos!.day).clamp(0, plan.week.length - 1)]);
+    final slot =
+        q != null
+            ? makePhoto(q)
+            : p != null
+            ? EvenlyAssets.program(p.id)
+            : dayFocusImage(plan!.week[(js?.day ?? pos!.day).clamp(0, plan.week.length - 1)]);
     final eyebrow =
-        p != null
+        q != null
+            ? (q.mode == MakerMode.region ? q.mode.label : null)
+            : p != null
             ? (p.isPlan
                 ? 'ev.plan.weekSessionShort'.tr(args: ['${widget.sessionIndex ~/ p.sessionsPerWeek + 1}', '${widget.sessionIndex + 1}'])
                 : null)
@@ -213,14 +281,14 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
     _trial.refresh(
       context,
       s,
-      suggested: (e) => js?.infoFor(e.id)?.loadKg,
-      planned: js != null,
+      suggested: (e) => js?.infoFor(e.id)?.loadKg ?? (maker == null ? null : goals[e.id]?.loadKg),
+      planned: js != null || made != null,
       enabled: open && !locked && _today.energy != Energy.low,
     );
     final height = MediaQuery.sizeOf(context).height;
     final photo = (height * 0.40).clamp(250.0, 380.0);
     return EvPage(
-      title: p?.name.of(lang) ?? 'ev.journey.title'.tr(),
+      title: q?.mode.label ?? p?.name.of(lang) ?? 'ev.journey.title'.tr(),
       behindBar: true,
       bottom: Column(
         mainAxisSize: MainAxisSize.min,
@@ -261,6 +329,7 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                       const SizedBox(height: 6),
                       Text(
                         [
+                          if (made != null) minutesLabel(s.totalMinutes),
                           sessionCountsLabel(counts),
                           if (step != 0) 'ev.player.intensity'.tr(args: ['${step > 0 ? '+' : ''}${step * 10}']),
                           if (kcalShown) 'ev.energy.kcal'.tr(args: ['$kcal']),
@@ -286,7 +355,8 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                     color: GlassColors.amber,
                   ),
                 ],
-                if (open) ...[
+                if (made != null && open) ..._madeNotes(made, s, lang),
+                if (open && made == null) ...[
                   const SizedBox(height: 18),
                   IntrinsicHeight(
                     child: Row(
@@ -316,7 +386,7 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                     ),
                   ),
                 ],
-                if (js?.blockedReason == 'screeningMissing') ...[
+                if (missing) ...[
                   const SizedBox(height: 18),
                   Text('ev.screen.missing'.tr(), style: GlassType.body.copyWith(fontSize: 16)),
                   const SizedBox(height: 14),
@@ -368,7 +438,9 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                         exercise: it.exercise,
                         camera: false,
                         note:
-                            it.adaptedFrom != null
+                            q != null
+                                ? _madeInfo(it, q)
+                                : it.adaptedFrom != null
                                 ? 'ev.plan.adaptedFrom'.tr(args: [it.adaptedFrom!.name.of(lang)])
                                 : switch (js?.infoFor(it.exercise.id)?.levelChange ?? 0) {
                                   > 0 => 'ev.v2.levelUp'.tr(),
@@ -385,12 +457,12 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                                 )
                                 : null,
                         trailing:
-                            js == null || k != BlockKind.main
+                            k != BlockKind.main || (js == null && (maker == null || maker.alternatives(s, it.exercise.id).isEmpty))
                                 ? null
                                 : IconButton(
                                   tooltip: 'ev.swap.title'.tr(),
                                   icon: const Icon(Icons.swap_horiz_rounded, color: EvenlyColors.text, size: 26),
-                                  onPressed: () => _swap(js, it),
+                                  onPressed: () => js == null ? _swapMade(maker!, s, it) : _swap(js, it),
                                 ),
                       ),
                   ],
@@ -403,6 +475,13 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
     );
   }
 }
+
+/// Hareketin istediği alet ve destek, varsa yapılış ritmi ve dinlenmesi.
+String _madeInfo(BuiltItem it, MakeRequest q) => [
+  ...needsOf(it.exercise, q),
+  if (styleCue(it.exercise, it.dosage.style) case final cue?) cue,
+  if (it.block == BlockKind.main && it.restSeconds > 0) 'ev.make.rest'.tr(args: ['${it.restSeconds}']),
+].join(' · ');
 
 /// Kamera desteği bir kez, seansın tamamı için; hangi hareketler olduğu dokununca açılır.
 class _CameraLine extends StatelessWidget {

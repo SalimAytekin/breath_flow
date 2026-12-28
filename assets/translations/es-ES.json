@@ -1568,6 +1568,135 @@
       "show": "Ver {} ejercicios",
       "show1": "Ver {} ejercicio"
     },
+    "make": {
+      "ask": "¿Cómo quieres entrenar hoy?",
+      "mode": {
+        "region": "Por zonas",
+        "full": "Cuerpo entero",
+        "cardio": "Resistencia",
+        "mobility": "Estiramiento y movilidad"
+      },
+      "modeSub": {
+        "region": "Elige una, dos o tres zonas",
+        "full": "Sesión equilibrada sin elegir músculos",
+        "cardio": "Marca tu ritmo, sin saltos si quieres",
+        "mobility": "Una zona o todo el cuerpo"
+      },
+      "head": {
+        "region": "¿Qué zonas quieres entrenar?",
+        "full": "¿Cuánto tiempo tienes hoy?",
+        "cardio": "Elige tu ritmo",
+        "mobility": "¿Qué quieres estirar?"
+      },
+      "sub": {
+        "region": "Puedes elegir hasta tres zonas.",
+        "full": "Piernas, pecho, hombros y espalda trabajan juntos. Con más tiempo se suman glúteos y abdomen.",
+        "cardio": "Rondas cortas de trabajo y descanso que suben tus pulsaciones.",
+        "mobility": "Solo estiramientos y movimientos articulares, sin pesas."
+      },
+      "region": {
+        "chest": "Pecho",
+        "shoulders": "Hombros",
+        "biceps": "Bíceps",
+        "triceps": "Tríceps",
+        "back": "Espalda",
+        "abs": "Abdomen",
+        "glutes": "Glúteos",
+        "quads": "Cuádriceps",
+        "hamstrings": "Isquiotibiales",
+        "calves": "Pantorrillas"
+      },
+      "muscles": {
+        "chest": "Pectoral mayor",
+        "shoulders": "Deltoides · anterior, medio, posterior",
+        "biceps": "Parte delantera del brazo · Bíceps braquial",
+        "triceps": "Parte trasera del brazo · Tríceps braquial",
+        "back": "Dorsal ancho, trapecio",
+        "abs": "Recto abdominal, oblicuos",
+        "glutes": "Glúteo mayor, glúteo medio",
+        "quads": "Parte delantera del muslo · Cuádriceps",
+        "hamstrings": "Parte trasera del muslo · Isquiotibiales",
+        "calves": "Gastrocnemio, sóleo"
+      },
+      "remove": {
+        "chest": "Quitar pecho",
+        "shoulders": "Quitar hombros",
+        "biceps": "Quitar bíceps",
+        "triceps": "Quitar tríceps",
+        "back": "Quitar espalda",
+        "abs": "Quitar abdomen",
+        "glutes": "Quitar glúteos",
+        "quads": "Quitar cuádriceps",
+        "hamstrings": "Quitar isquiotibiales",
+        "calves": "Quitar pantorrillas"
+      },
+      "none": {
+        "gear": "{}: no hay ejercicio adecuado con este equipamiento.",
+        "level": "{}: no hay ejercicio adecuado para tu nivel de hoy.",
+        "settings": "{}: ningún ejercicio encaja con tus preferencias y avisos de dolor."
+      },
+      "helps": "Con uno de estos basta: {}",
+      "tileNone": "Sin ejercicio adecuado",
+      "idle": "La zona que llevas más sin entrenar · {}",
+      "sets": "{} · {} series",
+      "sets1": "{} · {} serie",
+      "today": "Hoy",
+      "yesterday": "Ayer",
+      "max": "Puedes elegir hasta tres zonas. Quita una para añadir otra.",
+      "moreTime": "Elige {} para dedicar más tiempo a cada zona.",
+      "pickMinutes": "Elegir {}",
+      "tooShort": "Esta selección no cabe en {}.",
+      "sameMove": "Con este equipamiento no hay un ejercicio distinto para cada zona.",
+      "half": {
+        "legs": "Con esta selección no queda ningún ejercicio de piernas adecuado, así que no sería una sesión de cuerpo entero.",
+        "upper": "Con esta selección solo quedan ejercicios de piernas, así que no sería una sesión de cuerpo entero."
+      },
+      "empty": "Con esta selección no queda ningún ejercicio adecuado.",
+      "missing": {
+        "push": "No hay un ejercicio adecuado de pecho u hombros, así que falta en esta sesión.",
+        "pull": "No hay un ejercicio adecuado de espalda, así que falta en esta sesión."
+      },
+      "changeGear": "Cambiar equipamiento",
+      "duration": "Duración",
+      "gear": "Equipamiento",
+      "gearTitle": "¿Qué vas a usar en esta sesión?",
+      "gearSub": "Solo para esta sesión. El equipamiento de tu perfil no cambia.",
+      "howMany": "¿Cuántas mancuernas vas a usar?",
+      "have": "¿Tienes esto en casa?",
+      "haveSub": "Algunos ejercicios lo necesitan. Recordaremos tu respuesta.",
+      "apply": "Listo",
+      "support": {
+        "towel": "Toalla",
+        "lean": "Mesa o banco que no resbale",
+        "anchor": "Un punto firme para la banda"
+      },
+      "prepare": "Preparar sesión",
+      "pick": "Elige primero una zona",
+      "tempo": {
+        "light": "Suave",
+        "medium": "Medio",
+        "high": "Alto"
+      },
+      "interval": "{} s de trabajo, {} s de descanso",
+      "noJump": "Sin saltos",
+      "noJumpSub": "Se quitan los saltos, también al cambiar un ejercicio.",
+      "noJumpAlways": "En tu perfil elegiste no saltar.",
+      "area": {
+        "whole": "Cuerpo entero",
+        "neckShoulders": "Cuello y hombros",
+        "backTrunk": "Espalda y tronco",
+        "hips": "Cadera",
+        "legs": "Piernas"
+      },
+      "needs": "Necesitas: {}",
+      "rest": "{} s de descanso",
+      "note": {
+        "short": "Elegiste {}, pero los ejercicios adecuados dan para una sesión más corta. No la alargamos repitiendo los mismos.",
+        "enough": "Elegiste {}, pero ya hay series suficientes para una sesión, por eso es más corta.",
+        "rearDelts": "Con este equipamiento solo se trabaja la parte posterior de los hombros.",
+        "trial": "La prueba de peso no está incluida en este tiempo."
+      }
+    },
     "ex": {
       "needs": "Necesitas: {}",
       "try": "Probar este ejercicio",
