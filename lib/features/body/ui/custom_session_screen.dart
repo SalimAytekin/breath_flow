@@ -76,6 +76,7 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
     items: List.of(_items),
     restSeconds: _rest,
     updatedAt: DateTime.now(),
+    rules: widget.initial?.rules,
   );
 
   Future<void> _add() async {
@@ -120,7 +121,7 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
     final trials = play ? _trial.begin(context) : const <String>{};
     final coach = play && await SessionPlayerScreen.wantsCoach(context, built);
     nav.pop();
-    if (play) nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: built, coach: coach, trials: trials)));
+    if (play) nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: built, coach: coach, trials: trials, rules: s.rules)));
   }
 
   Future<bool> _confirmLeave() async {

@@ -150,12 +150,12 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
   /// Bu önizlemeden kaydedilen seans ve o anki içeriği.
   String? _savedId, _savedItems;
 
-  static String _content(CustomSession c) => jsonEncode([for (final i in c.items) i.toJson()]);
+  static String _content(CustomSession c) => jsonEncode([for (final i in c.items) i.toJson(), c.rules?.toJson()]);
 
   /// Ekrandaki seans Seanslarım'da duruyorsa o kayıt.
   CustomSession? _savedAs(BuiltSession s) {
     final c = _savedId == null ? null : context.watch<BodyProgress>().customSession(_savedId!);
-    return c != null && _savedItems == _content(CustomSession.built(s, id: c.id, name: c.name, at: c.updatedAt)) ? c : null;
+    return c != null && _savedItems == _content(CustomSession.built(s, id: c.id, name: c.name, at: c.updatedAt, rules: widget.request)) ? c : null;
   }
 
   /// Seansı ısınması, dozu ve dinlenmesiyle saklar; performans kaydı üretmez. Kaydettikten sonra
@@ -169,7 +169,7 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
       if (customSessionsFull(context)) return;
     }
     final now = DateTime.now();
-    final c = CustomSession.built(s, id: same ? old.id : 'c${now.millisecondsSinceEpoch}', name: s.title.of(lang), at: now);
+    final c = CustomSession.built(s, id: same ? old.id : 'c${now.millisecondsSinceEpoch}', name: s.title.of(lang), at: now, rules: widget.request);
     setState(() {
       _savedId = c.id;
       _savedItems = _content(c);
@@ -227,10 +227,15 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
         SessionNote(switch (n.kind) {
           MakerNoteKind.short => 'ev.make.note.short'.tr(args: [minutes]),
           MakerNoteKind.enough => 'ev.make.note.enough'.tr(args: [minutes]),
+          MakerNoteKind.week => 'ev.make.note.week'.tr(args: [minutes]),
           MakerNoteKind.rearDelts => 'ev.make.note.rearDelts'.tr(),
+          MakerNoteKind.sideDelts => 'ev.make.note.sideDelts'.tr(),
+          MakerNoteKind.carry => 'ev.make.note.carry'.tr(),
+          MakerNoteKind.partial => 'ev.make.part.note.${n.region!.name}'.tr(args: [n.moves.map((e) => e.name.of(lang)).join(', ')]),
           MakerNoteKind.missing => 'ev.make.missing.${n.missing!.name}'.tr(),
         }),
-      if (_trial.chosen.isNotEmpty) SessionNote('ev.make.note.trial'.tr()),
+      // Hareket başına 1-3 dakika ([StartTrialCard]'daki gibi).
+      if (_trial.chosen.isNotEmpty) SessionNote('ev.make.note.trial'.tr(args: ['${_trial.chosen.length}-${3 * _trial.chosen.length}'])),
     ];
   }
 

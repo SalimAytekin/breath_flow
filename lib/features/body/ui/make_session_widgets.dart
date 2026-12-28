@@ -237,6 +237,27 @@ class _GearFormState extends State<_GearForm> {
   late final Set<Equipment> _gear = {...widget.request.equipment};
   late final Set<HomeSupport> _have = {...widget.request.supports};
   late int _dumbbells = widget.request.dumbbells;
+  late GearUse _use = widget.request.strength ? widget.request.use : GearUse.auto;
+  late bool _plain = _use != GearUse.custom || widget.request.plain, _towel = _use == GearUse.custom && widget.request.towel;
+
+  /// Bu tercihte seçilebilecek aletler; sandalye destektir ve hep sorulur.
+  List<Equipment> get _tools => _use == GearUse.auto || _use == GearUse.custom ? const [Equipment.chair, Equipment.dumbbell, Equipment.band, Equipment.barbell] : const [Equipment.chair];
+  bool get _withDumbbells => _use == GearUse.dumbbell || (_use.tool == null && _use != GearUse.bodyweight && _gear.contains(Equipment.dumbbell));
+
+  /// Özel seçimde en az bir şey işaretli olmalı.
+  bool get _empty => _use == GearUse.custom && !_plain && !_towel && !_gear.any((g) => g != Equipment.none && g != Equipment.chair && g != Equipment.wall && g != Equipment.mat);
+
+  MakeRequest get _result {
+    final gear = {..._gear, if (_use.tool case final t?) t};
+    return widget.request.copyWith(
+      equipment: gear.isEmpty ? {Equipment.none} : gear,
+      supports: _have,
+      dumbbells: _dumbbells,
+      use: _use,
+      plain: _use == GearUse.custom && _plain,
+      towel: _use == GearUse.custom && _towel,
+    );
+  }
 
   static void _flip<T>(Set<T> s, T v) => s.contains(v) ? s.remove(v) : s.add(v);
 
@@ -250,15 +271,33 @@ class _GearFormState extends State<_GearForm> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
+              if (widget.request.strength) ...[
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final u in GearUse.values) EvChip(u.label, selected: _use == u, onTap: () => setState(() => _use = u)),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                Text(_use.hint, style: GlassType.soft),
+                const SizedBox(height: 18),
+                Text((_use.tool == null && _use != GearUse.bodyweight ? 'ev.make.usable' : 'ev.make.seat').tr(), style: GlassType.strong(15)),
+                const SizedBox(height: 8),
+              ],
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
                 children: [
-                  for (final g in const [Equipment.chair, Equipment.dumbbell, Equipment.band, Equipment.barbell])
-                    EvChip(g.label, icon: g.icon, selected: _gear.contains(g), onTap: () => setState(() => _flip(_gear, g))),
+                  for (final g in _tools) EvChip(g.label, icon: g.icon, selected: _gear.contains(g), onTap: () => setState(() => _flip(_gear, g))),
+                  if (_use == GearUse.custom) ...[
+                    // Havluyla çalışmak havlunun varlığını da söyler.
+                    EvChip('ev.make.towelWork'.tr(), selected: _towel, onTap: () => setState(() => (_towel = !_towel) ? _have.add(HomeSupport.towel) : null)),
+                    EvChip(GearUse.bodyweight.label, selected: _plain, onTap: () => setState(() => _plain = !_plain)),
+                  ],
                 ],
               ),
-              if (_gear.contains(Equipment.dumbbell)) ...[
+              if (_withDumbbells) ...[
                 const SizedBox(height: 18),
                 Text('ev.make.howMany'.tr(), style: GlassType.strong(15)),
                 const SizedBox(height: 8),
@@ -271,16 +310,22 @@ class _GearFormState extends State<_GearForm> {
                   ],
                 ),
               ],
-              const SizedBox(height: 22),
-              Text('ev.make.have'.tr(), style: GlassType.strong(15)),
-              Text('ev.make.haveSub'.tr(), style: GlassType.soft),
+              if (HomeSupport.values.any((s) => s.usefulIn(_use, _gear))) ...[
+                const SizedBox(height: 22),
+                Text('ev.make.have'.tr(), style: GlassType.strong(15)),
+                Text('ev.make.haveSub'.tr(), style: GlassType.soft),
+              ],
               for (final s in HomeSupport.values)
-                if (s != HomeSupport.anchor || _gear.contains(Equipment.band))
+                if (s.usefulIn(_use, _gear))
                   EvSheetOption(
                     title: s.label,
                     selected: _have.contains(s),
                     trailing: _have.contains(s) ? null : const Icon(Icons.radio_button_off_rounded, color: GlassColors.textSoft, size: 24),
-                    onTap: () => setState(() => _flip(_have, s)),
+                    onTap:
+                        () => setState(() {
+                          _flip(_have, s);
+                          if (!_have.contains(HomeSupport.towel)) _towel = false;
+                        }),
                   ),
             ],
           ),
@@ -289,7 +334,7 @@ class _GearFormState extends State<_GearForm> {
       const SizedBox(height: 12),
       EvButton(
         'ev.make.apply'.tr(),
-        onPressed: () => Navigator.pop(context, widget.request.copyWith(equipment: _gear.isEmpty ? {Equipment.none} : _gear, supports: _have, dumbbells: _dumbbells)),
+        onPressed: _empty ? null : () => Navigator.pop(context, _result),
       ),
     ],
   );

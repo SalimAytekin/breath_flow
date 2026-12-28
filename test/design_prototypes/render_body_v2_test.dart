@@ -133,6 +133,15 @@ void main() {
     await shot(t, 'region_issue');
   });
 
+  for (final u in const [GearUse.auto, GearUse.dumbbell, GearUse.custom]) {
+    draw('gear_${u.name}', (t) async {
+      final q = MakeRequest(mode: MakerMode.region, minutes: 20, equipment: const {Equipment.chair, Equipment.dumbbell}, dumbbells: 2, use: u, plain: true);
+      await pumpProto(t, nav(const MakeSessionScreen(mode: MakerMode.region)), ProtoState.journey, data: person, size: size, locale: loc);
+      showMakeGearSheet(t.element(find.byType(EvButton).last), q);
+      await shot(t, 'gear_${u.name}');
+    });
+  }
+
   for (final m in const [MakerMode.full, MakerMode.cardio, MakerMode.mobility]) {
     draw(m.name, (t) async {
       await pumpProto(t, nav(MakeSessionScreen(mode: m)), ProtoState.journey, data: person, size: Size(size.width, 1100), locale: loc);

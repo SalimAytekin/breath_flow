@@ -18,6 +18,7 @@ import 'package:breathe_flow/features/body/domain/custom_session.dart';
 import 'package:breathe_flow/features/body/ui/body_common.dart';
 import 'package:breathe_flow/features/body/ui/body_onboarding_screen.dart';
 import 'package:breathe_flow/features/body/ui/custom_session_screen.dart';
+import 'package:breathe_flow/features/body/ui/custom_session_widgets.dart';
 import 'package:breathe_flow/features/body/ui/library_screen.dart';
 import 'package:breathe_flow/features/body/ui/make_session_data.dart';
 import 'package:breathe_flow/features/body/ui/make_session_screen.dart';
@@ -100,6 +101,62 @@ void main() {
     expect(t.widget<MakeTile>(find.widgetWithText(MakeTile, 'Göğüs')).selected, isTrue);
     await _go(t, 'Seansı hazırla');
     expect(_preview(t).request!.regions, [BodyRegion.chest]);
+  });
+
+  testWidgets('yardımcı katkı açıklanır ve kabulle seansa girer; bölge çıkınca kabul de gider', (t) async {
+    await _open(t, const MakeSessionScreen(mode: MakerMode.region));
+    await _pick(t, 'Göğüs');
+    await _pick(t, 'Triceps');
+    expect(find.textContaining('doğrudan bir triceps hareketi değildir'), findsOneWidget);
+    await t.tap(find.text('Triceps yardımcı olsun'));
+    await t.pump();
+    expect(find.text('Triceps yardımcı'), findsOneWidget);
+    await _go(t, 'Seansı hazırla');
+    expect(_preview(t).request!.partial, {BodyRegion.triceps});
+    expect(find.text('Göğüs + Triceps yardımcı'), findsOneWidget);
+    expect(find.textContaining('Doğrudan triceps seti yok'), findsOneWidget);
+    Navigator.of(t.element(find.byType(SessionPreviewScreen))).pop();
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    await _pick(t, 'Triceps');
+    await _pick(t, 'Triceps');
+    expect(find.text('Triceps yardımcı olsun'), findsOneWidget);
+  });
+
+  testWidgets('sadece dambıl: yalnız bu seansın seçimi; geri dönüşte, kayıtta ve yarım seansta korunur', (t) async {
+    final p = _person(gear: {Equipment.chair, Equipment.dumbbell}, dumbbells: 2), g = _progress();
+    await _open(t, const MakeSessionScreen(mode: MakerMode.region), profile: p, progress: g);
+    await _pick(t, 'Biceps');
+    await _go(t, 'Ekipman');
+    await t.tap(find.widgetWithText(EvChip, 'Sadece dambıl'));
+    await t.pump();
+    await _go(t, 'Tamam');
+    expect(find.textContaining('Sadece dambıl (2)'), findsOneWidget);
+    expect(p.equipment, {Equipment.chair, Equipment.dumbbell});
+    expect(MakeDraft.of(t.element(find.byType(MakeSessionScreen)), MakerMode.full).use, GearUse.auto);
+    await _go(t, 'Seansı hazırla');
+    expect(_preview(t).request!.use, GearUse.dumbbell);
+    await _go(t, 'Seanslarıma kaydet');
+    final saved = CustomSession.fromJson(jsonDecode(jsonEncode(g.customSessions.single.toJson())))!;
+    expect(saved.rules!.use, GearUse.dumbbell);
+    // Düzenlenip yeniden kaydedilen seans da seçimini taşır.
+    await _go(t, 'Düzenle');
+    expect(t.widget<CustomSessionScreen>(find.byType(CustomSessionScreen)).initial!.rules!.key, saved.rules!.key);
+
+    final r = resumePoint();
+    final point = ResumePoint(key: r.key, title: r.title, items: r.items, itemIndex: 3, seconds: 1, workSeconds: 1, completedItems: 1, savedAt: r.savedAt, rules: saved.rules);
+    final back = ResumePoint.fromJson(jsonDecode(jsonEncode(point.toJson())) as Map<String, dynamic>, uxContent.exercises)!;
+    expect((back.made, back.copyWith().rules!.key), (null, saved.rules!.key));
+
+    // Seanslarım'dan başlayınca antrenman kaydın seçimini kullanır, seans yine kişinindir.
+    await _open(t, const Scaffold(), profile: _person()..dumbbells = const [6, 8], progress: _progress()..saveCustomSession(saved));
+    playCustomSession(t.element(find.byType(Scaffold)), saved);
+    for (var i = 0; i < 4; i++) {
+      await t.pump(const Duration(milliseconds: 500));
+    }
+    final player = t.widget<SessionPlayerScreen>(find.byType(SessionPlayerScreen));
+    expect((player.made, player.rules!.key), (null, saved.rules!.key));
+    await t.pumpWidget(const SizedBox());
   });
 
   testWidgets('en çok üç bölge; kısa sürede 20 dk önerilir, engel olmaz', (t) async {
@@ -332,6 +389,11 @@ void main() {
       await t.pump();
       await t.pump(const Duration(seconds: 1));
       clean('ekipman');
+      for (final u in GearUse.values) {
+        await t.tap(find.byType(EvChip).at(u.index));
+        await t.pump();
+        clean('ekipman ${u.name}');
+      }
     });
   }
 }

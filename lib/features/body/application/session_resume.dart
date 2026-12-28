@@ -81,6 +81,9 @@ class ResumePoint {
   /// Seans kurucuyla hazırlandıysa seçimi: devam ederken değiştirme ve kolaylaştırma da ona uyar.
   final MakeRequest? made;
 
+  /// Seanslarım'dan başlatıldıysa kaydın taşıdığı seçim ([CustomSession.rules]).
+  final MakeRequest? rules;
+
   /// Yarım kalan hareketin yapılmış setleri. Devam edilirse hareket baştan
   /// başladığı için kullanılmaz; edilmezse geçmişe yazılır ([ResumeStore.settle]).
   final ExerciseLog? open;
@@ -103,6 +106,7 @@ class ResumePoint {
     this.logs = const [],
     this.open,
     this.made,
+    this.rules,
   });
 
   static String keyOf(BuiltSession s) =>
@@ -154,6 +158,7 @@ class ResumePoint {
         logs: logs,
         open: open,
         made: made,
+        rules: rules,
       );
 
   Map<String, dynamic> toJson() => {
@@ -192,6 +197,7 @@ class ResumePoint {
         if (logs.isNotEmpty) 'logs': [for (final l in logs) l.toJson(withSensitive: false)],
         if (open != null) 'open': open!.toJson(withSensitive: false),
         if (made != null) 'make': made!.toJson(),
+        if (rules != null) 'rules': rules!.toJson(),
       };
 
   /// Kütüphanede artık olmayan bir hareket varsa null (eski içerik): devam
@@ -231,6 +237,7 @@ class ResumePoint {
         logs: [for (final l in (j['logs'] as List? ?? const [])) ExerciseLog.fromJson(Map<String, dynamic>.from(l as Map))].whereType<ExerciseLog>().toList(),
         open: j['open'] == null ? null : ExerciseLog.fromJson(Map<String, dynamic>.from(j['open'] as Map)),
         made: MakeRequest.fromJson(j['make']),
+        rules: MakeRequest.fromJson(j['rules']),
       );
       return p.valid ? p : null;
     } catch (_) {

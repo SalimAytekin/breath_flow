@@ -1,5 +1,6 @@
 import 'body_models.dart';
 import 'session_builder.dart';
+import 'session_maker.dart' show MakeRequest;
 
 /// Kullanıcının kendi kurduğu seanstaki bir hareket.
 class CustomItem {
@@ -90,7 +91,11 @@ class CustomSession {
   final int restSeconds;
   final DateTime updatedAt;
 
-  const CustomSession({required this.id, required this.name, required this.items, this.restSeconds = 30, required this.updatedAt});
+  /// Seans kurucudan kaydedildiyse seçimi: antrenmanda hareket değiştirirken ve kolaylaştırırken
+  /// araç tercihi ve bölgeler korunur (K-55). Kişinin elle eklediği harekete karışmaz.
+  final MakeRequest? rules;
+
+  const CustomSession({required this.id, required this.name, required this.items, this.restSeconds = 30, required this.updatedAt, this.rules});
 
   static const maxItems = 15;
   static const maxSessions = 20;
@@ -98,11 +103,12 @@ class CustomSession {
   static const maxName = 40;
 
   /// Hazırlanan seans kayıtlı seansa dönüşür: ısınma, sıra, doz ve dinlenmeler korunur.
-  factory CustomSession.built(BuiltSession s, {required String id, required String name, required DateTime at}) => CustomSession(
+  factory CustomSession.built(BuiltSession s, {required String id, required String name, required DateTime at, MakeRequest? rules}) => CustomSession(
     id: id,
     name: name.length <= maxName ? name : '${name.substring(0, maxName - 1).trimRight()}…',
     items: [for (final i in s.items.take(maxItems)) CustomItem.built(i)],
     updatedAt: at,
+    rules: rules,
   );
 
   /// Yeni hareket ana bölümün sonuna, soğumanın önüne gelir.
@@ -144,6 +150,7 @@ class CustomSession {
         'items': [for (final i in items) i.toJson()],
         'rest': restSeconds,
         'at': updatedAt.toIso8601String(),
+        if (rules != null) 'rules': rules!.toJson(),
       };
 
   static CustomSession? fromJson(dynamic raw) {
@@ -157,6 +164,7 @@ class CustomSession {
       items: items,
       restSeconds: restOptions.contains(rest) ? rest : 30,
       updatedAt: DateTime.tryParse(raw['at'] as String? ?? '') ?? DateTime.fromMillisecondsSinceEpoch(0),
+      rules: MakeRequest.fromJson(raw['rules']),
     );
   }
 }

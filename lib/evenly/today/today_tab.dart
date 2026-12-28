@@ -237,7 +237,7 @@ class ResumeTodayCard extends StatelessWidget {
     if (!context.mounted) return;
     // İlk bölüm henüz geçmişe yazılmadıysa (uygulama kapanmıştı) önce yazılır.
     await _settle(context, force: true);
-    nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: p.session, made: p.made, lowEnergy: p.lowEnergy, reported: p.discomfortIds)));
+    nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: p.session, made: p.made, rules: p.rules, lowEnergy: p.lowEnergy, reported: p.discomfortIds)));
   }
 
   /// Devam edilmeyecek yarım kaydı geçmişe yazar (bkz. [ResumeStore.settle]).

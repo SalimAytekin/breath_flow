@@ -43,6 +43,26 @@ enum Tempo { light, medium, high }
 /// Esneme ve mobilitede çalışılacak yer.
 enum StretchArea { whole, neckShoulders, backTrunk, hips, legs }
 
+/// Ana bölümde hangi araçla çalışılacağı (K-55). Isınma ve soğuma serbesttir.
+enum GearUse {
+  /// Kayıtlı ve kullanılabilir aletler ile vücut ağırlığı.
+  auto,
+
+  /// Her ana hareket bu aleti ister.
+  dumbbell,
+  barbell,
+  band,
+
+  /// Ağırlık, bant ve direnç havlusu yok.
+  bodyweight,
+
+  /// Yalnız işaretlenen aletler; vücut ağırlığı ve havlu ayrıca seçilir.
+  custom;
+
+  /// Tek alet seçildiyse o alet.
+  Equipment? get tool => switch (this) { dumbbell => Equipment.dumbbell, barbell => Equipment.barbell, band => Equipment.band, _ => null };
+}
+
 T? _named<T extends Enum>(List<T> values, Object? name) => values.where((v) => v.name == name).firstOrNull;
 
 /// Kişinin bu seans için seçtikleri. Seans buradan yeniden kurulabilir: önizleme, değiştirme ve
@@ -65,6 +85,13 @@ class MakeRequest {
   final bool noJump;
   final StretchArea area;
 
+  /// Kuvvet seansının araç tercihi; [plain] ve [towel] yalnız [GearUse.custom]'da okunur.
+  final GearUse use;
+  final bool plain, towel;
+
+  /// Doğrudan hareketi olmadığı söylenen ve kişinin yardımcı katkıyla kabul ettiği bölgeler.
+  final Set<BodyRegion> partial;
+
   const MakeRequest({
     required this.mode,
     this.regions = const [],
@@ -75,7 +102,14 @@ class MakeRequest {
     this.tempo = Tempo.medium,
     this.noJump = false,
     this.area = StretchArea.whole,
+    this.use = GearUse.auto,
+    this.plain = false,
+    this.towel = false,
+    this.partial = const {},
   });
+
+  /// Araç tercihi yalnız kuvvet seanslarında geçerlidir.
+  bool get strength => mode == MakerMode.region || mode == MakerMode.full;
 
   static const maxRegions = 3;
 
@@ -95,6 +129,10 @@ class MakeRequest {
     Tempo? tempo,
     bool? noJump,
     StretchArea? area,
+    GearUse? use,
+    bool? plain,
+    bool? towel,
+    Set<BodyRegion>? partial,
   }) =>
       MakeRequest(
         mode: mode ?? this.mode,
@@ -106,6 +144,10 @@ class MakeRequest {
         tempo: tempo ?? this.tempo,
         noJump: noJump ?? this.noJump,
         area: area ?? this.area,
+        use: use ?? this.use,
+        plain: plain ?? this.plain,
+        towel: towel ?? this.towel,
+        partial: partial ?? this.partial,
       );
 
   Map<String, dynamic> toJson() => {
@@ -118,6 +160,10 @@ class MakeRequest {
         if (mode == MakerMode.cardio) 'tempo': tempo.name,
         if (noJump) 'noJump': true,
         if (mode == MakerMode.mobility) 'area': area.name,
+        if (strength && use != GearUse.auto) 'use': use.name,
+        if (use == GearUse.custom && plain) 'plain': true,
+        if (use == GearUse.custom && towel) 'towel': true,
+        if (partial.isNotEmpty) 'partial': [for (final r in partial) r.name]..sort(),
       };
 
   static MakeRequest? fromJson(Object? j) {
@@ -135,6 +181,10 @@ class MakeRequest {
       tempo: _named(Tempo.values, j['tempo']) ?? Tempo.medium,
       noJump: j['noJump'] == true,
       area: _named(StretchArea.values, j['area']) ?? StretchArea.whole,
+      use: _named(GearUse.values, j['use']) ?? GearUse.auto,
+      plain: j['plain'] == true,
+      towel: j['towel'] == true,
+      partial: list(j['partial']).map(BodyRegion.parse).nonNulls.toSet(),
     );
   }
 
@@ -154,10 +204,12 @@ class MakerPerson {
   const MakerPerson({required this.limits, this.log = const [], this.dumbbells = const [], this.planned = const {}, this.prefs = const ExercisePrefs()});
 }
 
-/// Uygun hareketin neden olmadığı: alet, bugünkü seviye ya da kişinin ayarları ve ağrı bildirimi.
-enum MakerReason { gear, level, settings }
+/// Uygun hareketin neden olmadığı: araç tercihi, alet, bugünkü seviye ya da kişinin ayarları ve
+/// ağrı bildirimi.
+enum MakerReason { tool, gear, level, settings }
 
-enum MakerFixKind { gear, support, pair, minutes, remove }
+/// [auto]: araç tercihi Otomatik olur. [partial]: bölge yardımcı katkıyla kabul edilir.
+enum MakerFixKind { auto, gear, support, pair, partial, minutes, remove }
 
 /// Sorunu gerçekten çözdüğü denenerek görülmüş değişiklik; [to] çözen istektir.
 class MakerFix {
@@ -166,7 +218,10 @@ class MakerFix {
   final Equipment? gear;
   final HomeSupport? support;
   final BodyRegion? region;
-  const MakerFix(this.kind, this.to, {this.gear, this.support, this.region});
+
+  /// [MakerFixKind.partial]: katkıyı verecek hareket.
+  final Exercise? move;
+  const MakerFix(this.kind, this.to, {this.gear, this.support, this.region, this.move});
 }
 
 enum MakerIssueKind {
@@ -209,8 +264,20 @@ enum MakerNoteKind {
   /// Bölgelere bir seansta yeterli set kondu; süre bu yüzden kısa.
   enough,
 
+  /// Bölgenin bu haftaki setleri üst sınıra yaklaştı; seans bu yüzden kısa.
+  week,
+
   /// Omuz için yalnız arka omuz hareketi var.
   rearDelts,
+
+  /// Omuz için ön omuz hareketi yok; yan (ve arka) omuz çalışır.
+  sideDelts,
+
+  /// Karın yalnız ağırlık taşıyarak çalışır.
+  carry,
+
+  /// [MakerNote.region] doğrudan değil, [MakerNote.moves] ile yardımcı çalışır.
+  partial,
 
   /// Tüm vücutta eksik kalan yön ([MakerNote.missing]).
   missing,
@@ -222,7 +289,9 @@ class MakerNote {
 
   /// Eksiği gideren aletler (denenmiş).
   final List<MakerFix> fixes;
-  const MakerNote(this.kind, {this.missing, this.fixes = const []});
+  final BodyRegion? region;
+  final List<Exercise> moves;
+  const MakerNote(this.kind, {this.missing, this.fixes = const [], this.region, this.moves = const []});
 }
 
 class MadeSession {
@@ -298,6 +367,15 @@ const _coolFor = <BodyRegion, List<String>>{
   BodyRegion.hamstrings: ['hamstring_stretch', 'seated_forward_fold', 'calf_stretch'],
   BodyRegion.calves: ['calf_stretch'],
 };
+/// İlk ana hareketin yüksüz ya da daha kolay provası. Ana hareket zaten en kolayıysa prova yoktur.
+List<String> _rehearsalFor(Exercise e) => switch (e.pattern) {
+      MovementPattern.pushH || MovementPattern.pushV => const ['wall_push_up'],
+      MovementPattern.pullH => const ['scapular_retraction', 'wall_angel'],
+      MovementPattern.squat when !isLoaded(e) => const ['supported_partial_squat'],
+      MovementPattern.squat || MovementPattern.lunge => const ['squat', 'supported_partial_squat'],
+      MovementPattern.hinge => e.family == 'bridge' && (isLoaded(e) || e.level > 1) ? const ['glute_bridge'] : const ['hip_hinge_drill'],
+      _ => e.family == 'elbow_extension' ? const ['wall_push_up'] : const [],
+    };
 const _lowerRegions = {BodyRegion.glutes, BodyRegion.quads, BodyRegion.hamstrings, BodyRegion.calves};
 
 /// Isınmada nabzı yükselten hafif hareket.
@@ -391,8 +469,19 @@ class SessionMaker {
   ));
 
   /// Hareket bu seansta kullanılabilir mi: kişinin sınırları, o günkü alet, dambıl sayısı ve
-  /// söylediği destek. Değiştirme ve kolaylaştırma da bundan geçer.
+  /// söylediği destek. Ana bölümde araç tercihi de aranır ([fitsMain]).
   bool fits(Exercise e) => _el.safe(e) && e.level <= _levelFor(e) && _gearFits(e);
+
+  /// Ana bölüme uygun mu; seçim, değiştirme ve kolaylaştırma bundan geçer.
+  bool fitsMain(Exercise e) => fits(e) && onTool(e);
+
+  /// Araç tercihine uyuyor mu (K-55).
+  bool onTool(Exercise e) => !q.strength || switch (q.use) {
+        GearUse.auto => true,
+        GearUse.bodyweight => !isLoaded(e) && !towelMoves.contains(e.id),
+        GearUse.custom => isLoaded(e) || (towelMoves.contains(e.id) ? q.towel : q.plain),
+        _ => e.equipment.contains(q.use.tool),
+      };
 
   bool _gearFits(Exercise e) => SupportRules.met(e, q.equipment, q.supports) && (!e.equipment.contains(Equipment.dumbbell) || e.dumbbells <= q.dumbbells);
 
@@ -419,11 +508,12 @@ class SessionMaker {
   /// Hareketin bugünkü hedefi ve önerilen ağırlığı.
   ExerciseGoal goalOf(Exercise e) => ExerciseGoal.forSession(e, who.log, goal: _p.dose.goal, dumbbells: who.dumbbells, now: now);
 
-  /// Aynı aile içinde daha kolayı; bu seansa uygun olan ilk basamak.
-  Exercise? easierOf(Exercise e) {
+  /// Aynı aile içinde daha kolayı; bu seansa uygun olan ilk basamak. [main]: ana bölümdeki
+  /// hareket için; araç tercihi de korunur.
+  Exercise? easierOf(Exercise e, {bool main = true}) {
     final seen = {e.id};
     for (var x = exercises[e.easier ?? '']; x != null && seen.add(x.id); x = exercises[x.easier ?? '']) {
-      if (fits(x)) return x;
+      if (main ? fitsMain(x) : fits(x)) return x;
     }
     return null;
   }
@@ -462,7 +552,11 @@ class SessionMaker {
 
   /// Ailede aranan seviye; hiç yapmadığı ailede başlangıcı.
   int _want(Exercise e) => _rung[e.family]?.level ?? _p.freshLevel;
-  int _gap(Exercise e) => (e.level - _want(e)).abs();
+
+  /// Ağırlıklı harekette zorluğu ağırlık belirler: kolay kartı seviyeden uzak sayılmaz, halter de
+  /// yalnız kartı daha zor diye dambılın önüne geçmez.
+  int _gap(Exercise e) => _byLoad(e) && e.level < _want(e) ? 0 : (e.level - _want(e)).abs();
+  bool _byLoad(Exercise e) => q.mode == MakerMode.region && isWeighted(e);
 
   /// Kişiye bugün zor gelecek basamak: başka uygun hareket yoksa gelir.
   int _early(Exercise e) => e.level > _want(e) ? 1 : 0;
@@ -475,11 +569,10 @@ class SessionMaker {
     return [
       _early(e),
       _gap(e),
-      _cap.tier.index >= Tier.c2.index ? -e.level : e.level,
+      _cap.tier.index >= Tier.c2.index ? -(_byLoad(e) ? math.max(e.level, _want(e)) : e.level) : e.level,
       rung == null ? 0 : (depth - _depth(rung)).abs(),
       -(_days[e.id]?.length ?? 0),
-      (depth - start).abs(),
-      -depth,
+      if (_byLoad(e)) ...[0, 0] else ...[(depth - start).abs(), -depth],
       _order[e.id]!,
     ];
   }
@@ -501,18 +594,48 @@ class SessionMaker {
 
   /// Diz hassasiyetine özgü hafif hareketler yalnız o kişilere gelir (K-19).
   bool get _rehab => _cap.conservative || _el.ctx.preferences.contains(MovementPreference.kneeFriendly);
-  late final List<Exercise> _able = [for (final e in exercises.values) if (fits(e) && (_rehab || !rehabFamilies.contains(e.family))) e];
+  late final List<Exercise> _able = [for (final e in exercises.values) if (fitsMain(e) && (_rehab || !rehabFamilies.contains(e.family))) e];
 
-  /// Bölgenin uygun hareketleri, temel hareket olmaya en uygun önce. Arka omuz hareketi Omuz'da
-  /// en sondadır.
+  /// Bölgenin uygun hareketleri, temel hareket olmaya en uygun önce: önce bugünkü yeterlilik,
+  /// sonra tercih, hedefe uygunluk, izlenen hareket ve ağırlıkla ilerleyebilme (K-55). Arka omuz
+  /// hareketi Omuz'da en sondadır.
   late final Map<BodyRegion, List<Exercise>> _pools = {};
   List<Exercise> poolOf(BodyRegion r) => _pools[r] ??= _sorted(
-        [for (final e in _able) if (regionsOf(e).contains(r) || (r == BodyRegion.shoulders && rearDeltsOnly(e))) e],
-        (e) => [_liked(e), _focus(r, e), if (r != BodyRegion.abs) isLoaded(e) ? 0 : 1, _keeps(r, e), ..._suits(e)],
+        [for (final e in _able) if (servesRegion(e, r)) e],
+        (e) => [
+          _focus(r, e) >= _weak ? 1 : 0,
+          _early(e),
+          _liked(e),
+          _focus(r, e),
+          _keeps(r, e),
+          if (r != BodyRegion.abs) ...[_gap(e), _grows(e)],
+          ..._suits(e),
+        ],
       );
 
-  /// Bu aletle seçilebilir (en az bir uygun hareketi olan) bölgeler.
-  List<BodyRegion> get selectable => [for (final r in BodyRegion.values) if (poolOf(r).isNotEmpty) r];
+  /// Yükü artırılabilen önce: dambıl ve halter eşit, sonra bant, sonra vücut ağırlığı.
+  static int _grows(Exercise e) => isWeighted(e) ? 0 : (isLoaded(e) ? 1 : 2);
+
+  /// Bölgenin seansını kurabilecek olanlar.
+  List<Exercise> basesOf(BodyRegion r) => [for (final e in poolOf(r)) if (carriesRegion(e, r)) e];
+
+  /// Doğrudan hareket yokken kişinin kabulüyle kullanılabilecek katkılar.
+  List<Exercise> helpersOf(BodyRegion r) => _sorted([for (final e in _able) if (helpsRegion(e, r)) e], (e) => [_early(e), _liked(e), _gap(e), _grows(e), ..._suits(e)]);
+
+  /// Bu seansta yardımcı katkıyla karşılanan bölgeler: kişi kabul etti ve doğrudan yolu yok.
+  late final Set<BodyRegion> helped = {
+    for (final r in q.regions)
+      if (q.partial.contains(r) && helpersOf(r).isNotEmpty && (basesOf(r).isEmpty || (r == BodyRegion.shoulders && _bases(const {}) == null))) r,
+  };
+
+  /// [e], [r] bölgesini bu seansta karşılıyor mu.
+  bool _meets(Exercise e, BodyRegion r) => helped.contains(r) ? helpsRegion(e, r) : servesRegion(e, r);
+
+  /// [e], [r] bölgesinin asıl hareketi mi; arka omuz Omuz'da değildir.
+  static bool _straight(Exercise e, BodyRegion r) => servesRegion(e, r) && regionsOf(e).contains(r);
+
+  /// Bu aletle seçilebilir (en az bir temel hareketi olan) bölgeler.
+  List<BodyRegion> get selectable => [for (final r in BodyRegion.values) if (basesOf(r).isNotEmpty) r];
 
   // ───────────── Doz ─────────────
 
@@ -541,7 +664,15 @@ class SessionMaker {
     }
     final g = goalOf(e);
     final d = doseFor(e, role, _p.dose, style: g.style), t = g.targetFor(freshPlan(who.planned[e.id], _lastResult(e.id)));
-    return Dose(sets: d.sets, lo: math.min(d.lo, t), hi: math.max(d.hi, t), target: t, timed: d.timed, rest: d.rest, style: g.style);
+    return Dose(sets: d.sets, lo: math.min(d.lo, t), hi: math.max(d.hi, t), target: t, timed: d.timed, rest: _restOf(e, role) ?? d.rest, style: g.style);
+  }
+
+  /// Bölgesel seansın dinlenmesi (K-55): temel itiş, çekiş, squat ve menteşede 90 sn, küçük kas
+  /// hareketlerinde 60 sn. Gövde kartının kısa arasını korur; diğer akışlar değişmez.
+  static const _big = {'horizontal_push', 'vertical_push', 'horizontal_pull', 'squat', 'split_stance', 'lateral_lunge', 'single_leg_hinge'};
+  int? _restOf(Exercise e, Role role) {
+    if (q.mode != MakerMode.region || role == Role.core) return null;
+    return _big.contains(e.family) || (e.family == 'hip_hinge' && isWeighted(e)) ? 90 : 60;
   }
 
   static const _leastSets = 2;
@@ -574,27 +705,31 @@ class SessionMaker {
 
   MadeSession _regions() {
     if (q.regions.isEmpty) return MadeSession(q);
-    final none = [for (final r in q.regions) if (poolOf(r).isEmpty) r];
+    final none = [for (final r in q.regions) if (basesOf(r).isEmpty && !helped.contains(r)) r];
     if (none.isNotEmpty) {
       return MadeSession(q, issues: [
         for (final r in none)
           MakerIssue(MakerIssueKind.noMove, regions: [r], reason: _reasonFor(r), fixes: [
-            ..._gearFixes((m) => m.poolOf(r).isNotEmpty),
+            ..._gearFixes((m) => m.basesOf(r).isNotEmpty),
+            // Arka omuz tek başına Omuz'u zaten kurar; burada yalnız izinli katkılar kalır.
+            if (r != BodyRegion.shoulders && helpersOf(r).isNotEmpty) _partly(r),
             if (q.regions.length > 1) _without(r),
           ]),
       ]);
     }
-    final base = _bases();
+    final base = _bases(helped);
     if (base == null) {
+      final rear = q.copyWith(partial: {...q.partial, BodyRegion.shoulders});
       return MadeSession(q, issues: [
         MakerIssue(MakerIssueKind.sameMove, regions: q.regions, fixes: [
-          ..._gearFixes((m) => m._bases() != null),
+          ..._gearFixes((m) => m._bases(m.helped) != null),
+          if (q.regions.contains(BodyRegion.shoulders) && q.regions.contains(BodyRegion.back) && _with(rear).make().session != null) _partly(BodyRegion.shoulders),
           for (final r in q.regions)
-            if (_with(_without(r).to)._bases() != null) _without(r),
+            if (_with(_without(r).to) case final m when m._bases(m.helped) != null) _without(r),
         ]),
       ]);
     }
-    final plan = _fill(base, warm: _warmUp(), cool: _coolDown(), next: _nextForRegions);
+    final plan = _fill(base, warm: _warmUp(base), cool: _coolDown(), next: _nextForRegions)?..rehearse = true;
     if (plan == null) {
       return MadeSession(q, issues: [
         MakerIssue(MakerIssueKind.tooShort, regions: q.regions, fixes: [
@@ -605,11 +740,30 @@ class SessionMaker {
         ]),
       ]);
     }
-    return _done(plan, [if (_onlyRear(plan.items)) const MakerNote(MakerNoteKind.rearDelts)]);
+    return _done(plan, _regionNotes(plan.items));
   }
 
+  /// Seansın gerçekte neyi çalıştırdığı: yardımcı katkı, arka ya da yan omuz, taşıma.
+  List<MakerNote> _regionNotes(List<BuiltItem> items) {
+    if (q.mode != MakerMode.region) return const [];
+    final main = [for (final i in items) if (i.block == BlockKind.main) i.exercise];
+    final abs = main.where((e) => servesRegion(e, BodyRegion.abs)), delts = main.where((e) => _straight(e, BodyRegion.shoulders));
+    return [
+      for (final r in helped) MakerNote(MakerNoteKind.partial, region: r, moves: [for (final e in main) if (helpsRegion(e, r)) e]),
+      if (q.regions.contains(BodyRegion.shoulders) && !helped.contains(BodyRegion.shoulders))
+        if (delts.isEmpty) const MakerNote(MakerNoteKind.rearDelts) else if (delts.every((e) => !e.primaryMuscles.contains('front_delts'))) const MakerNote(MakerNoteKind.sideDelts),
+      if (q.regions.contains(BodyRegion.abs) && abs.isNotEmpty && abs.every((e) => e.pattern == MovementPattern.carry)) const MakerNote(MakerNoteKind.carry),
+    ];
+  }
+
+  MakerFix _partly(BodyRegion r) => MakerFix(MakerFixKind.partial, q.copyWith(partial: {...q.partial, r}), region: r, move: helpersOf(r).first);
+
   SessionMaker _with(MakeRequest to) => SessionMaker(exercises, to, who, now);
-  MakerFix _without(BodyRegion r) => MakerFix(MakerFixKind.remove, q.copyWith(regions: [for (final x in q.regions) if (x != r) x]), region: r);
+  MakerFix _without(BodyRegion r) => MakerFix(
+        MakerFixKind.remove,
+        q.copyWith(regions: [for (final x in q.regions) if (x != r) x], partial: {for (final x in q.partial) if (x != r) x}),
+        region: r,
+      );
 
   /// Seçimin sığdığı ilk daha uzun süre; yoksa boş.
   List<MakerFix> _longer() => [
@@ -617,7 +771,8 @@ class SessionMaker {
           if (m > q.minutes && _with(q.copyWith(minutes: m)).make().session != null) MakerFix(MakerFixKind.minutes, q.copyWith(minutes: m)),
       ].take(1).toList();
 
-  /// Tek başına eklenince [ok] olan alet ve destekler. İki dambıl gerekiyorsa öyle söylenir.
+  /// Tek başına [ok] yapan değişiklikler: alet, destek ve araç tercihini Otomatik'e almak. İki
+  /// dambıl gerekiyorsa öyle söylenir.
   List<MakerFix> _gearFixes(bool Function(SessionMaker m) ok) {
     final out = <MakerFix>[];
     for (final g in const [Equipment.chair, Equipment.dumbbell, Equipment.band, Equipment.barbell]) {
@@ -636,38 +791,56 @@ class SessionMaker {
       final to = q.copyWith(supports: {...q.supports, s});
       if (!q.supports.contains(s) && ok(_with(to))) out.add(MakerFix(MakerFixKind.support, to, support: s));
     }
+    if (q.strength && q.use != GearUse.auto) {
+      final to = q.copyWith(use: GearUse.auto), free = _with(to);
+      if (ok(free)) {
+        out.insert(0, MakerFix(MakerFixKind.auto, to));
+      } else if (out.isEmpty) {
+        out.addAll(free._gearFixes(ok));
+      }
+    }
     return out;
   }
 
   static const _allGear = {Equipment.none, Equipment.wall, Equipment.chair, Equipment.dumbbell, Equipment.band, Equipment.barbell};
 
   MakerReason _reasonFor(BodyRegion r) {
-    final m = _with(q.copyWith(equipment: _allGear, supports: HomeSupport.values.toSet(), dumbbells: 2));
-    if (m.poolOf(r).isNotEmpty) return MakerReason.gear;
-    return exercises.values.any((e) => regionsOf(e).contains(r) && m._el.safe(e)) ? MakerReason.level : MakerReason.settings;
+    if (q.use != GearUse.auto && _with(q.copyWith(use: GearUse.auto)).basesOf(r).isNotEmpty) return MakerReason.tool;
+    final m = _with(q.copyWith(equipment: _allGear, supports: HomeSupport.values.toSet(), dumbbells: 2, use: GearUse.auto));
+    if (m.basesOf(r).isNotEmpty) return MakerReason.gear;
+    return exercises.values.any((e) => carriesRegion(e, r) && m._el.safe(e)) ? MakerReason.level : MakerReason.settings;
   }
 
   /// Her bölgeye ayrı bir temel hareket: aynı hareket iki bölgenin tek karşılığı olamaz. En az
-  /// ödün veren eşleme aranır; yoksa null.
-  List<_Pick>? _bases() {
+  /// ödün veren eşleme aranır; yoksa null. [part] bölgeleri yardımcı katkıyla karşılanır: katkı
+  /// veren hareket zaten seçildiyse yenisi eklenmez.
+  List<_Pick>? _bases(Set<BodyRegion> part) {
+    final direct = [for (final r in q.regions) if (!part.contains(r)) basesOf(r)];
     List<Exercise>? best;
     var cost = 1 << 30;
     void walk(int i, List<Exercise> got, int sum) {
       if (sum >= cost) return;
-      if (i == q.regions.length) {
+      if (i == direct.length) {
         best = List.of(got);
         cost = sum;
         return;
       }
-      final pool = poolOf(q.regions[i]);
-      for (var k = 0; k < pool.length; k++) {
-        if (!_joins(pool[k], got)) continue;
-        walk(i + 1, [...got, pool[k]], sum + k);
+      for (var k = 0; k < direct[i].length; k++) {
+        if (!_joins(direct[i][k], got)) continue;
+        walk(i + 1, [...got, direct[i][k]], sum + k);
       }
     }
 
     walk(0, const [], 0);
-    return best == null ? null : [for (final e in best!) _pick(e, first: true)];
+    final out = best;
+    if (out == null) return null;
+    for (final r in part) {
+      if (out.any((e) => helpsRegion(e, r))) continue;
+      final e = helpersOf(r).where((e) => _joins(e, out)).firstOrNull;
+      if (e == null) return null;
+      out.add(e);
+    }
+    return [for (final e in out) _pick(e, first: true)];
   }
 
   _Pick _pick(Exercise e, {bool first = false}) {
@@ -676,11 +849,11 @@ class SessionMaker {
   }
 
   /// Seçilen bölgelerin hepsini yalnız ucundan çalıştırıyor (ör. Omuz'da arka omuz).
-  bool _onlyEdge(Exercise e) => q.mode == MakerMode.region && q.regions.every((r) => !_serves(e, r) || _focus(r, e) >= _weak);
+  bool _onlyEdge(Exercise e) => q.mode == MakerMode.region && q.regions.every((r) => !servesRegion(e, r) || _focus(r, e) >= _weak);
 
-  /// Aynı hareket (başka aletle de olsa) bir kez, aynı aileden en çok iki.
+  /// Aynı hareket (başka aletle de olsa) ve aynı işin başka basamağı bir kez, aynı aileden en çok iki.
   static bool _joins(Exercise e, Iterable<Exercise> with_) =>
-      !SameMovement.isIn(e, with_.map((x) => x.id)) && (e.family == null || with_.where((x) => x.family == e.family).length < 2);
+      !SameMovement.isIn(e, with_.map((x) => x.id)) && !with_.any((x) => MoveSteps.clash(e, x)) && (e.family == null || with_.where((x) => x.family == e.family).length < 2);
 
   // Isınma ve soğuma, öncelik sırasıyla; süre yetmezse sondan kısalır.
   List<Exercise> _side2(List<List<String>> lists, Set<String> used, int most) {
@@ -693,33 +866,69 @@ class SessionMaker {
     return out;
   }
 
-  List<Exercise> _warmUp() {
-    final first = q.regions.first;
+  /// Bölgeye uygun hazırlık ve ilk ana hareketin kolay provası; süre varsa nabız da yükselir.
+  /// Süre yetmezse sondan kısalır, prova yapılışta en sona gelir ([_Plan]).
+  List<Exercise> _warmUp(List<_Pick> base) {
+    final first = q.regions.first, lead = ([...base]..sort((a, b) => a.rank.compareTo(b.rank))).first.e;
     final other = q.regions.where((r) => _lowerRegions.contains(r) != _lowerRegions.contains(first)).firstOrNull;
     return _side2([
       _warmFor[first]!,
+      _rehearsalFor(lead),
       if (q.minutes >= 15) _pulse,
       if (other != null && q.minutes >= MakeRequest.roomyMinutes) _warmFor[other]!,
-    ], const {}, 3);
+    ], {for (final p in base) p.e.id}, 4);
   }
 
   List<Exercise> _coolDown() => _side2([for (final r in q.regions) _coolFor[r]!], const {}, q.minutes >= MakeRequest.roomyMinutes ? 2 : 1);
 
-  /// Sıradaki ek hareket: en az hareketi olan, sonra bu hafta en az çalışılan bölgeye.
+  /// Sıradaki ek hareket: en az hareketi olan, sonra önceki seansta ve bu hafta en az çalışılan
+  /// bölgeye (Biceps + Triceps'te üçüncü hareket sırayla gelir).
   Exercise? _nextForRegions(List<_Pick> main, bool Function(Exercise) ok) {
-    int count(BodyRegion r) => main.where((p) => _serves(p.e, r)).length;
-    final week = _weekSets;
-    final order = _sortedRegions((r) => [count(r), week[r] ?? 0, q.regions.indexOf(r)]);
+    int count(BodyRegion r) => main.where((p) => servesRegion(p.e, r)).length;
+    final order = [for (final r in q.regions) if (!helped.contains(r)) r]
+      ..sort((a, b) => _compare([count(a), _lastSets[a] ?? 0, _weekSets[a] ?? 0, q.regions.indexOf(a)], [count(b), _lastSets[b] ?? 0, _weekSets[b] ?? 0, q.regions.indexOf(b)]));
     for (final r in order) {
-      final e = _extra(poolOf(r), (e) => _focus(r, e), main, ok);
+      final e = _extraFor(r, main, ok);
       if (e != null) return e;
     }
     return null;
   }
 
-  static bool _serves(Exercise e, BodyRegion r) => regionsOf(e).contains(r) || (r == BodyRegion.shoulders && rearDeltsOnly(e));
+  /// Hareketin bölgedeki çalışma biçimi; ek hareket önce eksik biçimden gelir.
+  static String _styleOf(BodyRegion r, Exercise e) => switch (r) {
+        BodyRegion.shoulders => rearDeltsOnly(e) ? 'rear' : (e.primaryMuscles.contains('front_delts') ? 'press' : 'side'),
+        BodyRegion.abs => e.primaryMuscles.first == 'obliques' ? 'side' : 'front',
+        BodyRegion.glutes => const {'bridge', 'hip_abduction'}.contains(e.family) ? e.family! : 'lower',
+        BodyRegion.quads => e.pattern == MovementPattern.lunge ? 'lunge' : (e.dosage.type == DosageType.time ? 'hold' : 'squat'),
+        _ => e.family ?? e.id,
+      };
 
-  List<BodyRegion> _sortedRegions(List<int> Function(BodyRegion) by) => [...q.regions]..sort((a, b) => _compare(by(a), by(b)));
+  /// [r] için bir ek hareket: bugün zor gelmeyen, sonra kişinin sık istediği ve eksik biçimi
+  /// tamamlayan; eşdeğerlerde en uzun süredir yapılmayan.
+  Exercise? _extraFor(BodyRegion r, List<_Pick> main, bool Function(Exercise) ok) {
+    final have = [for (final p in main) p.e], mine = [for (final e in have) if (servesRegion(e, r)) e];
+    return _sorted(
+      [for (final e in poolOf(r)) if (_joins(e, have)) e],
+      (e) => [
+        _early(e),
+        _focus(r, e) >= _weak && r != BodyRegion.shoulders ? 1 : 0,
+        _liked(e),
+        mine.where((x) => _styleOf(r, x) == _styleOf(r, e)).length,
+        have.any((x) => x.family != null && x.family == e.family) ? 1 : 0,
+        _gap(e),
+        _focus(r, e),
+        -math.min(_ago[e.id] ?? 999, 999),
+        _grows(e),
+        ..._suits(e),
+      ],
+    ).where(ok).firstOrNull;
+  }
+
+  /// Seçilen bölgelerden birinin son çalışıldığı günün setleri.
+  late final Map<BodyRegion, int> _lastSets = () {
+    final work = recentRegionWork(who.log, exercises, now, days: ClinicalRules.gapLong).where((w) => q.regions.contains(w.region)).toList();
+    return {for (final w in work) if (w.at == work.first.at) w.region: w.sets};
+  }();
 
   /// Bölge başına son yedi günün doğrulanmış setleri.
   late final Map<BodyRegion, int> _weekSets = () {
@@ -750,6 +959,18 @@ class SessionMaker {
     ).where(ok).firstOrNull;
   }
 
+  /// Bu seansla birlikte son yedi günün setleri seçilen bölgenin haftalık üst sınırını aşıyor mu.
+  bool _overWeek(List<_Pick> main) {
+    if (q.mode != MakerMode.region) return false;
+    final v = volumeOf([for (final p in main) (p.e, p.sets, Role.primary.name)]), top = volumeTarget('chest', _cap.tier, _p.dose.phaseIndex, 1).max;
+    return q.regions.any((r) => (v[r.group] ?? 0) > 0 && (v[r.group]! + (_weekVolume[r.group] ?? 0)) > top + 0.01);
+  }
+
+  late final Map<String, double> _weekVolume = volumeOf([
+    for (final l in who.log)
+      if (exercises[l.exerciseId] case final e? when daysBetween(l.at, now) >= 0 && daysBetween(l.at, now) < 7) (e, workSetsOf(l), Role.primary.name),
+  ]);
+
   /// Bir seansta tek kas grubuna düşen en çok set: kişinin kademesindeki haftalık üst sınır.
   /// Tek bölgeye 45 dakika seçen yeni başlayana 20 set yüklenmez.
   bool _overGroup(List<_Pick> main) {
@@ -759,6 +980,7 @@ class SessionMaker {
 
   /// Seansı süreye sığdırır: [base] kesin girer, [sets] ile başlar; önce ek hareketler
   /// ([next]), kalan süreye setler gelir. [base] en az set ve ısınmayla sığmıyorsa null.
+  /// Bölgesel seans süreyi doldurmak için set eklemez (K-55): uygun içerik kısaysa seans kısadır.
   _Plan? _fill(List<_Pick> base, {int sets = 3, required List<Exercise> warm, required List<Exercise> cool, required Exercise? Function(List<_Pick> main, bool Function(Exercise) ok) next}) {
     final plan = _Plan([...warm], [...cool], [...base]);
     bool over() => plan.seconds > _limit;
@@ -775,6 +997,10 @@ class SessionMaker {
       while (over() && p.sets > _leastSets) {
         p.sets--;
       }
+      while (_overWeek(plan.main) && p.sets > _leastSets) {
+        p.sets--;
+        plan.week = true;
+      }
     }
     if (over()) plan.cool.clear();
     if (over()) return null;
@@ -784,13 +1010,16 @@ class SessionMaker {
       _Pick? added;
       var full = false;
       next(plan.main, (e) {
+        if (plan.warm.contains(e)) return false;
         final p = _pick(e);
         final trial = [...plan.main, p];
-        while ((plan.secondsWith(trial) > _limit || _overGroup(trial)) && p.sets > _leastSets) {
+        bool much() => _overGroup(trial) || _overWeek(trial);
+        while ((plan.secondsWith(trial) > _limit || much()) && p.sets > _leastSets) {
           p.sets--;
         }
         if (_overGroup(trial)) full = true;
-        if (plan.secondsWith(trial) > _limit || _overGroup(trial)) return false;
+        if (!full && _overWeek(trial)) plan.week = true;
+        if (plan.secondsWith(trial) > _limit || much()) return false;
         added = p;
         return true;
       });
@@ -798,7 +1027,7 @@ class SessionMaker {
       if (added == null) break;
       plan.main.add(added!);
     }
-    for (var more = true; more;) {
+    for (var more = q.mode != MakerMode.region; more;) {
       more = false;
       for (final p in plan.main) {
         if (p.sets >= _mostSets(p)) continue;
@@ -822,7 +1051,7 @@ class SessionMaker {
       q,
       session: BuiltSession(title: const LText({}), items: items),
       roles: {for (final p in plan.main) p.e.id: p.role},
-      notes: [...notes, if (short) MakerNote(plan.full ? MakerNoteKind.enough : MakerNoteKind.short)],
+      notes: [...notes, if (short) MakerNote(plan.week ? MakerNoteKind.week : (plan.full ? MakerNoteKind.enough : MakerNoteKind.short))],
     );
   }
 
@@ -973,15 +1202,17 @@ class SessionMaker {
 
   // ───────────── Hareket değiştirme ─────────────
 
-  /// Seçilen bölgelerin hepsinin [main] içinde ayrı bir hareketi var mı.
+  /// Seçilen bölgelerin hepsinin [main] içinde ayrı bir hareketi var mı. Yardımcı katkıyla
+  /// karşılanan bölge ayrı hareket istemez.
   bool _covers(List<Exercise> main) {
+    final own = [for (final r in q.regions) if (!helped.contains(r)) r];
     bool walk(int i, Set<String> used) {
-      if (i == q.regions.length) return true;
-      final r = q.regions[i], direct = main.any((e) => regionsOf(e).contains(r));
-      return main.any((e) => !used.contains(e.id) && (direct ? regionsOf(e).contains(r) : _serves(e, r)) && walk(i + 1, {...used, e.id}));
+      if (i == own.length) return true;
+      final r = own[i], direct = main.any((e) => _straight(e, r));
+      return main.any((e) => !used.contains(e.id) && carriesRegion(e, r) && (!direct || _straight(e, r)) && walk(i + 1, {...used, e.id}));
     }
 
-    return walk(0, const {});
+    return walk(0, const {}) && helped.every((r) => main.any((e) => helpsRegion(e, r)));
   }
 
   /// [s] seansındaki [id] yerine geçebilecekler, en uygun önce. Uygunluk, aile sınırı, seçilen
@@ -992,11 +1223,14 @@ class SessionMaker {
     if (it == null) return const [];
     final from = it.exercise, others = [for (final x in s.items) if (x.block == BlockKind.main && x.exercise.id != id) x.exercise];
     final sides = {for (final x in s.items) if (x.block != BlockKind.main) x.exercise.id};
-    final mine = [for (final r in q.regions) if (_serves(from, r)) r];
+    final mine = [for (final r in q.regions) if (_meets(from, r)) r];
+    // Kaydedilip elle düzenlenen seansta zaten eksik olan bölge aranmaz.
+    final whole = _covers([...others, from]);
     final slot = _fullSlots.where((p) => p.contains(from.pattern)).firstOrNull;
-    final direct = others.any((e) => regionsOf(e).contains(BodyRegion.shoulders)) || regionsOf(from).contains(BodyRegion.shoulders);
+    // Ön ya da yan omuz hareketinin yerine arka omuz gelmez.
+    bool same(Exercise e, BodyRegion r) => _meets(e, r) && (r != BodyRegion.shoulders || rearDeltsOnly(from) || !rearDeltsOnly(e));
     bool task(Exercise e) => switch (q.mode) {
-          MakerMode.region => mine.any((r) => regionsOf(e).contains(r) || (r == BodyRegion.shoulders && !direct && rearDeltsOnly(e))) && _covers([...others, e]),
+          MakerMode.region => mine.any((r) => same(e, r)) && (!whole || _covers([...others, e])),
           MakerMode.full => slot != null && slot.contains(e.pattern) && setShare(e).isNotEmpty,
           MakerMode.cardio => _cardioPool.contains(e),
           MakerMode.mobility => _light.contains(e.pattern) && (q.area == StretchArea.whole ? e.areas.any(from.areas.contains) : e.areas.any(_areasOf[q.area]!.contains)),
@@ -1040,15 +1274,13 @@ class SessionMaker {
       session: BuiltSession(title: s.title, items: items),
       roles: {for (final e in m.roles.entries) if (e.key != id) e.key: e.value, o.exercise.id: o.role},
       notes: [
-        if (_onlyRear(items)) const MakerNote(MakerNoteKind.rearDelts),
-        for (final n in m.notes) if (n.kind != MakerNoteKind.rearDelts) n,
+        ..._regionNotes(items),
+        for (final n in m.notes) if (!_ofRegions.contains(n.kind)) n,
       ],
     );
   }
 
-  /// Omuz seçildi ama seansta yalnız arka omuz hareketi var.
-  bool _onlyRear(List<BuiltItem> items) =>
-      q.regions.contains(BodyRegion.shoulders) && !items.any((i) => i.block == BlockKind.main && regionsOf(i.exercise).contains(BodyRegion.shoulders));
+  static const _ofRegions = {MakerNoteKind.rearDelts, MakerNoteKind.sideDelts, MakerNoteKind.carry, MakerNoteKind.partial};
 }
 
 class _Plan {
@@ -1057,13 +1289,19 @@ class _Plan {
 
   /// Set sınırına gelindiği için hareket ya da set eklenmedi.
   bool full = false;
+
+  /// Bu haftaki setler yüzünden hareket ya da set eklenmedi.
+  bool week = false;
+
+  /// Isınmanın ikinci hareketi ilk ana hareketin provası.
+  bool rehearse = false;
   _Plan(this.warm, this.cool, this.main);
 
   List<BuiltItem> _items(List<_Pick> main) {
     final idx = {for (var i = 0; i < main.length; i++) main[i]: i};
     final order = [...main]..sort((a, b) => a.rank != b.rank ? a.rank.compareTo(b.rank) : idx[a]!.compareTo(idx[b]!));
     return [
-      for (final e in warm) SessionMaker._side(e, BlockKind.warmup),
+      for (final e in rehearse && warm.length > 2 ? [warm.first, ...warm.skip(2), warm[1]] : warm) SessionMaker._side(e, BlockKind.warmup),
       for (final p in order) p.item,
       for (final e in cool) SessionMaker._side(e, BlockKind.cooldown),
     ];

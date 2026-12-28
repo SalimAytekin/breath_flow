@@ -45,6 +45,43 @@ Set<BodyRegion> regionsOf(Exercise e) => setShare(e).isEmpty
 /// yoksa karşılar ve bu, seansta açıkça yazılır.
 bool rearDeltsOnly(Exercise e) => setShare(e).isNotEmpty && e.primaryMuscles.contains('rear_delts') && !regionsOf(e).contains(BodyRegion.shoulders);
 
+/// Bölgeyi çalıştırsa da o bölgenin seansını tek başına kurmayan, yalnız başka hareketlerin
+/// yanına gelen teknik çalışma (K-55).
+const _sideOnly = <BodyRegion, Set<String>>{
+  BodyRegion.glutes: {'pick_up_hinge'},
+};
+
+/// Bölge için seçilmeyenler: asıl işi başka bölge, gövde kontrolü ya da günlük harekettir. Kendi
+/// işlerinde (karın, tüm vücut, kütüphane) dururlar.
+const _notFor = <BodyRegion, Set<String>>{
+  BodyRegion.shoulders: {'decline_push_up'},
+  BodyRegion.glutes: {'superman', 'standing_bird_dog', 'floor_to_stand'},
+  BodyRegion.quads: {'barbell_deadlift', 'floor_to_stand'},
+  BodyRegion.hamstrings: {'pick_up_hinge'},
+};
+
+/// Doğrudan hareket kalmadığında, kişi kabul ederse bölgenin yerine geçen katkı (K-55). Yardımcı
+/// kas etiketinden türetilmez; yalnız bu liste geçerlidir ve doğrudan set sayılmaz.
+const _helps = <BodyRegion, Set<String>>{
+  BodyRegion.triceps: {'wall_push_up', 'incline_push_up', 'knee_push_up', 'push_up', 'decline_push_up', 'dumbbell_floor_press', 'dumbbell_shoulder_press'},
+  BodyRegion.biceps: {'dumbbell_row', 'band_row', 'barbell_row'},
+  BodyRegion.hamstrings: {'pick_up_hinge'},
+};
+
+/// [e], [r] için seçilebilir mi (arka omuz Omuz'da da seçilir).
+bool servesRegion(Exercise e, BodyRegion r) =>
+    !(_notFor[r]?.contains(e.id) ?? false) && (regionsOf(e).contains(r) || (r == BodyRegion.shoulders && rearDeltsOnly(e)));
+
+/// [e], [r] seansını tek başına taşıyabilir mi.
+bool carriesRegion(Exercise e, BodyRegion r) => servesRegion(e, r) && !(_sideOnly[r]?.contains(e.id) ?? false);
+
+/// [e], doğrudan hareket yokken [r] için izinli katkı mı. Omuzda: sırtla ortak arka omuz çalışması.
+bool helpsRegion(Exercise e, BodyRegion r) => r == BodyRegion.shoulders ? rearDeltsOnly(e) : (_helps[r]?.contains(e.id) ?? false);
+
+/// Direnci havludan gelen hareketler: vücut ağırlığı seçimine girmez, havluya izin ister.
+/// (Yüzüstü dirsek çekişte havlu yalnız alın desteğidir.)
+const towelMoves = {'seated_towel_row', 'towel_pull_apart'};
+
 /// Aramada bölgesi: arka omuz Omuz'da, bel Sırt'ta ve gövdede de bulunur. Yalnız arama içindir;
 /// haftalık kas hesabına ve kurulan seansa girmez.
 Set<BodyRegion> searchRegionsOf(Exercise e) => {

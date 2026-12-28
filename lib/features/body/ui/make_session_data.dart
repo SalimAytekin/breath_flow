@@ -39,6 +39,11 @@ class MakeDraft {
   int? minutes, dumbbells;
   Set<Equipment>? equipment;
 
+  /// Araç tercihi (K-55) ve yardımcı katkıyla kabul edilen bölgeler.
+  GearUse use = GearUse.auto;
+  bool plain = false, towel = false;
+  final Set<BodyRegion> partial = {};
+
   String? _key;
   final MakeSwaps _swaps = [];
 
@@ -52,6 +57,10 @@ class MakeDraft {
         tempo: tempo,
         noJump: noJump || alwaysNoJump(p),
         area: area,
+        use: use,
+        plain: plain,
+        towel: towel,
+        partial: {...partial.where(regions.contains)},
       );
 
   /// [q] için yapılan değişiklikler; seçim değiştiyse baştan başlar.
@@ -106,7 +115,11 @@ MadeSession makeSession(BuildContext context, MakeRequest q, [MakeSwaps swaps = 
 }
 
 String makeTitle(MakeRequest q) => switch (q.mode) {
-      MakerMode.region => q.regions.map((r) => r.label).join(' + '),
+      // Sırtla ortak arka omuz çalışması iki bölgenin yerine tek adla yazılır.
+      MakerMode.region => [
+          for (final r in q.regions)
+            if (q.partial.contains(r)) r.partialLabel else if (r != BodyRegion.back || !q.partial.contains(BodyRegion.shoulders)) r.label,
+        ].join(' + '),
       MakerMode.mobility when q.area != StretchArea.whole => '${q.mode.label} · ${q.area.label}',
       _ => q.mode.label,
     };
@@ -168,10 +181,25 @@ extension BodyRegionUi on BodyRegion {
   String get label => 'ev.make.region.$name'.tr();
   String get muscles => 'ev.make.muscles.$name'.tr();
   String get removeLabel => 'ev.make.remove.$name'.tr();
+
+  /// Yardımcı katkıyla karşılanınca: "Triceps yardımcı" ([helpsRegion]).
+  String get partialLabel => 'ev.make.part.name.$name'.tr();
+}
+
+extension GearUseUi on GearUse {
+  String get label => 'ev.make.use.$name'.tr();
+  String get hint => 'ev.make.useSub.$name'.tr();
 }
 
 extension HomeSupportUi on HomeSupport {
   String get label => 'ev.make.support.$name'.tr();
+
+  /// Bu seçimde bir işe yarıyor mu: yaramayan destek sorulmaz.
+  bool usefulIn(GearUse use, Set<Equipment> gear) => switch (this) {
+        HomeSupport.towel => use.tool == null,
+        HomeSupport.lean => use == GearUse.auto || use == GearUse.dumbbell || use == GearUse.custom,
+        HomeSupport.anchor => use == GearUse.band || (use != GearUse.bodyweight && use.tool == null && gear.contains(Equipment.band)),
+      };
 }
 
 extension MakerFixUi on MakerFix {
@@ -179,13 +207,18 @@ extension MakerFixUi on MakerFix {
   String get gearLabel => kind == MakerFixKind.pair ? 'ev.load.kindPair'.tr() : (support?.label ?? gear?.label ?? '');
 }
 
-/// Seçilen alet ve destekler tek satırda: "Dambıl (2), sandalye".
+/// Araç tercihi, seçilen alet ve destekler tek satırda: "Sadece dambıl (2), sandalye".
 String gearSummary(MakeRequest q) {
+  final use = q.strength ? q.use : GearUse.auto, only = use.tool != null || use == GearUse.bodyweight;
+  String count(String label) => '$label (${q.dumbbells})';
   final all = [
+    if (only) use == GearUse.dumbbell ? count(use.label) : use.label,
+    if (use == GearUse.custom && q.plain) GearUse.bodyweight.label,
+    if (use == GearUse.custom && q.towel) 'ev.make.towelWork'.tr(),
     for (final e in Equipment.values)
-      if (q.equipment.contains(e) && e != Equipment.none && e != Equipment.wall && e != Equipment.mat)
-        e == Equipment.dumbbell ? '${e.label} (${q.dumbbells})' : e.label,
-    for (final s in HomeSupport.values) if (q.supports.contains(s)) s.label,
+      if (q.equipment.contains(e) && e != Equipment.none && e != Equipment.wall && e != Equipment.mat && (!only || e == Equipment.chair))
+        e == Equipment.dumbbell ? count(e.label) : e.label,
+    for (final s in HomeSupport.values) if (q.supports.contains(s) && s.usefulIn(use, q.equipment)) s.label,
   ];
   return all.isEmpty ? Equipment.none.label : all.join(', ');
 }

@@ -1644,12 +1644,14 @@
         "calves": "Remove calves"
       },
       "none": {
+        "tool": "{}: no suitable exercise with the tool you chose.",
         "gear": "{}: no suitable exercise with this equipment.",
         "level": "{}: no suitable exercise for your level today.",
         "settings": "{}: no exercise fits your preferences and pain reports."
       },
       "helps": "One of these is enough: {}",
       "tileNone": "No suitable exercise",
+      "tilePart": "No direct exercise",
       "idle": "Not trained for the longest time · {}",
       "sets": "{} · {} sets",
       "sets1": "{} · {} set",
@@ -1669,11 +1671,58 @@
         "push": "No suitable chest or shoulder exercise was found, so this session has none.",
         "pull": "No suitable back exercise was found, so this session has none."
       },
+      "part": {
+        "name": {
+          "triceps": "Triceps assisting",
+          "biceps": "Biceps assisting",
+          "hamstrings": "Hip hinge practice",
+          "shoulders": "Upper back and rear shoulders"
+        },
+        "why": {
+          "triceps": "{} also works the triceps, but it is not a direct triceps exercise.",
+          "biceps": "{} also works the biceps, but it is not a direct biceps exercise.",
+          "hamstrings": "{} teaches you to bend from the hips. It does not count as a hamstring building session.",
+          "shoulders": "{} works the upper back and rear shoulders together. It does not fully cover both areas."
+        },
+        "accept": {
+          "triceps": "Let triceps assist",
+          "biceps": "Let biceps assist",
+          "hamstrings": "Do hip hinge practice",
+          "shoulders": "Do upper back and rear shoulders"
+        },
+        "note": {
+          "triceps": "Triceps only assist in this session: {}. There are no direct triceps sets.",
+          "biceps": "Biceps only assist the pull in this session: {}. There are no direct biceps sets.",
+          "hamstrings": "{}: hip hinge practice. It does not count as building the hamstrings.",
+          "shoulders": "Upper back and rear shoulder work: {}. The front and side of the shoulders are not in this session."
+        },
+        "front": "Chest presses also work the front of the shoulders, but that does not make a full shoulder session."
+      },
       "changeGear": "Change equipment",
       "duration": "Duration",
       "gear": "Equipment",
       "gearTitle": "What will you use in this session?",
       "gearSub": "Only for this session. The equipment in your profile stays the same.",
+      "use": {
+        "auto": "Automatic",
+        "dumbbell": "Dumbbells only",
+        "barbell": "Barbell only",
+        "band": "Band only",
+        "bodyweight": "Bodyweight",
+        "custom": "Custom"
+      },
+      "useSub": {
+        "auto": "Uses the equipment you have together with your bodyweight.",
+        "dumbbell": "Every main exercise uses dumbbells. Warm-up and cool-down are free.",
+        "barbell": "Every main exercise uses the barbell. Warm-up and cool-down are free.",
+        "band": "Every main exercise uses the band. Warm-up and cool-down are free.",
+        "bodyweight": "No weights, bands or towel resistance.",
+        "custom": "Only what you tick is used. Not everything has to be used."
+      },
+      "useAuto": "Choose automatic",
+      "usable": "What can you use today?",
+      "seat": "To sit on or hold on to",
+      "towelWork": "Towel resistance",
       "howMany": "How many dumbbells will you use?",
       "have": "Do you have these at home?",
       "haveSub": "Some exercises need them. We'll remember your answer.",
@@ -1706,8 +1755,11 @@
       "note": {
         "short": "You chose {}, but the suitable exercises make a shorter session. We did not pad it out with repeats.",
         "enough": "You chose {}, but there are already enough sets for one session, so it is shorter.",
-        "rearDelts": "With this equipment, only the rear of the shoulders gets trained.",
-        "trial": "The test set for your weights is not included in this time."
+        "rearDelts": "Rear shoulder focus: no suitable exercise for the front and side with this selection.",
+        "trial": "The test set for your weights is not included in this time and adds about {} min.",
+        "week": "You chose {}, but you have trained this area enough in the last 7 days, so it is shorter.",
+        "sideDelts": "Side shoulder focus: no suitable exercise for the front with this selection.",
+        "carry": "Your abs work by keeping your trunk upright while you carry weight."
       },
       "save": "Save to my sessions",
       "saved": "Saved to your sessions",

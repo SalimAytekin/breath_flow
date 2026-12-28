@@ -63,7 +63,12 @@ class _MakeSessionScreenState extends State<MakeSessionScreen> {
         ..showSnackBar(SnackBar(content: Text('ev.make.max'.tr())));
       return;
     }
-    _set(() => on ? _d.regions.remove(r) : _d.regions.add(r));
+    _set(() {
+      on ? _d.regions.remove(r) : _d.regions.add(r);
+      _d.partial.remove(r);
+      // Ortak arka omuz çalışması sırtla birlikte seçilir.
+      if (r == BodyRegion.back) _d.partial.remove(BodyRegion.shoulders);
+    });
   }
 
   Future<void> _gear(MakeRequest q) async {
@@ -80,6 +85,11 @@ class _MakeSessionScreenState extends State<MakeSessionScreen> {
       final usual = {...profile.equipment}..remove(Equipment.none), now = {...to.equipment}..remove(Equipment.none);
       _d.equipment = now.length == usual.length && now.containsAll(usual) ? null : to.equipment;
       _d.dumbbells = to.dumbbells == (profile.dumbbellCount ?? 1) ? null : to.dumbbells;
+      _d
+        ..use = to.use
+        ..plain = to.plain
+        ..towel = to.towel
+        ..partial.clear(); // başka aletle katkıyı başka hareket verir: yeniden sorulur
     });
   }
 
@@ -177,7 +187,7 @@ class _MakeSessionScreenState extends State<MakeSessionScreen> {
       recent.putIfAbsent(w.region, () => w);
     }
     final idle = _d.regions.isEmpty && known ? longestIdleRegion(log, content.exercises, now, open) : null;
-    String? note(BodyRegion r) => known && !open.contains(r) ? 'ev.make.tileNone'.tr() : (recent[r] == null ? null : regionWorkLabel(context, recent[r]!, short: true));
+    String? note(BodyRegion r) => known && !open.contains(r) ? (maker.helpersOf(r).isEmpty ? 'ev.make.tileNone' : 'ev.make.tilePart').tr() : (recent[r] == null ? null : regionWorkLabel(context, recent[r]!, short: true));
     final same = made?.issues.where((i) => i.kind == MakerIssueKind.sameMove).firstOrNull;
     final none = [...?made?.issues.where((i) => i.kind == MakerIssueKind.noMove)];
     return _page(
@@ -222,10 +232,10 @@ class _MakeSessionScreenState extends State<MakeSessionScreen> {
                   for (final (i, r) in _d.regions.indexed) ...[
                     if (i > 0) const Padding(padding: EdgeInsets.only(right: 10), child: Divider(height: 1, color: Color(0x1FEDF7F0))),
                     _picked(
+                      maker,
                       r,
                       recent[r],
                       none.where((x) => x.regions.contains(r)).firstOrNull,
-                      maker.q,
                       key: none.firstOrNull?.regions.first == r ? _issue : null,
                     ),
                   ],
@@ -239,7 +249,7 @@ class _MakeSessionScreenState extends State<MakeSessionScreen> {
     );
   }
 
-  Widget _picked(BodyRegion r, RegionWork? recent, MakerIssue? none, MakeRequest q, {Key? key}) => Padding(
+  Widget _picked(SessionMaker maker, BodyRegion r, RegionWork? recent, MakerIssue? none, {Key? key}) => Padding(
     key: key,
     padding: const EdgeInsets.symmetric(vertical: 8),
     child: Row(
@@ -253,9 +263,10 @@ class _MakeSessionScreenState extends State<MakeSessionScreen> {
               WordText(r.label, style: GlassType.strong(16)),
               Text(r.muscles, style: GlassType.soft),
               if (recent != null) Text(regionWorkLabel(context, recent), style: GlassType.soft.copyWith(color: GlassColors.mintText)),
+              if (maker.helped.contains(r)) Text(r.partialLabel, style: GlassType.soft.copyWith(color: GlassColors.amber)),
               if (none != null) ...[
                 const SizedBox(height: 8),
-                _issueNotice(none, q, 'ev.make.none.${none.reason.name}'.tr(args: [r.label])),
+                _issueNotice(none, maker.q, 'ev.make.none.${none.reason.name}'.tr(args: [r.label])),
                 const SizedBox(height: 6),
               ],
             ],
@@ -267,12 +278,22 @@ class _MakeSessionScreenState extends State<MakeSessionScreen> {
   );
 
   /// Sorunun metni ve denenmiş çözümleri: alet eklemek, süre ya da bir bölgeyi çıkarmak.
+  /// Yardımcı katkı ancak burada açıklanıp kabul edilirse seansa girer.
   Widget _issueNotice(MakerIssue i, MakeRequest q, String text) {
     final gear = i.of(const [MakerFixKind.gear, MakerFixKind.support, MakerFixKind.pair]).map((f) => f.gearLabel).toSet();
+    final part = i.of(const [MakerFixKind.partial]).firstOrNull;
+    final front = i.kind == MakerIssueKind.noMove && i.regions.contains(BodyRegion.shoulders) && q.regions.contains(BodyRegion.chest);
+    final more = [
+      if (gear.isNotEmpty) 'ev.make.helps'.tr(args: [gear.join(', ')]),
+      if (part != null) 'ev.make.part.why.${part.region!.name}'.tr(args: [part.move!.name.of(evLang(context))]),
+      if (front) 'ev.make.part.front'.tr(),
+    ];
     return MakeNotice(
       text,
-      more: gear.isEmpty ? null : 'ev.make.helps'.tr(args: [gear.join(', ')]),
+      more: more.isEmpty ? null : more.join('\n'),
       actions: [
+        if (i.of(const [MakerFixKind.auto]).isNotEmpty) _autoAction,
+        if (part != null) ('ev.make.part.accept.${part.region!.name}'.tr(), () => _set(() => _d.partial.add(part.region!))),
         for (final f in i.of(const [MakerFixKind.minutes])) ('ev.make.pickMinutes'.tr(args: [minutesLabel(f.to.minutes)]), () => _set(() => _d.minutes = f.to.minutes)),
         if (gear.isNotEmpty) ('ev.make.changeGear'.tr(), () => _gear(q)),
         for (final f in i.of(const [MakerFixKind.remove])) (f.region!.removeLabel, () => _toggle(f.region!)),
@@ -280,7 +301,23 @@ class _MakeSessionScreenState extends State<MakeSessionScreen> {
     );
   }
 
+  (String, VoidCallback) get _autoAction => ('ev.make.useAuto'.tr(), () => _set(() => _d.use = GearUse.auto));
+
   // ───────────── Tüm vücut, kondisyon, esneme ─────────────
+
+  /// Eksik yönün çözümü: araç tercihini açmak ya da alet eklemek.
+  Widget _missing(MakerNote n, MakeRequest q) {
+    final gear = n.fixes.map((f) => f.gearLabel).where((l) => l.isNotEmpty).toSet();
+    return MakeNotice(
+      'ev.make.missing.${n.missing!.name}'.tr(),
+      more: gear.isEmpty ? null : 'ev.make.helps'.tr(args: [gear.join(', ')]),
+      warn: false,
+      actions: [
+        if (n.fixes.any((f) => f.kind == MakerFixKind.auto)) _autoAction,
+        if (gear.isNotEmpty) ('ev.make.changeGear'.tr(), () => _gear(q)),
+      ],
+    );
+  }
 
   Widget _notices(MadeSession? made) {
     final i = made?.issues.firstOrNull;
@@ -299,12 +336,7 @@ class _MakeSessionScreenState extends State<MakeSessionScreen> {
             if (n.kind == MakerNoteKind.missing)
               Padding(
                 padding: const EdgeInsets.only(bottom: 10),
-                child: MakeNotice(
-                  'ev.make.missing.${n.missing!.name}'.tr(),
-                  more: n.fixes.isEmpty ? null : 'ev.make.helps'.tr(args: [n.fixes.map((f) => f.gearLabel).toSet().join(', ')]),
-                  warn: false,
-                  actions: [if (n.fixes.isNotEmpty) ('ev.make.changeGear'.tr(), () => _gear(made!.request))],
-                ),
+                child: _missing(n, made!.request),
               ),
         ],
       ),

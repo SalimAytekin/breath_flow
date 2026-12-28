@@ -70,6 +70,10 @@ class SessionPlayerScreen extends StatefulWidget {
   /// Seans kurucuyla hazırlandıysa seçimi: değiştirme, kolaylaştırma ve ağırlık önerisi ona uyar.
   final MakeRequest? made;
 
+  /// Seanslarım'dan başlatılan seansın seçimi: yalnız değiştirme ve kolaylaştırma ona uyar; seans
+  /// yine kişinin kendi seansıdır (hak, kayıt ve ağırlık önerisi değişmez).
+  final MakeRequest? rules;
+
   /// Bugün düşük enerji seçildi (kayıtlar ilerlemeye sayılmaz).
   final bool lowEnergy;
 
@@ -100,6 +104,7 @@ class SessionPlayerScreen extends StatefulWidget {
     this.coach = false,
     this.journey,
     this.made,
+    this.rules,
     this.lowEnergy = false,
     this.resume,
     this.reported = const {},
@@ -110,7 +115,7 @@ class SessionPlayerScreen extends StatefulWidget {
   static Future<void> openResume(BuildContext context, ResumeRun run) async {
     final nav = Navigator.of(context);
     if (!await beforeStart(context, run.point.session)) return;
-    nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: run.point.session, made: run.point.made, resume: run, lowEnergy: run.point.lowEnergy)));
+    nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: run.point.session, made: run.point.made, rules: run.point.rules, resume: run, lowEnergy: run.point.lowEnergy)));
   }
 
   /// Bu seansta kamera koçu kullanılabilir mi (Android'de en az bir hareket).
@@ -155,8 +160,10 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   /// gerektiriyorsa kütüphanenin uyarlama zinciri izlenir. Sandalye ve seansta
   /// zaten kullanılan alet var sayılır.
   Exercise? _fitEasier(Exercise e) {
-    if (_maker case final m?) {
-      final to = m.fits(e) ? e : m.easierOf(e);
+    if (_swaps case final m?) {
+      // Araç tercihi ana bölümde aranır; tercihin dışında elle eklenmiş harekette aranmaz.
+      final main = _c.item.block == BlockKind.main && m.onTool(_c.item.exercise);
+      final to = (main ? m.fitsMain(e) : m.fits(e)) ? e : m.easierOf(e, main: main);
       return to == null || to.level > _c.item.exercise.level ? null : to;
     }
     final ctx = context.read<BodyProfile>().buildContext();
@@ -268,6 +275,9 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   late final Map<String, Exercise> _library;
   late final Program? _program;
   late final SessionMaker? _maker;
+
+  /// Değiştirme ve kolaylaştırmanın kurucusu: hazırlanan ya da kaydedilmiş seansın seçimi.
+  late final SessionMaker? _swaps;
   late final bool _guest;
   late final bool _isWorkout;
 
@@ -345,6 +355,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     _library = context.read<BodyContent>().exercises;
     _program = context.read<BodyContent>().program(widget.session.programId ?? '');
     _maker = widget.made == null ? null : makerFor(context, widget.made!);
+    _swaps = _maker ?? (widget.rules == null ? null : makerFor(context, widget.rules!));
     _voice = EvenlyVoice(enabled: profile.voiceGuide);
     _c = SessionPlayerController(
       items: widget.resume?.items ?? widget.session.items,
@@ -927,6 +938,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       recordAt: run?.point.recordAt,
       logs: closed,
       made: widget.made,
+      rules: widget.rules,
       open: _logs(before: _c.itemIndex + 1).where((l) => l.exerciseId == _c.item.exercise.id && l.setsDone > 0 && !l.discomfort && !closed.any((x) => x.exerciseId == l.exerciseId)).firstOrNull,
     );
   }
@@ -1126,7 +1138,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   bool _stoppedForSafety = false;
 
   List<SwapOption> _alternatives(String id, {bool afterDiscomfort = false}) {
-    final js = widget.journey, maker = _maker;
+    final js = widget.journey, maker = _swaps;
     // Bu seansta ağrı bildirilen hareket hiçbir listeden geri gelmez; ağrıda
     // bildirilmek üzere olan hareketin başka kimlikleri de önerilmez.
     List<SwapOption> open(List<SwapOption> all) => [
@@ -1169,7 +1181,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       context,
       from: from,
       options: _alternatives(from.id),
-      persist: _maker == null,
+      persist: _swaps == null,
       currentDose: '${_c.item.sets} × ${dosageLabel(_c.dosage)}',
     );
     if (!mounted) return true;

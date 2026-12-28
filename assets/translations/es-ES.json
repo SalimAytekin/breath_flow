@@ -1631,12 +1631,14 @@
         "calves": "Quitar pantorrillas"
       },
       "none": {
+        "tool": "{}: no hay ejercicio adecuado con el material que elegiste.",
         "gear": "{}: no hay ejercicio adecuado con este equipamiento.",
         "level": "{}: no hay ejercicio adecuado para tu nivel de hoy.",
         "settings": "{}: ningún ejercicio encaja con tus preferencias y avisos de dolor."
       },
       "helps": "Con uno de estos basta: {}",
       "tileNone": "Sin ejercicio adecuado",
+      "tilePart": "Sin ejercicio directo",
       "idle": "La zona que llevas más sin entrenar · {}",
       "sets": "{} · {} series",
       "sets1": "{} · {} serie",
@@ -1656,11 +1658,58 @@
         "push": "No hay un ejercicio adecuado de pecho u hombros, así que falta en esta sesión.",
         "pull": "No hay un ejercicio adecuado de espalda, así que falta en esta sesión."
       },
+      "part": {
+        "name": {
+          "triceps": "Tríceps de apoyo",
+          "biceps": "Bíceps de apoyo",
+          "hamstrings": "Práctica de bisagra de cadera",
+          "shoulders": "Espalda alta y hombro posterior"
+        },
+        "why": {
+          "triceps": "{} también trabaja el tríceps, pero no es un ejercicio directo de tríceps.",
+          "biceps": "{} también trabaja el bíceps, pero no es un ejercicio directo de bíceps.",
+          "hamstrings": "Con {} aprendes a inclinarte desde la cadera. No cuenta como sesión para desarrollar los isquiotibiales.",
+          "shoulders": "{} trabaja a la vez la espalda alta y el hombro posterior. No cubre del todo las dos zonas."
+        },
+        "accept": {
+          "triceps": "Tríceps de apoyo",
+          "biceps": "Bíceps de apoyo",
+          "hamstrings": "Practicar la bisagra",
+          "shoulders": "Espalda alta y hombro posterior"
+        },
+        "note": {
+          "triceps": "El tríceps solo ayuda en esta sesión: {}. No hay series directas de tríceps.",
+          "biceps": "El bíceps solo ayuda en el tirón: {}. No hay series directas de bíceps.",
+          "hamstrings": "{}: práctica de bisagra de cadera. No cuenta como desarrollo de los isquiotibiales.",
+          "shoulders": "Trabajo de espalda alta y hombro posterior: {}. Las partes frontal y lateral no están en esta sesión."
+        },
+        "front": "Al empujar con el pecho también trabaja el hombro frontal, pero no es una sesión completa de hombros."
+      },
       "changeGear": "Cambiar equipamiento",
       "duration": "Duración",
       "gear": "Equipamiento",
       "gearTitle": "¿Qué vas a usar en esta sesión?",
       "gearSub": "Solo para esta sesión. El equipamiento de tu perfil no cambia.",
+      "use": {
+        "auto": "Automático",
+        "dumbbell": "Solo mancuernas",
+        "barbell": "Solo barra",
+        "band": "Solo banda",
+        "bodyweight": "Peso corporal",
+        "custom": "A medida"
+      },
+      "useSub": {
+        "auto": "Se usan tu equipamiento y tu peso corporal.",
+        "dumbbell": "Todos los ejercicios principales son con mancuernas. El calentamiento y la vuelta a la calma son libres.",
+        "barbell": "Todos los ejercicios principales son con barra. El calentamiento y la vuelta a la calma son libres.",
+        "band": "Todos los ejercicios principales son con banda. El calentamiento y la vuelta a la calma son libres.",
+        "bodyweight": "Sin pesas, banda ni resistencia con toalla.",
+        "custom": "Solo se usa lo que marques. No hace falta que se use todo."
+      },
+      "useAuto": "Elegir automático",
+      "usable": "¿Qué puedes usar hoy?",
+      "seat": "Para sentarte o apoyarte",
+      "towelWork": "Resistencia con toalla",
       "howMany": "¿Cuántas mancuernas vas a usar?",
       "have": "¿Tienes esto en casa?",
       "haveSub": "Algunos ejercicios lo necesitan. Recordaremos tu respuesta.",
@@ -1693,8 +1742,11 @@
       "note": {
         "short": "Elegiste {}, pero los ejercicios adecuados dan para una sesión más corta. No la alargamos repitiendo los mismos.",
         "enough": "Elegiste {}, pero ya hay series suficientes para una sesión, por eso es más corta.",
-        "rearDelts": "Con este equipamiento solo se trabaja la parte posterior de los hombros.",
-        "trial": "La prueba de peso no está incluida en este tiempo."
+        "rearDelts": "Enfoque en el hombro posterior: con esta selección no hay ejercicio adecuado para las partes frontal y lateral.",
+        "trial": "La prueba de peso no está incluida en este tiempo y añade unos {} min.",
+        "week": "Elegiste {}, pero ya has trabajado bastante esta zona en los últimos 7 días, por eso es más corta.",
+        "sideDelts": "Enfoque en el hombro lateral: con esta selección no hay ejercicio adecuado para la parte frontal.",
+        "carry": "El abdomen trabaja al mantener el tronco erguido mientras llevas peso."
       },
       "save": "Guardar en mis sesiones",
       "saved": "Guardada en tus sesiones",

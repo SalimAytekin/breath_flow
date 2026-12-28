@@ -59,7 +59,7 @@ Future<void> playCustomSession(BuildContext context, CustomSession s) async {
   await DumbbellAskCard.beforeStart(context, built.items.map((i) => i.exercise));
   if (!context.mounted) return;
   final coach = await SessionPlayerScreen.wantsCoach(context, built);
-  nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: built, coach: coach)));
+  nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: built, coach: coach, rules: s.rules)));
 }
 
 /// Body'deki "Seanslarım": kayıtlı seanslar ve "oluştur" aynı cam yüzeyde.

@@ -32,8 +32,9 @@ MakerPerson get newcomer => person(Experience.newcomer);
 MakerPerson get returning => person(Experience.returning, active: 1, index: 12);
 MakerPerson get regular => person(Experience.regular, active: 3, index: 30);
 
-MakeRequest regions(List<BodyRegion> r, int minutes, {Set<Equipment> gear = none, int count = 1, Set<HomeSupport> have = const {}}) =>
-    MakeRequest(mode: MakerMode.region, regions: r, minutes: minutes, equipment: gear, dumbbells: count, supports: have);
+MakeRequest regions(List<BodyRegion> r, int minutes,
+        {Set<Equipment> gear = none, int count = 1, Set<HomeSupport> have = const {}, GearUse use = GearUse.auto, Set<BodyRegion> partial = const {}}) =>
+    MakeRequest(mode: MakerMode.region, regions: r, minutes: minutes, equipment: gear, dumbbells: count, supports: have, use: use, partial: partial);
 
 SessionMaker maker(MakeRequest q, MakerPerson who) => SessionMaker(ex, q, who, now);
 MadeSession make(MakeRequest q, MakerPerson who) => maker(q, who).make();
@@ -184,7 +185,8 @@ void main() {
     });
 
     test('yetmeyen sürede çalışan süre ve bölge azaltma önerilir', () {
-      final q = regions([BodyRegion.glutes, BodyRegion.quads, BodyRegion.hamstrings], 10, gear: const {Equipment.none, Equipment.chair, Equipment.dumbbell});
+      final q = regions([BodyRegion.glutes, BodyRegion.quads, BodyRegion.hamstrings], 10,
+          gear: const {Equipment.none, Equipment.chair, Equipment.dumbbell}, partial: {BodyRegion.hamstrings});
       final m = make(q, newcomer);
       expect(m.issues.single.kind, MakerIssueKind.tooShort);
       final fix = m.issues.single;
@@ -234,7 +236,8 @@ void main() {
         for (final minutes in MakeRequest.minuteOptions) {
           for (var i = 0; i < all.length; i++) {
             final picked = [all[i], all[(i + 3) % all.length], all[(i + 7) % all.length]].take(1 + i % 3).toList();
-            final m = make(regions(picked, minutes, gear: everything, count: 2, have: HomeSupport.values.toSet()), who);
+            // Başlangıçta Arka bacak'ın kuvvet hareketi yok; kişi kalçadan eğilme pratiğini kabul eder.
+            final mk = maker(regions(picked, minutes, gear: everything, count: 2, have: HomeSupport.values.toSet(), partial: {BodyRegion.hamstrings}), who), m = mk.make();
             final why = '${picked.map((r) => r.name).join('+')} $minutes';
             expect(m.session, isNotNull, reason: why);
             final main = mainOf(m).toList();
@@ -242,12 +245,13 @@ void main() {
             expect(main.length, lessThanOrEqualTo(ClinicalRules.maxMainExercises(minutes)), reason: why);
             expect(m.session!.block(BlockKind.warmup), isNotEmpty, reason: why);
             for (final r in picked) {
-              expect(main.any((e) => regionsOf(e).contains(r)), isTrue, reason: '$why eksik ${r.name}');
+              expect(main.any((e) => mk.helped.contains(r) ? helpsRegion(e, r) : carriesRegion(e, r)), isTrue, reason: '$why eksik ${r.name}');
             }
             for (final e in main) {
               final rear = picked.contains(BodyRegion.shoulders) && rearDeltsOnly(e);
               expect(rear || regionsOf(e).intersection(picked.toSet()).isNotEmpty, isTrue, reason: '$why seçilmeyen ${e.id}');
               expect(SameMovement.isIn(e, main.where((x) => x != e).map((x) => x.id)), isFalse, reason: '$why tekrar ${e.id}');
+              expect(main.where((x) => x != e && MoveSteps.clash(x, e)), isEmpty, reason: '$why basamak ${e.id}');
               expect(main.where((x) => x.family == e.family).length, lessThanOrEqualTo(2), reason: '$why aile ${e.family}');
             }
           }
@@ -307,6 +311,158 @@ void main() {
       expect(chest(2, 14), 'knee_push_up');
       expect(chest(6, 10), 'knee_push_up');
       expect(chest(6, 14), 'push_up');
+    });
+  });
+
+  group('bölgesel kuvvet kararları (K-55)', () {
+    const pair = {Equipment.none, Equipment.dumbbell}, seat = {Equipment.none, Equipment.chair, Equipment.dumbbell};
+    const pushes = {'wall_push_up', 'incline_push_up', 'knee_push_up', 'push_up', 'decline_push_up'};
+    MakerPerson middle() => person(Experience.regular, active: 3);
+    List<String> ids(MadeSession m) => [for (final e in mainOf(m)) e.id];
+    Set<MakerNoteKind> notes(MadeSession m) => {for (final n in m.notes) n.kind};
+
+    test('1 · başlangıç, sandalye ve iki dambıl, göğüs + triceps: tek şınav basamağı ve kickback', () {
+      final m = make(regions([BodyRegion.chest, BodyRegion.triceps], 20, gear: seat, count: 2), newcomer);
+      expect(ids(m).where(pushes.contains), hasLength(1));
+      expect(ids(m), contains('dumbbell_kickback'));
+      expect(ids(m), hasLength(2));
+      expect(notes(m), contains(MakerNoteKind.short));
+    });
+
+    test('2 · orta, sadece dambıl, göğüs: yerde pres; şınav ve süre dolgusu yok', () {
+      final m = make(regions([BodyRegion.chest], 20, gear: pair, count: 2, use: GearUse.dumbbell), middle());
+      expect(ids(m), ['dumbbell_floor_press']);
+      expect(m.session!.totalMinutes, lessThan(16));
+      expect(m.session!.block(BlockKind.main).single.sets, 3);
+      expect(m.session!.block(BlockKind.main).single.restSeconds, 90);
+    });
+
+    test('3 · orta, iki dambıl, kollar: bir bükme, bir açma, sonra farklı tutuş', () {
+      final m = make(regions([BodyRegion.biceps, BodyRegion.triceps], 20, gear: pair, count: 2, use: GearUse.dumbbell), middle());
+      expect(ids(m).take(2), ['dumbbell_biceps_curl', 'dumbbell_lying_triceps_extension']);
+      expect(ids(m), isNot(contains('concentration_curl')));
+      expect(m.session!.block(BlockKind.main).map((i) => i.restSeconds).toSet(), {60});
+    });
+
+    test('4 · tek dambıl ve sandalye, kollar: yalnız tek dambıllı hareketler', () {
+      for (final who in [newcomer, middle()]) {
+        expect(ids(make(regions([BodyRegion.biceps, BodyRegion.triceps], 20, gear: seat, use: GearUse.dumbbell), who)), ['concentration_curl', 'dumbbell_kickback']);
+      }
+    });
+
+    test('5 · aletsiz göğüs + triceps: katkı söylenir, kabul edilmeden seans kurulmaz', () {
+      final q = regions([BodyRegion.chest, BodyRegion.triceps], 20), m = make(q, newcomer);
+      expect(m.session, isNull);
+      final part = m.issues.single.of([MakerFixKind.partial]).single;
+      expect(pushes, contains(part.move!.id));
+      final ok = make(part.to, newcomer);
+      expect(ids(ok), hasLength(1));
+      final note = ok.notes.firstWhere((n) => n.kind == MakerNoteKind.partial);
+      expect((note.region, note.moves.single.id), (BodyRegion.triceps, ids(ok).single));
+      // Doğrudan hareket varken kabul edilmiş katkı yok sayılır.
+      expect(ids(make(part.to.copyWith(equipment: seat, dumbbells: 2), newcomer)), contains('dumbbell_kickback'));
+    });
+
+    test('6 · sırt + omuz için yalnız Y-T-W: iki hedef dolu denmez, kısa ortak seçenek sunulur', () {
+      final m = make(regions([BodyRegion.back, BodyRegion.shoulders], 20), returning);
+      expect(m.issues.single.kind, MakerIssueKind.sameMove);
+      final ok = make(m.issues.single.of([MakerFixKind.partial]).single.to, returning);
+      expect(ids(ok), ['ytw_raise']);
+      expect(ok.notes.where((n) => n.kind == MakerNoteKind.partial).single.region, BodyRegion.shoulders);
+    });
+
+    test('tek araç tercihi: ana bölümde, değiştirmede ve kolaylaştırmada başka araç yok; bölge kaybolmaz', () {
+      for (final (use, tool) in [(GearUse.dumbbell, Equipment.dumbbell), (GearUse.barbell, Equipment.barbell), (GearUse.band, Equipment.band), (GearUse.bodyweight, null)]) {
+        bool right(Exercise e) => tool == null ? !e.equipment.any(const {Equipment.dumbbell, Equipment.barbell, Equipment.band}.contains) && !towelMoves.contains(e.id) : e.equipment.contains(tool);
+        for (final who in [newcomer, middle(), regular]) {
+          for (final q in [
+            for (final r in BodyRegion.values) regions([r], 30, gear: everything, count: 2, have: HomeSupport.values.toSet(), use: use),
+            MakeRequest(mode: MakerMode.full, minutes: 30, equipment: everything, dumbbells: 2, supports: HomeSupport.values.toSet(), use: use),
+          ]) {
+            final back = MakeRequest.fromJson(jsonDecode(jsonEncode(q.toJson())))!;
+            expect(back.key, q.key);
+            final mk = maker(back, who), m = mk.make();
+            if (m.session == null) {
+              expect(m.issues, isNotEmpty);
+              continue;
+            }
+            for (final e in mainOf(m).toList()) {
+              expect(right(e), isTrue, reason: '${q.key} ${e.id}');
+              expect(mk.easierOf(e) == null || right(mk.easierOf(e)!), isTrue, reason: '${q.key} ${e.id}');
+              for (final o in mk.alternatives(m.session!, e.id)) {
+                expect(right(o.exercise), isTrue, reason: '${q.key} ${e.id} -> ${o.exercise.id}');
+                if (q.regions.isNotEmpty) expect(mainOf(mk.swap(m, e.id, o)).any((x) => servesRegion(x, q.regions.single)), isTrue);
+              }
+            }
+          }
+        }
+      }
+    });
+
+    test('sadece dambılla başlangıçta göğüs: şınava kendiliğinden dönülmez, Otomatik önerilir', () {
+      final m = make(regions([BodyRegion.chest], 20, gear: pair, count: 2, use: GearUse.dumbbell), newcomer);
+      expect((m.session, m.issues.single.reason), (null, MakerReason.tool));
+      expect(ids(make(m.issues.single.of([MakerFixKind.auto]).single.to, newcomer)).every(pushes.contains), isTrue);
+    });
+
+    test('özel: vücut ağırlığı ve havlu ayrı izin ister', () {
+      final q = regions([BodyRegion.back], 30, gear: pair, count: 2, have: const {HomeSupport.towel, HomeSupport.lean}, use: GearUse.custom);
+      expect(mainOf(make(q, newcomer)).every((e) => e.equipment.contains(Equipment.dumbbell)), isTrue);
+      final free = maker(q.copyWith(plain: true), newcomer), towel = maker(q.copyWith(towel: true), newcomer);
+      expect(free.poolOf(BodyRegion.back).where((e) => towelMoves.contains(e.id)), isEmpty);
+      expect(free.poolOf(BodyRegion.back).map((e) => e.id), contains('prone_elbow_row'));
+      expect(towel.poolOf(BodyRegion.back).map((e) => e.id), containsAll(towelMoves));
+      expect(maker(q.copyWith(towel: true, supports: const {HomeSupport.lean}), newcomer).poolOf(BodyRegion.back).where((e) => towelMoves.contains(e.id)), isEmpty);
+    });
+
+    test('arka bacak: yalnız eğilme çalışması kaldıysa kas geliştirme diye sunulmaz', () {
+      final m = make(regions([BodyRegion.hamstrings], 20, gear: everything, count: 2), newcomer);
+      expect(m.session, isNull);
+      final ok = make(m.issues.single.of([MakerFixKind.partial]).single.to, newcomer);
+      expect(ids(ok), ['pick_up_hinge']);
+      expect(notes(ok), contains(MakerNoteKind.partial));
+    });
+
+    test('biceps + triceps: üçüncü hareket önceki seansta az çalışılan tarafa gelir', () {
+      final q = regions([BodyRegion.biceps, BodyRegion.triceps], 15, gear: pair, count: 2, use: GearUse.dumbbell);
+      BodyRegion third(List<ExerciseLog> log) => regionsOf(mainOf(make(q, person(Experience.regular, active: 3, log: log))).elementAt(2)).single;
+      final day = now.subtract(const Duration(days: 9));
+      expect(third([done('dumbbell_biceps_curl', day, sets: 2, kg: 8), done('hammer_curl', day, sets: 2, kg: 8), done('dumbbell_kickback', day, sets: 2, kg: 4)]), BodyRegion.triceps);
+      expect(third([done('dumbbell_biceps_curl', day, sets: 2, kg: 8), done('dumbbell_lying_triceps_extension', day, sets: 2, kg: 8), done('dumbbell_kickback', day, sets: 2, kg: 4)]), BodyRegion.biceps);
+    });
+
+    test('son yedi günde yeterince çalışılan bölgede temel hareket kalır, ek hareket gelmez', () {
+      final q = regions([BodyRegion.chest], 20, gear: pair, count: 2);
+      expect(ids(make(q, middle())), hasLength(2));
+      final busy = person(Experience.regular, active: 3, log: [for (var d = 1; d <= 3; d++) done('push_up', now.subtract(Duration(days: d)), sets: 6)]);
+      final m = make(q, busy);
+      expect(ids(m), hasLength(1));
+      expect(m.session!.block(BlockKind.main).single.sets, 2);
+      expect(notes(m), contains(MakerNoteKind.week));
+    });
+
+    test('kaydedilen seans seçimini taşır; açılınca değiştirme aynı araçta kalır', () {
+      final q = regions([BodyRegion.biceps, BodyRegion.triceps], 20, gear: seat, count: 2, use: GearUse.dumbbell);
+      final saved = CustomSession.built(make(q, middle()).session!, id: 'c', name: 'Kollar', at: now, rules: q);
+      final back = CustomSession.fromJson(jsonDecode(jsonEncode(saved.toJson())))!;
+      expect(back.rules!.key, q.key);
+      final s = back.build((id) => ex[id]), mk = maker(back.rules!, middle());
+      for (final i in s.block(BlockKind.main)) {
+        for (final o in mk.alternatives(s, i.exercise.id)) {
+          expect(o.exercise.equipment, contains(Equipment.dumbbell), reason: o.exercise.id);
+        }
+      }
+      expect(CustomSession.fromJson(jsonDecode(jsonEncode(CustomSession.built(s, id: 'c', name: 'x', at: now).toJson())))!.rules, isNull);
+    });
+
+    test('tüm vücut: seçilen araçla dengelenmiyorsa söylenir, izinsiz araç eklenmez', () {
+      MadeSession full(GearUse u, MakerPerson who) => make(MakeRequest(mode: MakerMode.full, minutes: 20, equipment: everything, dumbbells: 2, supports: const {HomeSupport.lean}, use: u), who);
+      final band = full(GearUse.band, regular);
+      expect((band.session, band.issues.single.kind), (null, MakerIssueKind.halfBody));
+      expect(band.issues.single.of([MakerFixKind.auto]), isNotEmpty);
+      final db = full(GearUse.dumbbell, newcomer);
+      expect(db.notes.where((n) => n.kind == MakerNoteKind.missing).single.missing, BodyPart.push);
+      expect(full(GearUse.auto, newcomer).notes, isEmpty);
     });
   });
 

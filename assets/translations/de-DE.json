@@ -1631,12 +1631,14 @@
         "calves": "Waden entfernen"
       },
       "none": {
+        "tool": "{}: keine passende Übung mit dem gewählten Gerät.",
         "gear": "{}: keine passende Übung mit dieser Ausrüstung.",
         "level": "{}: keine passende Übung für dein heutiges Niveau.",
         "settings": "{}: keine Übung passt zu deinen Vorlieben und Schmerzmeldungen."
       },
       "helps": "Eines davon genügt: {}",
       "tileNone": "Keine passende Übung",
+      "tilePart": "Keine direkte Übung",
       "idle": "Am längsten nicht trainiert · {}",
       "sets": "{} · {} Sätze",
       "sets1": "{} · {} Satz",
@@ -1656,11 +1658,58 @@
         "push": "Keine passende Übung für Brust oder Schultern gefunden, sie fehlt in dieser Einheit.",
         "pull": "Keine passende Übung für den Rücken gefunden, sie fehlt in dieser Einheit."
       },
+      "part": {
+        "name": {
+          "triceps": "Trizeps hilft mit",
+          "biceps": "Bizeps hilft mit",
+          "hamstrings": "Hüftbeuge üben",
+          "shoulders": "Oberer Rücken und hintere Schultern"
+        },
+        "why": {
+          "triceps": "{} fordert auch den Trizeps, ist aber keine direkte Trizepsübung.",
+          "biceps": "{} fordert auch den Bizeps, ist aber keine direkte Bizepsübung.",
+          "hamstrings": "Mit {} lernst du, dich aus der Hüfte zu beugen. Als Muskelaufbau für die hinteren Oberschenkel zählt das nicht.",
+          "shoulders": "{} trainiert den oberen Rücken und die hinteren Schultern zusammen. Beide Regionen sind damit nicht voll abgedeckt."
+        },
+        "accept": {
+          "triceps": "Trizeps hilft mit",
+          "biceps": "Bizeps hilft mit",
+          "hamstrings": "Hüftbeuge üben",
+          "shoulders": "Rücken und hintere Schultern"
+        },
+        "note": {
+          "triceps": "Der Trizeps hilft in dieser Einheit nur mit: {}. Direkte Trizepssätze gibt es nicht.",
+          "biceps": "Der Bizeps hilft in dieser Einheit nur beim Ziehen: {}. Direkte Bizepssätze gibt es nicht.",
+          "hamstrings": "{}: Übung für die Hüftbeuge. Als Muskelaufbau für die hinteren Oberschenkel zählt das nicht.",
+          "shoulders": "Training für oberen Rücken und hintere Schultern: {}. Vorn und seitlich fehlen die Schultern."
+        },
+        "front": "Beim Drücken für die Brust arbeiten auch die vorderen Schultern mit. Ein volles Schultertraining ist das nicht."
+      },
       "changeGear": "Ausrüstung ändern",
       "duration": "Dauer",
       "gear": "Ausrüstung",
       "gearTitle": "Was nutzt du in dieser Einheit?",
       "gearSub": "Nur für diese Einheit. Die Ausrüstung in deinem Profil bleibt gleich.",
+      "use": {
+        "auto": "Automatisch",
+        "dumbbell": "Nur Hanteln",
+        "barbell": "Nur Langhantel",
+        "band": "Nur Band",
+        "bodyweight": "Körpergewicht",
+        "custom": "Eigene Auswahl"
+      },
+      "useSub": {
+        "auto": "Deine Ausrüstung und dein Körpergewicht werden zusammen genutzt.",
+        "dumbbell": "Alle Hauptübungen nutzen Hanteln. Aufwärmen und Ausklang sind frei.",
+        "barbell": "Alle Hauptübungen nutzen die Langhantel. Aufwärmen und Ausklang sind frei.",
+        "band": "Alle Hauptübungen nutzen das Band. Aufwärmen und Ausklang sind frei.",
+        "bodyweight": "Keine Gewichte, kein Band und kein Widerstand mit dem Handtuch.",
+        "custom": "Nur was du markierst, wird genutzt. Es muss nicht alles vorkommen."
+      },
+      "useAuto": "Automatisch wählen",
+      "usable": "Was kannst du heute nutzen?",
+      "seat": "Zum Sitzen oder Festhalten",
+      "towelWork": "Widerstand mit Handtuch",
       "howMany": "Wie viele Kurzhanteln nutzt du?",
       "have": "Hast du das zu Hause?",
       "haveSub": "Manche Übungen brauchen das. Wir merken uns deine Antwort.",
@@ -1693,8 +1742,11 @@
       "note": {
         "short": "Du hast {} gewählt, aber die passenden Übungen ergeben eine kürzere Einheit. Wir haben sie nicht durch Wiederholen verlängert.",
         "enough": "Du hast {} gewählt, aber für eine Einheit sind schon genug Sätze dabei. Deshalb ist sie kürzer.",
-        "rearDelts": "Mit dieser Ausrüstung wird bei den Schultern nur der hintere Teil trainiert.",
-        "trial": "Der Gewichtstest ist in dieser Zeit nicht enthalten."
+        "rearDelts": "Schwerpunkt hintere Schultern: Für vorn und seitlich gibt es mit dieser Auswahl keine passende Übung.",
+        "trial": "Der Gewichtstest ist in dieser Zeit nicht enthalten. Er dauert etwa {} Min. länger.",
+        "week": "Du hast {} gewählt, aber diese Region in den letzten 7 Tagen schon genug trainiert. Deshalb ist die Einheit kürzer.",
+        "sideDelts": "Schwerpunkt seitliche Schultern: Für vorn gibt es mit dieser Auswahl keine passende Übung.",
+        "carry": "Der Bauch arbeitet, indem du beim Tragen den Rumpf aufrecht hältst."
       },
       "save": "In meinen Einheiten speichern",
       "saved": "In deinen Einheiten gespeichert",
