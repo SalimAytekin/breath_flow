@@ -3057,6 +3057,8 @@
         "deload": "Bu hafta toparlanma haftası: biraz daha hafif, aynı hareketler.",
         "adaptiveDeload": "Son seanslar zor geçti; bu hafta yükü biraz azalttık.",
         "comeback": "{} gün ara verdin. Bu seans daha hafif; yavaş yavaş dönüyoruz.",
+        "comebackMoves": "Bir süredir yapmadığın hareketler bugün daha hafif: {}.",
+        "otherWork": "Son 7 günde ek çalışman oldu. Bugün şu bölgelere daha az yer verdik: {}.",
         "lowEnergy": "Düşük enerji: daha az set ve kısa süre. Bu seans ilerlemeyi etkilemez.",
         "slotSkipped": "{} hareket için uygun bir seçenek bulunamadı; zorla eklemedik.",
         "goalsTrimmed": "Bu seansın süresi şu hedefe yetmedi: {}. Haftanın diğer günlerinde yer alıyor.",

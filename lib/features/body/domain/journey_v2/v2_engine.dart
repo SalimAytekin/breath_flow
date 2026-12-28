@@ -22,6 +22,7 @@ import 'engine.dart';
 import 'families.dart';
 import 'performance.dart';
 import 'progression.dart';
+import 'other_work.dart';
 import 'readiness.dart';
 import 'recovery.dart';
 import 'screening.dart';
@@ -56,8 +57,11 @@ class _Prep {
   final Eligibility el;
   final int capLevel;
   final DoseContext dctx;
+
+  /// Plan dışındaki gerçek kuvvet çalışması (K-54); yoksa null.
+  final OtherWork? other;
   const _Prep(this.cap, this.rec, this.week, this.day, this.phaseIdx, this.type, this.t, this.minutes, this.gear, this.prefs, this.hasLoadedGear, this.el,
-      this.capLevel, this.dctx);
+      this.capLevel, this.dctx, this.other);
 }
 
 class V2JourneyEngine implements JourneyEngine {
@@ -188,7 +192,8 @@ class V2JourneyEngine implements JourneyEngine {
     final cap = capacityOf(u, h);
     final phases = phasesFor(u, cap);
     int phaseIdxAt(int w) => phases.firstWhere((p) => p.contains(w), orElse: () => phases.last).phase.index;
-    final rec = recoveryFor(h: h, now: at, index: index, perWeek: perWeek, cap: cap, phaseIndexAt: phaseIdxAt);
+    final other = OtherWork.of(h, exercises, at);
+    final rec = recoveryFor(h: h, now: at, index: index, perWeek: perWeek, cap: cap, phaseIndexAt: phaseIdxAt, between: other?.days() ?? const []);
     final week = ((index ~/ perWeek) - rec.weekOffset).clamp(0, 1 << 20);
     final day = index % perWeek;
     final phaseIdx = phaseIdxAt(week);
@@ -218,7 +223,7 @@ class V2JourneyEngine implements JourneyEngine {
     if (u.experience == Experience.newcomer && week < 4) capLevel = 1;
     final dctx = DoseContext(goal: u.primary, phaseIndex: phaseIdx == 3 ? 1 : phaseIdx, cap: cap, circuit: t.circuit, light: t.light);
 
-    return _Prep(cap, rec, week, day, phaseIdx, type, t, minutes, gear, prefs, hasLoadedGear, el, capLevel, dctx);
+    return _Prep(cap, rec, week, day, phaseIdx, type, t, minutes, gear, prefs, hasLoadedGear, el, capLevel, dctx, other);
   }
 
   /// Kişinin [index] sırasındaki sınırları. Plan dışındaki tek seans da bunlarla kurulur
@@ -288,7 +293,7 @@ class V2JourneyEngine implements JourneyEngine {
     final pr = _prepare(u, h, index, today, at);
     final cap = pr.cap, rec = pr.rec, week = pr.week, day = pr.day, phaseIdx = pr.phaseIdx, type = pr.type, t = pr.t;
     final minutes = pr.minutes, prefs = pr.prefs, hasLoadedGear = pr.hasLoadedGear;
-    final el = pr.el, dctx = pr.dctx;
+    final el = pr.el, dctx = pr.dctx, other = pr.other;
     final capLevel = pr.capLevel;
     final notes = <JourneyNote>[];
 
@@ -298,14 +303,20 @@ class V2JourneyEngine implements JourneyEngine {
       if (l.family != null && !l.skipped && !l.lowEnergy) lastByFam[l.family!] = l.exerciseId;
     }
 
+    // Ara sonrası hafifletme. Başka akışta çalışan kişide harekete göre değişir (K-54).
+    final backs = <String, Comeback>{};
+    Comeback backOf(Exercise? e) => other == null || e == null
+        ? (offset: rec.weekOffset, factor: rec.volumeFactor, shift: rec.levelShift, gap: rec.gapDays)
+        : backs[e.id] ??= other.comebackFor(e);
+
     // Hazır olan fazın açılmasını beklemez (K-41): kendi ailesinde kazandığı basamakta
     // kalır, hazırsa bir basamak daha çıkar. Yeni başlayanın ilk 4 haftası, son 14 günde
     // ağrı, uzun ara dönüşü ve muhafazakâr mod hariç.
-    final earned = !cap.conservative &&
+    final mayEarn = !cap.conservative &&
         !(u.experience == Experience.newcomer && week < ClinicalRules.earlyLevelFromWeek) &&
-        rec.levelShift == 0 &&
         recentDiscomfort(h.log, at).isEmpty;
-    int capOf(String? fam) => earned && fam != null ? math.max(capLevel, exercises[lastByFam[fam] ?? '']?.level ?? 0) : capLevel;
+    bool earned(String? fam) => mayEarn && backOf(exercises[lastByFam[fam] ?? '']).shift == 0;
+    int capOf(String? fam) => fam != null && earned(fam) ? math.max(capLevel, exercises[lastByFam[fam] ?? '']?.level ?? 0) : capLevel;
 
     /// Ailede bir sonraki basamak: içerikte yazılı olan. O basamak bu kişiye uygun
     /// değilse (ör. sandalye yok) onun bir üstüne bakılır: duvar şınavından tam şınava
@@ -325,7 +336,7 @@ class V2JourneyEngine implements JourneyEngine {
 
     /// Bugün geçilebilecek en üst seviye; ağırlıklı harekette yalnız yine ağırlıklı
     /// bir üst basamağa geçilir (kutuya squat → goblet squat).
-    int topOf(Exercise e) => math.max(capOf(e.family), earned ? e.level + 1 : 0);
+    int topOf(Exercise e) => math.max(capOf(e.family), earned(e.family) ? e.level + 1 : 0);
     bool weightedStep(Exercise e, Exercise x) => x.id == e.harder && isWeighted(x) && x.level <= topOf(e);
 
     Headroom roomOf(Exercise e, SlotV2 s, double? load, bool noHeavier) {
@@ -735,7 +746,19 @@ class V2JourneyEngine implements JourneyEngine {
     final did = !balancing || loggedDays.isEmpty
         ? const <String, double>{}
         : volumeOf([for (final l in h.log) if (!l.offPlan && !l.skipped && loggedDays.contains(l.index) && exercises[l.exerciseId] != null) (exercises[l.exerciseId]!, l.setsDone, Role.primary.name)]);
-    double rest(String g) => math.max(others[g] ?? 0, did[g] ?? 0);
+    // Son 7 günde plan dışında da çalışılan grupta bütün akışların gerçek setleri (K-54).
+    double real(String g) => other == null || (other.extra[g] ?? 0) == 0 ? 0 : other.week[g]!;
+    bool roomFor(Exercise e, int addSets) {
+      final tv = todayVol();
+      return setShare(e).entries.every((x) => real(x.key) == 0 || real(x.key) + (tv[x.key] ?? 0) + x.value * addSets <= tg(x.key).max + 0.01);
+    }
+
+    // Ek çalışma, eklenebilecek seti en çok kendi set sayısı kadar daraltır.
+    double rest(String g) {
+      final own = math.max(others[g] ?? 0, did[g] ?? 0);
+      return math.max(own, math.min(real(g), own + (other?.extra[g] ?? 0)));
+    }
+
     // Haftalık üst sınır. Açığı olan grup [forGroup] için eklerken yan gruplara %25 pay:
     // diğer günlerin tahmini henüz kesilmemiş yardımcı hareketleri de sayar.
     bool fitsMax(Exercise e, int addSets, {String? forGroup}) {
@@ -747,6 +770,7 @@ class V2JourneyEngine implements JourneyEngine {
       return true;
     }
 
+    final eased = <String>{}; // ek çalışma nedeniyle bugün daha az yer verilen gruplar
     // Hedefinin altında kalan grubu birincil çalıştıran hareket kesilmez.
     bool servesDeficit(_Pick p) => setShare(p.base).entries.any((x) => x.value == 1 && (others[x.key] ?? 0) + (todayVol()[x.key] ?? 0) < tg(x.key).min);
     if (balancing && muscleW >= 1) {
@@ -772,6 +796,10 @@ class V2JourneyEngine implements JourneyEngine {
         final need = <String, double>{
           for (final g in region) g: math.max(0, tg(g).min - (others[g] ?? 0) - (today0[g] ?? 0)) / serveOf(g),
         };
+        // Eksiği tamamlanacaktı ama ek çalışmayla haftalık sınır doldu.
+        for (final g in region) {
+          if (mayAddSets && need[g]! >= 1 && real(g) + (today0[g] ?? 0) + 1 > tg(g).max) eased.add(g);
+        }
         final order = [...region]..sort((a, b) => need[b]!.compareTo(need[a]!));
         // Açığı kapatmak için hareket başına set tavanı: C0–C1 Temel fazda doz sabit (K-23);
         // C2–C3 Temel fazda 4, sonra 5 set (seans başına kas grubu ~6–8 set ile sınırlı).
@@ -844,6 +872,61 @@ class V2JourneyEngine implements JourneyEngine {
               break;
             }
           }
+        }
+      }
+    }
+
+    // Ek çalışmaların yükü (K-54): son 7 günün gerçek setleri ve bugün, bir grubun haftalık üst
+    // sınırını aşacaksa yalnız o grubun setleri azalır, en çok ek çalışma kadar. Tamamı fazla
+    // olan hareketin yerine günün yeri olan grubundan uygun bir hareket gelir; seans boşalmaz.
+    if (balance && other != null) {
+      final start = todayVol();
+      double over(String g) =>
+          (todayVol()[g] ?? 0) - math.max(tg(g).max - real(g), (start[g] ?? 0) - (other.extra[g] ?? 0));
+      bool mains(_Pick p, String g) => isWorkRole(p.slot.role.name) && mainGroups(p.base).contains(g);
+      bool full(_Pick p) => mainGroups(p.base).every((g) => real(g) > 0 && over(g) > 0.01);
+      bool replace(_Pick p) {
+        final tv = todayVol();
+        double load(String g) => (real(g) + (tv[g] ?? 0)) / tg(g).max;
+        final open = [for (final g in region) if (real(g) + (tv[g] ?? 0) + 2 <= tg(g).max) g]
+          ..sort((a, b) => load(a) != load(b) ? load(a).compareTo(load(b)) : a.compareTo(b));
+        for (final g in open) {
+          final fams = {...?_famsByGroup[g]}..removeAll(usedFam);
+          if (fams.isEmpty) continue;
+          final all = [for (final f in fams) ..._fam[f]!];
+          final role = g == 'core' ? Role.core : (all.any((e) => compoundPatterns.contains(e.pattern)) ? Role.secondary : Role.accessory);
+          final x = fill(SlotV2(role, {for (final e in all) if (e.pattern != null && isWorkPattern(e.pattern!)) e.pattern!}, families: fams), 3, day + 17, p.rank);
+          if (x == null) continue;
+          x.sets = 2;
+          final i = picks.indexOf(p);
+          picks[i] = x;
+          if (mainGroups(x.base).contains(g) && roomFor(x.base, 0) && dur() <= limit) {
+            usedFam.remove(p.family);
+            usedIds.remove(p.base.id);
+            return true;
+          }
+          dropPick(x);
+          picks.insert(i, p);
+        }
+        return false;
+      }
+
+      for (final g in volumeGroups.where((g) => real(g) > 0)) {
+        while (over(g) > 0.01) {
+          final p = lastWhere((p) => mains(p, g) && p.sets > 2 && full(p)) ?? lastWhere((p) => mains(p, g) && p.sets > 2);
+          if (p != null) {
+            p.sets--;
+          } else {
+            // En az iki setlik hareketin yarım setlik fazlası için yapı bozulmaz.
+            final low = lastWhere((p) => mains(p, g) && full(p) && (p.sets > 1 || picks.length > 3));
+            if (low == null || over(g) < 1) break;
+            if (over(g) < low.sets) {
+              low.sets--;
+            } else if (!replace(low)) {
+              picks.length > 3 ? dropPick(low) : low.sets--;
+            }
+          }
+          eased.add(g);
         }
       }
     }
@@ -950,6 +1033,7 @@ class V2JourneyEngine implements JourneyEngine {
     final lowEnergy = today.energy == Energy.low;
     final infos = <ItemInfo>[];
     final extraSet = <_Pick>{};
+    final returning = <String>{}; // uzun aradan sonra yalnız bu grupların hareketleri hafif
     final shared = <_Pick, Dose>{};
     var slotNo = 0;
     for (final p in picks) {
@@ -971,7 +1055,9 @@ class V2JourneyEngine implements JourneyEngine {
       }
 
       final lighten = canLighten(p.base, st);
-      if (mine && ((st.regress && !lighten) || rec.levelShift < 0)) {
+      final back = backOf(p.base);
+      if (rec.gapDays == 0 && back.gap > 0 && isWorkRole(p.slot.role.name)) returning.addAll(mainGroups(p.base));
+      if (mine && ((st.regress && !lighten) || back.shift < 0)) {
         final ez = easierOf(p.base);
         if (ez != null) {
           e = ez;
@@ -984,7 +1070,7 @@ class V2JourneyEngine implements JourneyEngine {
         if (up != null) {
           e = up;
           change = 1;
-        } else if (!isWeighted(p.base) && phaseIdx > 0 && compoundRole.contains(p.slot.role) && p.sets < 4) {
+        } else if (!isWeighted(p.base) && phaseIdx > 0 && compoundRole.contains(p.slot.role) && p.sets < 4 && roomFor(p.base, 1)) {
           extraSet.add(p);
         }
       }
@@ -1003,11 +1089,11 @@ class V2JourneyEngine implements JourneyEngine {
         if (change != 0) d = d.copyWith(target: d.lo); // K-26: yeni basamak aralığın altından
         // Ağır geldiği için inen, daha kolayında en baştan değil aralığın ortasından sürer.
         final lighter = canLighten(e, x) && lighterLoad(e, x, u.dumbbells) != null;
-        if ((mine || !identical(x, st)) && x.regress && !x.discomfort && !cap.conservative && rec.levelShift == 0 && (change < 0 || lighter)) {
+        if ((mine || !identical(x, st)) && x.regress && !x.discomfort && !cap.conservative && back.shift == 0 && (change < 0 || lighter)) {
           d = d.copyWith(target: (d.lo + d.hi) ~/ 2);
         }
         if (rec.deload) d = d.copyWith(target: d.lo);
-        final amount = rec.volumeFactor < 1 ? math.max(1, (d.target * rec.volumeFactor).round()) : d.target;
+        final amount = back.factor < 1 ? math.max(1, (d.target * back.factor).round()) : d.target;
         return Dose(sets: d.sets, lo: d.lo, hi: d.hi, target: amount, timed: d.timed, rest: d.rest, style: d.style);
       }
 
@@ -1108,6 +1194,8 @@ class V2JourneyEngine implements JourneyEngine {
     if (cap.conservative) notes.add(const JourneyNote('v2.note.conservative'));
     if (rec.deload) notes.add(JourneyNote(rec.adaptiveDeload ? 'v2.note.adaptiveDeload' : 'v2.note.deload'));
     if (rec.gapDays > 0) notes.add(JourneyNote('v2.note.comeback', ['${rec.gapDays}']));
+    if (returning.isNotEmpty) notes.add(JourneyNote('v2.note.comebackMoves', [for (final g in volumeGroups) if (returning.contains(g)) g]));
+    if (eased.isNotEmpty) notes.add(JourneyNote('v2.note.otherWork', [for (final g in volumeGroups) if (eased.contains(g)) g]));
     if (lowEnergy) notes.add(const JourneyNote('v2.note.lowEnergy'));
     // Bugün planlanan hedef bloğundan hiçbir hareket sığmadıysa söylenir (kısmi kesme bütçedir).
     for (final (g, days) in [(g2, g2Days), (g3, g3Days)]) {
@@ -1122,7 +1210,7 @@ class V2JourneyEngine implements JourneyEngine {
       final weekGroups = {for (var d = 0; d < perWeek; d++) ...dayGroups(dayTypeAt(tpl, week, d))};
       // Diğer günler de payını ekleyecek: bugünün eklemesi o günler için de varsayılır.
       double projected(String g) => (others[g] ?? 0) + (tv[g] ?? 0) + math.max(0, (tv[g] ?? 0) - (today0[g] ?? 0)) * (serve[g] ?? 0);
-      final low = [for (final g in volumeGroups) if (majorGroups.contains(g) && weekGroups.contains(g) && projected(g) < tg(g).min * 0.75) g];
+      final low = [for (final g in volumeGroups) if (majorGroups.contains(g) && weekGroups.contains(g) && math.max(projected(g), real(g) + (tv[g] ?? 0)) < tg(g).min * 0.75) g];
       // Kullanıcının yapabileceği bir şey yoksa not gösterilmez: profildeki süre
       // zaten en uzun seçenekteyse yalnız gün eklemesi önerilir; gün de en
       // fazlaysa not hiç çıkmaz (eylemsiz uyarı kafa karıştırır).
@@ -1206,6 +1294,11 @@ class V2JourneyEngine implements JourneyEngine {
       final perWeek = _perWeek(u);
       weekVol.addAll(_weekEstimate(u, h, index, perWeek, now ?? DateTime.now()).$1);
       volumeOf([for (final o in mainOthers) (o.exercise, o.sets, s.infoFor(o.exercise.id)?.role ?? role.name)]).forEach((g, x) => weekVol[g] = (weekVol[g] ?? 0) + x);
+      // Plan dışında da çalışılan grupta son 7 günün gerçek setleri (K-54).
+      final today = volumeOf([for (final o in mainOthers) (o.exercise, o.sets, s.infoFor(o.exercise.id)?.role ?? role.name)]);
+      for (final g in pr.other?.extra.keys ?? const <String>[]) {
+        weekVol[g] = math.max(weekVol[g] ?? 0, pr.other!.week[g]! + (today[g] ?? 0));
+      }
     }
     final light = it.block != BlockKind.main || role == Role.mobility || role == Role.flexibility;
     final out = <SwapOption>[];

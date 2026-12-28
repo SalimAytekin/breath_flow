@@ -74,6 +74,10 @@ class JourneyHistory {
   /// Uygunluk taraması sonucu (yoksa sorulmamış).
   final String? screening;
 
+  /// Diğer akışlarda gerçekten yapılan kuvvet çalışması ara hesabına ve haftalık yüke girsin mi
+  /// (K-54). Kapalıyken [elsewhere] yalnız kendi hareketinin hedefini ve ağırlığını etkiler.
+  final bool sharedLoad;
+
   /// V1'in saklanan yoğunluk adımı; yoksa oturum zorluklarından hesaplanır.
   final int? v1IntensityStep;
 
@@ -82,6 +86,7 @@ class JourneyHistory {
     this.log = const [],
     this.prefs = const ExercisePrefs(),
     this.elsewhere = const {},
+    this.sharedLoad = false,
     this.checkpoints = const [],
     this.startedAt,
     this.screening,
@@ -98,6 +103,7 @@ class JourneyHistory {
         log: log ?? this.log,
         prefs: prefs ?? this.prefs,
         elsewhere: elsewhere,
+        sharedLoad: sharedLoad,
         checkpoints: checkpoints ?? this.checkpoints,
         startedAt: startedAt,
         screening: screening ?? this.screening,

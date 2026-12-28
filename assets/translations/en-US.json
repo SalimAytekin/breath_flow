@@ -3052,6 +3052,8 @@
         "deload": "Recovery week: a bit lighter, same exercises.",
         "adaptiveDeload": "Recent sessions felt hard, so we eased the load this week.",
         "comeback": "You took a {}-day break; this session is lighter so you can ease back in.",
+        "comebackMoves": "Moves you haven't done for a while are lighter today: {}.",
+        "otherWork": "You did extra work in the last 7 days, so today has less for: {}.",
         "lowEnergy": "Low energy: fewer sets and a shorter session. It won't affect your progress.",
         "slotSkipped": "No suitable option for {} exercise(s), so we didn't force one in.",
         "goalsTrimmed": "Time didn't fit this goal today: {}. It's on your other days this week.",

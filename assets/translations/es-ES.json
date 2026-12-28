@@ -3039,6 +3039,8 @@
         "deload": "Semana de recuperación: algo más ligera, los mismos ejercicios.",
         "adaptiveDeload": "Las últimas sesiones te costaron, así que esta semana hemos bajado la carga.",
         "comeback": "Has descansado {} días; esta sesión es más ligera para que vuelvas poco a poco.",
+        "comebackMoves": "Los ejercicios que llevas tiempo sin hacer son hoy más suaves: {}.",
+        "otherWork": "En los últimos 7 días has entrenado por tu cuenta. Hoy hay menos para: {}.",
         "lowEnergy": "Poca energía: menos series y una sesión más corta. No afecta a tu progreso.",
         "slotSkipped": "No había una opción adecuada para {} ejercicio(s), así que no hemos forzado ninguno.",
         "goalsTrimmed": "Hoy no hubo tiempo para este objetivo: {}. Lo trabajarás otros días de esta semana.",

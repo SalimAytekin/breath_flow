@@ -1,6 +1,8 @@
 /// Ara verme, uyarlanabilir toparlanma ve kontrol testi kapısı (plan §4.10; K-28–K-31).
 library;
 
+import 'dart:math' as math;
+
 import '../../../../core/calendar.dart';
 import '../checkpoint.dart';
 import 'capacity.dart';
@@ -24,33 +26,41 @@ class RecoveryState {
   const RecoveryState({this.weekOffset = 0, this.volumeFactor = 1, this.levelShift = 0, this.deload = false, this.adaptiveDeload = false, this.gapDays = 0});
 }
 
-/// [index] bu seansın yolculuk sırası, [perWeek] haftalık seans sayısı.
-RecoveryState recoveryFor({
-  required JourneyHistory h,
-  required DateTime now,
-  required int index,
-  required int perWeek,
-  required Capacity cap,
-  required int Function(int week) phaseIndexAt,
-}) {
-  // ── Ara olayları (seanslar arası ve son seans → bugün)
-  final dates = [for (final s in h.sessions) s.at, now];
+/// Ara sonrası: faz takviminde geri gidilen hafta, tekrar/süre çarpanı, basamak kayması ve
+/// sürmekte olan etkinin kaynağı olan ara (gün; 0: etki yok).
+typedef Comeback = ({int offset, double factor, int shift, int gap});
+
+/// Ara olayları (seanslar arası ve son seans → bugün). [between]: başka akışlarda çalışılan
+/// günler, eskiden yeniye (K-54). Yalnız iki seansın arasını böler: hafifletmeyi hiç artırmaz.
+Comeback comebackOf(List<SessionOutcome> sessions, DateTime now, [List<DateTime> between = const []]) {
+  int back(int g) => g >= ClinicalRules.gapLong ? 2 : (g >= ClinicalRules.gapMedium ? 1 : 0);
+  final own = [for (final s in sessions) s.at, now];
   var offset = 0;
   var lastGap = 0;
-  var lastGapAt = -1; // aradan sonraki ilk seansın sırası
-  for (var i = 1; i < dates.length; i++) {
-    final g = daysBetween(dates[i - 1], dates[i]);
-    if (g >= ClinicalRules.gapLong) {
-      offset += 2;
-    } else if (g >= ClinicalRules.gapMedium) {
-      offset += 1;
+  var k = 99; // aradan sonra yapılan seans sayısı
+  var n = 0;
+  for (var i = 1; i < own.length; i++) {
+    final from = own[i - 1], to = own[i];
+    while (n < between.length && daysBetween(from, between[n]) <= 0) {
+      n++;
     }
-    if (g >= ClinicalRules.gapShort) {
-      lastGap = g;
-      lastGapAt = i; // i. seans (0'dan) aradan sonraki ilk seanstır
+    final stops = <DateTime>[];
+    for (; n < between.length && daysBetween(between[n], to) > 0; n++) {
+      stops.add(between[n]);
     }
+    var at = from, parts = 0;
+    for (final d in [...stops, to]) {
+      final g = daysBetween(at, d);
+      at = d;
+      parts += back(g);
+      k++;
+      if (g >= ClinicalRules.gapShort) {
+        lastGap = g;
+        k = 0; // [d] aradan sonraki ilk seanstır
+      }
+    }
+    offset += math.min(parts, back(daysBetween(from, to)));
   }
-  final k = lastGapAt < 0 ? 99 : (h.sessions.length + 1) - lastGapAt - 1; // aradan sonra yapılan seans sayısı
   var factor = 1.0;
   var shift = 0;
   if (lastGap >= ClinicalRules.gapLong) {
@@ -62,6 +72,26 @@ RecoveryState recoveryFor({
   } else if (lastGap >= ClinicalRules.gapShort) {
     factor = k < 2 ? 0.8 : 1.0;
   }
+  if (between.isNotEmpty) {
+    final alone = comebackOf(sessions, now);
+    factor = math.max(factor, alone.factor);
+    shift = math.max(shift, alone.shift);
+  }
+  return (offset: offset, factor: factor, shift: shift, gap: factor < 1 ? lastGap : 0);
+}
+
+/// [index] bu seansın yolculuk sırası, [perWeek] haftalık seans sayısı. [between]: bkz. [comebackOf].
+RecoveryState recoveryFor({
+  required JourneyHistory h,
+  required DateTime now,
+  required int index,
+  required int perWeek,
+  required Capacity cap,
+  required int Function(int week) phaseIndexAt,
+  List<DateTime> between = const [],
+}) {
+  final gaps = comebackOf(h.sessions, now, between);
+  var offset = gaps.offset;
 
   // ── Kontrol testinde gerileme: faz 2 hafta uzar (K-28)
   if (h.checkpoints.length >= 2) {
@@ -100,10 +130,10 @@ RecoveryState recoveryFor({
   }
   return RecoveryState(
     weekOffset: offset,
-    volumeFactor: factor,
-    levelShift: shift,
+    volumeFactor: gaps.factor,
+    levelShift: gaps.shift,
     deload: planned || adaptive,
     adaptiveDeload: adaptive && !planned,
-    gapDays: factor < 1 ? lastGap : 0,
+    gapDays: gaps.gap,
   );
 }

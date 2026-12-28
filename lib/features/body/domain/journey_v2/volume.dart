@@ -88,6 +88,9 @@ Map<String, double> setShare(Exercise e) {
   return out;
 }
 
+/// Hareketin asıl çalıştırdığı gruplar.
+Set<String> mainGroups(Exercise e) => {for (final x in setShare(e).entries) if (x.value == 1) x.key};
+
 /// Çalışma rolü mü (ısınma/soğuma blokları zaten dışarıda; ana bloktaki mobilite,
 /// esneme, kondisyon ve beceri yuvaları da sayılmaz).
 bool isWorkRole(String role) => role == Role.primary.name || role == Role.secondary.name || role == Role.accessory.name || role == Role.core.name;

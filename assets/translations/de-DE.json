@@ -3039,6 +3039,8 @@
         "deload": "Erholungswoche: etwas leichter, gleiche Übungen.",
         "adaptiveDeload": "Die letzten Einheiten waren anstrengend, deshalb haben wir die Belastung diese Woche gesenkt.",
         "comeback": "Du hattest {} Tage Pause; diese Einheit ist leichter, damit du gut zurückfindest.",
+        "comebackMoves": "Übungen, die du länger nicht gemacht hast, sind heute leichter: {}.",
+        "otherWork": "Du hast in den letzten 7 Tagen zusätzlich trainiert. Deshalb gibt es heute weniger für: {}.",
         "lowEnergy": "Wenig Energie: weniger Sätze und eine kürzere Einheit. Dein Fortschritt leidet nicht darunter.",
         "slotSkipped": "Für {} Übung(en) gab es keine passende Option, deshalb haben wir nichts erzwungen.",
         "goalsTrimmed": "Dieses Ziel passte heute zeitlich nicht: {}. Es kommt an deinen anderen Tagen dieser Woche dran.",

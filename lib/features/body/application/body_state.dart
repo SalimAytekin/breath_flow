@@ -1085,6 +1085,7 @@ class BodyProgress extends ChangeNotifier {
       log: [for (final l in exerciseLog) if (!l.offPlan && inJourney(l.at)) shift == 0 ? l : l.copyWith(index: (l.index + shift).clamp(0, 1 << 20))],
       prefs: exercisePrefs,
       elsewhere: _elsewhere(),
+      sharedLoad: SharedLoad.on,
       checkpoints: journeyCheckpoints,
       startedAt: journeyAt,
       screening: screening,
