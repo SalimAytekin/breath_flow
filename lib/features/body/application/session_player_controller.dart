@@ -36,7 +36,7 @@ class SessionPlayerController extends ChangeNotifier {
 
   /// Seans ağırlıklı hareketle başlıyorsa ya da ağırlıklı harekete geçildiyse: ağırlığı alıp seçmeye zaman.
   static const loadReadySeconds = 15;
-  static const sideSwitchSeconds = 5;
+  static const sideSwitchSeconds = SessionBuilder.sideSwitchSeconds;
 
   final List<BuiltItem> items;
   final Map<String, Exercise> library;

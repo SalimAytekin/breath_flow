@@ -91,7 +91,9 @@ void main() {
     });
 
     test('ek kuvvet çalışması yoksa anahtar hiçbir şeyi değiştirmez', () {
-      final none = [log('plank', 3, source: PerfSource.unverified), log('jumping_jack', 3), log('cat_cow', 2)];
+      final none = [log('plank', 3, source: PerfSource.unverified), log('jumping_jack', 3), log('cat_cow', 2),
+        // Kısa molaların hareketleri
+        for (final id in ['hip_circles', 'standing_pelvic_tilt', 'hip_hinge_drill', 'standing_quad_stretch', 'chin_tuck', 'wrist_mobility', 'arm_circles', 'seated_forward_fold']) log(id, 2, sets: 1)];
       for (final last in [2, 9, 16, 30]) {
         expect(text(next(history(last, off: none))), text(next(history(last, off: none, shared: false))), reason: '$last gün');
       }
@@ -154,8 +156,11 @@ void main() {
   group('haftalık yük', () {
     double chestMax() => volumeTarget('chest', eng.capacityOf(user, JourneyHistory.empty).tier, 0, 1).max;
 
+    /// Bugün göğüs çalışan bir gün: 30 dakikada bu gün göğse yer kalmayabilir.
+    final long = user.copyMinutes(45);
+
     /// Aynı günün planı, ek göğüs çalışmasıyla ve onsuz.
-    (JourneySession, JourneySession) both(List<ExerciseLog> off) => (next(history(2, off: off, shared: false)), next(history(2, off: off)));
+    (JourneySession, JourneySession) both(List<ExerciseLog> off) => (next(history(2, off: off, shared: false), long), next(history(2, off: off), long));
     double done(JourneyHistory h, String g) {
       var n = 0.0;
       for (final l in [...h.log, ...h.elsewhere.values.expand((x) => x)]) {

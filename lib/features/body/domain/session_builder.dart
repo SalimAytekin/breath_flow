@@ -72,6 +72,9 @@ class BuildContextData {
 
 class SessionBuilder {
   static const int transitionSeconds = 5;
+
+  /// Tarafı değiştirmek için oynatıcının verdiği süre: iki tarafı ayrı ayrı yapılan her sette bir.
+  static const int sideSwitchSeconds = 5;
   final Map<String, Exercise> exercises;
 
   const SessionBuilder(this.exercises);
@@ -81,6 +84,7 @@ class SessionBuilder {
     for (var i = 0; i < items.length; i++) {
       final it = items[i];
       total += it.sets * it.dosage.workSeconds;
+      if (it.dosage.perSide && !it.exercise.alternates) total += it.sets * sideSwitchSeconds;
       total += (it.sets - 1) * it.restSeconds;
       if (i < items.length - 1) total += it.restSeconds + transitionSeconds;
     }
