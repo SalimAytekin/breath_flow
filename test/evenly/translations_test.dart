@@ -70,7 +70,9 @@ Set<String> _usedKeys() {
     'ev.make.area.': StretchArea.values.map((e) => e.name).toList(),
     'ev.make.support.': HomeSupport.values.map((e) => e.name).toList(),
     for (final g in const ['use', 'useSub']) 'ev.make.$g.': GearUse.values.map((e) => e.name).toList(),
-    for (final g in const ['name', 'why', 'accept', 'note']) 'ev.make.part.$g.': const ['triceps', 'biceps', 'hamstrings', 'shoulders'],
+    for (final g in const ['name', 'why', 'accept', 'note'])
+      'ev.make.part.$g.': ['triceps', 'biceps', 'hamstrings', 'shoulders', if (g == 'why') 'tricepsPress', if (g == 'accept') 'pushUp'],
+    'ev.plan.need.': const ['chair', 'door', 'wall', 'floor', 'towel'],
     'ev.make.none.': MakerReason.values.map((e) => e.name).toList(),
     // Bacak yoksa seans hiç kurulmaz; eksik not yalnız itiş ve çekiş içindir.
     'ev.make.missing.': [BodyPart.push.name, BodyPart.pull.name],

@@ -71,6 +71,9 @@ class BodyProfile extends ChangeNotifier {
   /// Evde var dediği destekler (havlu, kaymayan masa, bant bağlantısı); söylenmeyen varsayılmaz.
   Set<HomeSupport> supports = const {};
 
+  /// Sorulup "yok" denen destekler. İki listede de olmayan destek henüz bilinmiyor.
+  Set<HomeSupport> noSupports = const {};
+
   /// Önizlemede seçilen, henüz yapılmamış ağırlıklar (hareket kimliği → seçim).
   Map<String, PlannedLoad> plannedLoads = const {};
 
@@ -131,7 +134,7 @@ class BodyProfile extends ChangeNotifier {
   }
 
   BuildContextData buildContext({int intensityStep = 0}) =>
-      BuildContextData(preferences: preferences, equipment: equipment, intensityStep: intensityStep);
+      BuildContextData(preferences: preferences, equipment: equipment, intensityStep: intensityStep, noTowel: noSupports.contains(HomeSupport.towel));
 
   Future<void> _load() async {
     String? raw;
@@ -194,6 +197,7 @@ class BodyProfile extends ChangeNotifier {
     dumbbellCount = j['dumbbellCount'] == 1 || j['dumbbellCount'] == 2 ? j['dumbbellCount'] as int : null;
     dumbbellRange = DumbbellRange.fromJson(j['dumbbellRange']);
     supports = {if (j['supports'] case final List l) ...l.map(HomeSupport.parse).nonNulls};
+    noSupports = {if (j['noSupports'] case final List l) ...l.map(HomeSupport.parse).nonNulls};
     final loads = j['loads'];
     plannedLoads = {
       if (loads is Map)
@@ -233,8 +237,10 @@ class BodyProfile extends ChangeNotifier {
     await save();
   }
 
-  Future<void> setSupports(Set<HomeSupport> v) async {
+  /// [asked]: bu cevapta sorulanlar; işaretlenmeyen "yok" sayılır, sorulmayanın bilgisi değişmez.
+  Future<void> setSupports(Set<HomeSupport> v, {Set<HomeSupport> asked = const {}}) async {
     supports = {...v};
+    noSupports = {...noSupports, ...asked}.difference(v);
     await save();
   }
 
@@ -292,6 +298,7 @@ class BodyProfile extends ChangeNotifier {
         if (dumbbellCount != null) 'dumbbellCount': dumbbellCount,
         if (dumbbellRange != null) 'dumbbellRange': dumbbellRange!.toJson(),
         if (supports.isNotEmpty) 'supports': [for (final s in supports) s.name],
+        if (noSupports.isNotEmpty) 'noSupports': [for (final s in noSupports) s.name],
         if (plannedLoads.isNotEmpty) 'loads': {for (final e in plannedLoads.entries) e.key: e.value.toJson()},
         if (startTrials.isNotEmpty) 'trials': {for (final e in startTrials.entries) e.key: e.value.toJson()},
         'preferences': preferences.map((e) => e.name).toList(),

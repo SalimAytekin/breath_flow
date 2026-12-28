@@ -174,7 +174,7 @@ class BodyProgramStrip extends StatelessWidget {
   static TextStyle get _name => GlassType.strong(17).copyWith(height: 1.25);
 
   static String _meta(BuildContext context, Program p, int done) => [
-    minutesLabel(buildFor(context, p, done.clamp(0, p.totalSessions - 1)).totalMinutes),
+    programMinutesLabel(context, p),
     if (p.isPlan) 'ev.unit.weeks'.tr(args: ['${p.weeks}']),
     levelLabel(p.level),
   ].join(' · ');

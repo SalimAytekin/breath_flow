@@ -18,6 +18,7 @@ import '../data/body_content.dart';
 import '../domain/exercise_goal.dart';
 import '../domain/home_weights.dart' show freshPlan;
 import '../domain/body_models.dart';
+import '../domain/body_regions.dart' show HomeSupport, SupportRules;
 import '../domain/coach_messages.dart';
 import '../domain/energy.dart';
 import '../domain/journey.dart';
@@ -106,6 +107,7 @@ JourneyUser journeyUserOf(BodyProfile p) => JourneyUser(
       preferences: p.preferences,
       weightKg: p.weightKg,
       targetWeightKg: p.targetWeightKg,
+      noTowel: p.noSupports.contains(HomeSupport.towel),
     );
 
 final _v2Engines = Expando<(int, V2JourneyEngine)>();
@@ -225,6 +227,36 @@ void openJourneySession(BuildContext context) =>
 void openSession(BuildContext context, Program p, int index) =>
     Navigator.of(context).push(EvPageRoute(builder: (_) => SessionPreviewScreen(program: p, sessionIndex: index)));
 
+/// Programın içinde bulunulan haftadaki farklı seansları, önizlemenin kurduğu hâliyle.
+List<BuiltSession> programWeek(BuildContext context, Program p) {
+  if (!p.isPlan) return [buildFor(context, p, 0)];
+  final next = context.read<BodyProgress>().completedFor(p.id).clamp(0, p.totalSessions - 1);
+  final from = next ~/ p.sessionsPerWeek * p.sessionsPerWeek;
+  return [for (var i = 0; i < p.sessions.length; i++) buildFor(context, p, (from + i).clamp(0, p.totalSessions - 1))];
+}
+
+/// "10-12 dk": haftanın en kısa ve en uzun seansı; aynıysa tek sayı.
+String programMinutesLabel(BuildContext context, Program p) {
+  final all = [for (final s in programWeek(context, p)) s.totalMinutes]..sort();
+  return all.first == all.last ? minutesLabel(all.first) : 'ev.unit.min'.tr(args: ['${all.first}-${all.last}']);
+}
+
+/// Alet listesinde görünmeyen gerçek ihtiyaçlar: sandalye, kapı kasası, duvar, yer. Yerine gelen
+/// hareket havlu istiyorsa o da yazılır.
+List<String> programNeeds(BuildContext context, Program p) {
+  final all = context.read<BodyContent>().exercises;
+  final asked = [for (final s in p.sessions) for (final i in [...s.warmup, ...s.main, ...s.cooldown]) all[i.exerciseId]].nonNulls;
+  final now = [for (final s in programWeek(context, p)) for (final i in s.items) i.exercise];
+  bool wall(Exercise e) => e.id != 'doorway_chest_stretch' && (e.equipment.contains(Equipment.wall) || e.id == 'hip_circles' || e.id == 'standing_bird_dog');
+  return [
+    if (asked.any((e) => e.equipment.contains(Equipment.chair) || SupportRules.needsSeat(e))) 'chair',
+    if (asked.any((e) => e.id == 'doorway_chest_stretch')) 'door',
+    if (asked.any(wall)) 'wall',
+    if (asked.any((e) => e.position == Position.floor)) 'floor',
+    if (now.any((e) => SupportRules.supportOf(e) == HomeSupport.towel)) 'towel',
+  ].map((k) => 'ev.plan.need.$k'.tr()).toList();
+}
+
 void openProgram(BuildContext context, Program p) =>
     Navigator.of(context).push(EvPageRoute(builder: (_) => ProgramDetailScreen(program: p)));
 
@@ -245,18 +277,16 @@ class ProgramCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final lang = evLang(context);
-    final progress = context.watch<BodyProgress>();
-    final done = progress.completedFor(program.id);
-    final minutes = buildFor(context, program, done.clamp(0, program.totalSessions - 1)).totalMinutes;
+    final done = context.watch<BodyProgress>().completedFor(program.id);
     final premium = context.watch<EvenlyAccess>().isPremium;
     final mainGoal = program.goals.isEmpty ? Goal.posture : program.goals.first;
     final name = program.name.of(lang);
     final meta = [
-      minutesLabel(minutes),
+      programMinutesLabel(context, program),
       if (program.isPlan) 'ev.unit.weeks'.tr(args: ['${program.weeks}']),
       levelLabel(program.level),
     ].join(' · ');
-    final tried = context.watch<BodyProgress>().completedFor(program.id) > 0;
+    final tried = done > 0;
     // Premium program: ilk seans ücretsiz olduğu için denenmeden etiket yok
     // (yeni kullanıcıyı ürkütmesin); ilk seans yapıldıktan sonra kilit görünür.
     final Widget? tag = program.premium && !premium

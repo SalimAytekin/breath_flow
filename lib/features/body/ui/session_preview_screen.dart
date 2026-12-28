@@ -29,6 +29,8 @@ import 'body_labels.dart';
 import 'custom_session_widgets.dart';
 import 'load_sheet.dart';
 import 'make_session_data.dart';
+import 'make_session_widgets.dart' show MakeNotice;
+import '../data/body_content.dart' show loadedGear;
 import '../domain/journey_v2/clinical_rules.dart';
 import '../domain/journey_v2/engine.dart';
 import '../domain/journey_v2/readiness.dart';
@@ -217,15 +219,36 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
     );
   }
 
+  /// Havlu hareketin parçasıysa baştan yazılır; evde olduğu varsayılmaz. "Yok" cevabı saklanır ve geri alınabilir.
+  List<Widget> _towelNote(BuiltSession s, String lang) {
+    final profile = context.watch<BodyProfile>(), home = profile.supports;
+    final moves = {for (final i in s.items) if (SupportRules.supportOf(i.exercise) == HomeSupport.towel) i.exercise.name.of(lang)};
+    final denied = profile.noSupports.contains(HomeSupport.towel);
+    if (denied ? profile.equipment.any(loadedGear.contains) : moves.isEmpty) return const [];
+    return [
+      const SizedBox(height: 14),
+      MakeNotice(
+        denied ? 'ev.journey.towel.without'.tr() : 'ev.journey.towel.needs'.tr(args: [moves.join(', ')]),
+        warn: false,
+        actions: [
+          if (denied)
+            ('ev.journey.towel.have'.tr(), () => profile.setSupports({...home, HomeSupport.towel}))
+          else if (!home.contains(HomeSupport.towel))
+            ('ev.journey.towel.none'.tr(), () => profile.setSupports(home, asked: const {HomeSupport.towel})),
+        ],
+      ),
+    ];
+  }
+
   /// Seçilen seansta söylenmesi gerekenler: ne lazım, neden kısa, ne eksik kaldı.
-  List<Widget> _madeNotes(MadeSession m, BuiltSession s, String lang) {
+  List<Widget> _madeNotes(SessionMaker maker, MadeSession m, BuiltSession s, String lang) {
     final needs = needsOfSession(s, m.request), minutes = minutesLabel(m.request.minutes);
     return [
       const SizedBox(height: 14),
       if (needs.isNotEmpty) SessionNote('ev.make.needs'.tr(args: [needs.join(', ')]), icon: Icons.fitness_center_rounded),
       for (final n in m.notes)
         SessionNote(switch (n.kind) {
-          MakerNoteKind.short => 'ev.make.note.short'.tr(args: [minutes]),
+          MakerNoteKind.short => onlyFit(maker) ? 'ev.make.single.why'.tr() : 'ev.make.note.short'.tr(args: [minutes]),
           MakerNoteKind.enough => 'ev.make.note.enough'.tr(args: [minutes]),
           MakerNoteKind.week => 'ev.make.note.week'.tr(args: [minutes]),
           MakerNoteKind.rearDelts => 'ev.make.note.rearDelts'.tr(),
@@ -403,7 +426,8 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                     color: GlassColors.amber,
                   ),
                 ],
-                if (made != null && open) ..._madeNotes(made, s, lang),
+                if (made != null && open) ..._madeNotes(maker!, made, s, lang),
+                if (journey && open) ..._towelNote(s, lang),
                 if (open && made == null) ...[
                   const SizedBox(height: 18),
                   IntrinsicHeight(

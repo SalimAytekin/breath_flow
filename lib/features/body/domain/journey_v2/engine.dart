@@ -33,6 +33,9 @@ class JourneyUser {
   final double? weightKg;
   final double? targetWeightKg;
 
+  /// Bkz. [BuildContextData.noTowel].
+  final bool noTowel;
+
   const JourneyUser({
     required this.goals,
     required this.experience,
@@ -44,10 +47,11 @@ class JourneyUser {
     this.preferences = const {},
     this.weightKg,
     this.targetWeightKg,
+    this.noTowel = false,
   });
 
   Goal get primary => goals.isEmpty ? Goal.posture : goals.first;
-  BuildContextData context([int step = 0]) => BuildContextData(preferences: preferences, equipment: equipment, intensityStep: step);
+  BuildContextData context([int step = 0]) => BuildContextData(preferences: preferences, equipment: equipment, intensityStep: step, noTowel: noTowel);
 }
 
 /// Tamamlanmış bir yolculuk seansının özeti.

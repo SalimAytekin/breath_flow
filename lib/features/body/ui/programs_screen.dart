@@ -163,11 +163,10 @@ class _ProgramRow extends StatelessWidget {
     final premium = context.watch<EvenlyAccess>().isPremium;
     final progress = context.watch<BodyProgress>();
     final done = progress.completedFor(p.id);
-    final minutes = buildFor(context, p, done.clamp(0, p.totalSessions - 1)).totalMinutes;
     final slot = EvenlyAssets.program(p.id);
     final name = title ?? p.name.of(lang);
     final meta = [
-      minutesLabel(minutes),
+      programMinutesLabel(context, p),
       if (p.isPlan) 'ev.unit.weeks'.tr(args: ['${p.weeks}']),
       if (p.isPlan) 'ev.plan.perWeekN'.tr(args: ['${p.sessionsPerWeek}']),
       levelLabel(p.level),

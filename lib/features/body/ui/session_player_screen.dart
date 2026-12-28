@@ -169,7 +169,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     final ctx = context.read<BodyProfile>().buildContext();
     final r = SessionBuilder(_c.library).resolve(
       e,
-      BuildContextData(preferences: ctx.preferences, equipment: {...ctx.equipment, Equipment.chair, ..._c.item.exercise.equipment}),
+      BuildContextData(preferences: ctx.preferences, equipment: {...ctx.equipment, Equipment.chair, ..._c.item.exercise.equipment}, noTowel: ctx.noTowel),
     );
     return r == null || r.level > _c.item.exercise.level ? null : r;
   }

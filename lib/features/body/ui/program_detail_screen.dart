@@ -34,6 +34,7 @@ class ProgramDetailScreen extends StatelessWidget {
     // Esneme, eklem ve nefes hareketlerinin dozu artmaz.
     final grows = first.block(BlockKind.main).any((it) => !isGuided(it.exercise));
     final locked = !premium && !p.isSessionFree(doneSessions: done);
+    final needs = programNeeds(context, p);
     final gear = context.read<BodyContent>().gearFor(p).toList()..sort((a, b) => a.index.compareTo(b.index));
     final owned = context.watch<BodyProfile>().equipment;
     final missing = gear.where((g) => !owned.contains(g)).toList();
@@ -74,7 +75,7 @@ class ProgramDetailScreen extends StatelessWidget {
           final facts = [
             if (p.isPlan) 'ev.unit.weeks'.tr(args: ['${p.weeks}']),
             if (p.isPlan) 'ev.plan.perWeekN'.tr(args: ['${p.sessionsPerWeek}']),
-            minutesLabel(first.totalMinutes),
+            programMinutesLabel(context, p),
             levelLabel(p.level),
           ];
           return ListView(
@@ -120,6 +121,7 @@ class ProgramDetailScreen extends StatelessWidget {
                         icon: Icons.fitness_center_rounded,
                         color: missing.isEmpty ? GlassColors.mintText : GlassColors.amber,
                       ),
+                    if (needs.isNotEmpty) SessionNote('ev.plan.needs'.tr(args: [needs.join(', ')]), icon: Icons.home_outlined),
                     if (first.adaptedCount > 0 || first.removedCount > 0)
                       SessionNote(
                         [
@@ -129,7 +131,10 @@ class ProgramDetailScreen extends StatelessWidget {
                         icon: Icons.tune_rounded,
                       ),
                     const SizedBox(height: 26),
-                    Text(p.isPlan ? 'ev.plan.nextSession'.tr(args: ['${next + 1}']) : 'ev.plan.content'.tr(), style: GlassType.soft),
+                    Text(
+                      p.isPlan ? '${'ev.plan.nextSession'.tr(args: ['${next + 1}'])} · ${minutesLabel(first.totalMinutes)}' : 'ev.plan.content'.tr(),
+                      style: GlassType.soft,
+                    ),
                     Semantics(header: true, child: Text(first.title.of(lang), style: GlassType.section)),
                     for (final k in BlockKind.values)
                       if (first.block(k).isNotEmpty) ...[

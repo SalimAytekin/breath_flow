@@ -1392,7 +1392,15 @@
       "movesN": "{} Übungen",
       "nextUp": "Dein nächstes Training",
       "keepsWeek": "Du machst in Woche {} weiter; deine Ergebnisse und Gewichte bleiben erhalten.",
-      "restarts": "Dein Hauptziel hat sich geändert: Deine Reise beginnt wieder in Woche 1. Dein Verlauf bleibt erhalten."
+      "restarts": "Dein Hauptziel hat sich geändert: Deine Reise beginnt wieder in Woche 1. Dein Verlauf bleibt erhalten.",
+      "needs": "Das brauchst du zu Hause: {}",
+      "need": {
+        "chair": "einen Stuhl",
+        "door": "einen Türrahmen",
+        "wall": "eine Wand oder einen festen Halt",
+        "floor": "Platz zum Hinlegen",
+        "towel": "ein Handtuch"
+      }
     },
     "pref": {
       "noJumping": "Keine Sprünge",
@@ -1631,7 +1639,7 @@
         "calves": "Waden entfernen"
       },
       "none": {
-        "tool": "{}: keine passende Übung mit dem gewählten Gerät.",
+        "tool": "Zu deinem aktuellen Niveau und deiner Ausrüstung passt keine Übung.",
         "gear": "{}: keine passende Übung mit dieser Ausrüstung.",
         "level": "{}: keine passende Übung für dein heutiges Niveau.",
         "settings": "{}: keine Übung passt zu deinen Vorlieben und Schmerzmeldungen."
@@ -1666,16 +1674,18 @@
           "shoulders": "Oberer Rücken und hintere Schultern"
         },
         "why": {
-          "triceps": "{} fordert auch den Trizeps, ist aber keine direkte Trizepsübung.",
-          "biceps": "{} fordert auch den Bizeps, ist aber keine direkte Bizepsübung.",
+          "triceps": "{} trainiert deine Brust. Der Trizeps hilft bei der Bewegung mit.",
+          "biceps": "{} trainiert deinen Rücken. Der Bizeps hilft bei der Bewegung mit.",
           "hamstrings": "Mit {} lernst du, dich aus der Hüfte zu beugen. Als Muskelaufbau für die hinteren Oberschenkel zählt das nicht.",
-          "shoulders": "{} trainiert den oberen Rücken und die hinteren Schultern zusammen. Beide Regionen sind damit nicht voll abgedeckt."
+          "shoulders": "Mit dieser Auswahl können wir eine kurze Einheit für den oberen Rücken und die hintere Schulter zusammenstellen.",
+          "tricepsPress": "{} trainiert deine Schultern. Der Trizeps hilft bei der Bewegung mit."
         },
         "accept": {
-          "triceps": "Trizeps hilft mit",
-          "biceps": "Bizeps hilft mit",
+          "triceps": "Weiter mit dieser Übung",
+          "biceps": "Weiter mit dieser Übung",
           "hamstrings": "Hüftbeuge üben",
-          "shoulders": "Rücken und hintere Schultern"
+          "shoulders": "Kurze Einheit ansehen",
+          "pushUp": "Weiter mit Liegestützen"
         },
         "note": {
           "triceps": "Der Trizeps hilft in dieser Einheit nur mit: {}. Direkte Trizepssätze gibt es nicht.",
@@ -1762,6 +1772,10 @@
         "title": "Richte deinen Wochenplan ein",
         "body": "Wähle dein Ziel und deine Tage, wir bereiten jeden Trainingstag für dich vor.",
         "go": "Plan einrichten"
+      },
+      "single": {
+        "line": "{} · {} Sätze · etwa {} Min.",
+        "why": "Mit der gewählten Ausrüstung passt eine Übung."
       }
     },
     "ex": {
@@ -2891,7 +2905,13 @@
       "totalOf": "Insgesamt {}",
       "stopIn": "Zwischentest in {} Wochen",
       "stopInOne": "Zwischentest nächste Woche",
-      "path": "Wochen"
+      "path": "Wochen",
+      "towel": {
+        "needs": "Für diese Einheit brauchst du ein Handtuch: {}.",
+        "none": "Ich habe kein Handtuch",
+        "without": "Übungen mit Handtuch wurden weggelassen.",
+        "have": "Ich habe ein Handtuch"
+      }
     },
     "check": {
       "baselineTitle": "Starttest",

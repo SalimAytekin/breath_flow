@@ -1405,7 +1405,15 @@
       "movesN": "{} exercises",
       "nextUp": "Your next workout",
       "keepsWeek": "You continue from week {}; your results and weights are kept.",
-      "restarts": "Your main goal changed: your journey will start from week 1. Your history stays."
+      "restarts": "Your main goal changed: your journey will start from week 1. Your history stays.",
+      "needs": "What you need at home: {}",
+      "need": {
+        "chair": "a chair",
+        "door": "a door frame",
+        "wall": "a wall or a steady support",
+        "floor": "space to lie down",
+        "towel": "a towel"
+      }
     },
     "pref": {
       "noJumping": "No jumping",
@@ -1644,7 +1652,7 @@
         "calves": "Remove calves"
       },
       "none": {
-        "tool": "{}: no suitable exercise with the tool you chose.",
+        "tool": "No exercise fits your current level and equipment.",
         "gear": "{}: no suitable exercise with this equipment.",
         "level": "{}: no suitable exercise for your level today.",
         "settings": "{}: no exercise fits your preferences and pain reports."
@@ -1679,16 +1687,18 @@
           "shoulders": "Upper back and rear shoulders"
         },
         "why": {
-          "triceps": "{} also works the triceps, but it is not a direct triceps exercise.",
-          "biceps": "{} also works the biceps, but it is not a direct biceps exercise.",
+          "triceps": "{} works your chest. Your triceps help with the movement too.",
+          "biceps": "{} works your back. Your biceps help with the movement too.",
           "hamstrings": "{} teaches you to bend from the hips. It does not count as a hamstring building session.",
-          "shoulders": "{} works the upper back and rear shoulders together. It does not fully cover both areas."
+          "shoulders": "With this choice we can put together a short session for your upper back and rear shoulders.",
+          "tricepsPress": "{} works your shoulders. Your triceps help with the movement too."
         },
         "accept": {
-          "triceps": "Let triceps assist",
-          "biceps": "Let biceps assist",
+          "triceps": "Continue with this exercise",
+          "biceps": "Continue with this exercise",
           "hamstrings": "Do hip hinge practice",
-          "shoulders": "Do upper back and rear shoulders"
+          "shoulders": "See the short session",
+          "pushUp": "Continue with push-ups"
         },
         "note": {
           "triceps": "Triceps only assist in this session: {}. There are no direct triceps sets.",
@@ -1775,6 +1785,10 @@
         "title": "Set up your weekly plan",
         "body": "Choose your goal and your days, and we'll prepare every training day for you.",
         "go": "Set up my plan"
+      },
+      "single": {
+        "line": "{} · {} sets · about {} min",
+        "why": "One exercise fits the equipment you chose."
       }
     },
     "ex": {
@@ -2904,7 +2918,13 @@
       "totalOf": "{} in total",
       "stopIn": "Checkpoint in {} weeks",
       "stopInOne": "Checkpoint next week",
-      "path": "Weeks"
+      "path": "Weeks",
+      "towel": {
+        "needs": "This session needs a towel: {}.",
+        "none": "I don't have a towel",
+        "without": "Exercises that need a towel were left out.",
+        "have": "I have a towel"
+      }
     },
     "check": {
       "baselineTitle": "Starting test",

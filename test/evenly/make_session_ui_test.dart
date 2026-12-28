@@ -23,9 +23,16 @@ import 'package:breathe_flow/features/body/ui/library_screen.dart';
 import 'package:breathe_flow/features/body/ui/make_session_data.dart';
 import 'package:breathe_flow/features/body/ui/make_session_screen.dart';
 import 'package:breathe_flow/features/body/ui/make_session_widgets.dart';
+import 'package:breathe_flow/features/body/ui/program_detail_screen.dart';
 import 'package:breathe_flow/features/body/ui/programs_screen.dart';
 import 'package:breathe_flow/features/body/ui/session_player_screen.dart';
 import 'package:breathe_flow/features/body/ui/session_preview_screen.dart';
+import 'package:breathe_flow/features/body/application/session_player_controller.dart';
+import 'package:breathe_flow/features/body/domain/set_tracking.dart';
+import 'package:breathe_flow/features/body/ui/dumbbell_kind_form.dart';
+import 'package:breathe_flow/features/body/ui/load_sheet.dart';
+import 'package:breathe_flow/features/body/ui/session_player_view.dart';
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -107,8 +114,8 @@ void main() {
     await _open(t, const MakeSessionScreen(mode: MakerMode.region));
     await _pick(t, 'Göğüs');
     await _pick(t, 'Triceps');
-    expect(find.textContaining('doğrudan bir triceps hareketi değildir'), findsOneWidget);
-    await t.tap(find.text('Triceps yardımcı olsun'));
+    expect(find.textContaining('göğsünü çalıştırır. Triceps de harekete yardımcı olur.'), findsOneWidget);
+    await t.tap(find.text('Şınavla devam et'));
     await t.pump();
     expect(find.text('Triceps yardımcı'), findsOneWidget);
     await _go(t, 'Seansı hazırla');
@@ -120,7 +127,7 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     await _pick(t, 'Triceps');
     await _pick(t, 'Triceps');
-    expect(find.text('Triceps yardımcı olsun'), findsOneWidget);
+    expect(find.text('Şınavla devam et'), findsOneWidget);
   });
 
   testWidgets('sadece dambıl: yalnız bu seansın seçimi; geri dönüşte, kayıtta ve yarım seansta korunur', (t) async {
@@ -148,6 +155,7 @@ void main() {
     final back = ResumePoint.fromJson(jsonDecode(jsonEncode(point.toJson())) as Map<String, dynamic>, uxContent.exercises)!;
     expect((back.made, back.copyWith().rules!.key), (null, saved.rules!.key));
 
+    SharedPreferences.setMockInitialValues({}); // önceki kişinin kaydı okunmasın
     // Seanslarım'dan başlayınca antrenman kaydın seçimini kullanır, seans yine kişinindir.
     await _open(t, const Scaffold(), profile: _person()..dumbbells = const [6, 8], progress: _progress()..saveCustomSession(saved));
     playCustomSession(t.element(find.byType(Scaffold)), saved);
@@ -157,6 +165,129 @@ void main() {
     final player = t.widget<SessionPlayerScreen>(find.byType(SessionPlayerScreen));
     expect((player.made, player.rules!.key), (null, saved.rules!.key));
     await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('kilo listesi hiç yazılmamış kişide ilk dambıl seansı: tek hareket adıyla yazılır; kilolar sorulur, seçim, ağırlık ve yarım seans korunur', (t) async {
+    final p = _person(gear: {Equipment.chair, Equipment.dumbbell}, dumbbells: 2)
+      ..experience = Experience.regular
+      ..activeDays = 3;
+    expect(p.dumbbells, isNull);
+    await _open(t, const MakeSessionScreen(mode: MakerMode.region), profile: p);
+    await _pick(t, 'Göğüs');
+    await _go(t, 'Ekipman');
+    await t.tap(find.widgetWithText(EvChip, 'Sadece dambıl'));
+    await t.pump();
+    await _go(t, 'Tamam');
+    expect(find.textContaining('Dumbbell Floor Press · 3 set · yaklaşık 9 dk\nSeçtiğin ekipmanla bir hareket uygun.'), findsOneWidget);
+    await _go(t, 'Seansı hazırla');
+    expect(find.text('Seçtiğin ekipmanla bir hareket uygun.'), findsOneWidget);
+
+    // Sorudan önizlemeye dönülür; seçim ve seans aynıdır.
+    final key = _preview(t).request!.key;
+    expect(find.byType(DumbbellAskCard), findsOneWidget);
+    await _go(t, 'ev.load.ownAsk'.tr());
+    await t.tap(find.widgetWithText(EvChip, '8 kg'));
+    await t.tap(find.widgetWithText(EvChip, '10 kg'));
+    await t.pump();
+    await _go(t, 'Kaydet');
+    expect(p.dumbbells, [8, 10]);
+    expect(p.dumbbellCount, 2);
+    expect(find.text('ev.load.ownAsk'.tr()), findsNothing);
+    expect(_preview(t).request!.key, key);
+
+    // Ağırlık yalnız evdeki kilolardan önerilir ve seçilen kilo antrenmana taşınır.
+    await t.tap(find.byType(PlannedLoadChip));
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(find.widgetWithText(EvChip, '12 kg'), findsNothing);
+    await t.tap(find.widgetWithText(EvChip, '10 kg'));
+    await t.pump();
+    await _go(t, 'Kaydet');
+    expect(p.plannedLoads['dumbbell_floor_press']!.kg, 10);
+    await _go(t, 'Seansı başlat');
+    final c = t.widget<SessionPlayerView>(find.byType(SessionPlayerView)).player;
+    expect(find.byType(DumbbellKindForm), findsNothing, reason: 'ikinci kez sorulmaz');
+    while (c.item.exercise.id != 'dumbbell_floor_press') {
+      c.skipItem();
+    }
+    expect(c.load, 10);
+    c.start();
+    while (c.phase != PlayerPhase.work) {
+      c.skip();
+    }
+    for (var i = 0; i < 60; i++) {
+      c.tick();
+    }
+    c.skip();
+    expect(c.results[c.itemIndex]!.single, isA<SetResult>().having((r) => r.kg, 'kg', 10).having((r) => r.dumbbells, 'dambıl', 2));
+    await t.pump(const Duration(seconds: 1));
+    final point = ResumeStore.instance.point(uxContent.exercises)!;
+    expect((point.made!.key, point.items[point.itemIndex].exercise.id), (key, 'dumbbell_floor_press'));
+    await t.pumpWidget(const SizedBox());
+
+    // Uygulama kapandı: cihazdaki profille yarım seans aynı kiloyla sürer.
+    final run = ResumeRun.build(point, DateTime.now())!;
+    await _open(t, SessionPlayerScreen(session: point.session, made: point.made, rules: point.rules, resume: run), profile: BodyProfile());
+    final back = t.widget<SessionPlayerView>(find.byType(SessionPlayerView)).player;
+    while (back.item.exercise.id != 'dumbbell_floor_press') {
+      back.skipItem();
+    }
+    expect(back.load, 10);
+    await t.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('omuz için yalnız Y-T-W: kısa seans tek dokunuşla açılır; dambılla uygun hareket yoksa araç onaysız değişmez', (t) async {
+    final fit = _person()
+      ..experience = Experience.regular
+      ..activeDays = 3;
+    await _open(t, const MakeSessionScreen(mode: MakerMode.region), profile: fit);
+    await _pick(t, 'Omuz');
+    await _pick(t, 'Sırt');
+    expect(find.textContaining('Bu seçimle üst sırt ve arka omuz için kısa bir çalışma hazırlayabiliriz.'), findsOneWidget);
+    await _go(t, 'Kısa seansı gör');
+    expect(_preview(t).request!.partial, {BodyRegion.shoulders});
+    // Bir Y-T-W hareketi, tek kayıt: iki bölge için iki ayrı hareket yazılmaz.
+    final made = makeSession(t.element(find.byType(SessionPreviewScreen)), _preview(t).request!).session!;
+    expect(made.block(BlockKind.main).map((i) => i.exercise.id), ['ytw_raise']);
+
+    final p = _person(gear: {Equipment.chair, Equipment.dumbbell}, dumbbells: 2);
+    await _open(t, const MakeSessionScreen(mode: MakerMode.region), profile: p);
+    await _pick(t, 'Göğüs');
+    await _go(t, 'Ekipman');
+    await t.tap(find.widgetWithText(EvChip, 'Sadece dambıl'));
+    await t.pump();
+    await _go(t, 'Tamam');
+    expect(find.textContaining('Şu anki seviyen ve ekipmanınla uygun hareket bulunamadı.'), findsOneWidget);
+    await _go(t, 'Seansı hazırla');
+    expect(find.byType(SessionPreviewScreen), findsNothing);
+    expect(MakeDraft.of(t.element(find.byType(MakeSessionScreen)), MakerMode.region).use, GearUse.dumbbell);
+    await _go(t, 'Otomatik seç');
+    await _go(t, 'Seansı hazırla');
+    expect(find.byType(SessionPreviewScreen), findsOneWidget);
+  });
+
+  testWidgets('Yolculuk havluyu evde varsaymaz: baştan yazar, "Havlum yok" ile çıkarır, geri alınır', (t) async {
+    final p = _person(), g = _progress();
+    await t.runAsync(() => g.startJourney(at: DateTime.now()));
+    await _open(t, const SessionPreviewScreen.journey(), profile: p, progress: g, size: const Size(412, 3000));
+    expect(find.textContaining('Bu seansta havlu gerekiyor: Oturarak izometrik havlu çekişi.'), findsOneWidget);
+    await _go(t, 'Havlum yok');
+    expect(p.noSupports, {HomeSupport.towel});
+    expect(find.textContaining('Oturarak izometrik havlu çekişi'), findsNothing);
+    await _go(t, 'Havlum var');
+    expect(p.supports, {HomeSupport.towel});
+    expect(find.textContaining('Bu seansta havlu gerekiyor'), findsOneWidget);
+    expect(find.text('Havlum yok'), findsNothing);
+  });
+
+  testWidgets('program kartı haftanın süre aralığını, sayfası gerçek ihtiyaçları ve sıradaki seansın süresini yazar', (t) async {
+    final person = _person(gear: {Equipment.chair});
+    await _open(t, ProgramDetailScreen(program: uxContent.program('flexible_mobile')!), profile: person, size: const Size(412, 3000));
+    expect(find.text('3 hafta · haftada 5 gün · 6-7 dk · Başlangıç'), findsOneWidget);
+    expect(find.text('1. seans · 7 dk'), findsOneWidget);
+    expect(find.text('Evde gerekenler: sandalye, kapı kasası, duvar ya da sağlam bir destek, yere uzanacak alan'), findsOneWidget);
+    await _open(t, const ProgramsScreen(), profile: _person(gear: {Equipment.chair}), size: const Size(412, 3000));
+    expect(find.textContaining('6-7 dk · 3 hafta'), findsOneWidget);
   });
 
   testWidgets('en çok üç bölge; kısa sürede 20 dk önerilir, engel olmaz', (t) async {

@@ -1392,7 +1392,15 @@
       "movesN": "{} ejercicios",
       "nextUp": "Tu próximo entrenamiento",
       "keepsWeek": "Sigues en la semana {}; tus resultados y pesos se conservan.",
-      "restarts": "Tu objetivo principal cambió: tu recorrido empezará en la semana 1. Tu historial se conserva."
+      "restarts": "Tu objetivo principal cambió: tu recorrido empezará en la semana 1. Tu historial se conserva.",
+      "needs": "Lo que necesitas en casa: {}",
+      "need": {
+        "chair": "una silla",
+        "door": "un marco de puerta",
+        "wall": "una pared o un apoyo firme",
+        "floor": "espacio para tumbarte",
+        "towel": "una toalla"
+      }
     },
     "pref": {
       "noJumping": "Sin saltos",
@@ -1631,7 +1639,7 @@
         "calves": "Quitar pantorrillas"
       },
       "none": {
-        "tool": "{}: no hay ejercicio adecuado con el material que elegiste.",
+        "tool": "No hay ningún ejercicio que encaje con tu nivel y tu equipo actuales.",
         "gear": "{}: no hay ejercicio adecuado con este equipamiento.",
         "level": "{}: no hay ejercicio adecuado para tu nivel de hoy.",
         "settings": "{}: ningún ejercicio encaja con tus preferencias y avisos de dolor."
@@ -1666,16 +1674,18 @@
           "shoulders": "Espalda alta y hombro posterior"
         },
         "why": {
-          "triceps": "{} también trabaja el tríceps, pero no es un ejercicio directo de tríceps.",
-          "biceps": "{} también trabaja el bíceps, pero no es un ejercicio directo de bíceps.",
+          "triceps": "{} trabaja el pecho. El tríceps también ayuda en el movimiento.",
+          "biceps": "{} trabaja la espalda. El bíceps también ayuda en el movimiento.",
           "hamstrings": "Con {} aprendes a inclinarte desde la cadera. No cuenta como sesión para desarrollar los isquiotibiales.",
-          "shoulders": "{} trabaja a la vez la espalda alta y el hombro posterior. No cubre del todo las dos zonas."
+          "shoulders": "Con esta elección podemos preparar una sesión corta para la espalda alta y la parte posterior del hombro.",
+          "tricepsPress": "{} trabaja los hombros. El tríceps también ayuda en el movimiento."
         },
         "accept": {
-          "triceps": "Tríceps de apoyo",
-          "biceps": "Bíceps de apoyo",
+          "triceps": "Seguir con este ejercicio",
+          "biceps": "Seguir con este ejercicio",
           "hamstrings": "Practicar la bisagra",
-          "shoulders": "Espalda alta y hombro posterior"
+          "shoulders": "Ver la sesión corta",
+          "pushUp": "Seguir con flexiones"
         },
         "note": {
           "triceps": "El tríceps solo ayuda en esta sesión: {}. No hay series directas de tríceps.",
@@ -1762,6 +1772,10 @@
         "title": "Crea tu plan semanal",
         "body": "Elige tu objetivo y tus días, y prepararemos cada día de entrenamiento para ti.",
         "go": "Crear mi plan"
+      },
+      "single": {
+        "line": "{} · {} series · unos {} min",
+        "why": "Con el equipo que elegiste encaja un ejercicio."
       }
     },
     "ex": {
@@ -2891,7 +2905,13 @@
       "totalOf": "{} en total",
       "stopIn": "Punto de control en {} semanas",
       "stopInOne": "Punto de control la próxima semana",
-      "path": "Semanas"
+      "path": "Semanas",
+      "towel": {
+        "needs": "Esta sesión necesita una toalla: {}.",
+        "none": "No tengo toalla",
+        "without": "Se han quitado los ejercicios con toalla.",
+        "have": "Tengo una toalla"
+      }
     },
     "check": {
       "baselineTitle": "Prueba inicial",

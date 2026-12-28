@@ -1,4 +1,5 @@
 import 'body_models.dart';
+import 'body_regions.dart' show HomeSupport, SupportRules;
 
 enum BlockKind { warmup, main, cooldown }
 
@@ -67,7 +68,10 @@ class BuildContextData {
   final Set<Equipment> equipment;
   final int intensityStep; // -2..+2, her adım %10
 
-  const BuildContextData({this.preferences = const {}, this.equipment = const {}, this.intensityStep = 0});
+
+  /// Kişi evinde havlu olmadığını söyledi: havlu isteyen hareket kendiliğinden seçilmez.
+  final bool noTowel;
+  const BuildContextData({this.preferences = const {}, this.equipment = const {}, this.intensityStep = 0, this.noTowel = false});
 }
 
 class SessionBuilder {
@@ -102,6 +106,7 @@ class SessionBuilder {
 
   static bool conflicts(Exercise e, BuildContextData ctx) {
     if (!hasEquipment(e, ctx.equipment)) return true;
+    if (ctx.noTowel && SupportRules.supportOf(e) == HomeSupport.towel) return true;
     for (final p in e.avoidFor) {
       if (ctx.preferences.contains(p)) return true;
     }

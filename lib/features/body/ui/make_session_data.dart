@@ -186,6 +186,20 @@ extension BodyRegionUi on BodyRegion {
   String get partialLabel => 'ev.make.part.name.$name'.tr();
 }
 
+/// Bölgesel seçimde bu ekipmanla uygun tek bir hareket var.
+bool onlyFit(SessionMaker m) =>
+    m.q.mode == MakerMode.region && {for (final r in m.q.regions) for (final e in m.helped.contains(r) ? m.helpersOf(r) : m.poolOf(r)) e.id}.length == 1;
+
+/// Yardımcı katkının açıklaması. Triceps'e göğüs de omuz da yardım edebilir: hareketin kendi bölgesi yazılır.
+String partialWhy(MakerFix f, String lang) {
+  final e = f.move!, shoulders = f.region == BodyRegion.triceps && !regionsOf(e).contains(BodyRegion.chest);
+  return 'ev.make.part.why.${shoulders ? 'tricepsPress' : f.region!.name}'.tr(args: [e.name.of(lang)]);
+}
+
+/// "Şınavla devam et"; şınav dışındaki harekette adsız yazılır.
+String partialAccept(MakerFix f) =>
+    'ev.make.part.accept.${f.region == BodyRegion.triceps && f.move!.id.contains('push_up') ? 'pushUp' : f.region!.name}'.tr();
+
 extension GearUseUi on GearUse {
   String get label => 'ev.make.use.$name'.tr();
   String get hint => 'ev.make.useSub.$name'.tr();

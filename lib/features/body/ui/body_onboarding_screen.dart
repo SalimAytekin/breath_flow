@@ -19,6 +19,7 @@ import '../application/body_state.dart';
 import '../data/body_content.dart';
 import '../application/first_session.dart';
 import '../domain/body_models.dart';
+import '../domain/body_regions.dart' show HomeSupport;
 import '../domain/journey.dart';
 import '../domain/journey_v2/engine.dart' show JourneyUser;
 import 'reminder_widgets.dart' show refreshJourneyReminder;
@@ -699,6 +700,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
       preferences: Set.of(_prefs),
       weightKg: p.weightKg,
       targetWeightKg: p.targetWeightKg,
+      noTowel: p.noSupports.contains(HomeSupport.towel),
     );
   }
 }

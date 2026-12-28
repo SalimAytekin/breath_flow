@@ -204,7 +204,7 @@ class V2JourneyEngine implements JourneyEngine {
     // ── Bağlam ve uygunluk
     final gear = {...u.equipment}..removeAll(today.missing);
     final prefs = {...u.preferences, if (today.quiet) MovementPreference.quiet};
-    final ctx = BuildContextData(preferences: prefs, equipment: gear);
+    final ctx = BuildContextData(preferences: prefs, equipment: gear, noTowel: u.noTowel);
     final hasLoadedGear = gear.any(loadedGear.contains);
     final discomfort = recentDiscomfort(h.log, at);
     bool recentRegion(bool Function(Exercise) sensitive) =>

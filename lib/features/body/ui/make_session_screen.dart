@@ -12,6 +12,7 @@ import '../../../evenly/widgets/word_text.dart';
 import '../application/body_state.dart';
 import '../data/body_content.dart';
 import '../domain/body_models.dart' show Equipment;
+import '../domain/session_builder.dart' show BlockKind, BuiltSession;
 import '../domain/session_maker.dart';
 import '../domain/session_options.dart';
 import 'body_common.dart';
@@ -79,7 +80,8 @@ class _MakeSessionScreenState extends State<MakeSessionScreen> {
     if (profile.dumbbellCount == null && to.equipment.contains(Equipment.dumbbell)) {
       await profile.setDumbbellKind(count: to.dumbbells, range: profile.dumbbellRange);
     }
-    if (to.supports.length != q.supports.length || !to.supports.containsAll(q.supports)) await profile.setSupports(to.supports);
+    // Sorulup işaretlenmeyen destek "yok" demektir; Yolculuk da buna uyar.
+    await profile.setSupports(to.supports, asked: {for (final s in HomeSupport.values) if (s.usefulIn(to.use, to.equipment)) s});
     if (!mounted) return;
     setState(() {
       final usual = {...profile.equipment}..remove(Equipment.none), now = {...to.equipment}..remove(Equipment.none);
@@ -148,7 +150,11 @@ class _MakeSessionScreenState extends State<MakeSessionScreen> {
               if (s != null)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: Text('${minutesLabel(s.totalMinutes)} · ${sessionCountsLabel(sessionCounts(s))}', style: GlassType.soft, textAlign: TextAlign.center),
+                  child: Text(
+                    [_summary(s), if (onlyFit(maker)) 'ev.make.single.why'.tr()].join('\n'),
+                    style: GlassType.soft,
+                    textAlign: TextAlign.center,
+                  ),
                 ),
               EvButton((picked ? 'ev.make.prepare' : 'ev.make.pick').tr(), onPressed: picked ? _prepare : null),
             ],
@@ -177,6 +183,13 @@ class _MakeSessionScreenState extends State<MakeSessionScreen> {
   }
 
   Widget _label(String text) => Semantics(header: true, child: Text(text, style: GlassType.strong(16)));
+
+  /// Tek hareketlik seans adıyla yazılır: "Yerde dambıl presi · 3 set · yaklaşık 9 dk".
+  String _summary(BuiltSession s) {
+    final main = s.block(BlockKind.main);
+    if (_d.regions.isEmpty || main.length != 1) return '${minutesLabel(s.totalMinutes)} · ${sessionCountsLabel(sessionCounts(s))}';
+    return 'ev.make.single.line'.tr(args: [main.single.exercise.name.of(evLang(context)), '${main.single.sets}', '${s.totalMinutes}']);
+  }
 
   // ───────────── Bölgesel ─────────────
 
@@ -285,7 +298,7 @@ class _MakeSessionScreenState extends State<MakeSessionScreen> {
     final front = i.kind == MakerIssueKind.noMove && i.regions.contains(BodyRegion.shoulders) && q.regions.contains(BodyRegion.chest);
     final more = [
       if (gear.isNotEmpty) 'ev.make.helps'.tr(args: [gear.join(', ')]),
-      if (part != null) 'ev.make.part.why.${part.region!.name}'.tr(args: [part.move!.name.of(evLang(context))]),
+      if (part != null) partialWhy(part, evLang(context)),
       if (front) 'ev.make.part.front'.tr(),
     ];
     return MakeNotice(
@@ -293,12 +306,18 @@ class _MakeSessionScreenState extends State<MakeSessionScreen> {
       more: more.isEmpty ? null : more.join('\n'),
       actions: [
         if (i.of(const [MakerFixKind.auto]).isNotEmpty) _autoAction,
-        if (part != null) ('ev.make.part.accept.${part.region!.name}'.tr(), () => _set(() => _d.partial.add(part.region!))),
+        if (part != null) (partialAccept(part), () => _accept(part)),
         for (final f in i.of(const [MakerFixKind.minutes])) ('ev.make.pickMinutes'.tr(args: [minutesLabel(f.to.minutes)]), () => _set(() => _d.minutes = f.to.minutes)),
         if (gear.isNotEmpty) ('ev.make.changeGear'.tr(), () => _gear(q)),
         for (final f in i.of(const [MakerFixKind.remove])) (f.region!.removeLabel, () => _toggle(f.region!)),
       ],
     );
+  }
+
+  /// Yardımcı katkı kabul edilir. Düğme kısa seansı göstermeyi söylüyorsa seans da açılır.
+  void _accept(MakerFix part) {
+    _set(() => _d.partial.add(part.region!));
+    if (part.region == BodyRegion.shoulders) _prepare();
   }
 
   (String, VoidCallback) get _autoAction => ('ev.make.useAuto'.tr(), () => _set(() => _d.use = GearUse.auto));

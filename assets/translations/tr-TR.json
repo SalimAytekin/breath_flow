@@ -1365,7 +1365,7 @@
       "weeksLabel": "hafta",
       "sessionLabel": "seans",
       "perWeek": "haftada",
-      "perWeekN": "haftada {}",
+      "perWeekN": "haftada {} gün",
       "minutes": "Seans başına {}",
       "level": "seviye",
       "freeWeeks": "İlk {} hafta ücretsiz",
@@ -1410,7 +1410,15 @@
       "movesN": "{} hareket",
       "nextUp": "Sıradaki antrenmanın",
       "keepsWeek": "{}. haftadan devam ediyorsun; yaptıkların ve ağırlıkların korunur.",
-      "restarts": "Ana hedefin değişti: yolculuğun 1. haftadan başlayacak. Geçmişin silinmez."
+      "restarts": "Ana hedefin değişti: yolculuğun 1. haftadan başlayacak. Geçmişin silinmez.",
+      "needs": "Evde gerekenler: {}",
+      "need": {
+        "chair": "sandalye",
+        "door": "kapı kasası",
+        "wall": "duvar ya da sağlam bir destek",
+        "floor": "yere uzanacak alan",
+        "towel": "havlu"
+      }
     },
     "pref": {
       "noJumping": "Zıplama olmasın",
@@ -1649,7 +1657,7 @@
         "calves": "Baldırı çıkar"
       },
       "none": {
-        "tool": "{} için seçtiğin araçla uygun hareket yok.",
+        "tool": "Şu anki seviyen ve ekipmanınla uygun hareket bulunamadı.",
         "gear": "{} için bu ekipmanla uygun hareket yok.",
         "level": "{} için bugünkü seviyene uygun hareket yok.",
         "settings": "{} için tercihlerine ve ağrı bildirimlerine uyan hareket yok."
@@ -1684,16 +1692,18 @@
           "shoulders": "Üst sırt ve arka omuz"
         },
         "why": {
-          "triceps": "{} yaparken triceps de çalışır, ama bu doğrudan bir triceps hareketi değildir.",
-          "biceps": "{} yaparken biceps de çalışır, ama bu doğrudan bir biceps hareketi değildir.",
+          "triceps": "{} göğsünü çalıştırır. Triceps de harekete yardımcı olur.",
+          "biceps": "{} sırtını çalıştırır. Biceps de harekete yardımcı olur.",
           "hamstrings": "{} ile kalçadan eğilmeyi öğrenebilirsin. Bu, arka bacak kasını geliştiren bir seans sayılmaz.",
-          "shoulders": "{} üst sırtı ve arka omzu birlikte çalıştırır. İki bölgeyi ayrı ayrı tam karşılamaz."
+          "shoulders": "Bu seçimle üst sırt ve arka omuz için kısa bir çalışma hazırlayabiliriz.",
+          "tricepsPress": "{} omzunu çalıştırır. Triceps de harekete yardımcı olur."
         },
         "accept": {
-          "triceps": "Triceps yardımcı olsun",
-          "biceps": "Biceps yardımcı olsun",
+          "triceps": "Bu hareketle devam et",
+          "biceps": "Bu hareketle devam et",
           "hamstrings": "Kalçadan eğilme pratiği yap",
-          "shoulders": "Üst sırt ve arka omuz çalış"
+          "shoulders": "Kısa seansı gör",
+          "pushUp": "Şınavla devam et"
         },
         "note": {
           "triceps": "Triceps bu seansta yardımcı çalışır: {}. Doğrudan triceps seti yok.",
@@ -1780,6 +1790,10 @@
         "title": "Haftalık planını kur",
         "body": "Hedefini ve günlerini seç, her antrenman gününü senin için hazırlayalım.",
         "go": "Planımı kur"
+      },
+      "single": {
+        "line": "{} · {} set · yaklaşık {} dk",
+        "why": "Seçtiğin ekipmanla bir hareket uygun."
       }
     },
     "ex": {
@@ -2909,7 +2923,13 @@
       "totalOf": "Toplam {}",
       "stopIn": "{} hafta sonra: kontrol noktası",
       "stopInOne": "Gelecek hafta: kontrol noktası",
-      "path": "Haftalar"
+      "path": "Haftalar",
+      "towel": {
+        "needs": "Bu seansta havlu gerekiyor: {}.",
+        "none": "Havlum yok",
+        "without": "Havlu isteyen hareketler çıkarıldı.",
+        "have": "Havlum var"
+      }
     },
     "check": {
       "baselineTitle": "Başlangıç testi",
