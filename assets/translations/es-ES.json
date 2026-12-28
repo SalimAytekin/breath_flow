@@ -1695,6 +1695,21 @@
         "enough": "Elegiste {}, pero ya hay series suficientes para una sesión, por eso es más corta.",
         "rearDelts": "Con este equipamiento solo se trabaja la parte posterior de los hombros.",
         "trial": "La prueba de peso no está incluida en este tiempo."
+      },
+      "save": "Guardar en mis sesiones",
+      "saved": "Guardada en tus sesiones",
+      "blank": "Crear una sesión vacía",
+      "full": "Puedes guardar hasta {} sesiones. Borra una primero.",
+      "restOwn": "Cada ejercicio tiene su propio descanso. Elige uno para usarlo en todos los ejercicios principales.",
+      "programs": "Programas por objetivo",
+      "own": "Tus programas en curso",
+      "favorites": "Mis favoritos",
+      "noFavorites": "Aún no tienes favoritos. Toca el corazón en la página de un ejercicio y aparecerá aquí.",
+      "noMatch": "No hay ejercicios para «{}».",
+      "plan": {
+        "title": "Crea tu plan semanal",
+        "body": "Elige tu objetivo y tus días, y prepararemos cada día de entrenamiento para ti.",
+        "go": "Crear mi plan"
       }
     },
     "ex": {

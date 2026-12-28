@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:breathe_flow/features/body/data/body_content.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
+import 'package:breathe_flow/features/body/domain/body_regions.dart';
 import 'package:breathe_flow/features/body/domain/library_search.dart';
 import 'package:breathe_flow/features/coach/application/coach_support.dart';
 import 'package:breathe_flow/features/coach/ui/coach_launcher.dart';
@@ -55,5 +56,24 @@ void main() {
   test('nefes egzersizleri Body kütüphanesinde listelenmez', () {
     final all = searchLibrary(content.exerciseList, const LibraryFilter(), '', 'tr');
     expect(all.any((e) => e.isBreathing), isFalse);
+  });
+
+  test('bölge adıyla arama: arka omuz Omuz ve Sırt\'ta, bel Sırt\'ta; adı eşleşen önde', () {
+    const regions = {BodyRegion.shoulders: 'Omuz', BodyRegion.back: 'Sırt', BodyRegion.biceps: 'Biceps', BodyRegion.quads: 'Ön bacak'};
+    List<Exercise> find(String q) => searchLibrary(content.exerciseList, const LibraryFilter(), q, 'tr', regions: regions);
+    final rear = content.exerciseList.where(rearDeltsOnly), low = content.exerciseList.where((e) => e.primaryMuscles.contains('lower_back'));
+    expect(find('omuz'), containsAll(rear));
+    expect(find('sırt'), containsAll([...rear, ...low]));
+    expect(find('bacak'), containsAll(content.exerciseList.where((e) => regionsOf(e).contains(BodyRegion.quads))));
+    final named = find('omuz').map((e) => nameMatchRank(e, 'tr', 'omuz') == null).toList();
+    expect(named.skipWhile((tagged) => !tagged).every((tagged) => tagged), isTrue);
+    expect(find('zzzz'), isEmpty);
+  });
+
+  test('favoriler süzgeçtir: sayı gerçek listeden, diğer süzgeçlerle birlikte', () {
+    const f = LibraryFilter(only: {'squat', 'plank', 'breath_box'});
+    expect(f.any, isTrue);
+    expect(searchLibrary(content.exerciseList, f, '', 'tr').map((e) => e.id).toSet(), {'squat', 'plank'});
+    expect(searchLibrary(content.exerciseList, const LibraryFilter(only: {}), '', 'tr'), isEmpty);
   });
 }

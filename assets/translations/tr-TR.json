@@ -1713,6 +1713,21 @@
         "enough": "Seçtiğin süre {}, ama bir seans için yeterli set zaten var. Bu yüzden daha kısa.",
         "rearDelts": "Bu ekipmanla omzun yalnız arka kısmı çalışıyor.",
         "trial": "Ağırlık denemesi bu süreye dahil değil."
+      },
+      "save": "Seanslarıma kaydet",
+      "saved": "Seanslarıma kaydedildi",
+      "blank": "Boş seans oluştur",
+      "full": "En fazla {} seans kaydedebilirsin. Önce birini sil.",
+      "restOwn": "Her hareketin kendi dinlenmesi var. Birini seçersen ana hareketlerin hepsi aynı olur.",
+      "programs": "Hedef programları",
+      "own": "Devam eden programların",
+      "favorites": "Favorilerim",
+      "noFavorites": "Henüz favorin yok. Bir hareketin sayfasındaki kalbe dokununca burada görünür.",
+      "noMatch": "“{}” için hareket bulunamadı.",
+      "plan": {
+        "title": "Haftalık planını kur",
+        "body": "Hedefini ve günlerini seç, her antrenman gününü senin için hazırlayalım.",
+        "go": "Planımı kur"
       }
     },
     "ex": {

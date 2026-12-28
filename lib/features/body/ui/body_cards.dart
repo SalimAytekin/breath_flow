@@ -9,11 +9,16 @@ import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/shell/evenly_shell.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
+import '../data/body_content.dart';
 import '../domain/body_models.dart';
+import '../domain/goal_programs.dart';
+import '../domain/session_maker.dart' show MakerMode;
 import 'body_common.dart';
 import 'body_labels.dart';
 import 'exercise_media.dart';
 import 'library_screen.dart';
+import 'make_session_data.dart' show MakerModeUi;
+import 'programs_screen.dart';
 
 /// Body'nin üstündeki arama girişi: kütüphaneyi arama odaklı açar.
 class BodySearchEntry extends StatelessWidget {
@@ -129,6 +134,31 @@ class BodyActiveProgram extends StatelessWidget {
                 ),
               ],
             ),
+      ),
+    );
+  }
+}
+
+/// Hedef programları tek satırda: etkin program varsa adı ve yeri; dokununca program listesi (K-53).
+class BodyProgramsRow extends StatelessWidget {
+  final Program? active;
+  const BodyProgramsRow({super.key, this.active});
+
+  @override
+  Widget build(BuildContext context) {
+    final lang = evLang(context), p = active, content = context.watch<BodyContent>();
+    final done = p == null ? 0 : context.watch<BodyProgress>().completedFor(p.id);
+    final names = [
+      for (final card in GoalPrograms.cards) card.length > 1 ? MakerMode.cardio.label : content.program(card.single)?.name.of(lang),
+    ];
+    return GlassPanel(
+      tone: p == null ? GlassTone.clear : GlassTone.mint,
+      padding: EdgeInsets.zero,
+      child: GlassRow(
+        leading: GlassThumb(child: EvArt(EvenlyAssets.program(p?.id ?? GoalPrograms.conditioning.first))),
+        title: p?.name.of(lang) ?? 'ev.make.programs'.tr(),
+        subtitle: p == null ? names.nonNulls.join(' · ') : ['ev.plan.active'.tr(), 'ev.plan.sessionsDone'.tr(args: ['$done', '${p.totalSessions}'])].join(' · '),
+        onTap: () => ProgramsScreen.open(context),
       ),
     );
   }
@@ -284,17 +314,33 @@ class BodyFavoriteStrip extends StatelessWidget {
 /// büyük yazıda tek sütun.
 class BodyCategories extends StatelessWidget {
   final List<(ExerciseCategory, int)> categories;
-  const BodyCategories({super.key, required this.categories});
+
+  /// Favori hareket sayısı: varsa ilk satır kütüphaneyi favorilerle açar.
+  final int favorites;
+  const BodyCategories({super.key, required this.categories, this.favorites = 0});
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, c) {
       final two = glassRoomy(context, c.maxWidth, 345);
       Widget cell(int i) => BodyCategoryRow(category: categories[i].$1, count: categories[i].$2, chevron: !two);
-      if (!two) return GlassGroup(children: [for (var i = 0; i < categories.length; i++) cell(i)]);
+      final favs = [
+        if (favorites > 0)
+          GlassRow(
+            leading: DecoratedBox(
+              decoration: BoxDecoration(color: GlassColors.mint.withValues(alpha: 0.16), borderRadius: BorderRadius.circular(16)),
+              child: const Icon(Icons.favorite_rounded, color: GlassColors.mintText, size: 24),
+            ),
+            title: 'ev.make.favorites'.tr(),
+            subtitle: countText('ev.unit.moves', favorites),
+            onTap: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const LibraryScreen(favorites: true))),
+          ),
+      ];
+      if (!two) return GlassGroup(children: [...favs, for (var i = 0; i < categories.length; i++) cell(i)]);
       return GlassGroup(
         dividerInset: 18,
         children: [
+          ...favs,
           for (var i = 0; i < categories.length; i += 2)
             Row(children: [Expanded(child: cell(i)), Expanded(child: i + 1 < categories.length ? cell(i + 1) : const SizedBox())]),
         ],

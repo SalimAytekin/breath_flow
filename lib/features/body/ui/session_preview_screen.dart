@@ -1,8 +1,11 @@
+import 'dart:convert';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../constants/count_text.dart';
+import '../../../core/analytics/analytics_service.dart';
 import '../../../evenly/access/body_v2_access.dart';
 import '../../../evenly/access/evenly_access.dart';
 import '../../../evenly/access/free_tier.dart';
@@ -17,11 +20,13 @@ import '../../../evenly/widgets/evenly_widgets.dart';
 import '../application/body_state.dart';
 import '../domain/energy.dart';
 import '../domain/body_models.dart';
+import '../domain/custom_session.dart';
 import '../domain/session_builder.dart';
 import '../domain/session_maker.dart';
 import '../domain/set_tracking.dart';
 import 'body_common.dart';
 import 'body_labels.dart';
+import 'custom_session_widgets.dart';
 import 'load_sheet.dart';
 import 'make_session_data.dart';
 import '../domain/journey_v2/clinical_rules.dart';
@@ -140,6 +145,38 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
     final c = await showSwapSheet(context, from: it.exercise, options: options, persist: false, canSkip: false, currentDose: _dose(it));
     final to = c?.option?.exercise.id;
     if (to != null && mounted) setState(() => widget.swaps.add((it.exercise.id, to)));
+  }
+
+  /// Bu önizlemeden kaydedilen seans ve o anki içeriği.
+  String? _savedId, _savedItems;
+
+  static String _content(CustomSession c) => jsonEncode([for (final i in c.items) i.toJson()]);
+
+  /// Ekrandaki seans Seanslarım'da duruyorsa o kayıt.
+  CustomSession? _savedAs(BuiltSession s) {
+    final c = _savedId == null ? null : context.watch<BodyProgress>().customSession(_savedId!);
+    return c != null && _savedItems == _content(CustomSession.built(s, id: c.id, name: c.name, at: c.updatedAt)) ? c : null;
+  }
+
+  /// Seansı ısınması, dozu ve dinlenmesiyle saklar; performans kaydı üretmez. Kaydettikten sonra
+  /// hareket değiştirildiyse aynı kayıt yenilenir, elle düzenlenmişse ona dokunulmaz.
+  Future<void> _keep(BuiltSession s, String lang) async {
+    final progress = context.read<BodyProgress>();
+    final old = _savedId == null ? null : progress.customSession(_savedId!);
+    final same = old != null && _content(old) == _savedItems;
+    if (!same) {
+      if (!canCreateCustomSession(context)) return showEvenlyPremium(context, source: 'custom_session');
+      if (customSessionsFull(context)) return;
+    }
+    final now = DateTime.now();
+    final c = CustomSession.built(s, id: same ? old.id : 'c${now.millisecondsSinceEpoch}', name: s.title.of(lang), at: now);
+    setState(() {
+      _savedId = c.id;
+      _savedItems = _content(c);
+    });
+    await progress.saveCustomSession(c);
+    AnalyticsService.instance.logEvent('custom_session_saved', {'items': c.items.length, 'start': 0});
+    if (mounted) ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('ev.make.saved'.tr())));
   }
 
   /// "Geçen sefer: 10 kg × 12 · 12 · 9".
@@ -310,6 +347,12 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
             const SizedBox(height: 2),
             EvTextButton('ev.player.noCamera'.tr(), onPressed: () => _start(s, js, camera: false)),
           ],
+          // İkincil eylem: kaydet; kaydedildiyse aynı yerde düzenle. Başlamak için kayıt gerekmez.
+          if (q != null && s.items.isNotEmpty)
+            if (_savedAs(s) case final saved?)
+              EvTextButton('ev.custom.edit'.tr(), icon: Icons.edit_outlined, onPressed: () => openCustomSessionEditor(context, session: saved))
+            else
+              EvTextButton('ev.make.save'.tr(), icon: Icons.bookmark_add_outlined, onPressed: () => _keep(s, lang)),
         ],
       ),
       child: ListView(

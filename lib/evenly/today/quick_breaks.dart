@@ -20,6 +20,28 @@ abstract final class QuickBreaks {
   ];
   static const max = 5;
 
+  /// Bugün'ün dört molası (K-53): saat sırası aynıdır. [deskDone]: masa başı molası bugün
+  /// yapıldıysa yerine boyun ve omuz molası gelir; ikisi yan yana durmaz.
+  static const four = ['morning_opener', 'desk_break', 'low_back_hips_break', 'evening_unwind'];
+
+  static QuickBreakPick pickFour({
+    required int hour,
+    bool posture = false,
+    bool trainedToday = false,
+    bool restDay = false,
+    bool deskDone = false,
+  }) {
+    final base = pick(hour: hour, restDay: restDay, trainedToday: trainedToday);
+    final day = hour >= 5 && hour < 17;
+    final ids = [
+      // Antrenmandan sonra esneme önce; akşam gevşemesi gündüz önerilmez.
+      if (trainedToday) day ? 'low_back_hips_break' : 'evening_unwind' else if (posture && hour >= 5 && hour < 21) 'desk_break',
+      for (final id in base.ids)
+        if (four.contains(id) && !(day && id == 'evening_unwind')) id,
+    ];
+    return QuickBreakPick([for (final id in {...ids}) id == 'desk_break' && deskDone ? 'neck_shoulder_break' : id], base.reasonKey);
+  }
+
   static QuickBreakPick pick({required int hour, bool posture = false, bool trainedToday = false, bool restDay = false}) {
     final (List<String> order, String reason) = switch (hour) {
       >= 5 && < 10 => (['morning_opener', 'low_back_hips_break', 'neck_shoulder_break', 'desk_break', 'breath_break'], 'ev.today.quickMorning'),

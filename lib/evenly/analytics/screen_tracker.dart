@@ -11,6 +11,7 @@ import '../../features/body/ui/exercise_detail_screen.dart';
 import '../../features/body/ui/gains_widgets.dart';
 import '../../features/body/ui/journey_widgets.dart';
 import '../../features/body/ui/library_screen.dart';
+import '../../features/body/ui/make_session_screen.dart';
 import '../../features/body/ui/plan_ready_view.dart';
 import '../../features/body/ui/program_detail_screen.dart';
 import '../../features/body/ui/programs_screen.dart';
@@ -71,6 +72,7 @@ class ScreenTracker extends NavigatorObserver {
     HistoryScreen: 'history',
     JourneyMapScreen: 'journey_map',
     LibraryScreen: 'library',
+    MakeSessionScreen: 'make_session',
     MindFavoritesScreen: 'mind_favorites',
     MindSummaryScreen: 'breath_result',
     MoveScreen: 'move_progress',

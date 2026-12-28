@@ -3,6 +3,7 @@ import 'dart:io';
 
 import 'package:breathe_flow/features/body/data/body_content.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
+import 'package:breathe_flow/features/body/domain/custom_session.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/clinical_rules.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/engine.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/families.dart' show coreFamilyPatterns, isWeighted;
@@ -85,6 +86,53 @@ void main() {
 
     test('kartta yazan her ihtiyaç bir kurala bağlı', () {
       expect(ex.values.where((e) => !SupportRules.known(e)).map((e) => e.id), isEmpty);
+    });
+  });
+
+  group('Seanslarım\'a kaydet (K-53)', () {
+    List<Object?> all(BuiltSession s) => [
+      for (final i in s.items)
+        [i.exercise.id, i.block, i.sets, i.restSeconds, i.dosage.type, i.dosage.amount, i.dosage.perSide, i.dosage.secondsPerRep, i.dosage.style],
+    ];
+
+    test('kaydedip açınca ısınma, sıra, doz, tempo, taraf ve dinlenme aynıdır', () {
+      var n = 0;
+      for (final who in [newcomer, regular]) {
+        for (final minutes in const [5, 10, 20, 30, 45]) {
+          for (final q in [
+            for (final gear in [none, everything]) ...[
+              regions([BodyRegion.glutes, BodyRegion.chest], minutes, gear: gear, count: 2, have: HomeSupport.values.toSet()),
+              MakeRequest(mode: MakerMode.full, minutes: minutes, equipment: gear, dumbbells: 2, supports: HomeSupport.values.toSet()),
+              for (final t in Tempo.values) MakeRequest(mode: MakerMode.cardio, minutes: minutes, tempo: t, noJump: true, equipment: gear),
+              for (final a in StretchArea.values) MakeRequest(mode: MakerMode.mobility, minutes: minutes, area: a, equipment: gear),
+            ],
+          ]) {
+            final s = make(q, who).session;
+            if (s == null) continue;
+            n++;
+            expect(s.items.length, lessThanOrEqualTo(CustomSession.maxItems));
+            expect({for (final i in s.items) i.exercise.id}, hasLength(s.items.length), reason: q.key);
+            final json = jsonDecode(jsonEncode(CustomSession.built(s, id: 'c', name: 'x', at: now).toJson()));
+            final back = CustomSession.fromJson(json)!.build((id) => ex[id]);
+            expect(all(back), all(s), reason: q.key);
+            expect(back.totalSeconds, s.totalSeconds);
+          }
+        }
+      }
+      expect(n, greaterThan(100));
+    });
+
+    test('yeni hareket soğumanın önüne gelir; sürüklenen hareket bölüm sırasını bozmaz', () {
+      const items = [
+        CustomItem(exerciseId: 'a', sets: 1, amount: 30, block: BlockKind.warmup, rest: 5),
+        CustomItem(exerciseId: 'b', sets: 3, amount: 10, rest: 60),
+        CustomItem(exerciseId: 'c', sets: 1, amount: 30, block: BlockKind.cooldown, rest: 5),
+      ];
+      List<(String, BlockKind)> of(List<CustomItem> l) => [for (final i in l) (i.exerciseId, i.block)];
+      expect(of(CustomSession.added(items, const CustomItem(exerciseId: 'd', sets: 2, amount: 8))).map((e) => e.$1), ['a', 'b', 'd', 'c']);
+      expect(of(CustomSession.moved(items, 0, 2)), [('b', BlockKind.main), ('c', BlockKind.cooldown), ('a', BlockKind.cooldown)]);
+      expect(of(CustomSession.moved(items, 2, 0)), [('c', BlockKind.warmup), ('a', BlockKind.warmup), ('b', BlockKind.main)]);
+      expect(items[1].copyWith(sharedRest: true).rest, isNull);
     });
   });
 

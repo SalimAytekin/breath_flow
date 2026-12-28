@@ -6,13 +6,19 @@ import 'package:breathe_flow/evenly/widgets/evenly_widgets.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/application/session_resume.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
+import 'package:breathe_flow/features/body/domain/custom_session.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/performance.dart';
 import 'package:breathe_flow/features/body/domain/session_maker.dart';
 import 'package:breathe_flow/features/body/domain/set_tracking.dart' show SetResult;
+import 'package:breathe_flow/features/body/ui/custom_session_screen.dart';
+import 'package:breathe_flow/features/body/ui/library_screen.dart';
+import 'package:breathe_flow/features/body/ui/make_session_data.dart';
 import 'package:breathe_flow/features/body/ui/make_session_screen.dart';
 import 'package:breathe_flow/features/body/ui/make_session_widgets.dart';
+import 'package:breathe_flow/features/body/ui/programs_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../evenly/today_fixtures.dart';
 import 'proto_harness.dart';
@@ -32,6 +38,7 @@ void main() {
   setUp(() => BodyV2Access.debugOverride = true);
   tearDown(() {
     BodyV2Access.debugOverride = false;
+    SharedPreferences.setMockInitialValues({});
     ResumeStore.instance.debugReset();
   });
 
@@ -78,6 +85,31 @@ void main() {
   draw('body', (t) async {
     await t.runAsync(() => ResumeStore.instance.save(resumePoint()));
     await captureBoth(t, () => const Scaffold(body: BodyTab()), ProtoState.journey, 'body', data: person, size: size, locale: loc);
+  });
+
+  draw('programs', (t) async {
+    await captureBoth(t, () => const ProgramsScreen(), ProtoState.journey, 'programs', data: person, size: size, locale: loc);
+  });
+
+  draw('library', (t) async {
+    await pumpProto(t, const LibraryScreen(favorites: true), ProtoState.journey, data: person, size: size, locale: loc);
+    await shot(t, 'library');
+  });
+
+  draw('today', (t) async {
+    final f = todayFixture(TodayCase.suggested);
+    await captureBoth(t, () => const Scaffold(body: TodayTab()), ProtoState.journey, 'today', data: () => (f.profile, f.progress), size: size, locale: loc);
+  });
+
+  draw('edit', (t) async {
+    await pumpProto(t, nav(const MakeSessionScreen(mode: MakerMode.region)), ProtoState.journey, data: person, size: Size(size.width, 1500), locale: loc);
+    await t.tap(find.byType(MakeTile).first);
+    await t.pump();
+    final q = const MakeRequest(mode: MakerMode.region, regions: [BodyRegion.chest, BodyRegion.glutes], minutes: 20, equipment: {Equipment.none});
+    final c = t.element(find.byType(MakeSessionScreen));
+    final saved = CustomSession.built(makeSession(c, q).session!, id: 'c', name: makeTitle(q), at: DateTime(2026));
+    await pumpProto(t, CustomSessionScreen(initial: saved), ProtoState.journey, data: person, size: Size(size.width, 1900), locale: loc);
+    await shot(t, 'edit');
   });
 
   draw('region', (t) async {

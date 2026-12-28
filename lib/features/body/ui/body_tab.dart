@@ -77,22 +77,26 @@ class _BodyTabState extends State<BodyTab> {
                       ],
                       // 2) Kayıtlı seanslar ve seans oluştur
                       GlassSection('ev.custom.section'.tr()),
-                      const CustomSessionRow(),
+                      CustomSessionRow(latest: BodyV2Access.on),
                       // 3) Hazır programlar (aktif program burada yönetilir; günün ana kartı kopyalanmaz)
-                      EvFadeIn(
-                        delay: 120,
-                        child: GlassSection('ev.body.morePrograms'.tr(), subtitle: progress.onJourney ? 'ev.body.moreSub'.tr() : null),
-                      ),
-                      if (active != null) ...[page(BodyActiveProgram(program: active)), const SizedBox(height: GlassSpace.block)],
-                      GlassChoiceRail<Goal?>(
-                        items: [(null, 'ev.common.all'.tr(), null), for (final g in goalOrder) (g, g.label, g.icon)],
-                        selected: _goal,
-                        onChanged: (g) => setState(() => _goal = g),
-                      ),
-                      const SizedBox(height: 16),
-                      BodyProgramStrip(key: ValueKey(_goal), programs: plans),
-                      // 4) Favoriler
-                      if (favs.isNotEmpty) ...[GlassSection('ev.body.favorites'.tr()), BodyFavoriteStrip(exercises: favs)],
+                      if (BodyV2Access.on)
+                        page(BodyProgramsRow(active: active), top: GlassSpace.section)
+                      else ...[
+                        EvFadeIn(
+                          delay: 120,
+                          child: GlassSection('ev.body.morePrograms'.tr(), subtitle: progress.onJourney ? 'ev.body.moreSub'.tr() : null),
+                        ),
+                        if (active != null) ...[page(BodyActiveProgram(program: active)), const SizedBox(height: GlassSpace.block)],
+                        GlassChoiceRail<Goal?>(
+                          items: [(null, 'ev.common.all'.tr(), null), for (final g in goalOrder) (g, g.label, g.icon)],
+                          selected: _goal,
+                          onChanged: (g) => setState(() => _goal = g),
+                        ),
+                        const SizedBox(height: 16),
+                        BodyProgramStrip(key: ValueKey(_goal), programs: plans),
+                        // 4) Favoriler
+                        if (favs.isNotEmpty) ...[GlassSection('ev.body.favorites'.tr()), BodyFavoriteStrip(exercises: favs)],
+                      ],
                       // 5) Kütüphane
                       GlassSection(
                         'ev.body.categories'.tr(),
@@ -102,7 +106,7 @@ class _BodyTabState extends State<BodyTab> {
                         onAction: () => Navigator.of(context).push(EvPageRoute(builder: (_) => const LibraryScreen())),
                       ),
                       // Nefes kategorisi yok: nefes içerikleri Mind'da ve programların içinde.
-                      page(BodyCategories(categories: [for (final c in bodyCategories) (c, content.byCategory(c).length)])),
+                      page(BodyCategories(categories: [for (final c in bodyCategories) (c, content.byCategory(c).length)], favorites: BodyV2Access.on ? favs.where((e) => !e.isBreathing).length : 0)),
                       SizedBox(height: 32 + glassBottomInset(context)),
                     ],
                   ),

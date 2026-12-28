@@ -1695,6 +1695,21 @@
         "enough": "Du hast {} gewählt, aber für eine Einheit sind schon genug Sätze dabei. Deshalb ist sie kürzer.",
         "rearDelts": "Mit dieser Ausrüstung wird bei den Schultern nur der hintere Teil trainiert.",
         "trial": "Der Gewichtstest ist in dieser Zeit nicht enthalten."
+      },
+      "save": "In meinen Einheiten speichern",
+      "saved": "In deinen Einheiten gespeichert",
+      "blank": "Leere Einheit erstellen",
+      "full": "Du kannst bis zu {} Einheiten speichern. Lösche zuerst eine.",
+      "restOwn": "Jede Übung hat ihre eigene Pause. Wähle eine, damit sie für alle Hauptübungen gilt.",
+      "programs": "Zielprogramme",
+      "own": "Deine laufenden Programme",
+      "favorites": "Meine Favoriten",
+      "noFavorites": "Noch keine Favoriten. Tippe auf der Seite einer Übung auf das Herz, dann erscheint sie hier.",
+      "noMatch": "Keine Übung für „{}“ gefunden.",
+      "plan": {
+        "title": "Richte deinen Wochenplan ein",
+        "body": "Wähle dein Ziel und deine Tage, wir bereiten jeden Trainingstag für dich vor.",
+        "go": "Plan einrichten"
       }
     },
     "ex": {

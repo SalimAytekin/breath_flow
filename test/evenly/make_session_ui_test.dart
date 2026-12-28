@@ -2,7 +2,11 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:breathe_flow/evenly/access/body_v2_access.dart';
+import 'package:breathe_flow/evenly/access/free_tier.dart';
+import 'package:breathe_flow/evenly/glass/evenly_glass.dart';
+import 'package:breathe_flow/evenly/progress/progress_tab.dart' show ProgressFirstStep;
 import 'package:breathe_flow/evenly/shell/evenly_shell.dart';
+import 'package:breathe_flow/evenly/today/today_cards.dart';
 import 'package:breathe_flow/evenly/widgets/evenly_widgets.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/application/session_resume.dart';
@@ -10,15 +14,21 @@ import 'package:breathe_flow/features/body/domain/body_models.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
 import 'package:breathe_flow/features/body/domain/session_maker.dart';
 import 'package:breathe_flow/features/body/ui/body_cards.dart';
+import 'package:breathe_flow/features/body/domain/custom_session.dart';
+import 'package:breathe_flow/features/body/ui/body_common.dart';
 import 'package:breathe_flow/features/body/ui/body_onboarding_screen.dart';
+import 'package:breathe_flow/features/body/ui/custom_session_screen.dart';
+import 'package:breathe_flow/features/body/ui/library_screen.dart';
 import 'package:breathe_flow/features/body/ui/make_session_data.dart';
 import 'package:breathe_flow/features/body/ui/make_session_screen.dart';
 import 'package:breathe_flow/features/body/ui/make_session_widgets.dart';
+import 'package:breathe_flow/features/body/ui/programs_screen.dart';
 import 'package:breathe_flow/features/body/ui/session_player_screen.dart';
 import 'package:breathe_flow/features/body/ui/session_preview_screen.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import '../design_prototypes/proto_harness.dart' show brokenWords;
 import 'today_fixtures.dart';
@@ -57,6 +67,8 @@ Future<void> _go(WidgetTester t, String button) async {
   await t.pump(const Duration(seconds: 1));
 }
 
+bool canKeepAnother(BodyProgress g) => g.customSessions.length < FreeTier.customSessions;
+
 SessionPreviewScreen _preview(WidgetTester t) => t.widget(find.byType(SessionPreviewScreen));
 
 void main() {
@@ -71,6 +83,7 @@ void main() {
   setUp(() => BodyV2Access.debugOverride = true);
   tearDown(() {
     BodyV2Access.debugOverride = false;
+    SharedPreferences.setMockInitialValues({});
     ResumeStore.instance.debugReset();
   });
 
@@ -180,6 +193,83 @@ void main() {
     expect(find.byType(BodySearchEntry), findsOneWidget);
   });
 
+  testWidgets('önizlemeden Seanslarım\'a kayıt: performans kaydı yok, aynı yerde düzenlenir, ikinci kayıt mevcut hakka tabi', (t) async {
+    final g = _progress();
+    await _open(t, const MakeSessionScreen(mode: MakerMode.region), progress: g);
+    await _pick(t, 'Göğüs');
+    await _go(t, 'Seansı hazırla');
+    await _go(t, 'Seanslarıma kaydet');
+    expect(g.customSessions.single.items.map((i) => i.block), containsAll([BlockKind.warmup, BlockKind.main]));
+    expect(g.history, isEmpty);
+    expect(g.exerciseLog, isEmpty);
+    expect(find.text('Seansı başlat'), findsOneWidget);
+    await _go(t, 'Düzenle');
+    expect(find.byType(CustomSessionScreen), findsOneWidget);
+    expect(find.text('Isınma'), findsWidgets);
+    expect(find.text('Isınma ve soğuma kendi seansına eklenmez. Hafif hareketlerle başla.'), findsNothing);
+    expect(find.textContaining('Her hareketin kendi dinlenmesi var'), findsOneWidget);
+    await t.pumpWidget(const SizedBox());
+    expect(canKeepAnother(g), isFalse);
+  });
+
+  testWidgets('Body ve İlerleme aynı program listesini açar: üç hedef kartı ve kişinin yarım programı', (t) async {
+    final g = _progress()..completed['dumbbell_strength'] = 3;
+    await _open(t, const Scaffold(body: BodyTab()), progress: g);
+    await _go(t, 'Hedef programları');
+    expect(find.byType(ProgramsScreen), findsOneWidget);
+    for (final n in ['Kondisyon', 'Dik ve Rahat', 'Esnek ve Hareketli', 'Dambılla Güç']) {
+      expect(find.text(n), findsWidgets, reason: n);
+    }
+    for (final n in ['Halterle Temel Güç', 'Kondisyon Temeli', 'Güçlenmeye Başla']) {
+      expect(find.text(n), findsNothing, reason: n);
+    }
+    await t.tap(find.text('Orta'));
+    await t.pump();
+    expect(find.text(uxContent.program('tempo_up')!.tagline.of('tr')), findsOneWidget);
+    await _open(t, Scaffold(body: SingleChildScrollView(child: ProgressFirstStep(due: null))), progress: _progress());
+    await t.tap(find.byType(GlassButton).first);
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(find.byType(ProgramsScreen), findsOneWidget);
+    expect(find.text('Esnek ve Hareketli'), findsWidgets);
+  });
+
+  testWidgets('Body: son kayıt ve boş seans; favoriler kütüphanede tek dokunuş', (t) async {
+    CustomSession c(String id) => CustomSession(id: id, name: 'Seans $id', items: const [CustomItem(exerciseId: 'squat', sets: 2, amount: 10)], updatedAt: DateTime(2026));
+    final g = _progress()
+      ..favorites.addAll(['squat', 'plank'])
+      ..customSessions.addAll([c('yeni'), c('eski')]);
+    await _open(t, const Scaffold(body: BodyTab()), progress: g);
+    expect(find.text('Seans yeni'), findsOneWidget);
+    expect(find.text('Seans eski'), findsNothing);
+    expect(find.text('Boş seans oluştur'), findsOneWidget);
+    await t.tap(find.text('Tümü (2)'));
+    await t.pump();
+    expect(find.text('Seans eski'), findsOneWidget);
+    await _go(t, 'Favorilerim');
+    expect(find.byType(ExerciseTile), findsNWidgets(2));
+    expect(find.text('Nefes'), findsNothing);
+    await t.tap(find.widgetWithText(EvChip, 'Favorilerim'));
+    await t.pump();
+    await t.enterText(find.byType(TextField), 'zzzz');
+    await t.pump();
+    expect(find.text('“zzzz” için hareket bulunamadı.'), findsOneWidget);
+  });
+
+  testWidgets('Bugün: haftalık planı olmayan kişi kuruluma girer; dört mola', (t) async {
+    await _open(t, const Scaffold(body: TodayTab()));
+    expect(find.text('Haftalık planını kur'), findsOneWidget);
+    expect(find.text('Kalça Açılımı'), findsNothing);
+    expect(find.text('Nefes Molası'), findsNothing);
+    expect(find.text('Bel ve Kalça Molası'), findsOneWidget);
+    await _go(t, 'Planımı kur');
+    expect(find.byType(BodyOnboardingScreen), findsOneWidget);
+    final f = todayFixture(TodayCase.program);
+    await _open(t, const Scaffold(body: TodayTab()), profile: f.profile, progress: f.progress);
+    expect(find.text('Haftalık planını kur'), findsOneWidget);
+    expect(find.byType(TodayProgramCard), findsOneWidget);
+  });
+
   test('yarım seans seçimini saklar; kurulan seans ücretsiz kalori hakkını tüketmez', () {
     const q = MakeRequest(mode: MakerMode.cardio, minutes: 20, noJump: true, tempo: Tempo.high);
     final p = resumePoint();
@@ -209,9 +299,15 @@ void main() {
       final p = _person(gear: {Equipment.dumbbell, Equipment.chair}, dumbbells: 1);
       await _open(t, const Scaffold(body: BodyTab()), profile: p, size: const Size(320, 5000), locale: l);
       clean('body');
+      await _open(t, const ProgramsScreen(), progress: _progress()..completed['dumbbell_strength'] = 3, size: const Size(320, 6000), locale: l);
+      clean('programlar');
+      await _open(t, const LibraryScreen(favorites: true), size: const Size(320, 900), locale: l);
+      clean('favoriler');
+      await _open(t, const Scaffold(body: TodayTab()), size: const Size(320, 3000), locale: l);
+      clean('bugün');
       for (final m in MakerMode.values) {
-        final who = _person(gear: m == MakerMode.region ? {Equipment.none} : {Equipment.dumbbell, Equipment.chair}, dumbbells: 1);
-        await _open(t, MakeSessionScreen(mode: m), profile: who, size: const Size(320, 4000), locale: l);
+        BodyProfile who() => _person(gear: m == MakerMode.region ? {Equipment.none} : {Equipment.dumbbell, Equipment.chair}, dumbbells: 1);
+        await _open(t, MakeSessionScreen(mode: m), profile: who(), size: const Size(320, 4000), locale: l);
         if (m == MakerMode.region) {
           for (final i in const [0, 2, 7]) {
             await t.tap(find.byType(MakeTile).at(i));
@@ -227,6 +323,10 @@ void main() {
         await t.pump(const Duration(seconds: 1));
         expect(find.byType(SessionPreviewScreen), findsOneWidget, reason: m.name);
         clean('${m.name} önizleme');
+        final context = t.element(find.byType(SessionPreviewScreen)), v = _preview(t);
+        final saved = CustomSession.built(makeSession(context, v.request!).session!, id: 'c', name: makeTitle(v.request!), at: DateTime(2026));
+        await _open(t, CustomSessionScreen(initial: saved), profile: who(), size: const Size(320, 7000), locale: l);
+        clean('${m.name} düzenle');
       }
       showMakeGearSheet(t.element(find.byType(EvButton).last), const MakeRequest(mode: MakerMode.full, minutes: 20, equipment: {Equipment.dumbbell, Equipment.band}));
       await t.pump();

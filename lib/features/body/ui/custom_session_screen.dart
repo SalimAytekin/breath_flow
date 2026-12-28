@@ -14,6 +14,7 @@ import '../data/body_content.dart';
 import '../domain/body_models.dart';
 import '../domain/custom_session.dart';
 import '../domain/exercise_goal.dart';
+import '../domain/session_builder.dart' show BlockKind;
 import '../domain/set_tracking.dart' show tracksLoad;
 import 'body_common.dart' show ExerciseThumb;
 import 'body_labels.dart';
@@ -49,9 +50,14 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
     final first = widget.firstExerciseId;
     if (first != null && _items.every((i) => i.exerciseId != first)) {
       final e = context.read<BodyContent>().exercise(first);
-      if (e != null) _items.add(CustomItem.of(e));
+      if (e != null) _put(CustomItem.of(e));
     }
   }
+
+  void _put(CustomItem v) => _set(CustomSession.added(_items, v));
+  void _set(List<CustomItem> v) => _items
+    ..clear()
+    ..addAll(v);
 
   @override
   void dispose() {
@@ -79,9 +85,15 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
     _change(() {
       for (final id in ids) {
         final e = content.exercise(id);
-        if (e != null && _items.length < CustomSession.maxItems) _items.add(CustomItem.of(e));
+        if (e != null && _items.length < CustomSession.maxItems) _put(CustomItem.of(e));
       }
     });
+  }
+
+  /// Seçilen dinlenme bütün ana hareketlere geçer; ısınma ve soğuma kendi kısa arasını korur.
+  void _shareRest(int seconds) {
+    _rest = seconds;
+    _set([for (final i in _items) i.block == BlockKind.main ? i.copyWith(sharedRest: true) : i]);
   }
 
   /// Başlangıç ağırlığı bulunacak hareketler.
@@ -128,7 +140,7 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
   Widget build(BuildContext context) {
     final content = context.watch<BodyContent>();
     final built = _session().build(content.exercise);
-    final can = _items.isNotEmpty;
+    final can = _items.isNotEmpty, ownRest = _items.any((i) => i.block == BlockKind.main && i.rest != null);
     _trial.refresh(context, built);
     return PopScope(
       canPop: !_dirty || _items.isEmpty,
@@ -157,7 +169,7 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
                   TextField(
                     controller: _name,
                     onChanged: (_) => _dirty = true,
-                    maxLength: 40,
+                    maxLength: CustomSession.maxName,
                     textCapitalization: TextCapitalization.sentences,
                     style: GlassType.strong(18),
                     cursorColor: EvenlyColors.move,
@@ -195,7 +207,7 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
                 onReorder:
                     (from, to) => _change(() {
                       if (to > from) to--;
-                      _items.insert(to, _items.removeAt(from));
+                      _set(CustomSession.moved(_items, from, to));
                     }),
                 itemBuilder: (_, i) {
                   final it = _items[i];
@@ -233,19 +245,19 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
                     const SizedBox(height: 26),
                     Text('ev.custom.rest'.tr(), style: GlassType.section),
                     const SizedBox(height: 2),
-                    Text('ev.custom.restSub'.tr(), style: GlassType.soft),
+                    Text((ownRest ? 'ev.make.restOwn' : 'ev.custom.restSub').tr(), style: GlassType.soft),
                     const SizedBox(height: 10),
                     Wrap(
                       spacing: 8,
                       runSpacing: 8,
                       children: [
                         for (final r in CustomSession.restOptions)
-                          EvChip('ev.custom.seconds'.tr(args: ['$r']), selected: _rest == r, onTap: () => _change(() => _rest = r)),
+                          EvChip('ev.custom.seconds'.tr(args: ['$r']), selected: !ownRest && _rest == r, onTap: () => _change(() => _shareRest(r))),
                       ],
                     ),
                   ],
                   const SizedBox(height: 20),
-                  Text('ev.custom.safety'.tr(), style: GlassType.soft),
+                  if (_items.every((i) => i.block == BlockKind.main)) Text('ev.custom.safety'.tr(), style: GlassType.soft),
                   const SizedBox(height: 32),
                 ],
               ),
@@ -285,23 +297,44 @@ class _ItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final d = exercise.dosage;
     final r = CustomItem.range(d);
-    final timed = d.type == DosageType.time;
+    final timed = d.type == DosageType.time, main = item.block == BlockKind.main;
+    // Hazırlanan seanstan gelen bölüm, tempo ve dinlenme.
+    final own = [
+      if (!main) 'ev.block.${item.block.name}'.tr(),
+      if (styleCue(exercise, item.style) case final cue?) cue,
+      if (main && item.rest != null) 'ev.make.rest'.tr(args: ['${item.rest}']),
+    ];
     return Column(
       children: [
-        Row(
-          children: [
-            ExerciseThumb(exercise),
-            const SizedBox(width: 14),
-            Expanded(child: WordText(exercise.name.of(evLang(context)), style: GlassType.strong(17).copyWith(height: 1.25))),
-            IconButton(tooltip: 'ev.custom.remove'.tr(), onPressed: onRemove, icon: const Icon(Icons.close_rounded, color: GlassColors.textSoft)),
-            ReorderableDragStartListener(
-              index: index,
-              child: const Padding(
-                padding: EdgeInsets.fromLTRB(4, 12, 0, 12),
-                child: Icon(Icons.drag_indicator_rounded, color: GlassColors.textSoft),
-              ),
-            ),
-          ],
+        LayoutBuilder(
+          builder: (context, c) {
+            final title = exercise.name.of(evLang(context)), style = GlassType.strong(17).copyWith(height: 1.25);
+            final name = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                WordText(title, style: style),
+                if (own.isNotEmpty) ...[const SizedBox(height: 2), WordText(own.join(' · '), style: GlassType.soft)],
+              ],
+            );
+            // Çok uzun kelime (Almanca) düğmelerin yanına sığmıyorsa ad kendi satırına iner.
+            final beside = WordText.fits(context, title, style, c.maxWidth - 92 - 14 - 48 - 28);
+            final row = Row(
+              children: [
+                ExerciseThumb(exercise),
+                const SizedBox(width: 14),
+                Expanded(child: beside ? name : const SizedBox()),
+                IconButton(tooltip: 'ev.custom.remove'.tr(), onPressed: onRemove, icon: const Icon(Icons.close_rounded, color: GlassColors.textSoft)),
+                ReorderableDragStartListener(
+                  index: index,
+                  child: const Padding(
+                    padding: EdgeInsets.fromLTRB(4, 12, 0, 12),
+                    child: Icon(Icons.drag_indicator_rounded, color: GlassColors.textSoft),
+                  ),
+                ),
+              ],
+            );
+            return beside ? row : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [row, const SizedBox(height: 8), name]);
+          },
         ),
         const SizedBox(height: 10),
         IntrinsicHeight(

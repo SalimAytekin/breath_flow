@@ -34,6 +34,40 @@ void main() {
     });
   });
 
+  group('dört mola (K-53)', () {
+    test('saat sırası aynı; yalnız dört mola, Kalça Açılımı ve Nefes Molası yok', () {
+      expect(QuickBreaks.pickFour(hour: 7).ids, ['morning_opener', 'low_back_hips_break', 'desk_break']);
+      expect(QuickBreaks.pickFour(hour: 13).ids, ['desk_break', 'low_back_hips_break']);
+      expect(QuickBreaks.pickFour(hour: 19).ids, ['low_back_hips_break', 'evening_unwind']);
+      expect(QuickBreaks.pickFour(hour: 23).ids, ['evening_unwind', 'low_back_hips_break']);
+      for (var h = 0; h < 24; h++) {
+        for (final trained in [true, false]) {
+          for (final posture in [true, false]) {
+            final ids = QuickBreaks.pickFour(hour: h, trainedToday: trained, posture: posture).ids;
+            expect(ids, isNotEmpty);
+            expect(ids.toSet(), hasLength(ids.length));
+            expect(ids.every(QuickBreaks.four.contains), isTrue);
+          }
+        }
+      }
+    });
+
+    test('masa başı molası yapıldıysa yerine boyun ve omuz gelir; ikisi birlikte durmaz', () {
+      for (var h = 0; h < 24; h++) {
+        final before = QuickBreaks.pickFour(hour: h, posture: true).ids, after = QuickBreaks.pickFour(hour: h, posture: true, deskDone: true).ids;
+        expect(before, isNot(contains('neck_shoulder_break')));
+        expect(after, isNot(contains('desk_break')));
+        expect(after.contains('neck_shoulder_break'), before.contains('desk_break'));
+      }
+    });
+
+    test('antrenmandan sonra esneme önce: gündüz bel ve kalça, akşam gevşeme', () {
+      expect(QuickBreaks.pickFour(hour: 9, trainedToday: true).ids.first, 'low_back_hips_break');
+      expect(QuickBreaks.pickFour(hour: 19, trainedToday: true).ids.first, 'evening_unwind');
+      expect(QuickBreaks.pickFour(hour: 19, trainedToday: true).reasonKey, 'ev.today.quickAfter');
+    });
+  });
+
   test('Mind: her saatte üç farklı ihtiyaç, gece uyku önce', () {
     for (var h = 0; h < 24; h++) {
       expect(MindCatalog.forHour(h).map((m) => m.id).toSet(), hasLength(3));

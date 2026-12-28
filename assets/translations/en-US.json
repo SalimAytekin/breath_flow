@@ -1708,6 +1708,21 @@
         "enough": "You chose {}, but there are already enough sets for one session, so it is shorter.",
         "rearDelts": "With this equipment, only the rear of the shoulders gets trained.",
         "trial": "The test set for your weights is not included in this time."
+      },
+      "save": "Save to my sessions",
+      "saved": "Saved to your sessions",
+      "blank": "Create an empty session",
+      "full": "You can save up to {} sessions. Delete one first.",
+      "restOwn": "Each exercise has its own rest. Choose one to use it for all main exercises.",
+      "programs": "Goal programs",
+      "own": "Programs in progress",
+      "favorites": "My favorites",
+      "noFavorites": "No favorites yet. Tap the heart on an exercise page to see it here.",
+      "noMatch": "No exercise found for “{}”.",
+      "plan": {
+        "title": "Set up your weekly plan",
+        "body": "Choose your goal and your days, and we'll prepare every training day for you.",
+        "go": "Set up my plan"
       }
     },
     "ex": {
