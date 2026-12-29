@@ -88,6 +88,9 @@ class BodyProfile extends ChangeNotifier {
   Set<MovementPreference> preferences = {};
   bool onboardingDone = false;
   bool voiceGuide = true;
+
+  /// Kişi ısınma ve soğumayı kapattı: seanslar ana hareketlerle başlar ve biter.
+  bool skipEnds = false;
   bool loaded = false;
   /// Vücut bilgilerinin hesapta saklanmasına açık rıza (varsayılan hayır).
   bool metricsConsent = false;
@@ -223,6 +226,7 @@ class BodyProfile extends ChangeNotifier {
         .toSet();
     onboardingDone = j['done'] == true;
     voiceGuide = j['voice'] != false;
+    skipEnds = j['skipEnds'] == true;
     metricsConsent = j['metricsConsent'] == true;
     metricsConsentAt = j['metricsConsentAt'] is String ? DateTime.tryParse(j['metricsConsentAt'] as String) : null;
     updatedAt = j['updatedAt'] is String ? DateTime.tryParse(j['updatedAt'] as String) : null;
@@ -265,6 +269,11 @@ class BodyProfile extends ChangeNotifier {
   Future<void> saveStart(String exerciseId, StartLoad? v) async {
     startLoads = {...startLoads, if (v != null) exerciseId: v};
     if (v == null) startLoads.remove(exerciseId);
+    await save();
+  }
+
+  Future<void> setSkipEnds(bool v) async {
+    skipEnds = v;
     await save();
   }
 
@@ -324,6 +333,7 @@ class BodyProfile extends ChangeNotifier {
         'preferences': preferences.map((e) => e.name).toList(),
         'done': onboardingDone,
         'voice': voiceGuide,
+        if (skipEnds) 'skipEnds': true,
         if (metricsConsent) 'metricsConsent': true,
         if (metricsConsentAt != null) 'metricsConsentAt': metricsConsentAt!.toIso8601String(),
         if (updatedAt != null) 'updatedAt': updatedAt!.toIso8601String(),

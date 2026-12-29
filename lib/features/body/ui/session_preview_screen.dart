@@ -77,9 +77,6 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
   /// Düzenleniyor: süre, bugünkü durum, hareket değiştirme ve ağırlık düğmeleri görünür.
   bool _editing = false;
 
-  /// Isınma ve soğuma hareketleri açık.
-  bool _ends = false;
-
   /// Kamera koçu; kişi seçmediyse hakkı varsa açık.
   bool? _camera;
   final _scroll = ScrollController();
@@ -299,15 +296,18 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? Navigator.of(context).pop() : null);
     }
     final v2Sessions = v2 ? {for (final l in SessionLength.values) l: _v2For(l)} : null;
-    final sessions = {
+    final whole = {
       for (final l in SessionLength.values)
         l:
             v2Sessions != null
                 ? v2Sessions[l]!.built
                 : made != null
                 ? (unscreened || stopped ? null : made.session) ?? BuiltSession(title: makeTitleText(q!), items: const [])
-                : (p == null ? buildJourneySession(context, length: l) : buildFor(context, p, widget.sessionIndex, length: l)),
+                : (p == null ? buildJourneySession(context, length: l) : buildFor(context, p, widget.sessionIndex, length: l, whole: true)),
     };
+    // Isınma ve soğumayı kapatan kişinin seansı ana hareketlerle başlar ve biter.
+    final profile = context.watch<BodyProfile>();
+    final sessions = profile.skipEnds ? {for (final e in whole.entries) e.key: e.value.mainOnly} : whole;
     // Aynı içerik ve dozu veren uzunluklar tek seçenek olur; seçim ve oynatıcı
     // aynı seansı kullanır (UX V2 · D4).
     final choices = distinctLengths(sessions);
@@ -365,7 +365,7 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
     final kcal = EnergyEstimate.display(EnergyEstimate.forItems(s.items, basis: context.watch<BodyProfile>().energyBasis));
     final camera = withCoach && (_camera ?? context.watch<CoachAccess>().canStart(premium));
     // Ağırlıklı hareketlerin kiloları hazır gelir; hiçbirinin kilosu yoksa başlık bölümün adıdır.
-    final profile = context.watch<BodyProfile>(), moves = s.block(BlockKind.main);
+    final moves = s.block(BlockKind.main);
     double? suggested(Exercise e) => js?.infoFor(e.id)?.loadKg ?? goals[e.id]?.loadKg;
     final planned = js != null || made != null;
     final ready = moves.any(
@@ -373,7 +373,7 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
     );
     // Ana bölümü olmayan seansta (esneme, mola) bütün hareketler doğrudan listelenir.
     final all = _editing || moves.isEmpty;
-    final ends = [...s.block(BlockKind.warmup), ...s.block(BlockKind.cooldown)];
+    final ends = moves.isEmpty ? 0 : whole[length]!.items.length - moves.length;
     final saved = q == null || s.items.isEmpty ? null : _savedAs(s);
     final height = MediaQuery.sizeOf(context).height;
     final photo = (height * 0.40).clamp(250.0, 380.0);
@@ -561,18 +561,22 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                                 ),
                       ),
                   ],
-                // Isınma ve soğuma tek satırdır; merak eden açar.
-                if (!all && ends.isNotEmpty) ...[
+                // Isınma ve soğuma tek satırdır; istemeyen kapatır, seçim sonraki seanslarda da geçerlidir.
+                if (ends > 0) ...[
                   const SizedBox(height: 16),
                   EvSheetOption(
                     icon: Icons.self_improvement_rounded,
                     title: 'ev.start.ends'.tr(),
-                    subtitle: countText('ev.unit.moves', ends.length),
-                    trailing: Icon(_ends ? Icons.expand_less_rounded : Icons.expand_more_rounded, color: GlassColors.textSoft, size: 24),
-                    onTap: () => setState(() => _ends = !_ends),
+                    subtitle:
+                        profile.skipEnds
+                            ? 'ev.start.endsOff'.tr()
+                            : [
+                              countText('ev.unit.moves', ends),
+                              minutesLabel(((whole[length]!.totalSeconds - whole[length]!.mainOnly.totalSeconds) / 60).round().clamp(1, 99)),
+                            ].join(' · '),
+                    trailing: Switch(value: !profile.skipEnds, onChanged: (on) => profile.setSkipEnds(!on)),
+                    onTap: () => profile.setSkipEnds(!profile.skipEnds),
                   ),
-                  if (_ends)
-                    for (final it in ends) ExerciseTile(exercise: it.exercise, camera: false, note: _note(it, js, progress, lang), trailingText: _dose(it)),
                 ],
                 if (!locked && withCoach) ...[const SizedBox(height: 12), _CameraLine(session: s, allowance: coachText)],
                 if (open) ...[const SizedBox(height: 18), if (kcalShown) EnergyNote(kcal: kcal, showValue: false) else const KcalLockedNote()],

@@ -40,6 +40,7 @@ class SessionCoachView extends StatelessWidget {
   final VoidCallback onVoice;
   final VoidCallback onCoachOff;
   final OpenLoad? onLoad;
+  final VoidCallback? onSkipBlock;
 
   const SessionCoachView({
     super.key,
@@ -54,6 +55,7 @@ class SessionCoachView extends StatelessWidget {
     required this.onVoice,
     required this.onCoachOff,
     this.onLoad,
+    this.onSkipBlock,
   });
 
   /// Dinlenmenin son saniyeleri: kişi kendini görüp yerini alır.
@@ -172,6 +174,7 @@ class SessionCoachView extends StatelessWidget {
               onVoice: onVoice,
               onCoach: onCoachOff,
               onLoad: onLoad,
+              onSkipBlock: onSkipBlock,
             ),
         ],
       ),
@@ -185,10 +188,7 @@ class SessionCoachView extends StatelessWidget {
       children: [
         SizedBox(width: 96, child: Align(alignment: Alignment.centerLeft, child: icon(Icons.close_rounded, 'ev.player.pause'.tr(), onPause))),
         Expanded(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Text(playerStepLine(player), style: GlassType.strong(16)),
-          ),
+          child: PlayerStep(player, onSkipBlock: onSkipBlock),
         ),
         icon(Icons.cameraswitch_rounded, 'ev.live.switchCamera'.tr(), onSwitchCamera),
         icon(Icons.videocam_rounded, 'ev.player.coachToggle'.tr(), onCoachOff),

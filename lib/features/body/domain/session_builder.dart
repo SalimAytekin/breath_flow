@@ -60,6 +60,20 @@ class BuiltSession {
   /// hareketler arası dinlenme + geçişler. Etiketle yazılmaz, hesaplanır.
   int get totalSeconds => SessionBuilder.durationOf(items);
   int get totalMinutes => (totalSeconds / 60).round().clamp(1, 999);
+
+  /// Isınması ve soğuması olmayan hâli; ana bölümü olmayan seans (esneme, mola) aynen kalır.
+  BuiltSession get mainOnly => items.any((i) => i.block == BlockKind.main) ? _only((i) => items[i].block == BlockKind.main) : this;
+
+  /// [at] sırasındaki adımlar olmadan.
+  BuiltSession without(Set<int> at) => at.isEmpty ? this : _only((i) => !at.contains(i));
+
+  BuiltSession _only(bool Function(int i) keep) => BuiltSession(
+        programId: programId,
+        sessionIndex: sessionIndex,
+        title: title,
+        items: [for (var i = 0; i < items.length; i++) if (keep(i)) items[i]],
+        removedCount: removedCount,
+      );
 }
 
 /// Kullanıcıya göre seans kurulumunda kullanılan bilgiler.

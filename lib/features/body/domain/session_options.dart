@@ -1,3 +1,4 @@
+import 'body_models.dart';
 import 'session_builder.dart';
 
 /// Kart ve önizlemenin ortak sayım dili (UX V2 · D3).
@@ -22,6 +23,14 @@ SessionCounts sessionCounts(BuiltSession s) {
     uniqueMoves: s.items.map((i) => i.exercise.id).toSet().length,
   );
 }
+
+/// Tanışmada hazır seçili gelen süre (K-60). Haftalık kas setleri 45 dakikaya rahat sığar;
+/// hiç hareket etmeyenin ilk haftaları 30 dakikada dolar.
+int suggestedMinutes(Goal? goal, int? activeDays) => switch (goal) {
+      Goal.buildMuscle => activeDays == 0 ? 30 : 45,
+      Goal.loseWeight || Goal.conditioning => 30,
+      _ => 20,
+    };
 
 /// Seansın içerik ve doz imzası: aynı imzalı iki seçenek aynı seanstır.
 String sessionSignature(BuiltSession s) =>

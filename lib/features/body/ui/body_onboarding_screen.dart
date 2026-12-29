@@ -17,6 +17,7 @@ import '../../../providers/user_preferences_provider.dart';
 import '../application/body_state.dart';
 import '../data/body_content.dart';
 import '../application/first_session.dart';
+import '../domain/session_options.dart';
 import '../domain/body_models.dart';
 import '../domain/body_regions.dart' show HomeSupport;
 import '../domain/journey.dart';
@@ -67,7 +68,10 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   final List<Goal> _goals = [];
   Experience? _exp;
   int? _active;
-  int _minutes = 20;
+  /// Seçilmediyse hedefe göre önerilen süre.
+  int? _picked;
+  int get _suggested => suggestedMinutes(_goals.firstOrNull, _active);
+  int get _minutes => _picked ?? _suggested;
 
   /// Seçilen antrenman günleri (1 = Pazartesi), sıralı.
   List<int> _weekdays = List.of(JourneyPlanner.defaultWeekdays(3));
@@ -110,7 +114,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
       _goals.addAll(p.goals);
       _exp = p.experience;
       _active = p.activeDays;
-      _minutes = p.minutes;
+      _picked = p.minutes;
       _weekdays = List.of(p.weekdays);
       _daysTouched = true;
       _eq
@@ -509,9 +513,11 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
         spacing: 8,
         runSpacing: 8,
         children: [
-          for (final m in const [10, 15, 20, 30, 45]) EvChip(minutesLabel(m), selected: _minutes == m, onTap: () => setState(() => _minutes = m)),
+          for (final m in const [10, 15, 20, 30, 45]) EvChip(minutesLabel(m), selected: _minutes == m, onTap: () => setState(() => _picked = m)),
         ],
       ),
+      const SizedBox(height: 12),
+      Text('ev.onb.timeTip'.tr(args: [minutesLabel(_suggested)]), style: GlassType.soft),
       const SizedBox(height: 28),
       Text((_editing ? 'ev.onb.daysTitle' : 'ev.onb.daysCount').tr(), style: GlassType.section),
       const SizedBox(height: 12),

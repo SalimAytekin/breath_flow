@@ -681,6 +681,42 @@ void main() {
       await _tick(t, 1);
     });
   }
+  // 5e. Süre: tanışmada öneri, önizlemede ısınma ve soğuma düğmesi, seansta atlama
+  shot('5e_sure', (t) async {
+    final f = await gear(t, have: home);
+    f.profile
+      ..minutes = 45
+      ..onboardingDone = true;
+    await _open(t, const BodyOnboardingScreen(), f: f);
+    for (var i = 0; i < 2; i++) {
+      await _tap(t, 'ev.common.continue');
+    }
+    await _tick(t, 1);
+  });
+  for (final off in [false, true]) {
+    shot(off ? '5e_kapali' : '5e_acik', (t) async {
+      final f = await gear(t, have: home);
+      f.profile
+        ..minutes = 45
+        ..skipEnds = off;
+      await _open(t, preview(), f: f, premium: true);
+      await _tick(t, 1);
+      await t.drag(find.byType(ListView).first, const Offset(0, -900));
+      await _tick(t, 1);
+    });
+  }
+  for (final (name, block) in const [('5e_isinma', BlockKind.warmup), ('5e_soguma', BlockKind.cooldown)]) {
+    shot(name, (t) async {
+      final e = uxContent.exercise(block == BlockKind.warmup ? 'cat_cow' : 'figure_four_stretch')!;
+      final end = BuiltItem(exercise: e, block: block, sets: 1, dosage: e.dosage, restSeconds: 5);
+      final main = _it('dumbbell_row', sets: 1);
+      await _open(t, SessionPlayerScreen(session: BuiltSession(title: _session().title, items: block == BlockKind.warmup ? [end, main] : [main, end])), f: await gear(t, have: home));
+      await _tick(t, 1);
+      if (block == BlockKind.cooldown) playing(t).skipItem();
+      if (playing(t).phase != PlayerPhase.work) playing(t).skip();
+      await _tick(t, 5);
+    });
+  }
   for (final kind in const ['adjust', 'fixed']) {
     shot('5d_dambil_$kind', wholeScreen: true, (t) async {
       await _open(t, _Host((c) => showDumbbellSheet(c, lang: 'tr')), f: await gear(t));

@@ -592,6 +592,23 @@ class SessionPlayerController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Kişinin toptan atladığı ısınma ya da soğuma hareketleri: seansın eksiği sayılmaz.
+  final Set<int> waivedAt = {};
+
+  bool get canSkipBlock => phase != PlayerPhase.done && item.block != BlockKind.main && items.any((i) => i.block == BlockKind.main);
+
+  /// Isınmanın ya da soğumanın kalanını atlar.
+  void skipBlock() {
+    if (!canSkipBlock) return;
+    final block = item.block;
+    waivedAt.add(itemIndex);
+    while (itemIndex + 1 < items.length && items[itemIndex + 1].block == block) {
+      waivedAt.add(++itemIndex);
+    }
+    _nextItem();
+    notifyListeners();
+  }
+
   /// Hareketin kalan setlerini atlar.
   void skipItem() {
     if (phase == PlayerPhase.done) return;

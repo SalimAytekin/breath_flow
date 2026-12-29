@@ -11,6 +11,7 @@ import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../models/breathing_exercise.dart';
 import '../application/session_player_controller.dart';
 import '../domain/body_models.dart' show DosageType;
+import '../domain/session_builder.dart' show BlockKind;
 import '../domain/set_tracking.dart';
 import '../domain/start_load.dart';
 import '../domain/strength.dart';
@@ -43,6 +44,9 @@ class SessionPlayerView extends StatefulWidget {
   final VoidCallback onCoach;
   final OpenLoad? onLoad;
 
+  /// Isınmanın ya da soğumanın kalanını atlar.
+  final VoidCallback? onSkipBlock;
+
   /// Üstteki "Adım x / y": oynatıcıdaki sıradan asıl seanstaki yere. Yarım
   /// seansa devamda numaralar asıl seansınkidir (ör. 3/8, 1/6 değil).
   final (int, int) Function(int index)? stepOf;
@@ -57,6 +61,7 @@ class SessionPlayerView extends StatefulWidget {
     required this.onVoice,
     required this.onCoach,
     this.onLoad,
+    this.onSkipBlock,
     this.stepOf,
   });
 
@@ -154,15 +159,11 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
           child: Align(alignment: Alignment.centerLeft, child: icon(Icons.close_rounded, 'ev.player.pause'.tr(), widget.onPause)),
         ),
         Expanded(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(playerStepLine(c, widget.stepOf), style: GlassType.strong(16)),
-                Text('ev.block.${c.item.block.name}'.tr(), style: EvenlyText.small.copyWith(color: GlassColors.textSoft)),
-              ],
-            ),
+          child: PlayerStep(
+            c,
+            stepOf: widget.stepOf,
+            onSkipBlock: widget.onSkipBlock,
+            child: Text('ev.block.${c.item.block.name}'.tr(), style: EvenlyText.small.copyWith(color: GlassColors.textSoft)),
           ),
         ),
         SizedBox(
@@ -188,6 +189,48 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
           ),
         ),
       ],
+    );
+  }
+}
+
+/// Üst çubuğun ortası: adım sayısı ve altında [child]; ısınma ile soğumada onun yerine
+/// "Isınmayı atla".
+class PlayerStep extends StatelessWidget {
+  final SessionPlayerController c;
+  final (int, int) Function(int index)? stepOf;
+  final VoidCallback? onSkipBlock;
+  final Widget? child;
+  const PlayerStep(this.c, {super.key, this.stepOf, this.onSkipBlock, this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final skips = onSkipBlock != null && c.canSkipBlock;
+    final body = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(playerStepLine(c, stepOf), style: GlassType.strong(16)),
+          if (skips)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  (c.item.block == BlockKind.warmup ? 'ev.player.skipWarmup' : 'ev.player.skipCooldown').tr(),
+                  style: GlassType.strong(15).copyWith(color: GlassColors.mintText),
+                ),
+                const Icon(Icons.skip_next_rounded, size: 20, color: GlassColors.mintText),
+              ],
+            )
+          else if (child != null)
+            child!,
+        ],
+      ),
+    );
+    if (!skips) return body;
+    return Semantics(
+      button: true,
+      child: GlassTouch(borderRadius: BorderRadius.circular(16), onTap: onSkipBlock, child: SizedBox(height: SessionPlayerView.barHeight, child: Center(child: body))),
     );
   }
 }

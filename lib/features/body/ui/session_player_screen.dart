@@ -822,7 +822,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       if (!_mine) return; // hesap değişti: kimsenin geçmişine yazılmaz
       final run = widget.resume;
       final sessionDone = run == null ? _c.completedItems : run.point.completedItems + run.completedOfSession(_c);
-      final full = !_stoppedForSafety && sessionDone >= widget.session.items.length;
+      final session = widget.session.without(_waived);
+      final full = !_stoppedForSafety && sessionDone >= session.items.length;
       // Tamamlandı ya da güvenlik nedeniyle durdu: devam yok. Erken bitirildiyse
       // kalınan yer saklanır (devam bugün teklif edilir).
       if (full || _stoppedForSafety) {
@@ -844,7 +845,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
         if (!mounted) return;
         Navigator.of(context).pushReplacement(EvPageRoute(
           builder: (_) => SessionSummaryScreen(
-            session: widget.session,
+            session: session,
             seconds: (run?.point.seconds ?? 0) + _c.totalSeconds,
             workSeconds: (run?.point.workSeconds ?? 0) + _c.workSeconds,
             completedItems: sessionDone,
@@ -901,14 +902,27 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     await store.save(p);
   }
 
+  /// Toptan atlanan ısınma ve soğuma adımlarının asıl seanstaki yeri.
+  Set<int> get _waived {
+    final run = widget.resume;
+    return run == null ? _c.waivedAt : {for (final i in _c.waivedAt) if (run.sourceIndex[i] >= 0) run.sourceIndex[i]};
+  }
+
+  void _skipBlock() {
+    _log('workout_action', {'action': _c.item.block == BlockKind.warmup ? 'skipWarmup' : 'skipCooldown'});
+    _c.skipBlock();
+  }
+
   /// Şu an bırakılırsa saklanacak nokta.
   ResumePoint? _resumePoint() {
     if (_stoppedForSafety || _c.items.isEmpty) return null;
     final run = widget.resume;
     final idx = run == null ? _c.itemIndex : run.sourceItem(_c.itemIndex);
-    // Devamda başa eklenen ısınma asıl seansa sayılmaz.
-    final items = run == null ? List<BuiltItem>.of(_c.items) : _mergedItems(run);
-    if (idx >= items.length) return null;
+    // Devamda başa eklenen ısınma asıl seansa sayılmaz; toptan atlanan adımlar da geri gelmez.
+    final all = run == null ? _c.items : _mergedItems(run), waived = _waived;
+    final items = [for (var i = 0; i < all.length; i++) if (!waived.contains(i)) all[i]];
+    if (idx >= all.length || items.isEmpty) return null;
+    final at = idx - waived.where((i) => i < idx).length;
     final closed = [
       for (final l in _logs(before: _c.itemIndex))
         if (!l.discomfort) l,
@@ -919,7 +933,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       sessionIndex: widget.session.sessionIndex,
       title: widget.session.title,
       items: items,
-      itemIndex: idx,
+      itemIndex: at < items.length ? at : items.length - 1,
       seconds: (run?.point.seconds ?? 0) + _c.totalSeconds,
       workSeconds: (run?.point.workSeconds ?? 0) + _c.workSeconds,
       completedItems: run == null ? _c.completedItems : run.point.completedItems + run.completedOfSession(_c),
@@ -1256,6 +1270,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
           onVoice: _toggleVoice,
           onCoachOff: _toggleCoach,
           onLoad: _openLoad,
+          onSkipBlock: _skipBlock,
         ),
       );
     }
@@ -1269,6 +1284,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       onVoice: _toggleVoice,
       onCoach: _toggleCoach,
       onLoad: _openLoad,
+      onSkipBlock: _skipBlock,
       stepOf: _resumeStep,
     );
   }
