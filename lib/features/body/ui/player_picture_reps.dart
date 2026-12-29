@@ -4,7 +4,7 @@ import '../application/session_player_controller.dart';
 /// hâl): tekrar ikinci kareden başlar. Kareler tek tek bakılarak ayrıldı (29 Aralık 2026);
 /// dosya sırası değişmez, çünkü ilk kare hareketi listelerde de tanıtır.
 const pictureStartsSecond = {
-  'band_pull_apart', 'bicycle_crunch', 'bird_dog', 'box_squat', 'bulgarian_split_squat', 'calf_raise', 'chair_dip', 'dead_bug', 'decline_push_up',
+  'band_pull_apart', 'bicycle_crunch', 'bird_dog', 'box_squat', 'bulgarian_split_squat', 'calf_raise', 'chair_dip', 'close_grip_push_up', 'dead_bug', 'decline_push_up',
   'dumbbell_rdl', 'dumbbell_shoulder_press', 'glute_bridge', 'goblet_squat', 'hip_hinge_drill', 'incline_push_up', 'jump_squat', 'knee_push_up',
   'open_book', 'pallof_press', 'pick_up_hinge', 'pike_push_up', 'prone_elbow_row', 'push_up', 'reverse_lunge', 'single_leg_glute_bridge',
   'single_leg_rdl', 'split_squat', 'squat', 'standing_hip_extension', 'standing_side_crunch', 'sumo_squat', 'superman', 'tempo_squat',

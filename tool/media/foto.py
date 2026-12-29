@@ -2,6 +2,8 @@
 
   python tool/media/foto.py kart               iki modelin kartı (kadin, erkek)
   python tool/media/foto.py uret dead_bug ...  seçilen hareketler (adsız: listedekilerin hepsi)
+  python tool/media/foto.py kare dead_bug:2 .. yalnız o kare, birinci kareye bakarak
+  python tool/media/foto.py al <isnet .onnx yolu> dead_bug ...  uygulamaya alır: foto, maske, yerleşim
 
 ChatGPT masaüstü programının içindeki codex komutu, oradaki girişle çalışır; API anahtarı
 kullanılmaz. Dışarı yalnız istem ve kendi ürettiğimiz fotoğraflar gider. Çıktı
@@ -104,6 +106,8 @@ def card(exe, who):
 
 def move(exe, id_):
     j = JOBS[id_]
+    if 'pose' in j:
+        return swap(exe, id_, j)
     files = [OUT / f'{id_}_{n + 1}.png' for n in range(len(j['frames']))]
     if all(f.exists() for f in files):
         return f'{id_}: hazır'
@@ -116,9 +120,13 @@ def move(exe, id_):
     prompt = (f'{how} No shell commands.\nThe attached sheet shows the model to use (a fictional person) and the studio. Keep the same face, hair, body and clothes. Do not copy the sheet layout.\n'
               f'{PEOPLE[who]}\n{STUDIO}, {j.get("shot", WHOLE)}.\nCamera: {j["camera"]}.\n{RULES}\nParts of the body that stay in contact with the floor, wall or chair stay in the same place in every frame.\n'
               f'Exercise: {j["name"]}. Equipment: {j["gear"]}.\n{frames}')
+    return save(exe, id_, prompt, [OUT / f'model_{who}.png'], files, t)
+
+
+def save(exe, id_, prompt, refs, files, t):
     for attempt in range(3):
         try:
-            made = ask(exe, prompt, [OUT / f'model_{who}.png'], count)
+            made = ask(exe, prompt, refs, len(files))
         except RuntimeError:  # eksik ya da fazla kare
             if attempt == 2:
                 raise
@@ -129,7 +137,70 @@ def move(exe, id_):
         id_ += ' (KONTROL ET: model kartı kullanılmamış olabilir)'
     for src, dst in zip(made, files):
         grey(src, dst)
-    return f'{id_}: {count} kare, {attempt + 1}. deneme, {time.time() - t:.0f} sn'
+    return f'{id_}: {len(files)} kare, {attempt + 1}. deneme, {time.time() - t:.0f} sn'
+
+
+def swap(exe, id_, j):
+    """Uygulamadaki doğru pozu korur, yalnız kişiyi sabit modelle değiştirir."""
+    count, t = len(j['pose']), time.time()
+    files = [OUT / f'{id_}_{n + 1}.png' for n in range(count)]
+    if all(f.exists() for f in files):
+        return f'{id_}: hazır'
+    poses = '\n'.join(f'Image {n + 2} (ref{n + 1}.png) is the POSE for frame {n + 1}.' for n in range(count))
+    prompt = (f'Use the built-in image generation tool exactly {count} times, one call per frame, in order, then stop. No shell commands. Never put two frames in one image.\n'
+              f'Image 1 (ref0.png) is the model sheet: the person to show (a fictional person) and the studio. Do not copy its layout.\n{poses}\n'
+              f'For every frame create a new photo in which the person from the model sheet does EXACTLY the pose of that pose photo: same camera side and angle, same joint angles, same equipment in the same place and size '
+              f'(dumbbells, bar, plates, chair, mat). Replace the person completely: face, hair, body and clothes come only from the model sheet. '
+              f'All frames look like one shoot: the person has the same body size, the floor line, equipment and light are identical, only the pose changes.\n'
+              f'{PEOPLE[j["who"]]}\n{STUDIO}, {WHOLE}.\n{RULES}\nExercise: {j["name"]}. How it is done: {j["how"]}')
+    return save(exe, id_, prompt, [OUT / f'model_{j["who"]}.png', *(ROOT / f'assets/evenly/exercises/{p}.webp' for p in j['pose'])], files, t)
+
+
+def one(exe, spec):
+    """Tek kareyi, hareketin birinci karesini düzenleyerek yeniden üretir."""
+    id_, n = spec.split(':')
+    j, t = JOBS[id_], time.time()
+    prompt = (f'Use the built-in image generation tool exactly once, then stop. No shell commands.\nImage 1 (ref0.png) is frame 1 of this exercise: edit it. Image 2 (ref1.png) is the model sheet of the same fictional person, only for her face.\n'
+              f'Keep the person, face, clothes, camera, framing, body size, equipment and light of frame 1 identical. Change only what is described.\nFrame 1 shows: {j["frames"][0]}\n'
+              f'New frame: {j["frames"][int(n) - 1]}\n{RULES}')
+    return save(exe, spec, prompt, [OUT / f'{id_}_1.png', OUT / f'model_{j["who"]}.png'], [OUT / f'{id_}_{n}.png'], t)
+
+
+# Uygulamada ilk kare hareketi listelerde de tanıtır: ucu gösteren kare başa gelir
+# (player_picture_reps.dart, pictureStartsSecond). Çevrim iki yönlüyse ara kare yinelenir.
+ORDER = {
+    **dict.fromkeys(('dead_bug', 'pick_up_hinge', 'prone_elbow_row', 'standing_side_crunch', 'close_grip_push_up', 'side_plank', 'side_plank_straight', 'standing_knee_drive'), (2, 1)),
+    'seated_thoracic_rotation': (2, 1, 3, 1),
+    'hamstring_walkout': (1, 2, 3, 2),
+}
+
+
+def take(model, ids):
+    """Onaylanan kareleri uygulamaya alır; o hareketin eski kareleri ve maskeleri kalkar."""
+    import os
+    import re
+    os.chdir(ROOT)
+    sys.path.insert(0, str(ROOT / 'tool'))
+    import exercise_frame_scale as scale
+    import exercise_masks as masks
+    # Yeni kareler tek çekimdir, ölçek düzeltmesi istemez; ötekilerin düzeltmesi aynen kalır.
+    old = Path(scale.FRAMES).read_text(encoding='utf-8')
+    table = {k: [tuple(int(x) / 1000 for x in t) for t in re.findall(r'\((\d+), (-?\d+), (-?\d+)\)', v)] for k, v in re.findall(r"'(\w+)': \[(.*?)\],\n", old)}
+    names = []
+    for i in ids:
+        count = len(JOBS[i].get('pose') or JOBS[i]['frames'])
+        order = ORDER.get(i, tuple(range(1, count + 1)))
+        assert all((OUT / f'{i}_{n}.png').exists() for n in order), i
+        for s in ('', '_b', '_c', '_d'):
+            for d in (scale.SRC, scale.MSK):
+                Path(d, f'{i}{s}.webp').unlink(missing_ok=True)
+        for s, n in zip(('', '_b', '_c', '_d'), order):
+            Image.open(OUT / f'{i}_{n}.png').convert('RGB').resize((1440, 1080), Image.LANCZOS).save(Path(scale.SRC, f'{i}{s}.webp'), 'WEBP', quality=82, method=6)
+            names.append(i + s)
+        table.pop(i, None)
+    sys.argv = ['exercise_masks.py', model, *names]
+    masks.main()
+    scale.write(table)
 
 
 def each(fn, items):
@@ -151,4 +222,8 @@ if __name__ == '__main__':
         sys.exit(each(lambda w: card(exe, w), args[1:] or list(PEOPLE)))
     if args[:1] == ['uret']:
         sys.exit(each(lambda i: move(exe, i), args[1:] or list(JOBS)))
+    if args[:1] == ['al'] and args[2:]:
+        sys.exit(take(args[1], args[2:]))
+    if args[:1] == ['kare'] and args[1:]:
+        sys.exit(each(lambda i: one(exe, i), args[1:]))
     sys.exit(__doc__)

@@ -100,15 +100,7 @@ abstract final class EvenlyAssets {
 
   /// Pozu kartın anlattığına uymayan kareler: gösterilmez, doğru karesi varsa o kalır. Yerine
   /// gelecek dosyalar docs/review/YAPILACAKLAR.md'de; yenisi konunca adı buradan silinir.
-  static const wrongFrames = {
-    'dead_bug', // aynı taraftaki kol ve bacak uzanıyor
-    'plank_b', // dizler yerde
-    'side_plank', // dizler düz
-    'standing_bird_dog_b', // aynı taraftaki kol ve bacak uzanıyor
-    'standing_knee_drive_b', // diz yukarıdayken kollar tepede; başlangıç pozu değil
-    'wall_plank', // ön kollar değil eller duvarda
-    'wall_plank_b', // yalnız ayakta duruyor
-  };
+  static const wrongFrames = <String>{};
 
   /// Hareketin pozları sırayla: `<id>.webp`, `<id>_b.webp`, `<id>_c.webp`,
   /// `<id>_d.webp`. Sıra bozulursa (ör. `_b` yok) sonrakiler alınmaz.

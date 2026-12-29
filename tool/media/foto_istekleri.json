@@ -96,7 +96,7 @@
    "Sitting tall on the chair, hands on the seat edges, left foot flat on the floor. The RIGHT leg is lifted a little with a soft knee, foot clearly off the floor, toes pulled UP towards the shin.",
    "Same pose, only the lifted right foot changes: toes turned OUTWARD, away from the other leg.",
    "Same pose, only the lifted right foot changes: toes pointed DOWN and away, like a ballet point.",
-   "Same pose, only the lifted right foot changes: toes turned INWARD, towards the other leg."
+   "Same pose, only the lifted right foot changes: the foot is turned only SLIGHTLY inward, about 15 degrees towards the other leg, toes level. A small, relaxed, natural ankle movement. The ankle must NOT look twisted, bent sideways or broken; shin and foot stay almost in line."
   ]
  },
  "hip_circles": {
@@ -137,8 +137,8 @@
   "camera": "exact side view, the person faces the right edge of the image",
   "gear": "one thin dark grey exercise mat and one strong white towel",
   "frames": [
-   "Sitting tall on the mat, legs forward with knees SLIGHTLY bent. A long white towel is looped around the middle of both soles, one end in each hand. Arms almost straight, hands above the shins, elbows soft. The towel is SLACK: between hands and feet it hangs down in a clearly visible loose curve.",
-   "Same seat, same slight knee bend, same towel around the soles. Elbows are pulled back beside the ribs, hands beside the waist, and the towel is now pulled TIGHT and straight between hands and feet, back tall, chest open."
+   "Sitting tall on the mat with both legs STRAIGHT and flat on the mat, knees not raised, toes up. A thick white towel is looped around the middle of both soles, one end in each hand. Arms reach forward, elbows almost straight, hands above the lower shins, the towel hangs a little slack. It is an ordinary bath towel of FIXED length: from sole to hand it is about 60 cm, so the hands can never be closer to the body than the middle of the thighs. It does not stretch like a band.",
+   "Same seat, both legs still completely STRAIGHT and flat on the mat, knees NOT raised. The towel is a short stiff bath towel that CANNOT get longer: it is exactly as long as in frame 1, now pulled straight. So both FISTS are directly above the KNEES, far in front of the waist. Elbows are bent about 90 degrees beside the ribs, forearms horizontal and pointing forward to the knees. Between fists and soles only the length of the shins of towel is visible. Back tall, chest open, shoulder blades drawn together."
   ]
  },
  "seated_thoracic_rotation": {
@@ -148,8 +148,8 @@
   "gear": "one sturdy chair with a straight back, four legs, no wheels, no armrests, dark grey",
   "frames": [
    "Sitting tall, feet flat, arms crossed on the chest with hands on the opposite shoulders. Chest and face forward.",
-   "Same seat, hips, knees and feet still facing the camera. The chest and head are turned about 40 degrees to HER RIGHT (the left side of the image). Arms still crossed.",
-   "Same seat, hips, knees and feet still facing the camera. The chest and head are turned about 40 degrees to HER LEFT (the right side of the image). Arms still crossed."
+   "Same seat, hips, knees and feet still facing the camera. The whole CHEST and shoulder line, with the crossed arms, are turned about 40 degrees so that breastbone, nose and eyes all point towards the LEFT EDGE OF THE IMAGE (her own right). The shoulder on the right side of the image comes forward, the shoulder on the left side of the image goes back. The head turns only TOGETHER with the chest, nose exactly above the breastbone, chin level, face in three-quarter view, not in profile, no twisted neck.",
+   "Same seat, hips, knees and feet still facing the camera. The whole CHEST and shoulder line, with the crossed arms, are turned about 40 degrees to HER LEFT (the right side of the image). The head turns only TOGETHER with the chest: the nose stays exactly above the breastbone, chin level. The neck itself is NOT rotated further than the chest, no twisted neck, the face is seen in three-quarter view, not in profile."
   ]
  },
  "standing_side_crunch": {
@@ -230,7 +230,7 @@
   "gear": "one sturdy chair with a straight back, four legs, no wheels, no armrests, dark grey",
   "frames": [
    "Sitting upright on the chair, feet flat. The hand nearer the camera rests on the chest, the hand farther from the camera rests on the belly, near elbow raised a little so the belly outline is visible in profile. End of an exhale: the belly is FLAT and drawn in, lips slightly parted, eyes softly closed.",
-   "Exactly the same posture and hands. End of a deep belly inhale: the BELLY is clearly rounded and pushed FORWARD about 6 cm in profile, moving the hand on it forward. Chest and shoulders unchanged, mouth closed."
+   "Exactly the same posture and hands. End of a belly inhale: compared with frame 1 the belly is clearly but naturally rounder, about 4 cm further forward in profile, like a slim person taking a full belly breath; the hand on the belly is carried forward with it. The change must be visible at a glance when the two frames alternate, but she must NOT look pregnant or bloated. Chest and shoulders unchanged, mouth closed."
   ]
  },
  "extended_exhale": {
@@ -282,5 +282,294 @@
    "Lying on her side, elbow directly under the shoulder, forearm on the mat, legs straight, feet stacked, hips RESTING on the mat, top hand on the hip.",
    "Same arm and feet. Hips LIFTED: one straight line from feet to head, only the forearm and the lower foot touch the mat, top hand on the hip."
   ]
+ },
+ "goblet_squat": {
+  "who": "erkek",
+  "name": "Goblet squat",
+  "pose": [
+   "goblet_squat",
+   "goblet_squat_b"
+  ],
+  "how": "Hold a dumbbell upright at your chest with both hands, feet between hip- and shoulder-width. Send your hips back and down, as low as you can with a flat back and heels down. Keep your chest open and push the floor away to stand."
+ },
+ "dumbbell_rdl": {
+  "who": "erkek",
+  "name": "Dumbbell Romanian deadlift",
+  "pose": [
+   "dumbbell_rdl",
+   "dumbbell_rdl_b"
+  ],
+  "how": "Stand tall, feet hip-width, dumbbells in front of your thighs, knees soft. Push your hips back and lower the dumbbells close to your legs until your hamstrings stretch. Bring your hips forward to stand."
+ },
+ "push_up": {
+  "who": "erkek",
+  "name": "Push-up",
+  "pose": [
+   "push_up",
+   "push_up_b"
+  ],
+  "how": "Start in a high plank, hands slightly wider than your shoulders, body straight. Bend your elbows and lower until your chest nears the floor. Push the floor away, lifting your body as one unit."
+ },
+ "decline_push_up": {
+  "who": "erkek",
+  "name": "Decline push-up",
+  "pose": [
+   "decline_push_up",
+   "decline_push_up_b"
+  ],
+  "how": "Brace a sturdy chair against a wall; hands on the floor, feet on the seat. With a straight body, bend your elbows and lower your chest toward the floor. Push the floor away to return."
+ },
+ "pike_push_up": {
+  "who": "erkek",
+  "name": "Pike push-up",
+  "pose": [
+   "pike_push_up",
+   "pike_push_up_b"
+  ],
+  "how": "From a high plank, walk your feet in and lift your hips into an inverted V. Bend your elbows and lower your head toward the floor just in front of your hands; don't rest weight on it. Push the floor away to straighten your arms."
+ },
+ "dumbbell_row": {
+  "who": "erkek",
+  "name": "Supported one-arm dumbbell row",
+  "pose": [
+   "dumbbell_row",
+   "dumbbell_row_b"
+  ],
+  "how": "Rest one hand on something solid that won't slip and can take your weight, such as a chair, sofa or bed. Hinge from the hips with a flat back, dumbbell in the other hand. Pull the dumbbell toward your hip, driving the elbow back; don't let your torso turn. Lower slowly; switch arms after the set."
+ },
+ "dumbbell_shoulder_press": {
+  "who": "erkek",
+  "name": "Dumbbell shoulder press",
+  "pose": [
+   "dumbbell_shoulder_press",
+   "dumbbell_shoulder_press_b"
+  ],
+  "how": "Stand tall with dumbbells at shoulder height, wrists stacked over your elbows. Brace your abs and press the dumbbells overhead. Lower with control back to shoulder height."
+ },
+ "shoulder_tap": {
+  "who": "erkek",
+  "name": "Shoulder tap",
+  "pose": [
+   "shoulder_tap",
+   "shoulder_tap_b"
+  ],
+  "how": "Start in a high plank with feet slightly apart. Lift one hand and tap the opposite shoulder. Place it back down and repeat with the other hand."
+ },
+ "farmer_carry_march": {
+  "who": "erkek",
+  "name": "Farmer carry march",
+  "pose": [
+   "farmer_carry_march",
+   "farmer_carry_march_b"
+  ],
+  "how": "Stand tall with a dumbbell in each hand, arms by your sides. Shoulders down, march slowly in place, lifting your knees in turn. Keep your torso steady; put the dumbbells down with control when time is up."
+ },
+ "dumbbell_floor_press": {
+  "who": "erkek",
+  "name": "Dumbbell floor press",
+  "pose": [
+   "dumbbell_floor_press",
+   "dumbbell_floor_press_b"
+  ],
+  "how": "Lie on your back, knees bent, dumbbells at chest level, elbows on the floor about 45 degrees from your body. Press the dumbbells up over your chest. Lower slowly until your elbows lightly touch the floor."
+ },
+ "dumbbell_reverse_lunge": {
+  "who": "erkek",
+  "name": "Dumbbell reverse lunge",
+  "pose": [
+   "dumbbell_reverse_lunge",
+   "dumbbell_reverse_lunge_b"
+  ],
+  "how": "Stand tall with a dumbbell in each hand, arms by your sides. Take a long step back and bend both knees to lower. Push through the front foot to return; switch sides after the set."
+ },
+ "dumbbell_split_squat": {
+  "who": "erkek",
+  "name": "Dumbbell split squat",
+  "pose": [
+   "dumbbell_split_squat",
+   "dumbbell_split_squat_b"
+  ],
+  "how": "With a dumbbell in each hand, take one foot back; back heel lifted, front foot flat. Without moving your feet, keep your torso tall and lower your back knee toward the floor. Push through the front foot to rise; switch sides after the set."
+ },
+ "dumbbell_sumo_squat": {
+  "who": "erkek",
+  "name": "Dumbbell sumo squat",
+  "pose": [
+   "dumbbell_sumo_squat",
+   "dumbbell_sumo_squat_b"
+  ],
+  "how": "Take a stance wider than your shoulders, toes out; hold one dumbbell with both hands, arms long. With a tall torso, bend your knees in the direction of your toes and lower. Push the floor away to stand."
+ },
+ "dumbbell_glute_bridge": {
+  "who": "erkek",
+  "name": "Dumbbell glute bridge",
+  "pose": [
+   "dumbbell_glute_bridge",
+   "dumbbell_glute_bridge_b"
+  ],
+  "how": "Lie on your back, knees bent; hold a dumbbell across the front of your hips with both hands. Push the floor away to lift your hips. Squeeze your glutes for a second at the top, then lower slowly."
+ },
+ "dumbbell_single_leg_rdl": {
+  "who": "erkek",
+  "name": "Dumbbell single-leg RDL",
+  "pose": [
+   "dumbbell_single_leg_rdl",
+   "dumbbell_single_leg_rdl_b"
+  ],
+  "how": "Stand on one leg with a soft knee, dumbbell in the opposite hand. Hinge from the hips; as your free leg reaches back, lower the dumbbell close to your standing leg. Bring your hips forward to stand; switch sides after the set."
+ },
+ "dumbbell_lateral_raise": {
+  "who": "erkek",
+  "name": "Lateral raise",
+  "pose": [
+   "dumbbell_lateral_raise",
+   "dumbbell_lateral_raise_b"
+  ],
+  "how": "Stand tall with light dumbbells, elbows slightly bent. Raise your arms out to the side up to shoulder height. Lower slowly."
+ },
+ "dumbbell_reverse_fly": {
+  "who": "erkek",
+  "name": "Dumbbell reverse fly",
+  "pose": [
+   "dumbbell_reverse_fly",
+   "dumbbell_reverse_fly_b"
+  ],
+  "how": "Hold light dumbbells, soften your knees and hinge from the hips with a flat back, arms hanging. With elbows slightly bent, open your arms to the sides and draw your shoulder blades together. Lower slowly."
+ },
+ "dumbbell_biceps_curl": {
+  "who": "erkek",
+  "name": "Biceps curl",
+  "pose": [
+   "dumbbell_biceps_curl",
+   "dumbbell_biceps_curl_b"
+  ],
+  "how": "Hold a dumbbell in each hand, palms forward, elbows by your sides. Curl the dumbbells toward your shoulders without moving your elbows. Lower slowly."
+ },
+ "dumbbell_lying_triceps_extension": {
+  "who": "erkek",
+  "name": "Lying triceps extension",
+  "pose": [
+   "dumbbell_lying_triceps_extension",
+   "dumbbell_lying_triceps_extension_b"
+  ],
+  "how": "Lie on your back, knees bent, holding the dumbbells above your chest with straight arms. Keep your upper arms still, bend your elbows and lower the dumbbells toward the sides of your head. Straighten your arms again."
+ },
+ "dumbbell_suitcase_carry": {
+  "who": "erkek",
+  "name": "Suitcase march",
+  "pose": [
+   "dumbbell_suitcase_carry",
+   "dumbbell_suitcase_carry_b"
+  ],
+  "how": "Stand tall with one dumbbell in one hand, shoulders level. March in place without leaning. Stop when time is up, switch hands and repeat."
+ },
+ "dumbbell_thruster": {
+  "who": "erkek",
+  "name": "Dumbbell thruster",
+  "pose": [
+   "dumbbell_thruster",
+   "dumbbell_thruster_b",
+   "dumbbell_thruster_c"
+  ],
+  "how": "Hold dumbbells at shoulder height, feet between hip- and shoulder-width. Squat with a flat back and heels down. As you stand, press the dumbbells overhead in one flow; lower to your shoulders and repeat."
+ },
+ "dumbbell_calf_raise": {
+  "who": "erkek",
+  "name": "Dumbbell calf raise",
+  "pose": [
+   "dumbbell_calf_raise",
+   "dumbbell_calf_raise_b"
+  ],
+  "how": "Hold a dumbbell in one hand and rest the other lightly on a wall for balance. Lift both heels together and rise onto the balls of your feet. Lower slowly; hold the dumbbell in the other hand for the next set."
+ },
+ "barbell_deadlift": {
+  "who": "erkek",
+  "name": "Barbell deadlift",
+  "pose": [
+   "barbell_deadlift",
+   "barbell_deadlift_b"
+  ],
+  "how": "Feet hip-width, bar over mid-foot; hinge, bend your knees and grip just outside your legs. Open your chest, flatten your back and brace; push the floor away, keeping the bar close to your legs. Stand tall; send your hips back, bend your knees and return the bar to the floor the same way, then reset."
+ },
+ "barbell_rdl": {
+  "who": "erkek",
+  "name": "Barbell Romanian deadlift",
+  "pose": [
+   "barbell_rdl",
+   "barbell_rdl_b"
+  ],
+  "how": "Take the bar from the floor with a deadlift, or from a rack, and stand tall, knees soft. Push your hips back and lower the bar close to your legs until your hamstrings stretch. Bring your hips forward to stand; after the set, put the bar down with control."
+ },
+ "barbell_row": {
+  "who": "erkek",
+  "name": "Barbell bent-over row",
+  "pose": [
+   "barbell_row",
+   "barbell_row_b"
+  ],
+  "how": "Pick the bar up with a deadlift; soften your knees and hinge forward about 45 degrees. Keep your torso still and pull the bar toward your belly, drawing your shoulder blades together. Lower slowly; after the set, bend your knees and put the bar down."
+ },
+ "barbell_floor_press": {
+  "who": "erkek",
+  "name": "Barbell floor press",
+  "pose": [
+   "barbell_floor_press",
+   "barbell_floor_press_b"
+  ],
+  "how": "Sit on the floor and roll the bar to your hips; lie back and bring it over your chest, knees bent. From straight arms, lower the bar slowly until your elbows lightly touch the floor. Press the bar back up."
+ },
+ "barbell_glute_bridge": {
+  "who": "erkek",
+  "name": "Barbell glute bridge",
+  "pose": [
+   "barbell_glute_bridge",
+   "barbell_glute_bridge_b"
+  ],
+  "how": "Sit on the floor, wrap the bar in a towel or pad and roll it to your hip crease. Lie back, knees bent; hold the bar with both hands and push the floor away to lift your hips. Squeeze your glutes at the top, then lower slowly; after the set, roll the bar down your legs."
+ },
+ "barbell_curl": {
+  "who": "erkek",
+  "name": "Barbell curl",
+  "pose": [
+   "barbell_curl",
+   "barbell_curl_b"
+  ],
+  "how": "Hold the bar shoulder-width, palms forward. Curl it toward your shoulders without moving your elbows. Lower slowly."
+ },
+ "goblet_box_squat": {
+  "who": "erkek",
+  "name": "Goblet box squat",
+  "pose": [
+   "goblet_box_squat",
+   "goblet_box_squat_b"
+  ],
+  "how": "Stand with your back to a chair, holding a light dumbbell upright at your chest with both hands. Send your hips back, lower and lightly touch the seat. Push the floor away to stand."
+ },
+ "hammer_curl": {
+  "who": "erkek",
+  "name": "Hammer curl",
+  "pose": [
+   "hammer_curl",
+   "hammer_curl_b"
+  ],
+  "how": "Stand tall, dumbbells by your sides, palms facing each other. Keep your elbows still and curl toward your shoulders. Lower slowly."
+ },
+ "concentration_curl": {
+  "who": "erkek",
+  "name": "Concentration curl",
+  "pose": [
+   "concentration_curl",
+   "concentration_curl_b"
+  ],
+  "how": "Sit on a sturdy chair with legs apart; hold a dumbbell in one hand and rest your upper arm, just above the elbow, against the inside of the same-side thigh. Keep your upper arm still and curl the dumbbell toward your shoulder. Lower slowly; switch arms after the set."
+ },
+ "dumbbell_kickback": {
+  "who": "erkek",
+  "name": "Dumbbell kickback",
+  "pose": [
+   "dumbbell_kickback",
+   "dumbbell_kickback_b"
+  ],
+  "how": "Soften your knees and hinge forward with a flat back, dumbbell in one hand, elbow bent by your side. Keep your upper arm still and straighten your elbow back. Bend it again slowly; switch arms after the set."
  }
 }

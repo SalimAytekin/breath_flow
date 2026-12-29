@@ -2,7 +2,6 @@
 /// Kare başına ölçek ve sabit temas noktası (binde): ölçek, çapa x, zemin y.
 /// Listede olmayan hareketin kareleri olduğu gibi çizilir.
 const playerPictureFrames = <String, List<(int, int, int)>>{
-  'ankle_circles': [(941, 432, 959), (940, 432, 959), (1000, 465, 913), (947, 432, 959)],
   'band_pull_apart': [(957, 483, 967), (1000, 485, 944)],
   'barbell_row': [(1000, 450, 970), (944, 450, 970)],
   'box_squat': [(799, 525, 944), (1000, 468, 928)],
@@ -19,13 +18,11 @@ const playerPictureFrames = <String, List<(int, int, int)>>{
   'dumbbell_split_squat': [(1000, 571, 972), (943, 639, 898)],
   'figure_four_stretch': [(913, 622, 972), (1000, 634, 950)],
   'goblet_squat': [(760, 398, 930), (1000, 467, 935)],
-  'hamstring_stretch': [(927, 662, 969), (1000, 666, 983)],
   'hip_hinge_drill': [(800, 481, 965), (1000, 499, 937)],
   'incline_push_up': [(929, 795, 878), (1000, 638, 883)],
   'jump_squat': [(1000, 469, 872), (953, 491, 920)],
   'knee_push_up': [(862, 739, 765), (1000, 694, 739)],
   'neck_side_bend': [(928, 495, 969), (1000, 501, 926), (967, 497, 931), (1000, 501, 926)],
-  'pick_up_hinge': [(762, 443, 924), (1000, 493, 917)],
   'pike_push_up': [(839, 652, 857), (1000, 593, 800)],
   'push_up': [(938, 704, 757), (1000, 636, 785)],
   'reverse_lunge': [(787, 582, 920), (1000, 495, 933)],
@@ -37,10 +34,7 @@ const playerPictureFrames = <String, List<(int, int, int)>>{
   'sit_to_stand': [(891, 499, 941), (1000, 548, 937)],
   'split_squat': [(845, 547, 911), (1000, 532, 930)],
   'squat': [(783, 466, 950), (1000, 496, 941)],
-  'standing_bird_dog': [(1000, 445, 954), (956, 539, 937)],
   'standing_hip_extension': [(920, 505, 957), (1000, 529, 917)],
-  'standing_knee_drive': [(791, 453, 944), (1000, 459, 948)],
-  'standing_side_crunch': [(954, 438, 980), (1000, 482, 969)],
   'step_back_burpee': [(1000, 492, 931), (783, 758, 819), (776, 576, 817), (783, 758, 819)],
   'tandem_stance': [(961, 495, 948), (1000, 468, 915)],
   'tempo_squat': [(800, 466, 930), (1000, 483, 931)],

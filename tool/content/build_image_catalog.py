@@ -194,7 +194,7 @@ item('Koç yüzü', f'{EV}/brand/coach_avatar.webp', ['Koç mesajlarındaki yuva
 
 # ── 7. Egzersizler ──
 dart = (ROOT / 'lib/evenly/assets/evenly_assets.dart').read_text(encoding='utf-8')
-wrong = set(re.findall(r"'([a-z0-9_]+)'", re.search(r'wrongFrames = \{(.*?)\};', dart, re.S).group(1)))
+wrong = set(re.findall(r"'([a-z0-9_]+)'", re.search(r'wrongFrames = (?:<String>)?\{(.*?)\};', dart, re.S).group(1)))
 audit = (ROOT / 'docs/review/EXERCISE_IMAGE_FIXES_FINAL.md').read_text(encoding='utf-8')
 fix = {}
 level = None
@@ -212,6 +212,10 @@ for line in audit.splitlines():
 section('egzersiz', 'Egzersizler', 'Hareketi öğreten kareler: kütüphanede, antrenman önizlemesinde ve antrenman sırasında sırayla döner. Videoya geçeceğimiz grup bu. Soluk kareler yanlış pozu gösterdiği için uygulamada gizli.')
 order = {'kritik': 0, 'orta': 1, 'düşük': 2}
 label = {'kritik': 'Kritik: ', 'orta': 'Yenilenmeli: ', 'düşük': 'Küçük kusur: '}
+# Kareleri 30 Aralık 2026'da yenilenenler artık notlu değildir.
+for i, j in json.loads((ROOT / 'tool/media/foto_istekleri.json').read_text(encoding='utf-8')).items():
+    if 'pose' not in j:
+        fix.pop(i, None)
 for e in sorted(exercises, key=lambda e: (order.get(fix.get(e['id'], ('',))[0], 3), name_of(e['name']))):
     frames = [f'{EV}/exercises/{e["id"]}{s}.webp' for s in ['', '_b', '_c', '_d']]
     frames = [f for f in frames if (ROOT / f).exists()]

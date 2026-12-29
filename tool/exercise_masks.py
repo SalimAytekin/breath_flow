@@ -28,8 +28,8 @@ SIZE = (720, 540)
 
 # Minder üstünde yapılan hareketler: minder zemine karışmasın, hep kendi grisiyle görünsün.
 MATS = """barbell_floor_press barbell_glute_bridge bicycle_crunch bird_dog cat_cow childs_pose dead_bug
-dumbbell_floor_press dumbbell_glute_bridge dumbbell_lying_triceps_extension floor_to_stand glute_bridge
-hip_flexor_stretch leg_raise open_book pelvic_tilt plank prone_elbow_row seated_towel_row side_plank
+dumbbell_floor_press dumbbell_glute_bridge dumbbell_lying_triceps_extension floor_to_stand glute_bridge hamstring_walkout
+hip_flexor_stretch leg_raise open_book pelvic_tilt plank prone_elbow_row seated_towel_row side_plank side_plank_straight
 single_leg_glute_bridge superman""".split()
 
 

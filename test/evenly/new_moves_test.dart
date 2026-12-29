@@ -26,8 +26,9 @@ void main() {
     for (final e in content.exerciseList) {
       expect(pictured(e.id), isTrue, reason: '${e.id}: listede ama görseli yok');
     }
+    // Görselleri 30 Aralık 2026'da geldi; kütüphanede açılmaları ayrı bir içerik kararıdır.
     for (final id in ids) {
-      expect(pictured(id), isFalse, reason: '$id: görseli geldi, açılabilir');
+      expect(pictured(id), isTrue, reason: id);
     }
   });
 

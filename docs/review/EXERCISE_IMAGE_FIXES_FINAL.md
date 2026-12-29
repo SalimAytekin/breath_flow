@@ -2,6 +2,8 @@
 
 Tarih: 23 Aralık 2026 · dal `feat/journey` · 134 hareketin bütün kareleri incelendi. Karşılaştırılanlar: hareket kimliği, varyasyon, başlangıç, bitiş ve yeni açıklama metni.
 
+**30 Aralık 2026: kritik 6 ve orta 19 hareketin hepsi yenilendi**, görseli olmayan 3 hareketin (`close_grip_push_up`, `hamstring_walkout`, `side_plank_straight`) fotoğrafı eklendi. Hepsi aynı sabit modelle, fizyoterapist incelemesinden geçti. İstemler: `tool/media/foto_istekleri.json`, araç: `tool/media/foto.py`. Aşağısı kayıt için duruyor; açık kalan yalnız düşük önceliktir.
+
 **27 Aralık 2026 güncellemesi.** Sayılar bugün listede olan 131 harekete göredir (kaldırılan 35, 41 ve birleşen eski 48 sayılmaz; görseli henüz olmayan üç yeni hareket ayrıdır).
 
 - `dumbbell_row` listeden çıktı: görseli birleşen karttan geldi ve metne uyuyor.
