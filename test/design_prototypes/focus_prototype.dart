@@ -26,18 +26,22 @@ class FocusPrototype extends StatelessWidget {
   /// Ekranda 1 metrenin boyu ve ekranın ortasına gelen nokta (mm).
   final double meter, cx, cz;
   final List<Spot> spots;
-  final String? selected;
+  final Set<String> selected;
   final (String, String, int?, int?)? card;
 
   /// Seçili hâlin figürü [figure] üstünde ne kadar belirdi; hareketli taslak için ara değerler.
   final ui.Image? lit;
 
-  /// Bu görünüşte seçili bölge yok ama başka yerde seçilmiş bir bölge var.
-  final bool chosen;
-  final double glow, labels, cardIn, mid, turnPress;
+  final double glow, labels, cardIn, mid;
+
+  /// "Döndürmek için kaydır" yazısı ne kadar görünüyor.
+  final double hint;
 
   /// Dokunulan yer ve dalganın ilerlemesi.
   final (Spot, double)? tap;
+
+  /// Kaydıran parmak: ekrandaki yeri (oran) ve görünürlüğü.
+  final (Offset, double)? finger;
   const FocusPrototype({
     super.key,
     required this.figure,
@@ -45,16 +49,16 @@ class FocusPrototype extends StatelessWidget {
     this.cx = 0,
     required this.cz,
     required this.spots,
-    this.selected,
+    this.selected = const {},
     this.card,
     this.lit,
-    this.chosen = false,
     this.glow = 1,
     this.labels = 1,
     this.cardIn = 1,
     this.mid = 0.60,
-    this.turnPress = 0,
+    this.hint = 0,
     this.tap,
+    this.finger,
   });
 
   @override
@@ -79,7 +83,7 @@ class FocusPrototype extends StatelessWidget {
                 ),
               ),
             ),
-          EvButton(selected == null && !chosen ? 'Dengeli çalışayım' : 'Devam', onPressed: () {}),
+          EvButton(selected.isEmpty ? 'Dengeli çalışayım' : 'Devam', onPressed: () {}),
         ],
       ),
       child: LayoutBuilder(
@@ -128,7 +132,7 @@ class FocusPrototype extends StatelessWidget {
               Positioned.fill(
                 child: CustomPaint(
                   painter: _Leads(labels, tap == null ? null : (at(tap!.$1.x, tap!.$1.z), tap!.$2), [
-                    for (final s in spots) (at(s.x, s.z), _edge(s, w), at(0, s.at ?? s.z).dy, s.name == selected),
+                    for (final s in spots) (at(s.x, s.z), _edge(s, w), at(0, s.at ?? s.z).dy, selected.contains(s.name)),
                   ]),
                 ),
               ),
@@ -137,7 +141,7 @@ class FocusPrototype extends StatelessWidget {
                   left: s.left ? 16 : null,
                   right: s.left ? null : 16,
                   top: at(0, s.at ?? s.z).dy - 22,
-                  child: Opacity(opacity: labels, child: _Label(s.name, on: s.name == selected)),
+                  child: Opacity(opacity: labels, child: _Label(s.name, on: selected.contains(s.name))),
                 ),
               Positioned(
                 key: const ValueKey('title'),
@@ -149,13 +153,27 @@ class FocusPrototype extends StatelessWidget {
                   children: [
                     const GlassTrack(value: 2 / 8),
                     const SizedBox(height: 22),
-                    Text('En çok neren gelişsin?', style: GlassType.hero),
+                    Text('Özellikle odaklanmak istediğin bölgeyi seç', style: GlassType.hero),
                     const SizedBox(height: 4),
-                    Text('En fazla iki yere dokun, planın orayı öne alsın.', style: GlassType.body),
+                    Text(selected.isEmpty ? 'En fazla 3 bölge seçebilirsin.' : '${selected.length} / 3 bölge seçildi', style: GlassType.body),
                   ],
                 ),
               ),
-              Positioned(right: 16, bottom: h * 0.135 + (card == null ? 0 : 132 * cardIn), child: _Turn(press: turnPress)),
+              if (hint > 0) Positioned(left: 0, right: 0, bottom: h * 0.125, child: Opacity(opacity: hint, child: const _Hint())),
+              if (finger case (final o, final v) when v > 0)
+                Positioned(
+                  left: o.dx * w - 26,
+                  top: o.dy * h - 26,
+                  child: Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: Colors.white.withValues(alpha: 0.30 * v),
+                      border: Border.all(color: Colors.white.withValues(alpha: 0.65 * v), width: 1.5),
+                    ),
+                  ),
+                ),
             ],
           );
         },
@@ -166,20 +184,23 @@ class FocusPrototype extends StatelessWidget {
   static double _edge(Spot s, double w) => s.left ? 16 + _Label.width(s.name) : w - 16 - _Label.width(s.name);
 }
 
-/// Çevirme düğmesi: figür döner, arka taraftaki bölgeler gelir.
-class _Turn extends StatelessWidget {
-  final double press;
-  const _Turn({this.press = 0});
+/// Figür parmakla döner; arka taraftaki bölgeler böyle gelir.
+class _Hint extends StatelessWidget {
+  const _Hint();
   @override
-  Widget build(BuildContext context) => Container(
-    width: 52,
-    height: 52,
-    decoration: BoxDecoration(
-      shape: BoxShape.circle,
-      color: Color.lerp(const Color(0x3DBFE8D3), const Color(0xCCBFE8D3), press),
-      border: Border.all(color: const Color(0x40FFFFFF)),
+  Widget build(BuildContext context) => Center(
+    child: Container(
+      padding: const EdgeInsets.fromLTRB(14, 9, 18, 9),
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), color: const Color(0xD0142620)),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.threesixty_rounded, color: EvenlyColors.text, size: 22),
+          const SizedBox(width: 8),
+          Text('Döndürmek için kaydır', style: GlassType.body),
+        ],
+      ),
     ),
-    child: const Icon(Icons.threesixty_rounded, color: EvenlyColors.text, size: 27),
   );
 }
 
@@ -250,30 +271,35 @@ class _Card extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (title, note, from, to) = d;
+    // Boyu hep aynı: ikinci bölge seçilince figür yerinden oynamasın.
     return GlassPanel(
-      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(child: Text(title, style: GlassType.strong(17))),
-              if (from != null && to != null) ...[
-                Text('$from', style: GlassType.strong(17).copyWith(color: GlassColors.textSoft)),
-                const Padding(padding: EdgeInsets.symmetric(horizontal: 6), child: Icon(Icons.arrow_forward_rounded, size: 18, color: GlassColors.textSoft)),
-                Text('$to set', style: GlassType.strong(21).copyWith(color: GlassColors.mintText)),
-              ] else
-                const Icon(Icons.trending_up_rounded, color: GlassColors.mintText, size: 24),
-            ],
-          ),
-          if (from != null && to != null) ...[
-            const SizedBox(height: 12),
-            SizedBox(height: 10, child: CustomPaint(size: const Size(double.infinity, 10), painter: _Sets(from, to))),
-            const SizedBox(height: 12),
-          ] else
-            const SizedBox(height: 6),
-          Text(note, style: GlassType.body),
-        ],
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      child: SizedBox(
+        height: 118,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(child: Text(title, style: GlassType.strong(17))),
+                if (from != null && to != null) ...[
+                  Text('$from', style: GlassType.strong(17).copyWith(color: GlassColors.textSoft)),
+                  const Padding(padding: EdgeInsets.symmetric(horizontal: 6), child: Icon(Icons.arrow_forward_rounded, size: 18, color: GlassColors.textSoft)),
+                  Text('$to set', style: GlassType.strong(21).copyWith(color: GlassColors.mintText)),
+                ] else
+                  const Icon(Icons.trending_up_rounded, color: GlassColors.mintText, size: 24),
+              ],
+            ),
+            if (from != null && to != null) ...[
+              const SizedBox(height: 12),
+              SizedBox(height: 10, child: CustomPaint(size: const Size(double.infinity, 10), painter: _Sets(from, to))),
+              const SizedBox(height: 12),
+            ] else
+              const SizedBox(height: 6),
+            Text(note, style: GlassType.body),
+          ],
+        ),
       ),
     );
   }
@@ -305,7 +331,7 @@ class FocusPlanPrototype extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const px = 0.70;
+    const px = 0.62;
     Widget row(IconData i, String a, String b, {bool mark = false}) => Padding(
       padding: const EdgeInsets.symmetric(vertical: 9),
       child: Row(
@@ -354,7 +380,7 @@ class FocusPlanPrototype extends StatelessWidget {
                       clipBehavior: Clip.hardEdge,
                       children: [
                         Positioned(
-                          left: w * 0.68 - 430 * px,
+                          left: w * 0.63 - 430 * px,
                           top: 26,
                           width: 860 * px,
                           height: 1820 * px,

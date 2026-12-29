@@ -9,40 +9,43 @@ import 'focus_prototype.dart';
 import 'proto_harness.dart';
 
 /// Odak bölgesi taslağını çizer. `PROTO_WRITE=1 OUT=<klasör> FIG=<figür klasörü>`.
-const _chestSpots = [Spot('Göğüs', 118, 1240, at: 1395), Spot('Omuz', -170, 1300, left: true, at: 1395), Spot('Karın', -20, 1040, left: true, at: 1110)];
-const _hipSpots = [Spot('Kalça', 92, 800, at: 985), Spot('Sırt', -90, 1120, left: true, at: 1180), Spot('Bacak', -92, 640, left: true, at: 690)];
+///
+/// Figür dosyaları `<açı>_<seçili bölgeler>.png`: g göğüs, o omuz, s sırt; açı büyüdükçe figür ekranda sağa döner.
+const _front = [
+  Spot('Omuz', -225, 1350, left: true, at: 1395),
+  Spot('Göğüs', 82, 1300, at: 1395),
+  Spot('Kol', 262, 1180, at: 1160),
+  Spot('Karın', -35, 1085, left: true, at: 1130),
+  Spot('Bacak', 112, 620, at: 700),
+];
+const _back = [
+  Spot('Omuz', -208, 1342, left: true, at: 1395),
+  Spot('Sırt', 76, 1200, at: 1395),
+  Spot('Kol', 246, 1150, at: 1150),
+  Spot('Kalça', -100, 838, left: true, at: 930),
+  Spot('Bacak', 122, 420, at: 560),
+];
+const _near = [Spot('Omuz', -190, 1345, left: true, at: 1405), Spot('Göğüs', 118, 1295, at: 1405), Spot('Karın', 40, 1085, at: 1120)];
+const _nearBack = [Spot('Omuz', -208, 1342, left: true, at: 1405), Spot('Sırt', 76, 1200, at: 1405), Spot('Kalça', -100, 838, left: true, at: 930)];
 
 /// 10 set motorun bugünkü değeridir (yeni başlayan, 3 gün, 45 dakika, dambıl); 13 öneridir.
 const _chestCard = ('Göğsüne haftada', 'Diğer kasların da çalışmaya devam eder.', 10, 13);
-
-/// Kalça bugün de haftada 13 set alıyor: set değil, kalçaya özel hareket artar.
-const _hipCard = ('Kalçana özel hareketler artar', 'Bacak günlerinde kalça köprüsü hep olur.', null, null);
+const _twoCard = ('Göğsüne ve omzuna öncelik', 'Antrenmanın uzamaz, diğer kasların da çalışır.', null, null);
+const _threeCard = ('Göğsüne, omzuna ve sırtına öncelik', 'Antrenmanın uzamaz, diğer kasların da çalışır.', null, null);
 
 Future<void> main() async {
   final fig = Platform.environment['FIG'];
   if (Platform.environment['OUT'] case final o?) outDir = Directory(o);
   setUpAll(protoSetUpAll);
 
-  const front = [
-    Spot('Omuz', -196, 1290, left: true, at: 1400),
-    Spot('Göğüs', 88, 1232, at: 1400),
-    Spot('Kol', 222, 1150, at: 1190),
-    Spot('Karın', -42, 1010, left: true, at: 1150),
-    Spot('Bacak', 112, 610, at: 760),
-  ];
-  const back = [
-    Spot('Omuz', -186, 1285, left: true, at: 1400),
-    Spot('Sırt', 78, 1190, at: 1400),
-    Spot('Kol', 212, 1130, at: 1180),
-    Spot('Kalça', -84, 800, left: true, at: 960),
-    Spot('Bacak', 86, 480, at: 600),
-  ];
   final shots = <String, (String, Widget Function(ui.Image))>{
-    'odak_1': ('e0', (i) => FocusPrototype(figure: i, meter: 395, cz: 830, spots: front)),
-    'odak_2': ('e25_gogus', (i) => FocusPrototype(figure: i, meter: 720, mid: 0.55, cz: 1165, selected: 'Göğüs', spots: _chestSpots, card: _chestCard)),
-    'odak_3': ('k180_kalca', (i) => FocusPrototype(figure: i, meter: 640, mid: 0.55, cz: 940, selected: 'Kalça', spots: _hipSpots, card: _hipCard)),
-    'odak_4': ('e25_gogus', (i) => FocusPlanPrototype(figure: i)),
-    'odak_5': ('k180', (i) => FocusPrototype(figure: i, meter: 395, cz: 830, spots: back)),
+    'odak_1': ('000_', (i) => FocusPrototype(figure: i, meter: 385, cz: 880, mid: 0.62, spots: _front, hint: 1)),
+    'odak_2': ('020_g', (i) => FocusPrototype(figure: i, meter: 660, mid: 0.58, cx: 20, cz: 1165, selected: const {'Göğüs'}, spots: _near, card: _chestCard)),
+    'odak_3': (
+      '180_gos',
+      (i) => FocusPrototype(figure: i, meter: 540, mid: 0.60, cz: 1100, selected: const {'Göğüs', 'Omuz', 'Sırt'}, spots: _nearBack, card: _threeCard),
+    ),
+    'odak_4': ('020_g', (i) => FocusPlanPrototype(figure: i)),
   };
   final only = Platform.environment['ONLY']?.split(',');
   for (final MapEntry(key: name, value: (file, make)) in shots.entries) {
@@ -60,68 +63,91 @@ Future<void> main() async {
     }, skip: fig == null);
   }
 
-  // Hareketli taslak: dokun, yaklaş, dön, yeniden dokun. Kareler `$OUT/film_000.png` …
+  // Hareketli taslak: kaydır, dön, dokun, yaklaş. Kareler `$OUT/film_000.png` …
   testWidgets(
     'film',
     (t) async {
       final figs = <String, ui.Image>{};
       await t.runAsync(() async {
-        for (final f in Directory('$fig/film/fig').listSync().whereType<File>()) {
+        for (final f in Directory(fig!).listSync().whereType<File>()) {
           final c = await ui.instantiateImageCodec(await f.readAsBytes());
           figs[f.uri.pathSegments.last.split('.').first] = (await c.getNextFrame()).image;
         }
       });
       final angles = [
         for (final k in figs.keys)
-          if (k.endsWith('g')) int.parse(k.substring(0, 3)),
-      ]..sort();
-      String near(double a) => '${angles.reduce((x, y) => (x - a).abs() <= (y - a).abs() ? x : y)}'.padLeft(3, '0');
+          if (k.endsWith('_')) int.parse(k.substring(0, 3)),
+      ];
+      double gap(num x, double a) => ((x - a + 540) % 360 - 180).abs();
+      String near(double a) => '${angles.reduce((x, y) => gap(x, a) <= gap(y, a) ? x : y)}'.padLeft(3, '0');
       double ramp(double s, double from, double to, [Curve c = Curves.easeInOutCubic]) => c.transform(((s - from) / (to - from)).clamp(0.0, 1.0));
       double mix(double a, double b, double k) => a + (b - a) * k;
+      double line(double s, double from, double to) => ramp(s, from, to, Curves.linear);
+
+      /// Parmak [from]–[to] arasında ekranda soldan sağa kayar.
+      (Offset, double)? drag(double s, double from, double to) =>
+          s < from - 0.25 || s > to + 0.1
+              ? null
+              : (Offset(mix(0.24, 0.80, ramp(s, from, to, Curves.easeInOut)), 0.66), line(s, from - 0.25, from) - line(s, to - 0.12, to + 0.1));
 
       Widget frame(double s) {
-        final in1 = ramp(s, 1.15, 2.15), out1 = ramp(s, 4.3, 5.3), turn = ramp(s, 4.7, 6.1), in2 = ramp(s, 7.35, 8.35);
-        final z1 = in1 - out1, angle = 25 * in1 + 155 * turn;
-        final hip = s >= 7.35, backSide = turn > 0.5;
+        final angle =
+            180 * ramp(s, 1.0, 2.5, Curves.easeOutCubic) + 200 * ramp(s, 3.7, 5.3, Curves.easeOutCubic) + 160 * ramp(s, 10.6, 12.1, Curves.easeOutCubic);
+        final z1 = ramp(s, 6.2, 7.2) - ramp(s, 9.6, 10.5), z2 = ramp(s, 13.1, 14.1);
         final a = near(angle);
+        final (from, to, glow) = switch (s) {
+          < 6.2 => ('', '', 0.0),
+          < 8.6 => ('', 'g', ramp(s, 6.25, 6.95)),
+          < 13.1 => ('g', 'go', ramp(s, 8.65, 9.3)),
+          _ => ('go', 'gos', ramp(s, 13.15, 13.85)),
+        };
         return FocusPrototype(
-          figure: (s < 2.6 ? figs['${a}_'] : figs['${a}_g']) ?? figs['${a}_g']!,
-          lit: s < 2.6 ? figs['${a}_g'] : (hip ? figs['180_k'] : null),
-          glow: hip ? ramp(s, 7.45, 8.3) : ramp(s, 1.3, 2.1),
-          meter: 395 * math.pow(720 / 395, z1) * math.pow(640 / 395, in2).toDouble(),
-          cz: mix(830, 1165, z1) + 110 * in2,
-          mid: 0.60 - 0.05 * z1 - 0.05 * in2,
-          turnPress: ramp(s, 3.95, 4.15) - ramp(s, 4.3, 4.6),
-          chosen: s >= 1.3,
-          selected: hip ? 'Kalça' : (s >= 1.3 && !backSide ? 'Göğüs' : null),
+          figure: figs['${a}_$from'] ?? figs['${a}_$to']!,
+          lit: figs['${a}_$to'],
+          glow: glow,
+          meter: 385 * math.pow(660 / 385, z1) * math.pow(540 / 385, z2).toDouble(),
+          cx: 20 * z1,
+          cz: mix(880, 1165, z1) + 220 * z2,
+          mid: 0.62 - 0.04 * z1 - 0.02 * z2,
+          hint: 1 - line(s, 0.9, 1.3),
+          finger: drag(s, 1.0, 1.9) ?? drag(s, 3.7, 4.7) ?? drag(s, 10.6, 11.5),
+          selected: {if (s >= 6.2) 'Göğüs', if (s >= 8.6) 'Omuz', if (s >= 13.1) 'Sırt'},
           labels: switch (s) {
-            < 1.7 => 1 - ramp(s, 1.1, 1.35, Curves.linear),
-            < 5 => ramp(s, 2.05, 2.35, Curves.linear) - ramp(s, 4.2, 4.4, Curves.linear),
-            < 7.6 => ramp(s, 6.0, 6.3, Curves.linear) - ramp(s, 7.3, 7.5, Curves.linear),
-            _ => ramp(s, 8.25, 8.55, Curves.linear),
+            < 3 => 1 - line(s, 0.95, 1.15) + line(s, 2.4, 2.7),
+            < 5.4 => 1 - line(s, 3.6, 3.8),
+            < 10.4 => line(s, 7.05, 7.35) - line(s, 9.5, 9.7),
+            < 13.2 => line(s, 12.0, 12.3) - line(s, 13.0, 13.2),
+            _ => line(s, 14.0, 14.3),
           },
           spots: switch (s) {
-            < 1.7 => front,
-            < 5 => _chestSpots,
-            < 7.6 => back,
-            _ => _hipSpots,
+            < 1.8 => _front,
+            < 5 => _back,
+            < 11 => _near,
+            < 13.25 => _back,
+            _ => _nearBack,
           },
           card: switch (s) {
-            < 1.9 => null,
-            < 5 => _chestCard,
-            < 8 => null,
-            _ => _hipCard,
+            < 6.9 => null,
+            < 8.6 => _chestCard,
+            < 10.6 => _twoCard,
+            < 13.8 => null,
+            _ => _threeCard,
           },
-          cardIn: s < 5 ? ramp(s, 2.05, 2.5, Curves.easeOutCubic) - ramp(s, 4.2, 4.6) : ramp(s, 8.2, 8.65, Curves.easeOutCubic),
-          tap: s < 2 ? (front[1], ramp(s, 0.9, 1.45, Curves.easeOut)) : (backSide ? (back[3], ramp(s, 7.1, 7.65, Curves.easeOut)) : null),
+          cardIn: s < 11 ? ramp(s, 7.05, 7.5, Curves.easeOutCubic) - ramp(s, 9.5, 9.95) : ramp(s, 14.0, 14.45, Curves.easeOutCubic),
+          tap: switch (s) {
+            < 7.5 => (_near[1], ramp(s, 6.0, 6.6, Curves.easeOut)),
+            < 10 => (_near[0], ramp(s, 8.4, 9.0, Curves.easeOut)),
+            _ => (_back[1], ramp(s, 12.9, 13.5, Curves.easeOut)),
+          },
         );
       }
 
       final clock = ValueNotifier<double>(0);
       await pumpProto(t, ValueListenableBuilder(valueListenable: clock, builder: (_, s, __) => frame(s)), ProtoState.first);
       await t.pump(const Duration(seconds: 1));
-      final from = int.parse(Platform.environment['FROM'] ?? '0'), to = int.parse(Platform.environment['TO'] ?? '300');
-      for (var i = from; i < to; i++) {
+      final from = int.parse(Platform.environment['FROM'] ?? '0'), to = int.parse(Platform.environment['TO'] ?? '480');
+      final step = int.parse(Platform.environment['STEP'] ?? '1');
+      for (var i = from; i < to; i += step) {
         clock.value = i / 30;
         await t.pump(const Duration(milliseconds: 33));
         await capture(t, 'film_${'$i'.padLeft(3, '0')}');
