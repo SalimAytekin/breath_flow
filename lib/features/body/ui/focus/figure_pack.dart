@@ -1,0 +1,190 @@
+import 'dart:async';
+import 'dart:convert';
+import 'dart:io' show zlib;
+import 'dart:typed_data' show Uint32List;
+import 'dart:ui' as ui;
+
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
+
+import '../../domain/journey_v2/focus.dart';
+
+/// Bir açının bölge haritası: her nokta hangi bölgeye düşüyor.
+class RegionMap {
+  final int width, height;
+
+  /// 0 boş, 1–7 [FocusRegion] sırası + 1, 8 bölgesi olmayan vücut (baş, el, ayak).
+  final Uint8List ids;
+  RegionMap(this.width, this.height, this.ids);
+
+  static const body = 8;
+
+  FocusRegion? regionOf(int id) => id >= 1 && id <= FocusRegion.values.length ? FocusRegion.values[id - 1] : null;
+
+  /// [x], [y] figür karesinde 0–1. Boşluğa düşen dokunuş en yakındaki bölgeyi bulur.
+  FocusRegion? hit(double x, double y, {double reach = 0.05}) {
+    final cx = (x * width).floor(), cy = (y * height).floor(), r = (reach * width).ceil();
+    FocusRegion? best;
+    var near = r * r + 1;
+    for (var dy = -r; dy <= r; dy++) {
+      final row = cy + dy;
+      if (row < 0 || row >= height) continue;
+      for (var dx = -r; dx <= r; dx++) {
+        final col = cx + dx, d = dx * dx + dy * dy;
+        if (col < 0 || col >= width || d >= near) continue;
+        if (regionOf(ids[row * width + col]) case final region?) {
+          best = region;
+          near = d;
+        }
+      }
+    }
+    return best;
+  }
+
+  /// Bölgenin etikete bakan yarısındaki ortası (0–1) ve vücudun ne kadarını kapladığı.
+  ({double x, double y, double share})? spot(FocusRegion region, {required bool left}) {
+    if (_body == 0) return null;
+    final id = region.index + 1, all = _all[id];
+    if (all.n == 0) return null;
+    // Bölge yalnız karşı yarıdaysa (yandan görünüş) tamamının ortası alınır.
+    final half = (left ? _left : _right)[id], s = half.n * 4 >= all.n ? half : all;
+    return (x: (s.x / s.n + 0.5) / width, y: (s.y / s.n + 0.5) / height, share: all.n / _body);
+  }
+
+  late final _all = List.generate(body + 1, (_) => _Sum()), _left = List.generate(body + 1, (_) => _Sum()), _right = List.generate(body + 1, (_) => _Sum());
+  late final int _body = _measure();
+
+  int _measure() {
+    var n = 0, sum = 0;
+    for (var i = 0; i < ids.length; i++) {
+      if (ids[i] == 0) continue;
+      n++;
+      sum += i % width;
+    }
+    final mid = n == 0 ? width / 2 : sum / n;
+    for (var y = 0, i = 0; y < height; y++) {
+      for (var x = 0; x < width; x++, i++) {
+        final id = ids[i];
+        if (id == 0 || id == body) continue;
+        _all[id].add(x, y);
+        (x <= mid ? _left : _right)[id].add(x, y);
+      }
+    }
+    return n;
+  }
+}
+
+class _Sum {
+  int n = 0, x = 0, y = 0;
+  void add(int px, int py) {
+    n++;
+    x += px;
+    y += py;
+  }
+}
+
+/// Dönen figürün resimleri tek dosyada: 5 derecede bir kare, 30 derecede bir net kare ve her
+/// karenin bölge haritası. Hepsi birden açılmaz; bakılan açının çevresi açılır, uzaktakiler bırakılır.
+/// Dosyayı `docs/design/odak/figur/paketle.py` üretir.
+class FigurePack {
+  final int step;
+  final List<Uint8List> _frames, _sharp, _maps;
+  final int _mapW, _mapH;
+  FigurePack._(this.step, this._frames, this._sharp, this._maps, this._mapW, this._mapH);
+
+  int get count => _frames.length;
+  int get sharpStep => 360 ~/ _sharp.length;
+
+  static Future<FigurePack> load(String asset, {AssetBundle? bundle}) async => parse(await (bundle ?? rootBundle).load(asset));
+
+  @visibleForTesting
+  static FigurePack parse(ByteData data) {
+    final size = data.getUint32(0, Endian.little);
+    final bytes = data.buffer.asUint8List(data.offsetInBytes, data.lengthInBytes);
+    final head = jsonDecode(utf8.decode(Uint8List.sublistView(bytes, 4, 4 + size))) as Map<String, dynamic>;
+    var at = 4 + size;
+    List<Uint8List> read(String key) => [
+      for (final n in (head[key] as List).cast<int>()) Uint8List.sublistView(bytes, at, at += n),
+    ];
+    final frames = read('frames'), sharp = read('sharp'), maps = read('maps');
+    return FigurePack._(head['step'] as int, frames, sharp, maps, head['mapWidth'] as int, head['mapHeight'] as int);
+  }
+
+  /// En yakın karenin sırası; [degrees] herhangi bir sayı olabilir.
+  int indexOf(double degrees) => (degrees / step).round() % count;
+
+  final _mapCache = <int, RegionMap>{};
+  RegionMap mapAt(int index) => _mapCache[index] ??= RegionMap(_mapW, _mapH, Uint8List.fromList(zlib.decode(_maps[index])));
+
+  Future<ui.Image> decodeFrame(int index) => _decode(_frames[index]);
+  Future<ui.Image> decodeSharp(int index) => _decode(_sharp[index]);
+
+  static Future<ui.Image> _decode(Uint8List b) async {
+    final c = await ui.instantiateImageCodec(b);
+    final f = await c.getNextFrame();
+    c.dispose();
+    return f.image;
+  }
+
+  /// Seçili bölgelerin beyaz, gerisinin saydam olduğu küçük resim.
+  Future<ui.Image> mask(int index, Set<FocusRegion> on) {
+    final m = mapAt(index), px = Uint32List(m.ids.length);
+    final color = Uint32List(RegionMap.body + 1);
+    for (final r in on) {
+      color[r.index + 1] = 0xFFFFFFFF;
+    }
+    for (var i = 0; i < px.length; i++) {
+      px[i] = color[m.ids[i]];
+    }
+    final done = Completer<ui.Image>();
+    ui.decodeImageFromPixels(px.buffer.asUint8List(), m.width, m.height, ui.PixelFormat.rgba8888, done.complete);
+    return done.future;
+  }
+}
+
+/// Açılan resimleri tutan küçük depo: en uzun süredir bakılmayan bırakılır.
+class ImageStore<K> {
+  final int keep;
+  final Future<ui.Image> Function(K) open;
+  final VoidCallback onReady;
+  ImageStore({required this.keep, required this.open, required this.onReady});
+
+  final _ready = <K, ui.Image>{};
+  final _busy = <K>{};
+  bool _closed = false;
+
+  /// Hazırsa resmi verir; değilse açmaya başlar.
+  ui.Image? operator [](K key) {
+    final img = _ready.remove(key);
+    if (img != null) return _ready[key] = img;
+    _open(key);
+    return null;
+  }
+
+  ui.Image? peek(K key) => _ready[key];
+
+  Future<void> _open(K key) async {
+    if (_closed || !_busy.add(key)) return;
+    try {
+      final img = await open(key);
+      if (_closed) return img.dispose();
+      _ready[key] = img;
+      while (_ready.length > keep) {
+        _ready.remove(_ready.keys.first)!.dispose();
+      }
+      onReady();
+    } catch (e) {
+      if (kDebugMode) debugPrint('figure: $e');
+    } finally {
+      _busy.remove(key);
+    }
+  }
+
+  void close() {
+    _closed = true;
+    for (final i in _ready.values) {
+      i.dispose();
+    }
+    _ready.clear();
+  }
+}

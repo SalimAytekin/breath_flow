@@ -3487,6 +3487,37 @@
       "least": "Lightest: {}",
       "bar": "How heavy is your empty bar?",
       "barSub": "Your first set is with the empty bar."
+    },
+    "focus": {
+      "title": "Choose the area you want to focus on",
+      "sub": "You can pick up to 3 areas.",
+      "picked": "{} / 3 areas picked",
+      "full": "You've picked 3 areas. Remove one to add another.",
+      "balanced": "Keep it balanced",
+      "turn": "Swipe to turn",
+      "sets": "{} sets",
+      "note": "Fits your chosen time; other muscles still get work.",
+      "noGain": "Your current equipment doesn't allow extra sets for this area.",
+      "planTitle": "Your focus: {}",
+      "planBody": "Your weekly sets lean toward it.",
+      "region": {
+        "chest": "Chest",
+        "shoulders": "Shoulders",
+        "arms": "Arms",
+        "abs": "Abs",
+        "back": "Back",
+        "legs": "Legs",
+        "glutes": "Glutes"
+      },
+      "to": {
+        "chest": "Chest, per week",
+        "shoulders": "Shoulders, per week",
+        "arms": "Arms, per week",
+        "abs": "Abs, per week",
+        "back": "Back, per week",
+        "legs": "Legs, per week",
+        "glutes": "Glute-specific, per week"
+      }
     }
   },
   "historyLockedDesc": "The free plan shows the last 3 days. Your full history opens with Premium.",

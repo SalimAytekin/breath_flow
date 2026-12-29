@@ -3492,6 +3492,37 @@
       "least": "En hafifi {}",
       "bar": "Boş barın kaç kilo?",
       "barSub": "İlk seti boş barla yaparsın."
+    },
+    "focus": {
+      "title": "Özellikle odaklanmak istediğin bölgeyi seç",
+      "sub": "En fazla 3 bölge seçebilirsin.",
+      "picked": "{} / 3 bölge seçildi",
+      "full": "3 bölge seçtin. Yenisi için önce birini kaldır.",
+      "balanced": "Dengeli çalışayım",
+      "turn": "Döndürmek için kaydır",
+      "sets": "{} set",
+      "note": "Seçtiğin sürede kalır, diğer kasların da çalışır.",
+      "noGain": "Şu anki ekipmanınla bu bölgeye ek set çıkmıyor.",
+      "planTitle": "Odağın: {}",
+      "planBody": "Haftalık setlerin buraya ağırlık verir.",
+      "region": {
+        "chest": "Göğüs",
+        "shoulders": "Omuz",
+        "arms": "Kol",
+        "abs": "Karın",
+        "back": "Sırt",
+        "legs": "Bacak",
+        "glutes": "Kalça"
+      },
+      "to": {
+        "chest": "Göğsüne haftada",
+        "shoulders": "Omzuna haftada",
+        "arms": "Koluna haftada",
+        "abs": "Karnına haftada",
+        "back": "Sırtına haftada",
+        "legs": "Bacağına haftada",
+        "glutes": "Kalçana özel haftada"
+      }
     }
   },
   "privacyThirdPartyDescIos": "Firebase Auth/Firestore/Analytics/Crashlytics/Remote Config ve abonelikler için Apple App Store uygulama içi satın alma sistemi.",

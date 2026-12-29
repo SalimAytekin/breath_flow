@@ -157,15 +157,15 @@ void main() {
     final ev = captureEvents();
     await pumpOnboarding(t, profile: BodyProfile(), progress: BodyProgress(persist: false));
     final q = ScreeningQ.values.firstWhere((q) => evaluateScreening({q}).blocksSessions);
-    await toPlan(t, goals: ['loseWeight'], gear: ['band'], yes: q.name);
+    await toPlan(t, goals: ['loseWeight'], gear: ['band'], yes: q.name, focus: ['chest']);
     await t.tap(find.text('ev.plan.full'.tr()));
     await settleOnb(t);
     final names = ev.map((e) => e.$1).toList();
-    expect(names.where((n) => n == 'onboarding_step').length, 7);
+    expect(names.where((n) => n == 'onboarding_step').length, 8);
     expect(names, containsAll(['onboarding_plan_ready', 'onboarding_plan_full']));
     for (final (n, p) in ev.where((e) => e.$1.startsWith('onboarding'))) {
       expect(p.keys.toSet().difference({'step', 'of', 'step_id', 'dir', 'start_now'}), isEmpty, reason: n);
-      expect('$p', isNot(matches(RegExp('loseWeight|band|newcomer|clear|${q.name}'))));
+      expect('$p', isNot(matches(RegExp('loseWeight|band|newcomer|clear|chest|${q.name}'))));
     }
     await closeOnb(t);
   });

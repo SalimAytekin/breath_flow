@@ -15,6 +15,7 @@ import '../domain/journey_v2/engine.dart' show JourneyHistory, JourneyUser;
 import '../domain/journey_v2/readiness.dart';
 import '../domain/journey_v2/screening.dart';
 import '../domain/plan_reasons.dart';
+import 'focus/focus_step.dart' show focusLabel;
 import '../domain/session_builder.dart';
 import 'body_common.dart';
 import 'body_labels.dart';
@@ -220,6 +221,7 @@ class PlanReadyView extends StatelessWidget {
     String focus() => {for (var i = 0; i < data.plan.week.length; i++) _split(data.plan.dayTitle(i).of(lang)).$1}.join(', ');
     final (IconData icon, String answer, String effect) = switch (r.why) {
       PlanWhy.goal => (Icons.track_changes_rounded, u.goals.map((g) => g.label).join(' + '), 'ev.plan.why_goal'.tr(args: [focus()])),
+      PlanWhy.focus => (Icons.adjust_rounded, 'ev.focus.planTitle'.tr(args: [u.focus.map(focusLabel).join(', ')]), 'ev.focus.planBody'.tr()),
       PlanWhy.time => (
         Icons.schedule_rounded,
         'ev.plan.minutes'.tr(args: [minutesLabel(u.minutes)]),

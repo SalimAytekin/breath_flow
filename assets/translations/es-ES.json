@@ -3474,6 +3474,37 @@
       "least": "Mínimo: {}",
       "bar": "¿Cuánto pesa tu barra vacía?",
       "barSub": "La primera serie es con la barra vacía."
+    },
+    "focus": {
+      "title": "Elige la zona en la que quieres centrarte",
+      "sub": "Puedes elegir hasta 3 zonas.",
+      "picked": "{} / 3 zonas elegidas",
+      "full": "Ya elegiste 3 zonas. Quita una para añadir otra.",
+      "balanced": "Entrenar equilibrado",
+      "turn": "Desliza para girar",
+      "sets": "{} series",
+      "note": "En el mismo tiempo; los demás músculos siguen.",
+      "noGain": "Con tu equipo actual no salen series extra para esta zona.",
+      "planTitle": "Tu enfoque: {}",
+      "planBody": "Tus series semanales le dan prioridad.",
+      "region": {
+        "chest": "Pecho",
+        "shoulders": "Hombros",
+        "arms": "Brazos",
+        "abs": "Abdomen",
+        "back": "Espalda",
+        "legs": "Piernas",
+        "glutes": "Glúteos"
+      },
+      "to": {
+        "chest": "Pecho, por semana",
+        "shoulders": "Hombros, por semana",
+        "arms": "Brazos, por semana",
+        "abs": "Abdomen, por semana",
+        "back": "Espalda, por semana",
+        "legs": "Piernas, por semana",
+        "glutes": "Específico de glúteos, por semana"
+      }
     }
   },
   "authEmailAlreadyInUse": "Este correo ya está en uso.",

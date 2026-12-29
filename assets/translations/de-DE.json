@@ -3474,6 +3474,37 @@
       "least": "Leichteste: {}",
       "bar": "Wie schwer ist deine leere Stange?",
       "barSub": "Der erste Satz ist mit der leeren Stange."
+    },
+    "focus": {
+      "title": "Wähl den Bereich, auf den du dich konzentrieren möchtest",
+      "sub": "Du kannst bis zu 3 Bereiche wählen.",
+      "picked": "{} / 3 Bereiche gewählt",
+      "full": "Du hast 3 Bereiche gewählt. Entfern erst einen.",
+      "balanced": "Ausgewogen trainieren",
+      "turn": "Zum Drehen wischen",
+      "sets": "{} Sätze",
+      "note": "Bleibt in deiner Zeit, andere Muskeln trainieren mit.",
+      "noGain": "Mit deiner Ausrüstung kommen hier keine Sätze dazu.",
+      "planTitle": "Dein Fokus: {}",
+      "planBody": "Deine Wochensätze legen dort zu.",
+      "region": {
+        "chest": "Brust",
+        "shoulders": "Schultern",
+        "arms": "Arme",
+        "abs": "Bauch",
+        "back": "Rücken",
+        "legs": "Beine",
+        "glutes": "Po"
+      },
+      "to": {
+        "chest": "Brust, pro Woche",
+        "shoulders": "Schultern, pro Woche",
+        "arms": "Arme, pro Woche",
+        "abs": "Bauch, pro Woche",
+        "back": "Rücken, pro Woche",
+        "legs": "Beine, pro Woche",
+        "glutes": "Gezielt für den Po, pro Woche"
+      }
     }
   },
   "authEmailAlreadyInUse": "Diese E-Mail-Adresse wird bereits verwendet.",
