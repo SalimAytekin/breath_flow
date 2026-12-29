@@ -70,7 +70,7 @@ for n in('govde','sort','goz','sac','kas'): O[n].parent=piv
 def area(n,loc,tgt,sz,e,colr):
     l=bpy.data.lights.new(n,'AREA'); l.shape='RECTANGLE'; l.size,l.size_y=sz; l.energy=e; l.color=colr; o=O.new(n,l); S.collection.objects.link(o); o.location=loc; o.rotation_euler=(Vector(tgt)-Vector(loc)).to_track_quat('-Z','Y').to_euler()
 area('ana',(-1.5,-1.7,3.0),(0,0,1.05),(.8,1.0),p('ana',105),(1,.93,.84)); area('dolgu',(1.9,-2.4,1.3),(0,0,1.0),(1.6,2.2),p('dolgu',11),(.82,.95,.92))
-area('kenarL',(-1.6,1.5,1.7),(0,0,1.1),(.5,2.2),p('kenar',48),(.75,1,.9)); area('kenarR',(1.6,1.4,1.7),(0,0,1.1),(.5,2.2),p('kenar',48)*1.1,(.80,1,.92)); area('bacak',(-1.7,-2.0,.9),(0,0,.45),(.5,1.2),p('bacakisik',30),(1,.94,.86))
+kb=p('kb2',1.5); area('kenarL',(-1.6,1.5,1.7),(0,0,1.1),(kb,2.4),p('kenar',48),(.75,1,.9)); area('kenarR',(1.6,1.4,1.7),(0,0,1.1),(kb,2.4),p('kenar',48)*1.1,(.80,1,.92)); area('bacak',(-1.7,-2.0,.9),(0,0,.45),(.5,1.2),p('bacakisik',30),(1,.94,.86))
 w=bpy.data.worlds.new('w'); w.use_nodes=True; bg=w.node_tree.nodes['Background']; bg.inputs[0].default_value=(.05,.08,.07,1); bg.inputs[1].default_value=.35; S.world=w
 c=bpy.data.cameras.new('c'); co=O.new('c',c); S.collection.objects.link(co); S.camera=co; c.lens=105; c.sensor_fit='VERTICAL'; c.sensor_height=36
 full=p('boy',1.94); co.location=(p('yatay',0),-1.94*105/36,p('merkez',.92)); c.lens=105*1.94/full; co.rotation_euler=(math.radians(90),0,0)

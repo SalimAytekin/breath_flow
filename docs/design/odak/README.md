@@ -1,17 +1,15 @@
-# Odak bölgesi: taslak
+# Odak bölgesi
 
-Onboarding'deki "Özellikle odaklanmak istediğin bölgeyi seç" sorusunun resmi. **Uygulamada yoktur**, yalnız karar için çizildi (29 Aralık 2026).
+Tanışmadaki "Özellikle odaklanmak istediğin bölgeyi seç" sorusu. Ekran uygulamada, mağaza sürümünde kapalı (`FocusAccess`, `EVENLY_FOCUS`); kurallar `docs/journey/V2_DECISIONS.md` K-63.
 
-- `odak_ekranlar.jpg`: seçim yok · göğüs seçili · üç bölge seçili (arkadan) · "Planın hazır".
+- `odak_ekranlar.jpg`: seçim yok · göğüs seçili · üç bölge seçili (arkadan) · yandan.
 - `odak_bolgesi.mp4`: parmakla döndürme, dokununca yaklaşma, üç bölge seçme.
 
-Kaynak: `test/design_prototypes/focus_prototype.dart`, `render_focus_test.dart` (figür görselleri `FIG` klasöründen okunur, depoda değildir; klasör verilmezse test atlanır).
-
-Sayılar: göğüsteki 10 set motorun bugünkü değeridir (yeni başlayan, 3 gün, 45 dakika, dambıl; 8 haftanın ortalaması 9,8). 13 set öneridir, motorda karşılığı yoktur.
+İkisi de uygulamanın gerçek ekranından alınır: `test/design_prototypes/render_focus_screen_test.dart`. Karttaki set sayılarını motor hesaplar.
 
 ## Figür
 
-Erkek figürü MakeHuman gövdesinden bizim ayarlarımızla üretildi; 5 derecede bir, 72 açıdan çizildi. Her açı için bir de bölge haritası çıkarılabilir: dokunulan noktanın hangi bölge olduğu oradan okunur. 72 resim WebP olarak yaklaşık 2 MB tutar (572 × 1211).
+Erkek figürü MakeHuman gövdesinden bizim ayarlarımızla üretildi; 5 derecede bir, 72 açıdan çizildi. Hepsi tek dosyadadır: `assets/evenly/figure/man.fig` (72 kare 572 × 1211, durunca görünen 12 net kare 1095 × 2320, 72 bölge haritası). Okuyan kod: `lib/features/body/ui/focus/figure_pack.dart`. Dokunulan noktanın hangi bölge olduğu haritadan okunur.
 
 | Parça | Kaynak | Lisans |
 |---|---|---|
@@ -32,8 +30,8 @@ python ten.py
 python adam2.py kas=eyebrow009 sac=short04 ki=.15 kd=.15 gul=.4
 python sort2.py cik=adam3 bol=.010 bol0=.004 kare=30 egil=.2 alt=.80
 python bolge.py
-python ciz2.py kare/a_ 0,5,10 1200 20 puruz=.58 yag=.02 kenar=38
-python ciz2.py kare/a_ 0,5,10 1200 6 harita=1
+python ciz2.py kare/h_ $(seq -s, 0 5 355) 1200 6 harita=1
+python ciz2.py kare/a_ $(seq -s, 0 5 355) 1200 20 puruz=.58 yag=.02 kenar=34 kb2=1.8
+python ciz2.py net/a_ $(seq -s, 0 30 330) 2300 18 puruz=.58 yag=.02 kenar=34 kb2=1.8
+python paketle.py kare/a_ net/a_ kare/h_ man.fig
 ```
-
-Seçili hâlleri `birlestir.py` içindeki `yap()` üretir.
