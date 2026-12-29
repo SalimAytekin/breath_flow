@@ -18,7 +18,8 @@
 | Aynı yardımcı hareketin en uzun üst üste hf | 12 (P04 calf_raise) | 12 (P02 dumbbell_lateral_raise) |
 | S2 hep kolay: ilk basamak ilerlemesi (medyan seans) | 12 (23/23 profilde) | 10 (23/23 profilde) |
 | S2: 2 kolay seansla ilerleyen profil | 0 | 0 |
-| S3 hep zor: toplam basamak ilerlemesi | 437 | 0 |
+| S3 hep zor: "uygun" diyenden çok basamak çıkan (23 profil) | 0 | 0 |
+| S3 hep zor: toplam basamak ilerlemesi | 437 | 88 |
 | S1: toplam basamak ilerlemesi (23 profil) | 437 | 199 |
 | S4 aradan sonraki ilk seans hacmi (arasız aynı seansa göre) | 10 gün → 72%, 20 gün → 75%, 35 gün → 77% | 10 gün → 73%, 20 gün → 68%, 35 gün → 59% |
 | Düşük kapasite (yeni + 0 gün) profillerde planlı toparlanma seansı | 103 | 0 |

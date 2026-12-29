@@ -1948,9 +1948,8 @@
     "effortResult": {
       "easy": "Deine nächste Einheit wird etwas anspruchsvoller.",
       "right": "Wir bleiben bei dieser Intensität.",
-      "hard": "Deine nächste Einheit wird etwas leichter.",
-      "program": "Bei Übungen, die du schaffst, steigt das Ziel nach und nach.",
-      "programHard": "Weil es schwer war, erhöhen wir deine Ziele diesmal nicht."
+      "hard": "Anstrengend darf es sein. Schaffst du ein Ziel zweimal, erhöhen wir es.",
+      "program": "Bei Übungen, die du schaffst, steigt das Ziel nach und nach."
     },
     "onb": {
       "meetTitle": "Lerne deinen Coach kennen",
@@ -2999,7 +2998,7 @@
       "maintenanceStart": "Du hast deine Zielzeit geschafft. Jetzt beginnt der Erhalt: Mit 2–3 Einheiten pro Woche bewahrst du das Erreichte.",
       "weekDoneToday": "Die heutige Einheit ist geschafft und dein Wochenziel erreicht ({}/{}). Jetzt darfst du dich erholen.",
       "doneToday": "Die heutige Einheit ist geschafft. Ruh dich aus; wenn du magst, reicht ein 10-minütiger Spaziergang.",
-      "effortHard": "Die letzte Einheit war anstrengend, deshalb ist {} heute etwas leichter.",
+      "effortHard": "Die letzte Einheit war hart. Heute steht {} an.",
       "effortEasy": "Die letzte Einheit war leicht, deshalb fordert dich {} heute etwas mehr.",
       "recoveryWeek": "Das ist eine Erholungswoche: 30 % weniger Training. Erholung gehört zum Fortschritt.",
       "missed": "Es sind {} Tage vergangen, und das ist in Ordnung; dein Plan wartet. Heute: {}.",

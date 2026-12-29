@@ -1948,9 +1948,8 @@
     "effortResult": {
       "easy": "Tu próxima sesión será un poco más exigente.",
       "right": "Mantendremos la misma intensidad.",
-      "hard": "Tu próxima sesión será un poco más ligera.",
-      "program": "El objetivo sube poco a poco en los ejercicios que completas.",
-      "programHard": "Como te costó, esta vez no subimos tus objetivos."
+      "hard": "Es normal que cueste. Subimos un objetivo cuando lo completas dos veces.",
+      "program": "El objetivo sube poco a poco en los ejercicios que completas."
     },
     "onb": {
       "meetTitle": "Conoce a tu coach",
@@ -2999,7 +2998,7 @@
       "maintenanceStart": "Has completado el tiempo previsto. Ahora toca mantener: conserva lo logrado con 2–3 sesiones por semana.",
       "weekDoneToday": "La sesión de hoy está hecha y tu objetivo semanal, cumplido ({}/{}). Ahora puedes descansar.",
       "doneToday": "La sesión de hoy está hecha. Descansa; si te apetece, basta con caminar 10 minutos.",
-      "effortHard": "La última sesión te costó, así que la de hoy, {}, es un poco más ligera.",
+      "effortHard": "La última sesión fue dura. Hoy toca {}.",
       "effortEasy": "La última sesión te resultó fácil, así que la de hoy, {}, exigirá un poco más.",
       "recoveryWeek": "Esta es una semana de recuperación: un 30 % menos de trabajo. Descansar es parte del progreso.",
       "missed": "Han pasado {} días y no pasa nada; tu plan te espera. Hoy: {}.",

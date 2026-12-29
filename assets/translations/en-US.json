@@ -1961,9 +1961,8 @@
     "effortResult": {
       "easy": "Your next session will be a little more challenging.",
       "right": "We'll keep the same intensity.",
-      "hard": "We'll make your next session a little lighter.",
-      "program": "Targets go up little by little for the exercises you complete.",
-      "programHard": "Since it felt hard, we won't raise your targets this time."
+      "hard": "It's fine that it felt hard. We raise a target once you complete it twice.",
+      "program": "Targets go up little by little for the exercises you complete."
     },
     "onb": {
       "meetTitle": "Meet your coach",
@@ -3012,7 +3011,7 @@
       "maintenanceStart": "You've completed your target time. You're in Maintenance now: keep your gains with 2–3 sessions a week.",
       "weekDoneToday": "Today's session is done and your weekly goal is met ({}/{}). Now you can rest.",
       "doneToday": "Today's session is done. Rest today; a 10-minute walk is plenty if you like.",
-      "effortHard": "Last session felt hard, so I made today's {} session a little lighter.",
+      "effortHard": "Last session was a tough one. Up next today: {}.",
       "effortEasy": "Last session felt easy, so today's {} session will push a little more.",
       "recoveryWeek": "This is a recovery week: 30% less work. Rest is part of progress.",
       "missed": "It's been {} days, and that's fine; your plan is waiting. Today: {}.",

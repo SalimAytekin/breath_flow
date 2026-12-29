@@ -160,6 +160,8 @@ Hiçbiri uygulanmadı.
 **29 Aralık 2026**
 - [x] Kilo seçimi sadeleşti: başlangıç denemesi kalktı. İlk set hazır kiloyla başlar, dinlenirken "6 kg nasıl geldi?" sorulur, sıradaki setin kilosu cevaba göre ayarlanır; halterde boş bardan başlar (K-58)
 - [x] Hepsini yapıp "Zordu" diyenin kilosu düşmez; küçük adımlı dambılda ve halterde artış takılmaz (K-57)
+- [x] Hep "Zordu" diyen de ilerler: hedefi iki kez tamamlayınca artar (K-59)
+- [x] En hafif dambılı bile ağır olan kişide kilo boş kalmaz, en hafifiyle başlar (K-59)
 - [x] Önizleme: tek "Başla", kilolar büyük yazılır, ısınma ve soğuma tek satırda; süre, araç ve kilo "Düzenle"de
 - [x] Evdeki dambıl ve bar tanışmada kendi adımında, isteğe bağlı sorulur
 

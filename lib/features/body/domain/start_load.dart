@@ -145,18 +145,19 @@ abstract final class StartRules {
   /// seansı motor kurduysa ([planned]; seviyeyi o zaten denetler) önerilir.
   static bool suits(Exercise e, {required bool trained, bool planned = false}) => e.id != 'dumbbell_thruster' || trained || planned;
 
-  /// İlk setin ağırlığı. Dambılda evdekilerden referansı aşmayan en ağırı; evdekiler
-  /// bilinmiyorsa ya da hepsi referanstan ağırsa null: hiçbiri önerilmez, kişi seçer.
+  /// İlk setin ağırlığı. Dambılda evdekilerden referansı aşmayan en ağırı, hepsi daha ağırsa
+  /// en hafifi (K-59); evdekiler bilinmiyorsa null, kişi seçer.
   /// Halterde boş barın kilosu ([bar]); bilinmiyorsa null.
   static double? startKg(Exercise e, List<double> owned, {double? bar, bool trained = false, bool planned = false}) {
     if (usesBarbell(e)) return bar;
     final most = referenceKg(e, trained: trained);
     if (most == null || !suits(e, trained: trained, planned: planned)) return null;
-    double? best;
+    double? best, least;
     for (final x in owned) {
       if (x <= most + 0.01 && (best == null || x > best)) best = x;
+      if (least == null || x < least) least = x;
     }
-    return best;
+    return best ?? least;
   }
 
   /// Kol, omuz yanı ve omuz arkası gibi küçük kaslar.

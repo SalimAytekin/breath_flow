@@ -92,7 +92,7 @@ void main() {
       // Evdekilerden referansı aşmayan en ağırı; hepsi ağırsa hiçbiri önerilmez.
       expect(StartRules.startKg(_ex(_curl), [1, 2, 4]), 2);
       expect(StartRules.startKg(_ex(_curl), [1, 2, 4], trained: true), 4);
-      expect(StartRules.startKg(_ex(_curl), [2.5, 5]), isNull);
+      expect(StartRules.startKg(_ex(_curl), [2.5, 5]), 2.5, reason: 'hepsi daha ağırsa en hafifi (K-59)');
       expect(StartRules.startKg(_ex(_curl), const []), isNull, reason: 'evdekiler bilinmiyorsa kişi seçer');
       final bars = [for (final e in loaded) if (!usesDumbbells(e)) e];
       expect(bars, isNotEmpty);

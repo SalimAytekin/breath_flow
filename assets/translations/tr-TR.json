@@ -1966,9 +1966,8 @@
     "effortResult": {
       "easy": "Sonraki seans biraz daha zorlayıcı olacak.",
       "right": "Aynı yoğunlukta devam ediyoruz.",
-      "hard": "Sonraki seansı biraz hafifleteceğiz.",
-      "program": "Tamamladığın hareketlerin hedefi yavaş yavaş artar.",
-      "programHard": "Zorlandığın için hedefleri bu kez artırmıyoruz."
+      "hard": "Zorlanman normal. Hedefini iki kez tamamlayınca artırıyoruz.",
+      "program": "Tamamladığın hareketlerin hedefi yavaş yavaş artar."
     },
     "onb": {
       "meetTitle": "Koçunla tanış",
@@ -3017,7 +3016,7 @@
       "maintenanceStart": "Hedef süreni tamamladın. Artık koruma dönemindesin: haftada 2–3 seansla kazandıklarını koru.",
       "weekDoneToday": "Bugünkü seans tamam, haftalık hedefine ulaştın ({}/{}). Şimdi dinlenebilirsin.",
       "doneToday": "Bugünkü seans tamam. Bugün dinlen; istersen 10 dakikalık bir yürüyüş yeter.",
-      "effortHard": "Geçen seans zor geldi; bugünkü {} seansını biraz hafiflettim.",
+      "effortHard": "Geçen seans zorladı. Bugün sırada {} var.",
       "effortEasy": "Geçen seans kolay geldi; bugünkü {} seansı biraz daha zorlayacak.",
       "recoveryWeek": "Bu hafta toparlanma haftası: %30 daha az çalışıyoruz. Dinlenmek de gelişimin parçası.",
       "missed": "{} gündür ara verdin, sorun değil; planın seni bekliyor. Bugün: {}.",

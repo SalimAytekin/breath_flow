@@ -89,35 +89,69 @@ void main() {
       expect(_state([_log('push_up', 0, 10, done: 9, effort: ItemEffort.easy)]).nextTarget, 10);
     });
 
-    test('"zordu" hedefi bir çentik indirir, hareket değişmez', () {
-      final one = _state([_log('push_up', 0, 12, effort: ItemEffort.hard)]);
+    test('hepsini yapıp hep "zordu" diyen de ilerler: aynı hedef bir kez daha, sonra artış (K-59)', () {
+      for (final (id, kg, step) in [('push_up', null, 2), ('dumbbell_shoulder_press', 10.0, 1)]) {
+        final logs = <ExerciseLog>[], goals = <int>[];
+        for (var i = 0; i < 6; i++) {
+          final goal = logs.isEmpty ? 8 : _state(logs).nextTarget!;
+          goals.add(goal);
+          logs.add(_log(id, i * 2, goal, effort: ItemEffort.hard, kg: kg));
+          expect(_state(logs).regress, isFalse, reason: id);
+        }
+        expect(goals, [8, 8, 8 + step, 8 + step, 8 + 2 * step, 8 + 2 * step], reason: id);
+      }
+      // Süreli harekette de.
+      final plank = [for (var i = 0; i < 2; i++) _log('plank', i * 2, 20, effort: ItemEffort.hard)];
+      int next(List<ExerciseLog> l) => familyState('plank', l, uxContent.exercises, (_, _, _) => (15, 60)).nextTarget!;
+      expect((next(plank.sublist(0, 1)), next(plank)), (20, 25));
+    });
+
+    test('hep "zordu" diyen aralığın tepesinde de takılmaz', () {
+      expect(_state([for (var i = 0; i < 4; i++) _log('push_up', i * 2, 12, effort: ItemEffort.hard)]).ready, isTrue);
+    });
+
+    test('kondisyonda "zordu" diyen kendiliğinden sıçramalı harekete geçirilmez', () {
+      FamilyState skater(ItemEffort e) =>
+          familyState('skater', [for (var i = 0; i < 6; i++) _log('skater_step', i * 2, 40, effort: e)], uxContent.exercises, (_, _, _) => (30, 40));
+      expect((skater(ItemEffort.right).ready, skater(ItemEffort.hard).ready), (true, false));
+      expect((skater(ItemEffort.hard).regress, skater(ItemEffort.hard).nextTarget), (false, 40));
+    });
+
+    test('eksik kalıp "zordu" diyenin hedefi bir çentik iner; araya giren eksik gün sayımı baştan başlatır', () {
+      final one = _state([_log('push_up', 0, 12, done: 10, effort: ItemEffort.hard)]);
       expect((one.nextTarget, one.regress), (10, false));
-      final two = _state([_log('push_up', 0, 12, effort: ItemEffort.hard), _log('push_up', 2, 10, effort: ItemEffort.hard)]);
-      expect((two.nextTarget, two.regress), (8, false));
+      final broken = [_log('push_up', 0, 10, effort: ItemEffort.hard), _log('push_up', 2, 10, done: 9), _log('push_up', 4, 10, effort: ItemEffort.hard)];
+      expect(_state(broken).nextTarget, 10);
+      expect(_state([...broken, _log('push_up', 6, 10, effort: ItemEffort.hard)]).nextTarget, 12);
     });
 
-    test('daha kolay harekete ancak en alttayken üst üste ağır gelirse geçilir', () {
-      expect(_state([_log('push_up', 0, 8, effort: ItemEffort.hard)]).regress, isFalse);
-      expect(_state([for (var i = 0; i < 2; i++) _log('push_up', i, 8, effort: ItemEffort.hard)]).regress, isTrue);
-      // Arada "tam bana göre" diyen gerilemez.
-      expect(_state([_log('push_up', 0, 8, effort: ItemEffort.hard), _log('push_up', 2, 8), _log('push_up', 4, 10, effort: ItemEffort.hard)]).regress, isFalse);
+    test('daha kolay harekete ancak en alttayken üst üste eksik kalınca geçilir', () {
+      ExerciseLog short(int day) => _log('push_up', day, 8, done: 7, effort: ItemEffort.hard);
+      expect(_state([short(0)]).regress, isFalse);
+      expect(_state([short(0), short(2)]).regress, isTrue);
+      // Arada tamamlayan gerilemez.
+      expect(_state([short(0), _log('push_up', 2, 8), short(4)]).regress, isFalse);
     });
 
-    test('hafif haftada "zordu" kişinin kendi hedefinden bir çentik indirir', () {
+    test('hafif haftada "zordu" ne indirir ne ikinci kez sayılır', () {
       final before = [_log('push_up', 0, 8), _log('push_up', 2, 10), _log('push_up', 4, 12)];
-      expect(_state([...before, _log('push_up', 7, 8, sets: 2, effort: ItemEffort.hard)]).nextTarget, 10);
-      final hard = _log('push_up', 5, 12, effort: ItemEffort.hard);
-      final s = _state([...before, hard, _log('push_up', 7, 8, sets: 2, effort: ItemEffort.hard)]);
-      expect((s.nextTarget, s.regress), (8, false));
+      final light = _log('push_up', 7, 8, sets: 2, effort: ItemEffort.hard);
+      expect(_state([...before, light]).nextTarget, _state(before).nextTarget);
+      final hard = _log('push_up', 5, 10, effort: ItemEffort.hard), low = [_log('push_up', 0, 8), hard];
+      expect(_state([...low, light]).nextTarget, 10);
+      expect(_state([...low, light, _log('push_up', 9, 10, effort: ItemEffort.hard)]).nextTarget, 12, reason: 'hafif haftadan önceki tamamlama kaybolmaz');
     });
 
-    test('hedeften fazlasını yapıp "zordu" diyenin hedefi yaptığının bir çentik altı', () {
-      final s = _state([
-        _log('push_up', 0, 8, done: 10, effort: ItemEffort.hard),
-        _log('push_up', 2, 10, done: 11, effort: ItemEffort.hard),
-      ]);
-      expect(s.regress, isFalse);
-      expect(s.nextTarget, 10);
+    test('yeni ağırlığın ilk günü "zordu": önce o ağırlıkta bir kez daha', () {
+      ExerciseLog press(int day, double kg) => _log('dumbbell_shoulder_press', day, 8, effort: ItemEffort.hard, kg: kg);
+      expect(_state([press(0, 10), press(2, 12)]).nextTarget, 8);
+      expect(_state([press(0, 10), press(2, 12), press(4, 12)]).nextTarget, 9);
+    });
+
+    test('hedeften fazlasını yapıp "zordu" diyenin hedefi yaptığının bir çentik altı, ikincide artar', () {
+      final first = _log('push_up', 0, 8, done: 10, effort: ItemEffort.hard);
+      expect(_state([first]).nextTarget, 8);
+      expect(_state([first, _log('push_up', 2, 8, done: 9, effort: ItemEffort.hard)]).nextTarget, 10);
     });
 
     test('hafif hafta ya da süreye sığmayan gün hedefi geriye almaz', () {
@@ -427,10 +461,9 @@ void main() {
       return out;
     }
 
-    test('hepsini yapan aynı ağırlıkta ve tekrarda kalır (K-57)', () {
+    test('hepsini yapan ağırlığını korur, iki çalışmada bir tekrar artar (K-59)', () {
       final p = press(const [6, 8, 10], 10);
-      expect(p.length, greaterThan(5));
-      expect(p.map((x) => (x.$2, x.$3)), everyElement((10, 10.0)));
+      expect(p.take(6).map((x) => (x.$2, x.$3)), [for (final n in [10, 10, 11, 11, 12, 12]) (n, 10.0)]);
     });
 
     test('tekrarları iki kez eksik kalan evdeki bir hafif ağırlıkla sürer; hareket düşmez', () {
@@ -450,7 +483,7 @@ void main() {
 
   /// [u] kişisinin [n] seansı: hedefler tutuyor, [effort] diyor; [kg] verilirse ağırlıklı
   /// harekette hep o ağırlık kullanılır. Seans başına ana bölüm: (sıra, hareket, tekrar, kilo).
-  List<(int, Exercise, int, double?)> run(JourneyUser u, int n, {ItemEffort Function(int i, Exercise e)? effort, double? kg, double Function(int i)? kgOf}) {
+  List<(int, Exercise, int, double?)> run(JourneyUser u, int n, {ItemEffort Function(int i, Exercise e)? effort, int Function(Exercise e)? short, double? kg, double Function(int i)? kgOf}) {
     final eng = V2JourneyEngine(uxContent.exercises);
     var h = JourneyHistory(startedAt: _t0);
     final out = <(int, Exercise, int, double?)>[];
@@ -470,7 +503,7 @@ void main() {
           setsPlanned: it.sets,
           setsDone: it.sets,
           target: it.dosage.amount,
-          done: it.dosage.amount,
+          done: it.dosage.amount - (short?.call(e) ?? 0),
           timed: it.dosage.type == DosageType.time,
           style: it.dosage.style,
           effort: effort?.call(i, e) ?? ItemEffort.right,
@@ -517,9 +550,14 @@ void main() {
 
     test('ara basamak ağır gelirse bir öncekine dönülür', () {
       const mid = {'knee_push_up', 'squat'};
-      final r = run(bare(), 24, effort: (_, e) => mid.contains(e.id) ? ItemEffort.hard : ItemEffort.right);
+      ItemEffort hard(int _, Exercise e) => mid.contains(e.id) ? ItemEffort.hard : ItemEffort.right;
+      final r = run(bare(), 24, effort: hard, short: (e) => mid.contains(e.id) ? 1 : 0);
       expect(path(r, 'horizontal_push').take(3), ['wall_push_up', 'knee_push_up', 'wall_push_up']);
       expect(path(r, 'squat').take(3), ['supported_partial_squat', 'squat', 'supported_partial_squat']);
+      // Tekrarları tamamlayan "zordu" dese de geri dönmez (K-59).
+      final done = run(bare(), 36, effort: hard);
+      expect(path(done, 'horizontal_push'), ['wall_push_up', 'knee_push_up', 'push_up']);
+      expect(path(done, 'squat'), ['supported_partial_squat', 'squat', 'tempo_squat']);
     });
   });
 
@@ -534,9 +572,10 @@ void main() {
         equipment: {Equipment.none, Equipment.wall, Equipment.mat, Equipment.chair, Equipment.barbell});
     List<int> reps(List<(int, Exercise, int, double?)> r) => [for (final (_, e, n, _) in r) if (e.id == id) n];
 
+    // Planlı hafif haftalarda (5 haftada bir) tekrar bilerek düşer; onlar dışarıda.
+    bool light(int i) => (i ~/ 3 + 1) % ClinicalRules.plannedDeloadEvery == 0 && i ~/ 3 > 4;
+
     test('önce ağırlık önerilir, sonra tekrar ilerler ve üst sınırı aşmaz', () {
-      // Planlı hafif haftalarda (5 haftada bir) tekrar bilerek düşer; onlar dışarıda.
-      bool light(int i) => (i ~/ 3 + 1) % ClinicalRules.plannedDeloadEvery == 0 && i ~/ 3 > 4;
       final n = reps([for (final x in run(lifter, 60, kg: 20)) if (!light(x.$1)) x]);
       expect(n.take(3), [8, 9, 10]);
       final first = n.indexOf(6);
@@ -545,14 +584,11 @@ void main() {
       expect(n.skip(first + 11), everyElement(16), reason: 'hareketin kendi dozunun iki katı');
     });
 
-    test('öneri sürerken ya da tekrar artarken "zordu" denirse tekrar artmaz', () {
-      for (final from in [9, 16]) {
-        var seen = 0;
-        final n = reps(run(lifter, 60, kg: 20, effort: (_, e) => e.id == id && ++seen > from ? ItemEffort.hard : ItemEffort.right));
-        final best = n.take(from + 1).reduce((a, b) => a > b ? a : b);
-        expect(n.skip(from + 1), everyElement(lessThanOrEqualTo(best)), reason: '$from');
-        expect(n.last, lessThanOrEqualTo(best), reason: '$from');
-      }
+    test('hep "zordu" diyen de aynı sınıra, daha yavaş çıkar (K-59)', () {
+      final n = reps([for (final x in run(lifter, 90, kg: 20, effort: (_, _) => ItemEffort.hard)) if (!light(x.$1)) x]);
+      expect(n.take(6), [8, 8, 9, 9, 10, 10]);
+      expect(n, everyElement(lessThanOrEqualTo(16)));
+      expect(n.last, 16);
     });
 
     test('sonradan ağırlığı artırana yeniden kendi aralığı ve ağırlık önerisi gelir', () {

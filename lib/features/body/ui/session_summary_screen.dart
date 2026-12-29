@@ -542,12 +542,12 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
   }
 
   /// Hazır programda cevap hedefi yüzdeyle değiştirmez: tamamlanan hareket artar, zor gelen
-  /// artmaz. Yalnız esneme, eklem ya da nefesten oluşan seansta doz hep aynıdır.
+  /// iki kez tamamlanınca artar (K-59). Yalnız esneme, eklem ya da nefesten oluşan seansta doz hep aynıdır.
   String get _effortNote {
     if (!_program) return _effort!.name;
     final repeats = widget.make != null || context.read<BodyContent>().program(widget.session.programId!)?.isPlan == true;
     final grows = repeats && widget.session.block(BlockKind.main).any((it) => !isGuided(it.exercise));
-    return !grows ? 'right' : (_effort == Effort.hard ? 'programHard' : 'program');
+    return !grows ? 'right' : (_effort == Effort.hard ? 'hard' : 'program');
   }
 
   List<Widget> _feeling(BuildContext context) => [

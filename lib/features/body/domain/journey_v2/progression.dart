@@ -89,11 +89,9 @@ class FamilyState {
   static FamilyState fresh(String f) => FamilyState(f);
 }
 
-bool _success(ExerciseLog l) => l.fullyDone && l.effort != ItemEffort.hard && !l.discomfort;
-
-/// Hedefinden fazlasını yapan "zor" dese de başarısız sayılmaz. Kilosu yazılı çalışmada
-/// setlerin hepsini yapan da sayılmaz: ağırlık çalışması zaten zor olur (K-57).
-bool _fail(ExerciseLog l) => l.completion < 0.8 || (l.effort == ItemEffort.hard && !(l.loadKg != null ? l.fullyDone : l.exceeded));
+/// Setlerin hepsini yapan "zordu" dese de başarısız sayılmaz: güçlendiren çalışma zaten
+/// zor olur (K-57, K-59).
+bool _fail(ExerciseLog l) => l.completion < 0.8 || (l.effort == ItemEffort.hard && !l.fullyDone);
 
 bool _choseHeavier(List<ExerciseLog> at, int i) {
   final l = at[i];
@@ -207,6 +205,14 @@ FamilyState familyState(String family, List<ExerciseLog> logs, Map<String, Exerc
   int? earned; // artışı kazandıran tekrar
   bool noHeavier() => ignored >= ClinicalRules.ignoredLoadOffers;
   var eased = false, noLighter = false;
+  // Hedefi tamamlayıp "zordu" diyen aynı hedefi bir kez daha yapar; yine tamamlarsa bu
+  // çalışma da başarıdır ve ilerler (K-59; hazır programlarla aynı kural).
+  var wasHard = false;
+  final won = List.filled(at.length, false);
+  // Kondisyon ve sıçramada bir sonraki basamak çoğunlukla daha sert iner: "zordu" diyen
+  // hareketi değiştirmeden sürdürür, basamağı "zordu" demediği çalışmalar açar.
+  final impact = cur.highImpact || cur.pattern == MovementPattern.cardio;
+  bool counts(int i) => won[i] && !(impact && at[i].effort == ItemEffort.hard);
   final elsewhere = [...?painOf?.call(cur.id)];
   final pains = [for (final l in logs) if (l.discomfort && l.exerciseId == cur.id) l.at, ...elsewhere];
   // Son çalışmadan önceki hal: ardından başka akışta ağrı bildirildiyse kazandığı artış geri alınır.
@@ -226,6 +232,7 @@ FamilyState familyState(String family, List<ExerciseLog> logs, Map<String, Exerc
       style = l.style;
       goal = l.target;
       since = 0;
+      wasHard = false;
     }
     since++;
     final was = i > 0 ? at[i - 1].loadKg : null;
@@ -239,6 +246,11 @@ FamilyState familyState(String family, List<ExerciseLog> logs, Map<String, Exerc
     // Uzun aradan sonra (K-29) düşen hedef yeni başlangıçtır; diğer hafif günler değildir.
     final back = i > 0 && l.at.difference(at[i - 1].at).inDays >= ClinicalRules.gapMedium;
     if (l.target > goal || back) goal = l.target;
+    // Hafif haftanın daha küçük hedefi ve yeni bir ağırlığın ilk günü ikinci kez sayılmaz.
+    final hard = l.effort == ItemEffort.hard, done = l.fullyDone && !l.discomfort, full = l.target >= goal;
+    final held = hard && done && !(wasHard && full && !(was != null && raised));
+    if (!held || full) wasHard = held;
+    won[i] = done && !held;
     ready = false;
     final hold = pains.any((p) => painHolds(p, l.at));
     // Kendi isteğiyle daha ağırını alanın tekrarı düşer; bu başarısızlık değildir:
@@ -250,7 +262,7 @@ FamilyState familyState(String family, List<ExerciseLog> logs, Map<String, Exerc
     }
     // Ağırlık artmadıysa kazanılan hak kaybolmaz: öneri sürer. Hep aynı ağırlıkta
     // kalanın daha ağırı yok sayılır; tekrar ve tempo ile ilerler.
-    if (offered && !raised && (_success(l) || l.exceeded || (l.loadKg != null && l.fullyDone))) {
+    if (offered && !raised && l.fullyDone) {
       if (hold) continue;
       if (room.heavier) {
         ready = true;
@@ -261,11 +273,9 @@ FamilyState familyState(String family, List<ExerciseLog> logs, Map<String, Exerc
       continue;
     }
     offered = false;
-    // "Zordu" hedefi bir çentik indirir. Daha kolay harekete ya da daha hafif ağırlığa
-    // ancak hedef en alttayken iki kez üst üste ağır gelirse geçilir. Kilosu yazılı
-    // çalışmada "zordu" tek başına düşürmez: hepsini yapan aynı kilo ve tekrarda kalır, hedef
-    // ancak tekrarlar iki kez üst üste eksik kalınca iner (K-57).
-    final hard = l.effort == ItemEffort.hard;
+    // Hepsini yapanın hedefi "zordu" dese de inmez. Eksik kalıp "zordu" diyenin hedefi bir
+    // çentik iner; kilosu yazılı çalışmada ancak iki kez üst üste eksik kalınca (K-57). Daha
+    // kolay harekete ya da daha hafif ağırlığa hedef en alttayken iki kez eksik kalınca geçilir.
     final again = i > 0 && !lowered && _fail(l) && _fail(at[i - 1]) && !_choseHeavier(at, i - 1);
     regress = l.discomfort || (again && (rule.step == 0 || goal <= lo || (l.done < l.target && l.done < lo)));
     if (regress) {
@@ -281,16 +291,16 @@ FamilyState familyState(String family, List<ExerciseLog> logs, Map<String, Exerc
         eased = true;
         goal = lo;
       }
-    } else if (_success(l) || l.exceeded) {
+    } else if (won[i] || l.exceeded) {
       if (hold) continue;
       // Hedeften fazla yapan yaptığı sayıdan sürer; "kolaydı" artışı iki katına çıkarır.
-      // Fazlasını yapıp "zordu" diyenin hedefi yaptığının bir çentik altıdır.
-      final reached = l.exceeded ? l.done - (hard ? rule.step : 0) : l.target;
-      final step = hard ? 0 : rule.step * (l.effort == ItemEffort.easy ? 2 : 1);
+      // Fazlasını yapıp "zordu" diyenin hedefi ilkinde yaptığının bir çentik altıdır.
+      final reached = l.exceeded ? l.done - (held ? rule.step : 0) : l.target;
+      final step = held ? 0 : rule.step * (l.effort == ItemEffort.easy ? 2 : 1);
       if (l.target >= goal || reached > goal) goal = l.exceeded ? _max(l.target + step, reached) : l.target + step;
       goal = goal.clamp(lo, hi);
       final from = i - 2 < i - since + 1 ? i - since + 1 : i - 2;
-      ready = _success(l) && since >= rule.minExposures && at.sublist(from, i + 1).where(_success).length >= 2 && reached >= hi;
+      ready = counts(i) && since >= rule.minExposures && [for (var j = from; j <= i; j++) if (counts(j)) j].length >= 2 && reached >= hi;
       if (ready && room.styles && cur.dosage.secondsPerRep < ClinicalRules.holdTempo && style != RepStyle.pause && canSlow(cur)) {
         style = RepStyle.values[style.index + 1];
         goal = rangeOf(cur, style, null).$1;
@@ -303,7 +313,7 @@ FamilyState familyState(String family, List<ExerciseLog> logs, Map<String, Exerc
       }
     } else {
       // Hafif günde hedefin altında çalışılmıştır; çentik kişinin kendi hedefinden iner.
-      if ((hard && (l.loadKg == null || again)) || (again && l.done >= l.target)) goal -= rule.step;
+      if ((hard && !l.fullyDone && (l.loadKg == null || again)) || (again && l.done >= l.target)) goal -= rule.step;
       if (again && l.done < goal) goal = l.done;
       goal = goal.clamp(lo, hi);
     }
