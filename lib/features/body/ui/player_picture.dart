@@ -9,6 +9,7 @@ import '../domain/body_models.dart';
 import 'exercise_media.dart';
 import 'player_picture_bounds.dart';
 import 'player_picture_frames.dart';
+import 'player_picture_reps.dart';
 
 /// Oynatıcıdaki hareket görseli.
 ///
@@ -31,7 +32,9 @@ class PlayerPicture extends StatefulWidget {
 
   /// Zemin boyası: dinlenmede daha koyu.
   final Color tint;
-  const PlayerPicture({super.key, required this.exercise, required this.tint, this.animate = true});
+  /// Tekrar sayacıyla yürüyen görselin hızı; null: kendi ritmi ([cycle]).
+  final PicturePace? pace;
+  const PlayerPicture({super.key, required this.exercise, required this.tint, this.animate = true, this.pace});
 
   static const aspect = 4 / 3;
 
@@ -124,7 +127,7 @@ class PlayerPictureState extends State<PlayerPicture> with SingleTickerProviderS
   @override
   void initState() {
     super.initState();
-    _clock = AnimationController(vsync: this);
+    _clock = AnimationController.unbounded(vsync: this);
   }
 
   bool get _hasPhoto => EvenlyAssets.has(EvenlyAssets.exercise(widget.exercise.id)) && widget.exercise.media == null;
@@ -189,12 +192,37 @@ class PlayerPictureState extends State<PlayerPicture> with SingleTickerProviderS
     } else if (!widget.animate) {
       _clock.stop();
     } else if (_allReady && _frames.length > 1) {
-      _clock.duration = PlayerPicture.cycle * (_frames.length / 2);
-      if (!_clock.isAnimating) _clock.repeat();
+      if (widget.pace case final p?) return _follow(p);
+      _paced = null;
+      if (!_clock.isAnimating || !_free) {
+        _free = true;
+        _clock
+          ..value = _clock.value % 1
+          ..repeat(min: 0, max: 1, period: PlayerPicture.cycle * (_frames.length / 2));
+      }
     }
   }
 
+  PicturePace? _paced;
+  bool _free = false;
+
+  /// Her saniyede sayacın iki saniye sonraki yerine doğru yürür: sayaçla görsel hiç
+  /// ayrışmaz, duraklatmadan sonra da görsel sıçramadan yetişir.
+  void _follow(PicturePace p) {
+    if (_paced == p && _clock.isAnimating) return;
+    final start = pictureStartsSecond.contains(widget.exercise.id) ? 1 / _frames.length : 0.0;
+    final now = start + p.elapsed / p.seconds;
+    // Yeni set ya da sayaç başka yerde: oradan başla.
+    if (_free || _paced == null || (_clock.value - now).abs() > 1 / p.seconds) _clock.value = now;
+    _free = false;
+    _paced = p;
+    _clock.animateTo(start + (p.elapsed + 2) / p.seconds, duration: const Duration(seconds: 2));
+  }
+
   /// Bir poz tam görünüyor (geçiş anı değil).
+  @visibleForTesting
+  double get turn => _clock.value;
+
   @visibleForTesting
   bool get settled => _frames.length < 2 || (_clock.value * _frames.length) % 1 < 0.7;
 
@@ -217,6 +245,8 @@ class PlayerPictureState extends State<PlayerPicture> with SingleTickerProviderS
       }
       _frames = const [];
       _allReady = false;
+      _paced = null;
+      _free = false;
       _clock
         ..stop()
         ..value = 0;

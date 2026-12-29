@@ -15,6 +15,7 @@ import '../../coach/ui/coach_stage.dart';
 import '../../coach/ui/live_coach_screen.dart';
 import '../application/session_player_controller.dart';
 import 'player_picture.dart';
+import 'player_picture_reps.dart';
 import 'session_player_view.dart';
 
 /// Seansın kamera koçlu oynatıcısı; telefon yerde, kişi yaklaşık 2 metre uzakta.
@@ -307,6 +308,6 @@ class _PoseCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(18),
       border: Border.all(color: const Color(0x66FFFFFF)),
     ),
-    child: PlayerPicture(exercise: player.item.exercise, tint: const Color(0xFF7A9F8B), animate: !player.paused),
+    child: PlayerPicture(exercise: player.item.exercise, tint: const Color(0xFF7A9F8B), animate: !player.paused, pace: picturePace(player)),
   );
 }

@@ -19,6 +19,7 @@ import 'body_labels.dart';
 import 'load_ask_view.dart';
 import 'player_gauges.dart';
 import 'player_picture.dart';
+import 'player_picture_reps.dart';
 import 'set_entry.dart';
 import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
@@ -551,7 +552,7 @@ class _Move extends StatelessWidget {
         return CustomMultiChildLayout(
           delegate: _MoveLayout(ex.id, 36),
           children: [
-            LayoutId(id: _Slot.picture, child: PlayerPicture(exercise: ex, tint: playerStudio, animate: !c.paused)),
+            LayoutId(id: _Slot.picture, child: PlayerPicture(exercise: ex, tint: playerStudio, animate: !c.paused, pace: picturePace(c))),
             // Yalnız hareket sürerken: hazırlıkta ve taraf değiştirirken ilerleme yok.
             if (work)
               LayoutId(
