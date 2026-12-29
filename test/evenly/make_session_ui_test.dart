@@ -29,7 +29,7 @@ import 'package:breathe_flow/features/body/ui/session_player_screen.dart';
 import 'package:breathe_flow/features/body/ui/session_preview_screen.dart';
 import 'package:breathe_flow/features/body/application/session_player_controller.dart';
 import 'package:breathe_flow/features/body/domain/set_tracking.dart';
-import 'package:breathe_flow/features/body/ui/dumbbell_kind_form.dart';
+import 'package:breathe_flow/features/body/ui/home_weights_form.dart';
 import 'package:breathe_flow/features/body/ui/load_sheet.dart';
 import 'package:breathe_flow/features/body/ui/session_player_view.dart';
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
@@ -184,15 +184,18 @@ void main() {
 
     // Sorudan önizlemeye dönülür; seçim ve seans aynıdır.
     final key = _preview(t).request!.key;
-    expect(find.byType(DumbbellAskCard), findsOneWidget);
-    await _go(t, 'ev.load.ownAsk'.tr());
-    await t.tap(find.widgetWithText(EvChip, '8 kg'));
-    await t.tap(find.widgetWithText(EvChip, '10 kg'));
-    await t.pump();
+    expect(find.byType(HomeWeightsCard), findsOneWidget);
+    await _go(t, 'ev.home.title'.tr());
+    await _go(t, 'Sabit');
+    for (final kg in ['8', '10']) {
+      await t.enterText(find.byType(TextField).last, kg);
+      await t.pump();
+      if (kg == '8') await _go(t, 'Başka kilom da var');
+    }
     await _go(t, 'Kaydet');
     expect(p.dumbbells, [8, 10]);
     expect(p.dumbbellCount, 2);
-    expect(find.text('ev.load.ownAsk'.tr()), findsNothing);
+    expect(find.text('ev.home.title'.tr()), findsNothing);
     expect(_preview(t).request!.key, key);
 
     // Ağırlık yalnız evdeki kilolardan önerilir ve seçilen kilo antrenmana taşınır.
@@ -204,9 +207,9 @@ void main() {
     await t.pump();
     await _go(t, 'Kaydet');
     expect(p.plannedLoads['dumbbell_floor_press']!.kg, 10);
-    await _go(t, 'Seansı başlat');
+    await _go(t, 'Başla');
     final c = t.widget<SessionPlayerView>(find.byType(SessionPlayerView)).player;
-    expect(find.byType(DumbbellKindForm), findsNothing, reason: 'ikinci kez sorulmaz');
+    expect(find.byType(HomeDumbbellForm), findsNothing, reason: 'ikinci kez sorulmaz');
     while (c.item.exercise.id != 'dumbbell_floor_press') {
       c.skipItem();
     }
@@ -333,7 +336,7 @@ void main() {
     expect(ids, contains(to));
     expect(ids, isNot(contains(from)));
 
-    await _go(t, 'Seansı başlat');
+    await _go(t, 'Başla');
     final player = t.widget<SessionPlayerScreen>(find.byType(SessionPlayerScreen));
     expect([for (final i in player.session.items) i.exercise.id], ids);
     expect(player.made!.key, again.request!.key);
@@ -359,7 +362,7 @@ void main() {
     await _open(t, const MakeSessionScreen(mode: MakerMode.full), progress: BodyProgress(persist: false));
     await _go(t, 'Seansı hazırla');
     expect(find.text('Kısa kontrolü yap'), findsOneWidget);
-    expect(t.widget<EvButton>(find.widgetWithText(EvButton, 'Seansı başlat')).onPressed, isNull);
+    expect(t.widget<EvButton>(find.widgetWithText(EvButton, 'Başla')).onPressed, isNull);
   });
 
   testWidgets('Body: yarım seans tek satır, dört giriş; kapalıyken önceki ekran', (t) async {
@@ -390,7 +393,7 @@ void main() {
     expect(g.customSessions.single.items.map((i) => i.block), containsAll([BlockKind.warmup, BlockKind.main]));
     expect(g.history, isEmpty);
     expect(g.exerciseLog, isEmpty);
-    expect(find.text('Seansı başlat'), findsOneWidget);
+    expect(find.text('Başla'), findsOneWidget);
     await _go(t, 'Düzenle');
     expect(find.byType(CustomSessionScreen), findsOneWidget);
     expect(find.text('Isınma'), findsWidgets);

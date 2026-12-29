@@ -17,7 +17,8 @@ import 'package:breathe_flow/features/body/domain/journey_v2/performance.dart';
 import 'package:breathe_flow/features/body/domain/home_weights.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
 import 'package:breathe_flow/features/body/domain/set_tracking.dart';
-import 'package:breathe_flow/features/body/domain/start_trial.dart';
+import 'package:breathe_flow/features/body/domain/start_load.dart';
+import 'package:breathe_flow/features/body/ui/body_onboarding_screen.dart';
 import 'package:breathe_flow/features/body/ui/custom_session_screen.dart';
 import 'package:breathe_flow/features/body/ui/dumbbell_sheet.dart';
 import 'package:breathe_flow/features/body/ui/load_sheet.dart';
@@ -201,7 +202,8 @@ Future<void> _captureScreen(WidgetTester t, String name) async {
 
 /// Önizlemeden kamerasız başlar ve ana bölüme kadar ilerler (değiştirme yalnız orada).
 Future<void> _startJourney(WidgetTester t) async {
-  await _tap(t, 'ev.player.noCamera');
+  await _tap(t, 'ev.start.cameraOn');
+  await _tap(t, 'ev.start.go');
   await _tick(t, 1);
   SessionPlayerController player() => t.widget<SessionPlayerView>(find.byType(SessionPlayerView)).player;
   for (var i = 0; i < 40 && !(player().phase == PlayerPhase.work && player().item.block == BlockKind.main); i++) {
@@ -585,90 +587,107 @@ void main() {
       await _tick(t, 1);
     });
   }
-  // 5d. Başlangıç ağırlıklarını bul: önizleme, deneme, soru, sonuç ve ağırlık listesi
-  Future<void> trial(WidgetTester t, List<double>? have, {String id = 'goblet_squat'}) async {
+  // 5d. Yeni hareketin kilosu: hazır gelir, set sonunda "nasıl geldi?" sorulur, bulununca biter
+  Future<void> finding(WidgetTester t, List<double>? have, {String id = 'dumbbell_floor_press', int sets = 4, Experience level = Experience.regular}) async {
     final f = await gear(t, have: have);
-    f.profile.experience = Experience.newcomer;
-    final items = [_it('dumbbell_row', rest: 60), _it('dumbbell_shoulder_press', rest: 60), _it('plank', sets: 2)];
-    await _open(t, SessionPlayerScreen(session: BuiltSession(title: _session().title, items: [_it(id, rest: 60), ...items]), trials: {id, 'dumbbell_row'}), f: f);
+    f.profile.experience = level;
+    await _open(t, SessionPlayerScreen(session: BuiltSession(title: _session().title, items: [_it(id, sets: sets, rest: 90), _it('dumbbell_row', sets: 4, rest: 90), _it('hammer_curl')])), f: f);
     await _tick(t, 1);
   }
 
   SessionPlayerController playing(WidgetTester t) => t.widget<SessionPlayerView>(find.byType(SessionPlayerView)).player;
-  Future<void> tried(WidgetTester t, TrialAnswer? a) async {
-    await _tap(t, 'ev.player.startNow');
-    await _tap(t, 'ev.player.doneSet');
-    if (a != null) playing(t).answerTrial(a);
-    await _tick(t, 1);
+  // Seti bitirir; [feel] verilirse cevaplar.
+  Future<void> felt(WidgetTester t, LoadFeel? feel) async {
+    final c = playing(t);
+    if (c.phase == PlayerPhase.rest) c.skip();
+    while (c.phase != PlayerPhase.rest || c.restIsSideSwitch) {
+      c.skip();
+    }
+    await _tick(t, 9);
+    if (feel == null) return;
+    c.feel(feel);
+    await _tick(t, 2);
   }
 
-  for (final added in [false, true]) {
-    shot(added ? '5d_onizleme_eklendi' : '5d_onizleme', (t) async {
-      final f = await gear(t, have: added ? [4, 6, 8, 10] : null);
-      await _open(t, SessionPreviewScreen(program: uxContent.program('dumbbell_strength')!, sessionIndex: 0), f: f, premium: true);
-      await t.drag(find.byType(ListView).first, const Offset(0, -260));
+  const home = [2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0, 13.0, 14.0, 15.0, 16.0, 18.0, 20.0];
+  for (final edit in [false, true]) {
+    shot(edit ? '5d_onizleme_duzenle' : '5d_onizleme', (t) async {
+      final f = await gear(t, have: home);
+      await _open(t, preview(), f: f, premium: true);
       await _tick(t, 1);
-      if (added) await _tap(t, 'ev.trial.add');
+      if (edit) await _tap(t, 'ev.start.edit');
       await _tick(t, 1);
     });
   }
-  shot('5d_kendi', (t) async {
-    await _open(t, const CustomSessionScreen(firstExerciseId: 'dumbbell_biceps_curl'), f: await gear(t, have: [4, 6]), premium: true);
+  shot('5d_onizleme_program', (t) async {
+    await _open(t, SessionPreviewScreen(program: uxContent.program('dumbbell_strength')!, sessionIndex: 0), f: await gear(t), premium: true);
     await _tick(t, 1);
   });
-  shot('5d_hazir', (t) => trial(t, [3, 4, 5, 6, 8]));
-  shot('5d_hazir_secilmedi', (t) => trial(t, const []));
-  shot('5d_hazir_agir', (t) => trial(t, [8, 12]));
+  shot('5d_hazir', (t) => finding(t, home));
+  shot('5d_hazir_secilmedi', (t) => finding(t, const []));
+  shot('5d_hazir_agir', (t) => finding(t, const [8, 12], level: Experience.newcomer));
   shot('5d_set', (t) async {
-    await trial(t, [3, 4, 5, 6, 8]);
+    await finding(t, home);
     await _tap(t, 'ev.player.startNow');
     await _tick(t, 10);
   });
   shot('5d_soru', (t) async {
-    await trial(t, [3, 4, 5, 6, 8]);
-    await tried(t, null);
+    await finding(t, home);
+    await felt(t, null);
+  });
+  shot('5d_soru_kilosuz', (t) async {
+    await finding(t, const []);
+    await felt(t, null);
+  });
+  shot('5d_artir', (t) async {
+    await finding(t, home);
+    await felt(t, LoadFeel.veryLight);
+  });
+  shot('5d_buldu', (t) async {
+    await finding(t, home);
+    await felt(t, LoadFeel.veryLight);
+    await felt(t, LoadFeel.veryLight);
+    await felt(t, LoadFeel.light);
+    await felt(t, LoadFeel.right);
   });
   for (final (name, have, a) in const [
-    ('uygun', [4.0, 6.0, 8.0], TrialAnswer.right),
-    ('hafif', [4.0, 5.0, 8.0], TrialAnswer.easy),
-    ('fark', [4.0, 10.0], TrialAnswer.easy),
-    ('agir', [2.0, 4.0, 6.0], TrialAnswer.hard),
-    ('en_hafif', [8.0, 12.0], TrialAnswer.failed),
+    ('ilk_tam', home, LoadFeel.right),
+    ('agir', home, LoadFeel.heavy),
+    ('buyuk_adim', [6.0, 12.0], LoadFeel.veryLight),
+    ('en_agir', [4.0, 6.0], LoadFeel.veryLight),
+    ('en_hafif', [6.0, 12.0], LoadFeel.heavy),
   ]) {
-    shot('5d_sonuc_$name', (t) async {
-      await trial(t, have);
-      if (playing(t).trialTooHeavy) {
-        playing(t).setLoad(have.first);
-        await _tick(t, 1);
-      }
-      await tried(t, a);
+    shot('5d_$name', (t) async {
+      await finding(t, have);
+      await felt(t, a);
     });
   }
-  shot('5d_ek_deneme', (t) async {
-    await trial(t, [3, 4, 5, 6, 8]);
-    await tried(t, TrialAnswer.easy);
-    playing(t).retryTrial();
-    await _tick(t, 2);
+  shot('5d_son_set', (t) async {
+    await finding(t, home, sets: 1);
+    await felt(t, LoadFeel.veryLight);
   });
-  shot('5d_agirliklar', (t) async {
-    await trial(t, [3, 4, 5, 6, 8]);
-    await tried(t, TrialAnswer.right);
-    playing(t).acceptTrial();
-    await _tick(t, 1);
-    await _tap(t, 'ev.player.startNow');
-    playing(t)
-      ..skip()
-      ..skip()
-      ..skip()
-      ..answerTrial(TrialAnswer.unsure)
-      ..acceptTrial();
-    await _tick(t, 1);
-  });
-  shot('5d_duraklat', wholeScreen: true, (t) async {
-    await trial(t, [3, 4, 5, 6, 8]);
-    await t.tap(find.byKey(const ValueKey('player-pause')));
-    await _tick(t, 1);
-  });
+  for (final (name, eq) in const [('5d_tanisma', {Equipment.dumbbell}), ('5d_tanisma_halter', {Equipment.dumbbell, Equipment.barbell})]) {
+    shot(name, (t) async {
+      final f = await gear(t);
+      f.profile
+        ..equipment = eq
+        ..onboardingDone = true;
+      await _open(t, const BodyOnboardingScreen(), f: f);
+      for (var i = 0; i < 4; i++) {
+        await _tap(t, 'ev.common.continue');
+      }
+      await _tap(t, 'ev.home.adjust');
+      if (eq.length > 1) await t.drag(find.byType(ListView).last, const Offset(0, -600));
+      await _tick(t, 1);
+    });
+  }
+  for (final kind in const ['adjust', 'fixed']) {
+    shot('5d_dambil_$kind', wholeScreen: true, (t) async {
+      await _open(t, _Host((c) => showDumbbellSheet(c, lang: 'tr')), f: await gear(t));
+      await _tick(t, 1);
+      await _tap(t, 'ev.home.$kind');
+    });
+  }
 
   // 5c. Ağırlık seçimi ve kaydı: hazır program, kendi seansı, pencereler, dinlenme, zor geldi, özet
   shot('5c_program', (t) async {

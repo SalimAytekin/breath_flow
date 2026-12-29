@@ -45,10 +45,6 @@ class SessionSummaryScreen extends StatefulWidget {
   final BuiltSession session;
   final int seconds;
   final int workSeconds;
-
-  /// Başlangıç ağırlığı denemelerinde çalışılan süre: kaloriye girer, seansın kayda
-  /// değer sayılmasına girmez.
-  final int trialSeconds;
   final int completedItems;
   final int easierSwaps;
 
@@ -80,7 +76,6 @@ class SessionSummaryScreen extends StatefulWidget {
     required this.session,
     required this.seconds,
     required this.workSeconds,
-    this.trialSeconds = 0,
     required this.completedItems,
     this.easierSwaps = 0,
     this.journey,
@@ -171,7 +166,7 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
   }
 
   int _kcal(EnergyBasis basis) => EnergyEstimate.display(
-    EnergyEstimate.forPerformed(widget.session.items, seconds: widget.seconds, workSeconds: widget.workSeconds + widget.trialSeconds, basis: basis),
+    EnergyEstimate.forPerformed(widget.session.items, seconds: widget.seconds, workSeconds: widget.workSeconds, basis: basis),
   );
 
   /// İlk başarılı tam antrenman sonucu: tanıtım Premium teklifi bu sonuçtan

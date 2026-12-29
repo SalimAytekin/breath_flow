@@ -22,7 +22,6 @@ import 'library_screen.dart';
 import 'load_sheet.dart';
 import 'session_player_screen.dart';
 import 'set_entry.dart' show moveTipText;
-import 'start_trial_card.dart';
 import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 /// Kendi seansını oluştur ya da düzenle: hareketleri seç, sırala, set ve
@@ -97,16 +96,6 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
     _set([for (final i in _items) i.block == BlockKind.main ? i.copyWith(sharedRest: true) : i]);
   }
 
-  /// Başlangıç ağırlığı bulunacak hareketler.
-  final _trial = StartTrialPlan();
-
-  Future<void> _addTrial(Exercise e) async {
-    await _trial.add(context, [e]);
-    if (!mounted) return;
-    setState(() {});
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('ev.trial.added'.tr())));
-  }
-
   Future<void> _save({bool play = false}) async {
     final s = _session();
     final progress = context.read<BodyProgress>();
@@ -118,10 +107,9 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
     final built = s.build(content.exercise);
     if (play && !await SessionPlayerScreen.beforeStart(context, built)) return; // seans kaydedildi
     if (!mounted) return;
-    final trials = play ? _trial.begin(context) : const <String>{};
     final coach = play && await SessionPlayerScreen.wantsCoach(context, built);
     nav.pop();
-    if (play) nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: built, coach: coach, trials: trials, rules: s.rules)));
+    if (play) nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: built, coach: coach, rules: s.rules)));
   }
 
   Future<bool> _confirmLeave() async {
@@ -142,7 +130,6 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
     final content = context.watch<BodyContent>();
     final built = _session().build(content.exercise);
     final can = _items.isNotEmpty, ownRest = _items.any((i) => i.block == BlockKind.main && i.rest != null);
-    _trial.refresh(context, built);
     return PopScope(
       canPop: !_dirty || _items.isEmpty,
       onPopInvokedWithResult: (didPop, _) async {
@@ -196,8 +183,7 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
                         ],
                       ),
                     ),
-                  DumbbellAskCard(exercises: built.items.map((i) => i.exercise)),
-                  StartTrialCard(plan: _trial, session: built, onChanged: () => setState(() {})),
+                  HomeWeightsCard(exercises: built.items.map((i) => i.exercise)),
                 ],
               ),
             ),
@@ -225,7 +211,6 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
                               item: it,
                               onChanged: (v) => _change(() => _items[i] = v),
                               onRemove: () => _change(() => _items.removeAt(i)),
-                              onTry: built.items.any((b) => b.exercise.id == e.id && _trial.canAdd(b)) ? () => _addTrial(e) : null,
                             ),
                   );
                 },
@@ -277,8 +262,7 @@ class _ItemCard extends StatelessWidget {
   final CustomItem item;
   final ValueChanged<CustomItem> onChanged;
   final VoidCallback onRemove;
-  final VoidCallback? onTry;
-  const _ItemCard({required this.index, required this.exercise, required this.item, required this.onChanged, required this.onRemove, this.onTry});
+  const _ItemCard({required this.index, required this.exercise, required this.item, required this.onChanged, required this.onRemove});
 
   /// Geçmiş performansa göre isteğe bağlı öneri; seansı kendiliğinden değiştirmez.
   MoveTip? _tip(BuildContext context) {
@@ -366,7 +350,7 @@ class _ItemCard extends StatelessWidget {
         ),
         // Ağırlık seansa değil harekete aittir: üç akışta da aynıdır.
         if (tracksLoad(exercise))
-          Align(alignment: AlignmentDirectional.centerStart, child: Padding(padding: const EdgeInsets.only(top: 6), child: PlannedLoadChip(exercise: exercise, onTry: onTry))),
+          Align(alignment: AlignmentDirectional.centerStart, child: Padding(padding: const EdgeInsets.only(top: 6), child: PlannedLoadChip(exercise: exercise))),
         if (_tip(context) case final tip?)
           Align(
             alignment: AlignmentDirectional.centerStart,

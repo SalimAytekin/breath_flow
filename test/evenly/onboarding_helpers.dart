@@ -90,6 +90,8 @@ Future<void> toPlan(
   List<String> gear = const [],
   List<String> prefs = const [],
   String? yes,
+  String home = 'adjust',
+  String? bar,
 }) async {
   await nextOnb(t);
   for (final g in goals) {
@@ -108,6 +110,18 @@ Future<void> toPlan(
     await pickOnb(t, 'ev.pref.$p');
   }
   await nextOnb(t);
+  // Dambıl ya da halter seçildiyse evdeki ağırlıklar kendi adımında sorulur.
+  if (gear.contains('dumbbell') || gear.contains('barbell')) {
+    if (gear.contains('dumbbell')) await pickOnb(t, 'ev.home.$home');
+    if (bar != null) {
+      final f = find.widgetWithText(EvChip, bar);
+      await t.ensureVisible(f);
+      await t.pump();
+      await t.tap(f);
+      await settleOnb(t);
+    }
+    await nextOnb(t);
+  }
   await seeAllHealthQuestions(t);
   if (yes != null) await pickOnb(t, 'ev.screen.q.$yes');
   await nextOnb(t);

@@ -21,8 +21,8 @@ import '../domain/journey_v2/performance.dart';
 import '../domain/merged_exercises.dart';
 import '../domain/session_builder.dart';
 import '../domain/session_maker.dart' show HomeSupport, MakerMode;
-import '../domain/start_trial.dart';
-import '../domain/set_tracking.dart' show maxLoadKg, minLoadKg;
+import '../domain/start_load.dart';
+import '../domain/set_tracking.dart' show maxLoadKg, minLoadKg, tracksLoad;
 import '../domain/strength.dart' show trimLogs;
 
 Map<String, int> _sorted(Map<String, int> m) => {for (final k in m.keys.toList()..sort()) k: m[k]!};
@@ -77,8 +77,14 @@ class BodyProfile extends ChangeNotifier {
   /// Önizlemede seçilen, henüz yapılmamış ağırlıklar (hareket kimliği → seçim).
   Map<String, PlannedLoad> plannedLoads = const {};
 
-  /// Başlangıç ağırlığı denemeleri (hareket kimliği → kayıt); atlananlar da durur.
-  Map<String, StartTrial> startTrials = const {};
+  /// Set sonundaki cevaplarla bulunan ağırlıklar (hareket kimliği → kayıt).
+  Map<String, StartLoad> startLoads = const {};
+
+  /// Boş barın kilosu. null: daha sorulmadı; 0: bilmiyor.
+  double? barKg;
+
+  /// Boş barın bilinen kilosu.
+  double? get bar => (barKg ?? 0) > 0 ? barKg : null;
   Set<MovementPreference> preferences = {};
   bool onboardingDone = false;
   bool voiceGuide = true;
@@ -204,12 +210,14 @@ class BodyProfile extends ChangeNotifier {
         for (final e in loads.entries)
           if (PlannedLoad.fromJson(e.value) case final p?) '${e.key}': p,
     };
-    final trials = j['trials'];
-    startTrials = {
-      if (trials is Map)
-        for (final e in trials.entries)
-          if (StartTrial.fromJson(e.value) case final t?) '${e.key}': t,
+    final starts = j['trials'];
+    startLoads = {
+      if (starts is Map)
+        for (final e in starts.entries)
+          if (StartLoad.fromJson(e.value) case final t?) '${e.key}': t,
     };
+    final bar = j['bar'];
+    barKg = bar is num && bar >= 0 && bar <= maxLoadKg ? bar.toDouble() : null;
     preferences = (j['preferences'] as List? ?? [])
         .map((e) => _byName(MovementPreference.values, e as String, MovementPreference.noJumping))
         .toSet();
@@ -253,23 +261,34 @@ class BodyProfile extends ChangeNotifier {
     await save();
   }
 
-  /// Deneme bu hareketlerde önerildi: yapılsa da atlansa da bir daha kendiliğinden önerilmez.
-  Future<void> askedTrials(Iterable<String> exerciseIds) async {
-    final now = DateTime.now(), fresh = {for (final id in exerciseIds) if (!startTrials.containsKey(id)) id: StartTrial(at: now)};
-    if (fresh.isEmpty) return;
-    startTrials = {...startTrials, ...fresh};
+  /// Set sonundaki cevap: sıradaki setin ve bir dahaki seferin ağırlığı. null: cevap geri alındı.
+  Future<void> saveStart(String exerciseId, StartLoad? v) async {
+    startLoads = {...startLoads, if (v != null) exerciseId: v};
+    if (v == null) startLoads.remove(exerciseId);
     await save();
   }
 
-  /// Denemenin sonucu: başlangıç referansı ve bugünkü ağırlık. Hareket kaydına yazılmaz.
-  Future<void> saveTrial(String exerciseId, StartTrial t, {int? dumbbells}) async {
-    startTrials = {...startTrials, exerciseId: t};
-    t.kg == null ? await save() : await planLoad(exerciseId, t.kg!, dumbbells: dumbbells);
+  /// Boş barın kilosu; bilmiyorsa null.
+  Future<void> setBar(double? kg) async {
+    barKg = kg ?? 0;
+    await save();
   }
 
-  /// Hareketin bugünkü ağırlığı (bkz. [workingLoad]). [suggested]: kişisel planın önerisi.
-  WorkingLoad loadFor(Exercise e, {ExerciseLog? last, double? suggested}) =>
-      workingLoad(e, planned: plannedLoads[e.id], last: last, suggested: suggested, owned: dumbbellCount);
+  /// Yeni bir hareketin ilk setindeki ihtiyatlı ağırlık (bkz. [StartRules.startKg]).
+  double? startKg(Exercise e, {bool planned = false}) =>
+      StartRules.startKg(e, dumbbells ?? const [], bar: bar, trained: experience == Experience.regular, planned: planned);
+
+  /// Hareketin bugünkü ağırlığı (bkz. [workingLoad]). [suggested]: kişisel planın önerisi;
+  /// [planned]: seansı motor kurdu.
+  WorkingLoad loadFor(Exercise e, {ExerciseLog? last, double? suggested, bool planned = false}) => workingLoad(
+    e,
+    planned: plannedLoads[e.id],
+    last: last,
+    suggested: suggested,
+    owned: dumbbellCount,
+    start: startLoads[e.id],
+    startKg: startKg(e, planned: planned),
+  );
 
   /// Listesi olan kişi antrenmanda yeni bir ağırlık kullandıysa listeye eklenir.
   Future<void> learnDumbbells(Iterable<double> used) async {
@@ -300,7 +319,8 @@ class BodyProfile extends ChangeNotifier {
         if (supports.isNotEmpty) 'supports': [for (final s in supports) s.name],
         if (noSupports.isNotEmpty) 'noSupports': [for (final s in noSupports) s.name],
         if (plannedLoads.isNotEmpty) 'loads': {for (final e in plannedLoads.entries) e.key: e.value.toJson()},
-        if (startTrials.isNotEmpty) 'trials': {for (final e in startTrials.entries) e.key: e.value.toJson()},
+        if (startLoads.isNotEmpty) 'trials': {for (final e in startLoads.entries) e.key: e.value.toJson()},
+        if (barKg != null) 'bar': barKg,
         'preferences': preferences.map((e) => e.name).toList(),
         'done': onboardingDone,
         'voice': voiceGuide,
@@ -1006,14 +1026,17 @@ class BodyProgress extends ChangeNotifier {
     return null;
   }
 
-  /// Bu harekette ağırlığı da tekrarı da bilinen gerçek bir sonuç var mı.
-  bool hasLoadHistory(String exerciseId) => exerciseLog.any(
-    (l) =>
-        l.exerciseId == exerciseId &&
-        !l.skipped &&
-        !l.discomfort &&
-        (l.sets.isEmpty ? l.loadKg != null && l.setsDone > 0 : l.sets.any((s) => s.kg != null && s.verified)),
-  );
+  /// Bu hareket kaç antrenmanda ağırlığı yazılarak yapıldı.
+  int loadWorkouts(String exerciseId) => exerciseLog.where(
+    (l) => l.exerciseId == exerciseId && !l.skipped && !l.discomfort && (l.sets.isEmpty ? l.loadKg != null && l.setsDone > 0 : l.sets.any((s) => s.kg != null)),
+  ).length;
+
+  /// Hareketin çalışma ağırlığı daha bulunmadı: set sonunda "nasıl geldi?" diye sorulur.
+  bool seeksLoad(Exercise e, StartLoad? start) {
+    if (!tracksLoad(e) || (start?.found ?? false)) return false;
+    final n = loadWorkouts(e.id);
+    return start == null ? n == 0 : n < StartRules.maxWorkouts;
+  }
 
   /// Daha önce kullanılan ağırlıklar, en son kullanılan önce (hızlı seçim için).
   List<double> recentLoads({int limit = 6, required bool Function(String exerciseId) where}) {

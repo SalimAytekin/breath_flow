@@ -580,18 +580,21 @@ void main() {
         await progress.setScreening('ok');
       });
       await pumpUx(t, const SessionPreviewScreen.journey(), progress: progress, profile: profile);
-      const ask = 'Evde hangi dambıllar var?';
+      const ask = 'Dambılın nasıl?';
       await t.scrollUntilVisible(find.text(ask), 200, scrollable: find.byType(Scrollable).first);
       await Scrollable.ensureVisible(t.element(find.text(ask)), alignment: 0.4);
       await t.pump(const Duration(milliseconds: 300));
       await t.tap(find.text(ask));
       await t.pump();
       await t.pump(const Duration(milliseconds: 600));
-      expect(find.text('Evdeki dambılların'), findsOneWidget);
-      await t.tap(find.text('10 kg'));
-      await t.tap(find.text('12 kg'));
-      await t.enterText(find.byType(TextField), '7,5');
-      await t.pump();
+      await t.tap(find.text('Sabit'));
+      await t.pump(const Duration(milliseconds: 300));
+      for (final kg in ['10', '12', '7,5']) {
+        await t.enterText(find.byType(TextField), kg);
+        await t.pump();
+        if (kg != '7,5') await t.tap(find.text('Başka kilom da var'));
+        await t.pump();
+      }
       await t.tap(find.text('Kaydet'));
       await t.pump();
       await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 50)));
@@ -614,7 +617,7 @@ void main() {
         for (final k in ['down', 'lower', 'release', 'bottom', 'top', 'pulled']) {
           expect((ev['style'] as Map)[k], isNotEmpty, reason: '$f $k');
         }
-        for (final k in ['tryKg', 'ownAsk', 'ownWhy', 'ownTitle', 'ownSub', 'ownOther', 'ownAdd']) {
+        for (final k in ['tryKg', 'ownTitle', 'ownSub']) {
           expect((ev['load'] as Map)[k], isNotEmpty, reason: '$f $k');
         }
         expect((ev['unit'] as Map)['slowReps'], contains('{}'));

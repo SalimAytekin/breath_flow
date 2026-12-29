@@ -61,10 +61,10 @@ class SessionCoachView extends StatelessWidget {
 
   bool get _isWork => player.phase == PlayerPhase.work;
   bool get _resting =>
-      (player.phase == PlayerPhase.rest || (player.trialing && player.phase == PlayerPhase.ready)) &&
+      player.phase == PlayerPhase.rest &&
       !player.restIsSideSwitch &&
       !player.waitingForCoach &&
-      (player.remaining > placeSeconds || player.needsTrialLoad);
+      player.remaining > placeSeconds;
   CoachState get _state => coach.paused || player.paused ? CoachState.paused : (coach.output?.state ?? CoachState.searching);
 
   /// Takip durumunun söylendiği anlar.
