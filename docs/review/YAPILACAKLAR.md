@@ -1,6 +1,6 @@
 # Yapılacaklar
 
-Tek liste budur; öncelik sırasıyla. Son güncelleme: 25 Aralık 2026, dal `feat/journey`.
+Tek liste budur; öncelik sırasıyla. Son güncelleme: 29 Aralık 2026, dal `feat/journey`.
 
 ## Kalan işler
 
@@ -13,6 +13,7 @@ Tek liste budur; öncelik sırasıyla. Son güncelleme: 25 Aralık 2026, dal `fe
 | 3 | **Ağrı sonrası önerilen alternatiflerin klinik uygunluğu** (A3–A9) ve 12 "aynı hareket" grubunun onayı | Fizyoterapist kararı | `SAGLIK_KONTROLU_KARAR_TABLOSU.md` bölüm 4 |
 | 5 | **Egzersiz onayı.** 86 hareket onaysız. Onaylı 48 hareketin de metni değişti, yeniden okunmalı. Karşılama ve Premium "Fizyoterapist tarafından tasarlandı" diyor | Fizyoterapist | `EXERCISE_CONTENT_AUDIT_FINAL.md`, E2 |
 | 6 | **25 hareketin görselini yenilemek**; önce 6 kritik, sonra 19 orta. Promptlar hazır. 6 kritik hareketin yanlış kareleri uygulamada artık gösterilmiyor. **Eksik dosyalar:** `standing_bird_dog_b.webp` ve `dead_bug.webp` (çapraz kol ve bacak), `wall_plank.webp` ve `wall_plank_b.webp` (ön kollar duvarda; şu an hiç görseli yok), `side_plank.webp` (kalça yukarıda, dizler bükük), `standing_knee_drive_b.webp` (başlangıç: ayak geride, kollar yukarıda), `plank_b.webp` (isteğe bağlı). Dosya gelince adı `EvenlyAssets.wrongFrames` listesinden silinir | Sen + Claude | `EXERCISE_IMAGE_FIXES_FINAL.md` |
+| 6b | **Aleti olmayanlar için altı hareketin görseli ve metin onayı.** Hareketler yazıldı, görselleri gelene kadar gizli. 6 hareket, 12 kare; resim istekleri hazır | Sen + Claude | `EKIPMANSIZ_ALTI_HAREKET.md` |
 | 7 | **Hukuki metinler ve rızalar** (25 madde) | Hukukçu + sen | `docs/legal/HESAPSIZ_KULLANIM_DEGISIKLIK_RAPORU.md` |
 | 7b | **Gizlilik metnine kamera ve gelişim fotoğrafı cümlesi.** Bugünkü metinde kamera hiç geçmiyor. Öneri: "Kamera koçunun görüntüsü yalnızca telefonunuzda işlenir, kaydedilmez. İsteğe bağlı gelişim fotoğrafları yalnızca telefonunuzda saklanır; hesabınıza, sunucularımıza ya da galerinize gönderilmez, uygulama silinince silinir." | Sen (hukukçuyla) | `assets/legal`, `docs/legal` |
 | 8 | **Analytics ve reklam izni, dönüşüm ölçümü** | Senin kararın | `docs/analytics/REKLAM_VE_DONUSUM_INCELEMESI.md` |
@@ -87,7 +88,7 @@ Hiçbiri uygulanmadı.
 |---|---|---|---|
 | İ9 | Gece yetkisiyle eklenen K-42 ve K-43 | Uygulanıyor | Bir kez gözden geçir: 1–2 gün düzenli çalışan sporcu kademesinden başlıyor; kısa kalan seans gövde, tempo ve esneme ile doluyor |
 | İ8 | Ekipmansız squat'ın sonu | En zor squat Tempo Squat; düzenli çalışan 8–11. haftada üst sınıra varır, sonrası yalnız lunge ve tek bacak hareketleriyle sürer | İçeriğe daha zor bir ekipmansız squat eklenebilir |
-| İ10 | Planların haftalık seti | 31 örnek kullanıcının çoğunda bazı kaslar motorun kendi alt sınırının altında kalıyor (haftada 4 gün 45 dakika kas hedefinde 10 kasın 4'ü; 3 gün 20 dakikada 8'i; pazı ve baldır sık sık 0). Bu yüzden İlerleme'de hedef çizgisi gösterilmiyor | Programa pazı ve baldır eklemek ya da kısa seansta sınırı düşürmek; senin kararın |
+| İ10 | Planların haftalık seti | 31 örnek kullanıcının çoğunda bazı kaslar motorun kendi alt sınırının altında kalıyor (haftada 4 gün 45 dakika kas hedefinde 10 kasın 4'ü; 3 gün 20 dakikada 8'i; pazı ve baldır sık sık 0). Bu yüzden İlerleme'de hedef çizgisi gösterilmiyor | Ekipmansızda omuz ve pazı hareketleri yazıldı (6b). Kalan: haftada 3 gün çalışan yeni başlayana dambılı olsa da ayrı pazı hareketi gelmiyor (0 set); odak bölgesi sorusu bunu çözer. Yoksa kısa seansta sınırı düşürmek; senin kararın |
 
 ### Klinik (fizyoterapist)
 
