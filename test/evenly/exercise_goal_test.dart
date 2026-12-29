@@ -113,7 +113,7 @@ void main() {
         final (a, b, c) = w < 2 ? did[w] : (g.target, g.target, g.target);
         return _log(_press, at, [(a, kg), (b, kg), (c, kg)], target: g.target, effort: w < 2 ? ItemEffort.hard : null);
       });
-      expect(r, ['10×10', '10×9', '8×10', '8×11']);
+      expect(r, ['10×10', '10×10', '8×10', '8×11']);
     });
 
     test('ağırlığını kendisi artıran: tekrar yeni ağırlıkta yaptığından sürer', () {

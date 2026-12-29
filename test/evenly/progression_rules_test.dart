@@ -290,7 +290,7 @@ void main() {
     });
 
     test('dambıllar bilinmiyorsa önce hafifi denenir; ağırlık inmezse hafifi yok sayılır', () {
-      ExerciseLog hard(int day, {double kg = 12}) => _log('dumbbell_shoulder_press', day, 8, effort: ItemEffort.hard, kg: kg);
+      ExerciseLog hard(int day, {double kg = 12}) => _log('dumbbell_shoulder_press', day, 8, done: 6, effort: ItemEffort.hard, kg: kg);
       final first = _state([hard(0), hard(2)]);
       expect((first.loadAdvice, first.noLighter), (LoadAdvice.lighter, false));
       expect(_state([hard(0), hard(2), hard(4)]).noLighter, isTrue);
@@ -316,6 +316,38 @@ void main() {
       expect(q.dumbbells, isEmpty);
       await q.clearAll();
       expect(q.dumbbells, isNull);
+    });
+  });
+
+  group('ağırlık artışı (K-57)', () {
+    late final press = uxContent.exercise('dumbbell_floor_press')!, bar = uxContent.exercise('barbell_floor_press')!, row = uxContent.exercise('barbell_row')!;
+
+    test('küçük adımlı dambılda takılmaz: en çok %10, aralığın altını yapabileceği en ağırı', () {
+      final half = [for (var x = 2.0; x <= 30; x += 0.5) x];
+      expect(raisedLoad(press, 15, half, lo: 8, reps: 12), 16.5);
+      expect(raisedLoad(press, 15, half, lo: 8, reps: 20), 16.5, reason: '%10 aşılmaz');
+      expect(raisedLoad(press, 15, half, lo: 8, reps: 9), 15.5, reason: 'yapamayacağı ağırlığa atlamaz');
+      expect(raisedLoad(press, 15, const [10, 15, 16, 17, 18], lo: 8, reps: 12), 16);
+      // Adım büyükse eskisi gibi bir sonraki dambıl.
+      expect(raisedLoad(press, 15, const [15, 17.5, 20], lo: 8, reps: 14), 17.5);
+      expect(raisedLoad(press, 15, const [10, 15], lo: 8, reps: 12), isNull);
+      expect(raisedLoad(press, 15, const [], lo: 8, reps: 12), isNull);
+    });
+
+    test('halterde +2,5 kg; ağır barda %10\'a kadar birden çok adım', () {
+      expect(raisedLoad(bar, 20, const [], lo: 8, reps: 13), 22.5);
+      expect(raisedLoad(bar, 40, const [], lo: 8, reps: 12), 42.5);
+      expect(raisedLoad(bar, 60, const [], lo: 8, reps: 12), 65);
+      expect(raisedLoad(bar, 60, const [], lo: 8, reps: 9), 62.5);
+    });
+
+    test('hafif barda önce tekrar uzar, sonra ağırlık artar; ağır barda aralık yeter', () {
+      expect(loadRoom(bar, 20, false, const [], 8).reach, 13);
+      expect(loadRoom(bar, 40, false, const [], 8).reach, isNull);
+      // Çok hafif barda da sınır hareketin kendi üst tekrarıdır; yavaş iniş eklenmez.
+      final light = loadRoom(bar, 5, false, const [], 8);
+      expect((light.reach, light.styles, light.heavier), (jumpCeilingOf(bar), false, true));
+      expect(loadRoom(row, null, false, const [], 8).heavier, isTrue);
     });
   });
 
@@ -360,8 +392,9 @@ void main() {
   });
 
   group('"zordu" diyen dambıllı kişi', () {
-    /// Hep tamamlayıp "zordu" diyen kişinin omuz hareketleri: (hareket, tekrar, kilo).
-    List<(String, int, double?)> press(List<double> have, double kg, {int n = 9}) {
+    /// Hep "zordu" diyen kişinin omuz hareketleri: (hareket, tekrar, kilo). [short]: her
+    /// sette eksik kalan tekrar.
+    List<(String, int, double?)> press(List<double> have, double kg, {int n = 9, int short = 0}) {
       final u = JourneyUser(goals: const [Goal.buildMuscle], experience: Experience.regular, activeDays: 3, minutes: 45, daysPerWeek: 3, equipment: const {Equipment.dumbbell, Equipment.chair, Equipment.wall, Equipment.mat}, dumbbells: have);
       final eng = V2JourneyEngine(uxContent.exercises);
       var h = JourneyHistory(startedAt: _t0);
@@ -382,7 +415,7 @@ void main() {
             setsPlanned: it.sets,
             setsDone: it.sets,
             target: it.dosage.amount,
-            done: it.dosage.amount,
+            done: w == null ? it.dosage.amount : it.dosage.amount - short,
             timed: it.dosage.type == DosageType.time,
             style: it.dosage.style,
             effort: ItemEffort.hard,
@@ -394,18 +427,24 @@ void main() {
       return out;
     }
 
-    test('tekrar birer iner, sonra evdeki bir hafif ağırlıkla sürer; hareket düşmez', () {
+    test('hepsini yapan aynı ağırlıkta ve tekrarda kalır (K-57)', () {
       final p = press(const [6, 8, 10], 10);
-      expect(p.take(3).map((x) => (x.$2, x.$3)), [(10, 10.0), (9, 10.0), (8, 10.0)]);
+      expect(p.length, greaterThan(5));
+      expect(p.map((x) => (x.$2, x.$3)), everyElement((10, 10.0)));
+    });
+
+    test('tekrarları iki kez eksik kalan evdeki bir hafif ağırlıkla sürer; hareket düşmez', () {
+      final p = press(const [6, 8, 10], 10, short: 3);
+      expect(p.take(2).map((x) => (x.$2, x.$3)), everyElement((10, 10.0)), reason: 'bir kez eksik kalmak düşürmez');
       final next = p.firstWhere((x) => x.$3 != 10);
       expect(next.$3, 8);
       expect(next.$2, greaterThan(8));
     });
 
     test('dambılları bilinmeyene hafifi söylenir, aynı ağırlıkta tekrar artmaz', () {
-      final p = press(const [], 10, n: 5);
-      expect(p.length, greaterThan(3));
-      expect(p.last.$2, 8);
+      // Hafifi alınmadı: iki kez daha eksik kalınca daha kolay harekete geçilir.
+      final p = press(const [], 10, n: 5, short: 3);
+      expect(p.map((x) => (x.$2, x.$3)), [(10, 10.0), (10, 10.0), (8, 10.0)]);
     });
   });
 
@@ -512,7 +551,7 @@ void main() {
         final n = reps(run(lifter, 60, kg: 20, effort: (_, e) => e.id == id && ++seen > from ? ItemEffort.hard : ItemEffort.right));
         final best = n.take(from + 1).reduce((a, b) => a > b ? a : b);
         expect(n.skip(from + 1), everyElement(lessThanOrEqualTo(best)), reason: '$from');
-        expect(n.last, lessThan(best), reason: '$from');
+        expect(n.last, lessThanOrEqualTo(best), reason: '$from');
       }
     });
 

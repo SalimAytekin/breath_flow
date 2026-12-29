@@ -69,6 +69,9 @@ class FamilyState {
   /// Hafifi önerildi ama ağırlık inmedi ve yine ağır geldi.
   final bool noLighter;
 
+  /// Ağırlık artışını kazandıran tekrar: ne kadar artacağı bundan hesaplanır ([suggestedLoad]).
+  final int? earned;
+
   const FamilyState(this.family,
       {this.currentId,
       this.exposures = 0,
@@ -80,15 +83,17 @@ class FamilyState {
       this.regress = false,
       this.discomfort = false,
       this.noHeavier = false,
-      this.noLighter = false});
+      this.noLighter = false,
+      this.earned});
 
   static FamilyState fresh(String f) => FamilyState(f);
 }
 
 bool _success(ExerciseLog l) => l.fullyDone && l.effort != ItemEffort.hard && !l.discomfort;
 
-/// Hedefinden fazlasını yapan "zor" dese de başarısız sayılmaz.
-bool _fail(ExerciseLog l) => l.completion < 0.8 || (l.effort == ItemEffort.hard && !l.exceeded);
+/// Hedefinden fazlasını yapan "zor" dese de başarısız sayılmaz. Kilosu yazılı çalışmada
+/// setlerin hepsini yapan da sayılmaz: ağırlık çalışması zaten zor olur (K-57).
+bool _fail(ExerciseLog l) => l.completion < 0.8 || (l.effort == ItemEffort.hard && !(l.loadKg != null ? l.fullyDone : l.exceeded));
 
 bool _choseHeavier(List<ExerciseLog> at, int i) {
   final l = at[i];
@@ -113,10 +118,16 @@ class Headroom {
 /// Ağırlıklı hareketin önü (K-33, K-40): evdeki sıradaki ağırlık ve ondan önce gereken tekrar.
 /// [lo]: yeni ağırlıkta başlanacak tekrar. Kişisel plan ve hazır program aynı hesabı kullanır.
 Headroom loadRoom(Exercise e, double? load, bool noHeavier, List<double> dumbbells, int lo, {bool conservative = false}) {
+  final barbell = !e.equipment.contains(Equipment.dumbbell);
+  const inc = ClinicalRules.barbellIncrementKg;
   // Halter: öneriye rağmen hep aynı ağırlıkta kalanın tekrarı uzar (K-33); ağırlığı
-  // artırınca hareketin kendi aralığına dönülür.
-  if (!e.equipment.contains(Equipment.dumbbell)) return Headroom(reach: noHeavier && !conservative ? repCeilingOf(e) : null, heavier: !noHeavier);
+  // artırınca hareketin kendi aralığına dönülür. Hafif barda +2,5 kg büyük bir adımdır:
+  // gereken tekrar dambıldaki gibi hesaplanır (K-57).
+  if (barbell && (noHeavier || load == null || inc <= load * ClinicalRules.maxLoadIncreaseShare)) {
+    return Headroom(reach: noHeavier && !conservative ? repCeilingOf(e) : null, heavier: !noHeavier);
+  }
   if (load == null) return const Headroom();
+  if (barbell) return conservative ? const Headroom(heavier: false) : Headroom(reach: math.min(repsForJump(e, load, load + inc, lo), jumpCeilingOf(e)));
   final next = noHeavier ? null : dumbbells.isEmpty ? load + ClinicalRules.usualDumbbellStep : nextDumbbell(dumbbells, load);
   if (conservative) return Headroom(heavier: next != null);
   final need = next == null ? null : repsForJump(e, load, next, lo);
@@ -193,6 +204,7 @@ FamilyState familyState(String family, List<ExerciseLog> logs, Map<String, Exerc
   var ready = false, regress = false;
   // Daha ağırı önerildi ama aynı ağırlıkla yapılan seanslar (hafif hafta da olabilir).
   var offered = false, ignored = 0;
+  int? earned; // artışı kazandıran tekrar
   bool noHeavier() => ignored >= ClinicalRules.ignoredLoadOffers;
   var eased = false, noLighter = false;
   final elsewhere = [...?painOf?.call(cur.id)];
@@ -238,7 +250,7 @@ FamilyState familyState(String family, List<ExerciseLog> logs, Map<String, Exerc
     }
     // Ağırlık artmadıysa kazanılan hak kaybolmaz: öneri sürer. Hep aynı ağırlıkta
     // kalanın daha ağırı yok sayılır; tekrar ve tempo ile ilerler.
-    if (offered && !raised && (_success(l) || l.exceeded)) {
+    if (offered && !raised && (_success(l) || l.exceeded || (l.loadKg != null && l.fullyDone))) {
       if (hold) continue;
       if (room.heavier) {
         ready = true;
@@ -250,7 +262,9 @@ FamilyState familyState(String family, List<ExerciseLog> logs, Map<String, Exerc
     }
     offered = false;
     // "Zordu" hedefi bir çentik indirir. Daha kolay harekete ya da daha hafif ağırlığa
-    // ancak hedef en alttayken iki kez üst üste ağır gelirse geçilir.
+    // ancak hedef en alttayken iki kez üst üste ağır gelirse geçilir. Kilosu yazılı
+    // çalışmada "zordu" tek başına düşürmez: hepsini yapan aynı kilo ve tekrarda kalır, hedef
+    // ancak tekrarlar iki kez üst üste eksik kalınca iner (K-57).
     final hard = l.effort == ItemEffort.hard;
     final again = i > 0 && !lowered && _fail(l) && _fail(at[i - 1]) && !_choseHeavier(at, i - 1);
     regress = l.discomfort || (again && (rule.step == 0 || goal <= lo || (l.done < l.target && l.done < lo)));
@@ -285,10 +299,11 @@ FamilyState familyState(String family, List<ExerciseLog> logs, Map<String, Exerc
       } else if (ready && weighted && room.heavier) {
         goal = lo;
         offered = true;
+        earned = reached;
       }
     } else {
       // Hafif günde hedefin altında çalışılmıştır; çentik kişinin kendi hedefinden iner.
-      if (hard || (again && l.done >= l.target)) goal -= rule.step;
+      if ((hard && (l.loadKg == null || again)) || (again && l.done >= l.target)) goal -= rule.step;
       if (again && l.done < goal) goal = l.done;
       goal = goal.clamp(lo, hi);
     }
@@ -309,7 +324,8 @@ FamilyState familyState(String family, List<ExerciseLog> logs, Map<String, Exerc
       regress: regress,
       discomfort: last.discomfort,
       noHeavier: noHeavier(),
-      noLighter: noLighter);
+      noLighter: noLighter,
+      earned: earned);
 }
 
 int _max(int a, int b) => a > b ? a : b;
@@ -341,19 +357,26 @@ Map<String, int> recentDiscomfort(List<ExerciseLog> logs, DateTime now, {int day
 
 /// Önerilen yük: son kullanılan ağırlık ve tavsiyeye göre (K-33). [dumbbells] evdeki
 /// dambıllar; bilinmiyorsa yeni bir kg uydurulmaz: "bir üst ağırlığı dene" denir.
-/// Halterde güvenli küçük artış (+2,5 kg, ≤%10) önerilir.
 double? suggestedLoad(Exercise e, FamilyState s, [List<double> dumbbells = const []]) {
   final last = s.lastLoad;
   if (last == null) return null;
+  return switch (s.loadAdvice) {
+    LoadAdvice.heavier => raisedLoad(e, last, dumbbells, lo: s.nextTarget, reps: s.earned) ?? last,
+    LoadAdvice.lighter => lighterLoad(e, s, dumbbells) ?? last,
+    _ => last,
+  };
+}
+
+/// Artışta geçilecek ağırlık: evdeki bir sonraki dambıl, halterde +2,5 kg. Adımlar küçükse
+/// orada takılmaz (K-57): [reps] tekrar yapan kişinin [lo] tekrar yapabileceği (Epley), en
+/// çok %10 fazlası olan en ağırına geçilir. Sıradaki ağırlık yoksa null.
+double? raisedLoad(Exercise e, double kg, List<double> dumbbells, {int? lo, int? reps}) {
+  const inc = ClinicalRules.barbellIncrementKg;
+  final most = kg * (1 + ClinicalRules.maxLoadIncreaseShare) + 0.001;
   final barbell = e.equipment.contains(Equipment.barbell);
-  if (s.loadAdvice == LoadAdvice.heavier) {
-    if (!barbell) return nextDumbbell(dumbbells, last) ?? last;
-    const inc = ClinicalRules.barbellIncrementKg;
-    // +2,5 kg yalnızca son yükün %10'unu aşmıyorsa (≥25 kg); hafifte aynı yük, tekrar artar.
-    return inc <= last * ClinicalRules.maxLoadIncreaseShare ? last + inc : last;
-  }
-  if (s.loadAdvice == LoadAdvice.lighter) return lighterLoad(e, s, dumbbells) ?? last;
-  return last;
+  final up = barbell ? [for (var x = kg + inc; x <= most || x == kg + inc; x += inc) x] : ([for (final x in dumbbells) if (x > kg + 0.01) x]..sort());
+  if (up.isEmpty || lo == null || reps == null) return up.firstOrNull;
+  return up.lastWhere((x) => x <= most && repsForJump(e, kg, x, lo) <= reps, orElse: () => up.first);
 }
 
 /// Bir hafif ağırlık: evdeki bir önceki dambıl; halterde −2,5 kg. Yoksa ya da
