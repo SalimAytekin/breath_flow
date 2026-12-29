@@ -717,6 +717,28 @@ void main() {
       await _tick(t, 5);
     });
   }
+  // 5f. Hazırlık seti (K-61): ısınması kapalı kişi ilk ağır hareketi önce hafif yapar.
+  for (final (name, id, owned, step) in const [
+    ('5f_once', 'dumbbell_row', <double>[2, 4, 6, 8, 10, 12], 0),
+    ('5f_set', 'dumbbell_row', <double>[2, 4, 6, 8, 10, 12], 1),
+    ('5f_sonra', 'dumbbell_rdl', <double>[2, 4, 6, 8, 10, 12], 2),
+    ('5f_agirliksiz', 'goblet_squat', <double>[12], 1),
+    ('5f_sirada', 'goblet_squat', <double>[2, 4, 6, 8, 10, 12], 3),
+  ]) {
+    shot(name, (t) async {
+      final f = await gear(t, have: owned);
+      f.profile
+        ..skipEnds = true
+        ..plannedLoads = {id: PlannedLoad(12, at: DateTime.now())};
+      final items = [if (step == 3) _it('push_up', sets: 1), _it(id, sets: 4)];
+      await _open(t, SessionPlayerScreen(session: BuiltSession(title: _session().title, items: items)), f: f);
+      await _tick(t, 1);
+      final c = playing(t);
+      if (step > 0) c.skip();
+      if (step > 1) c.skip();
+      await _tick(t, step == 1 ? 7 : 2);
+    });
+  }
   for (final kind in const ['adjust', 'fixed']) {
     shot('5d_dambil_$kind', wholeScreen: true, (t) async {
       await _open(t, _Host((c) => showDumbbellSheet(c, lang: 'tr')), f: await gear(t));

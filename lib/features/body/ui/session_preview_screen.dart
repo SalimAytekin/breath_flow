@@ -11,6 +11,7 @@ import '../../../evenly/access/evenly_access.dart';
 import '../../../evenly/access/free_tier.dart';
 import '../../../evenly/intro/ev_intros.dart';
 import '../../coach/application/coach_support.dart';
+import '../domain/prep_set.dart';
 import '../domain/session_options.dart';
 import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/glass/evenly_glass.dart';
@@ -371,6 +372,17 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
     final ready = moves.any(
       (i) => tracksLoad(i.exercise) && profile.loadFor(i.exercise, last: progress.lastResult(i.exercise.id), suggested: suggested(i.exercise), planned: planned).kg != null,
     );
+    // Isınmasız seans ilk ağır harekette hafif bir setle başlar.
+    final prep =
+        profile.skipEnds &&
+        PrepSet.find(
+              moves,
+              (e) => profile.loadFor(e, last: progress.lastResult(e.id), suggested: suggested(e), planned: planned).kg,
+              owned: profile.dumbbells ?? const [],
+              bar: profile.bar,
+              trained: profile.experience == Experience.regular,
+            ) !=
+            null;
     // Ana bölümü olmayan seansta (esneme, mola) bütün hareketler doğrudan listelenir.
     final all = _editing || moves.isEmpty;
     final ends = moves.isEmpty ? 0 : whole[length]!.items.length - moves.length;
@@ -569,7 +581,7 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                     title: 'ev.start.ends'.tr(),
                     subtitle:
                         profile.skipEnds
-                            ? 'ev.start.endsOff'.tr()
+                            ? (prep ? 'ev.start.endsPrep' : 'ev.start.endsOff').tr()
                             : [
                               countText('ev.unit.moves', ends),
                               minutesLabel(((whole[length]!.totalSeconds - whole[length]!.mainOnly.totalSeconds) / 60).round().clamp(1, 99)),

@@ -193,8 +193,8 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
   }
 }
 
-/// Üst çubuğun ortası: adım sayısı ve altında [child]; ısınma ile soğumada onun yerine
-/// "Isınmayı atla".
+/// Üst çubuğun ortası: adım sayısı ve altında [child]; ısınma, soğuma ve hazırlık setinde onun
+/// yerine "Isınmayı atla".
 class PlayerStep extends StatelessWidget {
   final SessionPlayerController c;
   final (int, int) Function(int index)? stepOf;
@@ -204,7 +204,7 @@ class PlayerStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final skips = onSkipBlock != null && c.canSkipBlock;
+    final skips = onSkipBlock != null && (c.canSkipBlock || c.prep != null);
     final body = FittedBox(
       fit: BoxFit.scaleDown,
       child: Column(
@@ -216,7 +216,11 @@ class PlayerStep extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  (c.item.block == BlockKind.warmup ? 'ev.player.skipWarmup' : 'ev.player.skipCooldown').tr(),
+                  switch (c.item.block) {
+                    BlockKind.warmup => 'ev.player.skipWarmup',
+                    BlockKind.main => 'ev.player.skipPrep',
+                    _ => 'ev.player.skipCooldown',
+                  }.tr(),
                   style: GlassType.strong(15).copyWith(color: GlassColors.mintText),
                 ),
                 const Icon(Icons.skip_next_rounded, size: 20, color: GlassColors.mintText),
@@ -244,9 +248,15 @@ String playerStepLine(SessionPlayerController c, [(int, int) Function(int index)
 /// "Set 2 / 3 · 1. taraf · 10 kg". Tek setlik, tek taraflı harekette boştur: hedef zaten sayaçta.
 /// [kg]: ağırlık ayrı düğmede yazmıyorsa.
 String playerSetLine(SessionPlayerController c, String lang, {bool kg = true}) => [
-  if (c.item.sets > 1) 'ev.player.setOf'.tr(args: ['${c.setIndex + 1}', '${c.item.sets}']),
+  if (c.prep != null)
+    'ev.player.prepSet'.tr()
+  else if (c.item.sets > 1)
+    'ev.player.setOf'.tr(args: ['${c.setIndex + 1}', '${c.item.sets}']),
   if (c.sided) 'ev.player.side'.tr(args: ['${c.side + 1}']) else if (c.item.dosage.perSide) 'ev.player.alternating'.tr(),
-  if (kg && c.phase == PlayerPhase.work && c.load != null) kgLabel(c.load!, lang),
+  if (c.prep != null && c.load == null)
+    'ev.player.noWeight'.tr()
+  else if (kg && c.phase == PlayerPhase.work && c.load != null)
+    kgLabel(c.load!, lang),
 ].join(' · ');
 
 /// İkincil bilgi (set, taraf, birim).
@@ -478,11 +488,13 @@ class _Load extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final e = c.item.exercise, starts = c.setIndex == 0 && !nextSet;
-    final advice = starts ? c.loadAdvice?.call(e) : null, reference = StartRules.referenceKg(e, trained: c.trained);
+    final advice = starts && c.prep == null ? c.loadAdvice?.call(e) : null, reference = StartRules.referenceKg(e, trained: c.trained);
     final hint =
         advice != null
             ? moveTipText(advice, lang)
-            : !starts || !c.seeks(e)
+            : c.changesUp
+            ? 'ev.player.prepSwitch'.tr()
+            : !starts || c.prep != null || !c.seeks(e)
             ? null
             : c.load == null
             ? (reference == null ? 'ev.start.pickLight'.tr() : 'ev.start.pickHint'.tr(args: [kgLabel(reference, lang)]))
@@ -531,10 +543,10 @@ class _Move extends StatelessWidget {
         final big = (h * 0.165).clamp(56.0, 118.0);
         final gap = (h * 0.013).clamp(2.0, 12.0);
         // Hareket sürerken de ağırlık değiştirilebilir; dar ekranda set satırında yazar.
-        final loadPill = work && tracksLoad(ex) && onLoad != null && h >= 600 && MediaQuery.textScalerOf(context).scale(10) <= 12;
+        final loadPill = work && c.showsLoad && onLoad != null && h >= 600 && MediaQuery.textScalerOf(context).scale(10) <= 12;
         final name = ex.name.of(lang), set = playerSetLine(c, lang, kg: !loadPill);
         // Aynı biçimde yapılmış son set; hiç yoksa son kayıt (eski kayıtta yalnız ağırlık olabilir).
-        final rival = c.rival, log = c.userEnds && rival == null ? c.lastTime?.call(ex) : null, mark = work ? c.rivalReps : null;
+        final rival = c.rival, log = c.userEnds && rival == null && c.prep == null ? c.lastTime?.call(ex) : null, mark = work ? c.rivalReps : null;
         final last = rival == null ? lastSetLabel(log, c.setIndex, lang) : setLabel(rival.last, lang);
         return CustomMultiChildLayout(
           delegate: _MoveLayout(ex.id, 36),
@@ -608,10 +620,10 @@ class _Move extends StatelessWidget {
                     ),
                   // Geçtiği ancak kamera saydıysa söylenir; tempo sayacı kişiyi görmez.
                   _LastTime(last, h, at: rival?.at ?? log?.at, passed: c.cameraReps && mark != null && c.reps > mark),
-                  if (!work && tracksLoad(ex)) ...[SizedBox(height: gap * 0.6), _Load(c: c, lang: lang, onLoad: onLoad)],
+                  if (!work && c.showsLoad) ...[SizedBox(height: gap * 0.6), _Load(c: c, lang: lang, onLoad: onLoad)],
                   if (loadPill) ...[SizedBox(height: gap * 0.6), LoadChip(kg: c.load, lang: lang, small: true, onTap: () => onLoad!())],
                   // Hazırlıkta ağırlık düğmesi varsa ve yer darsa ipucu hareket başlayınca görünür.
-                  if (work || !tracksLoad(ex) || (h >= 600 && MediaQuery.textScalerOf(context).scale(10) <= 12)) ...[
+                  if (work || !c.showsLoad || (h >= 600 && MediaQuery.textScalerOf(context).scale(10) <= 12)) ...[
                     SizedBox(height: gap),
                     // Hareketi bilen kişiye bugünkü yenilik söylenir: yavaş iniş ya da bekleme.
                     _Cue(styleCue(ex, it.dosage.style) ?? ex.cue.of(lang), h),
@@ -702,7 +714,7 @@ class _Rest extends StatelessWidget {
         // Az önceki setin sonucu da sığsın diye halka biraz küçülür.
         final ring = math.min(w * 0.47, h * (small ? 0.26 : 0.29) * (asks ? 0.74 : (done == null ? 1 : 0.82))).clamp(small && asks ? 76.0 : 88.0, asks ? 150.0 : 230.0);
         final next = done == null || !identical(done.$1, it);
-        final last = userEndsSet(it) ? (next ? c.lastTime?.call(it.exercise) : null) : null;
+        final last = userEndsSet(it) && c.prep == null ? (next ? c.lastTime?.call(it.exercise) : null) : null;
         final lastText = last == null ? null : resultsLabel(last, lang);
         final name = '${'ev.player.next'.tr()}: ${it.exercise.name.of(lang)}';
         final title =
@@ -817,15 +829,18 @@ class _Rest extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     child: Text(
                       [
-                        dosageLabel(it.dosage),
-                        if (it.sets > 1) 'ev.player.setOf'.tr(args: ['${c.setIndex + 1}', '${it.sets}']),
+                        if (c.prep != null) 'ev.player.prepSet'.tr(),
+                        dosageLabel(c.dosage),
+                        if (c.prep != null) ...[
+                          if (c.load == null) 'ev.player.noWeight'.tr(),
+                        ] else if (it.sets > 1) 'ev.player.setOf'.tr(args: ['${c.setIndex + 1}', '${it.sets}']),
                       ].join(' · '),
                       style: _info(small ? 17 : 18),
                       maxLines: 1,
                     ),
                   ),
                   _LastTime(lastText, h, at: last?.at),
-                  if (tracksLoad(it.exercise)) ...[SizedBox(height: next ? 6 : 2), _Load(c: c, lang: lang, onLoad: onLoad, nextSet: !next)],
+                  if (c.showsLoad) ...[SizedBox(height: next ? 6 : 2), _Load(c: c, lang: lang, onLoad: onLoad, nextSet: !next)],
                   if (it.adaptedFrom != null)
                     Text('ev.plan.adaptedFrom'.tr(args: [it.adaptedFrom!.name.of(lang)]), style: _info(13), textAlign: TextAlign.center),
                 ],

@@ -361,6 +361,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       fitEasier: _fitEasier,
     )
       ..trained = profile.experience == Experience.regular
+      // Devam eden kişi ısınmıştır: hazırlık seti yalnız baştan başlayan seansta.
+      ..coldStart = widget.resume == null && profile.skipEnds && !widget.session.items.any((i) => i.block == BlockKind.warmup)
       ..startLoad = ((e) => profile.startLoads[e.id])
       ..startKg = ((e) => profile.startKg(e, planned: widget.journey != null || widget.made != null))
       // Düşük enerjili günde kilo aranmaz.
@@ -385,7 +387,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       if (!mounted) return;
       if (!_c.paused) {
         final place = _placeText();
-        _say(['ev.voice.getReady'.tr(args: [_c.item.exercise.name.of(_lang)]), if (place != null) place].join('. '), priority: 6);
+        _say(['ev.voice.getReady'.tr(args: [_c.item.exercise.name.of(_lang)]), if (_prepText() case final p?) p, if (place != null) place].join('. '), priority: 6);
       }
       _c.start();
     });
@@ -483,6 +485,12 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   void _announcePlace() {
     if (!_placeDue || !_tracked || _c.phase == PlayerPhase.work || _c.phase == PlayerPhase.done || _c.remaining > _placeAt || _speech.busy(_now)) return;
     _say(_placeText()!, priority: 6);
+  }
+
+  /// "Önce 5 kiloyla hafif bir hazırlık seti"; hazırlık yoksa null.
+  String? _prepText() {
+    final p = _c.prep;
+    return p == null ? null : (p.kg == null ? 'ev.voice.prepFree'.tr() : 'ev.voice.prep'.tr(args: [kgNumber(p.kg!, _lang)]));
   }
 
   /// "Kameraya yan dön. Sırtüstü uzan"; açı değişmediyse yalnız duruş.
@@ -750,7 +758,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
         }
         final ex = c.item.exercise;
         // İlk sette nasıl yapılacağı: önce tempo biçimi, yoksa hareketin kısa ipucu.
-        final cue = c.setIndex > 0 || c.side > 0 || c.item.block != BlockKind.main ? null : styleCue(ex, c.dosage.style) ?? ex.cue.of(_lang);
+        final cue = c.setIndex > 0 || c.side > 0 || c.prepared || c.item.block != BlockKind.main ? null : styleCue(ex, c.dosage.style) ?? ex.cue.of(_lang);
         final go = !c.isReps
             ? 'ev.voice.go'.tr()
             : (c.target > c.dosage.amount ? 'ev.voice.goAlternate' : 'ev.voice.goReps').tr(args: ['${c.target}']);
@@ -775,10 +783,15 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
         _say('ev.voice.switchSide'.tr(), interrupt: !_justCounted);
       case PlayerEvent.restStarted:
         HapticFeedback.lightImpact();
-        final care = c.setIndex > 0 ? _nextSetCare() : null, asked = c.asked;
+        final care = c.setIndex > 0 || c.changesUp ? _nextSetCare() : null, asked = c.asked;
+        if (c.changesUp) {
+          final kg = c.load;
+          _say([kg == null ? 'ev.voice.restSet'.tr() : 'ev.voice.prepDone'.tr(args: [kgNumber(kg, _lang)]), if (care != null) care].join('. '), interrupt: !_justCounted);
+          return;
+        }
         // Yeni harekette tek soru sesle de sorulur; form uyarısı varsa ardından gelir.
         final ask = asked == null ? null : [if (c.asksKg) 'ev.start.askKg'.tr() else 'ev.start.voiceAsk'.tr(args: [kgNumber(c.askedKg!, _lang)]), if (care != null) care].join(' ');
-        _say(ask ?? (care != null ? 'ev.voice.nextSetCare'.tr(args: [care]) : (c.setIndex > 0 ? 'ev.voice.restSet'.tr() : 'ev.voice.restNext'.tr(args: [name]))), interrupt: !_justCounted);
+        _say(ask ?? (care != null ? 'ev.voice.nextSetCare'.tr(args: [care]) : (c.setIndex > 0 ? 'ev.voice.restSet'.tr() : ['ev.voice.restNext'.tr(args: [name]), if (_prepText() case final p?) p].join('. '))), interrupt: !_justCounted);
       case PlayerEvent.finished:
         HapticFeedback.heavyImpact();
         // Geçmişe yazılmayacak kadar kısa seansta rekor da söylenmez.
@@ -909,6 +922,10 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   }
 
   void _skipBlock() {
+    if (_c.prep != null) {
+      _log('workout_action', {'action': 'skipPrep'});
+      return _c.skipPrep();
+    }
     _log('workout_action', {'action': _c.item.block == BlockKind.warmup ? 'skipWarmup' : 'skipCooldown'});
     _c.skipBlock();
   }
@@ -1299,7 +1316,9 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   String _setLine(SessionPlayerController c) {
     final it = c.item;
     final parts = <String>[];
-    if (it.sets > 1) parts.add('ev.player.setOf'.tr(args: ['${c.setIndex + 1}', '${it.sets}']));
+    if (c.prep != null) {
+      parts.add('ev.player.prepSet'.tr());
+    } else if (it.sets > 1) parts.add('ev.player.setOf'.tr(args: ['${c.setIndex + 1}', '${it.sets}']));
     if (c.sided) parts.add('ev.player.side'.tr(args: ['${c.side + 1}']));
     if (parts.isEmpty) parts.add(dosageLabel(it.dosage));
     return parts.join(' · ');

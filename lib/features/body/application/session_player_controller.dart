@@ -7,6 +7,7 @@ import '../domain/exercise_goal.dart' show MoveTip;
 import '../domain/home_weights.dart';
 import '../domain/journey_v2/performance.dart' show ExerciseLog;
 import '../domain/journey_v2/progression.dart' show lighterThan;
+import '../domain/prep_set.dart';
 import '../domain/same_movement.dart';
 import '../domain/session_builder.dart';
 import '../domain/set_tracking.dart';
@@ -152,7 +153,7 @@ class SessionPlayerController extends ChangeNotifier {
   SetRace? Function(BuiltItem it, int set, {required bool loaded, int? dumbbells})? race;
 
   /// Süren setin yarışı; yalnız kişinin bitirdiği setlerde.
-  SetRace? get rival => userEnds ? race?.call(item, setIndex, loaded: load != null, dumbbells: dumbbellsAt(itemIndex)) : null;
+  SetRace? get rival => userEnds && prep == null ? race?.call(item, setIndex, loaded: load != null, dumbbells: dumbbellsAt(itemIndex)) : null;
 
   /// Geçen seferki tekrar, bugünkü sayaçla aynı ölçüde. Ağırlık değiştiyse ya da
   /// bugünün hedefinden çoksa yok.
@@ -168,6 +169,55 @@ class SessionPlayerController extends ChangeNotifier {
     final l = lastSet, e = editable;
     if (l == null || e == null) return null;
     return race?.call(e.$1, l.$2, loaded: e.$3.kg != null, dumbbells: e.$3.dumbbells)?.win(e.$3, earlier: results[l.$1]!.take(l.$2));
+  }
+
+  // ── Hazırlık seti (bkz. [PrepSet]) ──
+
+  /// Isınma yapılmadı: kişi kapattı (oynatıcı ekranı verir) ya da baştan atladı.
+  bool coldStart = false;
+  bool _warmed = false;
+  int? _prepFor, _preparedAt;
+  PrepSet? _prep;
+
+  /// Sıradaki ya da süren set hazırlıksa o; yoksa null. Harekete gelince bir kez belirlenir.
+  PrepSet? get prep {
+    if (!coldStart || phase == PlayerPhase.done) return null;
+    if (_prepFor != itemIndex) {
+      _prepFor = itemIndex;
+      _prep = _findPrep();
+    }
+    return _prep;
+  }
+
+  /// Hazırlık az önce bitti, asıl ilk set daha yapılmadı.
+  bool get prepared => _preparedAt == itemIndex && setIndex == 0;
+
+  PrepSet? _findPrep() {
+    if (setIndex > 0 || side > 0 || _preparedAt != null || !PrepSet.isHeavy(item)) return null;
+    final group = PrepSet.groupOf(item.exercise);
+    for (final i in setsDoneAt.keys) {
+      if (i < items.length && items[i].block == BlockKind.main && (PrepSet.isHeavy(items[i]) || PrepSet.groupOf(items[i].exercise) == group)) return null;
+    }
+    return PrepSet.of(item, loadAt(itemIndex), owned: ownedLoads, bar: bar, trained: trained);
+  }
+
+  /// Hazırlık bitti ya da atlandı: asıl ağırlığa geçilen ara.
+  bool get changesUp => _changesUp && phase == PlayerPhase.rest;
+  bool _changesUp = false;
+
+  void _endPrep(int rest) {
+    _prep = null;
+    _preparedAt = itemIndex;
+    _changesUp = true;
+    side = 0;
+    _rest(rest);
+  }
+
+  /// Hazırlığı atlar: asıl ilk sete geçilir. Süren dinlenme kısalmaz.
+  void skipPrep() {
+    if (prep == null) return;
+    _endPrep(phase == PlayerPhase.work || remaining < loadReadySeconds ? loadReadySeconds : remaining);
+    notifyListeners();
   }
 
   /// Bugün için ağırlık tavsiyesi; yoksa null.
@@ -214,7 +264,7 @@ class SessionPlayerController extends ChangeNotifier {
   Timer? _timer;
 
   BuiltItem get item => items[itemIndex];
-  Dosage get dosage => item.dosage;
+  Dosage get dosage => prep == null ? item.dosage : item.dosage.withAmount(prep!.reps);
   bool get isReps => dosage.type == DosageType.reps;
 
   /// İki taraf ayrı ayrı mı yapılıyor (arada taraf değişimi var mı)? Sırayla yapılan
@@ -230,8 +280,11 @@ class SessionPlayerController extends ChangeNotifier {
   /// Tempo hedefe ulaştı, kişi hâlâ yapıyor olabilir: "Bitti" bekleniyor.
   bool get targetMet => phase == PlayerPhase.work && userEnds && !cameraReps && reps >= target;
 
-  /// Hareketin ağırlığı: kişinin seçtiği, yoksa [workingLoad].
-  double? get load => loadAt(itemIndex);
+  /// Hareketin ağırlığı: kişinin seçtiği, yoksa [workingLoad]. Hazırlıkta hafif olan.
+  double? get load => prep == null ? loadAt(itemIndex) : prep!.kg;
+
+  /// Bu sette ağırlık gösterilir ve seçilir mi (ağırlıksız hazırlıkta hayır).
+  bool get showsLoad => tracksLoad(item.exercise) && (prep == null || prep!.kg != null);
   double? loadAt(int i) => tracksLoad(items[i].exercise) ? _loads[i] ?? workingAt(i).kg : null;
 
   /// Dambıllı harekette kaç dambıl; diğerlerinde null.
@@ -253,8 +306,14 @@ class SessionPlayerController extends ChangeNotifier {
   /// Sıradaki setin ağırlığı. Dinlenmede de seçilebilir; biten setin kaydı değişmez.
   void setLoad(double kg, {int? dumbbells}) {
     if (!tracksLoad(item.exercise)) return;
-    _loads[itemIndex] = kg;
     if (dumbbells != null) _dumbbells[itemIndex] = dumbbells;
+    if (prep case final p?) {
+      // Hazırlığın ağırlığı değişir; asıl setlerinki yerinde kalır.
+      _prep = PrepSet(kg: kg, reps: p.reps);
+      notifyListeners();
+      return;
+    }
+    _loads[itemIndex] = kg;
     _nextChosen = phase == PlayerPhase.rest;
     // Cevaptan sonra kişi başka kilo seçtiyse bir dahaki sefere de o gelir.
     final e = item.exercise;
@@ -368,6 +427,7 @@ class SessionPlayerController extends ChangeNotifier {
     phase = PlayerPhase.work;
     lastSet = null;
     _step = null;
+    _changesUp = false;
     workElapsed = 0;
     reps = 0;
     remaining = isReps ? 0 : target;
@@ -418,7 +478,9 @@ class SessionPlayerController extends ChangeNotifier {
       _rest(sideSwitchSeconds, sideSwitch: true);
       return;
     }
+    if (prep != null) return _endPrep(PrepSet.rest(item.exercise));
     side = 0;
+    if (item.block == BlockKind.warmup) _warmed = true;
     setsDoneAt[itemIndex] = (setsDoneAt[itemIndex] ?? 0) + 1;
     if (item.block == BlockKind.main) {
       final list = results.putIfAbsent(itemIndex, () => []);
@@ -482,13 +544,13 @@ class SessionPlayerController extends ChangeNotifier {
   /// Yeni hareketin hafif ilk seti: "Isınma seti".
   bool get warmUpSet {
     final e = item.exercise, first = startKg?.call(e);
-    return setIndex == 0 && first != null && (load ?? first + 1) <= first && !(results[itemIndex]?.isNotEmpty ?? false) && (startOf(e)?.sets.isEmpty ?? true) && seeks(e);
+    return prep == null && !prepared && setIndex == 0 && first != null && (load ?? first + 1) <= first && !(results[itemIndex]?.isNotEmpty ?? false) && (startOf(e)?.sets.isEmpty ?? true) && seeks(e);
   }
 
   /// Kişi referansın üstündeki en hafif dambılını seçti: önerilmez, uyarılır.
   bool get mayBeHeavy {
     final e = item.exercise, kg = load, most = StartRules.referenceKg(e, trained: trained);
-    return kg != null && most != null && kg > most && startKg?.call(e) == null && ownedLoads.isNotEmpty && ownedLoads.every((x) => x >= kg) && seeks(e);
+    return prep == null && kg != null && most != null && kg > most && startKg?.call(e) == null && ownedLoads.isNotEmpty && ownedLoads.every((x) => x >= kg) && seeks(e);
   }
 
   /// Az önce biten set için sorulacak hareket; [asksKg] ise kilosu hiç yazılmamıştır.
@@ -601,6 +663,7 @@ class SessionPlayerController extends ChangeNotifier {
   void skipBlock() {
     if (!canSkipBlock) return;
     final block = item.block;
+    if (block == BlockKind.warmup && !_warmed) coldStart = true;
     waivedAt.add(itemIndex);
     while (itemIndex + 1 < items.length && items[itemIndex + 1].block == block) {
       waivedAt.add(++itemIndex);
@@ -641,18 +704,22 @@ class SessionPlayerController extends ChangeNotifier {
     _dumbbells.remove(itemIndex);
     lastSet = null;
     _step = null;
+    _prepFor = null;
+    _changesUp = false;
+    if (_preparedAt == itemIndex) _preparedAt = -1;
   }
 
   // ── "Zor geldi" (ağırlıklı hareketler): önce daha hafif ağırlık, sonra daha az tekrar ──
 
   /// Bir önceki hafif ağırlık: evdeki dambıl ya da halterde bir adım. Bilinmiyorsa null.
-  double? get lighterOption => load == null ? null : lighterThan(item.exercise, load!, ownedLoads);
+  double? get lighterOption => load == null || prep != null ? null : lighterThan(item.exercise, load!, ownedLoads);
 
   /// Evdeki dambıllar ya da bu hareketin ağırlığı bilinmiyor: hafifini kişi seçer.
-  bool get picksLighter => tracksLoad(item.exercise) && (load == null || (usesDumbbells(item.exercise) && ownedLoads.isEmpty && load! > minLoadKg));
+  bool get picksLighter => prep == null && tracksLoad(item.exercise) && (load == null || (usesDumbbells(item.exercise) && ownedLoads.isEmpty && load! > minLoadKg));
 
   /// Azaltılmış hedef; zaten çok azsa null.
   int? get fewerOption {
+    if (prep != null) return null;
     final n = dosage.amount;
     if (isReps) return n < 3 ? null : n - (n < 6 ? 1 : 2);
     return n < 15 ? null : n - (n < 30 ? 5 : 10);
