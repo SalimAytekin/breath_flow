@@ -83,12 +83,6 @@ class AssetManager {
     return '$_imageBasePath/$fileName';
   }
 
-  /// 🌅 Background görselleri
-  static String get backgroundBlurryGradient => image('backgrounds/blurry-gradient-background.png');
-  static String get backgroundBlurryGradient2 => image('backgrounds/blurry-gradient-background(1).png');
-  static String get backgroundDark => image('backgrounds/dark_background.jpg');
-  static String get backgroundInstantRelax => image('backgrounds/instant_relax_bg.png');
-
   /// 🔊 Sound preview görselleri — Doğa
   static String get coverRain => image('sounds/rain_on_tent.jpg');
   static String get coverCampfire => image('sounds/campfire.jpg');
@@ -154,43 +148,11 @@ class AssetManager {
   static String get onboardingOverthinking => '$_onboardingPath/onboarding_overthinking.png';
   static String get onboardingWelcome => '$_onboardingPath/onboarding_welcome.png';
 
-  /// � Keşfet ekranı — ChatGPT görselleri (büyük mood kartları)
-  static const String _explorePath = 'assets/images/explore';
-  static String get exploreSleepBanner => '$_explorePath/explore_sleep.png';
-  static String get exploreAnxietyBanner => '$_explorePath/explore_anxiety.png';
-  static String get exploreOverthinkingBanner => '$_explorePath/explore_overthinking.png';
-  static String get exploreBurnoutBanner => '$_explorePath/explore_burnout.png';
-
-  /// 🏠 Ana sayfa — saate göre öneri kartı görselleri
-  static const String _homePath = 'assets/images/home';
-  static String get homeSuggestionMorning => '$_homePath/home_suggestion_morning.png';
-  static String get homeSuggestionAfternoon => '$_homePath/home_suggestion_afternoon.png';
-  static String get homeSuggestionEvening => '$_homePath/home_suggestion_evening.png';
-  static String get homeSuggestionNight => '$_homePath/home_suggestion_night.png';
-
-  /// 🎧 Ana sayfa — hemen rahatla kartı görselleri
-  static String get homeRelaxMorning => '$_homePath/home_relax_morning.png';
-  static String get homeRelaxAfternoon => '$_homePath/home_relax_afternoon.png';
-  static String get homeRelaxEvening => '$_homePath/home_relax_evening.png';
-  static String get homeRelaxNight => '$_homePath/home_relax_night.png';
-
-  /// 🧭 Keşfet ekranı — küçük kare kartlar
-  static String get exploreAllExercises => '$_explorePath/explore_all_exercises.png';
-  static String get exploreAllSounds => '$_explorePath/explore_all_sounds.png';
-  static String get exploreSleepTracking => '$_explorePath/explore_sleep_tracking.png';
-
   /// �� Explore ekranı kategori karakterleri (eski — uyumluluk için)
   static String get exploreSleep => '$_charactersPath/explore_sleep.png';
   static String get exploreAnxiety => '$_charactersPath/explore_anxiety.png';
   static String get exploreOverthinking => '$_charactersPath/explore_overthinking.png';
   static String get exploreBurnout => '$_charactersPath/explore_burnout.png';
-
-  /// 🌌 Mood Backgrounds (Atmospheric)
-  static const String _moodPath = 'assets/images/moods';
-  static String get moodAnxiousBg => '$_moodPath/mood_anxious_bg.png';
-  static String get moodOverthinkingBg => '$_moodPath/mood_overthinking_bg.png';
-  static String get moodSleeplessBg => '$_moodPath/mood_sleepless_bg.png';
-  static String get moodBurnoutBg => '$_moodPath/mood_burnout_bg.png';
 
   // ================================
   // VIDEO ASSETS - Background Animations
@@ -309,9 +271,6 @@ class AssetManager {
 
     // Image dosyaları
     final imageAssets = [
-      backgroundBlurryGradient,
-      backgroundBlurryGradient2,
-      backgroundDark,
       // Ses kapakları — Doğa
       coverRain,
       coverCampfire,
@@ -430,14 +389,6 @@ class AssetManager {
   static String get sleepRecord => image('sleep_tracking/sleep_record.jpg');
   static String get sleepStats => image('sleep_tracking/sleep_stats.jpg');
   static String get sleepJournal => image('sleep_tracking/sleep_journal.jpg');
-
-  // --- Uyku Analizi Arka Planları ---
-  static const String _sleepPath = 'assets/images/sleep';
-  static String get sleepHeroBackground => '$_sleepPath/bg_sleep_hero.png';
-  static String get sleepMotivationBackground => '$_sleepPath/bg_sleep_motivation.png';
-  static String get sleepMonthlyStatusBackground => '$_sleepPath/bg_monthly_status.png';
-  static String get sleepRecordsBackground => '$_sleepPath/bg_sleep_records.png';
-  static String get sleepGraphAreaBackground => '$_sleepPath/bg_graph_area.png';
 
   // ================================
   // UTILITY METHODS

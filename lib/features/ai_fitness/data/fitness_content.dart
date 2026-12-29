@@ -616,7 +616,6 @@ class FitnessContent {
     totalDuration: '20 dk',
     weekCount: 4,
     icon: '🏃',
-    imageUrl: 'assets/images/fitness/fat_burn_general.png',
     isFeatured: true,
     exercises: [jumpingJack, squat, reverseLunge, pushUp, highKnees, shoulderTap],
   );
@@ -719,7 +718,6 @@ class FitnessContent {
     totalDuration: '28 dk',
     weekCount: 6,
     icon: '🏋️',
-    imageUrl: 'assets/images/fitness/muscle_general.png',
     isFeatured: true,
     exercises: [squat, pushUp, reverseLunge, pikePushUp, gluteBridge, plank, superman],
   );
@@ -765,7 +763,6 @@ class FitnessContent {
     totalDuration: '15 dk',
     weekCount: 3,
     icon: '🔙',
-    imageUrl: 'assets/images/fitness/posture_back.png',
     exercises: [superman, ytwRaise, wallAngel, scapularRetraction, thoracicExtension, catCow],
   );
 
@@ -780,7 +777,6 @@ class FitnessContent {
     totalDuration: '16 dk',
     weekCount: 4,
     icon: '⚖️',
-    imageUrl: 'assets/images/fitness/posture_core.png',
     exercises: [pelvicTilt, deadBug, birdDog, gluteBridge, sidePlank, hipHingeDrill],
   );
 
@@ -810,7 +806,6 @@ class FitnessContent {
     totalDuration: '20 dk',
     weekCount: 4,
     icon: '🧍',
-    imageUrl: 'assets/images/fitness/posture_full_body.png',
     isFeatured: true,
     exercises: [chinTuck, wallAngel, thoracicRotation, catCow, birdDog, gluteBridge, pelvicTilt, chestStretch],
   );

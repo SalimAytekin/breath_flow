@@ -167,13 +167,7 @@ flutter:
     - assets/images/
     - assets/images/sounds/
     - assets/images/exercises/
-    - assets/images/backgrounds/
     - assets/images/breathing_exercises/
-    - assets/images/sleep/
-    - assets/images/explore/
-    - assets/images/home/
-    - assets/images/moods/
-    - assets/images/fitness/
 
     - assets/audio/
     - assets/lottie/
