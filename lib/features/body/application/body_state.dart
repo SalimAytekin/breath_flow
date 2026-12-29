@@ -17,6 +17,7 @@ import '../domain/body_models.dart';
 import '../domain/home_weights.dart';
 import '../domain/journey.dart';
 import '../domain/journey_v2/engine.dart';
+import '../domain/journey_v2/focus.dart';
 import '../domain/journey_v2/performance.dart';
 import '../domain/merged_exercises.dart';
 import '../domain/session_builder.dart';
@@ -86,6 +87,9 @@ class BodyProfile extends ChangeNotifier {
   /// Boş barın bilinen kilosu.
   double? get bar => (barKg ?? 0) > 0 ? barKg : null;
   Set<MovementPreference> preferences = {};
+
+  /// Özellikle geliştirmek istediği bölgeler, seçim sırasıyla (en çok [maxFocusRegions]).
+  List<FocusRegion> focus = const [];
   bool onboardingDone = false;
   bool voiceGuide = true;
 
@@ -224,6 +228,7 @@ class BodyProfile extends ChangeNotifier {
     preferences = (j['preferences'] as List? ?? [])
         .map((e) => _byName(MovementPreference.values, e as String, MovementPreference.noJumping))
         .toSet();
+    focus = [if (j['focus'] case final List l) ...{...l.map(FocusRegion.parse).nonNulls}.take(maxFocusRegions)];
     onboardingDone = j['done'] == true;
     voiceGuide = j['voice'] != false;
     skipEnds = j['skipEnds'] == true;
@@ -331,6 +336,7 @@ class BodyProfile extends ChangeNotifier {
         if (startLoads.isNotEmpty) 'trials': {for (final e in startLoads.entries) e.key: e.value.toJson()},
         if (barKg != null) 'bar': barKg,
         'preferences': preferences.map((e) => e.name).toList(),
+        if (focus.isNotEmpty) 'focus': [for (final f in focus) f.name],
         'done': onboardingDone,
         'voice': voiceGuide,
         if (skipEnds) 'skipEnds': true,
