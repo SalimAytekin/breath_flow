@@ -105,10 +105,10 @@
   "camera": "exact front view, her chest and face point straight at the camera. The wall is on the left side of the image",
   "gear": "a plain wall in the same warm-grey colour",
   "frames": [
-   "Standing tall on the leg next to the wall, the hand next to the wall resting on it at shoulder height, other hand on the hip. The outside leg is lifted with the knee pointing STRAIGHT AT THE CAMERA at hip height (strongly foreshortened thigh, the knee is in front of the hip, the shin hangs straight down, the foot is directly below the knee). The knee is NOT out to the side.",
-   "Same support, trunk and standing leg. The same bent knee is now opened fully OUT TO THE SIDE, away from the wall: the thigh is seen in full length and horizontal, pointing to the right edge of the image, shin hanging down.",
-   "Same support, trunk and standing leg. The bent leg has moved BEHIND the body: its thigh hangs down beside the standing thigh and the foot is behind, partly hidden, at knee height.",
-   "Same support, trunk and standing leg. The leg hangs close beside the standing leg, knee slightly bent, foot just off the floor, about to swing forward."
+   "The STANDING leg is always the one on the LEFT side of the image, next to the wall; it is straight, foot flat, and never changes. The MOVING leg is always the one on the RIGHT side of the image. Hand next to the wall rests on it at shoulder height, other hand on the hip, trunk tall. The moving leg is lifted with its knee pointing STRAIGHT AT THE CAMERA at hip height, directly in front of its own hip on the right side (foreshortened thigh, shin hanging straight down).",
+   "The STANDING leg is always the one on the LEFT side of the image, next to the wall; it is straight, foot flat, and never changes. The MOVING leg is always the one on the RIGHT side of the image. Same trunk and hands. The moving knee is opened fully OUT to the right edge of the image, thigh horizontal, shin hanging down.",
+   "The STANDING leg is always the one on the LEFT side of the image, next to the wall; it is straight, foot flat, and never changes. The MOVING leg is always the one on the RIGHT side of the image. Same trunk and hands. The moving thigh points down and slightly out to the right, its knee is bent and the shin and foot go BACK, away from the camera, so the foot is hidden behind the moving knee, clearly on the RIGHT side of the standing leg. The legs do not cross.",
+   "The STANDING leg is always the one on the LEFT side of the image, next to the wall; it is straight, foot flat, and never changes. The MOVING leg is always the one on the RIGHT side of the image. Same trunk and hands. The moving leg hangs almost straight beside the standing leg, on its right side, foot 10 cm off the floor. The legs do not cross."
   ]
  },
  "hamstring_stretch": {
