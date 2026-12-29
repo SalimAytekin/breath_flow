@@ -366,11 +366,11 @@ void main() {
     await t.runAsync(() => ResumeStore.instance.save(resumePoint()));
     await _open(t, const Scaffold(body: BodyTab()));
     expect(find.text('Kaldığın yerden devam et (4/6)'), findsOneWidget);
-    for (final n in ['Bölgesel', 'Tüm Vücut', 'Kondisyon', 'Esneme ve Mobilite']) {
+    for (final n in ['Bölge Bölge Çalış', 'Tüm Vücudunu Çalıştır', 'Kondisyonunu Artır', 'Esne ve Hareketlen']) {
       expect(find.descendant(of: find.byType(MakeEntries), matching: find.text(n)), findsOneWidget);
     }
     expect(find.byType(BodySearchEntry), findsNothing);
-    await t.tap(find.text('Kondisyon').first);
+    await t.tap(find.text('Kondisyonunu Artır').first);
     await t.pump();
     await t.pump(const Duration(seconds: 1));
     expect(find.text('Temponu seç'), findsOneWidget);
@@ -403,12 +403,12 @@ void main() {
   testWidgets('Body ve İlerleme aynı program listesini açar: üç hedef kartı ve kişinin yarım programı', (t) async {
     final g = _progress()..completed['dumbbell_strength'] = 3;
     await _open(t, const Scaffold(body: BodyTab()), progress: g);
-    await _go(t, 'Hedef programları');
+    await _go(t, 'Hedefine göre program seç');
     expect(find.byType(ProgramsScreen), findsOneWidget);
-    for (final n in ['Kondisyon', 'Dik ve Rahat', 'Esnek ve Hareketli', 'Dambılla Güç']) {
+    for (final n in ['Kondisyonunu Artır', 'Dik Dur, Rahatla', 'Daha Esnek Ol', 'Dambılla Güçlen']) {
       expect(find.text(n), findsWidgets, reason: n);
     }
-    for (final n in ['Halterle Temel Güç', 'Kondisyon Temeli', 'Güçlenmeye Başla']) {
+    for (final n in ['Halterle Güçlen', 'Dayanıklılığını Artır', 'Güçlenmeye Başla']) {
       expect(find.text(n), findsNothing, reason: n);
     }
     await t.tap(find.text('Orta'));
@@ -419,7 +419,7 @@ void main() {
     await t.pump();
     await t.pump(const Duration(seconds: 1));
     expect(find.byType(ProgramsScreen), findsOneWidget);
-    expect(find.text('Esnek ve Hareketli'), findsWidgets);
+    expect(find.text('Daha Esnek Ol'), findsWidgets);
   });
 
   testWidgets('Body: son kayıt ve boş seans; favoriler kütüphanede tek dokunuş', (t) async {
@@ -447,9 +447,9 @@ void main() {
   testWidgets('Bugün: haftalık planı olmayan kişi kuruluma girer; dört mola', (t) async {
     await _open(t, const Scaffold(body: TodayTab()));
     expect(find.text('Haftalık planını kur'), findsOneWidget);
-    expect(find.text('Kalça Açılımı'), findsNothing);
-    expect(find.text('Nefes Molası'), findsNothing);
-    expect(find.text('Bel ve Kalça Molası'), findsOneWidget);
+    expect(find.text('Kalçanı Esnet'), findsNothing);
+    expect(find.text('Nefes Al, Sakinleş'), findsNothing);
+    expect(find.text('Kalk ve Hareket Et'), findsOneWidget);
     await _go(t, 'Planımı kur');
     expect(find.byType(BodyOnboardingScreen), findsOneWidget);
     final f = todayFixture(TodayCase.program);

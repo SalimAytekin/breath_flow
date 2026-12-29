@@ -1,5 +1,5 @@
 P07 · Deneyimli, kas + kilo, dambıl + halter
-  plan: 16 hf · Alt vücut | Üst vücut (göğüs, sırt ve kollar) | Kondisyon + core | Tüm vücut
+  plan: 16 hf · Alt vücut | Üst vücut (göğüs, sırt ve kollar) | Kondisyon ve karın | Tüm vücut
   #1
     Alt vücut · hf 1 gün 1
     ısınma: ankle_circles(L1 1x30sn/t r5)
@@ -13,7 +13,7 @@ P07 · Deneyimli, kas + kilo, dambıl + halter
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
     süre ≈ 26.6 dk
   #3
-    Kondisyon + core · hf 1 gün 3
+    Kondisyon ve karın · hf 1 gün 3
     ısınma: cat_cow(L1 1x10tk r5), march_in_place(L1 1x40sn r5)
     ana: butt_kicks(L1 2x36sn r20), wall_plank(L1 2x24sn r20), jumping_jack(L1 2x36sn r20), bird_dog(L1 2x10tk/t r20), shadow_boxing(L1 2x48sn r20), standing_side_crunch(L1 2x12tk/t r20), dead_bug(L1 2x10tk/t r20), skater_step(L1 2x36sn r20), side_plank(L1 2x24sn/t r20), step_back_burpee(L2 2x10tk r20), ankle_circles(L1 2x36sn/t r20)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
@@ -37,7 +37,7 @@ P07 · Deneyimli, kas + kilo, dambıl + halter
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
     süre ≈ 27.7 dk
   #7
-    Kondisyon + core · hf 2 gün 3
+    Kondisyon ve karın · hf 2 gün 3
     ısınma: cat_cow(L1 1x10tk r5), march_in_place(L1 1x40sn r5)
     ana: butt_kicks(L1 2x36sn r20), wall_plank(L1 2x24sn r20), jumping_jack(L1 2x36sn r20), bird_dog(L1 2x10tk/t r20), shadow_boxing(L1 2x48sn r20), standing_side_crunch(L1 2x12tk/t r20), dead_bug(L1 2x10tk/t r20), skater_step(L1 2x36sn r20), side_plank(L1 2x24sn/t r20), step_back_burpee(L2 2x10tk r20), ankle_circles(L1 2x36sn/t r20)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
@@ -61,7 +61,7 @@ P07 · Deneyimli, kas + kilo, dambıl + halter
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 32.0 dk
   #11
-    Kondisyon + core · hf 3 gün 3
+    Kondisyon ve karın · hf 3 gün 3
     ısınma: chin_tuck(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)
     ana: fast_feet(L2 4x26sn r20), leg_raise(L2 4x13tk r20), plank_jack(L2 4x40sn r20), shoulder_tap(L2 4x13tk/t r20), jump_squat(L2 4x13tk r20), bicycle_crunch(L2 4x13tk/t r20)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
@@ -85,7 +85,7 @@ P07 · Deneyimli, kas + kilo, dambıl + halter
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 18.3 dk
   #15
-    Kondisyon + core · hf 4 gün 3 · TOPARLANMA
+    Kondisyon ve karın · hf 4 gün 3 · TOPARLANMA
     ısınma: chin_tuck(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)
     ana: fast_feet(L2 2x21sn r20), leg_raise(L2 2x11tk r20), plank_jack(L2 2x32sn r20), shoulder_tap(L2 2x11tk/t r20), jump_squat(L2 2x11tk r20), bicycle_crunch(L2 2x11tk/t r20), plank(L2 2x32sn r20), high_knees(L2 2x32sn r20)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5)

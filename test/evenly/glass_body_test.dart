@@ -75,7 +75,7 @@ void main() {
       'Hareket ara',
       'Seanslarım',
       'Kendi seansını oluştur',
-      'Antrenman programları',
+      'Bir antrenman programı seç',
       'Aktif programın',
       'Favori hareketlerin',
       'Hareket kütüphanesi',

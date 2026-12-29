@@ -202,7 +202,7 @@ void main() {
     for (final s in ['Son yaptıkların', 'Kayıtlı karışımların']) {
       expect(find.text(s), findsNothing, reason: s);
     }
-    for (final s in ['Neye ihtiyacın var?', 'Nefes', 'Sesler', 'Sesleri karıştır', 'Favorilerim', 'Uyku']) {
+    for (final s in ['Şimdi ne yapmak istersin?', 'Nefes', 'Sesler', 'Sesleri karıştır', 'Favorilerim', 'Uyku']) {
       expect(find.text(s), findsOneWidget, reason: s);
     }
     expect(find.byType(BackdropFilter), findsNothing);
@@ -338,13 +338,13 @@ void main() {
     await _pump(t, _User.regular);
     SemanticsNode orb(String name) => t.getSemantics(find.bySemanticsLabel(RegExp('^$name\\. ')));
     bool on(String name) => orb(name).flagsCollection.isSelected.toBoolOrNull() ?? false;
-    expect((on('Sakinleşmek'), on('Uykuya dalmak')), (true, false));
+    expect((on('Sakinleş'), on('Uykuya dal')), (true, false));
     expect(find.text('Şu an için öneri'), findsOneWidget);
-    await t.tap(find.text('Uykuya dalmak'));
+    await t.tap(find.text('Uykuya dal'));
     await _settle(t);
-    expect((on('Sakinleşmek'), on('Uykuya dalmak')), (false, true));
+    expect((on('Sakinleş'), on('Uykuya dal')), (false, true));
     expect(find.text('Şu an için öneri'), findsNothing);
-    expect(find.text('Uykuya dalmak'), findsNWidgets(2));
+    expect(find.text('Uykuya dal'), findsNWidgets(2));
     expect(t.widget<MindAtmosphere>(find.byType(MindAtmosphere)).scene, MindScenes.of('sleep'));
     expect(find.byType(BreathSetupScreen), findsNothing);
     s.dispose();
@@ -384,7 +384,7 @@ void main() {
       final list = find.byType(ListView).first;
       final pos = t.state<ScrollableState>(find.descendant(of: list, matching: find.byType(Scrollable)).first).position;
       // Her bölüm başlığı ve içerik çubuğun üstündeki alana getirilebilmeli.
-      for (final s in ['Neye ihtiyacın var?', 'Son yaptıkların', 'Favorilerim', 'Kayıtlı karışımların', 'Nefes', 'Sesler', 'Sesleri karıştır']) {
+      for (final s in ['Şimdi ne yapmak istersin?', 'Son yaptıkların', 'Favorilerim', 'Kayıtlı karışımların', 'Nefes', 'Sesler', 'Sesleri karıştır']) {
         await t.scrollUntilVisible(find.text(s), 120, scrollable: find.descendant(of: list, matching: find.byType(Scrollable)).first);
         await t.pump();
         final r = t.getRect(find.text(s));
@@ -443,8 +443,8 @@ void main() {
   testWidgets('başlat ışığı ekran okuyucuda düğme olarak okunur', (t) async {
     final s = t.ensureSemantics();
     await _pump(t, _User.fresh);
-    expect(find.bySemanticsLabel(RegExp(r'^Başla\. Sakinleşmek\. ')), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp(r'^Odaklanmak\. ')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'^Başla\. Sakinleş\. ')), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp(r'^Odaklan\. ')), findsOneWidget);
     s.dispose();
   });
 

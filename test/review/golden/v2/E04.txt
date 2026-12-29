@@ -1,13 +1,13 @@
 E04 · Yalnızca bant, duruş + kas, 20 dk × 3
-  plan: 12 hf · kademe c2 · Sırt ve kürek kemiği | Boyun, göğüs kafesi ve core | Tüm vücut (bacak, göğüs ve sırt)
+  plan: 12 hf · kademe c2 · Sırtını güçlendir | Boynunu, üst sırtını ve karnını çalıştır | Tüm vücut (bacak, göğüs ve sırt)
   #1
-    Sırt ve kürek kemiği · hf 1 gün 1
+    Sırtını güçlendir · hf 1 gün 1
     ısınma: chin_tuck(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)
     ana: band_row(L1 2x16tk r45 primary), standing_hip_extension(L1 2x13tk/t r45 primary), band_pull_apart(L1 2x16tk r45 secondary), sumo_squat(L1 2x16tk r45 secondary), side_plank(L1 2x20sn/t r30 core)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 19.1 dk
   #2
-    Boyun, göğüs kafesi ve core · hf 1 gün 2
+    Boynunu, üst sırtını ve karnını çalıştır · hf 1 gün 2
     ısınma: arm_circles(L1 1x30sn r5), step_jack(L1 1x40sn r5)
     ana: band_pull_apart(L1 2x18tk r45 primary), wall_angel(L1 3x13tk r45 secondary), sumo_squat(L1 2x18tk r45 secondary), dead_bug(L1 2x10tk/t r30 core), chin_tuck(L1 1x10tk r10 mobility)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
@@ -19,13 +19,13 @@ E04 · Yalnızca bant, duruş + kas, 20 dk × 3
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 17.2 dk
   #4
-    Sırt ve kürek kemiği · hf 2 gün 1
+    Sırtını güçlendir · hf 2 gün 1
     ısınma: chin_tuck(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)
     ana: band_row(L1 2x16tk r45 primary), standing_hip_extension(L1 2x13tk/t r45 primary), band_pull_apart(L1 2x16tk r45 secondary), sumo_squat(L1 2x18tk r45 secondary), side_plank(L1 2x30sn/t r30 core)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 19.9 dk
   #5
-    Boyun, göğüs kafesi ve core · hf 2 gün 2
+    Boynunu, üst sırtını ve karnını çalıştır · hf 2 gün 2
     ısınma: arm_circles(L1 1x30sn r5), step_jack(L1 1x40sn r5)
     ana: band_pull_apart(L1 2x18tk r45 primary), wall_angel(L1 3x13tk r45 secondary), sumo_squat(L1 2x19tk r45 secondary), dead_bug(L1 2x12tk/t r30 core), chin_tuck(L1 1x10tk r10 mobility)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
@@ -37,13 +37,13 @@ E04 · Yalnızca bant, duruş + kas, 20 dk × 3
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 17.5 dk
   #7
-    Sırt ve kürek kemiği · hf 3 gün 1
+    Sırtını güçlendir · hf 3 gün 1
     ısınma: neck_rotation(L1 1x6tk/t r5)
     ana: band_row(L1 2x20tk r45 primary), standing_hip_extension(L1 2x16tk/t r45 primary), band_pull_apart(L1 2x19tk r45 secondary), sumo_squat(L1 2x19tk r45 secondary)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
     süre ≈ 17.4 dk
   #8
-    Boyun, göğüs kafesi ve core · hf 3 gün 2
+    Boynunu, üst sırtını ve karnını çalıştır · hf 3 gün 2
     ısınma: open_book(L1 1x8tk/t r5), step_jack(L1 1x40sn r5)
     ana: band_pull_apart(L1 3x17tk r45 primary), wall_angel(L1 2x13tk r45 secondary), tempo_squat(L2 2x8tk r45 secondary), wall_plank(L1 2x20sn r30 core), chin_tuck(L1 1x10tk r10 mobility)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
@@ -55,13 +55,13 @@ E04 · Yalnızca bant, duruş + kas, 20 dk × 3
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
     süre ≈ 20.1 dk
   #10
-    Sırt ve kürek kemiği · hf 4 gün 1
+    Sırtını güçlendir · hf 4 gün 1
     ısınma: neck_rotation(L1 1x6tk/t r5)
     ana: band_row(L1 2x20tk r45 primary), standing_hip_extension(L1 2x16tk/t r45 primary), band_pull_apart(L1 2x19tk r45 secondary), tempo_squat(L2 2x8tk r45 secondary), standing_bird_dog(L1 2x8tk/t r30 core)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
     süre ≈ 20.4 dk
   #11
-    Boyun, göğüs kafesi ve core · hf 4 gün 2
+    Boynunu, üst sırtını ve karnını çalıştır · hf 4 gün 2
     ısınma: open_book(L1 1x8tk/t r5), step_jack(L1 1x40sn r5)
     ana: ytw_raise(L2 3x4tk r45 primary), wall_angel(L1 2x13tk r45 secondary), tempo_squat(L2 2x10tk r45 secondary), wall_plank(L1 2x25sn r30 core), chin_tuck(L1 1x10tk r10 mobility)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)

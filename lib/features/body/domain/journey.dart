@@ -216,17 +216,17 @@ class JourneyPlanner {
 
 /// Gün odaklarının ekrandaki adları.
 const dayFocusNames = <DayFocus, LText>{
-  DayFocus.lowerCore: LText({'tr': 'Alt vücut + core', 'en': 'Lower body + core', 'de': 'Beine + Rumpf', 'es': 'Tren inferior + core'}),
+  DayFocus.lowerCore: LText({'tr': 'Alt vücut ve karın', 'en': 'Lower body + core', 'de': 'Beine + Rumpf', 'es': 'Tren inferior + core'}),
   DayFocus.lower: LText({'tr': 'Alt vücut', 'en': 'Lower body', 'de': 'Unterkörper', 'es': 'Tren inferior'}),
   DayFocus.upper: LText({'tr': 'Üst vücut (göğüs, sırt ve kollar)', 'en': 'Upper body (chest, back and arms)', 'de': 'Oberkörper (Brust, Rücken und Arme)', 'es': 'Tren superior (pecho, espalda y brazos)'}),
   DayFocus.fullA: LText({'tr': 'Tüm vücut', 'en': 'Full body', 'de': 'Ganzer Körper', 'es': 'Cuerpo entero'}),
   DayFocus.fullB: LText({'tr': 'Tüm vücut (2. gün)', 'en': 'Full body (day 2)', 'de': 'Ganzer Körper (Tag 2)', 'es': 'Cuerpo entero (día 2)'}),
-  DayFocus.fullConditioning: LText({'tr': 'Tüm vücut + kondisyon', 'en': 'Full body + conditioning', 'de': 'Ganzer Körper + Kondition', 'es': 'Cuerpo entero + resistencia'}),
-  DayFocus.conditioningCore: LText({'tr': 'Kondisyon + core', 'en': 'Conditioning + core', 'de': 'Kondition + Rumpf', 'es': 'Resistencia + core'}),
-  DayFocus.activeRecovery: LText({'tr': 'Aktif toparlanma', 'en': 'Active recovery', 'de': 'Aktive Erholung', 'es': 'Recuperación activa'}),
-  DayFocus.postureBack: LText({'tr': 'Sırt ve kürek kemiği', 'en': 'Back and shoulder blades', 'de': 'Rücken und Schulterblätter', 'es': 'Espalda y escápulas'}),
+  DayFocus.fullConditioning: LText({'tr': 'Tüm vücut ve kondisyon', 'en': 'Full body + conditioning', 'de': 'Ganzer Körper + Kondition', 'es': 'Cuerpo entero + resistencia'}),
+  DayFocus.conditioningCore: LText({'tr': 'Kondisyon ve karın', 'en': 'Conditioning + core', 'de': 'Kondition + Rumpf', 'es': 'Resistencia + core'}),
+  DayFocus.activeRecovery: LText({'tr': 'Hafif hareket et', 'en': 'Active recovery', 'de': 'Aktive Erholung', 'es': 'Recuperación activa'}),
+  DayFocus.postureBack: LText({'tr': 'Sırtını güçlendir', 'en': 'Back and shoulder blades', 'de': 'Rücken und Schulterblätter', 'es': 'Espalda y escápulas'}),
   DayFocus.postureNeck: LText({'tr': 'Boyun ve omuz', 'en': 'Neck and shoulders', 'de': 'Nacken und Schultern', 'es': 'Cuello y hombros'}),
-  DayFocus.coreHips: LText({'tr': 'Core ve kalça', 'en': 'Core and hips', 'de': 'Rumpf und Hüfte', 'es': 'Core y cadera'}),
-  DayFocus.mobilityFlow: LText({'tr': 'Hareketlilik akışı', 'en': 'Mobility flow', 'de': 'Mobilitäts-Flow', 'es': 'Flujo de movilidad'}),
-  DayFocus.balanceLegs: LText({'tr': 'Denge ve bacaklar', 'en': 'Balance and legs', 'de': 'Gleichgewicht und Beine', 'es': 'Equilibrio y piernas'}),
+  DayFocus.coreHips: LText({'tr': 'Karın ve kalça', 'en': 'Core and hips', 'de': 'Rumpf und Hüfte', 'es': 'Core y cadera'}),
+  DayFocus.mobilityFlow: LText({'tr': 'Esne ve hareketlen', 'en': 'Mobility flow', 'de': 'Mobilitäts-Flow', 'es': 'Flujo de movilidad'}),
+  DayFocus.balanceLegs: LText({'tr': 'Dengeni ve bacaklarını çalıştır', 'en': 'Balance and legs', 'de': 'Gleichgewicht und Beine', 'es': 'Equilibrio y piernas'}),
 };
