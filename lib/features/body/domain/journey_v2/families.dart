@@ -6,6 +6,7 @@
 library;
 
 import '../body_models.dart';
+import '../body_regions.dart';
 import '../session_builder.dart';
 import 'capacity.dart';
 
@@ -89,7 +90,7 @@ class Eligibility {
   /// Güvenlik ve tercih açısından uygun mu (seviye tavanı ayrı).
   bool safe(Exercise e) {
     if (e.manualOnly || e.isBreathing) return false;
-    if (SessionBuilder.conflicts(e, ctx)) return false;
+    if (SessionBuilder.conflicts(e, ctx) || hasRealTool(e, ctx.equipment)) return false;
     if (e.highImpact && noImpact) return false;
     if (!_suitable(e.knee, _knee, recentKneeDiscomfort)) return false;
     if (!_suitable(e.back, _back, recentBackDiscomfort)) return false;

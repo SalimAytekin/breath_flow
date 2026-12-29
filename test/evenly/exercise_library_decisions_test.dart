@@ -334,6 +334,11 @@ void main() {
         'dumbbell_calf_raise',
         'standing_bird_dog',
         'hip_circles',
+        // Aleti olmayanlar için (29 Aralık 2026).
+        'towel_biceps_curl',
+        'backpack_curl',
+        'bottle_lateral_raise',
+        'backpack_press',
       });
       for (final e in with_) {
         expect(e.requires.values.keys.toSet(), {'tr', 'en', 'de', 'es'}, reason: e.id);

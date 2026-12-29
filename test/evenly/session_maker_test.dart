@@ -411,7 +411,7 @@ void main() {
       final free = maker(q.copyWith(plain: true), newcomer), towel = maker(q.copyWith(towel: true), newcomer);
       expect(free.poolOf(BodyRegion.back).where((e) => towelMoves.contains(e.id)), isEmpty);
       expect(free.poolOf(BodyRegion.back).map((e) => e.id), contains('prone_elbow_row'));
-      expect(towel.poolOf(BodyRegion.back).map((e) => e.id), containsAll(towelMoves));
+      expect(towel.poolOf(BodyRegion.back).map((e) => e.id), containsAll(const {'seated_towel_row', 'towel_pull_apart'}));
       expect(maker(q.copyWith(towel: true, supports: const {HomeSupport.lean}), newcomer).poolOf(BodyRegion.back).where((e) => towelMoves.contains(e.id)), isEmpty);
     });
 

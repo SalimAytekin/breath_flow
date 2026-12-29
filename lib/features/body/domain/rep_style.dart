@@ -4,6 +4,7 @@
 library;
 
 import 'body_models.dart';
+import 'body_regions.dart';
 
 /// Yavaşlayan faz: vücut iner, ağırlık/kol/bacak iner ya da bant bırakılır.
 enum SlowPhase { down, lower, release }
@@ -28,7 +29,7 @@ SlowPhase slowPhaseOf(Exercise e) {
   if (!_bodyPatterns.contains(e.pattern)) return e.family == 'calf_raise' ? SlowPhase.down : SlowPhase.lower;
   // Yatarak ya da ayakta itişte inen ağırlıktır.
   final press = e.pattern == MovementPattern.pushH || e.pattern == MovementPattern.pushV;
-  return press && e.equipment.any(const {Equipment.dumbbell, Equipment.barbell}.contains) ? SlowPhase.lower : SlowPhase.down;
+  return press && (e.equipment.any(const {Equipment.dumbbell, Equipment.barbell}.contains) || homeLoadMoves.contains(e.id)) ? SlowPhase.lower : SlowPhase.down;
 }
 
 PausePoint pausePointOf(Exercise e) {

@@ -1,17 +1,25 @@
-// Yeni üç hareket: Dar Tutuş Şınav, Hamstring Walkout, Side Plank. Kütüphanede
-// yazılı; görselleri gelene kadar kimseye gösterilmez, onayları bekler.
+// Görseli beklenen hareketler: Dar Tutuş Şınav, Hamstring Walkout, Side Plank ve aleti olmayanlar
+// için yazılan altı hareket. Kütüphanede yazılı; görselleri gelene kadar kimseye gösterilmez.
 import 'dart:convert';
 import 'dart:io';
 
 import 'package:breathe_flow/features/body/data/body_content.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
+import 'package:breathe_flow/features/body/domain/body_regions.dart';
+import 'package:breathe_flow/features/body/domain/journey_v2/engine.dart';
+import 'package:breathe_flow/features/body/domain/journey_v2/v2_engine.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/volume.dart';
 import 'package:breathe_flow/features/body/domain/library_search.dart';
+import 'package:breathe_flow/features/body/domain/rep_style.dart';
+import 'package:breathe_flow/features/body/domain/session_builder.dart';
+import 'package:breathe_flow/features/body/ui/make_session_data.dart';
 import 'package:breathe_flow/features/coach/application/coach_support.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  const ids = ['close_grip_push_up', 'hamstring_walkout', 'side_plank_straight'];
+  const three = ['close_grip_push_up', 'hamstring_walkout', 'side_plank_straight'];
+  const six = ['towel_biceps_curl', 'backpack_curl', 'chair_pike_push_up', 'bottle_lateral_raise', 'backpack_press', 'single_leg_calf_raise'];
+  const ids = [...three, ...six];
   final source = File('assets/content/body/exercises.json').readAsStringSync();
   final raw = {for (final j in (jsonDecode(source) as List).cast<Map<String, dynamic>>()) j['id'] as String: j};
   final content = () {
@@ -69,6 +77,85 @@ void main() {
     expect(ex(ids[2]).dosage.type, DosageType.time);
   });
 
+  test('altı ekipmansız hareket: seviye, başlangıç, aralık, çalıştırdığı kas', () {
+    (int, int, List<int>, bool, List<String>) card(String id) {
+      final e = ex(id);
+      return (e.level, e.dosage.amount, (raw[id]!['dosage']['range'] as List).cast<int>(), e.dosage.perSide, e.primaryMuscles);
+    }
+
+    final want = {
+      'towel_biceps_curl': (1, 10, [8, 12], false, ['biceps']),
+      'backpack_curl': (1, 12, [8, 15], false, ['biceps']),
+      'chair_pike_push_up': (2, 8, [6, 12], false, ['front_delts']),
+      'bottle_lateral_raise': (1, 15, [12, 20], false, ['side_delts']),
+      'backpack_press': (2, 10, [8, 15], false, ['front_delts']),
+      'single_leg_calf_raise': (2, 10, [8, 15], true, ['calves']),
+    };
+    expect(want.keys, six);
+    want.forEach((id, w) {
+      final c = card(id);
+      expect((c.$1, c.$2, c.$4), (w.$1, w.$2, w.$4), reason: id);
+      expect(c.$3, w.$3, reason: id);
+      expect(c.$5, w.$5, reason: id);
+    });
+  });
+
+  test('evdeki eşya hareketin yanında yazar; alet sayılmaz, vücut ağırlığı seçimine de girmez', () {
+    for (final id in homeLoadMoves) {
+      expect(ex(id).requires.isEmpty, isFalse, reason: id);
+      expect(ex(id).equipment, [Equipment.none], reason: id);
+      expect(SupportRules.known(ex(id)), isTrue, reason: id);
+    }
+    expect(SupportRules.supportOf(ex('towel_biceps_curl')), HomeSupport.towel);
+    expect(towelMoves, contains('towel_biceps_curl'));
+    // Baş üstüne itişte yavaş inen gövde değil çantadır.
+    expect(slowPhaseOf(ex('backpack_press')), SlowPhase.lower);
+    expect(slowPhaseOf(ex('chair_pike_push_up')), SlowPhase.down);
+  });
+
+  group('görselleri gelince', () {
+    final opened = {
+      for (final j in raw.values) j['id'] as String: Exercise.fromJson(six.contains(j['id']) ? ({...j}..remove('hidden')) : j),
+    };
+    final engine = V2JourneyEngine(opened), start = DateTime(2026, 1, 5);
+    List<JourneySession> weeks(Set<Equipment> gear, int days, Experience e) {
+      final u = JourneyUser(goals: const [Goal.buildMuscle], experience: e, activeDays: e == Experience.regular ? 3 : 0, minutes: 45, daysPerWeek: days, equipment: gear);
+      return [
+        for (var w = 0; w < 8; w++)
+          for (var i = 0; i < days; i++) engine.session(u, JourneyHistory(startedAt: start), w * days + i, now: start.add(Duration(days: w * 7 + i * 2))),
+      ];
+    }
+
+    Set<String> used(List<JourneySession> s) => {for (final x in s) for (final i in x.built.items) i.exercise.id};
+
+    test('aleti olmayanın omzu haftada en az 8, sporcunun pazısı en az 6 set çalışır', () {
+      double sets(List<JourneySession> s, String g) => volumeOf([
+            for (final x in s)
+              for (final i in x.built.items)
+                if (i.block == BlockKind.main) (i.exercise, i.sets, x.infoFor(i.exercise.id)?.role ?? '')
+          ])[g]! / 8;
+      expect(sets(weeks({Equipment.none}, 3, Experience.newcomer), 'shoulders'), greaterThanOrEqualTo(8));
+      expect(sets(weeks({Equipment.none}, 4, Experience.regular), 'biceps'), greaterThanOrEqualTo(6));
+    });
+
+    test('sırt çantası ve şişe seansın gerekenlerinde bir kez yazar', () {
+      final lists = [
+        for (final (d, e) in [(3, Experience.newcomer), (4, Experience.regular)])
+          for (final x in weeks({Equipment.none}, d, e)) homeLoadsOf(x.built, 'tr'),
+      ];
+      expect({for (final n in lists) ...n}, {'içi dolu bir sırt çantası', 'iki dolu su şişesi'});
+      expect(lists.every((n) => n.toSet().length == n.length), isTrue);
+      expect(lists.any((n) => n.length == 2), isTrue, reason: 'pazı ve omuz aynı gün: ikisi de yazılır');
+    });
+
+    test('dambılı olana çanta, şişe, havlu ya da sandalyede pike verilmez', () {
+      const stand = {'towel_biceps_curl', 'backpack_curl', 'bottle_lateral_raise', 'backpack_press', 'chair_pike_push_up'};
+      for (final (d, e) in [(3, Experience.newcomer), (4, Experience.regular)]) {
+        expect(used(weeks({Equipment.none, Equipment.chair, Equipment.dumbbell}, d, e)).intersection(stand), isEmpty);
+      }
+    });
+  });
+
   test('Side Plank yana eğilmeye direnç; karın çalışması olarak sayılır', () {
     expect(ex('side_plank_straight').pattern, MovementPattern.coreAntiLat);
     expect(setShare(ex('side_plank_straight'))['core'], 1);
@@ -82,8 +169,8 @@ void main() {
     final open = {for (final e in content.exerciseList) e.id};
     for (final id in ids) {
       final e = ex(id);
-      expect(open, containsAll([e.easier, ...e.adaptations.values]), reason: id);
-      expect(ex(e.easier!).level, lessThanOrEqualTo(e.level), reason: id);
+      expect(open, containsAll([if (e.easier != null) e.easier, ...e.adaptations.values]), reason: id);
+      if (e.easier case final easier?) expect(ex(easier).level, lessThanOrEqualTo(e.level), reason: id);
       final known = {for (final x in content.exerciseList) ...x.primaryMuscles, for (final x in content.exerciseList) ...x.secondaryMuscles};
       expect(known, containsAll([...e.primaryMuscles, ...e.secondaryMuscles]), reason: id);
       expect(content.exerciseList.map((x) => x.family), contains(e.family), reason: id);

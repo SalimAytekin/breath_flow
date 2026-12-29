@@ -138,4 +138,10 @@ const exerciseAliases = <String, List<String>>{
   'close_grip_push_up': ['Dar tutuş şınav', 'Close-Grip Push-Up', 'dar şınav', 'triceps şınavı'],
   'hamstring_walkout': ['Hamstring Walkout', 'köprüde topuk yürüyüşü', 'arka bacak yürüyüşü'],
   'side_plank_straight': ['Side Plank', 'düz bacak yan plank', 'yan plank'],
+  'towel_biceps_curl': ['Havluyla kol bükme', 'Towel Curl', 'havluyla biceps', 'havlu curl'],
+  'backpack_curl': ['Sırt çantasıyla kol bükme', 'Backpack Curl', 'çantayla biceps'],
+  'chair_pike_push_up': ['Sandalyede Pike', 'eller yüksekte pike şınavı', 'omuz şınavı', 'Elevated Pike Push-Up'],
+  'bottle_lateral_raise': ['Su şişesiyle yana açış', 'Lateral Raise', 'yana kol açma'],
+  'backpack_press': ['Sırt çantasını baş üstüne itme', 'Backpack Press', 'çantayla omuz presi', 'Overhead Press'],
+  'single_leg_calf_raise': ['Tek ayakta topuk kaldırma', 'Single-Leg Calf Raise', 'tek bacak calf raise', 'baldır'],
 };
