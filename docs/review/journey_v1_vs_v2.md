@@ -9,7 +9,7 @@
 | Tek değişken duyarlılığı (17) | 8/17 | 16/17 |
 | Hedef ayrışması: kilo/kas/kondisyon en yüksek Jaccard | 1.00 | 0.73 |
 | Geri bildirim monotonluğu ihlali (23 profil) | 0 | 0 |
-| Dolgu oranı (odak dışı yardımcı/mobilite) | %3.1 (264/8565) | %4.0 (277/6900) |
+| Dolgu oranı (odak dışı yardımcı/mobilite) | %3.1 (264/8565) | %4.1 (280/6892) |
 | Aynı aileden iki hareket içeren seans | 0/1380 | 0/1380 |
 | Yüklü hareket içeren kuvvet seansı (ilk 2 hf) | P02 6/6, P07 6/6, P11 2/6, P13 6/6, P17 6/6, P20 0/4, P23 6/6, E01 2/6, E02 6/6, E06 6/6 | P02 8/8, P07 8/8, P11 6/6, P13 8/8, P17 6/8, P20 0/4, P23 6/6, E01 6/6, E02 8/8, E06 8/8 |
 | Süre aşımı (> seçilen dk + 30 sn) | 185/1380 | 0/1380 |
@@ -20,8 +20,8 @@
 | S2: 2 kolay seansla ilerleyen profil | 0 | 0 |
 | S3 hep zor: "uygun" diyenden çok basamak çıkan (23 profil) | 0 | 0 |
 | S3 hep zor: toplam basamak ilerlemesi | 437 | 88 |
-| S1: toplam basamak ilerlemesi (23 profil) | 437 | 199 |
-| S4 aradan sonraki ilk seans hacmi (arasız aynı seansa göre) | 10 gün → 72%, 20 gün → 75%, 35 gün → 77% | 10 gün → 73%, 20 gün → 68%, 35 gün → 59% |
+| S1: toplam basamak ilerlemesi (23 profil) | 437 | 204 |
+| S4 aradan sonraki ilk seans hacmi (arasız aynı seansa göre) | 10 gün → 72%, 20 gün → 75%, 35 gün → 77% | 10 gün → 73%, 20 gün → 68%, 35 gün → 58% |
 | Düşük kapasite (yeni + 0 gün) profillerde planlı toparlanma seansı | 103 | 0 |
 | Düşük kapasite profillerde uyarlanabilir (zorluğa tepki) toparlanma seansı | 0 | 0 |
 | Toparlanma seansı süresi / seçilen süre (en düşük) | %50 | — |
@@ -104,7 +104,7 @@
 - Karşılaştırma "posture: newcomer → regular": Jaccard 0.31, hacim farkı %15, yapı aynı → FARKLI
 - Programı değiştirmeyen girdiler: ekipman none → mat
 - Hacim P01 (çalışma seti/hf) · 2. hf: chest 6 back 6 shoulders 3 biceps 2 triceps 3 quads 6 hamstrings 3 glutes 12 calves 0 core 6 · 6. hf: chest 7 back 7 shoulders 3.5 biceps 2 triceps 3.5 quads 7 hamstrings 3.5 glutes 14 calves 0 core 6
-- Hacim P02 (kas) (çalışma seti/hf) · 2. hf: chest 8 back 10 shoulders 14 biceps 7 triceps 11.5 quads 10 hamstrings 9 glutes 26 calves 6 core 14 · 6. hf: chest 10 back 12 shoulders 13 biceps 8.5 triceps 13.5 quads 11 hamstrings 11 glutes 25 calves 8 core 12
+- Hacim P02 (kas) (çalışma seti/hf) · 2. hf: chest 8 back 10 shoulders 15 biceps 6 triceps 12 quads 11 hamstrings 9 glutes 25 calves 6 core 14 · 6. hf: chest 10 back 12 shoulders 13 biceps 8.5 triceps 13.5 quads 11 hamstrings 11 glutes 29 calves 7 core 15
 - Hacim P03 (çalışma seti/hf) · 2. hf: chest 0 back 6 shoulders 0 biceps 1 triceps 0 quads 2 hamstrings 0 glutes 2 calves 0 core 0 · 6. hf: chest 0 back 6 shoulders 0 biceps 1 triceps 0 quads 3 hamstrings 0 glutes 3 calves 0 core 0
 - Hacim P04 (çalışma seti/hf) · 2. hf: chest 8 back 7 shoulders 4 biceps 2.5 triceps 4 quads 9 hamstrings 3.5 glutes 16 calves 0 core 10 · 6. hf: chest 9 back 8 shoulders 4.5 biceps 2.5 triceps 4.5 quads 9 hamstrings 4 glutes 19 calves 0 core 10
 - Hacim P05 (çalışma seti/hf) · 2. hf: chest 0 back 6 shoulders 0 biceps 1 triceps 0 quads 0 hamstrings 1 glutes 2 calves 0 core 0 · 6. hf: chest 0 back 6 shoulders 0 biceps 1 triceps 0 quads 0 hamstrings 0 glutes 0 calves 0 core 2
@@ -122,12 +122,12 @@
 - Hacim P17 (kas) (çalışma seti/hf) · 2. hf: chest 11 back 8 shoulders 5.5 biceps 0 triceps 5.5 quads 10 hamstrings 3 glutes 18 calves 0 core 8 · 6. hf: chest 13 back 10 shoulders 6.5 biceps 3 triceps 6.5 quads 12 hamstrings 4 glutes 20 calves 0 core 8
 - Hacim P18 (çalışma seti/hf) · 2. hf: chest 2 back 6 shoulders 1 biceps 0 triceps 1 quads 2 hamstrings 2 glutes 8 calves 0 core 2 · 6. hf: chest 2 back 6 shoulders 1 biceps 0 triceps 1 quads 2 hamstrings 2 glutes 8 calves 0 core 2
 - Hacim P19 (çalışma seti/hf) · 2. hf: chest 4 back 2 shoulders 2 biceps 1 triceps 2 quads 6 hamstrings 0 glutes 8 calves 0 core 4 · 6. hf: chest 4 back 2 shoulders 2 biceps 1 triceps 2 quads 6 hamstrings 0 glutes 6 calves 0 core 4
-- Hacim P20 (kas) (çalışma seti/hf) · 2. hf: chest 8 back 9 shoulders 4 biceps 3.5 triceps 4 quads 8 hamstrings 10 glutes 20 calves 0 core 6 · 6. hf: chest 6 back 10 shoulders 3 biceps 4 triceps 3 quads 9 hamstrings 2.5 glutes 20 calves 0 core 8
+- Hacim P20 (kas) (çalışma seti/hf) · 2. hf: chest 8 back 8 shoulders 4 biceps 4 triceps 4 quads 8 hamstrings 10 glutes 22 calves 0 core 6 · 6. hf: chest 6 back 10 shoulders 3 biceps 4 triceps 3 quads 9 hamstrings 2.5 glutes 20 calves 0 core 8
 - Hacim P21 (kas) (çalışma seti/hf) · 2. hf: chest 6 back 2 shoulders 3 biceps 1 triceps 3 quads 8 hamstrings 3 glutes 14 calves 0 core 2 · 6. hf: chest 8 back 2 shoulders 4 biceps 1 triceps 4 quads 8 hamstrings 3 glutes 14 calves 0 core 2
 - Hacim P22 (kas) (çalışma seti/hf) · 2. hf: chest 3 back 2 shoulders 1.5 biceps 0 triceps 1.5 quads 4 hamstrings 0 glutes 4 calves 0 core 0 · 6. hf: chest 2 back 2 shoulders 1 biceps 0 triceps 1 quads 4 hamstrings 0 glutes 4 calves 0 core 2
 - Hacim P23 (çalışma seti/hf) · 2. hf: chest 9 back 12 shoulders 4.5 biceps 4.5 triceps 4.5 quads 12 hamstrings 3 glutes 18 calves 2 core 10 · 6. hf: chest 12 back 14 shoulders 6 biceps 4 triceps 6 quads 15 hamstrings 4 glutes 23 calves 2 core 12
 - Hacim E01 (kas) (çalışma seti/hf) · 2. hf: chest 6 back 6 shoulders 3 biceps 3 triceps 3 quads 6 hamstrings 3 glutes 12 calves 4 core 6 · 6. hf: chest 9 back 9 shoulders 4.5 biceps 4.5 triceps 4.5 quads 6 hamstrings 2 glutes 8 calves 3 core 6
-- Hacim E02 (kas) (çalışma seti/hf) · 2. hf: chest 8 back 8 shoulders 10 biceps 6 triceps 10 quads 11 hamstrings 3 glutes 22 calves 6 core 15 · 6. hf: chest 10 back 12 shoulders 16 biceps 8.5 triceps 13.5 quads 11 hamstrings 11.5 glutes 26 calves 8 core 12
+- Hacim E02 (kas) (çalışma seti/hf) · 2. hf: chest 8 back 8 shoulders 10 biceps 6 triceps 10 quads 11 hamstrings 3 glutes 22 calves 6 core 16 · 6. hf: chest 10 back 12 shoulders 13 biceps 8.5 triceps 10.5 quads 12 hamstrings 12 glutes 30 calves 7 core 12
 - Hacim E03 (kas) (çalışma seti/hf) · 2. hf: chest 4 back 2 shoulders 2 biceps 1 triceps 2 quads 4 hamstrings 1 glutes 6 calves 0 core 0 · 6. hf: chest 4 back 2 shoulders 2 biceps 1 triceps 2 quads 4 hamstrings 1 glutes 6 calves 0 core 0
 - Hacim E04 (kas) (çalışma seti/hf) · 2. hf: chest 2 back 8 shoulders 1 biceps 2 triceps 1 quads 6 hamstrings 2 glutes 10 calves 0 core 4 · 6. hf: chest 2 back 10 shoulders 1 biceps 2.5 triceps 1 quads 7 hamstrings 2 glutes 11 calves 0 core 6
 - Hacim E05 (çalışma seti/hf) · 2. hf: chest 6 back 6 shoulders 3 biceps 0 triceps 3 quads 6 hamstrings 3 glutes 16 calves 0 core 10 · 6. hf: chest 7 back 6 shoulders 3.5 biceps 0 triceps 3.5 quads 7 hamstrings 3 glutes 17 calves 0 core 8

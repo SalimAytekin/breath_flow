@@ -122,6 +122,9 @@ class V2JourneyEngine implements JourneyEngine {
   /// Onboarding / plan düzenlemedeki en uzun seans süresi (dk).
   static const maxProfileMinutes = 45;
 
+  /// Haftanın diğer günleri en çok bu uzunlukta tahmin edilir (kas hedefi).
+  static const estimateMinutes = 30;
+
   @override
   JourneyOverview overview(JourneyUser u) {
     final cap = Capacity.of(u.experience, u.activeDays);
@@ -248,15 +251,20 @@ class V2JourneyEngine implements JourneyEngine {
             if (x.value == 1) x.key
       };
 
+  bool _shortEstimate(JourneyUser u) => u.primary == Goal.buildMuscle && u.minutes > estimateMinutes;
+
   /// Haftanın diğer günlerinin yapı tahmini (dengesiz): grup → çalışma seti ve grup →
   /// o grubu birincil çalıştıran gün sayısı.
-  (Map<String, double>, Map<String, int>) _weekEstimate(JourneyUser u, JourneyHistory h, int index, int perWeek, DateTime at) {
+  (Map<String, double>, Map<String, int>) _weekEstimate(JourneyUser u, JourneyHistory h, int index, int perWeek, DateTime at, {bool whole = false}) {
     final vol = <String, double>{};
     final serve = <String, int>{};
     final base = index - index % perWeek;
+    // Uzun seansın dolgu hareketleri diğer günlerde haftalık sınıra takılır ve yapılmaz; tahminde
+    // sayılırsa bugünün setleri boşuna kesilir (K-60: 45 dakika 30 dakikadan az kas işi vermesin).
+    final est = !whole && _shortEstimate(u) ? const Readiness(minutes: estimateMinutes) : Readiness.normal;
     for (var i = base; i < base + perWeek; i++) {
       if (i == index) continue;
-      final s = _build(u, h, i, now: at, balance: false);
+      final s = _build(u, h, i, today: est, now: at, balance: false);
       final items = [for (final it in s.built.block(BlockKind.main)) (it.exercise, it.sets, s.infoFor(it.exercise.id)?.role ?? '')];
       volumeOf(items).forEach((g, x) => vol[g] = (vol[g] ?? 0) + x);
       final prim = <String>{
@@ -1209,7 +1217,9 @@ class V2JourneyEngine implements JourneyEngine {
       final tv = todayVol();
       final weekGroups = {for (var d = 0; d < perWeek; d++) ...dayGroups(dayTypeAt(tpl, week, d))};
       // Diğer günler de payını ekleyecek: bugünün eklemesi o günler için de varsayılır.
-      double projected(String g) => (others[g] ?? 0) + (tv[g] ?? 0) + math.max(0, (tv[g] ?? 0) - (today0[g] ?? 0)) * (serve[g] ?? 0);
+      // Not için günlerin tamamı sayılır: kısa tahmin eksik gösterir.
+      final rest = _shortEstimate(u) ? _weekEstimate(u, h, index, perWeek, at, whole: true).$1 : others;
+      double projected(String g) => (rest[g] ?? 0) + (tv[g] ?? 0) + math.max(0, (tv[g] ?? 0) - (today0[g] ?? 0)) * (serve[g] ?? 0);
       final low = [for (final g in volumeGroups) if (majorGroups.contains(g) && weekGroups.contains(g) && math.max(projected(g), real(g) + (tv[g] ?? 0)) < tg(g).min * 0.75) g];
       // Kullanıcının yapabileceği bir şey yoksa not gösterilmez: profildeki süre
       // zaten en uzun seçenekteyse yalnız gün eklemesi önerilir; gün de en
