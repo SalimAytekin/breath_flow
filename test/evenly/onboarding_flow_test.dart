@@ -23,7 +23,7 @@ bool _enabledIn(WidgetTester t) => t.widget<EvButton>(find.byType(EvButton, skip
 
 void main() {
   setUpAll(uxSetUpAll);
-  // Dambıl penceresi seçimi hemen kaydeder; önceki testin profili okunmasın.
+  // Önceki testin kaydettiği profil okunmasın.
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
   for (final size in const [Size(320, 640), Size(412, 915)]) {
@@ -93,9 +93,8 @@ void main() {
     expect(got, ScreeningResult.clear);
   });
 
-  testWidgets('dambıl seçilip kilo girilmeden geçilmez: kilolar sorulur, "sonra" da bir cevaptır', (t) async {
-    final profile = BodyProfile();
-    await pumpOnboarding(t, profile: profile, progress: BodyProgress(persist: false));
+  testWidgets('evdeki ağırlık yalnız dambıl seçilince sorulur, sonra vücut bilgileri gelir; sağlık adımı yoktur', (t) async {
+    await pumpOnboarding(t, profile: BodyProfile(), progress: BodyProgress(persist: false));
     await nextOnb(t);
     await pickOnb(t, 'ev.goal.buildMuscle');
     await nextOnb(t);
@@ -103,21 +102,20 @@ void main() {
     await pickOnb(t, 'ev.onb.active1');
     await nextOnb(t);
     await nextOnb(t);
-    await pickOnb(t, 'ev.eq.dumbbell');
+    // Dambılsız: doğrudan vücut bilgileri.
     await nextOnb(t);
-    expect(find.text('ev.load.ownSkip'.tr()), findsOneWidget);
-    // Pencere seçimsiz kapanırsa adım değişmez.
-    await t.tapAt(const Offset(200, 5));
+    expect(find.text('ev.onb.bodyTitle'.tr()), findsOneWidget);
+    await t.binding.handlePopRoute();
     await settleOnb(t);
     expect(find.text('ev.onb.eqTitle'.tr()), findsOneWidget);
-    // Tek dokunuşla hepsi.
+    await pickOnb(t, 'ev.eq.dumbbell');
     await nextOnb(t);
-    await t.tap(find.text('ev.common.all'.tr()));
-    await settleOnb(t);
-    expect(find.text('ev.load.ownSkip'.tr()), findsNothing);
-    await t.tap(find.byType(EvButton).last);
-    await settleOnb(t);
+    expect(find.text('ev.home.title'.tr()), findsOneWidget);
+    await pickOnb(t, 'ev.home.adjust');
+    await nextOnb(t);
     expect(find.text('ev.onb.bodyTitle'.tr()), findsOneWidget);
+    await nextOnb(t);
+    expect(find.text('ev.onb.readyTitle'.tr()), findsOneWidget);
     await closeOnb(t);
   });
 

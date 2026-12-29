@@ -5,6 +5,7 @@ import 'package:breathe_flow/evenly/mind/sounds/ready_mixes.dart';
 import 'package:breathe_flow/evenly/mind/mind_catalog.dart';
 import 'package:breathe_flow/evenly/progress/photos/progress_photos.dart' show PhotoPose;
 import 'package:breathe_flow/evenly/progress/history_screen.dart' show HistoryKind;
+import 'package:breathe_flow/features/body/domain/start_load.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
 import 'package:breathe_flow/features/body/domain/rep_style.dart';
 import 'package:breathe_flow/features/body/domain/checkpoint.dart';
@@ -79,7 +80,7 @@ Set<String> _usedKeys() {
     'ev.make.missing.': [BodyPart.push.name, BodyPart.pull.name],
     'ev.length.': SessionLength.values.map((e) => e.name).toList(),
     'ev.effort.': Effort.values.map((e) => e.name).toList(),
-    'ev.effortResult.': [...Effort.values.map((e) => e.name), 'program', 'programHard'],
+    'ev.effortResult.': [...Effort.values.map((e) => e.name), 'program'],
     'ev.sex.': Sex.values.map((e) => e.name).toList(),
     'ev.journey.phase.': JourneyPhase.values.map((e) => e.name).toList(),
     'ev.journey.phaseDesc.': JourneyPhase.values.map((e) => e.name).toList(),
@@ -105,6 +106,11 @@ Set<String> _usedKeys() {
     'ev.screen.q.': ScreeningQ.values.map((e) => e.name).toList(),
     'ev.reminder.m.': [for (final id in ReminderText.ids) ...['$id.t', '$id.b']],
     'ev.load.': ['heavier', 'lighter', 'tryKg', 'tipKg', 'tipReps'],
+    'ev.home.': ['adjust', 'adjustSub', 'fixed', 'fixedSub'],
+    'ev.start.': [
+      for (final f in LoadFeel.values) ...[f.name, '${f.name}Sub', '${f.name}Time'],
+      for (final m in [StartMove.up, StartMove.down, StartMove.pickUp, StartMove.pickDown]) m.name,
+    ],
     'ev.style.': [...SlowPhase.values.map((e) => e.name), ...PausePoint.values.map((e) => e.name)],
     'ev.swap.why.': ['muscles', 'pattern'],
     'ev.muscleGroup.': volumeGroups,

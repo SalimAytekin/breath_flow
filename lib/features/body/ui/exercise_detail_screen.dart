@@ -199,7 +199,7 @@ class ExerciseDetailScreen extends StatelessWidget {
     final s = context.read<BodyContent>().builder.single(exercise, context.read<BodyProfile>().buildContext());
     final nav = Navigator.of(context);
     if (!await SessionPlayerScreen.beforeStart(context, s) || !context.mounted) return;
-    await DumbbellAskCard.beforeStart(context, [exercise]);
+    await HomeWeightsCard.beforeStart(context, [exercise]);
     nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: s)));
   }
 

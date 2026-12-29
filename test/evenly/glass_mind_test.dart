@@ -201,7 +201,7 @@ void main() {
     for (final s in ['Son yaptıkların', 'Kayıtlı karışımların']) {
       expect(find.text(s), findsNothing, reason: s);
     }
-    for (final s in ['Neye ihtiyacın var?', 'Nefes', 'Hazır karışımlar', 'Sesler', 'Uyku']) {
+    for (final s in ['Şimdi ne yapmak istersin?', 'Nefes', 'Hazır karışımlar', 'Sesler', 'Uyku']) {
       expect(find.text(s), findsOneWidget, reason: s);
     }
     expect(find.byType(BackdropFilter), findsNothing);
@@ -382,7 +382,7 @@ void main() {
       final list = find.byType(ListView).first;
       final pos = t.state<ScrollableState>(find.descendant(of: list, matching: find.byType(Scrollable)).first).position;
       // Her bölüm başlığı ve içerik çubuğun üstündeki alana getirilebilmeli.
-      for (final s in ['Neye ihtiyacın var?', 'Son yaptıkların', 'Favorilerim', 'Kayıtlı karışımların', 'Nefes', 'Hazır karışımlar', 'Sesler']) {
+      for (final s in ['Şimdi ne yapmak istersin?', 'Son yaptıkların', 'Favorilerim', 'Kayıtlı karışımların', 'Nefes', 'Hazır karışımlar', 'Sesler']) {
         await t.scrollUntilVisible(find.text(s), 120, scrollable: find.descendant(of: list, matching: find.byType(Scrollable)).first);
         await t.pump();
         final r = t.getRect(find.text(s));

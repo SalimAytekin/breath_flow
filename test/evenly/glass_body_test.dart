@@ -74,7 +74,7 @@ void main() {
     for (final s in [
       'Seanslarım',
       'Kendi seansını oluştur',
-      'Hazır programlar',
+      'Bir antrenman programı seç',
       'Aktif programın',
       'Favori hareketlerin',
       'Hareket kütüphanesi',

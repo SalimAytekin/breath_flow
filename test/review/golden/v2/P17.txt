@@ -1,5 +1,5 @@
 P17 · Yeniden başlayan, kilo + kas, diz ve bel hassas, dambıl
-  plan: 26 hf · kademe c2 · Tüm vücut (bacak, göğüs ve sırt) | Tüm vücut kuvvet devresi | Tüm vücut (bacak, sırt ve omuz) | Kondisyon aralıkları
+  plan: 26 hf · kademe c2 · Tüm vücut (bacak, göğüs ve sırt) | Tüm vücudunu tempolu çalıştır | Tüm vücut (bacak, sırt ve omuz) | Nabzını yükselt
   #1
     Tüm vücut (bacak, göğüs ve sırt) · hf 1 gün 1
     ısınma: ankle_circles(L1 1x30sn/t r5), shadow_boxing(L1 1x40sn r5)
@@ -7,7 +7,7 @@ P17 · Yeniden başlayan, kilo + kas, diz ve bel hassas, dambıl
     soğuma: childs_pose(L1 1x45sn r5)
     süre ≈ 24.8 dk
   #2
-    Tüm vücut kuvvet devresi · hf 1 gün 2
+    Tüm vücudunu tempolu çalıştır · hf 1 gün 2
     ısınma: hip_hinge_drill(L1 1x10tk r5), march_in_place(L1 1x40sn r5)
     ana: supported_partial_squat(L1 3x15tk r15 primary), knee_push_up(L1 3x15tk r15 primary), shadow_boxing(L1 3x30sn r30 conditioning), dumbbell_glute_bridge(L1 3x16tk r15 primary), prone_elbow_row(L1 3x15tk r15 primary), wall_plank(L1 2x20sn r30 core), step_jack(L1 3x30sn r30 conditioning), standing_side_crunch(L1 2x13tk/t r30 core)
     soğuma: calf_stretch(L1 1x30sn/t r5)
@@ -19,7 +19,7 @@ P17 · Yeniden başlayan, kilo + kas, diz ve bel hassas, dambıl
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 24.5 dk
   #4
-    Kondisyon aralıkları · hf 1 gün 4
+    Nabzını yükselt · hf 1 gün 4
     ısınma: pelvic_tilt(L1 1x12tk r5)
     ana: supported_partial_squat(L1 3x15tk r45 secondary), knee_push_up(L1 3x15tk r45 secondary), shadow_boxing(L1 3x30sn r30 conditioning), step_jack(L1 3x30sn r30 conditioning), standing_knee_drive(L1 3x30sn/t r30 conditioning), dead_bug(L1 2x12tk/t r30 core)
     soğuma: standing_quad_stretch(L1 1x30sn/t r5)
@@ -31,7 +31,7 @@ P17 · Yeniden başlayan, kilo + kas, diz ve bel hassas, dambıl
     soğuma: childs_pose(L1 1x45sn r5)
     süre ≈ 25.8 dk
   #6
-    Tüm vücut kuvvet devresi · hf 2 gün 2
+    Tüm vücudunu tempolu çalıştır · hf 2 gün 2
     ısınma: hip_hinge_drill(L1 1x10tk r5), arm_circles(L1 1x30sn r5), march_in_place(L1 1x40sn r5)
     ana: supported_partial_squat(L1 3x15tk r15 primary), push_up(L2 3x12tk r15 primary), shadow_boxing(L1 3x30sn r30 conditioning), dumbbell_glute_bridge(L1 2x12tk r15 primary), prone_elbow_row(L1 3x17tk r15 primary), wall_plank(L1 2x30sn r30 core), step_jack(L1 3x30sn r30 conditioning)
     soğuma: childs_pose(L1 1x45sn r5), calf_stretch(L1 1x30sn/t r5)
@@ -43,7 +43,7 @@ P17 · Yeniden başlayan, kilo + kas, diz ve bel hassas, dambıl
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 25.1 dk
   #8
-    Kondisyon aralıkları · hf 2 gün 4
+    Nabzını yükselt · hf 2 gün 4
     ısınma: pelvic_tilt(L1 1x12tk r5), ankle_circles(L1 1x30sn/t r5)
     ana: supported_partial_squat(L1 3x15tk r45 secondary), push_up(L2 3x12tk r45 secondary), shadow_boxing(L1 3x30sn r30 conditioning), step_jack(L1 3x30sn r30 conditioning), march_in_place(L1 3x30sn r30 conditioning), dead_bug(L1 2x12tk/t r30 core)
     soğuma: standing_quad_stretch(L1 1x30sn/t r5)
@@ -55,7 +55,7 @@ P17 · Yeniden başlayan, kilo + kas, diz ve bel hassas, dambıl
     soğuma: calf_stretch(L1 1x30sn/t r5)
     süre ≈ 27.2 dk
   #10
-    Tüm vücut kuvvet devresi · hf 3 gün 2
+    Tüm vücudunu tempolu çalıştır · hf 3 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5), shadow_boxing(L1 1x40sn r5)
     ana: supported_partial_squat(L1 3x15tk r15 primary), push_up(L2 4x12tk r15 primary), step_jack(L1 3x40sn r20 conditioning), dumbbell_glute_bridge(L1 3x17tk r15 primary), prone_elbow_row(L1 4x15tk r15 primary), wall_plank(L1 2x30sn r30 core), march_in_place(L1 3x40sn r20 conditioning)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
@@ -67,7 +67,7 @@ P17 · Yeniden başlayan, kilo + kas, diz ve bel hassas, dambıl
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
     süre ≈ 28.0 dk
   #12
-    Kondisyon aralıkları · hf 3 gün 4
+    Nabzını yükselt · hf 3 gün 4
     ısınma: ankle_circles(L1 1x30sn/t r5), hip_circles(L1 1x8tk/t r5)
     ana: supported_partial_squat(L1 3x19tk r45 secondary), push_up(L2 3x12tk r45 secondary), step_jack(L1 3x40sn r20 conditioning), march_in_place(L1 3x40sn r20 conditioning), shadow_boxing(L1 3x40sn r20 conditioning), dead_bug(L1 2x14tk/t r30 core)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5), childs_pose(L1 1x45sn r5)
@@ -79,7 +79,7 @@ P17 · Yeniden başlayan, kilo + kas, diz ve bel hassas, dambıl
     soğuma: calf_stretch(L1 1x30sn/t r5)
     süre ≈ 27.3 dk
   #14
-    Tüm vücut kuvvet devresi · hf 4 gün 2
+    Tüm vücudunu tempolu çalıştır · hf 4 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5), shadow_boxing(L1 1x40sn r5)
     ana: supported_partial_squat(L1 3x19tk r15 primary), push_up(L2 4x12tk r15 primary), step_jack(L1 3x40sn r20 conditioning), dumbbell_glute_bridge(L1 3x14tk r15 primary), prone_elbow_row(L1 4x17tk r15 primary), wall_plank(L1 2x30sn r30 core), march_in_place(L1 3x40sn r20 conditioning)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
@@ -91,7 +91,7 @@ P17 · Yeniden başlayan, kilo + kas, diz ve bel hassas, dambıl
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5)
     süre ≈ 29.4 dk
   #16
-    Kondisyon aralıkları · hf 4 gün 4
+    Nabzını yükselt · hf 4 gün 4
     ısınma: ankle_circles(L1 1x30sn/t r5), hip_circles(L1 1x8tk/t r5)
     ana: supported_partial_squat(L1 3x19tk r45 secondary), push_up(L2 3x12tk r45 secondary), step_jack(L1 3x40sn r20 conditioning), march_in_place(L1 3x40sn r20 conditioning), shadow_boxing(L1 3x40sn r20 conditioning), dead_bug(L1 2x12tk/t r30 core)
     soğuma: hip_flexor_stretch(L1 1x30sn/t r5), childs_pose(L1 1x45sn r5)

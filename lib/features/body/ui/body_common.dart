@@ -59,14 +59,16 @@ String coachNextFreeText(BuildContext context, DateTime? next) => next == null
     ? 'ev.coach.noFreeNow'.tr()
     : 'ev.coach.nextFree'.tr(args: [DateFormat.MMMMd(context.locale.toString()).format(next)]);
 
-/// Bir programın kullanıcıya göre kurulmuş n'inci seansı.
-BuiltSession buildFor(BuildContext context, Program p, int index, {SessionLength length = SessionLength.standard}) {
+/// Bir programın kullanıcıya göre kurulmuş n'inci seansı. [whole]: kişi ısınma ve soğumayı
+/// kapattıysa da hepsiyle.
+BuiltSession buildFor(BuildContext context, Program p, int index, {SessionLength length = SessionLength.standard, bool whole = false}) {
   final content = context.read<BodyContent>();
   final profile = context.read<BodyProfile>();
   final progress = context.read<BodyProgress>();
   final ctx = profile.buildContext(intensityStep: progress.intensityFor(p.id));
-  return content.builder.build(p, index, ctx, length: length, goalOf: (e) =>
+  final s = content.builder.build(p, index, ctx, length: length, goalOf: (e) =>
       programGoal(context, p, e).dosage(e, freshPlan(profile.plannedLoads[e.id], progress.lastResult(e.id))));
+  return profile.skipEnds && !whole ? s.mainOnly : s;
 }
 
 /// Hazır programdaki hareketin bugünkü hedefi ve (ağırlıklıysa) ağırlığı.
@@ -178,6 +180,12 @@ JourneySession buildJourneyV2(BuildContext context, {Readiness today = Readiness
 
 /// Sıradaki yolculuk seansı. Uzunluk, profildeki dakikayı ölçekler.
 BuiltSession buildJourneySession(BuildContext context, {SessionLength length = SessionLength.standard}) {
+  final profile = context.read<BodyProfile>();
+  final s = _journeySession(context, length);
+  return profile.skipEnds ? s.mainOnly : s;
+}
+
+BuiltSession _journeySession(BuildContext context, SessionLength length) {
   final profile = context.read<BodyProfile>();
   final progress = context.read<BodyProgress>();
   final minutes = lengthMinutes(profile.minutes, length);

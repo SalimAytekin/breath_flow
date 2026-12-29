@@ -12,12 +12,12 @@ import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/onboarding/welcome_media.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/glass/evenly_glass.dart';
-import '../../../evenly/widgets/ev_sheet.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../providers/user_preferences_provider.dart';
 import '../application/body_state.dart';
 import '../data/body_content.dart';
 import '../application/first_session.dart';
+import '../domain/session_options.dart';
 import '../domain/body_models.dart';
 import '../domain/body_regions.dart' show HomeSupport;
 import '../domain/journey.dart';
@@ -31,6 +31,7 @@ import '../../../core/analytics/analytics_service.dart';
 import 'journey_widgets.dart';
 import 'body_labels.dart';
 import 'dumbbell_sheet.dart';
+import 'home_weights_form.dart';
 import 'plan_ready_view.dart';
 import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
@@ -55,11 +56,11 @@ class BodyOnboardingScreen extends StatefulWidget {
 
 class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   /// Adımların Analytics adları; yalnız ekranın adı, cevap değil.
-  /// Vücut bilgileri düzenlemede sorulmaz (Profil'de kendi sayfası var).
-  late final _stepIds = ['welcome', 'goal', 'experience', 'schedule', 'equipment', if (!_editing) 'body', 'plan'];
-  late final _steps = _stepIds.length;
-  static const _gearStepIndex = 4;
-  int get _bodyStepIndex => _editing ? -1 : 5;
+  /// Dambıl ya da halter seçilmediyse "Dambılın nasıl?" adımı yoktur. Vücut
+  /// bilgileri düzenlemede sorulmaz (Profil'de kendi sayfası var).
+  List<String> get _stepIds => ['welcome', 'goal', 'experience', 'schedule', 'equipment', if (_hasWeights) 'home_weights', if (!_editing) 'body', 'plan'];
+  int get _steps => _stepIds.length;
+  bool get _hasWeights => _eq.contains(Equipment.dumbbell) || _eq.contains(Equipment.barbell);
   late final _page = PageController(initialPage: _first);
   late int _i = _first;
 
@@ -69,18 +70,21 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   final List<Goal> _goals = [];
   Experience? _exp;
   int? _active;
-  int _minutes = 20;
+  /// Seçilmediyse hedefe göre önerilen süre.
+  int? _picked;
+  int get _suggested => suggestedMinutes(_goals.firstOrNull, _active);
+  int get _minutes => _picked ?? _suggested;
 
   /// Seçilen antrenman günleri (1 = Pazartesi), sıralı.
   List<int> _weekdays = List.of(JourneyPlanner.defaultWeekdays(3));
   bool _daysTouched = false;
   int get _days => _weekdays.length;
   final Set<Equipment> _eq = {Equipment.none};
-  List<double>? _dumbbells;
+  /// Evdeki dambıl ve boş barın kilosu (0: bilmiyor); söylenmeden de geçilir.
+  late HomeDumbbells _home;
+  double? _bar;
   final Set<MovementPreference> _prefs = {};
 
-  /// Dambıl soruldu ama kullanıcı söylemek istemedi: bir daha önüne çıkmaz.
-  bool _dumbbellsAsked = false;
   late final BodyMetricsDraft _metrics;
 
   /// Sağlık sonucu: yalnız kullanıcı plan ekranında kendi isterse değişir.
@@ -108,18 +112,19 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
       _screeningKnown = saved != null;
       _screening = saved ?? ScreeningResult.clear;
     }
+    _home = HomeDumbbells(owned: p.dumbbells ?? usedDumbbells(context), range: p.dumbbellRange, count: p.dumbbellCount);
+    _bar = p.barKg;
     _log(_first);
     if (p.onboardingDone) {
       _goals.addAll(p.goals);
       _exp = p.experience;
       _active = p.activeDays;
-      _minutes = p.minutes;
+      _picked = p.minutes;
       _weekdays = List.of(p.weekdays);
       _daysTouched = true;
       _eq
         ..clear()
         ..addAll(p.equipment);
-      _dumbbells = p.dumbbells;
       _prefs.addAll(p.preferences);
     }
   }
@@ -131,10 +136,11 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     super.dispose();
   }
 
-  bool get _canNext => switch (_i) {
-    1 => _goals.isNotEmpty,
-    2 => _exp != null && _active != null,
-    3 => _days >= 2 && _days <= 6,
+  bool get _canNext => switch (_stepIds[_i]) {
+    'goal' => _goals.isNotEmpty,
+    'experience' => _exp != null && _active != null,
+    'schedule' => _days >= 2 && _days <= 6,
+    'home_weights' => !_eq.contains(Equipment.dumbbell) || _home.adjustable == null || _home.valid,
     _ => true,
   };
 
@@ -215,8 +221,13 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
       ..daysPerWeek = _days
       ..trainingDays = List.of(_weekdays)
       ..equipment = Set.of(_eq)
-      ..dumbbells = _dumbbells
-      ..preferences = Set.of(_prefs);
+      ..preferences = Set.of(_prefs)
+      ..barKg = _bar;
+    if (_eq.contains(Equipment.dumbbell) && _home.adjustable != null) {
+      profile
+        ..dumbbells = _home.loads
+        ..dumbbellRange = _home.range;
+    }
     // Herkes kişisel yolculuğuyla başlar; hazır programlar kütüphanede kalır.
     await (keeps ? progress.continueJourney(oldDays: daysBefore, newDays: _days) : progress.startJourney());
     if (_screeningKnown) await progress.setScreening(_screening.name);
@@ -290,6 +301,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
                   _experienceStep(),
                   _timeStep(),
                   _gearStep(),
+                  if (_hasWeights) _weightsStep(),
                   if (!_editing) _bodyStep(),
                   _ready == null
                       ? (last ? const Center(child: CircularProgressIndicator(color: EvenlyColors.move)) : const SizedBox.shrink())
@@ -321,30 +333,12 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   Widget _forwardButton() => EvButton(
     (_i == 0
             ? 'ev.onb.makePlan'
-            : _i == _bodyStepIndex && _metrics.touched.isEmpty
+            : _stepIds[_i] == 'body' && _metrics.touched.isEmpty
             ? 'ev.onb.bodySkip'
             : 'ev.common.continue')
         .tr(),
-    onPressed: _canNext ? _next : null,
+    onPressed: _canNext ? () => _go(_i + 1) : null,
   );
-
-  /// Dambıl seçilip kilosu söylenmediyse önce o sorulur; "bilmiyorum" da cevaptır.
-  Future<void> _next() async {
-    if (_i == _gearStepIndex && _eq.contains(Equipment.dumbbell) && !_dumbbellsAsked && (_dumbbells?.isEmpty ?? true)) {
-      if (!await _askDumbbells() || !mounted) return;
-    }
-    _go(_i + 1);
-  }
-
-  Future<bool> _askDumbbells() async {
-    final v = await showDumbbellSheet(context, lang: evLang(context), selected: _dumbbells ?? usedDumbbells(context));
-    if (v == null || !mounted) return false;
-    setState(() {
-      _dumbbellsAsked = true;
-      _dumbbells = v;
-    });
-    return true;
-  }
 
   Future<void> _askHealth() async {
     final r = await showScreeningSheet(context);
@@ -538,9 +532,11 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
         spacing: 8,
         runSpacing: 8,
         children: [
-          for (final m in const [10, 15, 20, 30, 45]) EvChip(minutesLabel(m), selected: _minutes == m, onTap: () => setState(() => _minutes = m)),
+          for (final m in const [10, 15, 20, 30, 45]) EvChip(minutesLabel(m), selected: _minutes == m, onTap: () => setState(() => _picked = m)),
         ],
       ),
+      const SizedBox(height: 12),
+      Text('ev.onb.timeTip'.tr(args: [minutesLabel(_suggested)]), style: GlassType.soft),
       const SizedBox(height: 28),
       Text((_editing ? 'ev.onb.daysTitle' : 'ev.onb.daysCount').tr(), style: GlassType.section),
       const SizedBox(height: 12),
@@ -619,16 +615,6 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
             ),
         ],
       ),
-      if (_eq.contains(Equipment.dumbbell)) ...[
-        const SizedBox(height: 12),
-        EvSheetOption(
-          icon: Icons.fitness_center_rounded,
-          title: 'ev.load.ownAsk'.tr(),
-          subtitle: _dumbbells?.isNotEmpty ?? false ? dumbbellsLabel(_dumbbells!, evLang(context)) : 'ev.load.ownWhy'.tr(),
-          trailing: const Icon(Icons.chevron_right_rounded, color: GlassColors.textSoft, size: 22),
-          onTap: _askDumbbells,
-        ),
-      ],
       const SizedBox(height: 28),
       WordText('ev.onb.prefTitle'.tr(), style: GlassType.section),
       const SizedBox(height: 4),
@@ -644,6 +630,27 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
         ),
     ],
   );
+
+  /// Evdeki ağırlıklar kendi adımında: iki kutu ve büyük bir sayı. Halter varsa boş barı.
+  Widget _weightsStep() {
+    final lang = evLang(context), dumbbell = _eq.contains(Equipment.dumbbell), bar = _eq.contains(Equipment.barbell);
+    final bars = BarChips(value: _bar, lang: lang, onChanged: (kg) => setState(() => _bar = kg));
+    return _frame(
+      title: (dumbbell ? 'ev.home.title' : 'ev.home.bar').tr(),
+      sub: (dumbbell ? 'ev.home.sub' : 'ev.home.barSub').tr(),
+      children: [
+        if (dumbbell) HomeDumbbellForm(value: _home, lang: lang, onChanged: () => setState(() {})),
+        if (dumbbell && bar) ...[
+          const SizedBox(height: 34),
+          WordText('ev.home.bar'.tr(), style: GlassType.section),
+          const SizedBox(height: 4),
+          Text('ev.home.barSub'.tr(), style: GlassType.soft),
+          const SizedBox(height: 12),
+        ],
+        if (bar) bars,
+      ],
+    );
+  }
 
   /// İsteğe bağlı: boş geçilebilir, sonra Profil'den girilir.
   Widget _bodyStep() => _frame(

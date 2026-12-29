@@ -15,31 +15,30 @@ import '../data/body_content.dart';
 import '../domain/body_models.dart';
 import '../domain/home_weights.dart';
 import '../domain/set_tracking.dart';
-import '../domain/start_trial.dart';
+import '../domain/start_load.dart';
 import 'dumbbell_sheet.dart';
+import 'home_weights_form.dart';
+import 'load_ask_view.dart' show KgText;
 import 'set_entry.dart';
 
 /// Penceredeki seçim: kilo ve dambıllı harekette kaç dambıl.
 typedef LoadChoice = ({double kg, int? dumbbells});
 
 /// Ağırlık penceresi: düğmelerle, yazarak ya da evdeki (yoksa daha önce kullanılan)
-/// ağırlıklardan seçerek. Hareket ilk kez yapılıyorsa kısa bir seçme rehberi gösterir.
+/// ağırlıklardan seçerek. Hareket ilk kez yapılıyorsa tek cümlelik ipucu gösterir.
 /// Seçim yapılmadan kapatılırsa null döner.
-///
-/// [onTry]: bu harekette başlangıç ağırlığı denemesi başlatılabiliyorsa; pencere kapanır.
 Future<LoadChoice?> showLoadSheet(
   BuildContext context, {
   required Exercise exercise,
   required String lang,
   double? current,
   int? dumbbells,
-  VoidCallback? onTry,
 }) =>
     showEvSheet<LoadChoice>(
       context,
       title: 'ev.load.sheetTitle'.tr(),
       subtitle: (usesBarbell(exercise) ? 'ev.load.barbell' : 'ev.load.dumbbell').tr(),
-      builder: (_) => _LoadForm(exercise: exercise, lang: lang, current: current, dumbbells: dumbbells, onTry: onTry),
+      builder: (_) => _LoadForm(exercise: exercise, lang: lang, current: current, dumbbells: dumbbells),
     );
 
 class _LoadForm extends StatefulWidget {
@@ -47,8 +46,7 @@ class _LoadForm extends StatefulWidget {
   final String lang;
   final double? current;
   final int? dumbbells;
-  final VoidCallback? onTry;
-  const _LoadForm({required this.exercise, required this.lang, this.current, this.dumbbells, this.onTry});
+  const _LoadForm({required this.exercise, required this.lang, this.current, this.dumbbells});
 
   @override
   State<_LoadForm> createState() => _LoadFormState();
@@ -73,8 +71,8 @@ class _LoadFormState extends State<_LoadForm> {
   void _step(int by, List<double> owned) {
     final kg = _kg;
     // Boş kutuda ilk dokunuş, evdeki en hafif dambıldan ya da hareketin deneme referansından başlar.
-    final trained = context.read<BodyProfile>().experience == Experience.regular;
-    if (kg == null) return _set(_barbell ? 20 : owned.firstOrNull ?? TrialRules.referenceKg(widget.exercise, trained: trained) ?? 2);
+    final profile = context.read<BodyProfile>(), trained = profile.experience == Experience.regular;
+    if (kg == null) return _set(_barbell ? profile.bar ?? 20 : owned.firstOrNull ?? StartRules.referenceKg(widget.exercise, trained: trained) ?? 2);
     _set(stepLoad(widget.exercise, kg, by, owned));
   }
 
@@ -112,7 +110,10 @@ class _LoadFormState extends State<_LoadForm> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_first) ...[_LoadGuide(trial: context.read<BodyProfile>().startTrials[widget.exercise.id], lang: widget.lang), const SizedBox(height: 16)],
+          if (_first) ...[
+            Text('ev.start.guide'.tr(), style: GlassType.strong(15).copyWith(color: GlassColors.mintText, height: 1.35), textAlign: TextAlign.center),
+            const SizedBox(height: 16),
+          ],
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
@@ -162,15 +163,6 @@ class _LoadFormState extends State<_LoadForm> {
             const SizedBox(height: 4),
             EvTextButton('ev.load.ownTitle'.tr(), icon: Icons.fitness_center_rounded, onPressed: _editOwned),
           ],
-          if (widget.onTry != null)
-            EvTextButton(
-              (_first && widget.current == null ? 'ev.trial.find' : 'ev.trial.again').tr(),
-              icon: Icons.tune_rounded,
-              onPressed: () {
-                Navigator.of(context).pop();
-                widget.onTry!();
-              },
-            ),
         ],
       ),
     );
@@ -190,36 +182,6 @@ class _LoadFormState extends State<_LoadForm> {
   }
 }
 
-/// İlk kez yapılan ağırlıklı harekette: kilo nasıl seçilir.
-class _LoadGuide extends StatelessWidget {
-  /// Başlangıç denemesi yapıldıysa sonucu referans olarak yazılır.
-  final StartTrial? trial;
-  final String lang;
-  const _LoadGuide({this.trial, required this.lang});
-
-  @override
-  Widget build(BuildContext context) => DecoratedBox(
-    decoration: BoxDecoration(color: const Color(0x1FEDF5EF), borderRadius: BorderRadius.circular(18)),
-    child: Padding(
-      padding: const EdgeInsets.fromLTRB(16, 13, 16, 14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('ev.load.guideTitle'.tr(), style: GlassType.strong(15).copyWith(color: GlassColors.mintText)),
-          for (final t in ['ev.load.guide1', 'ev.load.guide2', 'ev.load.guide3']) ...[
-            const SizedBox(height: 5),
-            Text(t.tr(), style: GlassType.body.copyWith(height: 1.35)),
-          ],
-          if (trial?.kg case final kg?) ...[
-            const SizedBox(height: 8),
-            Text('ev.trial.reference'.tr(args: [kgLabel(kg, lang)]), style: GlassType.strong(15).copyWith(height: 1.35)),
-          ],
-        ],
-      ),
-    ),
-  );
-}
-
 /// Önizlemede ve kendi seansında hareketin bugünkü ağırlığı; dokununca değiştirilir.
 /// Dokunmayan kişi aynı ağırlıkla sürer.
 class PlannedLoadChip extends StatelessWidget {
@@ -228,53 +190,93 @@ class PlannedLoadChip extends StatelessWidget {
   /// Kişisel planın bugün için önerdiği kilo.
   final double? suggested;
 
-  /// Pencereden bugünkü denemelere eklenebiliyorsa.
-  final VoidCallback? onTry;
-  const PlannedLoadChip({super.key, required this.exercise, this.suggested, this.onTry});
+  /// Seansı motor kurdu.
+  final bool planned;
+
+  /// Yalnız kilo, büyük ve çerçevesiz (önizleme listesi).
+  final bool plain;
+  const PlannedLoadChip({super.key, required this.exercise, this.suggested, this.planned = false, this.plain = false});
 
   @override
   Widget build(BuildContext context) {
     final lang = evLang(context);
-    final load = context.watch<BodyProfile>().loadFor(exercise, last: context.watch<BodyProgress>().lastResult(exercise.id), suggested: suggested);
+    final load = context.watch<BodyProfile>().loadFor(exercise, last: context.watch<BodyProgress>().lastResult(exercise.id), suggested: suggested, planned: planned);
+    Future<void> edit() async {
+      final profile = context.read<BodyProfile>();
+      final v = await showLoadSheet(context, exercise: exercise, lang: lang, current: load.kg, dumbbells: load.dumbbells);
+      if (v != null) await profile.planLoad(exercise.id, v.kg, dumbbells: v.dumbbells);
+    }
+
+    if (plain) {
+      return Semantics(
+        button: true,
+        child: GlassTouch(
+          borderRadius: BorderRadius.circular(16),
+          onTap: edit,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
+            child:
+                load.kg == null
+                    ? MediaQuery.withClampedTextScaling(
+                      maxScaleFactor: 1.2,
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(maxWidth: 84),
+                        child: Text('ev.load.add'.tr(), style: GlassType.strong(14.5).copyWith(color: GlassColors.amber, height: 1.2), textAlign: TextAlign.end),
+                      ),
+                    )
+                    : KgText(load.kg!, 30, lang: lang, color: GlassColors.mintText),
+          ),
+        ),
+      );
+    }
     return LoadChip(
       kg: load.kg,
       lang: lang,
       note: load.kg == null ? null : loadKindLabel(exercise, load.dumbbells),
       small: true,
-      onTap: () async {
-        final profile = context.read<BodyProfile>();
-        final v = await showLoadSheet(context, exercise: exercise, lang: lang, current: load.kg, dumbbells: load.dumbbells, onTry: onTry);
-        if (v != null) await profile.planLoad(exercise.id, v.kg, dumbbells: v.dumbbells);
-      },
+      onTap: edit,
     );
   }
 }
 
-/// Evdeki dambıllar yazılmadıysa ve seansta dambıllı hareket varsa bir kez sorulur.
-/// Yanıtlanmadan da başlanır; çarpıya basılınca bir daha sorulmaz.
-class DumbbellAskCard extends StatelessWidget {
+/// Evdeki dambıllar ya da boş barın kilosu bilinmiyorsa ve seansta kullanılacaksa bir kez
+/// sorulur. Yanıtlanmadan da başlanır; dambıl sorusu çarpıyla kapanınca bir daha gelmez.
+class HomeWeightsCard extends StatelessWidget {
   final Iterable<Exercise> exercises;
-  const DumbbellAskCard({super.key, required this.exercises});
+  const HomeWeightsCard({super.key, required this.exercises});
 
-  static bool due(BuildContext context, Iterable<Exercise> exercises, {bool listen = true}) =>
-      Provider.of<BodyProfile>(context, listen: listen).dumbbells == null && exercises.any(usesDumbbells);
+  static bool _dumbbells(BodyProfile p, Iterable<Exercise> exercises) => p.dumbbells == null && exercises.any(usesDumbbells);
+  static bool _bar(BodyProfile p, Iterable<Exercise> exercises) => p.barKg == null && exercises.any(usesBarbell);
 
   @override
   Widget build(BuildContext context) {
-    if (!due(context, exercises)) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: EvSheetOption(
-        icon: Icons.fitness_center_rounded,
-        title: 'ev.load.ownAsk'.tr(),
-        subtitle: 'ev.load.ownWhy'.tr(),
-        trailing: IconButton(
-          tooltip: 'ev.common.close'.tr(),
-          icon: const Icon(Icons.close_rounded, color: GlassColors.textSoft, size: 22),
-          onPressed: () => context.read<BodyProfile>().setDumbbells(const []),
-        ),
-        onTap: () => _ask(context, closes: false),
-      ),
+    final profile = context.watch<BodyProfile>();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (_dumbbells(profile, exercises))
+          Padding(
+            padding: const EdgeInsets.only(top: 12),
+            child: EvSheetOption(
+              icon: Icons.fitness_center_rounded,
+              title: 'ev.home.title'.tr(),
+              subtitle: 'ev.home.sub'.tr(),
+              trailing: IconButton(
+                tooltip: 'ev.common.close'.tr(),
+                icon: const Icon(Icons.close_rounded, color: GlassColors.textSoft, size: 22),
+                onPressed: () => profile.setDumbbells(const []),
+              ),
+              onTap: () => _ask(context, closes: false),
+            ),
+          ),
+        if (_bar(profile, exercises)) ...[
+          const SizedBox(height: 18),
+          Text('ev.home.bar'.tr(), style: GlassType.strong(17)),
+          Text('ev.home.barSub'.tr(), style: GlassType.soft),
+          const SizedBox(height: 10),
+          BarChips(value: null, lang: evLang(context), onChanged: profile.setBar),
+        ],
+      ],
     );
   }
 
@@ -285,8 +287,10 @@ class DumbbellAskCard extends StatelessWidget {
   }
 
   /// Önizlemesi olmayan seans (kayıtlı kendi seansı, tek hareket) başlarken: yalnız ilk
-  /// dambıllı antrenmanda bir pencere; kapatılırsa da antrenman başlar ve bir daha sorulmaz.
+  /// seferinde bir pencere; kapatılırsa da antrenman başlar ve bir daha sorulmaz.
   static Future<void> beforeStart(BuildContext context, Iterable<Exercise> exercises) async {
-    if (due(context, exercises, listen: false)) await _ask(context, closes: true);
+    final profile = context.read<BodyProfile>();
+    if (_dumbbells(profile, exercises)) await _ask(context, closes: true);
+    if (context.mounted && _bar(profile, exercises)) await profile.setBar(await showBarSheet(context, lang: evLang(context)));
   }
 }

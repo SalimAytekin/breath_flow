@@ -15,8 +15,9 @@ import 'package:breathe_flow/features/body/domain/set_tracking.dart';
 import 'package:breathe_flow/features/body/domain/strength.dart';
 import 'package:breathe_flow/features/body/ui/body_common.dart' show buildFor;
 import 'package:breathe_flow/features/body/ui/custom_session_screen.dart';
-import 'package:breathe_flow/features/body/ui/dumbbell_kind_form.dart';
+import 'package:breathe_flow/features/body/ui/home_weights_form.dart';
 import 'package:breathe_flow/features/body/ui/dumbbell_sheet.dart';
+import 'package:breathe_flow/features/body/ui/load_ask_view.dart';
 import 'package:breathe_flow/features/body/ui/load_sheet.dart';
 import 'package:breathe_flow/features/body/ui/session_player_screen.dart';
 import 'package:breathe_flow/features/body/ui/session_player_view.dart';
@@ -352,17 +353,17 @@ void main() {
     testWidgets('hazır programda ev dambılları sorulur; önizlemede seçilen ağırlık kendi seansında da geçerlidir', (t) async {
       final p = uxContent.program('dumbbell_strength')!;
       await open(t, SessionPreviewScreen(program: p, sessionIndex: 0));
-      expect(find.byType(DumbbellAskCard), findsOneWidget);
-      expect(find.text('ev.load.ownAsk'.tr()), findsOneWidget);
+      expect(find.byType(HomeWeightsCard), findsOneWidget);
+      expect(find.text('ev.home.title'.tr()), findsOneWidget);
       final chips = find.byType(PlannedLoadChip);
       expect(chips, findsWidgets);
       final e = t.widget<PlannedLoadChip>(chips.first).exercise;
       await tap(t, chips.first);
-      expect(find.text('ev.load.guideTitle'.tr()), findsOneWidget, reason: 'ilk kez yapılan harekette kısa rehber');
+      expect(find.text('ev.start.guide'.tr()), findsOneWidget, reason: 'ilk kez yapılan harekette tek cümle');
       await t.enterText(find.byType(TextField), '12,5');
       await t.pump();
       await tap(t, find.text('ev.common.save'.tr()));
-      expect(find.descendant(of: chips.first, matching: find.text('12,5 kg')), findsOneWidget);
+      expect(find.descendant(of: chips.first, matching: find.byWidgetPredicate((w) => w is KgText && w.kg == 12.5)), findsOneWidget);
       expect(profile.plannedLoads[e.id]!.kg, 12.5);
       await reopen(t);
 
@@ -385,8 +386,11 @@ void main() {
       await profile.setDumbbells(const [8, 10, 12]);
       await fill();
       await open(t, SessionPreviewScreen(program: p, sessionIndex: 0));
-      final chip = find.byWidgetPredicate((w) => w is PlannedLoadChip && w.exercise.id == id);
-      expect(find.descendant(of: chip, matching: find.text('12 kg')), findsOneWidget);
+      Finder chip(double kg) => find.descendant(
+        of: find.byWidgetPredicate((w) => w is PlannedLoadChip && w.exercise.id == id),
+        matching: find.byWidgetPredicate((w) => w is KgText && w.kg == kg),
+      );
+      expect(chip(12), findsOneWidget);
       final built = buildFor(t.element(find.byType(SessionPreviewScreen)), p, 0);
       expect(built.items.firstWhere((x) => x.exercise.id == id).dosage.amount, 8);
       await reopen(t);
@@ -399,7 +403,7 @@ void main() {
       await fill();
       await profile.planLoad(id, 10, dumbbells: 2);
       await open(t, SessionPreviewScreen(program: p, sessionIndex: 0));
-      expect(find.descendant(of: chip, matching: find.text('10 kg')), findsOneWidget);
+      expect(chip(10), findsOneWidget);
       expect(buildFor(t.element(find.byType(SessionPreviewScreen)), p, 0).items.firstWhere((x) => x.exercise.id == id).dosage.amount, 16);
       await close(t);
     });
@@ -438,7 +442,7 @@ void main() {
       await open(t, SessionPreviewScreen(program: p, sessionIndex: 0));
       await tap(t, find.byTooltip('ev.common.close'.tr()));
       expect(profile.dumbbells, isEmpty);
-      expect(find.text('ev.load.ownAsk'.tr()), findsNothing);
+      expect(find.text('ev.home.title'.tr()), findsNothing);
       expect(find.text('ev.load.add'.tr()), findsWidgets);
       await close(t);
     });
@@ -449,11 +453,12 @@ void main() {
       final done = showDumbbellSheet(at, lang: 'tr').then((v) => profile.setDumbbells(v!));
       await t.pump();
       await t.pump(const Duration(milliseconds: 500));
-      expect(find.byType(DumbbellKindForm), findsOneWidget);
+      expect(find.byType(HomeDumbbellForm), findsOneWidget);
+      await tap(t, find.text('ev.home.adjust'.tr()));
       await tap(t, find.text('ev.load.kindPair'.tr()));
-      await tap(t, find.text('ev.load.kindAdjust'.tr()));
       await t.enterText(find.byType(TextField).last, '15');
       await t.pump();
+      await tap(t, find.text(kgLabel(2.5, 'tr')));
       await tap(t, find.text('ev.common.save'.tr()));
       await done;
       expect(profile.dumbbellCount, 2);
@@ -523,13 +528,17 @@ void main() {
       await tap(t, find.widgetWithText(EvChip, 'ev.player.didReps'.tr(args: ['12'])));
       expect(c.editable!.$3, const SetResult(12, kg: 10, dumbbells: 2, source: _self));
       expect(find.text('ev.player.uncounted'.tr()), findsNothing);
-      await tap(t, find.byType(LoadChip));
+      // Tekrar onaylandı: yeni harekette kilo sorulur, sonraki setin kilosu kartından değişir.
+      await tap(t, find.text('ev.start.right'.tr()));
+      await tap(t, find.byWidgetPredicate((w) => w is KgText && w.size == 30));
       await t.enterText(find.byType(TextField), '14');
       await t.pump();
       await tap(t, find.text('ev.common.save'.tr()));
       expect(c.load, 14);
       expect(c.editable!.$3.kg, 10);
-      expect(find.text('ev.load.nextSet'.tr(args: ['14 kg'])), findsOneWidget);
+      // Yeni kilo büyük yazılır ve bir set sonra yeniden sorulur.
+      expect(find.byWidgetPredicate((w) => w is KgText && w.kg == 14), findsOneWidget);
+      expect(c.step!.found, isFalse);
       await close(t);
     });
 
@@ -537,6 +546,8 @@ void main() {
       testWidgets('küçük ekranda taşma yok: ${locale.languageCode}', (t) async {
         for (final (size, text) in const [(Size(320, 640), 1.5), (Size(320, 640), 1.0), (Size(360, 640), 1.3), (Size(412, 915), 1.0)]) {
           final where = '$size $text';
+          // Önceki turun kaydı bu tura taşınmasın.
+          SharedPreferences.setMockInitialValues({for (final id in ['safety', 'camera']) EvIntro.key(id): true});
           profile = BodyProfile()
             ..goals = [Goal.buildMuscle]
             ..equipment = {Equipment.dumbbell};
@@ -547,10 +558,16 @@ void main() {
             await t.pump(const Duration(milliseconds: 300));
           }
           expect(t.takeException(), isNull, reason: '$where önizleme');
+          await t.drag(find.byType(ListView).first, const Offset(0, 3000));
+          await t.pump(const Duration(milliseconds: 300));
+          for (var i = 0; i < 12 && find.byType(PlannedLoadChip).evaluate().isEmpty; i++) {
+            await t.drag(find.byType(ListView).first, const Offset(0, -150));
+            await t.pump(const Duration(milliseconds: 300));
+          }
           await tap(t, find.byType(PlannedLoadChip).last);
           expect(t.takeException(), isNull, reason: '$where ağırlık');
           await tap(t, find.text('ev.load.ownTitle'.tr()));
-          await tap(t, find.text('ev.load.kindAdjust'.tr()));
+          await tap(t, find.text('ev.home.adjust'.tr()));
           expect(t.takeException(), isNull, reason: '$where ev dambılları');
           await close(t);
 
@@ -581,18 +598,18 @@ void main() {
       await open(t, Scaffold(body: Builder(builder: (c) { at = c; return const SizedBox(); })));
       final items = CustomSession(id: 'c', name: 'a', items: [CustomItem.of(_ex('dumbbell_row'))], restSeconds: 30, updatedAt: _at).build(uxContent.exercise).items.map((i) => i.exercise);
       var asked = false;
-      DumbbellAskCard.beforeStart(at, items).then((_) => asked = true);
+      HomeWeightsCard.beforeStart(at, items).then((_) => asked = true);
       await t.pump();
       await t.pump(const Duration(milliseconds: 500));
-      expect(find.byType(DumbbellKindForm), findsOneWidget);
+      expect(find.byType(HomeDumbbellForm), findsOneWidget);
       Navigator.of(at).pop();
       await t.pump();
       await t.pump(const Duration(milliseconds: 500));
       expect(asked, isTrue);
       expect(profile.dumbbells, isEmpty);
-      await DumbbellAskCard.beforeStart(at, items);
+      await HomeWeightsCard.beforeStart(at, items);
       await t.pump(const Duration(milliseconds: 500));
-      expect(find.byType(DumbbellKindForm), findsNothing);
+      expect(find.byType(HomeDumbbellForm), findsNothing);
       await close(t);
     });
   });

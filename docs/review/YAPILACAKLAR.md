@@ -152,9 +152,23 @@ Hiçbiri uygulanmadı.
 | O20 | İkisi | Gelişim fotoğrafı çek → çıkış → başka hesap → ilk hesap | Başka hesapta görünmez, ilk hesapta geri gelir |
 | O21 | İkisi | Hatırlatmayı aç, saati 5 dakika sonraya kur, uygulamayı kapat. Ertesi gün antrenman yap, akşam bekle. Bildirime dokun | Bildirim gelir; antrenman yapılan gün gelmez; dokununca doğru sekme açılır |
 | O22 | İkisi | Aynı hareketi ikinci kez yap, bir tekrar fazla yaz | Sayaçta amber çizgi, dinlenirken "Yeni rekor", sonunda "Bugünün rekoru" |
+| O23 | İkisi | Daha önce yapmadığın dambıllı ve halterli harekette ilk seti bitir, "nasıl geldi?" sorusuna "Çok hafif", sonra "Ağır" de; kendi antrenmanını bitirip ertesi gün aynı hareketi aç | Kilo cevaba göre değişir, ses yeni kiloyu söyler; ertesi gün bulunan kiloyla başlar, "Tam" dediysen soru gelmez |
+| O24 | İkisi | Önizlemede "Isınma ve soğuma"yı kapat, başla; sonra açıp seansta "Isınmayı atla" ve "Soğumayı atla"ya bas | Kapalıyken seans ana hareketle başlar, bir dahaki seansta da kapalıdır; atlayınca sonuç ekranı antrenmanı tamam sayar |
+| O25 | İkisi | Isınması kapalıyken, kilosu belli bir dambıllı hareketle başlayan seansı aç; bir kez hazırlık setini yap, bir kez "Hazırlığı atla"ya bas; bir kez de kamera koçuyla dene | İlk set yarı kiloyla "Hazırlık seti" yazar, sonra "Şimdi asıl ağırlığına geç" çıkar; ses iki kiloyu da söyler; sonuç ekranında hazırlık seti sayılmaz |
 | O17 | İkisi | Planı düzenle (gün ya da süre) | Hafta ve sonuçlar kalır; yalnız ana hedef değişirse baştan başlar |
 
 ## Tamamlananlar
+
+**29 Aralık 2026**
+- [x] Kilo seçimi sadeleşti: başlangıç denemesi kalktı. İlk set hazır kiloyla başlar, dinlenirken "6 kg nasıl geldi?" sorulur, sıradaki setin kilosu cevaba göre ayarlanır; halterde boş bardan başlar (K-58)
+- [x] Hepsini yapıp "Zordu" diyenin kilosu düşmez; küçük adımlı dambılda ve halterde artış takılmaz (K-57)
+- [x] Süre: tanışmada hedefe göre hazır gelir (kas 45 dakika); 45 dakika artık kasa daha çok set verir, önceden bazı kaslara 30 dakikadan az veriyordu (K-60)
+- [x] Isınma ve soğuma kapatılabilir, seansta atlanabilir; atlayanın antrenmanı yarım sayılmaz (K-60)
+- [x] Isınmayı kapatana ilk ağır hareketten önce yarı kiloyla bir hazırlık seti; kayda girmez, atlanabilir (K-61)
+- [x] Hep "Zordu" diyen de ilerler: hedefi iki kez tamamlayınca artar (K-59)
+- [x] En hafif dambılı bile ağır olan kişide kilo boş kalmaz, en hafifiyle başlar (K-59)
+- [x] Önizleme: tek "Başla", kilolar büyük yazılır, ısınma ve soğuma tek satırda; süre, araç ve kilo "Düzenle"de
+- [x] Evdeki dambıl ve bar tanışmada kendi adımında, isteğe bağlı sorulur
 
 **27 Aralık 2026**
 - [x] Ağırlık ve performans kaydı: tek, çift ve ayarlanabilir dambıl; ağırlık önizlemede ve dinlenmede seçilir, üç akışta ortaktır; kamera sayamadıysa hedef yapılmış sayılmaz, kişi onaylar; "zor geldi" önce ağırlığı, sonra tekrarı azaltır

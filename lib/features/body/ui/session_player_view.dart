@@ -11,10 +11,12 @@ import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../models/breathing_exercise.dart';
 import '../application/session_player_controller.dart';
 import '../domain/body_models.dart' show DosageType;
+import '../domain/session_builder.dart' show BlockKind;
 import '../domain/set_tracking.dart';
-import '../domain/start_trial.dart';
+import '../domain/start_load.dart';
 import '../domain/strength.dart';
 import 'body_labels.dart';
+import 'load_ask_view.dart';
 import 'player_gauges.dart';
 import 'player_picture.dart';
 import 'set_entry.dart';
@@ -42,6 +44,9 @@ class SessionPlayerView extends StatefulWidget {
   final VoidCallback onCoach;
   final OpenLoad? onLoad;
 
+  /// Isınmanın ya da soğumanın kalanını atlar.
+  final VoidCallback? onSkipBlock;
+
   /// Üstteki "Adım x / y": oynatıcıdaki sıradan asıl seanstaki yere. Yarım
   /// seansa devamda numaralar asıl seansınkidir (ör. 3/8, 1/6 değil).
   final (int, int) Function(int index)? stepOf;
@@ -56,6 +61,7 @@ class SessionPlayerView extends StatefulWidget {
     required this.onVoice,
     required this.onCoach,
     this.onLoad,
+    this.onSkipBlock,
     this.stepOf,
   });
 
@@ -91,7 +97,6 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
   Widget build(BuildContext context) {
     final work = c.phase == PlayerPhase.work;
     final rest = c.phase == PlayerPhase.rest && !c.restIsSideSwitch;
-    final trialReady = c.trialing && c.phase == PlayerPhase.ready;
     if (!rest) _restKey = null;
     final steps = rest || !c.item.exercise.isBreathing ? null : MindCatalog.forBodyExercise(c.item.exercise.id)?.steps;
     final scene = rest ? 'rest' : (steps != null ? 'breath' : 'move');
@@ -117,7 +122,7 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
           left: 6,
           right: 6,
           height: SessionPlayerView.barHeight,
-          child: _topBar(context, voice: rest || trialReady),
+          child: _topBar(context, voice: rest),
         ),
         Positioned(
           left: 12,
@@ -126,12 +131,10 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
           height: panel,
           child: PlayerPanel(
             onPause: widget.onPause,
-            // Ses hareket sırasında panelde, dinlenmede (+15) ve denemeden önce (atla) üst çubuktadır.
+            // Ses hareket sırasında panelde, dinlenmede (+15) üst çubuktadır.
             left:
                 rest
                     ? PlayerAction('ev.player.plus15'.tr(), () => c.addRest(15))
-                    : trialReady
-                    ? PlayerAction('ev.trial.skip'.tr(), c.skipTrial)
                     : PlayerAction.sound(on: widget.voiceOn, onTap: widget.onVoice),
             right: PlayerAction(
               work ? (c.isReps ? 'ev.player.doneSet'.tr() : 'ev.player.skip'.tr()) : 'ev.player.startNow'.tr(),
@@ -156,15 +159,11 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
           child: Align(alignment: Alignment.centerLeft, child: icon(Icons.close_rounded, 'ev.player.pause'.tr(), widget.onPause)),
         ),
         Expanded(
-          child: FittedBox(
-            fit: BoxFit.scaleDown,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(playerStepLine(c, widget.stepOf), style: GlassType.strong(16)),
-                Text(c.trialing ? 'ev.trial.before'.tr() : 'ev.block.${c.item.block.name}'.tr(), style: EvenlyText.small.copyWith(color: GlassColors.textSoft)),
-              ],
-            ),
+          child: PlayerStep(
+            c,
+            stepOf: widget.stepOf,
+            onSkipBlock: widget.onSkipBlock,
+            child: Text('ev.block.${c.item.block.name}'.tr(), style: EvenlyText.small.copyWith(color: GlassColors.textSoft)),
           ),
         ),
         SizedBox(
@@ -194,21 +193,70 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
   }
 }
 
-/// "Adım 3 / 8"; başlangıç ağırlığı denemesinde "Deneme 1 / 2".
+/// Üst çubuğun ortası: adım sayısı ve altında [child]; ısınma, soğuma ve hazırlık setinde onun
+/// yerine "Isınmayı atla".
+class PlayerStep extends StatelessWidget {
+  final SessionPlayerController c;
+  final (int, int) Function(int index)? stepOf;
+  final VoidCallback? onSkipBlock;
+  final Widget? child;
+  const PlayerStep(this.c, {super.key, this.stepOf, this.onSkipBlock, this.child});
+
+  @override
+  Widget build(BuildContext context) {
+    final skips = onSkipBlock != null && (c.canSkipBlock || c.prep != null);
+    final body = FittedBox(
+      fit: BoxFit.scaleDown,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text(playerStepLine(c, stepOf), style: GlassType.strong(16)),
+          if (skips)
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  switch (c.item.block) {
+                    BlockKind.warmup => 'ev.player.skipWarmup',
+                    BlockKind.main => 'ev.player.skipPrep',
+                    _ => 'ev.player.skipCooldown',
+                  }.tr(),
+                  style: GlassType.strong(15).copyWith(color: GlassColors.mintText),
+                ),
+                const Icon(Icons.skip_next_rounded, size: 20, color: GlassColors.mintText),
+              ],
+            )
+          else if (child != null)
+            child!,
+        ],
+      ),
+    );
+    if (!skips) return body;
+    return Semantics(
+      button: true,
+      child: GlassTouch(borderRadius: BorderRadius.circular(16), onTap: onSkipBlock, child: SizedBox(height: SessionPlayerView.barHeight, child: Center(child: body))),
+    );
+  }
+}
+
+/// "Adım 3 / 8".
 String playerStepLine(SessionPlayerController c, [(int, int) Function(int index)? stepOf]) {
-  if (c.trialing) return c.trialCount > 1 ? 'ev.trial.step'.tr(args: ['${c.trialNo}', '${c.trialCount}']) : 'ev.trial.set'.tr();
   final (n, of) = stepOf?.call(c.itemIndex) ?? (c.itemIndex + 1, c.items.length);
   return 'ev.player.step'.tr(args: ['$n', '$of']);
 }
 
 /// "Set 2 / 3 · 1. taraf · 10 kg". Tek setlik, tek taraflı harekette boştur: hedef zaten sayaçta.
-String playerSetLine(SessionPlayerController c, String lang) => [
-  if (c.trialing)
-    c.phase == PlayerPhase.work ? (c.attempt > 1 ? 'ev.trial.last' : 'ev.trial.set').tr() : dosageLabel(c.item.dosage)
+/// [kg]: ağırlık ayrı düğmede yazmıyorsa.
+String playerSetLine(SessionPlayerController c, String lang, {bool kg = true}) => [
+  if (c.prep != null)
+    'ev.player.prepSet'.tr()
   else if (c.item.sets > 1)
     'ev.player.setOf'.tr(args: ['${c.setIndex + 1}', '${c.item.sets}']),
   if (c.sided) 'ev.player.side'.tr(args: ['${c.side + 1}']) else if (c.item.dosage.perSide) 'ev.player.alternating'.tr(),
-  if (c.phase == PlayerPhase.work && c.load != null) kgLabel(c.load!, lang),
+  if (c.prep != null && c.load == null)
+    'ev.player.noWeight'.tr()
+  else if (kg && c.phase == PlayerPhase.work && c.load != null)
+    kgLabel(c.load!, lang),
 ].join(' · ');
 
 /// İkincil bilgi (set, taraf, birim).
@@ -440,21 +488,28 @@ class _Load extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final e = c.item.exercise, starts = c.setIndex == 0 && !nextSet;
-    final advice = starts && !c.trialing ? c.loadAdvice?.call(e) : null;
-    final hint = c.trialing
-        ? (c.load == null
-            ? 'ev.trial.pickHint'.tr(args: [kgLabel(TrialRules.referenceKg(e, trained: c.trained) ?? 2, lang)])
-            : (c.trialMayBeHeavy ? 'ev.trial.heavyHint' : (c.attempt == 1 ? 'ev.trial.startHint' : null))?.tr())
-        : advice != null
-        ? moveTipText(advice, lang)
-        : (starts && c.workingAt(c.itemIndex).first ? 'ev.load.firstHint'.tr() : null);
+    final advice = starts && c.prep == null ? c.loadAdvice?.call(e) : null, reference = StartRules.referenceKg(e, trained: c.trained);
+    final hint =
+        advice != null
+            ? moveTipText(advice, lang)
+            : c.changesUp
+            ? 'ev.player.prepSwitch'.tr()
+            : !starts || c.prep != null || !c.seeks(e)
+            ? null
+            : c.load == null
+            ? (reference == null ? 'ev.start.pickLight'.tr() : 'ev.start.pickHint'.tr(args: [kgLabel(reference, lang)]))
+            : c.mayBeHeavy
+            ? 'ev.start.heavyHint'.tr()
+            : c.warmUpSet
+            ? 'ev.start.hint'.tr()
+            : null;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         LoadChip(
           kg: c.load,
           lang: lang,
-          note: loadKindLabel(e, c.dumbbellsAt(c.at)),
+          note: loadKindLabel(e, c.dumbbellsAt(c.itemIndex)),
           small: nextSet,
           nextSet: nextSet,
           onTap: onLoad == null ? null : () => onLoad!(),
@@ -487,9 +542,11 @@ class _Move extends StatelessWidget {
         final h = box.maxHeight;
         final big = (h * 0.165).clamp(56.0, 118.0);
         final gap = (h * 0.013).clamp(2.0, 12.0);
-        final name = ex.name.of(lang), set = playerSetLine(c, lang);
+        // Hareket sürerken de ağırlık değiştirilebilir; dar ekranda set satırında yazar.
+        final loadPill = work && c.showsLoad && onLoad != null && h >= 600 && MediaQuery.textScalerOf(context).scale(10) <= 12;
+        final name = ex.name.of(lang), set = playerSetLine(c, lang, kg: !loadPill);
         // Aynı biçimde yapılmış son set; hiç yoksa son kayıt (eski kayıtta yalnız ağırlık olabilir).
-        final rival = c.rival, log = c.userEnds && rival == null ? c.lastTime?.call(ex) : null, mark = work ? c.rivalReps : null;
+        final rival = c.rival, log = c.userEnds && rival == null && c.prep == null ? c.lastTime?.call(ex) : null, mark = work ? c.rivalReps : null;
         final last = rival == null ? lastSetLabel(log, c.setIndex, lang) : setLabel(rival.last, lang);
         return CustomMultiChildLayout(
           delegate: _MoveLayout(ex.id, 36),
@@ -519,12 +576,12 @@ class _Move extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  if (!work) ...[
+                  if (!work || c.warmUpSet) ...[
                     Text(
-                      (c.restIsSideSwitch && c.phase == PlayerPhase.rest
+                      (work
+                              ? 'ev.start.warmUp'
+                              : c.restIsSideSwitch && c.phase == PlayerPhase.rest
                               ? 'ev.player.switchSide'
-                              : c.trialing
-                              ? 'ev.trial.set'
                               : 'ev.player.getReady')
                           .tr(),
                       style: GlassType.strong(18).copyWith(color: GlassColors.amber, height: 1.25),
@@ -540,7 +597,7 @@ class _Move extends StatelessWidget {
                   SizedBox(height: gap),
                   if (reps)
                     PlayerNumber('${c.reps}', big, unit: '/ ${c.target}')
-                  else if (!c.needsTrialLoad)
+                  else
                     PlayerNumber(
                       playerClock(c.remaining),
                       big,
@@ -563,9 +620,10 @@ class _Move extends StatelessWidget {
                     ),
                   // Geçtiği ancak kamera saydıysa söylenir; tempo sayacı kişiyi görmez.
                   _LastTime(last, h, at: rival?.at ?? log?.at, passed: c.cameraReps && mark != null && c.reps > mark),
-                  if (!work && tracksLoad(ex)) ...[SizedBox(height: gap * 0.6), _Load(c: c, lang: lang, onLoad: onLoad)],
+                  if (!work && c.showsLoad) ...[SizedBox(height: gap * 0.6), _Load(c: c, lang: lang, onLoad: onLoad)],
+                  if (loadPill) ...[SizedBox(height: gap * 0.6), LoadChip(kg: c.load, lang: lang, small: true, onTap: () => onLoad!())],
                   // Hazırlıkta ağırlık düğmesi varsa ve yer darsa ipucu hareket başlayınca görünür.
-                  if (work || !tracksLoad(ex) || (h >= 600 && MediaQuery.textScalerOf(context).scale(10) <= 12)) ...[
+                  if (work || !c.showsLoad || (h >= 600 && MediaQuery.textScalerOf(context).scale(10) <= 12)) ...[
                     SizedBox(height: gap),
                     // Hareketi bilen kişiye bugünkü yenilik söylenir: yavaş iniş ya da bekleme.
                     _Cue(styleCue(ex, it.dosage.style) ?? ex.cue.of(lang), h),
@@ -594,12 +652,16 @@ enum _RestSlot { title, ring, entry, picture, info }
 class _RestLayout extends MultiChildLayoutDelegate {
   final String exercise;
   final double ring;
-  _RestLayout(this.exercise, this.ring);
+
+  /// Alttaki bölüm kalan yere sığdırılır (ağırlık sorusu); görsel yer varsa çizilir.
+  final bool fit;
+  _RestLayout(this.exercise, this.ring, {this.fit = false});
 
   @override
   void performLayout(Size size) {
     final wide = BoxConstraints(maxWidth: size.width - 40, maxHeight: size.height);
-    final title = layoutChild(_RestSlot.title, wide), info = layoutChild(_RestSlot.info, wide);
+    final title = layoutChild(_RestSlot.title, wide);
+    final info = layoutChild(_RestSlot.info, fit ? wide.copyWith(maxHeight: math.max(0, size.height - title.height - ring - 24)) : wide);
     layoutChild(_RestSlot.ring, BoxConstraints.tight(Size.square(ring)));
     final entry = hasChild(_RestSlot.entry) ? layoutChild(_RestSlot.entry, wide.tighten(width: size.width - 40)).height : 0.0;
     final free = size.height - title.height - info.height - ring - entry;
@@ -628,7 +690,7 @@ class _RestLayout extends MultiChildLayoutDelegate {
   }
 
   @override
-  bool shouldRelayout(_RestLayout old) => old.exercise != exercise || old.ring != ring;
+  bool shouldRelayout(_RestLayout old) => old.exercise != exercise || old.ring != ring || old.fit != fit;
 }
 
 class _Rest extends StatelessWidget {
@@ -640,59 +702,84 @@ class _Rest extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final it = c.item;
+    final it = c.item, asked = c.asked, step = c.step;
     final soft = evReduceMotion(context) ? 0 : 1;
     return LayoutBuilder(
       builder: (context, box) {
         final h = box.maxHeight, w = box.maxWidth;
-        final small = h < 520;
-        final done = c.editable;
+        final small = h < 520, asks = asked != null || step != null;
+        final done = asks ? null : c.editable;
         // Kısa ekranda sonuç satırına yer açmak için "Dinlen" halkanın içine girer.
-        final tight = small && done != null;
+        final tight = small && (asks || done != null);
         // Az önceki setin sonucu da sığsın diye halka biraz küçülür.
-        final ring = math.min(w * 0.47, h * (small ? 0.26 : 0.29) * (done == null ? 1 : 0.82)).clamp(88.0, 230.0);
+        final ring = math.min(w * 0.47, h * (small ? 0.26 : 0.29) * (asks ? 0.74 : (done == null ? 1 : 0.82))).clamp(small && asks ? 76.0 : 88.0, asks ? 150.0 : 230.0);
         final next = done == null || !identical(done.$1, it);
-        final last = userEndsSet(it) ? (next ? c.lastTime?.call(it.exercise) : null) : null;
+        final last = userEndsSet(it) && c.prep == null ? (next ? c.lastTime?.call(it.exercise) : null) : null;
         final lastText = last == null ? null : resultsLabel(last, lang);
         final name = '${'ev.player.next'.tr()}: ${it.exercise.name.of(lang)}';
+        final title =
+            tight
+                ? const SizedBox.shrink()
+                : Text('ev.player.rest'.tr(), style: EvenlyText.display.copyWith(fontSize: (h * 0.056).clamp(24.0, 38.0)), textAlign: TextAlign.center);
+        final clock = RestRing(
+          size: ring,
+          value: (c.remaining - soft) / total,
+          child: Padding(
+            padding: EdgeInsets.all(ring * 0.13),
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  PlayerNumber(playerClock(c.remaining), ring * 0.44),
+                  if (tight)
+                    Text('ev.player.rest'.tr(), style: _info(ring * 0.15))
+                  else if (c.remaining < 60)
+                    Text(playerSecondsUnit(), style: _info(ring * 0.12)),
+                ],
+              ),
+            ),
+          ),
+        );
+        Widget fitted(Widget child) => FittedBox(fit: BoxFit.scaleDown, child: SizedBox(width: math.min(w - 40, 460), child: child));
+        // Kilo bulundu ya da hareket bitti: görselin yerinde çıkılan kilolar durur.
+        if (step != null && (step.found || c.itemIndex != step.index)) {
+          final room = h - ring - (tight ? 0 : 60) - 262 * MediaQuery.textScalerOf(context).scale(10) / 10;
+          return Column(
+            children: [
+              SizedBox(height: h * 0.012),
+              title,
+              SizedBox(height: tight ? 0 : h * 0.014),
+              clock,
+              Expanded(child: Center(child: fitted(LoadFound(c: c, step: step, lang: lang, onLoad: onLoad, bars: room.clamp(0, 230), small: small)))),
+            ],
+          );
+        }
+        if (asks) {
+          final e = asked?.exercise ?? it.exercise;
+          return CustomMultiChildLayout(
+            delegate: _RestLayout(e.id, ring, fit: true),
+            children: [
+              LayoutId(id: _RestSlot.picture, child: PlayerPicture(exercise: e, tint: _studioRest, animate: !c.paused)),
+              LayoutId(id: _RestSlot.title, child: title),
+              LayoutId(id: _RestSlot.ring, child: clock),
+              LayoutId(
+                id: _RestSlot.info,
+                child: fitted(
+                  asked != null
+                      ? LoadAsk(key: ValueKey(c.lastSet), c: c, lang: lang, onLoad: onLoad, small: h < 560)
+                      : LoadChange(c: c, step: step!, lang: lang, small: h < 560),
+                ),
+              ),
+            ],
+          );
+        }
         return CustomMultiChildLayout(
           delegate: _RestLayout(it.exercise.id, ring),
           children: [
             LayoutId(id: _RestSlot.picture, child: PlayerPicture(exercise: it.exercise, tint: _studioRest, animate: !c.paused)),
-            LayoutId(
-              id: _RestSlot.title,
-              child:
-                  tight
-                      ? const SizedBox.shrink()
-                      : Text(
-                        'ev.player.rest'.tr(),
-                        style: EvenlyText.display.copyWith(fontSize: (h * 0.056).clamp(24.0, 38.0)),
-                        textAlign: TextAlign.center,
-                      ),
-            ),
-            LayoutId(
-              id: _RestSlot.ring,
-              child: RestRing(
-                size: ring,
-                value: (c.remaining - soft) / total,
-                child: Padding(
-                  padding: EdgeInsets.all(ring * 0.13),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        PlayerNumber(playerClock(c.remaining), ring * 0.44),
-                        if (tight)
-                          Text('ev.player.rest'.tr(), style: _info(ring * 0.15))
-                        else if (c.remaining < 60)
-                          Text(playerSecondsUnit(), style: _info(ring * 0.12)),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ),
+            LayoutId(id: _RestSlot.title, child: title),
+            LayoutId(id: _RestSlot.ring, child: clock),
             if (done != null)
               LayoutId(
                 id: _RestSlot.entry,
@@ -742,15 +829,18 @@ class _Rest extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     child: Text(
                       [
-                        dosageLabel(it.dosage),
-                        if (c.trialing) 'ev.trial.last'.tr() else if (it.sets > 1) 'ev.player.setOf'.tr(args: ['${c.setIndex + 1}', '${it.sets}']),
+                        if (c.prep != null) 'ev.player.prepSet'.tr(),
+                        dosageLabel(c.dosage),
+                        if (c.prep != null) ...[
+                          if (c.load == null) 'ev.player.noWeight'.tr(),
+                        ] else if (it.sets > 1) 'ev.player.setOf'.tr(args: ['${c.setIndex + 1}', '${it.sets}']),
                       ].join(' · '),
                       style: _info(small ? 17 : 18),
                       maxLines: 1,
                     ),
                   ),
                   _LastTime(lastText, h, at: last?.at),
-                  if (tracksLoad(it.exercise)) ...[SizedBox(height: next ? 6 : 2), _Load(c: c, lang: lang, onLoad: onLoad, nextSet: !next)],
+                  if (c.showsLoad) ...[SizedBox(height: next ? 6 : 2), _Load(c: c, lang: lang, onLoad: onLoad, nextSet: !next)],
                   if (it.adaptedFrom != null)
                     Text('ev.plan.adaptedFrom'.tr(args: [it.adaptedFrom!.name.of(lang)]), style: _info(13), textAlign: TextAlign.center),
                 ],

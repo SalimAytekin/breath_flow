@@ -129,7 +129,7 @@ class CoachCameraBadge extends StatelessWidget {
 
 /// Kart ve önizlemenin ortak sayım metni: "5 ana hareket · toplam 16 adım".
 String sessionCountsLabel(SessionCounts c) {
-  final main = c.mainMoves == 1 ? 'ev.count.main1'.tr() : 'ev.count.main'.tr(args: ['${c.mainMoves}']);
+  final main = countText('ev.count.main', c.mainMoves);
   if (!c.hasExtras) return main;
   return '$main · ${'ev.count.total'.tr(args: ['${c.totalItems}'])}';
 }

@@ -61,7 +61,6 @@ class _Person {
   /// Seansı oynatıcıda baştan sona yapar; dönen: "kilo×hedef".
   Future<String> play(BuiltSession s, DateTime at, _Does does, {double? Function(Exercise e)? suggested, ItemEffort? effort, String? pain, JourneySession? journey}) async {
     final c = SessionPlayerController(items: s.items, library: uxContent.exercises)
-      ..planned = journey != null
       ..ownedLoads = owned
       ..lastTime = ((e) => progress.lastResult(e.id))
       ..plannedLoad = ((e) => picked[e.id])

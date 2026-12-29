@@ -250,7 +250,7 @@ void main() {
     test('seans başlığı gün odağının adı, program kimliği "journey"', () {
       final plan = JourneyPlanner.create(goals: const [Goal.posture], experience: Experience.newcomer, daysPerWeek: 3);
       final s = gen.build(plan, 0, 0, all, minutes: 20);
-      expect(s.title.of('tr'), 'Sırt ve kürek kemiği');
+      expect(s.title.of('tr'), 'Sırtını güçlendir');
       expect(s.programId, 'journey');
       expect(s.sessionIndex, 0);
       expect(gen.build(plan, 2, 1, all, minutes: 20).sessionIndex, 7);

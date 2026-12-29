@@ -126,6 +126,33 @@ void main() {
     await closeOnb(t);
   });
 
+  testWidgets('evdeki ağırlıklar kendi adımında: cevap profile yazılır, ağırlık yoksa adım gelmez', (t) async {
+    for (final (gear, home, bar, kgs, kept) in const [
+      (['dumbbell'], 'adjust', null, (2.0, 20.0, 19), null),
+      (['dumbbell', 'barbell'], 'fixed', '20 kg', (5.0, 5.0, 1), 20.0),
+    ]) {
+      SharedPreferences.setMockInitialValues({});
+      final profile = BodyProfile(), ev = captureEvents();
+      await pumpOnboarding(t, profile: profile, progress: BodyProgress(persist: false));
+      await toPlan(t, goals: ['buildMuscle'], gear: gear, home: home, bar: bar);
+      expect(ev.map((e) => e.$2['step_id']), contains('home_weights'));
+      expect(profile.dumbbells, isNull, reason: 'bitmeden kaydedilmez');
+      await t.runAsync(() async {
+        mainButton(t).onPressed!();
+        await Future<void>.delayed(const Duration(milliseconds: 200));
+      });
+      expect((profile.dumbbells!.first, profile.dumbbells!.last, profile.dumbbells!.length), kgs);
+      expect(profile.barKg, kept);
+      await closeOnb(t);
+    }
+    SharedPreferences.setMockInitialValues({});
+    final ev = captureEvents();
+    await pumpOnboarding(t, profile: BodyProfile(), progress: BodyProgress(persist: false));
+    await toPlan(t, gear: ['band']);
+    expect(ev.map((e) => e.$2['step_id']), isNot(contains('home_weights')));
+    await closeOnb(t);
+  });
+
   testWidgets('Analytics: yalnız adım ve yön; hiçbir cevap gitmez', (t) async {
     final ev = captureEvents();
     await pumpOnboarding(t, profile: BodyProfile(), progress: BodyProgress(persist: false));
@@ -149,7 +176,7 @@ void main() {
       addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
       await pumpOnboarding(t, profile: BodyProfile(), progress: BodyProgress(persist: false), size: const Size(320, 640), locale: l);
       expect(t.takeException(), isNull, reason: 'karşılama');
-      await toPlan(t, goals: ['loseWeight', 'conditioning'], days: 5, gear: ['dumbbell', 'band'], prefs: ['kneeFriendly', 'noFloor']);
+      await toPlan(t, goals: ['loseWeight', 'conditioning'], days: 5, gear: ['dumbbell', 'barbell', 'band'], prefs: ['kneeFriendly', 'noFloor']);
       for (var i = 0; i < 10; i++) {
         await t.drag(find.byType(PlanReadyView), const Offset(0, -350));
         await t.pump(const Duration(milliseconds: 200));

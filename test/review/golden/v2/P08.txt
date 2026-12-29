@@ -1,5 +1,5 @@
 P08 · Yeniden başlayan, fazla kilolu, diz hassas, zıplamasız
-  plan: 26 hf · kademe c2 · Tüm vücut (bacak, göğüs ve sırt) | Tüm vücut kuvvet devresi | Tüm vücut (bacak, sırt ve omuz)
+  plan: 26 hf · kademe c2 · Tüm vücut (bacak, göğüs ve sırt) | Tüm vücudunu tempolu çalıştır | Tüm vücut (bacak, sırt ve omuz)
   #1
     Tüm vücut (bacak, göğüs ve sırt) · hf 1 gün 1
     ısınma: ankle_circles(L1 1x30sn/t r5), shadow_boxing(L1 1x40sn r5)
@@ -7,7 +7,7 @@ P08 · Yeniden başlayan, fazla kilolu, diz hassas, zıplamasız
     soğuma: childs_pose(L1 1x45sn r5)
     süre ≈ 19.2 dk
   #2
-    Tüm vücut kuvvet devresi · hf 1 gün 2
+    Tüm vücudunu tempolu çalıştır · hf 1 gün 2
     ısınma: hip_hinge_drill(L1 1x10tk r5), march_in_place(L1 1x40sn r5)
     ana: supported_partial_squat(L1 2x15tk r15 primary), knee_push_up(L1 2x15tk r15 primary), shadow_boxing(L1 3x30sn r30 conditioning), standing_hip_extension(L1 2x15tk/t r15 primary), prone_elbow_row(L1 2x13tk r15 primary), wall_plank(L1 2x20sn r30 core)
     soğuma: calf_stretch(L1 1x30sn/t r5)
@@ -25,7 +25,7 @@ P08 · Yeniden başlayan, fazla kilolu, diz hassas, zıplamasız
     soğuma: childs_pose(L1 1x45sn r5)
     süre ≈ 20.4 dk
   #5
-    Tüm vücut kuvvet devresi · hf 2 gün 2
+    Tüm vücudunu tempolu çalıştır · hf 2 gün 2
     ısınma: hip_hinge_drill(L1 1x10tk r5), march_in_place(L1 1x40sn r5)
     ana: supported_partial_squat(L1 2x17tk r15 primary), push_up(L2 2x10tk r15 primary), shadow_boxing(L1 3x30sn r30 conditioning), glute_bridge(L1 2x12tk r15 primary), prone_elbow_row(L1 2x15tk r15 primary), wall_plank(L1 2x30sn r30 core)
     soğuma: calf_stretch(L1 1x30sn/t r5)
@@ -43,7 +43,7 @@ P08 · Yeniden başlayan, fazla kilolu, diz hassas, zıplamasız
     soğuma: calf_stretch(L1 1x30sn/t r5)
     süre ≈ 18.9 dk
   #8
-    Tüm vücut kuvvet devresi · hf 3 gün 2
+    Tüm vücudunu tempolu çalıştır · hf 3 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5)
     ana: supported_partial_squat(L1 3x15tk r15 primary), push_up(L2 3x12tk r15 primary), shadow_boxing(L1 3x40sn r20 conditioning), glute_bridge(L1 3x18tk r15 primary), prone_elbow_row(L1 3x13tk r15 primary), dead_bug(L1 2x10tk/t r30 core)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
@@ -61,7 +61,7 @@ P08 · Yeniden başlayan, fazla kilolu, diz hassas, zıplamasız
     soğuma: calf_stretch(L1 1x30sn/t r5)
     süre ≈ 19.5 dk
   #11
-    Tüm vücut kuvvet devresi · hf 4 gün 2
+    Tüm vücudunu tempolu çalıştır · hf 4 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5)
     ana: supported_partial_squat(L1 3x17tk r15 primary), push_up(L2 3x10tk r15 primary), shadow_boxing(L1 2x40sn r20 conditioning), single_leg_glute_bridge(L2 3x8tk/t r15 primary), prone_elbow_row(L1 3x15tk r15 primary), dead_bug(L1 2x12tk/t r30 core)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)

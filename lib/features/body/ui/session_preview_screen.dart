@@ -11,6 +11,7 @@ import '../../../evenly/access/evenly_access.dart';
 import '../../../evenly/access/free_tier.dart';
 import '../../../evenly/intro/ev_intros.dart';
 import '../../coach/application/coach_support.dart';
+import '../domain/prep_set.dart';
 import '../domain/session_options.dart';
 import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/glass/evenly_glass.dart';
@@ -40,7 +41,6 @@ import 'journey_v2_widgets.dart';
 import 'journey_widgets.dart' show dayFocusImage;
 import 'session_player_screen.dart';
 import 'set_entry.dart';
-import 'start_trial_card.dart';
 import 'package:breathe_flow/evenly/widgets/word_text.dart';
 
 /// Seans önizleme: süre seçimi (kısa / standart / uzun), uyarlama bilgisi ve
@@ -75,8 +75,24 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
   /// (yuva ya da hareket id, yeni hareket id; null = bugün atla)
   final List<(String, String?)> _ops = [];
 
-  /// Başlangıç ağırlığı bulunacak hareketler.
-  final _trial = StartTrialPlan();
+  /// Düzenleniyor: süre, bugünkü durum, hareket değiştirme ve ağırlık düğmeleri görünür.
+  bool _editing = false;
+
+  /// Kamera koçu; kişi seçmediyse hakkı varsa açık.
+  bool? _camera;
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  void _edit() {
+    setState(() => _editing = !_editing);
+    if (!_scroll.hasClients) return;
+    evReduceMotion(context) ? _scroll.jumpTo(0) : _scroll.animateTo(0, duration: const Duration(milliseconds: 320), curve: Curves.easeOutCubic);
+  }
 
   // Önizlemeden geri çıkışta artık Premium teklifi gösterilmez (UX V2 §4):
   // teklif ilk başarılı tam antrenman sonucundan sonra bir kez açılır
@@ -190,18 +206,9 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
 
   static String _dose(BuiltItem it) => it.sets > 1 ? '${it.sets} × ${dosageLabel(it.dosage)}' : dosageLabel(it.dosage);
 
-  /// Ağırlık penceresinden: bu hareket bugün yeniden denensin.
-  Future<void> _addTrial(Exercise e) async {
-    await _trial.add(context, [e]);
-    if (!mounted) return;
-    setState(() {});
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text('ev.trial.added'.tr())));
-  }
-
   Future<void> _start(BuiltSession s, JourneySession? js, {required bool camera}) async {
     final nav = Navigator.of(context);
     if (!await SessionPlayerScreen.beforeStart(context, s) || !mounted) return;
-    final trials = _trial.begin(context);
     final coach = camera && await SessionPlayerScreen.wantsCoach(context, s);
     nav.pushReplacement(
       EvPageRoute(
@@ -212,7 +219,6 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
               journey: js,
               made: widget.request,
               lowEnergy: js != null && _today.energy == Energy.low,
-              trials: trials,
             ),
       ),
       result: widget.request == null ? null : true,
@@ -257,9 +263,22 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
           MakerNoteKind.partial => 'ev.make.part.note.${n.region!.name}'.tr(args: [n.moves.map((e) => e.name.of(lang)).join(', ')]),
           MakerNoteKind.missing => 'ev.make.missing.${n.missing!.name}'.tr(),
         }),
-      // Hareket başına 1-3 dakika ([StartTrialCard]'daki gibi).
-      if (_trial.chosen.isNotEmpty) SessionNote('ev.make.note.trial'.tr(args: ['${_trial.chosen.length}-${3 * _trial.chosen.length}'])),
     ];
+  }
+
+  static Widget _heading(String text) =>
+      Padding(padding: const EdgeInsets.only(top: 24, bottom: 4), child: Semantics(header: true, child: Text(text, style: GlassType.section)));
+
+  /// Hareketin altındaki tek satır: değişiklik ve yapılış; geçen sefer ile alet yalnız düzenlerken.
+  String? _note(BuiltItem it, JourneySession? js, BodyProgress progress, String lang) {
+    final q = widget.request, cue = styleCue(it.exercise, it.dosage.style);
+    if (q != null) return _editing ? _madeInfo(it, q) : cue;
+    if (it.adaptedFrom case final from?) return 'ev.plan.adaptedFrom'.tr(args: [from.name.of(lang)]);
+    return switch (js?.infoFor(it.exercise.id)?.levelChange ?? 0) {
+      > 0 => 'ev.v2.levelUp'.tr(),
+      < 0 => 'ev.v2.levelDown'.tr(),
+      _ => cue ?? (_editing && userEndsSet(it) ? _lastTime(progress, it.exercise.id, lang) : null),
+    };
   }
 
   @override
@@ -278,15 +297,18 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
       WidgetsBinding.instance.addPostFrameCallback((_) => mounted ? Navigator.of(context).pop() : null);
     }
     final v2Sessions = v2 ? {for (final l in SessionLength.values) l: _v2For(l)} : null;
-    final sessions = {
+    final whole = {
       for (final l in SessionLength.values)
         l:
             v2Sessions != null
                 ? v2Sessions[l]!.built
                 : made != null
                 ? (unscreened || stopped ? null : made.session) ?? BuiltSession(title: makeTitleText(q!), items: const [])
-                : (p == null ? buildJourneySession(context, length: l) : buildFor(context, p, widget.sessionIndex, length: l)),
+                : (p == null ? buildJourneySession(context, length: l) : buildFor(context, p, widget.sessionIndex, length: l, whole: true)),
     };
+    // Isınma ve soğumayı kapatan kişinin seansı ana hareketlerle başlar ve biter.
+    final profile = context.watch<BodyProfile>();
+    final sessions = profile.skipEnds ? {for (final e in whole.entries) e.key: e.value.mainOnly} : whole;
     // Aynı içerik ve dozu veren uzunluklar tek seçenek olur; seçim ve oynatıcı
     // aynı seansı kullanır (UX V2 · D4).
     final choices = distinctLengths(sessions);
@@ -342,14 +364,29 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
     final open = !blocked;
     final kcalShown = premium || progress.kcalFreeForNext;
     final kcal = EnergyEstimate.display(EnergyEstimate.forItems(s.items, basis: context.watch<BodyProfile>().energyBasis));
-    // Düşük enerjili günde ağırlık denemesi önerilmez; hak yanmaz.
-    _trial.refresh(
-      context,
-      s,
-      suggested: (e) => js?.infoFor(e.id)?.loadKg ?? (maker == null ? null : goals[e.id]?.loadKg),
-      planned: js != null || made != null,
-      enabled: open && !locked && _today.energy != Energy.low,
+    final camera = withCoach && (_camera ?? context.watch<CoachAccess>().canStart(premium));
+    // Ağırlıklı hareketlerin kiloları hazır gelir; hiçbirinin kilosu yoksa başlık bölümün adıdır.
+    final moves = s.block(BlockKind.main);
+    double? suggested(Exercise e) => js?.infoFor(e.id)?.loadKg ?? goals[e.id]?.loadKg;
+    final planned = js != null || made != null;
+    final ready = moves.any(
+      (i) => tracksLoad(i.exercise) && profile.loadFor(i.exercise, last: progress.lastResult(i.exercise.id), suggested: suggested(i.exercise), planned: planned).kg != null,
     );
+    // Isınmasız seans ilk ağır harekette hafif bir setle başlar.
+    final prep =
+        profile.skipEnds &&
+        PrepSet.find(
+              moves,
+              (e) => profile.loadFor(e, last: progress.lastResult(e.id), suggested: suggested(e), planned: planned).kg,
+              owned: profile.dumbbells ?? const [],
+              bar: profile.bar,
+              trained: profile.experience == Experience.regular,
+            ) !=
+            null;
+    // Ana bölümü olmayan seansta (esneme, mola) bütün hareketler doğrudan listelenir.
+    final all = _editing || moves.isEmpty;
+    final ends = moves.isEmpty ? 0 : whole[length]!.items.length - moves.length;
+    final saved = q == null || s.items.isEmpty ? null : _savedAs(s);
     final height = MediaQuery.sizeOf(context).height;
     final photo = (height * 0.40).clamp(250.0, 380.0);
     return EvPage(
@@ -366,24 +403,33 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
               onPressed: s.items.isEmpty ? null : () => showEvenlyPremium(context, source: source),
             )
           else
-            EvButton(
-              withCoach ? 'ev.player.startWithCoach'.tr() : 'ev.player.start'.tr(),
-              icon: withCoach ? Icons.videocam_rounded : Icons.play_arrow_rounded,
-              onPressed: s.items.isEmpty ? null : () => _start(s, js, camera: true),
-            ),
-          if (!locked && withCoach) ...[
-            const SizedBox(height: 2),
-            EvTextButton('ev.player.noCamera'.tr(), onPressed: () => _start(s, js, camera: false)),
-          ],
-          // İkincil eylem: kaydet; kaydedildiyse aynı yerde düzenle. Başlamak için kayıt gerekmez.
-          if (q != null && s.items.isNotEmpty)
-            if (_savedAs(s) case final saved?)
-              EvTextButton('ev.custom.edit'.tr(), icon: Icons.edit_outlined, onPressed: () => openCustomSessionEditor(context, session: saved))
-            else
-              EvTextButton('ev.make.save'.tr(), icon: Icons.bookmark_add_outlined, onPressed: () => _keep(s, lang)),
+            EvButton('ev.start.go'.tr(), icon: Icons.play_arrow_rounded, onPressed: s.items.isEmpty ? null : () => _start(s, js, camera: camera)),
+          const SizedBox(height: 2),
+          // İkincil eylemler tek satırda. Başlamak için kayıt gerekmez.
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: 6,
+            children: [
+              if (!locked && withCoach)
+                EvTextButton(
+                  (camera ? 'ev.start.cameraOn' : 'ev.start.cameraOff').tr(),
+                  icon: camera ? Icons.videocam_rounded : Icons.videocam_off_rounded,
+                  color: camera ? GlassColors.mintText : EvenlyColors.textBody,
+                  onPressed: () => setState(() => _camera = !camera),
+                ),
+              // Kaydedilen seans kendi düzenleme ekranında değiştirilir.
+              if (saved != null)
+                EvTextButton('ev.start.edit'.tr(), icon: Icons.tune_rounded, onPressed: () => openCustomSessionEditor(context, session: saved))
+              else if (open && s.items.isNotEmpty) ...[
+                EvTextButton((_editing ? 'ev.start.editDone' : 'ev.start.edit').tr(), icon: _editing ? Icons.check_rounded : Icons.tune_rounded, onPressed: _edit),
+                if (q != null) EvTextButton('ev.make.save'.tr(), icon: Icons.bookmark_add_outlined, onPressed: () => _keep(s, lang)),
+              ],
+            ],
+          ),
         ],
       ),
       child: ListView(
+        controller: _scroll,
         padding: const EdgeInsets.only(bottom: 32),
         children: [
           Stack(
@@ -400,8 +446,9 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                       const SizedBox(height: 6),
                       Text(
                         [
-                          if (made != null) minutesLabel(s.totalMinutes),
-                          sessionCountsLabel(counts),
+                          if (made != null || !_editing) minutesLabel(s.totalMinutes),
+                          // Isınma ve soğumanın sayısı düzenlemezken aşağıdaki satırdadır.
+                          all ? sessionCountsLabel(counts) : countText('ev.count.main', counts.mainMoves),
                           if (step != 0) 'ev.player.intensity'.tr(args: ['${step > 0 ? '+' : ''}${step * 10}']),
                           if (kcalShown) 'ev.energy.kcal'.tr(args: ['$kcal']),
                         ].join(' · '),
@@ -428,7 +475,7 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                 ],
                 if (made != null && open) ..._madeNotes(maker!, made, s, lang),
                 if (journey && open) ..._towelNote(s, lang),
-                if (open && made == null) ...[
+                if (open && made == null && _editing) ...[
                   const SizedBox(height: 18),
                   IntrinsicHeight(
                     child: Row(
@@ -480,13 +527,11 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                     kind: EvButtonKind.secondary,
                     onPressed: () => context.read<BodyProgress>().setScreening(ScreeningResult.cleared.name),
                   ),
-                ] else if (js != null) ...[
+                ] else if (js != null && _editing) ...[
                   const SizedBox(height: 20),
                   ReadinessRow(today: _today, gear: context.watch<BodyProfile>().equipment, onChanged: (r) => setState(() => _today = r)),
                 ],
-                if (!blocked) DumbbellAskCard(exercises: s.items.map((i) => i.exercise)),
-                if (!blocked && !locked) StartTrialCard(plan: _trial, session: s, onChanged: () => setState(() {})),
-                if (!locked && withCoach) ...[const SizedBox(height: 12), _CameraLine(session: s, allowance: coachText)],
+                if (!blocked) HomeWeightsCard(exercises: s.items.map((i) => i.exercise)),
                 if (js != null && !blocked && js.notes.isNotEmpty) ...[const SizedBox(height: 10), JourneyNotesCard(notes: js.notes)],
                 // Motor önceki seanslara göre gerçekten basamak değiştirdiyse (yalnız o zaman).
                 if (!blocked && levelChanges.isNotEmpty)
@@ -499,37 +544,27 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                     ].join(' '),
                     icon: Icons.tune_rounded,
                   ),
-                for (final k in BlockKind.values)
+                for (final k in all ? BlockKind.values : const [BlockKind.main])
                   if (s.block(k).isNotEmpty) ...[
-                    Padding(
-                      padding: const EdgeInsets.only(top: 24, bottom: 4),
-                      child: Semantics(header: true, child: Text('ev.block.${k.name}'.tr(), style: GlassType.section)),
-                    ),
+                    _heading(k == BlockKind.main && ready ? 'ev.start.ready'.tr() : 'ev.block.${k.name}'.tr()),
                     for (final it in s.block(k))
                       ExerciseTile(
                         exercise: it.exercise,
                         camera: false,
-                        note:
-                            q != null
-                                ? _madeInfo(it, q)
-                                : it.adaptedFrom != null
-                                ? 'ev.plan.adaptedFrom'.tr(args: [it.adaptedFrom!.name.of(lang)])
-                                : switch (js?.infoFor(it.exercise.id)?.levelChange ?? 0) {
-                                  > 0 => 'ev.v2.levelUp'.tr(),
-                                  < 0 => 'ev.v2.levelDown'.tr(),
-                                  _ => styleCue(it.exercise, it.dosage.style) ?? (userEndsSet(it) ? _lastTime(progress, it.exercise.id, lang) : null),
-                                },
+                        note: _note(it, js, progress, lang),
                         trailingText: _dose(it),
                         extra:
-                            k == BlockKind.main && tracksLoad(it.exercise)
-                                ? PlannedLoadChip(
-                                  exercise: it.exercise,
-                                  suggested: js?.infoFor(it.exercise.id)?.loadKg ?? goals[it.exercise.id]?.loadKg,
-                                  onTry: locked || !_trial.canAdd(it) ? null : () => _addTrial(it.exercise),
-                                )
+                            _editing && k == BlockKind.main && tracksLoad(it.exercise)
+                                ? PlannedLoadChip(exercise: it.exercise, suggested: suggested(it.exercise), planned: planned)
                                 : null,
                         trailing:
-                            k != BlockKind.main || (js == null && (maker == null || maker.alternatives(s, it.exercise.id).isEmpty))
+                            k != BlockKind.main
+                                ? null
+                                : !_editing
+                                ? (tracksLoad(it.exercise)
+                                    ? PlannedLoadChip(exercise: it.exercise, suggested: suggested(it.exercise), planned: planned, plain: true)
+                                    : null)
+                                : js == null && (maker == null || maker.alternatives(s, it.exercise.id).isEmpty)
                                 ? null
                                 : IconButton(
                                   tooltip: 'ev.swap.title'.tr(),
@@ -538,6 +573,24 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                                 ),
                       ),
                   ],
+                // Isınma ve soğuma tek satırdır; istemeyen kapatır, seçim sonraki seanslarda da geçerlidir.
+                if (ends > 0) ...[
+                  const SizedBox(height: 16),
+                  EvSheetOption(
+                    icon: Icons.self_improvement_rounded,
+                    title: 'ev.start.ends'.tr(),
+                    subtitle:
+                        profile.skipEnds
+                            ? (prep ? 'ev.start.endsPrep' : 'ev.start.endsOff').tr()
+                            : [
+                              countText('ev.unit.moves', ends),
+                              minutesLabel(((whole[length]!.totalSeconds - whole[length]!.mainOnly.totalSeconds) / 60).round().clamp(1, 99)),
+                            ].join(' · '),
+                    trailing: Switch(value: !profile.skipEnds, onChanged: (on) => profile.setSkipEnds(!on)),
+                    onTap: () => profile.setSkipEnds(!profile.skipEnds),
+                  ),
+                ],
+                if (!locked && withCoach) ...[const SizedBox(height: 12), _CameraLine(session: s, allowance: coachText)],
                 if (open) ...[const SizedBox(height: 18), if (kcalShown) EnergyNote(kcal: kcal, showValue: false) else const KcalLockedNote()],
               ],
             ),

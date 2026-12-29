@@ -127,10 +127,12 @@ EngineReport evaluate(JourneyEngine engine, Map<String, Exercise> ex) {
   ];
   r.values['Hedef ayrışması: kilo/kas/kondisyon en yüksek Jaccard'] = pairs.reduce((a, b) => a > b ? a : b).toStringAsFixed(2);
 
-  // 4. Geri bildirim monotonluğu (5. seans, önceki 4 seans hep kolay/uygun/zor)
+  // 4. Geri bildirim monotonluğu (5. seans, önceki 4 seans hep kolay/uygun/zor). "Zor" diyen
+  // burada hedefini de tamamlayamaz: onun işi artamaz. Tamamlayıp "zor" diyen ilerler (K-59),
+  // ama "uygun" diyenden çok basamak çıkamaz (aşağıda, bütün yolculukta).
   var mono = 0;
   for (final p in profiles) {
-    JourneySession at4(ItemEffort e) => simulate(engine, p, Scenario('F', 'f', forcedEffort: e), weeks: 3)[4].session;
+    JourneySession at4(ItemEffort e) => simulate(engine, p, Scenario('F', 'f', forcedEffort: e, fallsShort: e == ItemEffort.hard), weeks: 3)[4].session;
     final easy = at4(ItemEffort.easy), right = at4(ItemEffort.right), hard = at4(ItemEffort.hard);
     // Daha zor geri bildirim toplam hacmi, ortak hareketin dozunu ya da seviyeyi artıramaz.
     // Hareket sayısı tek başına ölçüt değildir: zorlanan kullanıcı kolay aileye geçtiğinde
@@ -267,6 +269,15 @@ EngineReport evaluate(JourneyEngine engine, Map<String, Exercise> ex) {
   final known = firsts.whereType<int>().toList()..sort();
   r.values['S2 hep kolay: ilk basamak ilerlemesi (medyan seans)'] = known.isEmpty ? 'yok' : '${known[known.length ~/ 2]} (${known.length}/23 profilde)';
   r.values['S2: 2 kolay seansla ilerleyen profil'] = '$early';
+  var ahead = 0;
+  for (final p in profiles) {
+    final right = levelUps(run(p, neutral)), hard = levelUps(run(p, s3));
+    if (hard <= right) continue;
+    ahead++;
+    r.details.add('Hep zor diyen önde ${p.id}: basamak uygun/zor $right/$hard');
+  }
+  if (ahead > 0) r.hardFailures.add('zor diyen önde $ahead');
+  r.values['S3 hep zor: "uygun" diyenden çok basamak çıkan (23 profil)'] = '$ahead';
   r.values['S3 hep zor: toplam basamak ilerlemesi'] = '${profiles.fold(0, (a, p) => a + levelUps(run(p, s3)))}';
   r.values['S1: toplam basamak ilerlemesi (23 profil)'] = '${profiles.fold(0, (a, p) => a + levelUps(run(p, s1)))}';
 

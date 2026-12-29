@@ -108,7 +108,7 @@ void main() {
     testWidgets('premium programın ilk seansı açık', (t) async {
       final progress = BodyProgress(persist: false);
       await pump(t, app(SessionPreviewScreen(program: content.program('active_start')!, sessionIndex: 0), progress: progress));
-      expect(find.text(tr('ev.player.start')), findsOneWidget);
+      expect(find.text(tr('ev.start.go')), findsOneWidget);
       expect(find.text(tr('ev.pay.unlockStart')), findsNothing);
     });
 
@@ -118,7 +118,7 @@ void main() {
       await pump(t, app(SessionPreviewScreen(program: content.program('active_start')!, sessionIndex: 1), progress: progress));
       expect(find.text(tr('ev.pay.unlockStart')), findsOneWidget);
       expect(find.text(tr('ev.plan.lockedPreview')), findsOneWidget);
-      expect(find.text(tr('ev.player.start')), findsNothing);
+      expect(find.text(tr('ev.start.go')), findsNothing);
       expect(find.byType(ListView), findsWidgets, reason: 'hareket listesi görünür');
     });
 

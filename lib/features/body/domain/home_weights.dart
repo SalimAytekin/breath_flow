@@ -1,6 +1,7 @@
 import 'body_models.dart';
 import 'journey_v2/performance.dart';
 import 'set_tracking.dart';
+import 'start_load.dart';
 
 /// Evdeki ağırlıklar ve hareketin bugünkü ağırlığı. Kişisel plan, hazır program ve
 /// kişinin kendi seansı buradan okur: üçünde de aynı hareket aynı ağırlıkla gelir.
@@ -72,21 +73,25 @@ class PlannedLoad {
   }
 }
 
-/// Kişinin son çalışmadan sonra elle seçtiği (ya da denemede bulduğu) ağırlık; her öneriden önce gelir.
+/// Kişinin son çalışmadan sonra elle seçtiği ağırlık; her öneriden önce gelir.
 PlannedLoad? freshPlan(PlannedLoad? planned, ExerciseLog? last) => planned != null && (last == null || planned.at.isAfter(last.at)) ? planned : null;
 
-/// Hareketin bugünkü ağırlığı: önizlemede seçilen; yoksa motorun önerdiği ([suggested],
-/// kişisel planda ve ağırlıklı hazır programda); yoksa geçen seferki. Bilinmiyorsa kilo uydurulmaz.
+/// Hareketin bugünkü ağırlığı: önizlemede seçilen; yoksa set sonundaki cevaplarla bulunan
+/// ([start], bkz. [StartLoad.holds]); yoksa motorun önerdiği ([suggested], kişisel planda ve
+/// ağırlıklı hazır programda); yoksa geçen seferki; hiç yapılmadıysa ilk setin ihtiyatlı
+/// referansı ([startKg]). Bilinmiyorsa kilo uydurulmaz.
 ///
 /// Geçen seferin tekrarı doğrulanmadıysa motor onu hesaba katmamıştır: eski önerisi
 /// yerine kişinin en son kullandığı ağırlık gelir.
-WorkingLoad workingLoad(Exercise e, {PlannedLoad? planned, ExerciseLog? last, double? suggested, int? owned}) {
+WorkingLoad workingLoad(Exercise e, {PlannedLoad? planned, ExerciseLog? last, double? suggested, int? owned, StartLoad? start, double? startKg}) {
   if (!tracksLoad(e)) return const WorkingLoad();
-  final plan = freshPlan(planned, last);
+  final answer = start != null && start.holds(last) ? start : null;
+  final fresh = freshPlan(planned, last);
+  final plan = fresh != null && answer != null && answer.at.isAfter(fresh.at) ? null : fresh;
   final lastKg = last?.workKg;
   return WorkingLoad(
-    kg: plan?.kg ?? (last != null && last.unverified ? lastKg ?? suggested : suggested ?? lastKg),
-    dumbbells: !usesDumbbells(e) ? null : plan?.dumbbells ?? last?.sets.map((s) => s.dumbbells).nonNulls.lastOrNull ?? usualDumbbells(e, owned),
+    kg: plan?.kg ?? answer?.kg ?? (last != null && last.unverified ? lastKg ?? suggested : suggested ?? lastKg) ?? startKg,
+    dumbbells: !usesDumbbells(e) ? null : (plan ?? fresh)?.dumbbells ?? last?.sets.map((s) => s.dumbbells).nonNulls.lastOrNull ?? usualDumbbells(e, owned),
     first: last == null,
   );
 }

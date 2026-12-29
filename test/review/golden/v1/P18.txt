@@ -1,13 +1,13 @@
 P18 · Yeni başlayan, duruş + denge, yer/diz/zıplama yok
-  plan: 8 hf · Sırt ve kürek kemiği | Core ve kalça | Boyun ve omuz
+  plan: 8 hf · Sırtını güçlendir | Karın ve kalça | Boyun ve omuz
   #1
-    Sırt ve kürek kemiği · hf 1 gün 1
+    Sırtını güçlendir · hf 1 gün 1
     ısınma: arm_circles(L1 1x30sn r5), march_in_place(L1 1x40sn r5)
     ana: towel_pull_apart(L1 2x8tk r30), standing_hip_extension(L1 2x10tk/t r30), standing_bird_dog(L1 2x6tk/t r30), standing_trunk_rotation(L1 2x8tk/t r30)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 14.1 dk
   #2
-    Core ve kalça · hf 1 gün 2
+    Karın ve kalça · hf 1 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5), shadow_boxing(L1 1x40sn r5)
     ana: standing_hip_extension(L1 2x10tk/t r30), wall_plank(L1 2x20sn r30), standing_bird_dog(L1 2x6tk/t r30), pick_up_hinge(L1 2x8tk r30), standing_pelvic_tilt(L1 2x12tk r30)
     soğuma: standing_quad_stretch(L1 1x30sn/t r5)
@@ -19,13 +19,13 @@ P18 · Yeni başlayan, duruş + denge, yer/diz/zıplama yok
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 13.8 dk
   #4
-    Sırt ve kürek kemiği · hf 2 gün 1
+    Sırtını güçlendir · hf 2 gün 1
     ısınma: arm_circles(L1 1x30sn r5), march_in_place(L1 1x40sn r5)
     ana: towel_pull_apart(L1 2x8tk r30), standing_hip_extension(L1 2x10tk/t r30), standing_bird_dog(L1 2x6tk/t r30), standing_trunk_rotation(L1 2x8tk/t r30)
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 14.1 dk
   #5
-    Core ve kalça · hf 2 gün 2
+    Karın ve kalça · hf 2 gün 2
     ısınma: hip_circles(L1 1x8tk/t r5), shadow_boxing(L1 1x40sn r5)
     ana: standing_hip_extension(L1 2x10tk/t r30), wall_plank(L1 2x20sn r30), standing_bird_dog(L1 2x6tk/t r30), pick_up_hinge(L1 2x8tk r30), standing_pelvic_tilt(L1 2x12tk r30)
     soğuma: standing_quad_stretch(L1 1x30sn/t r5)
@@ -37,13 +37,13 @@ P18 · Yeni başlayan, duruş + denge, yer/diz/zıplama yok
     soğuma: doorway_chest_stretch(L1 1x30sn/t r5)
     süre ≈ 13.8 dk
   #7
-    Sırt ve kürek kemiği · hf 3 gün 1
+    Sırtını güçlendir · hf 3 gün 1
     ısınma: chin_tuck(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)
     ana: towel_pull_apart(L1 2x8tk r30), pick_up_hinge(L1 2x8tk r30), standing_bird_dog(L1 2x6tk/t r30), wall_angel(L1 2x10tk r30)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
     süre ≈ 12.9 dk
   #8
-    Core ve kalça · hf 3 gün 2
+    Karın ve kalça · hf 3 gün 2
     ısınma: hip_hinge_drill(L1 1x10tk r5), skater_step(L1 1x30sn r5)
     ana: pick_up_hinge(L1 2x8tk r30), wall_plank(L1 2x20sn r30), standing_bird_dog(L1 2x6tk/t r30), standing_hip_extension(L1 2x10tk/t r30), hip_circles(L1 2x8tk/t r30)
     soğuma: calf_stretch(L1 1x30sn/t r5)
@@ -55,13 +55,13 @@ P18 · Yeni başlayan, duruş + denge, yer/diz/zıplama yok
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
     süre ≈ 14.0 dk
   #10
-    Sırt ve kürek kemiği · hf 4 gün 1 · TOPARLANMA
+    Sırtını güçlendir · hf 4 gün 1 · TOPARLANMA
     ısınma: chin_tuck(L1 1x10tk r5), shadow_boxing(L1 1x40sn r5)
     ana: towel_pull_apart(L1 1x6tk r30), pick_up_hinge(L1 1x6tk r30), standing_bird_dog(L1 1x5tk/t r30), wall_angel(L1 1x8tk r30), wall_plank(L1 1x16sn r30), standing_knee_drive(L1 1x24sn/t r30)
     soğuma: upper_trap_stretch(L1 1x30sn/t r5)
     süre ≈ 9.6 dk
   #11
-    Core ve kalça · hf 4 gün 2 · TOPARLANMA
+    Karın ve kalça · hf 4 gün 2 · TOPARLANMA
     ısınma: hip_hinge_drill(L1 1x10tk r5), skater_step(L1 1x30sn r5)
     ana: pick_up_hinge(L1 1x7tk r30), wall_plank(L1 1x18sn r30), standing_bird_dog(L1 1x5tk/t r30), standing_hip_extension(L1 1x9tk/t r30), hip_circles(L1 1x7tk/t r30)
     soğuma: calf_stretch(L1 1x30sn/t r5)

@@ -16,6 +16,9 @@ class Scenario {
   /// Zorla verilen seans/hareket zorluğu (null: kapasite modeli).
   final ItemEffort? forcedEffort;
 
+  /// Hedefi hiç tamamlayamaz: her sette onda biri (en az bir tekrar) eksik kalır.
+  final bool fallsShort;
+
   /// seans sırası → o seanstan önce eklenecek ara (gün).
   final Map<int, int> gaps;
 
@@ -28,7 +31,7 @@ class Scenario {
   /// İlk seanstan sonra en sık gelen ana hareketi kalıcı olarak dışlar.
   final bool excludesTop;
 
-  const Scenario(this.id, this.label, {this.forcedEffort, this.gaps = const {}, this.skipsHalf = false, this.readiness, this.excludesTop = false});
+  const Scenario(this.id, this.label, {this.forcedEffort, this.fallsShort = false, this.gaps = const {}, this.skipsHalf = false, this.readiness, this.excludesTop = false});
 }
 
 final scenarios = <Scenario>[
@@ -60,11 +63,12 @@ class VirtualUser {
     return e.dosage.amount * _fitness * lf * growth;
   }
 
-  ExerciseLog perform(BuiltItem it, int index, DateTime at, {ItemEffort? forced, bool lowEnergy = false, double? loadKg, String? family}) {
+  ExerciseLog perform(BuiltItem it, int index, DateTime at, {ItemEffort? forced, bool short = false, bool lowEnergy = false, double? loadKg, String? family}) {
     final cap = capacity(it.exercise);
     final target = it.dosage.amount;
     // Zorla "kolay" denilen senaryoda hedef tamamlanır: yarım bırakıp kolay demek çelişkidir.
-    final done = target <= cap || forced == ItemEffort.easy ? target : cap.floor().clamp(1, target);
+    final able = target <= cap || forced == ItemEffort.easy ? target : cap.floor().clamp(1, target);
+    final done = short && able >= target ? (target * 0.9).floor().clamp(1, target) : able;
     final ratio = target / cap;
     final effort = forced ?? (ratio < 0.75 ? ItemEffort.easy : (ratio > 1.0 ? ItemEffort.hard : ItemEffort.right));
     _exposures[it.exercise.id] = (_exposures[it.exercise.id] ?? 0) + 1;
@@ -129,7 +133,7 @@ List<SimStep> simulate(JourneyEngine engine, Profile p, Scenario sc, {int weeks 
     final logs = <ExerciseLog>[];
     for (final it in s.built.block(BlockKind.main)) {
       final info = s.infoFor(it.exercise.id);
-      logs.add(vu.perform(it, index, date, forced: sc.forcedEffort, lowEnergy: today.energy == Energy.low, loadKg: info?.loadKg, family: info?.family ?? it.exercise.family));
+      logs.add(vu.perform(it, index, date, forced: sc.forcedEffort, short: sc.fallsShort, lowEnergy: today.energy == Energy.low, loadKg: info?.loadKg, family: info?.family ?? it.exercise.family));
       counts[it.exercise.id] = (counts[it.exercise.id] ?? 0) + 1;
     }
     final effort = sc.forcedEffort ?? _sessionEffort(logs);
