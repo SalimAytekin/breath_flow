@@ -68,3 +68,6 @@ breathflow-privacy/
 # Görsel değişiminde eski dosyaların yedeği (tool/assets/evenly_images.py)
 asset_backup/
 tool/content/.frames_backup/
+
+# Üretilen görsel kataloğu (tool/content/build_image_catalog.py)
+/docs/design/gorsel_katalogu.html
