@@ -1,7 +1,8 @@
 """Görsel kataloğu: uygulamadaki her görsel, dosyası ve göründüğü ekranlar.
 
 Çalıştırma:  python tool/content/build_image_catalog.py
-Çıktı:       docs/design/gorsel_katalogu.html (tarayıcıda açılır, internet gerekmez)
+Çıktı:       docs/design/gorsel_katalogu.html
+Açma:        python tool/content/image_catalog_server.py --ac (notlar dosyaya kaydedilir)
 
 Tarayıcıda assets/ klasöründeki asıl dosya görünür; oraya ulaşılamayan yerde
 (uygulamanın önizlemesi, telefon) sayfaya gömülü küçük kopya. Görsel değişince betik
@@ -268,6 +269,7 @@ ul{margin:0;padding-left:18px;color:var(--soft);font-size:15px}
 .bad .why{display:block}
 #bar{position:fixed;left:0;right:0;bottom:0;background:#0b120e;border-top:1px solid var(--line);padding:12px 28px;display:none;gap:16px;align-items:center;justify-content:center}
 #bar.on{display:flex}
+#state{color:var(--soft)}#state.err{color:var(--red)}
 #copy{background:var(--mint);color:#0d1b13;border:0;border-radius:10px;padding:9px 18px;cursor:pointer}
 dialog{border:0;padding:0;background:#0b120e;color:var(--text);max-width:96vw;max-height:96vh;border-radius:12px}
 dialog::backdrop{background:#000c}
@@ -279,15 +281,23 @@ dialog p{margin:0;padding:10px 16px}
 <header><h1>Evenly görsel kataloğu</h1>
 <p>Her kartta görsel, göründüğü ekranlar ve dosyası var. Hoşuna gitmeyeni işaretle, istersen nedenini yaz; altta çıkan düğmeyle listeyi kopyalayıp sohbete yapıştır. Sarı yazılar Claude'un notu, son karar senin.</p></header>
 <nav><div id="nav"><div id="links"></div></div></nav><main id="m"></main>
-<div id="bar"><span id="count"></span><button id="copy">Listeyi kopyala</button></div>
+<div id="bar"><span id="count"></span><span id="state"></span><button id="copy">Listeyi kopyala</button></div>
 <dialog id="d"><div></div><p></p></dialog>
 <script>
 const DATA=__DATA__,KEY='evenly-gorsel';
-let marks={};try{marks=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
+// Sunucudan açılınca kayıtlı notlar buraya yazılır (image_catalog_server.py).
+const SAVED=/*NOTLAR*/null;
+let marks=SAVED||{};if(!SAVED)try{marks=JSON.parse(localStorage.getItem(KEY))||{}}catch{}
 let filter='all';
 const $=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
 const nav=document.getElementById('nav'),m=document.getElementById('m'),d=document.getElementById('d');
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(marks))}catch{}
+const state=(t,bad)=>{const e=document.getElementById('state');e.textContent=t;e.className=bad?'err':''};
+let queue={},busy=false;
+const flush=async()=>{if(busy||!Object.keys(queue).length)return;busy=true;const q=queue;queue={};let ok=false;
+ try{ok=(await fetch('/notlar',{method:'POST',body:JSON.stringify(q)})).ok}catch{}
+ busy=false;if(ok){state('Dosyaya kaydedildi');flush()}else{queue={...q,...queue};state('Kaydedilemedi, yeniden deneniyor. Sayfayı kapatma.',true);setTimeout(flush,3000)}};
+onbeforeunload=e=>{if(busy||Object.keys(queue).length)e.preventDefault()};
+const save=id=>{if(SAVED){if(id){queue[id]=id in marks?marks[id]:null;flush()}}else{try{localStorage.setItem(KEY,JSON.stringify(marks))}catch{}state('Notlar yalnız bu sekmede duruyor',true)}
  const n=Object.keys(marks).length;document.getElementById('bar').className=n?'on':'';document.getElementById('count').textContent=n+' görsel işaretli'};
 const img=(x,p)=>{const e=$('img',p);e.onerror=()=>{e.onerror=null;e.src='data:image/webp;base64,'+x.m};e.src='../../'+x.f;return e};
 for(const s of DATA){
@@ -299,9 +309,9 @@ for(const s of DATA){
   const pics=$('div',{className:'pics'},...i.s.map(x=>img(x,{loading:'lazy',alt:i.t,className:x.off?'off':''})));
   pics.onclick=()=>{d.firstChild.replaceChildren(...i.s.map(x=>img(x,{alt:''})));d.lastChild.textContent=i.t;d.showModal()};
   const why=$('input',{className:'why',placeholder:'Neyi beğenmedin? (isteğe bağlı)',value:marks[id]||''});
-  why.oninput=()=>{marks[id]=why.value;save()};
+  why.oninput=()=>{marks[id]=why.value;save(id)};
   const b=$('button',{className:'mark',textContent:id in marks?'İşareti kaldır':'Beğenmedim'});
-  b.onclick=()=>{const on=!(id in marks);on?marks[id]=why.value:delete marks[id];c.classList.toggle('bad',on);b.textContent=on?'İşareti kaldır':'Beğenmedim';save();on&&why.focus()};
+  b.onclick=()=>{const on=!(id in marks);on?marks[id]=why.value:delete marks[id];c.classList.toggle('bad',on);b.textContent=on?'İşareti kaldır':'Beğenmedim';save(id);on&&why.focus()};
   c.append(pics,$('div',{className:'in'},$('h3',{textContent:i.t}),$('ul',{},...i.y.map(y=>$('li',{textContent:y}))),...(i.n?[$('p',{className:'note',textContent:i.n})]:[]),
    $('div',{className:'file',textContent:i.s.map(x=>x.f+'  '+x.w+'×'+x.h).join('\n'),style:'white-space:pre-wrap'}),b,why));
   g.append(c)}
