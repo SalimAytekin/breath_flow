@@ -1,0 +1,286 @@
+{
+ "plank": {
+  "who": "kadin",
+  "name": "Forearm plank",
+  "camera": "exact side view, her body is parallel to the camera with her head on the left and feet on the right",
+  "gear": "one thin dark grey exercise mat",
+  "frames": [
+   "Forearm plank held: forearms on the mat, elbows directly under the shoulders, toes tucked, knees clearly OFF the mat, one straight line from head to heels, hips level (not sagging, not raised), neutral neck, eyes to the floor."
+  ]
+ },
+ "side_plank": {
+  "who": "kadin",
+  "name": "Side plank on bent knees",
+  "camera": "exact front view at mat height, the front of her body faces the camera, head on the left, KNEES at the right end of the body",
+  "gear": "one thin dark grey exercise mat",
+  "frames": [
+   "Kneeling side plank set-up. She lies on her side, elbow directly under the shoulder, forearm on the mat pointing towards the camera. Both knees are BENT 90 degrees and stacked; the thighs are in line with the trunk and the SHINS AND FEET POINT STRAIGHT BACK, AWAY from the camera, so they are hidden behind the knees and the visible body ends at the knees. No straight legs. The hips REST on the mat. Top hand on the hip.",
+   "Same elbow and same stacked bent knees on the mat, shins and feet still pointing back away from the camera. The hips are LIFTED about 25 cm off the mat, so shoulder, hip and knee form one straight sloping line. There is a clear empty gap between the mat and her waist, hip and thigh. Only the forearm and the lower knee and shin touch the mat."
+  ]
+ },
+ "standing_knee_drive": {
+  "who": "kadin",
+  "name": "Standing knee drive",
+  "camera": "exact side view, the person faces the right edge of the image",
+  "gear": "none",
+  "frames": [
+   "Short split stance: the leg farther from the camera is the standing leg with its foot flat; the leg nearer the camera is one step BACK, on its toes. Both arms reach straight up overhead. Torso tall.",
+   "Same standing leg on the same spot. The knee nearer the camera is driven up in FRONT to hip height, foot off the floor, and both hands are pulled down to either side of that knee. Torso tall."
+  ]
+ },
+ "wall_plank": {
+  "who": "kadin",
+  "name": "Wall plank on the forearms",
+  "camera": "exact side view, the person faces a plain wall at the right edge of the image",
+  "gear": "a plain wall in the same warm-grey colour",
+  "frames": [
+   "Wall plank on the FOREARMS, like a forearm plank turned upright. Both whole forearms, from ELBOW to fingertips, are pressed flat against the wall and vertical, elbows touching the wall exactly at shoulder height, upper arms horizontal between shoulders and wall. The chest is about an upper-arm length from the wall. The feet are only about 60 cm from the wall, heels down, and the body leans gently forward as ONE straight line from head to heels, about 15 degrees from vertical. Hips do not bend."
+  ]
+ },
+ "dead_bug": {
+  "who": "kadin",
+  "name": "Dead bug",
+  "camera": "exact side view, she lies parallel to the camera with her head on the left and feet on the right. The camera is on her RIGHT side",
+  "gear": "one thin dark grey exercise mat",
+  "frames": [
+   "Back of the head, shoulders and lower back flat on the mat. BOTH arms point straight up to the ceiling. BOTH hips and knees are bent 90 degrees, shins parallel to the floor.",
+   "The arm FARTHER from the camera (her left) reaches straight back overhead just above the floor. The leg NEARER the camera (her right) is extended straight, heel just above the mat. The arm nearer the camera still points straight up. The leg farther from the camera is still bent 90 degrees above the hip. The straight arm and the straight leg are on OPPOSITE sides of the body. Head and lower back stay flat on the mat."
+  ]
+ },
+ "standing_bird_dog": {
+  "who": "kadin",
+  "name": "Standing bird dog with chair support",
+  "camera": "exact side view, the person faces the right edge of the image. The camera is on her RIGHT side. The chair stands beside her on the far side, its backrest next to her left hand",
+  "gear": "one sturdy chair with a straight back, four legs, no wheels, no armrests, dark grey",
+  "frames": [
+   "Standing tall, feet hip-width under the hips. Her LEFT hand (farther from the camera) rests on top of the chair backrest. Her right arm hangs relaxed.",
+   "Her left hand still rests on the backrest. Her RIGHT arm (nearer the camera) reaches straight forward at shoulder height. Her LEFT leg (farther from the camera) extends straight BACK, foot about 30 cm off the floor. She stands on her RIGHT leg. Trunk almost upright, back flat, hips level. Raised arm and raised leg are on OPPOSITE sides."
+  ]
+ },
+ "butt_kicks": {
+  "who": "kadin",
+  "name": "Butt kicks, light jog in place",
+  "camera": "exact side view, the person faces the right edge of the image",
+  "gear": "none",
+  "frames": [
+   "Standing on the leg FARTHER from the camera. The heel of the leg NEARER the camera is pulled up to the buttock, that knee pointing straight down beside the other knee. Arms bent in running position.",
+   "The opposite moment of the same jog, on the same spot: standing on the leg NEARER the camera; the heel of the leg FARTHER from the camera is pulled up to the buttock, that knee pointing down. Arms swapped."
+  ]
+ },
+ "plank_jack": {
+  "who": "kadin",
+  "name": "Plank jack",
+  "camera": "three-quarter view from the front and slightly above, so that both feet are clearly visible; head on the left, feet on the right",
+  "gear": "none",
+  "frames": [
+   "High plank on straight arms, hands under the shoulders, straight line from head to heels. Feet TOGETHER, touching each other.",
+   "Same high plank, hands and hips in exactly the same place. Feet jumped WIDE apart, clearly wider than the shoulders."
+  ]
+ },
+ "skater_jump": {
+  "who": "kadin",
+  "name": "Skater jump",
+  "camera": "exact front view",
+  "gear": "none",
+  "frames": [
+   "Landing on her RIGHT foot, which is on the left side of the image, knee softly bent. Her LEFT leg is swept behind the standing leg, toes just off the floor. Torso leans slightly forward from the hips, left arm swings across in front.",
+   "The mirrored landing: on her LEFT foot, on the right side of the image, knee softly bent. Her RIGHT leg is swept behind the standing leg, toes just off the floor. Right arm swings across in front. Make this a true mirror of frame 1."
+  ]
+ },
+ "ankle_circles": {
+  "who": "kadin",
+  "name": "Seated ankle circles",
+  "camera": "three-quarter front view, she faces slightly to the right",
+  "gear": "one sturdy chair with a straight back, four legs, no wheels, no armrests, dark grey",
+  "frames": [
+   "Sitting tall on the chair, hands on the seat edges, left foot flat on the floor. The RIGHT leg is lifted a little with a soft knee, foot clearly off the floor, toes pulled UP towards the shin.",
+   "Same pose, only the lifted right foot changes: toes turned OUTWARD, away from the other leg.",
+   "Same pose, only the lifted right foot changes: toes pointed DOWN and away, like a ballet point.",
+   "Same pose, only the lifted right foot changes: toes turned INWARD, towards the other leg."
+  ]
+ },
+ "hip_circles": {
+  "who": "kadin",
+  "name": "Standing hip circles",
+  "camera": "exact front view, her chest and face point straight at the camera. The wall is on the left side of the image",
+  "gear": "a plain wall in the same warm-grey colour",
+  "frames": [
+   "Standing tall on the leg next to the wall, the hand next to the wall resting on it at shoulder height, other hand on the hip. The outside leg is lifted with the knee pointing STRAIGHT AT THE CAMERA at hip height (strongly foreshortened thigh, the knee is in front of the hip, the shin hangs straight down, the foot is directly below the knee). The knee is NOT out to the side.",
+   "Same support, trunk and standing leg. The same bent knee is now opened fully OUT TO THE SIDE, away from the wall: the thigh is seen in full length and horizontal, pointing to the right edge of the image, shin hanging down.",
+   "Same support, trunk and standing leg. The bent leg has moved BEHIND the body: its thigh hangs down beside the standing thigh and the foot is behind, partly hidden, at knee height.",
+   "Same support, trunk and standing leg. The leg hangs close beside the standing leg, knee slightly bent, foot just off the floor, about to swing forward."
+  ]
+ },
+ "hamstring_stretch": {
+  "who": "kadin",
+  "name": "Seated hamstring stretch",
+  "camera": "exact side view, the person faces the right edge of the image",
+  "gear": "one sturdy chair with a straight back, four legs, no wheels, no armrests, dark grey",
+  "frames": [
+   "Sitting on the front edge of the chair. The leg nearer the camera is extended forward, knee almost straight, heel on the floor, toes up. The other knee is bent with the foot flat. Torso upright, hands on the bent thigh.",
+   "Same legs. The torso hinges forward from the hips about 35 degrees with a FLAT back and long neck, hands resting on the bent thigh."
+  ]
+ },
+ "upper_trap_stretch": {
+  "who": "kadin",
+  "name": "Seated upper trapezius stretch",
+  "camera": "exact front view",
+  "gear": "one sturdy chair with a straight back, four legs, no wheels, no armrests, dark grey",
+  "frames": [
+   "Sitting tall, feet flat. Her RIGHT hand holds the side edge of the seat. Her left hand rests on her left thigh. Head upright, eyes forward.",
+   "Same body. The head is tilted sideways so that the LEFT ear moves towards the LEFT shoulder, nose still pointing forward, no rotation. NO hand touches the head. Right shoulder stays low, right hand still holds the seat, left hand still on the thigh."
+  ]
+ },
+ "seated_towel_row": {
+  "who": "kadin",
+  "name": "Seated isometric towel row",
+  "camera": "exact side view, the person faces the right edge of the image",
+  "gear": "one thin dark grey exercise mat and one strong white towel",
+  "frames": [
+   "Sitting tall on the mat, legs forward with knees SLIGHTLY bent. A long white towel is looped around the middle of both soles, one end in each hand. Arms almost straight, hands above the shins, elbows soft. The towel is SLACK: between hands and feet it hangs down in a clearly visible loose curve.",
+   "Same seat, same slight knee bend, same towel around the soles. Elbows are pulled back beside the ribs, hands beside the waist, and the towel is now pulled TIGHT and straight between hands and feet, back tall, chest open."
+  ]
+ },
+ "seated_thoracic_rotation": {
+  "who": "kadin",
+  "name": "Seated thoracic rotation",
+  "camera": "exact front view",
+  "gear": "one sturdy chair with a straight back, four legs, no wheels, no armrests, dark grey",
+  "frames": [
+   "Sitting tall, feet flat, arms crossed on the chest with hands on the opposite shoulders. Chest and face forward.",
+   "Same seat, hips, knees and feet still facing the camera. The chest and head are turned about 40 degrees to HER RIGHT (the left side of the image). Arms still crossed.",
+   "Same seat, hips, knees and feet still facing the camera. The chest and head are turned about 40 degrees to HER LEFT (the right side of the image). Arms still crossed."
+  ]
+ },
+ "standing_side_crunch": {
+  "who": "kadin",
+  "name": "Standing side crunch",
+  "camera": "exact front view",
+  "gear": "none",
+  "frames": [
+   "Standing tall with weight on her left foot, right foot lightly on the floor. Fingertips of BOTH hands beside the head, elbows wide.",
+   "Standing on her left foot. Her RIGHT knee is lifted out to the SIDE, not forward, and her RIGHT elbow comes down towards it as the trunk bends sideways. Fingertips of both hands stay beside the head, left elbow stays wide."
+  ]
+ },
+ "standing_pelvic_tilt": {
+  "who": "kadin",
+  "name": "Standing pelvic tilt against a wall",
+  "camera": "exact side view, framed from head to feet; her back is against a wall at the left edge of the image and she faces right",
+  "gear": "a plain wall in the same warm-grey colour",
+  "frames": [
+   "She LEANS back on the wall like at the start of a wall squat: shoulders and buttocks touch the wall, but both FEET are about 45 cm IN FRONT of the wall, side by side, and the knees are clearly bent about 25 degrees. Arms crossed loosely on the chest so that the waist is fully visible. A clearly visible open GAP between the arched lower back and the wall.",
+   "Exactly the same feet, knee bend, shoulders and arms. The pelvis is tilted backward: the lower back is pressed FLAT on the wall, no gap at all, abdomen drawn in."
+  ]
+ },
+ "pelvic_tilt": {
+  "who": "kadin",
+  "name": "Lying pelvic tilt",
+  "camera": "exact side view, she lies parallel to the camera with her head on the left and feet on the right, camera close to floor level",
+  "gear": "one thin dark grey exercise mat",
+  "frames": [
+   "Lying on her back, knees bent, feet flat, arms resting on the floor slightly away from the body so the waist is visible. A clearly visible natural arch: a GAP between the lower back and the mat.",
+   "Same pose, buttocks still ON the mat. The pelvis is tilted backward: the lower back is pressed FLAT on the mat, no gap, abdomen drawn in."
+  ]
+ },
+ "scapular_retraction": {
+  "who": "kadin",
+  "name": "Scapular squeeze",
+  "camera": "exact back view, close, chest height",
+  "gear": "none",
+  "frames": [
+   "Seen from behind, arms relaxed at the sides, shoulder blades wide apart in a neutral position, upper back smooth.",
+   "Same view and arms. The shoulder blades are strongly drawn TOGETHER towards the spine, with a clear vertical fold between them, elbows moved slightly back. Shoulders are not raised."
+  ],
+  "shot": "framed from just above the head down to the hips, the upper back fills the middle of the image"
+ },
+ "towel_pull_apart": {
+  "who": "kadin",
+  "name": "Isometric towel pull-apart",
+  "camera": "three-quarter front view",
+  "gear": "one small rolled white towel",
+  "frames": [
+   "Standing tall, holding the rolled towel horizontally at chest height with both hands shoulder-width apart, arms almost straight in front, relaxed shoulders.",
+   "Exactly the same hand distance and towel length: the towel does NOT stretch. The towel is pulled hard and straight, arm and upper-back muscles tensed, shoulder blades drawn together, chest slightly more open."
+  ]
+ },
+ "prone_elbow_row": {
+  "who": "kadin",
+  "name": "Prone elbow row",
+  "camera": "exact side view, she lies parallel to the camera with her head on the left and feet on the right",
+  "gear": "one thin dark grey exercise mat and one small thinly folded white towel",
+  "frames": [
+   "Lying face down, forehead on the folded towel, legs straight. Elbows bent, palms on the mat beside the shoulders, elbows low.",
+   "Same body, forehead still on the towel, chest still on the mat. Both ELBOWS are lifted high off the mat and drawn back towards the ribs, hands just off the mat beside the chest, shoulder blades drawn together."
+  ]
+ },
+ "pick_up_hinge": {
+  "who": "kadin",
+  "name": "Picking up a light box from the floor",
+  "camera": "exact side view, the person faces the right edge of the image",
+  "gear": "one small light cardboard box",
+  "frames": [
+   "Standing tall holding the small box with both hands close to the body at waist height, feet hip-width.",
+   "Same foot position. Hips pushed back, knees bent, back flat, neck long, both hands holding the same box ON the floor just in front of the feet."
+  ]
+ },
+ "diaphragmatic_breathing": {
+  "who": "kadin",
+  "name": "Seated belly breathing",
+  "camera": "exact side view, she faces the right edge of the image",
+  "gear": "one sturdy chair with a straight back, four legs, no wheels, no armrests, dark grey",
+  "frames": [
+   "Sitting upright on the chair, feet flat. The hand nearer the camera rests on the chest, the hand farther from the camera rests on the belly, near elbow raised a little so the belly outline is visible in profile. End of an exhale: the belly is FLAT and drawn in, lips slightly parted, eyes softly closed.",
+   "Exactly the same posture and hands. End of a deep belly inhale: the BELLY is clearly rounded and pushed FORWARD about 6 cm in profile, moving the hand on it forward. Chest and shoulders unchanged, mouth closed."
+  ]
+ },
+ "extended_exhale": {
+  "who": "kadin",
+  "name": "Seated extended exhale",
+  "camera": "three-quarter front view, she faces slightly to the right",
+  "gear": "one sturdy chair with a straight back, four legs, no wheels, no armrests, dark grey",
+  "frames": [
+   "Sitting comfortably upright, feet flat, hands resting on the thighs, eyes closed, mouth closed, calm face, chest gently lifted at the end of an inhale.",
+   "Same pose, lips slightly parted in a long gentle exhale, shoulders a little lower and relaxed, eyes closed."
+  ]
+ },
+ "box_breathing": {
+  "who": "kadin",
+  "name": "Seated box breathing",
+  "camera": "three-quarter front view, she faces slightly to the right",
+  "gear": "one sturdy chair with a straight back, four legs, no wheels, no armrests, dark grey",
+  "frames": [
+   "Sitting comfortably upright, feet flat, hands resting palms-down on the thighs, shoulders relaxed, eyes closed, mouth closed, calm face."
+  ]
+ },
+ "close_grip_push_up": {
+  "who": "erkek",
+  "name": "Close-grip push-up",
+  "camera": "exact side view, head on the right, feet on the left",
+  "gear": "none",
+  "frames": [
+   "High plank on straight arms, hands under the shoulders and shoulder-width apart or slightly closer, fingers forward, one straight line from head to heels.",
+   "Same hands and feet. Chest lowered to just above the hands, elbows bent and kept CLOSE to the ribs pointing back, body still one straight line."
+  ]
+ },
+ "hamstring_walkout": {
+  "who": "kadin",
+  "name": "Hamstring walkout",
+  "camera": "exact side view, she lies parallel to the camera with her head on the left and feet on the right",
+  "gear": "one thin dark grey exercise mat",
+  "frames": [
+   "Shoulder bridge: upper back and head on the mat, arms on the mat, knees bent about 90 degrees, heels close to the hips, hips lifted high.",
+   "Hips still lifted. The heels have walked forward: knees bent about 130 degrees, weight on the heels, toes up.",
+   "Hips still lifted a little lower. The heels are far forward: legs almost straight with soft knees, weight on the heels, toes up, back not arched."
+  ]
+ },
+ "side_plank_straight": {
+  "who": "kadin",
+  "name": "Side plank with straight legs",
+  "camera": "exact front view, the front of her body faces the camera, head on the left, feet on the right",
+  "gear": "one thin dark grey exercise mat",
+  "frames": [
+   "Lying on her side, elbow directly under the shoulder, forearm on the mat, legs straight, feet stacked, hips RESTING on the mat, top hand on the hip.",
+   "Same arm and feet. Hips LIFTED: one straight line from feet to head, only the forearm and the lower foot touch the mat, top hand on the hip."
+  ]
+ }
+}
