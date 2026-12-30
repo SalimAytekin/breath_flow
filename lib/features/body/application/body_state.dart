@@ -114,6 +114,19 @@ class BodyProfile extends ChangeNotifier {
   int? birthYear;
   Sex? sex;
 
+  /// Odak bölgesi ekranının figürü: kişinin seçtiği, yoksa bildirdiği cinsiyet. Yalnız bu
+  /// cihazda tutulur; hesaba ve Analytics'e gitmez.
+  FigureKind get figure => _figure ?? (sex == Sex.female ? FigureKind.woman : FigureKind.man);
+  FigureKind? _figure;
+  static const figureFile = 'focus_figure_v1';
+
+  Future<void> setFigure(FigureKind v) async {
+    if (_figure == v) return;
+    _figure = v;
+    notifyListeners();
+    await DeviceOnlyStore.writeJson(figureFile, v.name);
+  }
+
   /// Kilo vermek hedefinde isteğe bağlı hedef kilo; yalnızca cihazda.
   double? targetWeightKg;
 
@@ -154,6 +167,7 @@ class BodyProfile extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       final dev = await DeviceOnlyStore.readJson(metricsFile);
+      _figure ??= FigureKind.values.asNameMap()[await DeviceOnlyStore.readJson(figureFile)];
       raw = prefs.getString(_key);
       if (raw != null) _apply(jsonDecode(raw) as Map<String, dynamic>);
       // Ayarlarda ölçü varsa son yazılan odur (eski sürüm ya da yazılamayan depo).
@@ -408,8 +422,10 @@ class BodyProfile extends ChangeNotifier {
     targetWeightKg = null;
     weightLog.clear();
     weightLogClearedAt = null;
+    _figure = null;
     notifyListeners();
     await (await SharedPreferences.getInstance()).remove(_key);
+    await DeviceOnlyStore.writeJson(figureFile, null);
     await _persistMetrics();
   }
 

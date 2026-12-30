@@ -3504,6 +3504,10 @@
         "back": "Rücken, pro Woche",
         "legs": "Beine, pro Woche",
         "glutes": "Gezielt für den Po, pro Woche"
+      },
+      "figure": {
+        "woman": "Weibliche Figur",
+        "man": "Männliche Figur"
       }
     }
   },

@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 import 'package:breathe_flow/features/body/application/body_state.dart';
@@ -10,10 +11,11 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'proto_harness.dart';
 
-/// Uygulamadaki odak bölgesi ekranını çizer. `PROTO_WRITE=1 OUT=<klasör> [ONLY=…]`.
+/// Uygulamadaki odak bölgesi ekranını çizer. `PROTO_WRITE=1 OUT=<klasör> [ONLY=…] [FIGUR=kadin]`.
 Future<void> main() async {
   if (Platform.environment['OUT'] case final o?) outDir = Directory(o);
   final only = Platform.environment['ONLY']?.split(',');
+  final kind = Platform.environment['FIGUR'] == 'kadin' ? FigureKind.woman : FigureKind.man;
   setUpAll(protoSetUpAll);
 
   /// Resim açma motorun kendi iş parçacığındadır: gerçek zamana ihtiyaç duyar.
@@ -35,6 +37,7 @@ Future<void> main() async {
       ..daysPerWeek = 3
       ..trainingDays = []
       ..onboardingDone = true;
+    unawaited(d.$1.setFigure(kind));
     await pumpProto(t, const BodyOnboardingScreen(), ProtoState.first, data: () => d, size: size, locale: locale);
     for (var i = 0; i < (gear.contains(Equipment.dumbbell) ? 5 : 4); i++) {
       await t.tap(find.text('ev.common.continue'.tr()).last);

@@ -1,6 +1,8 @@
 // Odak bölgesi (K-63): plana etkisi, profil kaydı ve sorunun kendisi.
+import 'dart:async';
 import 'dart:io';
 
+import 'package:breathe_flow/core/storage/device_only_store.dart';
 import 'package:breathe_flow/evenly/access/body_v2_access.dart';
 import 'package:breathe_flow/evenly/assets/evenly_assets.dart';
 import 'package:breathe_flow/evenly/widgets/evenly_widgets.dart';
@@ -13,6 +15,7 @@ import 'package:breathe_flow/features/body/domain/journey_v2/volume.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
 import 'package:breathe_flow/features/body/ui/body_common.dart';
 import 'package:breathe_flow/features/body/ui/focus/figure_pack.dart';
+import 'package:breathe_flow/features/body/ui/focus/focus_figure.dart';
 import 'package:breathe_flow/features/body/ui/focus/focus_gain.dart';
 import 'package:breathe_flow/features/body/ui/focus/focus_step.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -124,6 +127,28 @@ void main() {
       expect(q.focus, [FocusRegion.back, FocusRegion.legs, FocusRegion.abs]);
     });
 
+    test('figür: seçilen, yoksa bildirilen cinsiyet; cihazda kalır, hesaba gitmez, çıkışta silinir', () async {
+      SharedPreferences.setMockInitialValues({});
+      DeviceOnlyStore.resetForTest(memoryStore: {});
+      addTearDown(DeviceOnlyStore.resetForTest);
+      final p = BodyProfile();
+      await p.ready;
+      expect(p.figure, FigureKind.man);
+      await p.setMetrics(sex: Sex.female);
+      expect(p.figure, FigureKind.woman);
+      await p.setFigure(FigureKind.man);
+      final q = BodyProfile();
+      await q.ready;
+      expect((q.figure, q.sex), (FigureKind.man, Sex.female));
+      await q.setMetricsConsent(true);
+      expect('${q.toCloud()}${q.toVault()}', isNot(contains('figure')));
+      await q.clearAll();
+      final r = BodyProfile();
+      await r.ready;
+      await r.setMetrics(sex: Sex.female);
+      expect(r.figure, FigureKind.woman);
+    });
+
     test('yalnız kas geliştirmek ya da kilo vermek isteyende ve açık olduğu sürümde plana girer', () {
       final p = BodyProfile()..focus = const [FocusRegion.chest];
       p.goals = [Goal.posture];
@@ -136,35 +161,49 @@ void main() {
     });
   });
 
-  group('figür dosyası', () {
-    late FigurePack pack;
-    setUpAll(() => pack = FigurePack.parse(ByteData.sublistView(File(EvenlyAssets.focusFigure).readAsBytesSync())));
+  for (final (name, asset) in const [('erkek', EvenlyAssets.focusMan), ('kadın', EvenlyAssets.focusWoman)]) {
+    group('$name figürü', () {
+      late FigurePack pack;
+      setUpAll(() => pack = FigurePack.parse(ByteData.sublistView(File(asset).readAsBytesSync())));
 
-    test('72 açı, 12 net kare; uygulamayı şişirmez', () {
-      expect((pack.count, pack.step, pack.sharpStep), (72, 5, 30));
-      expect(File(EvenlyAssets.focusFigure).lengthSync(), lessThan(3.5 * 1024 * 1024));
-      expect((pack.indexOf(0), pack.indexOf(-5), pack.indexOf(725)), (0, 71, 1));
-    });
+      test('72 açı, 12 net kare; uygulamayı şişirmez', () {
+        expect((pack.count, pack.step, pack.sharpStep), (72, 5, 30));
+        expect(File(asset).lengthSync(), lessThan(3 * 1024 * 1024));
+        expect((pack.indexOf(0), pack.indexOf(-5), pack.indexOf(725)), (0, 71, 1));
+      });
 
-    test('dokunulan yer doğru bölge: önde göğüs, karın, bacak; arkada sırt ve kalça', () {
-      final front = pack.mapAt(0), back = pack.mapAt(36);
-      expect(front.hit(0.58, 0.225), FocusRegion.chest);
-      expect(front.hit(0.5, 0.33), FocusRegion.abs);
-      expect(front.hit(0.25, 0.20), FocusRegion.shoulders);
-      expect(front.hit(0.80, 0.30), FocusRegion.arms);
-      expect(front.hit(0.62, 0.60), FocusRegion.legs);
-      expect(back.hit(0.58, 0.27), FocusRegion.back);
-      expect(back.hit(0.40, 0.48), FocusRegion.glutes);
-      expect(front.hit(0.02, 0.02), isNull);
-      expect(front.hit(0.5, 0.05), isNull, reason: 'baş bir bölge değil');
-    });
+      test('kıyafetin altındaki bölgeler bilinir: kadında göğüs, sırt, kalça ve üst bacak; erkekte yalnız kalça', () {
+        final front = pack.mapAt(0).clothed, back = pack.mapAt(36).clothed;
+        if (name == 'erkek') {
+          expect(front, isEmpty);
+          expect(back, {FocusRegion.glutes});
+        } else {
+          expect(front, containsAll([FocusRegion.chest, FocusRegion.legs]));
+          expect(front, isNot(contains(FocusRegion.abs)));
+          expect(back, containsAll([FocusRegion.back, FocusRegion.glutes]));
+        }
+      });
 
-    test('her bölge dönerken bir yerde görünür', () {
-      for (final r in FocusRegion.values) {
-        expect([for (var i = 0; i < pack.count; i += 6) pack.mapAt(i).spot(r, left: false)?.share ?? 0].reduce((a, b) => a > b ? a : b), greaterThan(0.03), reason: r.name);
-      }
+      test('dokunulan yer doğru bölge: önde göğüs, karın, bacak; arkada sırt ve kalça', () {
+        final front = pack.mapAt(0), back = pack.mapAt(36);
+        expect(front.hit(0.58, 0.225), FocusRegion.chest);
+        expect(front.hit(0.5, 0.33), FocusRegion.abs);
+        expect(front.hit(0.25, 0.20), FocusRegion.shoulders);
+        expect(front.hit(name == 'kadın' ? 0.71 : 0.80, name == 'kadın' ? 0.33 : 0.30), FocusRegion.arms);
+        expect(front.hit(0.62, 0.60), FocusRegion.legs);
+        expect(back.hit(0.58, 0.27), FocusRegion.back);
+        expect(back.hit(0.40, 0.48), FocusRegion.glutes);
+        expect(front.hit(0.02, 0.02), isNull);
+        expect(front.hit(0.5, 0.05), isNull, reason: 'baş bir bölge değil');
+      });
+
+      test('her bölge dönerken bir yerde görünür', () {
+        for (final r in FocusRegion.values) {
+          expect([for (var i = 0; i < pack.count; i += 6) pack.mapAt(i).spot(r, left: false)?.share ?? 0].reduce((a, b) => a > b ? a : b), greaterThan(0.03), reason: r.name);
+        }
+      });
     });
-  });
+  }
 
   group('soru', () {
     Future<BodyProfile> start(WidgetTester t) async {
@@ -183,6 +222,51 @@ void main() {
         await Future<void>.delayed(const Duration(milliseconds: 200));
       });
       expect(p.focus, [FocusRegion.chest, FocusRegion.arms]);
+      await closeOnb(t);
+    });
+
+    testWidgets('kadın figürüne geçilir; seçim ve açı kalır, tercih hatırlanır', (t) async {
+      SharedPreferences.setMockInitialValues({});
+      final p = BodyProfile();
+      var picked = <FocusRegion>[];
+      final u = user(people.first, const []);
+      Future<void> settle() async {
+        for (var i = 0; i < 12; i++) {
+          await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
+          await t.pump(const Duration(milliseconds: 250));
+        }
+      }
+
+      await pumpUx(
+        t,
+        StatefulBuilder(
+          builder:
+              (context, set) => EvPage(
+                title: '',
+                child: FocusStep(
+                  selected: picked,
+                  onChanged: (v) => set(() => picked = v),
+                  user: (_) => u,
+                  figure: p.figure,
+                  onFigure: (k) => set(() => unawaited(p.setFigure(k))),
+                ),
+              ),
+        ),
+        size: const Size(412, 915),
+      );
+      await settle();
+      final man = t.state<FocusFigureState>(find.byType(FocusFigure));
+      unawaited(man.settle(180));
+      await settle();
+      await t.tap(find.text('ev.focus.region.back'.tr()));
+      await settle();
+      await t.tap(find.bySemanticsLabel('ev.focus.figure.woman'.tr()));
+      await settle();
+      final woman = t.state<FocusFigureState>(find.byType(FocusFigure));
+      expect(woman, isNot(same(man)));
+      expect((woman.angle, p.figure), (180.0, FigureKind.woman));
+      expect(picked, [FocusRegion.back]);
+      expect(t.takeException(), isNull);
       await closeOnb(t);
     });
 
@@ -206,7 +290,7 @@ void main() {
       await pumpUx(
         t,
         StatefulBuilder(
-          builder: (context, set) => EvPage(title: '', child: FocusStep(selected: picked, onChanged: (v) => set(() => picked = v), user: (_) => u)),
+          builder: (context, set) => EvPage(title: '', child: FocusStep(selected: picked, onChanged: (v) => set(() => picked = v), user: (_) => u, figure: FigureKind.man, onFigure: (_) {})),
         ),
         size: const Size(320, 640),
       );
@@ -241,7 +325,7 @@ void main() {
               builder:
                   (c) => MediaQuery(
                     data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale)),
-                    child: EvPage(title: '', bottom: EvButton('ev.common.continue'.tr(), onPressed: () {}), child: FocusStep(selected: picked, onChanged: (_) {}, user: (_) => u)),
+                    child: EvPage(title: '', bottom: EvButton('ev.common.continue'.tr(), onPressed: () {}), child: FocusStep(selected: picked, onChanged: (_) {}, user: (_) => u, figure: scale > 1 ? FigureKind.man : FigureKind.woman, onFigure: (_) {})),
                   ),
             ),
             size: size,

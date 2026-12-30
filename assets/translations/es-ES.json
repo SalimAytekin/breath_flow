@@ -3504,6 +3504,10 @@
         "back": "Espalda, por semana",
         "legs": "Piernas, por semana",
         "glutes": "Específico de glúteos, por semana"
+      },
+      "figure": {
+        "woman": "Figura de mujer",
+        "man": "Figura de hombre"
       }
     }
   },

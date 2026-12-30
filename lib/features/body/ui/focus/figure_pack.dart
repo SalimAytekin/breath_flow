@@ -14,12 +14,30 @@ class RegionMap {
   final int width, height;
 
   /// 0 boş, 1–7 [FocusRegion] sırası + 1, 8 bölgesi olmayan vücut (baş, el, ayak).
+  /// Kıyafetin üstündeki noktada [cloth] de eklidir.
   final Uint8List ids;
   RegionMap(this.width, this.height, this.ids);
 
-  static const body = 8;
+  static const body = 8, cloth = 16;
 
-  FocusRegion? regionOf(int id) => id >= 1 && id <= FocusRegion.values.length ? FocusRegion.values[id - 1] : null;
+  FocusRegion? regionOf(int id) => switch (id & ~cloth) {
+    final n when n >= 1 && n <= FocusRegion.values.length => FocusRegion.values[n - 1],
+    _ => null,
+  };
+
+  /// Bu açıda görünür bir kısmı kıyafetin altında kalan bölgeler; kenardan taşan birkaç nokta sayılmaz.
+  late final Set<FocusRegion> clothed = _clothed();
+
+  Set<FocusRegion> _clothed() {
+    final n = Uint32List(2 * cloth);
+    for (final id in ids) {
+      n[id]++;
+    }
+    return {
+      for (final r in FocusRegion.values)
+        if (n[r.index + 1 + cloth] * 25 > n[r.index + 1]) r,
+    };
+  }
 
   /// [x], [y] figür karesinde 0–1. Boşluğa düşen dokunuş en yakındaki bölgeyi bulur.
   FocusRegion? hit(double x, double y, {double reach = 0.05}) {
@@ -64,7 +82,7 @@ class RegionMap {
     final mid = n == 0 ? width / 2 : sum / n;
     for (var y = 0, i = 0; y < height; y++) {
       for (var x = 0; x < width; x++, i++) {
-        final id = ids[i];
+        final id = ids[i] & ~cloth;
         if (id == 0 || id == body) continue;
         _all[id].add(x, y);
         (x <= mid ? _left : _right)[id].add(x, y);
@@ -126,12 +144,13 @@ class FigurePack {
     return f.image;
   }
 
-  /// Seçili bölgelerin beyaz, gerisinin saydam olduğu küçük resim.
-  Future<ui.Image> mask(int index, Set<FocusRegion> on) {
+  /// Seçili bölgelerin beyaz, gerisinin saydam olduğu küçük resim; [cloth] ile yalnız kıyafetin üstü.
+  Future<ui.Image> mask(int index, Set<FocusRegion> on, {bool cloth = false}) {
     final m = mapAt(index), px = Uint32List(m.ids.length);
-    final color = Uint32List(RegionMap.body + 1);
+    final color = Uint32List(2 * RegionMap.cloth);
     for (final r in on) {
-      color[r.index + 1] = 0xFFFFFFFF;
+      color[r.index + 1 + RegionMap.cloth] = 0xFFFFFFFF;
+      if (!cloth) color[r.index + 1] = 0xFFFFFFFF;
     }
     for (var i = 0; i < px.length; i++) {
       px[i] = color[m.ids[i]];

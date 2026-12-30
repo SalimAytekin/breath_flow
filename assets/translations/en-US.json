@@ -3517,6 +3517,10 @@
         "back": "Back, per week",
         "legs": "Legs, per week",
         "glutes": "Glute-specific, per week"
+      },
+      "figure": {
+        "woman": "Female figure",
+        "man": "Male figure"
       }
     }
   },

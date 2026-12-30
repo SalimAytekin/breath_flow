@@ -22,6 +22,13 @@ class FocusFigure extends StatefulWidget {
 
   /// Üstte başlığın, altta kartın kapladığı yer.
   final double top, bottom;
+
+  /// Sağ üst köşede, başın yanında duran düğmenin yüksekliği: sağdaki etiketler altından başlar.
+  final double corner;
+
+  /// Hangi açıda açılır; figür değişince öbürünün açısı sürer ve salınmaz.
+  final double? startAt;
+  final ValueChanged<double>? onTurned;
   const FocusFigure({
     super.key,
     required this.pack,
@@ -31,6 +38,9 @@ class FocusFigure extends StatefulWidget {
     required this.turnHint,
     this.top = 0,
     this.bottom = 0,
+    this.corner = 0,
+    this.startAt,
+    this.onTurned,
   });
 
   @override
@@ -44,15 +54,18 @@ bool _onLeft(FocusRegion r) => const {FocusRegion.shoulders, FocusRegion.abs, Fo
 
 class FocusFigureState extends State<FocusFigure> with TickerProviderStateMixin {
   late final ImageStore<int> _frames, _sharp;
-  late final ImageStore<(int, String)> _masks;
+  late final ImageStore<(int, String, bool)> _masks;
 
   /// Figürün açısı (derece); sınırsız artar, eksiye düşebilir.
-  late final AnimationController _turn = AnimationController.unbounded(vsync: this)..addListener(_moved);
+  late final AnimationController _turn = AnimationController.unbounded(vsync: this, value: _nearSharp(widget.startAt ?? 0))..addListener(_moved);
   late final AnimationController _glow = AnimationController(vsync: this, duration: const Duration(milliseconds: 380), value: 1)..addListener(_repaint);
   late final AnimationController _zoom = AnimationController(vsync: this)..addListener(_repaint);
   late final AnimationController _tap = AnimationController(vsync: this, duration: const Duration(milliseconds: 520))..addListener(_repaint);
 
-  bool _drag = false, _touched = false;
+  double _nearSharp(double v) => (v / widget.pack.sharpStep).round() * widget.pack.sharpStep.toDouble();
+
+  bool _drag = false;
+  late bool _touched = widget.startAt != null;
   Offset _tapAt = Offset.zero;
   List<FocusRegion> _was = const [];
   double _targetY = 0.35;
@@ -71,10 +84,10 @@ class FocusFigureState extends State<FocusFigure> with TickerProviderStateMixin 
     final p = widget.pack;
     _frames = ImageStore(keep: 20, open: p.decodeFrame, onReady: _repaint);
     _sharp = ImageStore(keep: 2, open: p.decodeSharp, onReady: _repaint);
-    _masks = ImageStore(keep: 30, open: (k) => p.mask(k.$1, _parse(k.$2)), onReady: _repaint);
+    _masks = ImageStore(keep: 40, open: (k) => p.mask(k.$1, _parse(k.$2), cloth: k.$3), onReady: _repaint);
     _was = List.of(widget.selected);
     _updateSpots();
-    WidgetsBinding.instance.addPostFrameCallback((_) => _nudge());
+    if (widget.startAt == null) WidgetsBinding.instance.addPostFrameCallback((_) => _nudge());
   }
 
   /// Dönebildiği anlaşılsın diye ilk açılışta bir kez hafifçe salınır.
@@ -123,7 +136,10 @@ class FocusFigureState extends State<FocusFigure> with TickerProviderStateMixin 
     if (mounted) setState(() {});
   }
 
-  void _moved() => _repaint();
+  void _moved() {
+    widget.onTurned?.call(_turn.value);
+    _repaint();
+  }
 
   int get _index => widget.pack.indexOf(_turn.value);
   bool get _still => !_drag && !_turn.isAnimating;
@@ -143,8 +159,7 @@ class FocusFigureState extends State<FocusFigure> with TickerProviderStateMixin 
 
   /// Bırakınca hızına göre biraz daha döner ve net bir açıda durur.
   void _up(DragEndDetails d) {
-    final s = widget.pack.sharpStep;
-    final to = ((_turn.value + d.velocity.pixelsPerSecond.dx * 0.12) / s).round() * s.toDouble();
+    final to = _nearSharp(_turn.value + d.velocity.pixelsPerSecond.dx * 0.12);
     setState(() => _drag = false);
     settle(to);
   }
@@ -195,13 +210,16 @@ class FocusFigureState extends State<FocusFigure> with TickerProviderStateMixin 
   /// Kare de seçimin haritası da hazır olan en yakın açı; istenen açı arkada açılır.
   int? _ready(List<String> keys) {
     final n = widget.pack.count, want = _index;
-    bool has(int i) => _frames.peek(i) != null && keys.every((k) => k.isEmpty || _masks.peek((i, k)) != null);
+    bool has(int i) =>
+        _frames.peek(i) != null && keys.every((k) => k.isEmpty || (_masks.peek((i, k, false)) != null && (!_clothed(i, k) || _masks.peek((i, k, true)) != null)));
     for (final d in const [0, 1, -1, 2, -2, 3, -3]) {
       final i = (want + d) % n;
       _frames[i];
       if (d.abs() > 1) continue;
       for (final k in keys) {
-        if (k.isNotEmpty) _masks[(i, k)];
+        if (k.isEmpty) continue;
+        _masks[(i, k, false)];
+        if (_clothed(i, k)) _masks[(i, k, true)];
       }
     }
     if (has(want)) return want;
@@ -299,12 +317,12 @@ class FocusFigureState extends State<FocusFigure> with TickerProviderStateMixin 
     },
   );
 
+  bool _clothed(int index, String key) => _parse(key).any(widget.pack.mapAt(index).clothed.contains);
+
   ({ui.Image? skin, ui.Image? cloth, bool any}) _look(int? index, String key) {
     if (index == null || key.isEmpty) return (skin: null, cloth: null, any: false);
-    final all = _parse(key), hip = '${FocusRegion.glutes.index}';
-    // Kalça şortun altındadır: kumaş tenden ayrı aydınlatılır.
-    final cloth = all.contains(FocusRegion.glutes) ? _masks[(index, hip)] : null;
-    return (skin: _masks.peek((index, key)), cloth: cloth, any: true);
+    // Koyu kumaş tenden ayrı, daha güçlü aydınlatılır.
+    return (skin: _masks.peek((index, key, false)), cloth: _clothed(index, key) ? _masks.peek((index, key, true)) : null, any: true);
   }
 
   static const _side = 14.0, _labelH = 44.0;
@@ -315,7 +333,7 @@ class FocusFigureState extends State<FocusFigure> with TickerProviderStateMixin 
     for (final left in const [true, false]) {
       final here = [for (final (r, p, side) in _spots) if (side == left) (r, Offset(fig.left + p.dx * fig.width, fig.top + p.dy * fig.height))]
         ..sort((a, b) => a.$2.dy.compareTo(b.$2.dy));
-      final low = widget.top + _labelH / 2 + 8, high = h - widget.bottom - _labelH / 2 - 6;
+      final low = widget.top + _labelH / 2 + 8 + (left ? 0 : widget.corner), high = h - widget.bottom - _labelH / 2 - 6;
       var last = low - _labelH - 8;
       for (final (r, dot) in here) {
         if (dot.dy > h - widget.bottom - 8) continue;
@@ -349,7 +367,7 @@ class _FigurePainter extends CustomPainter {
 
   static final _dim = ColorFilter.matrix(_dimMatrix());
   static const _lit = ColorFilter.matrix([1.14, 0, 0, 0, 2, 0, 1.14, 0, 0, 2, 0, 0, 1.14, 0, 2, 0, 0, 0, 1, 0]);
-  static const _litCloth = ColorFilter.matrix([1.9, 0, 0, 0, 5, 0, 1.9, 0, 0, 18, 0, 0, 1.9, 0, 13, 0, 0, 0, 1, 0]);
+  static const _litCloth = ColorFilter.matrix([1.6, 0, 0, 0, 3, 0, 1.6, 0, 0, 13, 0, 0, 1.6, 0, 9, 0, 0, 0, 1, 0]);
 
   void _draw(Canvas c, ui.Image i, Paint p) =>
       c.drawImageRect(i, Rect.fromLTWH(0, 0, i.width.toDouble(), i.height.toDouble()), rect, p..filterQuality = FilterQuality.medium);

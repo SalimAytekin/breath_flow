@@ -48,8 +48,8 @@ enum CoachPose {
 abstract final class EvenlyAssets {
   static const root = 'assets/evenly';
 
-  /// Odak bölgesi sorusunun dönen figürü (bkz. FigurePack); resim yuvası değildir.
-  static const focusFigure = '$root/figure/man.fig';
+  /// Odak bölgesi sorusunun dönen figürleri (bkz. FigurePack); resim yuvası değildir.
+  static const focusMan = '$root/figure/man.fig', focusWoman = '$root/figure/woman.fig';
 
   // ── dekoratif kartlar ──
   static const todayHero = AssetSlot('today_hero', '$root/cards/today_hero.webp', aspect: 4 / 5, focal: Alignment.topRight);

@@ -3522,6 +3522,10 @@
         "back": "Sırtına haftada",
         "legs": "Bacağına haftada",
         "glutes": "Kalçana özel haftada"
+      },
+      "figure": {
+        "woman": "Kadın figürü",
+        "man": "Erkek figürü"
       }
     }
   },

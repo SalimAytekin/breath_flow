@@ -307,7 +307,13 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
                   _gearStep(),
                   if (_hasWeights) _weightsStep(),
                   if (_asksFocus)
-                    FocusStep(selected: _focus, onChanged: (v) => setState(() => _focus = v), user: (f) => _userWith(f)),
+                    FocusStep(
+                      selected: _focus,
+                      onChanged: (v) => setState(() => _focus = v),
+                      user: (f) => _userWith(f),
+                      figure: context.select<BodyProfile, FigureKind>((p) => p.figure),
+                      onFigure: context.read<BodyProfile>().setFigure,
+                    ),
                   _safetyStep(),
                   _ready == null
                       ? (last ? const Center(child: CircularProgressIndicator(color: EvenlyColors.move)) : const SizedBox.shrink())
