@@ -14,9 +14,13 @@ Resim ve filmlerde başın yanında görünen kadın/erkek düğmesi 30 Aralık 
 
 Kişinin bildirdiği cinsiyetten gelir: deneyim adımında ya da "Vücut bilgilerim"de "Kadın" diyen kadını, diğerleri erkeği görür. Ekranda değiştirme düğmesi yoktur (K-64).
 
+## Bölge Bölge Çalış ve İlerleme
+
+Aynı vücut iki ekranda daha kullanılır (K-65): `lib/features/body/ui/focus/region_figure.dart`, `lib/evenly/progress/muscle_map.dart`. Görüntüleri `test/design_prototypes/render_region_figure_test.dart` çizer; `vucut_ekranlari.jpg` oradan alındı, kayıtlar örnektir.
+
 ## Figür
 
-İki figür de ücretsiz (CC0) gövdelerden bizim ayarlarımızla üretildi; 5 derecede bir, 72 açıdan çizildi. Her biri tek dosyadadır: `assets/evenly/figure/man.fig` ve `woman.fig` (72 kare 572 × 1211, durunca görünen 12 net kare 1095 × 2320, 72 bölge haritası). Okuyan kod: `lib/features/body/ui/focus/figure_pack.dart`. Dokunulan noktanın hangi bölge olduğu haritadan okunur; harita kıyafetin üstünü de bilir, seçilen bölgede kumaş ayrıca aydınlanır.
+İki figür de ücretsiz (CC0) gövdelerden bizim ayarlarımızla üretildi; 5 derecede bir, 72 açıdan çizildi. Her biri tek dosyadadır: `assets/evenly/figure/man.fig` ve `woman.fig` (72 kare 572 × 1211, durunca görünen 12 net kare 1095 × 2320, 72 bölge haritası; 12 parça, `figure_zone.dart`). Okuyan kod: `lib/features/body/ui/focus/figure_pack.dart`. Dokunulan noktanın hangi bölge olduğu haritadan okunur; harita kıyafetin üstünü de bilir, seçilen bölgede kumaş ayrıca aydınlanır.
 
 **Erkek**
 
@@ -55,6 +59,8 @@ python ciz2.py kare/h_ $(seq -s, 0 5 355) 1200 6 harita=1
 python ciz2.py kare/a_ $(seq -s, 0 5 355) 1200 20 puruz=.58 yag=.02 kenar=34 kb2=1.8
 python ciz2.py net/a_ $(seq -s, 0 30 330) 2300 18 puruz=.58 yag=.02 kenar=34 kb2=1.8
 python paketle.py kare/a_ net/a_ kare/h_ man.fig
+python ciz2.py ince/h_ $(seq -s, 0 5 355) 1200 4 harita=2
+python ince_paket.py man.fig kare/h_ ince/h_ man.fig
 ```
 
 Kadın (`ten.py` ve `bolge.py` yukarıdaki gibi bir kez çalıştıktan sonra; heykel dosyası `blenderkafa/` altında):
@@ -73,4 +79,8 @@ python cizs.py kadin/a_ $(seq -s, 0 5 355) 1200 20 $AYAR
 python cizs.py kadinnet/a_ $(seq -s, 0 30 330) 2300 18 $AYAR
 python cizs.py kadin/h_ $(seq -s, 0 5 355) 1200 6 $AYAR harita=1
 python paketle.py kadin/a_ kadinnet/a_ kadin/h_ woman.fig .16
+python cizs.py kadinince/h_ $(seq -s, 0 5 355) 1200 4 $AYAR harita=2
+python ince_paket.py woman.fig kadin/h_ kadinince/h_ woman.fig
 ```
+
+`paketle.py` kaba haritayı (7 bölge) yazar; `harita=2` kolu ve bacağı böler, `ince_paket.py` haritaları 12 parçalılarla değiştirir. Uygulama yalnız 12 parçalıyı okur.
