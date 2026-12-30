@@ -1664,7 +1664,7 @@
       "helps": "One of these is enough: {}",
       "tileNone": "No suitable exercise",
       "tilePart": "No direct exercise",
-      "idle": "Not trained for the longest time · {}",
+      "idle": "Not trained for the longest time",
       "sets": "{} · {} sets",
       "sets1": "{} · {} set",
       "today": "Today",

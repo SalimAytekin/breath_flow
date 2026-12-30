@@ -1651,7 +1651,7 @@
       "helps": "Con uno de estos basta: {}",
       "tileNone": "Sin ejercicio adecuado",
       "tilePart": "Sin ejercicio directo",
-      "idle": "La zona que llevas más sin entrenar · {}",
+      "idle": "La zona que llevas más sin entrenar",
       "sets": "{} · {} series",
       "sets1": "{} · {} serie",
       "today": "Hoy",

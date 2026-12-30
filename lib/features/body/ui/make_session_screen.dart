@@ -230,7 +230,7 @@ class _MakeSessionScreenState extends State<MakeSessionScreen> {
               child: GlassRow(
                 leading: figure ? const Icon(Icons.history_rounded, color: GlassColors.mintText, size: 26) : GlassThumb(radius: 14, child: BodyFigure.region(idle.region)),
                 title: idle.region.label,
-                subtitle: 'ev.make.idle'.tr(args: [dayLabel(context, idle.at)]),
+                subtitle: 'ev.make.idle'.tr(),
                 trailing: const Icon(Icons.add_circle_outline_rounded, color: GlassColors.mintText, size: 26),
                 onTap: () => _toggle(idle.region),
               ),

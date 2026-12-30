@@ -1669,7 +1669,7 @@
       "helps": "Şunlardan biri yeter: {}",
       "tileNone": "Uygun hareket yok",
       "tilePart": "Yalnız yardımcı hareket var",
-      "idle": "Sırası geldi · En son {}",
+      "idle": "Uzun süredir çalışmadığın bölge",
       "sets": "{} · {} set",
       "sets1": "{} · {} set",
       "today": "Bugün",
