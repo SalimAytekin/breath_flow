@@ -18,6 +18,8 @@ Kişinin bildirdiği cinsiyetten gelir: deneyim adımında ya da "Vücut bilgile
 
 Aynı vücut iki ekranda daha kullanılır (K-65): `lib/features/body/ui/focus/region_figure.dart`, `lib/evenly/progress/muscle_map.dart`. Görüntüleri `test/design_prototypes/render_region_figure_test.dart` çizer; `vucut_ekranlari.jpg` oradan alındı, kayıtlar örnektir.
 
+`antrenman_sonu.mp4`: antrenman bitince çalışan bölgelerin parlaması (K-66, `worked_figure.dart`); aynı dosyayla çekildi (`ONLY=film`).
+
 ## Figür
 
 İki figür de ücretsiz (CC0) gövdelerden bizim ayarlarımızla üretildi; 5 derecede bir, 72 açıdan çizildi. Her biri tek dosyadadır: `assets/evenly/figure/man.fig` ve `woman.fig` (72 kare 572 × 1211, durunca görünen 12 net kare 1095 × 2320, 72 bölge haritası; 12 parça, `figure_zone.dart`). Okuyan kod: `lib/features/body/ui/focus/figure_pack.dart`. Dokunulan noktanın hangi bölge olduğu haritadan okunur; harita kıyafetin üstünü de bilir, seçilen bölgede kumaş ayrıca aydınlanır.
