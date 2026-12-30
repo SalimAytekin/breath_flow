@@ -55,7 +55,6 @@ Set<String> _usedKeys() {
     'ev.goal.': Goal.values.map((e) => e.name).toList(),
     'ev.focus.region.': FocusRegion.values.map((e) => e.name).toList(),
     'ev.focus.to.': FocusRegion.values.map((e) => e.name).toList(),
-    'ev.focus.figure.': FigureKind.values.map((e) => e.name).toList(),
     'ev.goalHint.': Goal.values.map((e) => e.name).toList(),
     'ev.pay.': ['p1', 'p2', 'p3', 'p4', 'p5'],
     'ev.pay.hero.': Goal.values.map((e) => e.name).toList(),

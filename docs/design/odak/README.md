@@ -8,9 +8,11 @@ Tanışmadaki "Özellikle odaklanmak istediğin bölgeyi seç" sorusu. Ekran uyg
 
 İkisi de uygulamanın gerçek ekranından alınır: `test/design_prototypes/render_focus_screen_test.dart`. Karttaki set sayılarını motor hesaplar.
 
+Resim ve filmlerde başın yanında görünen kadın/erkek düğmesi 30 Aralık 2026'da kaldırıldı; ekranın gerisi aynıdır.
+
 ## Kadın mı erkek mi
 
-Başın yanındaki iki simgeyle değişir; açı ve seçilen bölgeler kalır. Kişi vücut bilgilerinde "Kadın" dediyse kadınla, yoksa erkekle açılır; elle seçilen hatırlanır. Bu yalnız görünüştür: plan ve kalori tahmini değişmez, tercih telefonda kalır, hesaba ve Analytics'e gitmez (K-64).
+Kişinin bildirdiği cinsiyetten gelir: deneyim adımında ya da "Vücut bilgilerim"de "Kadın" diyen kadını, diğerleri erkeği görür. Ekranda değiştirme düğmesi yoktur (K-64).
 
 ## Figür
 

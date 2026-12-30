@@ -1,5 +1,4 @@
 // Odak bölgesi (K-63): plana etkisi, profil kaydı ve sorunun kendisi.
-import 'dart:async';
 import 'dart:io';
 
 import 'package:breathe_flow/core/storage/device_only_store.dart';
@@ -15,7 +14,6 @@ import 'package:breathe_flow/features/body/domain/journey_v2/volume.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
 import 'package:breathe_flow/features/body/ui/body_common.dart';
 import 'package:breathe_flow/features/body/ui/focus/figure_pack.dart';
-import 'package:breathe_flow/features/body/ui/focus/focus_figure.dart';
 import 'package:breathe_flow/features/body/ui/focus/focus_gain.dart';
 import 'package:breathe_flow/features/body/ui/focus/focus_step.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -127,26 +125,8 @@ void main() {
       expect(q.focus, [FocusRegion.back, FocusRegion.legs, FocusRegion.abs]);
     });
 
-    test('figür: seçilen, yoksa bildirilen cinsiyet; cihazda kalır, hesaba gitmez, çıkışta silinir', () async {
-      SharedPreferences.setMockInitialValues({});
-      DeviceOnlyStore.resetForTest(memoryStore: {});
-      addTearDown(DeviceOnlyStore.resetForTest);
-      final p = BodyProfile();
-      await p.ready;
-      expect(p.figure, FigureKind.man);
-      await p.setMetrics(sex: Sex.female);
-      expect(p.figure, FigureKind.woman);
-      await p.setFigure(FigureKind.man);
-      final q = BodyProfile();
-      await q.ready;
-      expect((q.figure, q.sex), (FigureKind.man, Sex.female));
-      await q.setMetricsConsent(true);
-      expect('${q.toCloud()}${q.toVault()}', isNot(contains('figure')));
-      await q.clearAll();
-      final r = BodyProfile();
-      await r.ready;
-      await r.setMetrics(sex: Sex.female);
-      expect(r.figure, FigureKind.woman);
+    test('figür bildirilen cinsiyete göredir; söylenmediyse erkek', () {
+      expect([for (final x in [null, ...Sex.values]) FigureKind.of(x)], [FigureKind.man, FigureKind.woman, FigureKind.man, FigureKind.man]);
     });
 
     test('yalnız kas geliştirmek ya da kilo vermek isteyende ve açık olduğu sürümde plana girer', () {
@@ -225,49 +205,22 @@ void main() {
       await closeOnb(t);
     });
 
-    testWidgets('kadın figürüne geçilir; seçim ve açı kalır, tercih hatırlanır', (t) async {
-      SharedPreferences.setMockInitialValues({});
-      final p = BodyProfile();
-      var picked = <FocusRegion>[];
-      final u = user(people.first, const []);
-      Future<void> settle() async {
-        for (var i = 0; i < 12; i++) {
-          await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 40)));
-          await t.pump(const Duration(milliseconds: 250));
-        }
+    testWidgets('"Kadın" diyen kadın figürünü görür, cevap profile yazılır; boş bırakan erkekle geçer', (t) async {
+      for (final (answer, want) in const [(Sex.female, FigureKind.woman), (null, FigureKind.man)]) {
+        DeviceOnlyStore.resetForTest(memoryStore: {});
+        addTearDown(DeviceOnlyStore.resetForTest);
+        final p = await start(t);
+        final seen = <FigureKind>{};
+        await toPlan(t, goals: ['buildMuscle'], sex: answer?.name, onFocus: () => seen.add(t.widget<FocusStep>(find.byType(FocusStep)).figure));
+        expect(seen, {want});
+        expect(p.sex, isNull, reason: 'plan kaydedilmeden yazılmaz');
+        await t.runAsync(() async {
+          mainButton(t).onPressed!();
+          await Future<void>.delayed(const Duration(milliseconds: 200));
+        });
+        expect((p.onboardingDone, p.sex), (true, answer));
+        await closeOnb(t);
       }
-
-      await pumpUx(
-        t,
-        StatefulBuilder(
-          builder:
-              (context, set) => EvPage(
-                title: '',
-                child: FocusStep(
-                  selected: picked,
-                  onChanged: (v) => set(() => picked = v),
-                  user: (_) => u,
-                  figure: p.figure,
-                  onFigure: (k) => set(() => unawaited(p.setFigure(k))),
-                ),
-              ),
-        ),
-        size: const Size(412, 915),
-      );
-      await settle();
-      final man = t.state<FocusFigureState>(find.byType(FocusFigure));
-      unawaited(man.settle(180));
-      await settle();
-      await t.tap(find.text('ev.focus.region.back'.tr()));
-      await settle();
-      await t.tap(find.bySemanticsLabel('ev.focus.figure.woman'.tr()));
-      await settle();
-      final woman = t.state<FocusFigureState>(find.byType(FocusFigure));
-      expect(woman, isNot(same(man)));
-      expect((woman.angle, p.figure), (180.0, FigureKind.woman));
-      expect(picked, [FocusRegion.back]);
-      expect(t.takeException(), isNull);
-      await closeOnb(t);
     });
 
     testWidgets('duruş hedefinde ve kapalı olduğu sürümde sorulmaz', (t) async {
@@ -290,7 +243,7 @@ void main() {
       await pumpUx(
         t,
         StatefulBuilder(
-          builder: (context, set) => EvPage(title: '', child: FocusStep(selected: picked, onChanged: (v) => set(() => picked = v), user: (_) => u, figure: FigureKind.man, onFigure: (_) {})),
+          builder: (context, set) => EvPage(title: '', child: FocusStep(selected: picked, onChanged: (v) => set(() => picked = v), user: (_) => u, figure: FigureKind.man)),
         ),
         size: const Size(320, 640),
       );
@@ -325,7 +278,7 @@ void main() {
               builder:
                   (c) => MediaQuery(
                     data: MediaQuery.of(c).copyWith(textScaler: TextScaler.linear(scale)),
-                    child: EvPage(title: '', bottom: EvButton('ev.common.continue'.tr(), onPressed: () {}), child: FocusStep(selected: picked, onChanged: (_) {}, user: (_) => u, figure: scale > 1 ? FigureKind.man : FigureKind.woman, onFigure: (_) {})),
+                    child: EvPage(title: '', bottom: EvButton('ev.common.continue'.tr(), onPressed: () {}), child: FocusStep(selected: picked, onChanged: (_) {}, user: (_) => u, figure: scale > 1 ? FigureKind.man : FigureKind.woman)),
                   ),
             ),
             size: size,

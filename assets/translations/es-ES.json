@@ -2008,6 +2008,7 @@
       "aboutTitle": "Cuéntanos sobre ti",
       "aboutSub": "Para estimar la energía que gastas según tus datos.",
       "sex": "Sexo",
+      "sexWhy": "Define tu modelo y el cálculo de calorías. Puedes dejarlo en blanco.",
       "age": "Edad",
       "ageUnit": "años",
       "height": "Altura",
@@ -3504,10 +3505,6 @@
         "back": "Espalda, por semana",
         "legs": "Piernas, por semana",
         "glutes": "Específico de glúteos, por semana"
-      },
-      "figure": {
-        "woman": "Figura de mujer",
-        "man": "Figura de hombre"
       }
     }
   },

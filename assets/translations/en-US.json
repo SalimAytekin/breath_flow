@@ -2021,6 +2021,7 @@
       "aboutTitle": "Tell us about you",
       "aboutSub": "So we can estimate the energy you burn for you.",
       "sex": "Sex",
+      "sexWhy": "Sets your model and calorie estimate. You can leave it blank.",
       "age": "Age",
       "ageUnit": "yrs",
       "height": "Height",
@@ -3517,10 +3518,6 @@
         "back": "Back, per week",
         "legs": "Legs, per week",
         "glutes": "Glute-specific, per week"
-      },
-      "figure": {
-        "woman": "Female figure",
-        "man": "Male figure"
       }
     }
   },

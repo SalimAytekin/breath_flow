@@ -158,13 +158,13 @@ Hiçbiri uygulanmadı.
 | O24 | İkisi | Önizlemede "Isınma ve soğuma"yı kapat, başla; sonra açıp seansta "Isınmayı atla" ve "Soğumayı atla"ya bas | Kapalıyken seans ana hareketle başlar, bir dahaki seansta da kapalıdır; atlayınca sonuç ekranı antrenmanı tamam sayar |
 | O25 | İkisi | Isınması kapalıyken, kilosu belli bir dambıllı hareketle başlayan seansı aç; bir kez hazırlık setini yap, bir kez "Hazırlığı atla"ya bas; bir kez de kamera koçuyla dene | İlk set yarı kiloyla "Hazırlık seti" yazar, sonra "Şimdi asıl ağırlığına geç" çıkar; ses iki kiloyu da söyler; sonuç ekranında hazırlık seti sayılmaz |
 | O26 | İkisi | Profil → planı düzenle, hedefte "Kas geliştir" olsun, ekipmandan sonraki adımda figürü çevir, göğse ve arkadan sırta dokun, dördüncü bölgeyi dene, planı kaydet | Figür takılmadan döner, durunca net olur; dokunulan bölge aydınlanır; dördüncüde "önce birini kaldır" yazar; karttaki set sayısı artar; plan aynı haftadan sürer |
-| O27 | İkisi | Aynı adımda başın yanındaki kadın simgesine bas, figürü çevir, göğüs ve arkadan kalça seç; adımdan çıkıp geri gel | Figür aynı yöne bakarak değişir, seçimler kalır; seçilen bölgede kıyafet de aydınlanır; geri gelince kadın figürü açılır |
+| O27 | İkisi | Deneyim adımında "Kadın" seç, odak adımına geç, figürü çevir, göğüs ve arkadan kalça seç; geri dönüp "Erkek" seç, yeniden gel | Önce kadın, sonra erkek figürü açılır, bölge seçimi kalır; seçilen bölgede kıyafet de aydınlanır |
 | O17 | İkisi | Planı düzenle (gün ya da süre) | Hafta ve sonuçlar kalır; yalnız ana hedef değişirse baştan başlar |
 
 ## Tamamlananlar
 
 **29 Aralık 2026**
-- [x] Kadın figürü: kendi spor kıyafetiyle, odak ekranında başın yanındaki düğmeyle seçilir (K-64)
+- [x] Kadın figürü: kendi spor kıyafetiyle, "Kadın" diyen kişiye odak ekranında açılır (K-64)
 - [x] Odak bölgesi: dönen figürde en çok üç bölge seçilir, plan o kasa haftada 2–3 set fazla verir, süre değişmez (K-63); mağaza sürümünde kapalı
 - [x] Kilo seçimi sadeleşti: başlangıç denemesi kalktı. İlk set hazır kiloyla başlar, dinlenirken "6 kg nasıl geldi?" sorulur, sıradaki setin kilosu cevaba göre ayarlanır; halterde boş bardan başlar (K-58)
 - [x] Hepsini yapıp "Zordu" diyenin kilosu düşmez; küçük adımlı dambılda ve halterde artış takılmaz (K-57)

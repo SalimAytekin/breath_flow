@@ -2026,6 +2026,7 @@
       "aboutTitle": "Seni tanıyalım",
       "aboutSub": "Harcadığın enerjiyi sana göre hesaplamak için.",
       "sex": "Cinsiyet",
+      "sexWhy": "Modelin ve kalori tahminin buna göre olur. İstersen boş bırak.",
       "age": "Yaş",
       "ageUnit": "yaş",
       "height": "Boy",
@@ -3522,10 +3523,6 @@
         "back": "Sırtına haftada",
         "legs": "Bacağına haftada",
         "glutes": "Kalçana özel haftada"
-      },
-      "figure": {
-        "woman": "Kadın figürü",
-        "man": "Erkek figürü"
       }
     }
   },

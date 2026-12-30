@@ -26,10 +26,9 @@ class FocusStep extends StatefulWidget {
   /// Diğer cevaplarla kurulan kişi; odak verilen bölgelerle.
   final JourneyUser Function(List<FocusRegion>) user;
 
-  /// Dönen figür kadın mı erkek mi; köşedeki düğmeyle değişir.
+  /// Dönen figür: kişinin bildirdiği cinsiyetten gelir (K-64).
   final FigureKind figure;
-  final ValueChanged<FigureKind> onFigure;
-  const FocusStep({super.key, required this.selected, required this.onChanged, required this.user, required this.figure, required this.onFigure});
+  const FocusStep({super.key, required this.selected, required this.onChanged, required this.user, required this.figure});
 
   @override
   State<FocusStep> createState() => _FocusStepState();
@@ -41,9 +40,6 @@ class _FocusStepState extends State<FocusStep> {
   static final _packs = <FigureKind, FigurePack>{};
   FigurePack? get _pack => _packs[widget.figure];
   bool _failed = false, _full = false;
-
-  /// Figürün açısı: kadın ile erkek arasında geçince aynı yöne bakar.
-  double? _turn;
   Timer? _fullTimer;
 
   Map<FocusRegion, double> _before = const {}, _after = const {};
@@ -160,37 +156,26 @@ class _FocusStepState extends State<FocusStep> {
             decoration: BoxDecoration(gradient: RadialGradient(center: const Alignment(0, -0.05), radius: 0.95, colors: const [Color(0x553F7D66), Color(0x00000000)])),
           ),
         ),
-        // İki figür arasında geçiş: açı kalır, biri solarken öbürü belirir.
-        Positioned.fill(
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(end: card ? FocusCard.heightOf(context) + 26 : 0),
-            duration: evReduceMotion(context) ? Duration.zero : const Duration(milliseconds: 320),
-            curve: Curves.easeOutCubic,
-            builder:
-                (context, bottom, _) => AnimatedSwitcher(
-                  duration: evReduceMotion(context) ? Duration.zero : const Duration(milliseconds: 320),
-                  layoutBuilder: (now, old) => Stack(fit: StackFit.expand, children: [...old, if (now != null) now]),
-                  child: switch (_pack) {
-                    null => const SizedBox.shrink(),
-                    final pack => FocusFigure(
-                      key: ValueKey(widget.figure),
-                      pack: pack,
-                      selected: widget.selected,
-                      onTap: _toggle,
-                      label: focusLabel,
-                      turnHint: 'ev.focus.turn'.tr(),
-                      top: top,
-                      bottom: bottom,
-                      corner: _FigureSwitch.height + 10,
-                      startAt: _turn,
-                      onTurned: (v) => _turn = v,
-                    ),
-                  },
-                ),
+        if (_pack case final pack?)
+          Positioned.fill(
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(end: card ? FocusCard.heightOf(context) + 26 : 0),
+              duration: evReduceMotion(context) ? Duration.zero : const Duration(milliseconds: 320),
+              curve: Curves.easeOutCubic,
+              builder:
+                  (context, bottom, _) => FocusFigure(
+                    key: ValueKey(widget.figure),
+                    pack: pack,
+                    selected: widget.selected,
+                    onTap: _toggle,
+                    label: focusLabel,
+                    turnHint: 'ev.focus.turn'.tr(),
+                    top: top,
+                    bottom: bottom,
+                  ),
+            ),
           ),
-        ),
         Positioned(left: EvenlySpace.page, right: EvenlySpace.page, top: 18, child: IgnorePointer(child: _title())),
-        Positioned(right: 14, top: top + 6, child: _FigureSwitch(value: widget.figure, onChanged: widget.onFigure)),
         Positioned(
           left: EvenlySpace.page,
           right: EvenlySpace.page,
@@ -225,50 +210,6 @@ class _FocusStepState extends State<FocusStep> {
       for (final r in widget.selected)
         (r, _afterFor.contains(r) ? _before[r]?.round() : null, _afterFor.length == widget.selected.length && _afterFor.contains(r) ? _after[r]?.round() : null),
     ],
-  );
-}
-
-/// Kadın ya da erkek figürü. Yalnız görünüşü değiştirir.
-class _FigureSwitch extends StatelessWidget {
-  static const height = 50.0;
-  final FigureKind value;
-  final ValueChanged<FigureKind> onChanged;
-  const _FigureSwitch({required this.value, required this.onChanged});
-
-  @override
-  Widget build(BuildContext context) => Container(
-    height: height,
-    padding: const EdgeInsets.all(2),
-    decoration: BoxDecoration(borderRadius: BorderRadius.circular(height / 2), color: const Color(0xB8182C25), border: Border.all(color: const Color(0x38FFFFFF))),
-    child: Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        for (final k in FigureKind.values)
-          Semantics(
-            button: true,
-            selected: k == value,
-            label: 'ev.focus.figure.${k.name}'.tr(),
-            child: GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap:
-                  k == value
-                      ? null
-                      : () {
-                        HapticFeedback.selectionClick();
-                        onChanged(k);
-                      },
-              child: AnimatedContainer(
-                key: ValueKey(k),
-                duration: const Duration(milliseconds: 180),
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(shape: BoxShape.circle, color: k == value ? GlassColors.mint : const Color(0x00000000)),
-                child: Icon(k == FigureKind.woman ? Icons.woman_rounded : Icons.man_rounded, size: 30, color: k == value ? GlassColors.onMint : EvenlyColors.textBody),
-              ),
-            ),
-          ),
-      ],
-    ),
   );
 }
 

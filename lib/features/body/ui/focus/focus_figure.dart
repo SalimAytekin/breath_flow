@@ -22,13 +22,6 @@ class FocusFigure extends StatefulWidget {
 
   /// Üstte başlığın, altta kartın kapladığı yer.
   final double top, bottom;
-
-  /// Sağ üst köşede, başın yanında duran düğmenin yüksekliği: sağdaki etiketler altından başlar.
-  final double corner;
-
-  /// Hangi açıda açılır; figür değişince öbürünün açısı sürer ve salınmaz.
-  final double? startAt;
-  final ValueChanged<double>? onTurned;
   const FocusFigure({
     super.key,
     required this.pack,
@@ -38,9 +31,6 @@ class FocusFigure extends StatefulWidget {
     required this.turnHint,
     this.top = 0,
     this.bottom = 0,
-    this.corner = 0,
-    this.startAt,
-    this.onTurned,
   });
 
   @override
@@ -57,15 +47,14 @@ class FocusFigureState extends State<FocusFigure> with TickerProviderStateMixin 
   late final ImageStore<(int, String, bool)> _masks;
 
   /// Figürün açısı (derece); sınırsız artar, eksiye düşebilir.
-  late final AnimationController _turn = AnimationController.unbounded(vsync: this, value: _nearSharp(widget.startAt ?? 0))..addListener(_moved);
+  late final AnimationController _turn = AnimationController.unbounded(vsync: this)..addListener(_moved);
   late final AnimationController _glow = AnimationController(vsync: this, duration: const Duration(milliseconds: 380), value: 1)..addListener(_repaint);
   late final AnimationController _zoom = AnimationController(vsync: this)..addListener(_repaint);
   late final AnimationController _tap = AnimationController(vsync: this, duration: const Duration(milliseconds: 520))..addListener(_repaint);
 
   double _nearSharp(double v) => (v / widget.pack.sharpStep).round() * widget.pack.sharpStep.toDouble();
 
-  bool _drag = false;
-  late bool _touched = widget.startAt != null;
+  bool _drag = false, _touched = false;
   Offset _tapAt = Offset.zero;
   List<FocusRegion> _was = const [];
   double _targetY = 0.35;
@@ -87,7 +76,7 @@ class FocusFigureState extends State<FocusFigure> with TickerProviderStateMixin 
     _masks = ImageStore(keep: 40, open: (k) => p.mask(k.$1, _parse(k.$2), cloth: k.$3), onReady: _repaint);
     _was = List.of(widget.selected);
     _updateSpots();
-    if (widget.startAt == null) WidgetsBinding.instance.addPostFrameCallback((_) => _nudge());
+    WidgetsBinding.instance.addPostFrameCallback((_) => _nudge());
   }
 
   /// Dönebildiği anlaşılsın diye ilk açılışta bir kez hafifçe salınır.
@@ -136,10 +125,7 @@ class FocusFigureState extends State<FocusFigure> with TickerProviderStateMixin 
     if (mounted) setState(() {});
   }
 
-  void _moved() {
-    widget.onTurned?.call(_turn.value);
-    _repaint();
-  }
+  void _moved() => _repaint();
 
   int get _index => widget.pack.indexOf(_turn.value);
   bool get _still => !_drag && !_turn.isAnimating;
@@ -333,7 +319,7 @@ class FocusFigureState extends State<FocusFigure> with TickerProviderStateMixin 
     for (final left in const [true, false]) {
       final here = [for (final (r, p, side) in _spots) if (side == left) (r, Offset(fig.left + p.dx * fig.width, fig.top + p.dy * fig.height))]
         ..sort((a, b) => a.$2.dy.compareTo(b.$2.dy));
-      final low = widget.top + _labelH / 2 + 8 + (left ? 0 : widget.corner), high = h - widget.bottom - _labelH / 2 - 6;
+      final low = widget.top + _labelH / 2 + 8, high = h - widget.bottom - _labelH / 2 - 6;
       var last = low - _labelH - 8;
       for (final (r, dot) in here) {
         if (dot.dy > h - widget.bottom - 8) continue;

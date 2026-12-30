@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:io';
 
 import 'package:breathe_flow/features/body/application/body_state.dart';
@@ -28,7 +27,7 @@ Future<void> main() async {
 
   FocusFigureState figure(WidgetTester t) => t.state<FocusFigureState>(find.byType(FocusFigure));
 
-  Future<void> open(WidgetTester t, {Size size = protoSize, Set<Equipment> gear = const {Equipment.dumbbell, Equipment.chair}, Locale locale = const Locale('tr', 'TR')}) async {
+  Future<void> open(WidgetTester t, {Size size = protoSize, Set<Equipment> gear = const {Equipment.dumbbell, Equipment.chair}, Locale locale = const Locale('tr', 'TR'), int? steps}) async {
     final d = (BodyProfile(), BodyProgress(persist: false));
     d.$1
       ..goals = [Goal.buildMuscle]
@@ -37,9 +36,9 @@ Future<void> main() async {
       ..daysPerWeek = 3
       ..trainingDays = []
       ..onboardingDone = true;
-    unawaited(d.$1.setFigure(kind));
+    d.$1.sex = kind == FigureKind.woman ? Sex.female : Sex.male;
     await pumpProto(t, const BodyOnboardingScreen(), ProtoState.first, data: () => d, size: size, locale: locale);
-    for (var i = 0; i < (gear.contains(Equipment.dumbbell) ? 5 : 4); i++) {
+    for (var i = 0; i < (steps ?? (gear.contains(Equipment.dumbbell) ? 5 : 4)); i++) {
       await t.tap(find.text('ev.common.continue'.tr()).last);
       await tick(t, 2);
     }
@@ -52,6 +51,11 @@ Future<void> main() async {
   }
 
   final shots = <String, Future<void> Function(WidgetTester)>{
+    'deneyim': (t) async {
+      await open(t, steps: 1);
+      await t.drag(find.byType(ListView).last, const Offset(0, -600));
+      await tick(t, 3);
+    },
     'odak_1': (t) => open(t),
     'odak_2': (t) async {
       await open(t);

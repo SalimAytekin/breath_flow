@@ -2008,6 +2008,7 @@
       "aboutTitle": "Erzähl uns von dir",
       "aboutSub": "Damit wir deinen Energieverbrauch passend schätzen können.",
       "sex": "Geschlecht",
+      "sexWhy": "Danach richten sich dein Modell und die Kalorienschätzung. Du kannst es frei lassen.",
       "age": "Alter",
       "ageUnit": "Jahre",
       "height": "Größe",
@@ -3504,10 +3505,6 @@
         "back": "Rücken, pro Woche",
         "legs": "Beine, pro Woche",
         "glutes": "Gezielt für den Po, pro Woche"
-      },
-      "figure": {
-        "woman": "Weibliche Figur",
-        "man": "Männliche Figur"
       }
     }
   },

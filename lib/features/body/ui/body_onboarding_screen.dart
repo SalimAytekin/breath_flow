@@ -72,6 +72,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
 
   final List<Goal> _goals = [];
   Experience? _exp;
+  Sex? _sex;
   int? _active;
   /// Seçilmediyse hedefe göre önerilen süre.
   int? _picked;
@@ -113,6 +114,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     super.initState();
     final p = context.read<BodyProfile>();
     _editing = p.onboardingDone;
+    _sex = p.sex;
     _home = HomeDumbbells(owned: p.dumbbells ?? usedDumbbells(context), range: p.dumbbellRange, count: p.dumbbellCount);
     _bar = p.barKg;
     _log(_first);
@@ -233,6 +235,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
         ..dumbbells = _home.loads
         ..dumbbellRange = _home.range;
     }
+    if (_asksFocus && _sex != null && _sex != profile.sex) await profile.setMetrics(sex: _sex);
     // Herkes kişisel yolculuğuyla başlar; hazır programlar kütüphanede kalır.
     await (keeps ? progress.continueJourney(oldDays: daysBefore, newDays: _days) : progress.startJourney());
     await progress.setScreening(_screening.name);
@@ -311,8 +314,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
                       selected: _focus,
                       onChanged: (v) => setState(() => _focus = v),
                       user: (f) => _userWith(f),
-                      figure: context.select<BodyProfile, FigureKind>((p) => p.figure),
-                      onFigure: context.read<BodyProfile>().setFigure,
+                      figure: FigureKind.of(_sex),
                     ),
                   _safetyStep(),
                   _ready == null
@@ -523,6 +525,19 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
           for (final d in const [0, 1, 3]) EvChip('ev.onb.active$d'.tr(), selected: _active == d, onTap: () => setState(() => _active = d)),
         ],
       ),
+      // Odak ekranındaki figür buna göre kadın ya da erkektir; söylenmeden de geçilir (K-64).
+      if (_asksFocus) ...[
+        const SizedBox(height: 28),
+        Text('ev.onb.sex'.tr(), style: GlassType.section),
+        const SizedBox(height: 4),
+        Text('ev.onb.sexWhy'.tr(), style: GlassType.soft),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [for (final x in Sex.values) EvChip('ev.sex.${x.name}'.tr(), selected: _sex == x, onTap: () => setState(() => _sex = x))],
+        ),
+      ],
     ],
   );
 
