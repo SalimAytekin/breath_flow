@@ -7,42 +7,44 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-import '../../domain/journey_v2/focus.dart';
+import '../../../../evenly/assets/evenly_assets.dart';
+import '../../domain/body_models.dart' show FigureKind;
+import 'figure_zone.dart';
 
 /// Bir açının bölge haritası: her nokta hangi bölgeye düşüyor.
 class RegionMap {
   final int width, height;
 
-  /// 0 boş, 1–7 [FocusRegion] sırası + 1, 8 bölgesi olmayan vücut (baş, el, ayak).
+  /// 0 boş, 1–12 [FigurePart] sırası + 1, 13 bölgesi olmayan vücut (baş, el, ayak).
   /// Kıyafetin üstündeki noktada [cloth] de eklidir.
   final Uint8List ids;
   RegionMap(this.width, this.height, this.ids);
 
-  static const body = 8, cloth = 16;
+  static const body = 13, cloth = 16;
 
-  FocusRegion? regionOf(int id) => switch (id & ~cloth) {
-    final n when n >= 1 && n <= FocusRegion.values.length => FocusRegion.values[n - 1],
+  FigurePart? partOf(int id) => switch (id & ~cloth) {
+    final n when n >= 1 && n <= FigurePart.values.length => FigurePart.values[n - 1],
     _ => null,
   };
 
-  /// Bu açıda görünür bir kısmı kıyafetin altında kalan bölgeler; kenardan taşan birkaç nokta sayılmaz.
-  late final Set<FocusRegion> clothed = _clothed();
+  /// Bu açıda görünür bir kısmı kıyafetin altında kalan parçalar; kenardan taşan birkaç nokta sayılmaz.
+  late final Set<FigurePart> clothed = _clothed();
 
-  Set<FocusRegion> _clothed() {
+  Set<FigurePart> _clothed() {
     final n = Uint32List(2 * cloth);
     for (final id in ids) {
       n[id]++;
     }
     return {
-      for (final r in FocusRegion.values)
+      for (final r in FigurePart.values)
         if (n[r.index + 1 + cloth] * 25 > n[r.index + 1]) r,
     };
   }
 
   /// [x], [y] figür karesinde 0–1. Boşluğa düşen dokunuş en yakındaki bölgeyi bulur.
-  FocusRegion? hit(double x, double y, {double reach = 0.05}) {
+  FigurePart? hit(double x, double y, {double reach = 0.05}) {
     final cx = (x * width).floor(), cy = (y * height).floor(), r = (reach * width).ceil();
-    FocusRegion? best;
+    FigurePart? best;
     var near = r * r + 1;
     for (var dy = -r; dy <= r; dy++) {
       final row = cy + dy;
@@ -50,8 +52,8 @@ class RegionMap {
       for (var dx = -r; dx <= r; dx++) {
         final col = cx + dx, d = dx * dx + dy * dy;
         if (col < 0 || col >= width || d >= near) continue;
-        if (regionOf(ids[row * width + col]) case final region?) {
-          best = region;
+        if (partOf(ids[row * width + col]) case final part?) {
+          best = part;
           near = d;
         }
       }
@@ -60,12 +62,12 @@ class RegionMap {
   }
 
   /// Bölgenin etikete bakan yarısındaki ortası (0–1) ve vücudun ne kadarını kapladığı.
-  ({double x, double y, double share})? spot(FocusRegion region, {required bool left}) {
+  ({double x, double y, double share})? spot(FigureZone zone, {required bool left}) {
     if (_body == 0) return null;
-    final id = region.index + 1, all = _all[id];
+    final all = _Sum.of(_all, zone);
     if (all.n == 0) return null;
     // Bölge yalnız karşı yarıdaysa (yandan görünüş) tamamının ortası alınır.
-    final half = (left ? _left : _right)[id], s = half.n * 4 >= all.n ? half : all;
+    final half = _Sum.of(left ? _left : _right, zone), s = half.n * 4 >= all.n ? half : all;
     return (x: (s.x / s.n + 0.5) / width, y: (s.y / s.n + 0.5) / height, share: all.n / _body);
   }
 
@@ -94,6 +96,20 @@ class RegionMap {
 
 class _Sum {
   int n = 0, x = 0, y = 0;
+  _Sum();
+
+  factory _Sum.of(List<_Sum> by, FigureZone zone) {
+    final s = _Sum();
+    for (final p in zone.parts) {
+      final o = by[p.index + 1];
+      s
+        ..n += o.n
+        ..x += o.x
+        ..y += o.y;
+    }
+    return s;
+  }
+
   void add(int px, int py) {
     n++;
     x += px;
@@ -112,6 +128,13 @@ class FigurePack {
 
   int get count => _frames.length;
   int get sharpStep => 360 ~/ _sharp.length;
+
+  static final _open = <FigureKind, FigurePack>{};
+
+  /// Daha önce açıldıysa hemen verir; dosya iki kez okunmaz.
+  static FigurePack? ready(FigureKind kind) => _open[kind];
+  static Future<FigurePack> of(FigureKind kind) async =>
+      _open[kind] ??= await load(switch (kind) { FigureKind.woman => EvenlyAssets.focusWoman, FigureKind.man => EvenlyAssets.focusMan });
 
   static Future<FigurePack> load(String asset, {AssetBundle? bundle}) async => parse(await (bundle ?? rootBundle).load(asset));
 
@@ -144,13 +167,16 @@ class FigurePack {
     return f.image;
   }
 
-  /// Seçili bölgelerin beyaz, gerisinin saydam olduğu küçük resim; [cloth] ile yalnız kıyafetin üstü.
-  Future<ui.Image> mask(int index, Set<FocusRegion> on, {bool cloth = false}) {
+  /// Aydınlanan parçaların beyaz, gerisinin saydam olduğu küçük resim. [on]: parça → ışığı (0–1);
+  /// [cloth] ile yalnız kıyafetin üstü.
+  Future<ui.Image> mask(int index, Map<FigurePart, double> on, {bool cloth = false}) {
     final m = mapAt(index), px = Uint32List(m.ids.length);
     final color = Uint32List(2 * RegionMap.cloth);
-    for (final r in on) {
-      color[r.index + 1 + RegionMap.cloth] = 0xFFFFFFFF;
-      if (!cloth) color[r.index + 1] = 0xFFFFFFFF;
+    for (final MapEntry(key: p, value: v) in on.entries) {
+      // Dört kanal da aynı: beyaz, ışığı kadar saydam.
+      final c = (v.clamp(0.0, 1.0) * 255).round() * 0x01010101;
+      color[p.index + 1 + RegionMap.cloth] = c;
+      if (!cloth) color[p.index + 1] = c;
     }
     for (var i = 0; i < px.length; i++) {
       px[i] = color[m.ids[i]];

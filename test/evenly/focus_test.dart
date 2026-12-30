@@ -7,6 +7,7 @@ import 'package:breathe_flow/evenly/assets/evenly_assets.dart';
 import 'package:breathe_flow/evenly/widgets/evenly_widgets.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
+import 'package:breathe_flow/features/body/domain/body_regions.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/engine.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/focus.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/v2_engine.dart';
@@ -14,6 +15,7 @@ import 'package:breathe_flow/features/body/domain/journey_v2/volume.dart';
 import 'package:breathe_flow/features/body/domain/session_builder.dart';
 import 'package:breathe_flow/features/body/ui/body_common.dart';
 import 'package:breathe_flow/features/body/ui/focus/figure_pack.dart';
+import 'package:breathe_flow/features/body/ui/focus/figure_zone.dart';
 import 'package:breathe_flow/features/body/ui/focus/focus_gain.dart';
 import 'package:breathe_flow/features/body/ui/focus/focus_step.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -152,34 +154,47 @@ void main() {
         expect((pack.indexOf(0), pack.indexOf(-5), pack.indexOf(725)), (0, 71, 1));
       });
 
-      test('kıyafetin altındaki bölgeler bilinir: kadında göğüs, sırt, kalça ve üst bacak; erkekte yalnız kalça', () {
+      test('kıyafetin altındaki parçalar bilinir: kadında göğüs, sırt, kalça ve üst bacak; erkekte kalça ve üst bacak', () {
         final front = pack.mapAt(0).clothed, back = pack.mapAt(36).clothed;
-        if (name == 'erkek') {
-          expect(front, isEmpty);
-          expect(back, {FocusRegion.glutes});
-        } else {
-          expect(front, containsAll([FocusRegion.chest, FocusRegion.legs]));
-          expect(front, isNot(contains(FocusRegion.abs)));
-          expect(back, containsAll([FocusRegion.back, FocusRegion.glutes]));
-        }
+        expect(front, containsAll([FigurePart.quads, if (name == 'kadın') FigurePart.chest]));
+        expect(front, isNot(contains(FigurePart.abs)));
+        expect(back, containsAll([FigurePart.glutes, if (name == 'kadın') FigurePart.back]));
+        expect(back, isNot(contains(FigurePart.triceps)));
       });
 
-      test('dokunulan yer doğru bölge: önde göğüs, karın, bacak; arkada sırt ve kalça', () {
-        final front = pack.mapAt(0), back = pack.mapAt(36);
-        expect(front.hit(0.58, 0.225), FocusRegion.chest);
-        expect(front.hit(0.5, 0.33), FocusRegion.abs);
-        expect(front.hit(0.25, 0.20), FocusRegion.shoulders);
-        expect(front.hit(name == 'kadın' ? 0.71 : 0.80, name == 'kadın' ? 0.33 : 0.30), FocusRegion.arms);
-        expect(front.hit(0.62, 0.60), FocusRegion.legs);
-        expect(back.hit(0.58, 0.27), FocusRegion.back);
-        expect(back.hit(0.40, 0.48), FocusRegion.glutes);
+      test('dokunulan yer doğru parça: önde göğüs, karın, pazı, ön bacak; arkada sırt, triceps, kalça, arka bacak, baldır', () {
+        final front = pack.mapAt(0), back = pack.mapAt(36), k = name == 'kadın';
+        expect(front.hit(0.58, 0.225), FigurePart.chest);
+        expect(front.hit(0.5, 0.33), FigurePart.abs);
+        expect(front.hit(0.25, 0.20), FigurePart.shoulders);
+        expect(front.hit(k ? 0.70 : 0.79, 0.28), FigurePart.biceps);
+        expect(front.hit(0.62, 0.60), FigurePart.quads);
+        expect(front.hit(0.62, 0.78), FigurePart.shin);
+        expect(back.hit(0.58, 0.27), FigurePart.back);
+        expect(back.hit(k ? 0.70 : 0.79, 0.28), FigurePart.triceps);
+        expect(back.hit(0.40, 0.48), FigurePart.glutes);
+        expect(back.hit(0.40, 0.62), FigurePart.hamstrings);
+        expect(back.hit(0.38, 0.77), FigurePart.calves);
         expect(front.hit(0.02, 0.02), isNull);
         expect(front.hit(0.5, 0.05), isNull, reason: 'baş bir bölge değil');
       });
 
-      test('her bölge dönerken bir yerde görünür', () {
-        for (final r in FocusRegion.values) {
-          expect([for (var i = 0; i < pack.count; i += 6) pack.mapAt(i).spot(r, left: false)?.share ?? 0].reduce((a, b) => a > b ? a : b), greaterThan(0.03), reason: r.name);
+      test('her bölge dönerken bir yerde görünür; önü ve arkası söylendiği gibidir', () {
+        double share(FigureZone z, int i) => pack.mapAt(i).spot(z, left: false)?.share ?? 0;
+        for (final z in FigureZone.values) {
+          expect([for (var i = 0; i < pack.count; i += 6) share(z, i)].reduce((a, b) => a > b ? a : b), greaterThan(0.02), reason: z.name);
+          expect(share(z, z.behind ? 36 : 0), greaterThan(0.012), reason: '${z.name} kendi yönünden görünür');
+        }
+      });
+
+      test('odak ve bölge adlarının figürde karşılığı vardır; her parça iki seçimde de tek bölgenindir', () {
+        for (final zones in [
+          [for (final r in FocusRegion.values) FigureZone.of(r)],
+          [for (final r in BodyRegion.values) FigureZone.of(r)],
+        ]) {
+          for (final p in FigurePart.values) {
+            expect(zones.where((z) => z.holds(p)), hasLength(1), reason: p.name);
+          }
         }
       });
     });

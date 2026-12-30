@@ -1512,6 +1512,10 @@
       "firstUseFree": "First use free",
       "premium": "Premium"
     },
+    "figure": {
+      "front": "Front",
+      "back": "Back"
+    },
     "custom": {
       "section": "My sessions",
       "create": "Build your own session",
@@ -2154,6 +2158,20 @@
       "muscles": "Your muscles",
       "musclesSub": "Sets per week. Average of the last {} weeks.",
       "musclesSub1": "Sets in the last {} week.",
+      "musclesFirst": "What you have worked so far.",
+      "mapHint": "Tap an area to see its history.",
+      "mapEmpty": "Tap any area you like.",
+      "mapFirst": "After your first workout, the areas you worked light up here. Tap one to see your sets and weights.",
+      "setsSoFar": "in your first week",
+      "setsPerWeek": "per week",
+      "regionNone": "You haven't worked this area yet.",
+      "regionLast": "Last worked: {}",
+      "regionLastShort": "last worked",
+      "regionRecent": "Your latest sets",
+      "regionHelped": "helped",
+      "regionAll": "See full history",
+      "regionPast": "Your history",
+      "trainRegion": "Train this area",
       "weightRate": "{} kg / week",
       "weightToGo": "{} kg to your goal",
       "weightReached": "You reached your goal",

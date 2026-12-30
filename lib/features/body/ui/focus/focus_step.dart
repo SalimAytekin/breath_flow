@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../../evenly/assets/evenly_assets.dart';
 import '../../../../evenly/glass/evenly_glass.dart';
 import '../../../../evenly/theme/evenly_theme.dart';
 import '../../../../evenly/widgets/evenly_widgets.dart';
@@ -15,6 +14,7 @@ import '../../domain/journey_v2/engine.dart' show JourneyUser;
 import '../../domain/journey_v2/focus.dart';
 import '../body_common.dart' show journeyEngineV2;
 import 'figure_pack.dart';
+import 'figure_zone.dart';
 import 'focus_figure.dart';
 import 'focus_gain.dart';
 
@@ -37,8 +37,7 @@ class FocusStep extends StatefulWidget {
 String focusLabel(FocusRegion r) => 'ev.focus.region.${r.name}'.tr();
 
 class _FocusStepState extends State<FocusStep> {
-  static final _packs = <FigureKind, FigurePack>{};
-  FigurePack? get _pack => _packs[widget.figure];
+  FigurePack? get _pack => FigurePack.ready(widget.figure);
   bool _failed = false, _full = false;
   Timer? _fullTimer;
 
@@ -54,12 +53,8 @@ class _FocusStepState extends State<FocusStep> {
   }
 
   void _load() {
-    final kind = widget.figure;
-    if (_packs.containsKey(kind)) return;
-    FigurePack.load(switch (kind) { FigureKind.woman => EvenlyAssets.focusWoman, FigureKind.man => EvenlyAssets.focusMan }).then((p) {
-      _packs[kind] = p;
-      if (mounted) setState(() {});
-    }, onError: (Object _) => mounted ? setState(() => _failed = true) : null);
+    if (_pack != null) return;
+    FigurePack.of(widget.figure).then((_) => mounted ? setState(() {}) : null, onError: (Object _) => mounted ? setState(() => _failed = true) : null);
   }
 
   @override
@@ -166,9 +161,10 @@ class _FocusStepState extends State<FocusStep> {
                   (context, bottom, _) => FocusFigure(
                     key: ValueKey(widget.figure),
                     pack: pack,
-                    selected: widget.selected,
-                    onTap: _toggle,
-                    label: focusLabel,
+                    zones: [for (final r in FocusRegion.values) FigureZone.of(r)],
+                    selected: [for (final r in widget.selected) FigureZone.of(r)],
+                    onTap: (z) => _toggle(FocusRegion.values.byName(z.name)),
+                    label: (z) => 'ev.focus.region.${z.name}'.tr(),
                     turnHint: 'ev.focus.turn'.tr(),
                     top: top,
                     bottom: bottom,

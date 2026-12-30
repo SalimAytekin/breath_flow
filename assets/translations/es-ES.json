@@ -1499,6 +1499,10 @@
       "firstUseFree": "Primer uso gratis",
       "premium": "Premium"
     },
+    "figure": {
+      "front": "Delante",
+      "back": "Detrás"
+    },
     "custom": {
       "section": "Mis sesiones",
       "create": "Crea tu propia sesión",
@@ -2141,6 +2145,20 @@
       "muscles": "Tus músculos",
       "musclesSub": "Series por semana. Media de las últimas {} semanas.",
       "musclesSub1": "Series en {} semana.",
+      "musclesFirst": "Lo que has trabajado hasta ahora.",
+      "mapHint": "Toca una zona para ver su historial.",
+      "mapEmpty": "Toca la zona que quieras.",
+      "mapFirst": "Tras tu primer entrenamiento, aquí se iluminan las zonas trabajadas. Toca una para ver tus series y pesos.",
+      "setsSoFar": "en tu primera semana",
+      "setsPerWeek": "por semana",
+      "regionNone": "Aún no has trabajado esta zona.",
+      "regionLast": "Última vez: {}",
+      "regionLastShort": "última vez",
+      "regionRecent": "Tus últimas series",
+      "regionHelped": "ayudó",
+      "regionAll": "Ver todo el historial",
+      "regionPast": "Tu historial",
+      "trainRegion": "Entrenar esta zona",
       "weightRate": "{} kg / semana",
       "weightToGo": "{} kg para tu meta",
       "weightReached": "Has alcanzado tu meta",

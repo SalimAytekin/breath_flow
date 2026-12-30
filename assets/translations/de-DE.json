@@ -1499,6 +1499,10 @@
       "firstUseFree": "Erste Nutzung kostenlos",
       "premium": "Premium"
     },
+    "figure": {
+      "front": "Vorne",
+      "back": "Hinten"
+    },
     "custom": {
       "section": "Meine Einheiten",
       "create": "Eigene Einheit erstellen",
@@ -2141,6 +2145,20 @@
       "muscles": "Deine Muskeln",
       "musclesSub": "Sätze pro Woche. Schnitt der letzten {} Wochen.",
       "musclesSub1": "Sätze in {} Woche.",
+      "musclesFirst": "Was du bisher trainiert hast.",
+      "mapHint": "Tippe auf einen Bereich und sieh seinen Verlauf.",
+      "mapEmpty": "Tippe auf einen Bereich.",
+      "mapFirst": "Nach deinem ersten Training leuchten hier die trainierten Bereiche. Tippe darauf und sieh deine Sätze und Gewichte.",
+      "setsSoFar": "in der ersten Woche",
+      "setsPerWeek": "pro Woche",
+      "regionNone": "Diesen Bereich hast du noch nicht trainiert.",
+      "regionLast": "Zuletzt trainiert: {}",
+      "regionLastShort": "zuletzt",
+      "regionRecent": "Deine letzten Sätze",
+      "regionHelped": "hat geholfen",
+      "regionAll": "Ganzen Verlauf ansehen",
+      "regionPast": "Dein Verlauf",
+      "trainRegion": "Bereich trainieren",
       "weightRate": "{} kg / Woche",
       "weightToGo": "noch {} kg bis zum Ziel",
       "weightReached": "Ziel erreicht",

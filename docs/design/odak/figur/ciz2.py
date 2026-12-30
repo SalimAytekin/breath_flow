@@ -76,7 +76,7 @@ c=bpy.data.cameras.new('c'); co=O.new('c',c); S.collection.objects.link(co); S.c
 full=p('boy',1.94); co.location=(p('yatay',0),-1.94*105/36,p('merkez',.92)); c.lens=105*1.94/full; co.rotation_euler=(math.radians(90),0,0)
 R=S.render; R.engine='CYCLES'; C=S.cycles; C.device='CPU'; C.samples=SM; C.use_denoising=True; C.denoiser='OPENIMAGEDENOISE'; C.use_adaptive_sampling=True; C.adaptive_threshold=.03; C.max_bounces=6; R.use_persistent_data=True
 R.resolution_y=HP; R.resolution_x=int(HP*p('oran',.52)); R.film_transparent=True; R.image_settings.file_format='PNG'; R.image_settings.color_mode='RGBA'; S.view_settings.view_transform='AgX'; S.view_settings.look='AgX - Medium High Contrast'
-if 'harita' in P: exec(open('harita.py').read())
+if 'harita' in P: exec(open('harita_ince.py' if P['harita']=='2' else 'harita.py').read())
 for a in ac:
     piv.rotation_euler[2]=math.radians(a); R.filepath=os.path.abspath(f'{on}{int(a):03d}.png')
     if P.get('atla') and os.path.exists(R.filepath): continue
