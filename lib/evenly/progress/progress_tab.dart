@@ -29,8 +29,8 @@ import 'session_detail.dart';
 import 'weight_card.dart';
 
 /// İlerleme, sırasıyla dört soruya cevap verir: güçleniyor muyum (en çok gelişen
-/// hareket ve hareketler), düzenli miyim (çayır), bütün vücudum çalışıyor mu
-/// (kaslar), kilom nereye gidiyor. Yeni kullanıcı boş panolar yerine filizi, ilk
+/// hareket), bütün vücudum çalışıyor mu (dönen vücut, ardından hareketler), düzenli
+/// miyim (çayır), kilom nereye gidiyor. Yeni kullanıcı boş panolar yerine filizi, ilk
 /// adımı ve neleri takip edeceğini örnekleriyle görür ([ProgressPreview]). Takvim, filtreler, haftalık enerji ve tüm
 /// geçmiş [HistoryScreen]'de. (docs/design/EVENLY_GLASS.md)
 class ProgressTab extends StatelessWidget {
@@ -77,6 +77,13 @@ class ProgressTab extends StatelessWidget {
       final streak = progress.weeksStreak(profile.daysPerWeek, now), muscles = book.muscleSets(now);
       final milestones = milestonesOf(context), better = ProgressTests.better(progress.checkpoints);
       final total = '${progress.bodySessions} ${countText('ev.progress.sessions', progress.bodySessions)} · ${progress.bodyMinutes} ${'ev.progress.minutes'.tr()}';
+      // Dönen vücut en çok gelişen hareketin hemen altındadır; liste hâli eski yerinde kalır.
+      final map = [
+        if (muscles.sets.isNotEmpty) ...[
+          GlassSection('ev.progress.muscles'.tr(), subtitle: muscles.weeks == 0 ? 'ev.progress.musclesFirst'.tr() : countText('ev.progress.musclesSub', muscles.weeks)),
+          MuscleMap(book: book, sets: muscles),
+        ],
+      ];
       return [
         // Kişi başlığın arkasındadır: önce o, sonra başlık çizilir.
         Column(
@@ -90,6 +97,7 @@ class ProgressTab extends StatelessWidget {
             header,
           ],
         ),
+        if (RegionFigure.fits(context)) ...map,
         if (rows.isNotEmpty || book.moves.length > 1) ...[
           GlassSection('ev.progress.moves'.tr()),
           page(
@@ -108,10 +116,7 @@ class ProgressTab extends StatelessWidget {
           page(Text(total, style: GlassType.soft), top: 6),
         const SizedBox(height: 6),
         MeadowExplorer(progress: progress, goal: profile.daysPerWeek, now: now),
-        if (muscles.sets.isNotEmpty) ...[
-          GlassSection('ev.progress.muscles'.tr(), subtitle: muscles.weeks == 0 ? 'ev.progress.musclesFirst'.tr() : countText('ev.progress.musclesSub', muscles.weeks)),
-          MuscleMap(book: book, sets: muscles),
-        ],
+        if (!RegionFigure.fits(context)) ...map,
         if (weightRelevant(profile)) ...[
           GlassSection(
             'ev.energy.sheetTitle'.tr(),
