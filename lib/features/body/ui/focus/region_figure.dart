@@ -24,7 +24,29 @@ class RegionFigure extends StatefulWidget {
 
   /// Figürün altında durur; [plain] görünürken yoktur.
   final Widget? under;
-  const RegionFigure({super.key, required this.selected, this.light, this.warn = const {}, required this.onTap, required this.plain, this.under});
+
+  /// Adı yazılan ve dokunulan bölgeler; verilmezse onu da.
+  final List<BodyRegion>? regions;
+
+  /// Bkz. [FocusFigure.back] ve [FocusFigure.flare].
+  final bool? back;
+  final bool flare;
+
+  /// Ekran yüksekliğinin ne kadarı.
+  final double tall;
+  const RegionFigure({
+    super.key,
+    required this.selected,
+    this.light,
+    this.warn = const {},
+    required this.onTap,
+    required this.plain,
+    this.under,
+    this.regions,
+    this.back,
+    this.flare = false,
+    this.tall = 0.62,
+  });
 
   /// Dar ve kısa ekranda, büyük yazıda ve ekran okuyucuda figür yerine liste gösterilir.
   static bool fits(BuildContext context) {
@@ -39,8 +61,6 @@ class RegionFigure extends StatefulWidget {
 class _RegionFigureState extends State<RegionFigure> {
   bool _failed = false;
 
-  static final _zones = [for (final r in BodyRegion.values) FigureZone.of(r)];
-
   @override
   Widget build(BuildContext context) {
     if (_failed || !RegionFigure.fits(context)) return widget.plain(context);
@@ -49,7 +69,7 @@ class _RegionFigureState extends State<RegionFigure> {
       FigurePack.of(kind).then((_) => mounted ? setState(() {}) : null, onError: (Object _) => mounted ? setState(() => _failed = true) : null);
     }
     final figure = SizedBox(
-      height: (MediaQuery.sizeOf(context).height * 0.62).clamp(420.0, 620.0),
+      height: (MediaQuery.sizeOf(context).height * widget.tall).clamp(380.0, 620.0),
       child: DecoratedBox(
         decoration: const BoxDecoration(gradient: RadialGradient(center: Alignment(0, -0.05), radius: 0.8, colors: [Color(0x4D3F7D66), Color(0x00000000)])),
         child:
@@ -59,13 +79,15 @@ class _RegionFigureState extends State<RegionFigure> {
                   key: ValueKey(kind),
                   pack: pack,
                   shown: FocusFigure.whole,
-                  zones: _zones,
+                  zones: [for (final r in widget.regions ?? BodyRegion.values) FigureZone.of(r)],
+                  back: widget.back,
+                  flare: widget.flare,
                   selected: [for (final r in widget.selected) FigureZone.of(r)],
                   light: widget.light == null ? null : {for (final e in widget.light!.entries) FigureZone.of(e.key): e.value},
                   warn: {for (final r in widget.warn) FigureZone.of(r)},
                   onTap: (z) => widget.onTap(BodyRegion.values.byName(z.name)),
                   label: (z) => BodyRegion.values.byName(z.name).label,
-                  turnHint: 'ev.focus.turn'.tr(),
+                  turnHint: widget.back == null ? 'ev.focus.turn'.tr() : null,
                   flip: ('ev.figure.front'.tr(), 'ev.figure.back'.tr()),
                 ),
       ),

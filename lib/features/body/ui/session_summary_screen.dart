@@ -10,6 +10,7 @@ import '../../../evenly/access/body_v2_access.dart';
 import '../../../evenly/access/evenly_access.dart';
 import '../../../evenly/premium/intro_paywall.dart';
 import '../../../evenly/glass/evenly_glass.dart';
+import '../../../evenly/progress/muscle_map.dart' show openRegion;
 import '../../../evenly/progress/progress_meadow.dart';
 import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/ev_celebration.dart';
@@ -22,6 +23,7 @@ import '../application/session_resume.dart';
 import '../data/body_content.dart';
 import '../domain/journey_v2/engine.dart';
 import '../domain/body_models.dart';
+import '../domain/body_regions.dart';
 import '../domain/journey_v2/performance.dart';
 import '../domain/set_tracking.dart';
 import '../domain/strength.dart';
@@ -33,6 +35,8 @@ import 'body_common.dart';
 import 'body_labels.dart' show elapsedLabel;
 import 'coach_message_widgets.dart';
 import 'reminder_widgets.dart';
+import 'focus/region_figure.dart';
+import 'focus/worked_figure.dart';
 import 'gains_widgets.dart';
 import 'safety_stop_view.dart';
 import 'set_entry.dart';
@@ -135,6 +139,15 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
   late final List<ExerciseLog> _past = () {
     final keys = {for (final l in widget.exerciseLogs) l.key};
     return context.read<BodyProgress>().exerciseLog.where((l) => !keys.contains(l.key)).toList();
+  }();
+
+  /// Bugün çalışan bölgeler; figür kapalıyken ve kas çalışması yoksa boştur. Yarım kalıp sürdürülen
+  /// antrenmanın ilk parçası da sayılır.
+  late final Worked _worked = () {
+    final from = widget.mergeWith;
+    final before = from == null ? const <ExerciseLog>[] : _past.where((l) => DateUtils.isSameDay(l.at, from));
+    if (!_counts || !FocusAccess.on) return (direct: const <BodyRegion>[], helped: const <BodyRegion>[]);
+    return workedRegions([...before, ...widget.exerciseLogs], context.read<BodyContent>().exercises);
   }();
 
   /// Bu seansla yeni kazanılan rozetler.
@@ -466,23 +479,33 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
     final hasProgram = widget.session.programId != null;
     final celebrate = _coach?.celebrate ?? false;
     const page = EdgeInsets.symmetric(horizontal: GlassSpace.page);
+    // Kas çalıştıysa ekranı vücut açar, çayır sonuçların altına iner.
+    final body = _worked.direct.isNotEmpty && RegionFigure.fits(context);
+    final meadow = _counts ? _WeekMeadow(goal: context.watch<BodyProfile>().daysPerWeek, celebrate: celebrate && !body) : null;
+    Widget text(List<Widget> children) => Padding(padding: page, child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: children));
     return EvPage(
       title: '',
       behindBar: _counts,
       bottom: EvButton('ev.summary.done'.tr(), onPressed: _done),
       child: ListView(
-        padding: EdgeInsets.only(top: _counts ? MediaQuery.paddingOf(context).top + 22 : 24, bottom: 32),
+        padding: EdgeInsets.only(top: _counts ? MediaQuery.paddingOf(context).top + (body ? 8 : 22) : 24, bottom: 32),
         children: [
           // Yalnız kayda geçen seans bu haftanın sapına yaprak ekler; kutlama yazıyı örtmez.
-          if (_counts) ...[_WeekMeadow(goal: context.watch<BodyProfile>().daysPerWeek, celebrate: celebrate), const SizedBox(height: 18)],
-          Padding(
-            padding: page,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+          if (body)
+            Stack(
               children: [
+                // Parçacıklar vücudun arkasından açılır.
+                if (celebrate)
+                  const Positioned.fill(child: IgnorePointer(child: Align(alignment: Alignment(0, -0.62), child: EvCelebration(size: 240, child: SizedBox.shrink())))),
+                WorkedFigure(worked: _worked, onTap: (r) => openRegion(context, r, train: false)),
+              ],
+            )
+          else if (meadow != null) ...[meadow, const SizedBox(height: 18)],
+          text([
                 Text(_titleKey.tr(), style: GlassType.hero.copyWith(fontSize: 30)),
                 const SizedBox(height: 4),
                 Text(widget.session.title.of(evLang(context)), style: GlassType.body.copyWith(fontSize: 16)),
+                if (_worked.direct.isNotEmpty) ...[const SizedBox(height: 14), WorkedText(_worked)],
                 const SizedBox(height: 22),
                 // Gerçek geçen süre: 1 dakikanın altında saniye, üstünde dakika ve saniye.
                 Wrap(
@@ -504,14 +527,15 @@ class _SessionSummaryScreenState extends State<SessionSummaryScreen> {
                 if (_counts) _wins(context),
                 if (_counts) _lastSet(context),
                 for (final b in _newBadges.take(3)) _Pop(child: _NewBadge(b)),
+          ]),
+          if (body && meadow != null) ...[const SizedBox(height: 28), meadow],
+          text([
                 if (_counts && hasProgram) ..._feeling(context),
                 if (_counts) _did(context),
                 // Bildirim izni ilk antrenmandan sonra, bir kez sorulur.
                 if (_counts) const ReminderOffer(),
                 if (_counts) ...[const SizedBox(height: 22), if (_kcalShown) EnergyNote(kcal: kcal, showValue: false) else const KcalLockedNote()],
-              ],
-            ),
-          ),
+          ]),
         ],
       ),
     );

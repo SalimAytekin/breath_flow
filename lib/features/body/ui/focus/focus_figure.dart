@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:ui' as ui;
 
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -26,10 +27,16 @@ class FocusFigure extends StatefulWidget {
   final Set<FigureZone> warn;
   final ValueChanged<FigureZone> onTap;
   final String Function(FigureZone) label;
-  final String turnHint;
+  final String? turnHint;
 
   /// Verilirse sağ üstte vücudu çeviren düğme durur; (önü, arkası) adları.
   final (String, String)? flip;
+
+  /// Değişince vücut kendiliğinden arkasını ya da önünü döner; kişi dokunduysa karışmaz.
+  final bool? back;
+
+  /// Yeni aydınlanan bölge bir an daha güçlü parlar.
+  final bool flare;
 
   /// Üstte başlığın, altta kartın kapladığı yer.
   final double top, bottom;
@@ -44,9 +51,11 @@ class FocusFigure extends StatefulWidget {
     this.light,
     this.warn = const {},
     this.flip,
+    this.back,
+    this.flare = false,
     required this.onTap,
     required this.label,
-    required this.turnHint,
+    this.turnHint,
     this.top = 0,
     this.bottom = 0,
     this.shown = legs,
@@ -67,7 +76,7 @@ class FocusFigureState extends State<FocusFigure> with TickerProviderStateMixin 
 
   /// Figürün açısı (derece); sınırsız artar, eksiye düşebilir.
   late final AnimationController _turn = AnimationController.unbounded(vsync: this)..addListener(_moved);
-  late final AnimationController _glow = AnimationController(vsync: this, duration: const Duration(milliseconds: 380), value: 1)..addListener(_repaint);
+  late final AnimationController _glow = AnimationController(vsync: this, duration: Duration(milliseconds: widget.flare ? 760 : 380), value: 1)..addListener(_repaint);
   late final AnimationController _zoom = AnimationController(vsync: this)..addListener(_repaint);
   late final AnimationController _tap = AnimationController(vsync: this, duration: const Duration(milliseconds: 520))..addListener(_repaint);
 
@@ -99,9 +108,9 @@ class FocusFigureState extends State<FocusFigure> with TickerProviderStateMixin 
     _was = _key(widget);
     // Seçili gelen bölge yalnız arkadan görünüyorsa vücut arkadan açılır; seçim varken salınmaz.
     final on = widget.selected;
-    if (on.isNotEmpty && !on.any(_seen)) _turn.value = 180;
+    if (widget.back ?? (on.isNotEmpty && !on.any(_seen))) _turn.value = 180;
     _updateSpots();
-    if (on.isEmpty) WidgetsBinding.instance.addPostFrameCallback((_) => _nudge());
+    if (on.isEmpty && widget.back == null) WidgetsBinding.instance.addPostFrameCallback((_) => _nudge());
   }
 
   /// Ekrandan çıkınca bırakılan bekleyiş.
@@ -134,6 +143,11 @@ class FocusFigureState extends State<FocusFigure> with TickerProviderStateMixin 
     }
     final added = widget.selected.where((r) => !oldWidget.selected.contains(r)).firstOrNull;
     if (added != null) _show(added);
+    if (!listEquals(widget.zones, oldWidget.zones)) {
+      _spotsAt = -1;
+      _updateSpots();
+    }
+    if (widget.back case final back? when back != oldWidget.back && !_touched) _face(back: back);
   }
 
   double _share(FigureZone r, int index) => widget.pack.mapAt(index).spot(r, left: r.left)?.share ?? 0;
@@ -296,7 +310,9 @@ class FocusFigureState extends State<FocusFigure> with TickerProviderStateMixin 
       final fig = Rect.fromLTWH(w / 2 - _figW * big / 2, ui.lerpDouble(restTop, closeTop, z)!, _figW * big, _figH * big);
 
       final now = _key(widget), was = _glow.value < 1 ? _was : now;
-      final index = _ready({now, was}.toList());
+      // Yeni ışığın haritası açılana kadar eskisi durur, vücut bir an bile kaybolmaz.
+      var index = _ready({now, was}.toList()), to = now;
+      if (index == null && _was != now) index = _ready([to = _was]);
       if (index != null) _shownIndex = index;
       final sharpAt = _still && _index * widget.pack.step % widget.pack.sharpStep == 0 && index == _index ? _index * widget.pack.step ~/ widget.pack.sharpStep : null;
       final image = index == null ? null : ((sharpAt == null ? null : _sharp[sharpAt]) ?? _frames.peek(index));
@@ -330,8 +346,9 @@ class FocusFigureState extends State<FocusFigure> with TickerProviderStateMixin 
                   painter: _FigurePainter(
                     rect: fig,
                     image: image,
-                    from: _look(index, was),
-                    to: _look(index, now),
+                    from: _look(index, to == now ? was : to),
+                    to: _look(index, to),
+                    flare: widget.flare && to == now ? _glow.value : 1,
                     glow: _glow.value,
                   ),
                 ),
@@ -372,8 +389,8 @@ class FocusFigureState extends State<FocusFigure> with TickerProviderStateMixin 
                   _face(back: !_back);
                 }),
               ),
-            if (!_touched && widget.selected.isEmpty)
-              Positioned(left: 0, right: 0, bottom: widget.bottom + 14, child: IgnorePointer(child: Center(child: _TurnHint(widget.turnHint)))),
+            if (widget.turnHint case final hint? when !_touched && widget.selected.isEmpty)
+              Positioned(left: 0, right: 0, bottom: widget.bottom + 14, child: IgnorePointer(child: Center(child: _TurnHint(hint)))),
           ],
         ),
       );
@@ -385,7 +402,7 @@ class FocusFigureState extends State<FocusFigure> with TickerProviderStateMixin 
   _Look _look(int? index, String key) {
     if (index == null || key.isEmpty) return const (skin: null, cloth: null, any: false, rim: false);
     // Koyu kumaş tenden ayrı, daha güçlü aydınlatılır.
-    return (skin: _masks.peek((index, key, false)), cloth: _clothed(index, key) ? _masks.peek((index, key, true)) : null, any: true, rim: _lights[key]!.values.every((v) => v == 1));
+    return (skin: _masks.peek((index, key, false)), cloth: _clothed(index, key) ? _masks.peek((index, key, true)) : null, any: true, rim: widget.flare || _lights[key]!.values.every((v) => v == 1));
   }
 
   static const _labelH = 44.0;
@@ -423,8 +440,9 @@ class _FigurePainter extends CustomPainter {
   final Rect rect;
   final ui.Image? image;
   final _Look from, to;
-  final double glow;
-  const _FigurePainter({required this.rect, required this.image, required this.from, required this.to, required this.glow});
+  /// [flare]: parlamanın neresinde (0–1); 1 ise durgun ışık.
+  final double glow, flare;
+  const _FigurePainter({required this.rect, required this.image, required this.from, required this.to, required this.glow, required this.flare});
 
   static List<double> _dimMatrix() {
     // Rengin bir kısmı griye döner, sonra hepsi kararır.
@@ -436,6 +454,8 @@ class _FigurePainter extends CustomPainter {
   }
 
   static final _dim = ColorFilter.matrix(_dimMatrix());
+  /// Yalnız tam parlayan yerin kenarı; sönük duran yardımcı bölge yeşermez.
+  static const _rim = ColorFilter.matrix([0, 0, 0, 0, 51, 0, 0, 0, 0, 199, 0, 0, 0, 0, 128, 0, 0, 0, 1.7, -178.5]);
   static const _lit = ColorFilter.matrix([1.14, 0, 0, 0, 2, 0, 1.14, 0, 0, 2, 0, 0, 1.14, 0, 2, 0, 0, 0, 1, 0]);
   static const _litCloth = ColorFilter.matrix([1.6, 0, 0, 0, 3, 0, 1.6, 0, 0, 13, 0, 0, 1.6, 0, 9, 0, 0, 0, 1, 0]);
 
@@ -453,13 +473,13 @@ class _FigurePainter extends CustomPainter {
         rect,
         Paint()
           ..blendMode = BlendMode.plus
-          ..color = const Color(0x66FFFFFF),
+          ..color = Color.fromRGBO(255, 255, 255, 0.4 + 0.6 * math.sin(math.pi * flare)),
       );
       _draw(
         c,
         s.skin!,
         Paint()
-          ..colorFilter = const ColorFilter.mode(Color(0xFF33C780), BlendMode.srcIn)
+          ..colorFilter = _rim
           ..imageFilter = ui.ImageFilter.blur(sigmaX: soft * 3.6, sigmaY: soft * 3.6, tileMode: TileMode.decal),
       );
       _draw(c, img, Paint()..blendMode = BlendMode.dstIn);
@@ -500,7 +520,7 @@ class _FigurePainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_FigurePainter o) => o.rect != rect || o.image != image || o.from != from || o.to != to || o.glow != glow;
+  bool shouldRepaint(_FigurePainter o) => o.rect != rect || o.image != image || o.from != from || o.to != to || o.glow != glow || o.flare != flare;
 }
 
 class _RegionLabel extends StatelessWidget {
