@@ -80,7 +80,7 @@ class ProgressTab extends StatelessWidget {
       // Dönen vücut en çok gelişen hareketin hemen altındadır; liste hâli eski yerinde kalır.
       final map = [
         if (muscles.sets.isNotEmpty) ...[
-          GlassSection('ev.progress.muscles'.tr(), subtitle: muscles.weeks == 0 ? 'ev.progress.musclesFirst'.tr() : countText('ev.progress.musclesSub', muscles.weeks)),
+          GlassSection('ev.progress.muscles'.tr(), subtitle: muscles.weeks == 0 ? 'ev.progress.musclesFirst'.tr() : RegionFigure.fits(context) ? countText('ev.progress.mapSub', muscles.weeks) : countText('ev.progress.musclesSub', muscles.weeks)),
           MuscleMap(book: book, sets: muscles),
         ],
       ];

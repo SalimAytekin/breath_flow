@@ -92,9 +92,10 @@ class _MuscleMapState extends State<MuscleMap> {
         curve: Curves.easeOutCubic,
         alignment: Alignment.topCenter,
         child: switch (_on) {
+          // Hiç kayıt yokken açılacak geçmiş de yoktur; açıklaması başlığın altındadır.
           null => SizedBox(
             width: double.infinity,
-            child: Text((widget.sets.sets.isEmpty ? 'ev.progress.mapEmpty' : 'ev.progress.mapHint').tr(), textAlign: TextAlign.center, style: GlassType.soft),
+            child: widget.sets.sets.isEmpty ? null : Text('ev.progress.mapHint'.tr(), textAlign: TextAlign.center, style: GlassType.soft),
           ),
           final r => _RegionCard(key: ValueKey(r), region: r, book: widget.book, sets: widget.sets),
         },

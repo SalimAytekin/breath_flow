@@ -102,7 +102,7 @@ void main() {
     await _open(t, const MakeSessionScreen(mode: MakerMode.region));
     await _pick(t, 'Göğüs');
     await _pick(t, 'Biceps');
-    expect(find.text('Biceps için bu ekipmanla uygun hareket yok.'), findsOneWidget);
+    expect(find.text('Biceps için bu ekipmanla yapabileceğin bir hareket yok.'), findsOneWidget);
     expect(find.text('Ekipmanı değiştir'), findsOneWidget);
     await _go(t, 'Seansı hazırla');
     expect(find.byType(SessionPreviewScreen), findsNothing);
@@ -120,11 +120,11 @@ void main() {
     expect(find.textContaining('göğsünü çalıştırır. Triceps de harekete yardımcı olur.'), findsOneWidget);
     await t.tap(find.text('Şınavla devam et'));
     await t.pump();
-    expect(find.text('Triceps yardımcı'), findsOneWidget);
+    expect(find.text('Triceps (yardımcı)'), findsOneWidget);
     await _go(t, 'Seansı hazırla');
     expect(_preview(t).request!.partial, {BodyRegion.triceps});
-    expect(find.text('Göğüs + Triceps yardımcı'), findsOneWidget);
-    expect(find.textContaining('Doğrudan triceps seti yok'), findsOneWidget);
+    expect(find.text('Göğüs + Triceps (yardımcı)'), findsOneWidget);
+    expect(find.textContaining('Triceps bu seansta yalnız yardımcı olarak çalışır'), findsOneWidget);
     Navigator.of(t.element(find.byType(SessionPreviewScreen))).pop();
     await t.pump();
     await t.pump(const Duration(seconds: 1));
@@ -181,9 +181,9 @@ void main() {
     await t.tap(find.widgetWithText(EvChip, 'Sadece dambıl'));
     await t.pump();
     await _go(t, 'Tamam');
-    expect(find.textContaining('Dumbbell Floor Press · 3 set · yaklaşık 9 dk\nSeçtiğin ekipmanla bir hareket uygun.'), findsOneWidget);
+    expect(find.textContaining('Dumbbell Floor Press · 3 set · yaklaşık 9 dk\nSeçtiğin ekipmanla yalnız bir hareket uygun.'), findsOneWidget);
     await _go(t, 'Seansı hazırla');
-    expect(find.text('Seçtiğin ekipmanla bir hareket uygun.'), findsOneWidget);
+    expect(find.text('Seçtiğin ekipmanla yalnız bir hareket uygun.'), findsOneWidget);
 
     // Sorudan önizlemeye dönülür; seçim ve seans aynıdır.
     final key = _preview(t).request!.key;
@@ -263,7 +263,7 @@ void main() {
     await t.tap(find.widgetWithText(EvChip, 'Sadece dambıl'));
     await t.pump();
     await _go(t, 'Tamam');
-    expect(find.textContaining('Şu anki seviyen ve ekipmanınla uygun hareket bulunamadı.'), findsOneWidget);
+    expect(find.textContaining('Şu anki seviyene ve ekipmanına uygun hareket bulamadık.'), findsOneWidget);
     await _go(t, 'Seansı hazırla');
     expect(find.byType(SessionPreviewScreen), findsNothing);
     expect(MakeDraft.of(t.element(find.byType(MakeSessionScreen)), MakerMode.region).use, GearUse.dumbbell);
@@ -401,7 +401,7 @@ void main() {
     expect(find.byType(CustomSessionScreen), findsOneWidget);
     expect(find.text('Isınma'), findsWidgets);
     expect(find.text('Isınma ve soğuma kendi seansına eklenmez. Hafif hareketlerle başla.'), findsNothing);
-    expect(find.textContaining('Her hareketin kendi dinlenmesi var'), findsOneWidget);
+    expect(find.textContaining('Her hareketin dinlenme süresi farklıdır'), findsOneWidget);
     await t.pumpWidget(const SizedBox());
     expect(canKeepAnother(g), isFalse);
   });

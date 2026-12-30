@@ -106,7 +106,7 @@ void main() {
   testWidgets('yeni kullanıcı: sıfır dolu pano yok, örnekler ve doğru bağlantı', (tester) async {
     await pumpUx(tester, const Scaffold(body: ProgressTab()));
     expect(find.text('Gelişimin bugün başlıyor'), findsOneWidget);
-    expect(find.text('Neleri takip edeceksin'), findsOneWidget);
+    expect(find.text('Burada neler göreceksin?'), findsOneWidget);
     expect(find.text('Bir program seç'), findsOneWidget);
     expect(find.text('antrenman'), findsNothing);
     await tester.tap(find.text('Bir program seç'));

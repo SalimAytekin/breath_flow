@@ -279,7 +279,7 @@ void main() {
   testWidgets('yeni kullanıcı neleri takip edeceğini örnekle görür; kilo ve fotoğraf bugün başlar', (t) async {
     photoStore(const []);
     await _pump(t, ProgressCase.fresh, edit: (f) => f.profile.goals = [Goal.loseWeight]);
-    for (final s in ['Neleri takip edeceksin', 'Güçleniyor musun?', 'Her kasın çalışıyor mu?', 'Kilon nereye gidiyor?', 'Farkı görüyor musun?']) {
+    for (final s in ['Burada neler göreceksin?', 'Güçleniyor musun?', 'Hangi bölgelerini çalıştırdın?', 'Kilon nasıl değişiyor?', 'Farkı görüyor musun?']) {
       expect(find.text(s), findsOneWidget, reason: s);
     }
     // Sayı ya da çizgi gösteren örnekler işaretlidir; ekran okuyucu örnek sayıyı okumaz. Kasların örneği
@@ -305,7 +305,7 @@ void main() {
   testWidgets('kilosunu yazan yeni kullanıcı örnek yerine kendi kaydını görür', (t) async {
     photoStore(const []);
     await _pump(t, ProgressCase.fresh, edit: (f) => f.profile.weightLog.add(WeightEntry(DateTime.now(), 92)));
-    expect(find.text('Kilon nereye gidiyor?'), findsNothing);
+    expect(find.text('Kilon nasıl değişiyor?'), findsNothing);
     expect(find.byType(WeightCard), findsOneWidget);
     expect(find.text('92'), findsOneWidget);
   });
@@ -331,7 +331,7 @@ void main() {
     final f = await _pump(t, ProgressCase.regular);
     expect(find.text('hafta üst üste'), findsOneWidget);
     expect(find.text('${f.progress.bodySessions} antrenman · ${f.progress.bodyMinutes} dakika hareket'), findsOneWidget);
-    expect(find.text('3 testte daha iyi'), findsOneWidget);
+    expect(find.text('3 testte geliştin'), findsOneWidget);
     expect(find.textContaining(RegExp(r'^\d+ / 12$')), findsOneWidget);
     // Setleri yazılmadığı için hareket ve kas bölümü boş durmaz, hiç görünmez.
     for (final s in ['Hareketlerin', 'Kasların']) {

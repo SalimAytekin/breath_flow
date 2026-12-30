@@ -120,9 +120,9 @@ void main() {
     await t.tap(label('Göğüs').first);
     await tick(t, 14);
     expect(figure(t).selected, [FigureZone.chest]);
-    await t.tap(find.text('Arkası'));
+    await t.tap(find.text('Arkadan gör'));
     await tick(t, 10);
-    expect(find.text('Önü'), findsOneWidget);
+    expect(find.text('Önden gör'), findsOneWidget);
     for (final r in ['Sırt', 'Arka bacak']) {
       await t.tap(label(r).first);
       await tick(t, 14);
@@ -139,7 +139,7 @@ void main() {
     await open(t, const Scaffold(body: ProgressTab()), profile: f.profile..sex = Sex.female, progress: f.progress);
     await toMap(t);
     expect(figure(t).light, isNotEmpty);
-    expect(find.text('Bir bölgene dokun, geçmişini gör.'), findsOneWidget);
+    expect(find.text('Bir bölgeye dokun, yaptığın setleri gör.'), findsOneWidget);
     await t.tap(label('Göğüs').first);
     await tick(t, 14);
     expect(figure(t).selected, [FigureZone.chest]);
@@ -165,7 +165,7 @@ void main() {
     await tick(t);
     expect(figure(t).selected, [FigureZone.back]);
     expect(label('Sırt'), findsOneWidget);
-    expect(find.text('Önü'), findsOneWidget);
+    expect(find.text('Önden gör'), findsOneWidget);
     await close(t);
   });
 
