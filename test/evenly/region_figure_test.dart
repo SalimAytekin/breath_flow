@@ -7,8 +7,6 @@ import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
 import 'package:breathe_flow/features/body/domain/body_regions.dart';
 import 'package:breathe_flow/features/body/domain/journey_v2/performance.dart' show ExerciseLog;
-import 'package:breathe_flow/features/body/domain/journey_v2/volume.dart' show setShare;
-import 'package:breathe_flow/features/body/domain/session_builder.dart';
 import 'package:breathe_flow/features/body/domain/session_maker.dart' show MakerMode;
 import 'package:breathe_flow/features/body/domain/set_tracking.dart';
 import 'package:breathe_flow/features/body/ui/focus/figure_pack.dart';
@@ -17,7 +15,6 @@ import 'package:breathe_flow/features/body/ui/focus/focus_figure.dart';
 import 'package:breathe_flow/features/body/ui/focus/region_figure.dart';
 import 'package:breathe_flow/features/body/ui/make_session_screen.dart';
 import 'package:breathe_flow/features/body/ui/make_session_widgets.dart';
-import 'package:breathe_flow/features/body/ui/session_summary_screen.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -199,101 +196,6 @@ void main() {
     await close(t);
   });
 
-  group('antrenman sonunda', () {
-    ExerciseLog done(String id, {int sets = 3, DateTime? at, bool skipped = false}) => ExerciseLog(
-      exerciseId: id, index: 0, at: at ?? DateTime.now(), target: 10, done: 10, setsPlanned: 3, setsDone: sets, skipped: skipped,
-      sets: [for (var i = 0; i < sets; i++) const SetResult(10)], //
-    );
-
-    SessionSummaryScreen summary(List<ExerciseLog> logs, {int workSeconds = 600, DateTime? mergeWith}) => SessionSummaryScreen(
-      session: BuiltSession(
-        title: const LText({'tr': 'Deneme', 'en': 'Trial', 'de': 'Test', 'es': 'Prueba'}),
-        items: [for (final l in logs) BuiltItem(exercise: uxContent.exercises[l.exerciseId]!, block: BlockKind.main, sets: 3, dosage: uxContent.exercises[l.exerciseId]!.dosage, restSeconds: 30)],
-      ),
-      seconds: 1200, workSeconds: workSeconds, completedItems: logs.length, exerciseLogs: logs, mergeWith: mergeWith, //
-    );
-
-    // Ekran testin içinden açılır: bekleyişler testin saatiyle ilerler.
-    Future<void> push(WidgetTester t, Widget child) async {
-      await open(t, Builder(builder: (c) => TextButton(onPressed: () => Navigator.of(c).push(MaterialPageRoute<void>(builder: (_) => child)), child: const Text('aç'))));
-      await t.tap(find.text('aç'));
-      await t.pump();
-    }
-
-    test('çalışan bölgeler setine göre sıralanır; yalnız yardım eden ayrı durur, yapılmayan sayılmaz', () {
-      final w = workedRegions([done('push_up', sets: 2), done('dumbbell_row'), done('goblet_squat', skipped: true)], uxContent.exercises);
-      expect(w.direct, [BodyRegion.back, BodyRegion.chest]);
-      expect(w.helped, containsAll([BodyRegion.triceps, BodyRegion.biceps]));
-      expect(w.helped, isNot(contains(BodyRegion.quads)));
-      expect(workedRegions([done('push_up', sets: 0)], uxContent.exercises).direct, isEmpty);
-    });
-
-    testWidgets('bölgeler sırayla parlar: önü, arkası, yeniden önü; çayır sonuçların altındadır', (t) async {
-      await push(t, summary([done('push_up'), done('dumbbell_row')]));
-      await t.pump(const Duration(milliseconds: 300));
-      expect(figure(t).light, isEmpty, reason: 'önce olduğu gibi durur');
-      expect(find.text('Bugün göğsün ve sırtın çalıştı.'), findsOneWidget);
-      final seen = <String>[];
-      for (var i = 0; i < 70; i++) {
-        await t.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 4)));
-        await t.pump(const Duration(milliseconds: 100));
-        final f = figure(t), now = '${[for (final e in f.light!.entries) if (e.value == 1) e.key.name].join('+')} ${f.back! ? 'arka' : 'ön'}';
-        if (seen.isEmpty || seen.last != now) seen.add(now);
-      }
-      expect(seen, [' ön', 'chest ön', 'chest arka', 'chest+back arka', 'chest+back ön']);
-      expect(figure(t).light![FigureZone.triceps], lessThan(0.5));
-      expect(label('Göğüs'), findsOneWidget);
-      expect(label('Triceps'), findsNothing, reason: 'yalnız yardım etti');
-      expect(find.text('Önü'), findsNothing);
-      await t.tap(label('Göğüs'));
-      await tick(t, 4);
-      expect(find.byType(RegionScreen), findsOneWidget);
-      expect(find.text('Bu bölgeyi çalıştır'), findsNothing);
-      await close(t);
-    });
-
-    testWidgets('kişi vücudu çevirince kendiliğinden dönmez', (t) async {
-      await push(t, summary([done('push_up'), done('dumbbell_row')]));
-      await t.pump(const Duration(milliseconds: 400));
-      await t.drag(find.byType(FocusFigure), const Offset(60, 0));
-      await tick(t, 3);
-      final at = t.state<FocusFigureState>(find.byType(FocusFigure)).angle;
-      await tick(t, 20);
-      expect(t.state<FocusFigureState>(find.byType(FocusFigure)).angle, at);
-      await close(t);
-    });
-
-    testWidgets('Hareketi azalt: hepsi bir kerede aydınlık, dönmez', (t) async {
-      t.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
-      addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
-      await open(t, summary([done('push_up'), done('dumbbell_row')]));
-      expect({for (final e in figure(t).light!.entries) if (e.value == 1) e.key}, {FigureZone.chest, FigureZone.back});
-      expect(t.state<FocusFigureState>(find.byType(FocusFigure)).angle, 0);
-      await close(t);
-    });
-
-    testWidgets('esnemede, kayda girmeyen kısa seansta ve listede vücut yok; sürdürülen antrenmanın ilk parçası sayılır', (t) async {
-      final stretch = uxContent.exerciseList.firstWhere((e) => !e.isBreathing && setShare(e).isEmpty).id;
-      await open(t, summary([done(stretch)]));
-      expect(find.byType(FocusFigure), findsNothing);
-      expect(find.textContaining('Bugün'), findsNothing);
-      await open(t, summary([done('push_up')], workSeconds: 5));
-      expect(find.byType(FocusFigure), findsNothing);
-      expect(find.text('Bugün göğsün çalıştı.'), findsNothing);
-      await open(t, summary([done('push_up')]), size: const Size(320, 640));
-      expect(find.byType(FocusFigure), findsNothing);
-      expect(find.text('Bugün göğsün çalıştı.'), findsOneWidget);
-      final first = DateTime.now().subtract(const Duration(minutes: 1));
-      final p = BodyProgress(persist: false)
-        ..screening = 'clear'
-        ..exerciseLog.add(done('goblet_squat', at: first));
-      await open(t, summary([done('push_up')], mergeWith: first), progress: p);
-      expect(find.textContaining('göğsün'), findsOneWidget);
-      expect(find.textContaining('ön bacakların'), findsOneWidget);
-      await close(t);
-    });
-  });
-
   for (final (size, scale, locale) in const [
     (Size(360, 640), 1.0, Locale('de', 'DE')),
     (Size(320, 640), 1.4, Locale('de', 'DE')),
@@ -327,20 +229,6 @@ void main() {
         await tick(t, 2);
       }
       clean('ilerleme');
-      final now = DateTime.now();
-      await show(
-        SessionSummaryScreen(
-          session: BuiltSession(title: const LText({'en': 'Trial'}), items: const []),
-          seconds: 1200,
-          workSeconds: 600,
-          completedItems: 3,
-          exerciseLogs: [
-            for (final id in ['goblet_squat', 'calf_raise', 'dumbbell_rdl'])
-              ExerciseLog(exerciseId: id, index: 0, at: now, target: 10, done: 10, setsPlanned: 1, setsDone: 1, sets: const [SetResult(10)]),
-          ],
-        ),
-      );
-      clean('antrenman sonu');
       await close(t);
     });
   }

@@ -30,8 +30,7 @@ void trainRegion(BuildContext context, BodyRegion r) {
   MakeSessionScreen.open(context, MakerMode.region);
 }
 
-void openRegion(BuildContext context, BodyRegion r, {bool train = true}) =>
-    Navigator.of(context).push(EvPageRoute(builder: (_) => RegionScreen(region: r, train: train)));
+void openRegion(BuildContext context, BodyRegion r) => Navigator.of(context).push(EvPageRoute(builder: (_) => RegionScreen(region: r)));
 
 /// Kişinin kasları dönen vücutta: çok çalışan bölge parlak, çalışmayan sönüktür. Işık yapılan
 /// seti gösterir, kasın büyüdüğünü söylemez (K-65). Dokunulan bölgenin son çalışmaları altta açılır.
@@ -216,10 +215,7 @@ class RegionMoveLine extends StatelessWidget {
 /// Bir bölgenin bütün geçmişi: haftalık seti, hareketlerinin gidişi, gün gün setleri ve ağırlıkları.
 class RegionScreen extends StatefulWidget {
   final BodyRegion region;
-
-  /// Antrenman sonundan açılınca aynı bölgeyi yeniden çalıştırma düğmesi durmaz.
-  final bool train;
-  const RegionScreen({super.key, required this.region, this.train = true});
+  const RegionScreen({super.key, required this.region});
 
   @override
   State<RegionScreen> createState() => _RegionScreenState();
@@ -236,7 +232,7 @@ class _RegionScreenState extends State<RegionScreen> {
     Widget page(Widget child, {double top = 0}) => Padding(padding: EdgeInsets.fromLTRB(GlassSpace.page, top, GlassSpace.page, 0), child: child);
     return EvPage(
       title: r.label,
-      bottom: widget.train && BodyV2Access.on ? EvButton('ev.progress.trainRegion'.tr(), onPressed: () => trainRegion(context, r)) : null,
+      bottom: BodyV2Access.on ? EvButton('ev.progress.trainRegion'.tr(), onPressed: () => trainRegion(context, r)) : null,
       child: ListView(
         padding: const EdgeInsets.only(top: 6, bottom: 32),
         children: [

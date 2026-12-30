@@ -1,5 +1,4 @@
 import 'body_models.dart';
-import 'journey_v2/performance.dart' show ExerciseLog;
 import 'journey_v2/volume.dart' show setShare;
 
 /// Bölge seçiminin kararlı kimliği. Bugün liste, ileride 3D model aynı seçimi okur; kas
@@ -41,19 +40,6 @@ const _direct = <BodyRegion, Set<String>>{
 Set<BodyRegion> regionsOf(Exercise e) => setShare(e).isEmpty
     ? const {}
     : {for (final r in _direct.entries) if (e.primaryMuscles.any(r.value.contains)) r.key};
-
-/// Yapılan setlerin çalıştırdığı bölgeler: [direct] en çok set yapılandan aza, [helped] yalnız
-/// yardım edenler (şınavda triceps). İlerleme'deki haftalık setle aynı hesaptır.
-({List<BodyRegion> direct, List<BodyRegion> helped}) workedRegions(Iterable<ExerciseLog> logs, Map<String, Exercise> library) {
-  final sets = <String, int>{}, help = <String, double>{};
-  for (final l in logs) {
-    final e = library[l.exerciseId];
-    if (e == null || l.skipped || l.setsDone <= 0) continue;
-    setShare(e).forEach((g, w) => w >= 1 ? sets[g] = (sets[g] ?? 0) + l.setsDone : help[g] = (help[g] ?? 0) + w * l.setsDone);
-  }
-  List<BodyRegion> by(num Function(BodyRegion) n) => BodyRegion.values.where((r) => n(r) > 0).toList()..sort((a, b) => n(b) == n(a) ? a.index - b.index : n(b).compareTo(n(a)));
-  return (direct: by((r) => sets[r.group] ?? 0), helped: by((r) => sets.containsKey(r.group) ? 0 : help[r.group] ?? 0));
-}
 
 /// Omuzda yalnız arka omzu çalıştıran hareket. Omuz seçimini ancak ön ya da yan omuz hareketi
 /// yoksa karşılar ve bu, seansta açıkça yazılır.
