@@ -15,6 +15,7 @@ import 'package:breathe_flow/evenly/progress/progress_preview.dart';
 import 'package:breathe_flow/evenly/shell/evenly_shell.dart';
 import 'package:breathe_flow/evenly/widgets/ev_trend_chart.dart';
 import 'package:breathe_flow/evenly/widgets/evenly_widgets.dart' show evNumber;
+import 'package:breathe_flow/features/body/ui/focus/region_figure.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/application/session_resume.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart' show Goal;
@@ -281,11 +282,14 @@ void main() {
     for (final s in ['Neleri takip edeceksin', 'Güçleniyor musun?', 'Her kasın çalışıyor mu?', 'Kilon nereye gidiyor?', 'Farkı görüyor musun?']) {
       expect(find.text(s), findsOneWidget, reason: s);
     }
-    // Sayı ya da çizgi gösteren üç örnek işaretlidir; ekran okuyucu örnek sayıyı okumaz.
-    expect(find.text('Örnek'), findsNWidgets(3));
+    // Sayı ya da çizgi gösteren örnekler işaretlidir; ekran okuyucu örnek sayıyı okumaz. Kasların örneği
+    // yerine kişinin kendi vücudu durur (K-65), onda örnek sayı yoktur.
+    expect(find.byType(RegionFigure), findsOneWidget);
+    expect(find.text('Örnek'), findsNWidgets(2));
     final s = t.ensureSemantics();
     await t.pump();
-    expect(find.bySemanticsLabel(RegExp('Göğüs')), findsNothing);
+    expect(find.textContaining('12'), findsWidgets);
+    expect(find.bySemanticsLabel(RegExp('12')), findsNothing);
     s.dispose();
 
     await t.tap(find.text('İlk fotoğrafını çek'));
@@ -394,7 +398,7 @@ void main() {
     expect(find.text('En çok geliştiğin hareket'), findsNothing);
     expect(find.descendant(of: find.byType(HeroGain), matching: find.text('En iyi setin')), findsOneWidget);
     expect(find.text('ilk kayıt'), findsWidgets);
-    expect(find.text('Kasların'), findsNothing, reason: 'bir haftadan kısa kayıttan haftalık ortalama çıkmaz');
+    expect(find.textContaining('ortalaması', skipOffstage: false), findsNothing, reason: 'bir haftadan kısa kayıttan haftalık ortalama çıkmaz; vücut o güne kadarki setleri gösterir');
   });
 
   testWidgets('hareket sayfası: ağırlık ve tekrar ayrı çizilir, setler ve en iyisi görünür', (t) async {

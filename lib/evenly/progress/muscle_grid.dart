@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 
+import '../../features/body/domain/body_regions.dart';
 import '../../features/body/domain/journey_v2/volume.dart' show volumeGroups;
 import '../glass/evenly_glass.dart';
 
@@ -13,7 +14,24 @@ class MuscleGrid extends StatelessWidget {
 
   /// Gösterilecek kaslar; null ise hepsi.
   final List<String>? groups;
-  const MuscleGrid({super.key, required this.sets, this.groups});
+  /// Verilirse kasa dokunmak bölgesini açar.
+  final ValueChanged<BodyRegion>? onTap;
+  const MuscleGrid({super.key, required this.sets, this.groups, this.onTap});
+
+  Widget _tappable(String group, Widget child) {
+    if (onTap == null) return MergeSemantics(child: child);
+    final region = BodyRegion.values.firstWhere((r) => r.group == group);
+    return MergeSemantics(
+      child: Semantics(
+        button: true,
+        child: GlassTouch(
+          onTap: () => onTap!(region),
+          borderRadius: BorderRadius.circular(12),
+          child: ConstrainedBox(constraints: const BoxConstraints(minHeight: 48), child: child),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -29,8 +47,9 @@ class MuscleGrid extends StatelessWidget {
             for (final g in groups ?? volumeGroups)
               SizedBox(
                 width: w,
-                child: MergeSemantics(
-                  child: Column(
+                child: _tappable(
+                  g,
+                  Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Row(
