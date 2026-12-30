@@ -296,7 +296,9 @@ class FocusFigureState extends State<FocusFigure> with TickerProviderStateMixin 
       final fig = Rect.fromLTWH(w / 2 - _figW * big / 2, ui.lerpDouble(restTop, closeTop, z)!, _figW * big, _figH * big);
 
       final now = _key(widget), was = _glow.value < 1 ? _was : now;
-      final index = _ready({now, was}.toList());
+      // Yeni ışığın haritası açılana kadar eskisi durur, vücut bir an bile kaybolmaz.
+      var index = _ready({now, was}.toList()), to = now;
+      if (index == null && _was != now) index = _ready([to = _was]);
       if (index != null) _shownIndex = index;
       final sharpAt = _still && _index * widget.pack.step % widget.pack.sharpStep == 0 && index == _index ? _index * widget.pack.step ~/ widget.pack.sharpStep : null;
       final image = index == null ? null : ((sharpAt == null ? null : _sharp[sharpAt]) ?? _frames.peek(index));
@@ -330,8 +332,8 @@ class FocusFigureState extends State<FocusFigure> with TickerProviderStateMixin 
                   painter: _FigurePainter(
                     rect: fig,
                     image: image,
-                    from: _look(index, was),
-                    to: _look(index, now),
+                    from: _look(index, to == now ? was : to),
+                    to: _look(index, to),
                     glow: _glow.value,
                   ),
                 ),
