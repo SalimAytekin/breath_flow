@@ -14,7 +14,7 @@ Tek liste budur; öncelik sırasıyla. Son güncelleme: 29 Aralık 2026, dal `fe
 | 5 | **Egzersiz onayı.** 86 hareket onaysız. Onaylı 48 hareketin de metni değişti, yeniden okunmalı. Karşılama ve Premium "Fizyoterapist tarafından tasarlandı" diyor | Fizyoterapist | `EXERCISE_CONTENT_AUDIT_FINAL.md`, E2 |
 | 6 | **25 hareketin görselini yenilemek**; önce 6 kritik, sonra 19 orta. Promptlar hazır. 6 kritik hareketin yanlış kareleri uygulamada artık gösterilmiyor. **Eksik dosyalar:** `standing_bird_dog_b.webp` ve `dead_bug.webp` (çapraz kol ve bacak), `wall_plank.webp` ve `wall_plank_b.webp` (ön kollar duvarda; şu an hiç görseli yok), `side_plank.webp` (kalça yukarıda, dizler bükük), `standing_knee_drive_b.webp` (başlangıç: ayak geride, kollar yukarıda), `plank_b.webp` (isteğe bağlı). Dosya gelince adı `EvenlyAssets.wrongFrames` listesinden silinir | Sen + Claude | `EXERCISE_IMAGE_FIXES_FINAL.md` |
 | 6b | **Aleti olmayanlar için altı hareketin görseli ve metin onayı.** Hareketler yazıldı, görselleri gelene kadar gizli. 6 hareket, 12 kare; resim istekleri hazır | Sen + Claude | `EKIPMANSIZ_ALTI_HAREKET.md` |
-| 6c | **Odak bölgesi sorusunun mağazada açılması.** Ekran ve plan hazır, geliştirme sürümünde açık. Önce kadın figürü ve 6b'nin görselleri gerekir; sonra `FocusAccess` açılır | Sen + Claude | `docs/design/odak/README.md`, K-63 |
+| 6c | **Odak bölgesi sorusunun mağazada açılması.** Ekran, plan, erkek ve kadın figürü hazır, geliştirme sürümünde açık. Kalan: 6b'nin görselleri; sonra `FocusAccess` açılır | Sen + Claude | `docs/design/odak/README.md`, K-63 |
 | 7 | **Hukuki metinler ve rızalar** (25 madde) | Hukukçu + sen | `docs/legal/HESAPSIZ_KULLANIM_DEGISIKLIK_RAPORU.md` |
 | 7b | **Gizlilik metnine kamera ve gelişim fotoğrafı cümlesi.** Bugünkü metinde kamera hiç geçmiyor. Öneri: "Kamera koçunun görüntüsü yalnızca telefonunuzda işlenir, kaydedilmez. İsteğe bağlı gelişim fotoğrafları yalnızca telefonunuzda saklanır; hesabınıza, sunucularımıza ya da galerinize gönderilmez, uygulama silinince silinir." | Sen (hukukçuyla) | `assets/legal`, `docs/legal` |
 | 8 | **Analytics ve reklam izni, dönüşüm ölçümü** | Senin kararın | `docs/analytics/REKLAM_VE_DONUSUM_INCELEMESI.md` |
@@ -158,11 +158,13 @@ Hiçbiri uygulanmadı.
 | O24 | İkisi | Önizlemede "Isınma ve soğuma"yı kapat, başla; sonra açıp seansta "Isınmayı atla" ve "Soğumayı atla"ya bas | Kapalıyken seans ana hareketle başlar, bir dahaki seansta da kapalıdır; atlayınca sonuç ekranı antrenmanı tamam sayar |
 | O25 | İkisi | Isınması kapalıyken, kilosu belli bir dambıllı hareketle başlayan seansı aç; bir kez hazırlık setini yap, bir kez "Hazırlığı atla"ya bas; bir kez de kamera koçuyla dene | İlk set yarı kiloyla "Hazırlık seti" yazar, sonra "Şimdi asıl ağırlığına geç" çıkar; ses iki kiloyu da söyler; sonuç ekranında hazırlık seti sayılmaz |
 | O26 | İkisi | Profil → planı düzenle, hedefte "Kas geliştir" olsun, ekipmandan sonraki adımda figürü çevir, göğse ve arkadan sırta dokun, dördüncü bölgeyi dene, planı kaydet | Figür takılmadan döner, durunca net olur; dokunulan bölge aydınlanır; dördüncüde "önce birini kaldır" yazar; karttaki set sayısı artar; plan aynı haftadan sürer |
+| O27 | İkisi | Aynı adımda başın yanındaki kadın simgesine bas, figürü çevir, göğüs ve arkadan kalça seç; adımdan çıkıp geri gel | Figür aynı yöne bakarak değişir, seçimler kalır; seçilen bölgede kıyafet de aydınlanır; geri gelince kadın figürü açılır |
 | O17 | İkisi | Planı düzenle (gün ya da süre) | Hafta ve sonuçlar kalır; yalnız ana hedef değişirse baştan başlar |
 
 ## Tamamlananlar
 
 **29 Aralık 2026**
+- [x] Kadın figürü: kendi spor kıyafetiyle, odak ekranında başın yanındaki düğmeyle seçilir (K-64)
 - [x] Odak bölgesi: dönen figürde en çok üç bölge seçilir, plan o kasa haftada 2–3 set fazla verir, süre değişmez (K-63); mağaza sürümünde kapalı
 - [x] Kilo seçimi sadeleşti: başlangıç denemesi kalktı. İlk set hazır kiloyla başlar, dinlenirken "6 kg nasıl geldi?" sorulur, sıradaki setin kilosu cevaba göre ayarlanır; halterde boş bardan başlar (K-58)
 - [x] Hepsini yapıp "Zordu" diyenin kilosu düşmez; küçük adımlı dambılda ve halterde artış takılmaz (K-57)
