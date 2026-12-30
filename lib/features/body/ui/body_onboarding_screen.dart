@@ -235,7 +235,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
         ..dumbbells = _home.loads
         ..dumbbellRange = _home.range;
     }
-    if (_asksFocus && _sex != null && _sex != profile.sex) await profile.setMetrics(sex: _sex);
+    if (FocusAccess.on && _sex != null && _sex != profile.sex) await profile.setMetrics(sex: _sex);
     // Herkes kişisel yolculuğuyla başlar; hazır programlar kütüphanede kalır.
     await (keeps ? progress.continueJourney(oldDays: daysBefore, newDays: _days) : progress.startJourney());
     await progress.setScreening(_screening.name);
@@ -525,8 +525,8 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
           for (final d in const [0, 1, 3]) EvChip('ev.onb.active$d'.tr(), selected: _active == d, onTap: () => setState(() => _active = d)),
         ],
       ),
-      // Odak ekranındaki figür buna göre kadın ya da erkektir; söylenmeden de geçilir (K-64).
-      if (_asksFocus) ...[
+      // Dönen figür buna göre kadın ya da erkektir; söylenmeden de geçilir (K-64).
+      if (FocusAccess.on) ...[
         const SizedBox(height: 28),
         Text('ev.onb.sex'.tr(), style: GlassType.section),
         const SizedBox(height: 4),

@@ -55,6 +55,9 @@ BodyProfile _person({Set<Equipment> gear = const {Equipment.none}, int? dumbbell
 BodyProgress _progress() => BodyProgress(persist: false)..screening = 'clear';
 
 Future<void> _open(WidgetTester t, Widget child, {BodyProfile? profile, BodyProgress? progress, Size size = const Size(412, 2200), Locale locale = const Locale('tr', 'TR')}) async {
+  // Seçimin kuralları listede denenir; dönen vücut region_figure_test.dart'ta.
+  FocusAccess.debugOverride = false;
+  addTearDown(() => FocusAccess.debugOverride = null);
   // MediaQuery de gerçek genişliği söylesin (dar ekran kuralları ona bakar).
   t.view.devicePixelRatio = 1;
   t.view.physicalSize = size;
