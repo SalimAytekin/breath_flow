@@ -248,7 +248,7 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
 
   /// Seçilen seansta söylenmesi gerekenler: ne lazım, neden kısa, ne eksik kaldı.
   List<Widget> _madeNotes(SessionMaker maker, MadeSession m, BuiltSession s, String lang) {
-    final needs = needsOfSession(s, m.request), minutes = minutesLabel(m.request.minutes);
+    final needs = needsOfSession(s, m.request, lang), minutes = minutesLabel(m.request.minutes);
     return [
       const SizedBox(height: 14),
       if (needs.isNotEmpty) SessionNote('ev.make.needs'.tr(args: [needs.join(', ')]), icon: Icons.fitness_center_rounded),
@@ -272,7 +272,7 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
   /// Hareketin altındaki tek satır: değişiklik ve yapılış; geçen sefer ile alet yalnız düzenlerken.
   String? _note(BuiltItem it, JourneySession? js, BodyProgress progress, String lang) {
     final q = widget.request, cue = styleCue(it.exercise, it.dosage.style);
-    if (q != null) return _editing ? _madeInfo(it, q) : cue;
+    if (q != null) return _editing ? _madeInfo(it, q, lang) : cue;
     if (it.adaptedFrom case final from?) return 'ev.plan.adaptedFrom'.tr(args: [from.name.of(lang)]);
     return switch (js?.infoFor(it.exercise.id)?.levelChange ?? 0) {
       > 0 => 'ev.v2.levelUp'.tr(),
@@ -385,6 +385,7 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
             null;
     // Ana bölümü olmayan seansta (esneme, mola) bütün hareketler doğrudan listelenir.
     final all = _editing || moves.isEmpty;
+    final homeLoads = homeLoadsOf(s, lang);
     final ends = moves.isEmpty ? 0 : whole[length]!.items.length - moves.length;
     final saved = q == null || s.items.isEmpty ? null : _savedAs(s);
     final height = MediaQuery.sizeOf(context).height;
@@ -475,6 +476,10 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
                 ],
                 if (made != null && open) ..._madeNotes(maker!, made, s, lang),
                 if (journey && open) ..._towelNote(s, lang),
+                if (made == null && open && homeLoads.isNotEmpty) ...[
+                  const SizedBox(height: 14),
+                  SessionNote('ev.make.needs'.tr(args: [homeLoads.join(', ')]), icon: Icons.home_outlined),
+                ],
                 if (open && made == null && _editing) ...[
                   const SizedBox(height: 18),
                   IntrinsicHeight(
@@ -602,8 +607,8 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
 }
 
 /// Hareketin istediği alet ve destek, varsa yapılış ritmi ve dinlenmesi.
-String _madeInfo(BuiltItem it, MakeRequest q) => [
-  ...needsOf(it.exercise, q),
+String _madeInfo(BuiltItem it, MakeRequest q, String lang) => [
+  ...needsOf(it.exercise, q, lang),
   if (styleCue(it.exercise, it.dosage.style) case final cue?) cue,
   if (it.block == BlockKind.main && it.restSeconds > 0) 'ev.make.rest'.tr(args: ['${it.restSeconds}']),
 ].join(' · ');

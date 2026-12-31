@@ -5,6 +5,7 @@ import 'package:breathe_flow/evenly/mind/sounds/ready_mixes.dart';
 import 'package:breathe_flow/evenly/mind/mind_catalog.dart';
 import 'package:breathe_flow/evenly/progress/photos/progress_photos.dart' show PhotoPose;
 import 'package:breathe_flow/evenly/progress/history_screen.dart' show HistoryKind;
+import 'package:breathe_flow/features/body/domain/journey_v2/focus.dart';
 import 'package:breathe_flow/features/body/domain/start_load.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
 import 'package:breathe_flow/features/body/domain/rep_style.dart';
@@ -53,6 +54,8 @@ Set<String> _usedKeys() {
   final expanded = <String>{};
   final dyn = <String, List<String>>{
     'ev.goal.': Goal.values.map((e) => e.name).toList(),
+    'ev.focus.region.': FocusRegion.values.map((e) => e.name).toList(),
+    'ev.focus.to.': FocusRegion.values.map((e) => e.name).toList(),
     'ev.goalHint.': Goal.values.map((e) => e.name).toList(),
     'ev.pay.': ['p1', 'p2', 'p3', 'p4', 'p5'],
     'ev.pay.hero.': Goal.values.map((e) => e.name).toList(),

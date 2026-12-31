@@ -1500,6 +1500,10 @@
       "firstUseFree": "Primer uso gratis",
       "premium": "Premium"
     },
+    "figure": {
+      "front": "Delante",
+      "back": "Detrás"
+    },
     "custom": {
       "section": "Mis sesiones",
       "create": "Crea tu propia sesión",
@@ -1646,7 +1650,7 @@
       "helps": "Con uno de estos basta: {}",
       "tileNone": "Sin ejercicio adecuado",
       "tilePart": "Sin ejercicio directo",
-      "idle": "La zona que llevas más sin entrenar · {}",
+      "idle": "La zona que llevas más sin entrenar",
       "sets": "{} · {} series",
       "sets1": "{} · {} serie",
       "today": "Hoy",
@@ -2004,6 +2008,7 @@
       "aboutTitle": "Cuéntanos sobre ti",
       "aboutSub": "Para estimar la energía que gastas según tus datos.",
       "sex": "Sexo",
+      "sexWhy": "Define tu modelo y el cálculo de calorías. Puedes dejarlo en blanco.",
       "age": "Edad",
       "ageUnit": "años",
       "height": "Altura",
@@ -2138,6 +2143,21 @@
       "muscles": "Tus músculos",
       "musclesSub": "Series por semana. Media de las últimas {} semanas.",
       "musclesSub1": "Series en {} semana.",
+      "musclesFirst": "Lo que has trabajado hasta ahora.",
+      "mapHint": "Toca una zona para ver su historial.",
+      "mapSub": "Las zonas más brillantes son las que más entrenaste en las últimas {} semanas.",
+      "mapSub1": "Las zonas más brillantes son las que más entrenaste en la última {} semana.",
+      "mapFirst": "Tras tu primer entrenamiento, aquí se iluminan las zonas trabajadas. Toca una para ver tus series y pesos.",
+      "setsSoFar": "en tu primera semana",
+      "setsPerWeek": "por semana",
+      "regionNone": "Aún no has trabajado esta zona.",
+      "regionLast": "Última vez: {}",
+      "regionLastShort": "última vez",
+      "regionRecent": "Tus últimas series",
+      "regionHelped": "ayudó",
+      "regionAll": "Ver todo el historial",
+      "regionPast": "Tu historial",
+      "trainRegion": "Entrenar esta zona",
       "weightRate": "{} kg / semana",
       "weightToGo": "{} kg para tu meta",
       "weightReached": "Has alcanzado tu meta",
@@ -3474,6 +3494,37 @@
       "least": "Mínimo: {}",
       "bar": "¿Cuánto pesa tu barra vacía?",
       "barSub": "La primera serie es con la barra vacía."
+    },
+    "focus": {
+      "title": "Elige la zona en la que quieres centrarte",
+      "sub": "Puedes elegir hasta 3 zonas.",
+      "picked": "{} / 3 zonas elegidas",
+      "full": "Ya elegiste 3 zonas. Quita una para añadir otra.",
+      "balanced": "Entrenar equilibrado",
+      "turn": "Desliza para girar",
+      "sets": "{} series",
+      "note": "En el mismo tiempo; los demás músculos siguen.",
+      "noGain": "Con tu equipo actual no salen series extra para esta zona.",
+      "planTitle": "Tu enfoque: {}",
+      "planBody": "Tus series semanales le dan prioridad.",
+      "region": {
+        "chest": "Pecho",
+        "shoulders": "Hombros",
+        "arms": "Brazos",
+        "abs": "Abdomen",
+        "back": "Espalda",
+        "legs": "Piernas",
+        "glutes": "Glúteos"
+      },
+      "to": {
+        "chest": "Pecho, por semana",
+        "shoulders": "Hombros, por semana",
+        "arms": "Brazos, por semana",
+        "abs": "Abdomen, por semana",
+        "back": "Espalda, por semana",
+        "legs": "Piernas, por semana",
+        "glutes": "Específico de glúteos, por semana"
+      }
     },
     "readyMix": {
       "title": "Mezclas listas",

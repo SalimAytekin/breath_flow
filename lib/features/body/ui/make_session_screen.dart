@@ -18,6 +18,7 @@ import '../domain/session_options.dart';
 import 'body_common.dart';
 import 'body_labels.dart';
 import 'body_onboarding_screen.dart';
+import 'focus/region_figure.dart';
 import 'make_session_data.dart';
 import 'make_session_widgets.dart';
 import 'session_preview_screen.dart';
@@ -203,8 +204,22 @@ class _MakeSessionScreenState extends State<MakeSessionScreen> {
     String? note(BodyRegion r) => known && !open.contains(r) ? (maker.helpersOf(r).isEmpty ? 'ev.make.tileNone' : 'ev.make.tilePart').tr() : (recent[r] == null ? null : regionWorkLabel(context, recent[r]!, short: true));
     final same = made?.issues.where((i) => i.kind == MakerIssueKind.sameMove).firstOrNull;
     final none = [...?made?.issues.where((i) => i.kind == MakerIssueKind.noMove)];
-    return _page(
-      top: 18,
+    final figure = RegionFigure.fits(context);
+    final tiles = MakeTiles(
+      children: [
+        for (final r in BodyRegion.values)
+          MakeTile(
+            figure: BodyFigure.region(r),
+            title: r.label,
+            note: note(r),
+            warn: known && !open.contains(r),
+            selected: _d.regions.contains(r),
+            onTap: () => _toggle(r),
+          ),
+      ],
+    );
+    final rest = _page(
+      top: figure ? 4 : 18,
       Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -213,28 +228,16 @@ class _MakeSessionScreenState extends State<MakeSessionScreen> {
               tone: GlassTone.dark,
               padding: EdgeInsets.zero,
               child: GlassRow(
-                leading: GlassThumb(radius: 14, child: BodyFigure.region(idle.region)),
+                leading: figure ? const Icon(Icons.history_rounded, color: GlassColors.mintText, size: 26) : GlassThumb(radius: 14, child: BodyFigure.region(idle.region)),
                 title: idle.region.label,
-                subtitle: 'ev.make.idle'.tr(args: [dayLabel(context, idle.at)]),
+                subtitle: 'ev.make.idle'.tr(),
                 trailing: const Icon(Icons.add_circle_outline_rounded, color: GlassColors.mintText, size: 26),
                 onTap: () => _toggle(idle.region),
               ),
             ),
             const SizedBox(height: 14),
           ],
-          MakeTiles(
-            children: [
-              for (final r in BodyRegion.values)
-                MakeTile(
-                  figure: BodyFigure.region(r),
-                  title: r.label,
-                  note: note(r),
-                  warn: known && !open.contains(r),
-                  selected: _d.regions.contains(r),
-                  onTap: () => _toggle(r),
-                ),
-            ],
-          ),
+          if (!figure) tiles,
           if (_d.regions.isNotEmpty) ...[
             const SizedBox(height: 14),
             GlassPanel(
@@ -259,6 +262,19 @@ class _MakeSessionScreenState extends State<MakeSessionScreen> {
           if (same != null) Padding(key: _issue, padding: const EdgeInsets.only(top: 16), child: _issueNotice(same, maker.q, 'ev.make.sameMove'.tr())),
         ],
       ),
+    );
+    if (!figure) return rest;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        RegionFigure(
+          selected: _d.regions,
+          warn: known ? {for (final r in BodyRegion.values) if (!open.contains(r)) r} : const {},
+          onTap: _toggle,
+          plain: (_) => _page(tiles, top: 14),
+        ),
+        rest,
+      ],
     );
   }
 

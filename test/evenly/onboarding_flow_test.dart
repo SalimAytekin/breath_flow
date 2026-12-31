@@ -102,16 +102,23 @@ void main() {
     await pickOnb(t, 'ev.onb.active1');
     await nextOnb(t);
     await nextOnb(t);
-    // Dambılsız: doğrudan vücut bilgileri.
+    // Dambılsız: ağırlık sorulmaz; odak bölgesi, sonra vücut bilgileri.
+    await nextOnb(t);
+    expect(find.text('ev.focus.title'.tr()), findsOneWidget);
     await nextOnb(t);
     expect(find.text('ev.onb.bodyTitle'.tr()), findsOneWidget);
-    await t.binding.handlePopRoute();
-    await settleOnb(t);
+    // Cinsiyet deneyim adımında soruldu; burada yeniden çıkmaz.
+    expect(find.text('ev.onb.sex'.tr()), findsNothing);
+    for (var i = 0; i < 2; i++) {
+      await t.binding.handlePopRoute();
+      await settleOnb(t);
+    }
     expect(find.text('ev.onb.eqTitle'.tr()), findsOneWidget);
     await pickOnb(t, 'ev.eq.dumbbell');
     await nextOnb(t);
     expect(find.text('ev.home.title'.tr()), findsOneWidget);
     await pickOnb(t, 'ev.home.adjust');
+    await nextOnb(t);
     await nextOnb(t);
     expect(find.text('ev.onb.bodyTitle'.tr()), findsOneWidget);
     await nextOnb(t);

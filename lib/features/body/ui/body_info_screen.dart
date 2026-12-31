@@ -74,8 +74,11 @@ class _BodyInfoScreenState extends State<BodyInfoScreen> {
 class BodyMetricsFields extends StatelessWidget {
   final BodyMetricsDraft draft;
   final bool losing;
+
+  /// Cinsiyet başka adımda sorulduysa burada görünmez.
+  final bool askSex;
   final VoidCallback onChanged;
-  const BodyMetricsFields({super.key, required this.draft, required this.losing, required this.onChanged});
+  const BodyMetricsFields({super.key, required this.draft, required this.losing, this.askSex = true, required this.onChanged});
 
   void _set(String field, VoidCallback f) {
     draft.touched.add(field);
@@ -90,14 +93,16 @@ class BodyMetricsFields extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('ev.onb.sex'.tr(), style: GlassType.strong(16.5)),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [for (final x in Sex.values) EvChip('ev.sex.${x.name}'.tr(), selected: d.sex == x, onTap: () => _set('sex', () => d.sex = x))],
-        ),
-        const SizedBox(height: 22),
+        if (askSex) ...[
+          Text('ev.onb.sex'.tr(), style: GlassType.strong(16.5)),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [for (final x in Sex.values) EvChip('ev.sex.${x.name}'.tr(), selected: d.sex == x, onTap: () => _set('sex', () => d.sex = x))],
+          ),
+          const SizedBox(height: 22),
+        ],
         _MetricField(
           label: 'ev.onb.age'.tr(),
           value: d.age,

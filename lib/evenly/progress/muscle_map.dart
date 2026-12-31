@@ -1,191 +1,264 @@
 import 'dart:math' as math;
-import 'dart:ui' as ui;
 
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 
-import '../../features/body/domain/journey_v2/volume.dart' show volumeGroup;
+import '../../constants/count_text.dart';
+import '../../core/calendar.dart';
+import '../../features/body/domain/body_regions.dart';
+import '../../features/body/domain/session_maker.dart' show MakerMode;
+import '../../features/body/domain/strength.dart';
+import '../../features/body/ui/focus/region_figure.dart';
+import '../../features/body/ui/body_common.dart' show ExerciseThumb;
+import '../../features/body/ui/make_session_data.dart' show MakeDraft, BodyRegionUi, dayLabel;
+import '../../features/body/ui/make_session_screen.dart';
+import '../access/body_v2_access.dart';
 import '../glass/evenly_glass.dart';
-import 'anatomy_shapes.dart';
+import '../widgets/evenly_widgets.dart';
+import '../widgets/glass_header.dart';
+import '../widgets/word_text.dart';
+import 'move_progress.dart';
+import 'muscle_grid.dart';
 
-/// Kas haritasındaki bir kasın yolu: noktalardan geçen kapalı yumuşak eğri.
-class _Muscle {
-  final String key;
-  final String? group;
-  final Path path;
-  final List<Offset> points;
-  const _Muscle(this.key, this.group, this.path, this.points);
-}
-
-/// Bedenin bir yüzü (ön ya da arka), 340 × 736'lık tuvalde; bir kez kurulur.
-class _Side {
-  static const size = Size(340, 736);
-  static const _top = 15.0;
-
-  final Path body;
-  final List<_Muscle> muscles;
-  const _Side(this.body, this.muscles);
-
-  static final front = _build(anatomyFrontOutline, anatomyFront);
-  static final back = _build(anatomyBackOutline, anatomyBack);
-
-  static List<Offset> _points(List<double> v, double side) => [
-    for (var i = 0; i < v.length; i += 2) Offset(size.width / 2 + side * v[i], v[i + 1] - _top),
-  ];
-
-  static _Side _build(List<double> outline, List<AnatomyShape> shapes) => _Side(
-    Path()..addPolygon(_points(outline, 1), true),
-    [
-      for (final s in shapes)
-        for (final side in const [1.0, -1.0])
-          if (_points(s.points, side) case final p) _Muscle(s.muscle, volumeGroup(s.muscle), _spline(p), p),
-    ],
-  );
-
-  /// Catmull-Rom: eğri her noktadan geçer.
-  static Path _spline(List<Offset> p) {
-    final n = p.length;
-    final path = Path()..moveTo(p[0].dx, p[0].dy);
-    for (var i = 0; i < n; i++) {
-      final a = p[(i - 1 + n) % n], b = p[i], c = p[(i + 1) % n], d = p[(i + 2) % n];
-      final u = b + (c - a) / 6, v = c - (d - b) / 6;
-      path.cubicTo(u.dx, u.dy, v.dx, v.dy, c.dx, c.dy);
-    }
-    return path..close();
+/// "Bölge Bölge Çalış"ı [r] seçili açar.
+void trainRegion(BuildContext context, BodyRegion r) {
+  if (BodyV2Access.on) {
+    MakeDraft.of(context, MakerMode.region)
+      ..regions = [r]
+      ..partial.clear();
   }
+  MakeSessionScreen.open(context, MakerMode.region);
 }
 
-/// Anatomik insan: önden, arkadan ya da ikisi yan yana. Çalışan kas parlar.
-///
-/// Kas anahtarları egzersiz verisindekilerle aynıdır (`chest`, `lats`, `quads`…).
-/// Resim ekran okuyucuya okunmaz; aynı bilgi yanındaki listede yazılıdır.
-class MuscleMap extends StatelessWidget {
-  /// Kasın parlaklığı: 0 sönük, 1 tam.
-  final double Function(String muscle) glow;
-  final bool front, back;
-  final double height;
+void openRegion(BuildContext context, BodyRegion r) => Navigator.of(context).push(EvPageRoute(builder: (_) => RegionScreen(region: r)));
 
-  /// Dokunulan kasın grubu (`volumeGroups`); null ise dokunulmaz.
-  final ValueChanged<String>? onGroup;
-  const MuscleMap({super.key, required this.glow, this.front = true, this.back = true, this.height = 300, this.onGroup});
+/// Kişinin kasları dönen vücutta: çok çalışan bölge parlak, çalışmayan sönüktür. Işık yapılan
+/// seti gösterir, kasın büyüdüğünü söylemez (K-65). Dokunulan bölgenin son çalışmaları altta açılır.
+class MuscleMap extends StatefulWidget {
+  final MoveBook book;
+  final MuscleSets sets;
+  const MuscleMap({super.key, required this.book, required this.sets});
 
-  /// Grup başına set sayısı; en çok çalışan grup tam parlar.
-  static double Function(String) ofSets(Map<String, double> sets) {
-    final most = sets.values.fold<double>(0, math.max);
-    return (m) {
-      final s = sets[volumeGroup(m)] ?? 0;
-      return most <= 0 || s <= 0 ? 0 : 0.3 + 0.7 * s / most;
+  /// Hiç kayıt yokken vücut olduğu gibi durur; karanlık bir vücut kişiyi geride göstermez.
+  static Map<BodyRegion, double> lightOf(MuscleSets s) {
+    final most = s.sets.values.fold<double>(0, math.max);
+    return {
+      for (final r in BodyRegion.values)
+        if ((s.sets[r.group] ?? 0) > 0) r: 0.2 + 0.8 * s.sets[r.group]! / most,
     };
   }
 
-  static double Function(String) ofGroup(String group) => (m) => volumeGroup(m) == group ? 1 : 0;
+  @override
+  State<MuscleMap> createState() => _MuscleMapState();
+}
 
-  /// Grubun göründüğü yüzler (ön, arka).
-  static (bool, bool) sidesOf(String group) =>
-      (_Side.front.muscles.any((m) => m.group == group && m.key != 'upper_back'), _Side.back.muscles.any((m) => m.group == group && m.key != 'side_delts'));
+class _MuscleMapState extends State<MuscleMap> {
+  static const _slot = 'muscle-map';
+  late BodyRegion? _on = BodyRegion.parse(PageStorage.maybeOf(context)?.readState(context, identifier: _slot));
+
+  final _card = GlobalKey();
+
+  void _tap(BodyRegion r) {
+    setState(() => _on = _on == r ? null : r);
+    PageStorage.maybeOf(context)?.writeState(context, _on?.name, identifier: _slot);
+    if (_on != null) WidgetsBinding.instance.addPostFrameCallback((_) => _bringCard());
+  }
+
+  /// Açılan kart ekranın altında kalmasın: sayfa, vücut da görünürken kartın başına kadar kayar.
+  void _bringCard() {
+    final box = _card.currentContext?.findRenderObject() as RenderBox?, at = mounted ? Scrollable.maybeOf(context)?.position : null;
+    if (box == null || at == null) return;
+    final h = MediaQuery.sizeOf(context).height, by = box.localToGlobal(Offset.zero).dy - h * 0.6;
+    if (by <= 0) return;
+    // Kart açılırken liste uzar; hedef o anki uzunlukla sınırlanmaz.
+    final to = at.pixels + by;
+    evReduceMotion(context) ? at.jumpTo(to) : at.animateTo(to, duration: const Duration(milliseconds: 520), curve: Curves.easeInOutCubic);
+  }
 
   @override
-  Widget build(BuildContext context) => ExcludeSemantics(
-    child: SizedBox(
-      height: height,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          for (final (show, side) in [(front, _Side.front), (back, _Side.back)])
-            if (show) Flexible(child: AspectRatio(aspectRatio: _Side.size.aspectRatio, child: _Figure(side: side, glow: glow, onGroup: onGroup))),
-        ],
+  Widget build(BuildContext context) => RegionFigure(
+    selected: [if (_on case final r?) r],
+    light: _on == null ? MuscleMap.lightOf(widget.sets) : null,
+    onTap: _tap,
+    plain: (_) => Padding(
+      padding: const EdgeInsets.symmetric(horizontal: GlassSpace.page),
+      child: MuscleOverview(sets: widget.sets.sets, onRow: (r) => openRegion(context, r)),
+    ),
+    under: Padding(
+      key: _card,
+      padding: const EdgeInsets.symmetric(horizontal: GlassSpace.page),
+      child: AnimatedSize(
+        duration: evReduceMotion(context) ? Duration.zero : const Duration(milliseconds: 280),
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.topCenter,
+        child: switch (_on) {
+          // Hiç kayıt yokken açılacak geçmiş de yoktur; açıklaması başlığın altındadır.
+          null => SizedBox(
+            width: double.infinity,
+            child: widget.sets.sets.isEmpty ? null : Text('ev.progress.mapHint'.tr(), textAlign: TextAlign.center, style: GlassType.soft),
+          ),
+          final r => _RegionCard(key: ValueKey(r), region: r, book: widget.book, sets: widget.sets),
+        },
       ),
     ),
   );
 }
 
-class _Figure extends StatelessWidget {
-  final _Side side;
-  final double Function(String) glow;
-  final ValueChanged<String>? onGroup;
-  const _Figure({required this.side, required this.glow, this.onGroup});
-
-  /// Önce tam üstüne dokunulan kas; değilse parmak payı kadar yakındaki.
-  String? _hit(Offset at, double scale) {
-    final p = at / scale;
-    for (final m in side.muscles) {
-      if (m.group != null && m.path.contains(p)) return m.group;
-    }
-    String? best;
-    var near = 16 / scale;
-    for (final m in side.muscles) {
-      if (m.group == null) continue;
-      for (final q in m.points) {
-        final d = (q - p).distance;
-        if (d < near) (near, best) = (d, m.group);
-      }
-    }
-    return best;
-  }
-
-  @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, c) {
-      final tap = onGroup;
-      final paint = RepaintBoundary(
-        child: CustomPaint(size: Size.infinite, painter: _FigurePainter(side, [for (final m in side.muscles) glow(m.key).clamp(0.0, 1.0)])),
-      );
-      if (tap == null) return paint;
-      return GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTapUp: (d) {
-          final g = _hit(d.localPosition, c.maxWidth / _Side.size.width);
-          if (g == null) return;
-          GlassHaptics.selection();
-          tap(g);
-        },
-        child: paint,
-      );
-    },
-  );
+/// "9 set": haftalık ortalama; ilk hafta dolmadıysa bu haftanın toplamı.
+(String, String) regionSets(BodyRegion r, MuscleSets s) {
+  final n = (s.sets[r.group] ?? 0).round();
+  return (countText('ev.custom.sets', n), (s.weeks == 0 ? 'ev.progress.setsSoFar' : 'ev.progress.setsPerWeek').tr());
 }
 
-class _FigurePainter extends CustomPainter {
-  final _Side side;
-  final List<double> glow;
-  const _FigurePainter(this.side, this.glow);
+class _RegionCard extends StatelessWidget {
+  final BodyRegion region;
+  final MoveBook book;
+  final MuscleSets sets;
+  const _RegionCard({super.key, required this.region, required this.book, required this.sets});
 
-  static const _bodyTop = Color(0xFF3A5046), _bodyBottom = Color(0xFF26362F);
-  static const _idle = Color(0xFF5F7A6C), _idleLow = Color(0xFF4A6256), _quiet = Color(0xFF42584D);
-  static const _lit = Color(0xFFB4EFC8), _litLow = Color(0xFF6CC48D);
+  static const _lines = 3;
 
   @override
-  void paint(Canvas canvas, Size size) {
-    canvas.scale(size.width / _Side.size.width);
-    canvas.drawPath(
-      side.body,
-      Paint()..shader = ui.Gradient.linear(Offset.zero, Offset(0, _Side.size.height), const [_bodyTop, _bodyBottom]),
+  Widget build(BuildContext context) {
+    final h = book.region(region);
+    final (count, unit) = regionSets(region, sets);
+    final lines = [for (final d in h.days) for (final m in d.moves) (d.at, m)].take(_lines).toList();
+    final best = h.moves.where((m) => m.improved).firstOrNull;
+    return GlassPanel(
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            child: MergeSemantics(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        WordText(region.label, style: GlassType.section),
+                        Text(h.days.isEmpty ? 'ev.progress.regionNone'.tr() : 'ev.progress.regionLast'.tr(args: [dayLabel(context, h.days.first.at)]), style: GlassType.soft),
+                      ],
+                    ),
+                  ),
+                  if (h.days.isNotEmpty) ...[
+                    const SizedBox(width: 12),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [Text(count, style: GlassType.section.copyWith(color: GlassColors.mintText)), Text(unit, style: GlassType.soft)],
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          if (best != null) ...[
+            Padding(padding: const EdgeInsets.fromLTRB(18, 16, 18, 0), child: Text('ev.progress.heroBest'.tr(), style: GlassType.strong(14).copyWith(color: GlassColors.mintText))),
+            MoveRow(move: best),
+          ],
+          if (lines.isNotEmpty) ...[
+            Padding(padding: EdgeInsets.fromLTRB(18, best == null ? 16 : 8, 18, 4), child: Text('ev.progress.regionRecent'.tr(), style: GlassType.strong(14).copyWith(color: GlassColors.mintText))),
+            for (final (at, m) in lines) RegionMoveLine(book: book, move: m, at: at),
+          ],
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 14, 18, 0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                if (BodyV2Access.on) GlassButton('ev.progress.trainRegion'.tr(), icon: Icons.play_arrow_rounded, onPressed: () => trainRegion(context, region)),
+                if (h.days.isNotEmpty) ...[const SizedBox(height: 4), Center(child: EvTextButton('ev.progress.regionAll'.tr(), onPressed: () => openRegion(context, region)))],
+              ],
+            ),
+          ),
+        ],
+      ),
     );
-    // Parlayan kasların arkasında yumuşak bir ışık.
-    for (final (i, m) in side.muscles.indexed) {
-      if (glow[i] <= 0) continue;
-      canvas.drawPath(
-        m.path,
-        Paint()
-          ..color = GlassColors.mint.withValues(alpha: 0.34 * glow[i])
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 9),
-      );
-    }
-    for (final (i, m) in side.muscles.indexed) {
-      final b = m.path.getBounds(), g = glow[i];
-      final idle = m.key == '-' ? _quiet : _idle, low = m.key == '-' ? _quiet : _idleLow;
-      canvas.drawPath(
-        m.path,
-        Paint()..shader = ui.Gradient.linear(b.topCenter, b.bottomCenter, [Color.lerp(idle, _lit, g)!, Color.lerp(low, _litLow, g)!]),
-      );
-    }
   }
+}
+
+/// Geçmişteki tek satır: hareket, günü ve setleri ("10 × 12"). Başka bölgenin hareketi bu
+/// bölgeye yalnız yardım ettiyse yazar.
+class RegionMoveLine extends StatelessWidget {
+  final MoveBook book;
+  final RegionMove move;
+
+  /// Verilirse gün de yazılır.
+  final DateTime? at;
+  final bool thumb;
+  const RegionMoveLine({super.key, required this.book, required this.move, this.at, this.thumb = false});
 
   @override
-  bool shouldRepaint(_FigurePainter old) {
-    if (old.side != side) return true;
-    for (var i = 0; i < glow.length; i++) {
-      if (old.glow[i] != glow[i]) return true;
-    }
-    return false;
+  Widget build(BuildContext context) {
+    final e = book.library[move.log.exerciseId]!, p = move.point, trend = book.move(e.id);
+    final sub = [if (at != null) dayLabel(context, at!), if (move.helped) 'ev.progress.regionHelped'.tr()].join(' · ');
+    final head = Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [WordText(e.name.of(evLang(context)), style: GlassType.strong(15).copyWith(height: 1.3)), if (sub.isNotEmpty) Text(sub, style: GlassType.soft)],
+    );
+    final body =
+        p == null
+            ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [head, Text(countText('ev.custom.sets', move.log.setsDone), style: GlassType.soft)])
+            : SetsLine(leading: head, point: p, change: trend?.versusLast(p));
+    return GlassTouch(
+      borderRadius: BorderRadius.zero,
+      onTap: trend == null ? null : () => openMove(context, e.id),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+        child: thumb ? Row(crossAxisAlignment: CrossAxisAlignment.start, children: [ExerciseThumb(e, width: 72), const SizedBox(width: 14), Expanded(child: body)]) : body,
+      ),
+    );
+  }
+}
+
+/// Bir bölgenin bütün geçmişi: haftalık seti, hareketlerinin gidişi, gün gün setleri ve ağırlıkları.
+class RegionScreen extends StatefulWidget {
+  final BodyRegion region;
+  const RegionScreen({super.key, required this.region});
+
+  @override
+  State<RegionScreen> createState() => _RegionScreenState();
+}
+
+class _RegionScreenState extends State<RegionScreen> {
+  int _shown = 8;
+
+  @override
+  Widget build(BuildContext context) {
+    final book = MoveBook.watch(context), r = widget.region, h = book.region(r), now = DateTime.now(), sets = book.muscleSets(now);
+    final locale = context.locale.toString();
+    final (count, unit) = regionSets(r, sets);
+    Widget page(Widget child, {double top = 0}) => Padding(padding: EdgeInsets.fromLTRB(GlassSpace.page, top, GlassSpace.page, 0), child: child);
+    return EvPage(
+      title: r.label,
+      bottom: BodyV2Access.on ? EvButton('ev.progress.trainRegion'.tr(), onPressed: () => trainRegion(context, r)) : null,
+      child: ListView(
+        padding: const EdgeInsets.only(top: 6, bottom: 32),
+        children: [
+          if (h.days.isEmpty)
+            page(Text('ev.progress.regionNone'.tr(), style: GlassType.body))
+          else
+            page(
+              StatRow([
+                (count, unit, null),
+                (daysBetween(h.days.first.at, now) > 1 ? evDay(h.days.first.at, locale) : dayLabel(context, h.days.first.at), 'ev.progress.regionLastShort'.tr(), null),
+                ('${h.days.length}', countText('ev.progress.sessions', h.days.length), null),
+              ]),
+            ),
+          if (h.moves.isNotEmpty) ...[
+            GlassSection('ev.progress.moves'.tr()),
+            page(GlassGroup(dividerInset: 96, children: [for (final m in h.moves) MoveRow(key: ValueKey(m.exercise.id), move: m)])),
+          ],
+          if (h.days.isNotEmpty) GlassSection('ev.progress.regionPast'.tr(), subtitle: h.hasRecord ? 'ev.progress.setsNote'.tr() : null),
+          for (final d in h.days.take(_shown)) ...[
+            page(Semantics(header: true, child: Text(evDay(d.at, locale), style: GlassType.strong(14).copyWith(color: GlassColors.mintText))), top: 10),
+            page(GlassGroup(dividerInset: 18, children: [for (final m in d.moves) RegionMoveLine(book: book, move: m, thumb: true)]), top: 8),
+          ],
+          if (h.days.length > _shown) page(Center(child: EvTextButton('ev.progress.showOlder'.tr(), onPressed: () => setState(() => _shown += 20))), top: 8),
+        ],
+      ),
+    );
   }
 }

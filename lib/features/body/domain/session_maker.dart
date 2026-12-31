@@ -478,8 +478,8 @@ class SessionMaker {
   /// Araç tercihine uyuyor mu (K-55).
   bool onTool(Exercise e) => !q.strength || switch (q.use) {
         GearUse.auto => true,
-        GearUse.bodyweight => !isLoaded(e) && !towelMoves.contains(e.id),
-        GearUse.custom => isLoaded(e) || (towelMoves.contains(e.id) ? q.towel : q.plain),
+        GearUse.bodyweight => !isLoaded(e) && !towelMoves.contains(e.id) && !homeLoadMoves.contains(e.id),
+        GearUse.custom => isLoaded(e) || (towelMoves.contains(e.id) ? q.towel : q.plain && !homeLoadMoves.contains(e.id)),
         _ => e.equipment.contains(q.use.tool),
       };
 

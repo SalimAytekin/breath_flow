@@ -1,6 +1,6 @@
 # Yapılacaklar
 
-Tek liste budur; öncelik sırasıyla. Son güncelleme: 25 Aralık 2026, dal `feat/journey`.
+Tek liste budur; öncelik sırasıyla. Son güncelleme: 29 Aralık 2026, dal `feat/journey`.
 
 ## Kalan işler
 
@@ -13,6 +13,8 @@ Tek liste budur; öncelik sırasıyla. Son güncelleme: 25 Aralık 2026, dal `fe
 | 3 | **Ağrı sonrası önerilen alternatiflerin klinik uygunluğu** (A3–A9) ve 12 "aynı hareket" grubunun onayı | Fizyoterapist kararı | `SAGLIK_KONTROLU_KARAR_TABLOSU.md` bölüm 4 |
 | 5 | **Egzersiz onayı.** 86 hareket onaysız. Onaylı 48 hareketin de metni değişti, yeniden okunmalı. Karşılama ve Premium "Fizyoterapist tarafından tasarlandı" diyor | Fizyoterapist | `EXERCISE_CONTENT_AUDIT_FINAL.md`, E2 |
 | 6 | ~~25 hareketin görselini yenilemek~~ **Bitti (30 Aralık 2026):** 25 hareket yenilendi, fotoğrafsız 3 harekete fotoğraf eklendi. Ağırlık hareketleri ve zor şınavlar (32 hareket) sabit erkek modelle yenilendi (1 Ocak 2027). Sırada: 3 hareketlik video denemesi | Sen + Claude | `EXERCISE_IMAGE_FIXES_FINAL.md` |
+| 6b | **Aleti olmayanlar için altı hareketin görseli ve metin onayı.** Hareketler yazıldı, görselleri gelene kadar gizli. 6 hareket, 12 kare; resim istekleri hazır | Sen + Claude | `EKIPMANSIZ_ALTI_HAREKET.md` |
+| 6c | **Odak bölgesi sorusunun mağazada açılması.** Ekran, plan, erkek ve kadın figürü hazır, geliştirme sürümünde açık. Kalan: 6b'nin görselleri; sonra `FocusAccess` açılır | Sen + Claude | `docs/design/odak/README.md`, K-63 |
 | 7 | **Hukuki metinler ve rızalar** (25 madde) | Hukukçu + sen | `docs/legal/HESAPSIZ_KULLANIM_DEGISIKLIK_RAPORU.md` |
 | 7b | **Gizlilik metnine kamera ve gelişim fotoğrafı cümlesi.** Bugünkü metinde kamera hiç geçmiyor. Öneri: "Kamera koçunun görüntüsü yalnızca telefonunuzda işlenir, kaydedilmez. İsteğe bağlı gelişim fotoğrafları yalnızca telefonunuzda saklanır; hesabınıza, sunucularımıza ya da galerinize gönderilmez, uygulama silinince silinir." | Sen (hukukçuyla) | `assets/legal`, `docs/legal` |
 | 8 | **Analytics ve reklam izni, dönüşüm ölçümü** | Senin kararın | `docs/analytics/REKLAM_VE_DONUSUM_INCELEMESI.md` |
@@ -87,7 +89,7 @@ Hiçbiri uygulanmadı.
 |---|---|---|---|
 | İ9 | Gece yetkisiyle eklenen K-42 ve K-43 | Uygulanıyor | Bir kez gözden geçir: 1–2 gün düzenli çalışan sporcu kademesinden başlıyor; kısa kalan seans gövde, tempo ve esneme ile doluyor |
 | İ8 | Ekipmansız squat'ın sonu | En zor squat Tempo Squat; düzenli çalışan 8–11. haftada üst sınıra varır, sonrası yalnız lunge ve tek bacak hareketleriyle sürer | İçeriğe daha zor bir ekipmansız squat eklenebilir |
-| İ10 | Planların haftalık seti | 31 örnek kullanıcının çoğunda bazı kaslar motorun kendi alt sınırının altında kalıyor (haftada 4 gün 45 dakika kas hedefinde 10 kasın 4'ü; 3 gün 20 dakikada 8'i; pazı ve baldır sık sık 0). Bu yüzden İlerleme'de hedef çizgisi gösterilmiyor | Programa pazı ve baldır eklemek ya da kısa seansta sınırı düşürmek; senin kararın |
+| İ10 | Planların haftalık seti | 31 örnek kullanıcının çoğunda bazı kaslar motorun kendi alt sınırının altında kalıyor (haftada 4 gün 45 dakika kas hedefinde 10 kasın 4'ü; 3 gün 20 dakikada 8'i; pazı ve baldır sık sık 0). Bu yüzden İlerleme'de hedef çizgisi gösterilmiyor | Ekipmansızda omuz ve pazı hareketleri yazıldı (6b). Kalan: haftada 3 gün çalışan yeni başlayana dambılı olsa da ayrı pazı hareketi gelmiyor (0 set); odak bölgesinde "Kol" seçene gelir (K-63). Yoksa kısa seansta sınırı düşürmek; senin kararın |
 
 ### Klinik (fizyoterapist)
 
@@ -155,11 +157,16 @@ Hiçbiri uygulanmadı.
 | O23 | İkisi | Daha önce yapmadığın dambıllı ve halterli harekette ilk seti bitir, "nasıl geldi?" sorusuna "Çok hafif", sonra "Ağır" de; kendi antrenmanını bitirip ertesi gün aynı hareketi aç | Kilo cevaba göre değişir, ses yeni kiloyu söyler; ertesi gün bulunan kiloyla başlar, "Tam" dediysen soru gelmez |
 | O24 | İkisi | Önizlemede "Isınma ve soğuma"yı kapat, başla; sonra açıp seansta "Isınmayı atla" ve "Soğumayı atla"ya bas | Kapalıyken seans ana hareketle başlar, bir dahaki seansta da kapalıdır; atlayınca sonuç ekranı antrenmanı tamam sayar |
 | O25 | İkisi | Isınması kapalıyken, kilosu belli bir dambıllı hareketle başlayan seansı aç; bir kez hazırlık setini yap, bir kez "Hazırlığı atla"ya bas; bir kez de kamera koçuyla dene | İlk set yarı kiloyla "Hazırlık seti" yazar, sonra "Şimdi asıl ağırlığına geç" çıkar; ses iki kiloyu da söyler; sonuç ekranında hazırlık seti sayılmaz |
+| O26 | İkisi | Profil → planı düzenle, hedefte "Kas geliştir" olsun, ekipmandan sonraki adımda figürü çevir, göğse ve arkadan sırta dokun, dördüncü bölgeyi dene, planı kaydet | Figür takılmadan döner, durunca net olur; dokunulan bölge aydınlanır; dördüncüde "önce birini kaldır" yazar; karttaki set sayısı artar; plan aynı haftadan sürer |
+| O27 | İkisi | Deneyim adımında "Kadın" seç, odak adımına geç, figürü çevir, göğüs ve arkadan kalça seç; geri dönüp "Erkek" seç, yeniden gel | Önce kadın, sonra erkek figürü açılır, bölge seçimi kalır; seçilen bölgede kıyafet de aydınlanır |
+| O28 | İkisi | Body → Bölge Bölge Çalış: vücudu çevir, önden ve arkadan bölge seç, seansı hazırla. Sonra İlerleme → Kasların: bir bölgeye dokun, "Tüm geçmişi gör"ü ve "Bu bölgeyi çalıştır"ı aç | Dönerken takılmaz, sayfa kaydırmasıyla karışmaz; dokunulan yer doğru bölgedir; kart açılınca sayfa ona kayar; kilolar yaptığınla aynıdır |
 | O17 | İkisi | Planı düzenle (gün ya da süre) | Hafta ve sonuçlar kalır; yalnız ana hedef değişirse baştan başlar |
 
 ## Tamamlananlar
 
 **29 Aralık 2026**
+- [x] Kadın figürü: kendi spor kıyafetiyle, "Kadın" diyen kişiye odak ekranında açılır (K-64)
+- [x] Odak bölgesi: dönen figürde en çok üç bölge seçilir, plan o kasa haftada 2–3 set fazla verir, süre değişmez (K-63); mağaza sürümünde kapalı
 - [x] Kilo seçimi sadeleşti: başlangıç denemesi kalktı. İlk set hazır kiloyla başlar, dinlenirken "6 kg nasıl geldi?" sorulur, sıradaki setin kilosu cevaba göre ayarlanır; halterde boş bardan başlar (K-58)
 - [x] Hepsini yapıp "Zordu" diyenin kilosu düşmez; küçük adımlı dambılda ve halterde artış takılmaz (K-57)
 - [x] Süre: tanışmada hedefe göre hazır gelir (kas 45 dakika); 45 dakika artık kasa daha çok set verir, önceden bazı kaslara 30 dakikadan az veriyordu (K-60)

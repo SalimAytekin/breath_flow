@@ -20,6 +20,7 @@ import 'day_types.dart';
 import 'dose.dart';
 import 'engine.dart';
 import 'families.dart';
+import 'focus.dart';
 import 'performance.dart';
 import 'progression.dart';
 import 'other_work.dart';
@@ -1037,6 +1038,130 @@ class V2JourneyEngine implements JourneyEngine {
       }
     }
 
+    // ── Odak bölgesi (K-63): yapının sonunda, seçilen sürenin içinde. Odağı olmayan kişide
+    // hiçbir şey değişmez; muhafazakâr modda set eklenmez.
+    final focusSets = <_Pick, int>{};
+    final focused = <_Pick>{};
+    if (balancing && !cap.conservative && u.focus.isNotEmpty) {
+      final bonus = focusBonus(u.focus.length), groups = focusGroups(u.focus);
+      bool trains(_Pick p, String g) =>
+          isWorkRole(p.slot.role.name) && (g == 'glutes' ? hipFocusFamilies.contains(p.family) : (setShare(p.base)[g] ?? 0) == 1);
+      bool serves(_Pick p) => groups.any((g) => trains(p, g));
+      double week(String g) => rest(g) + (todayVol()[g] ?? 0);
+      // Eklenen set zaten sayılıdır; üst sınırdaki pay, diğer günlerin tahmini kesilmemiş hareketleri
+      // de saydığı içindir.
+      bool fitsFocus(Exercise e, int add) => setShare(e).entries.every((x) =>
+          week(x.key) + x.value * add <= tg(x.key).max * (groups.contains(x.key) ? 1.25 : 1.5) + (groups.contains(x.key) ? bonus : 0) + 0.01);
+      // O kası çalıştıran her gün aynı kısalsa da haftalık alt sınırın altına inmez. Kas hedefi
+      // olmayanda ikincil kas hedefinin alt sınırı aranır.
+      double floor(String g) => volumeTarget(g, cap.tier, phaseIdx, math.max(muscleW, 0.5)).min;
+      bool above(_Pick p, int less) => mainGroups(p.base).every((g) => week(g) - less * serveOf(g) >= floor(g));
+
+      /// Bir set ya da ([slot]) bir hareketlik yer açar: önce bitiriş bölümü, sonra payı rahat olan kaslar.
+      bool give({bool slot = false}) {
+        final end = lastWhere((p) => p.rank == finisherRank && !serves(p) && (!isWorkRole(p.slot.role.name) || above(p, slot ? p.sets : 1)));
+        if (end != null) {
+          !slot && end.sets > 2 ? end.sets-- : dropPick(end);
+          return true;
+        }
+        if (!slot) {
+          final p = lastWhere((p) => !serves(p) && p.sets > 2 && above(p, 1));
+          if (p != null) {
+            p.sets--;
+            return true;
+          }
+        }
+        final p = lastWhere((p) => !serves(p) && !compoundRole.contains(p.slot.role) && above(p, p.sets));
+        if (p == null || picks.length <= 4) return false;
+        dropPick(p);
+        return true;
+      }
+
+      /// [change] süreye sığmazsa her şey eski hâline döner.
+      bool attempt(bool Function() change) {
+        final was = [for (final p in picks) (p, p.sets)], fams = {...usedFam}, ids = {...usedIds};
+        var ok = change();
+        while (ok && dur() > limit) {
+          ok = give();
+        }
+        if (ok) return true;
+        picks
+          ..clear()
+          ..addAll([for (final (p, _) in was) p]);
+        for (final (p, n) in was) {
+          p.sets = n;
+        }
+        usedFam
+          ..clear()
+          ..addAll(fams);
+        usedIds
+          ..clear()
+          ..addAll(ids);
+        return false;
+      }
+
+      _Pick? add(String g) {
+        final fams = (g == 'glutes' ? {...hipFocusFamilies} : {...?_famsByGroup[g]})..removeAll(usedFam);
+        // Küçük gruba tek eklemli, büyük gruba çok eklemli hareket önce gelir.
+        bool compound(String f) => _fam[f]?.any((e) => compoundPatterns.contains(e.pattern)) ?? false;
+        for (final big in [majorGroups.contains(g) && g != 'glutes', !(majorGroups.contains(g) && g != 'glutes')]) {
+          final fs = {for (final f in fams) if (compound(f) == big) f};
+          if (fs.isEmpty) continue;
+          final role = g == 'core' ? Role.core : (big ? Role.secondary : Role.accessory);
+          final pats = {for (final f in fs) for (final e in _fam[f] ?? const <Exercise>[]) if (e.pattern != null && isWorkPattern(e.pattern!)) e.pattern!};
+          final p = fill(SlotV2(role, pats, families: fs, optional: true), 3, day + 19, 6);
+          if (p != null) return p;
+        }
+        return null;
+      }
+
+      for (final (n, g) in groups.indexed) {
+        final all = [for (var d = 0; d < perWeek; d++) if (dayGroups(weekTypes[d]).isNotEmpty && !dayTemplates[weekTypes[d]]!.light) d];
+        final own = [for (final d in all) if (dayGroups(weekTypes[d]).contains(g)) d];
+        final days = own.isEmpty ? all : own, k = days.indexOf(day);
+        if (k < 0) continue;
+        final turn = (k + n) % days.length;
+        // Bugün o kası çalıştıran hareket yoksa tek set eklenmez: günlerin yarısına iki setlik hareket gelir.
+        var need = picks.any((p) => trains(p, g)) ? focusQuota(bonus, days.length, turn) : (turn < (bonus / 2).ceil() ? 2 : 0);
+        bool grow(int most) {
+          _Pick? up;
+          for (final p in picks) {
+            final top = compoundRole.contains(p.slot.role) ? most : most - 1;
+            if (trains(p, g) && p.sets < top && fitsFocus(p.base, 1) && (up == null || p.sets < up.sets || (p.sets == up.sets && p.rank < up.rank))) up = p;
+          }
+          if (up == null || !attempt(() => ++up!.sets > 0)) return false;
+          focusSets[up] = (focusSets[up] ?? 0) + 1;
+          focused.add(up);
+          return true;
+        }
+
+        while (need > 0) {
+          if (grow(5)) {
+            need--;
+            continue;
+          }
+          _Pick? fresh;
+          final fits = attempt(() {
+            while (picks.length > maxMain) {
+              if (!give(slot: true)) return false;
+            }
+            final p = fresh = add(g);
+            if (p == null) return false;
+            picks.add(p..sets = 2);
+            return trains(p, g) && fitsFocus(p.base, 0);
+          });
+          if (fits) {
+            focused.add(fresh!);
+            need -= 2;
+            continue;
+          }
+          // Ailede ikinci hareket yoksa (göğüs) aynı hareket en çok altı sete çıkar.
+          if (!grow(6)) break;
+          need--;
+        }
+      }
+    }
+
     // ── 2. geçiş: kişiselleştirme
     final lowEnergy = today.energy == Energy.low;
     final infos = <ItemInfo>[];
@@ -1110,7 +1235,7 @@ class V2JourneyEngine implements JourneyEngine {
       // Toparlanma: 3+ setli hareketlerde bir set az, hepsinde aralığın altı (K-30).
       if (rec.deload && sets >= 3) sets--;
       if (extraSet.contains(p) && !rec.deload) sets++;
-      if (!mayAddSets) sets = math.max(1, sets - (balanceSets[p] ?? 0));
+      if (!mayAddSets) sets = math.max(1, sets - (balanceSets[p] ?? 0) - (focusSets[p] ?? 0));
       p
         ..base = e
         ..sets = sets
@@ -1154,6 +1279,8 @@ class V2JourneyEngine implements JourneyEngine {
       infos.removeWhere((i) => i.exerciseId == p.base.id);
     }
     while (dur() > limit && cutSet((p) => extraSet.remove(p))) {}
+    // Odağa giden setler en son kısalır.
+    while (dur() > limit && focused.isNotEmpty && cutSet((p) => !focused.contains(p) && p.sets > 2)) {}
     while (dur() > limit &&
         cutSet((p) {
           final n = balanceSets[p] ?? 0;

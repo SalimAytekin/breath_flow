@@ -40,3 +40,16 @@ abstract final class SharedLoad {
 
   static bool get on => debugOverride ?? _open(_asked);
 }
+
+/// Dönen vücut ve onunla gelenler: "Özellikle odaklanmak istediğin bölgeyi seç" sorusu ile planın
+/// odağa göre kurulması (K-63), "Bölge Bölge Çalış" ve İlerleme'deki vücut (K-65). Telefonda
+/// denenene ve aleti olmayanların hareketleri onaylanana kadar mağaza sürümünde kapalıdır:
+/// `--dart-define=EVENLY_FOCUS=true|false`.
+abstract final class FocusAccess {
+  static const _asked = String.fromEnvironment('EVENLY_FOCUS');
+
+  /// Yalnız testler için.
+  static bool? debugOverride;
+
+  static bool get on => debugOverride ?? _open(_asked);
+}

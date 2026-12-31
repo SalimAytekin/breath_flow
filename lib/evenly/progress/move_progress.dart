@@ -8,8 +8,9 @@ import '../../constants/count_text.dart';
 import '../../features/body/application/body_state.dart';
 import '../../features/body/data/body_content.dart';
 import '../../features/body/domain/body_models.dart';
+import '../../features/body/domain/body_regions.dart';
 import '../../features/body/domain/journey_v2/performance.dart';
-import '../../features/body/domain/journey_v2/volume.dart' show compoundPatterns;
+import '../../features/body/domain/journey_v2/volume.dart' show compoundPatterns, setShare;
 import '../../features/body/domain/set_tracking.dart';
 import '../../features/body/domain/strength.dart';
 import '../../features/body/ui/body_common.dart' show ExerciseThumb;
@@ -31,12 +32,14 @@ class MoveBook {
   final List<MoveTrend> moves;
   final SessionLogs _sessions;
   final Map<String, MoveTrend> _byId;
-  MoveBook._(this.library, this.moves, this._sessions) : _byId = {for (final m in moves) m.exercise.id: m};
+  final List<ExerciseLog> _log;
+  MoveBook._(this.library, this.moves, this._sessions, this._log) : _byId = {for (final m in moves) m.exercise.id: m};
 
   factory MoveBook.of(BodyProgress p, Map<String, Exercise> library) => MoveBook._(
     library,
     MoveTrend.of(p.exerciseLog, library),
     SessionLogs([for (final r in p.bodyHistory) (r.at, r.programId == BodyProgress.journeyId)], p.exerciseLog),
+    p.exerciseLog,
   );
 
   static MoveBook watch(BuildContext context) => MoveBook.of(context.watch<BodyProgress>(), context.watch<BodyContent>().exercises);
@@ -56,7 +59,45 @@ class MoveBook {
     ];
   }
 
+  MuscleSets muscleSets(DateTime now) => muscleSetsOf(_log, library, now);
+
+  /// [r]'nin geçmişi: gün gün hareketleri, yeniden eskiye. Bölgeyi doğrudan çalıştıranlar önce,
+  /// ona yalnız yardım edenler (şınavda triceps) sonra gelir.
+  RegionHistory region(BodyRegion r) {
+    double share(String id) => library[id] == null ? 0 : setShare(library[id]!)[r.group] ?? 0;
+    final days = <DateTime, List<RegionMove>>{};
+    for (final l in _log.toList()..sort((a, b) => b.at.compareTo(a.at))) {
+      if (l.skipped || l.setsDone <= 0 || share(l.exerciseId) == 0) continue;
+      (days[DateTime(l.at.year, l.at.month, l.at.day)] ??= []).add((log: l, point: _point(l), helped: share(l.exerciseId) < 1));
+    }
+    int byHelp(RegionMove a, RegionMove b) => (a.helped ? 1 : 0) - (b.helped ? 1 : 0);
+    return RegionHistory([
+      for (final m in moves) if (share(m.exercise.id) == 1) m,
+      for (final m in moves) if (share(m.exercise.id) > 0 && share(m.exercise.id) < 1) m,
+    ], [
+      for (final d in days.entries)
+        (
+          at: d.key,
+          moves: [
+            // Yarım kalıp sürdürülen antrenmanda hareketin ikinci parçası ilkinin içindedir.
+            for (final m in d.value) if (m.point != null || !d.value.any((o) => o != m && o.point != null && o.log.exerciseId == m.log.exerciseId)) m,
+          ]..sort(byHelp),
+        ),
+    ]);
+  }
+
   int records(SessionRecord r) => session(r).where((e) => e.$2?.record ?? false).length;
+}
+
+/// Bölge geçmişindeki tek hareket. [point] null: gerçek seti yazılmamış; [helped]: bölge yardımcı oldu.
+typedef RegionMove = ({ExerciseLog log, MovePoint? point, bool helped});
+
+class RegionHistory {
+  final List<MoveTrend> moves;
+  final List<({DateTime at, List<RegionMove> moves})> days;
+  const RegionHistory(this.moves, this.days);
+
+  bool get hasRecord => days.any((d) => d.moves.any((m) => m.point?.record ?? false));
 }
 
 /// Bir hareketin sayfasını açar.
@@ -582,7 +623,7 @@ class SetChips extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
                 child: Text(
-                  s.kg != null ? '${kgNumber(s.kg!, lang)} × ${s.amount}' : (point.timed ? 'ev.unit.sec'.tr(args: ['${s.amount}']) : '${s.amount}'),
+                  s.kg != null ? '${kgLabel(s.kg!, lang)} × ${s.amount}' : (point.timed ? 'ev.unit.sec'.tr(args: ['${s.amount}']) : '${s.amount}'),
                   style: GlassType.strong(14).copyWith(color: point.record && i == top ? GlassColors.amber : null),
                 ),
               ),

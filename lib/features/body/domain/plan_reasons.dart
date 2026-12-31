@@ -3,7 +3,7 @@ import 'journey_v2/engine.dart';
 import 'session_builder.dart';
 
 /// "Cevapların planını böyle şekillendirdi" satırının türü.
-enum PlanWhy { goal, time, days, experience, careful, noGear, gear, preference }
+enum PlanWhy { goal, focus, time, days, experience, careful, noGear, gear, preference }
 
 /// Kullanıcının bir cevabı ve bunun plandaki GERÇEK karşılığı. Metin değil
 /// veri taşır; ekrana yazılan her sayı motorun kurduğu seanstan hesaplanır.
@@ -33,6 +33,7 @@ List<PlanReason> planReasons({
   final moves = {for (final i in first.items) i.exercise.id: i.exercise};
   final out = <PlanReason>[
     const PlanReason(PlanWhy.goal),
+    if (user.focus.isNotEmpty) PlanReason(PlanWhy.focus, count: user.focus.length),
     PlanReason(PlanWhy.time, count: first.totalMinutes),
     PlanReason(PlanWhy.days, count: user.daysPerWeek),
     if (foundationWeeks > 0) PlanReason(PlanWhy.experience, count: foundationWeeks),
@@ -75,5 +76,6 @@ extension on JourneyUser {
     preferences: {...preferences}..remove(p),
     weightKg: weightKg,
     targetWeightKg: targetWeightKg,
+    focus: focus,
   );
 }

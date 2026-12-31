@@ -10,7 +10,7 @@ import '../../features/body/domain/journey_v2/volume.dart' show setShare;
 import '../../features/body/ui/body_common.dart' show ExerciseTile;
 import '../glass/evenly_glass.dart';
 import '../widgets/ev_sheet.dart';
-import 'muscle_map.dart';
+import 'anatomy_map.dart';
 
 /// Kas gruplarının anatomik adları (her dilde aynı).
 const muscleLatin = {
@@ -29,7 +29,7 @@ const muscleLatin = {
 /// Kasa dokununca: bedendeki yeri, anatomik adı, ne işe yaradığı ve onu
 /// çalıştıran hareketler. [sets]: haftalık set (biliniyorsa).
 Future<void> showMuscleSheet(BuildContext context, String group, {double? sets}) {
-  final (front, back) = MuscleMap.sidesOf(group);
+  final (front, back) = AnatomyMap.sidesOf(group);
   final gear = context.read<BodyProfile>().equipment;
   // Kası gerçekten çalıştıranlar: esneme ve mobilite burada sayılmaz.
   final all = context.read<BodyContent>().exerciseList.where((e) => setShare(e)[group] == 1).toList();
@@ -45,7 +45,7 @@ Future<void> showMuscleSheet(BuildContext context, String group, {double? sets})
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              MuscleMap(glow: MuscleMap.ofGroup(group), front: front, back: back, height: 320),
+              AnatomyMap(glow: AnatomyMap.ofGroup(group), front: front, back: back, height: 320),
               const SizedBox(height: 18),
               Text('ev.muscleInfo.$group'.tr(), style: GlassType.body),
               if (sets != null && sets.round() > 0) ...[

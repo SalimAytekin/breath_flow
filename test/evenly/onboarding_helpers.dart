@@ -105,6 +105,9 @@ Future<void> toPlan(
   String? yes,
   String home = 'adjust',
   String? bar,
+  List<String> focus = const [],
+  String? sex,
+  VoidCallback? onFocus,
 }) async {
   await nextOnb(t);
   for (final g in goals) {
@@ -113,6 +116,7 @@ Future<void> toPlan(
   await nextOnb(t);
   await pickOnb(t, 'ev.exp.$exp');
   await pickOnb(t, 'ev.onb.active0');
+  if (sex != null) await pickOnb(t, 'ev.sex.$sex');
   await nextOnb(t);
   await pickOnb(t, 'ev.onb.daysN', args: ['$days']);
   await nextOnb(t);
@@ -135,6 +139,13 @@ Future<void> toPlan(
     }
     await nextOnb(t);
   }
+  // Kas geliştirmek ya da kilo vermek isteyene odak bölgesi de sorulur (K-63).
+  if (find.text('ev.focus.title'.tr()).evaluate().isNotEmpty) onFocus?.call();
+  for (final f in focus) {
+    await t.tap(find.text('ev.focus.region.$f'.tr()).first);
+    await settleOnb(t);
+  }
+  if (find.text('ev.focus.title'.tr()).evaluate().isNotEmpty) await nextOnb(t);
   await nextOnb(t);
   if (yes != null) await answerHealth(t, yes);
 }

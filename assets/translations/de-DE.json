@@ -1500,6 +1500,10 @@
       "firstUseFree": "Erste Nutzung kostenlos",
       "premium": "Premium"
     },
+    "figure": {
+      "front": "Vorne",
+      "back": "Hinten"
+    },
     "custom": {
       "section": "Meine Einheiten",
       "create": "Eigene Einheit erstellen",
@@ -1646,7 +1650,7 @@
       "helps": "Eines davon genügt: {}",
       "tileNone": "Keine passende Übung",
       "tilePart": "Keine direkte Übung",
-      "idle": "Am längsten nicht trainiert · {}",
+      "idle": "Am längsten nicht trainiert",
       "sets": "{} · {} Sätze",
       "sets1": "{} · {} Satz",
       "today": "Heute",
@@ -2004,6 +2008,7 @@
       "aboutTitle": "Erzähl uns von dir",
       "aboutSub": "Damit wir deinen Energieverbrauch passend schätzen können.",
       "sex": "Geschlecht",
+      "sexWhy": "Danach richten sich dein Modell und die Kalorienschätzung. Du kannst es frei lassen.",
       "age": "Alter",
       "ageUnit": "Jahre",
       "height": "Größe",
@@ -2138,6 +2143,21 @@
       "muscles": "Deine Muskeln",
       "musclesSub": "Sätze pro Woche. Schnitt der letzten {} Wochen.",
       "musclesSub1": "Sätze in {} Woche.",
+      "musclesFirst": "Was du bisher trainiert hast.",
+      "mapHint": "Tippe auf einen Bereich und sieh seinen Verlauf.",
+      "mapSub": "Hell leuchtet, was du in den letzten {} Wochen am meisten trainiert hast.",
+      "mapSub1": "Hell leuchtet, was du in der letzten {} Woche am meisten trainiert hast.",
+      "mapFirst": "Nach deinem ersten Training leuchten hier die trainierten Bereiche. Tippe darauf und sieh deine Sätze und Gewichte.",
+      "setsSoFar": "in der ersten Woche",
+      "setsPerWeek": "pro Woche",
+      "regionNone": "Diesen Bereich hast du noch nicht trainiert.",
+      "regionLast": "Zuletzt trainiert: {}",
+      "regionLastShort": "zuletzt",
+      "regionRecent": "Deine letzten Sätze",
+      "regionHelped": "hat geholfen",
+      "regionAll": "Ganzen Verlauf ansehen",
+      "regionPast": "Dein Verlauf",
+      "trainRegion": "Bereich trainieren",
       "weightRate": "{} kg / Woche",
       "weightToGo": "noch {} kg bis zum Ziel",
       "weightReached": "Ziel erreicht",
@@ -3474,6 +3494,37 @@
       "least": "Leichteste: {}",
       "bar": "Wie schwer ist deine leere Stange?",
       "barSub": "Der erste Satz ist mit der leeren Stange."
+    },
+    "focus": {
+      "title": "Wähl den Bereich, auf den du dich konzentrieren möchtest",
+      "sub": "Du kannst bis zu 3 Bereiche wählen.",
+      "picked": "{} / 3 Bereiche gewählt",
+      "full": "Du hast 3 Bereiche gewählt. Entfern erst einen.",
+      "balanced": "Ausgewogen trainieren",
+      "turn": "Zum Drehen wischen",
+      "sets": "{} Sätze",
+      "note": "Bleibt in deiner Zeit, andere Muskeln trainieren mit.",
+      "noGain": "Mit deiner Ausrüstung kommen hier keine Sätze dazu.",
+      "planTitle": "Dein Fokus: {}",
+      "planBody": "Deine Wochensätze legen dort zu.",
+      "region": {
+        "chest": "Brust",
+        "shoulders": "Schultern",
+        "arms": "Arme",
+        "abs": "Bauch",
+        "back": "Rücken",
+        "legs": "Beine",
+        "glutes": "Po"
+      },
+      "to": {
+        "chest": "Brust, pro Woche",
+        "shoulders": "Schultern, pro Woche",
+        "arms": "Arme, pro Woche",
+        "abs": "Bauch, pro Woche",
+        "back": "Rücken, pro Woche",
+        "legs": "Beine, pro Woche",
+        "glutes": "Gezielt für den Po, pro Woche"
+      }
     },
     "readyMix": {
       "title": "Fertige Mixe",

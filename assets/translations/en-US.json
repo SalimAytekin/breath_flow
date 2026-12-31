@@ -1513,6 +1513,10 @@
       "firstUseFree": "First use free",
       "premium": "Premium"
     },
+    "figure": {
+      "front": "Front",
+      "back": "Back"
+    },
     "custom": {
       "section": "My sessions",
       "create": "Build your own session",
@@ -1659,7 +1663,7 @@
       "helps": "One of these is enough: {}",
       "tileNone": "No suitable exercise",
       "tilePart": "No direct exercise",
-      "idle": "Not trained for the longest time · {}",
+      "idle": "Not trained for the longest time",
       "sets": "{} · {} sets",
       "sets1": "{} · {} set",
       "today": "Today",
@@ -2017,6 +2021,7 @@
       "aboutTitle": "Tell us about you",
       "aboutSub": "So we can estimate the energy you burn for you.",
       "sex": "Sex",
+      "sexWhy": "Sets your model and calorie estimate. You can leave it blank.",
       "age": "Age",
       "ageUnit": "yrs",
       "height": "Height",
@@ -2151,6 +2156,21 @@
       "muscles": "Your muscles",
       "musclesSub": "Sets per week. Average of the last {} weeks.",
       "musclesSub1": "Sets in the last {} week.",
+      "musclesFirst": "What you have worked so far.",
+      "mapHint": "Tap an area to see its history.",
+      "mapSub": "Bright areas are the ones you trained most in the last {} weeks.",
+      "mapSub1": "Bright areas are the ones you trained most in the last {} week.",
+      "mapFirst": "After your first workout, the areas you worked light up here. Tap one to see your sets and weights.",
+      "setsSoFar": "in your first week",
+      "setsPerWeek": "per week",
+      "regionNone": "You haven't worked this area yet.",
+      "regionLast": "Last worked: {}",
+      "regionLastShort": "last worked",
+      "regionRecent": "Your latest sets",
+      "regionHelped": "helped",
+      "regionAll": "See full history",
+      "regionPast": "Your history",
+      "trainRegion": "Train this area",
       "weightRate": "{} kg / week",
       "weightToGo": "{} kg to your goal",
       "weightReached": "You reached your goal",
@@ -3487,6 +3507,37 @@
       "least": "Lightest: {}",
       "bar": "How heavy is your empty bar?",
       "barSub": "Your first set is with the empty bar."
+    },
+    "focus": {
+      "title": "Choose the area you want to focus on",
+      "sub": "You can pick up to 3 areas.",
+      "picked": "{} / 3 areas picked",
+      "full": "You've picked 3 areas. Remove one to add another.",
+      "balanced": "Keep it balanced",
+      "turn": "Swipe to turn",
+      "sets": "{} sets",
+      "note": "Fits your chosen time; other muscles still get work.",
+      "noGain": "Your current equipment doesn't allow extra sets for this area.",
+      "planTitle": "Your focus: {}",
+      "planBody": "Your weekly sets lean toward it.",
+      "region": {
+        "chest": "Chest",
+        "shoulders": "Shoulders",
+        "arms": "Arms",
+        "abs": "Abs",
+        "back": "Back",
+        "legs": "Legs",
+        "glutes": "Glutes"
+      },
+      "to": {
+        "chest": "Chest, per week",
+        "shoulders": "Shoulders, per week",
+        "arms": "Arms, per week",
+        "abs": "Abs, per week",
+        "back": "Back, per week",
+        "legs": "Legs, per week",
+        "glutes": "Glute-specific, per week"
+      }
     },
     "readyMix": {
       "title": "Ready-made mixes",

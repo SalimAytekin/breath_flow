@@ -102,6 +102,8 @@ void main() {
   });
 
   draw('edit', (t) async {
+    FocusAccess.debugOverride = false;
+    addTearDown(() => FocusAccess.debugOverride = null);
     await pumpProto(t, nav(const MakeSessionScreen(mode: MakerMode.region)), ProtoState.journey, data: person, size: Size(size.width, 1500), locale: loc);
     await t.tap(find.byType(MakeTile).first);
     await t.pump();
@@ -113,6 +115,8 @@ void main() {
   });
 
   draw('region', (t) async {
+    FocusAccess.debugOverride = false;
+    addTearDown(() => FocusAccess.debugOverride = null);
     await pumpProto(t, nav(const MakeSessionScreen(mode: MakerMode.region)), ProtoState.journey, data: () => person(gear: {Equipment.chair, Equipment.dumbbell}, dumbbells: 2), size: Size(size.width, 1500), locale: loc);
     for (final i in const [0, 3]) {
       await t.tap(find.byType(MakeTile).at(i));
@@ -125,6 +129,8 @@ void main() {
   });
 
   draw('issue', (t) async {
+    FocusAccess.debugOverride = false;
+    addTearDown(() => FocusAccess.debugOverride = null);
     await pumpProto(t, nav(const MakeSessionScreen(mode: MakerMode.region)), ProtoState.journey, data: person, size: Size(size.width, 1500), locale: loc);
     for (final i in const [0, 2]) {
       await t.tap(find.byType(MakeTile).at(i));

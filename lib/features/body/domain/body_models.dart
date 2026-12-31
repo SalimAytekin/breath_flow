@@ -37,6 +37,15 @@ enum Experience { newcomer, returning, regular }
 /// Kalori tahmininde dinlenme metabolizması için; "belirtmek istemiyorum" iki formülün ortalamasını kullanır.
 enum Sex { female, male, unspecified }
 
+/// Odak bölgesi ekranında dönen figür. Yalnız görünüştür; plana girmez.
+enum FigureKind {
+  woman,
+  man;
+
+  /// Bildirilen cinsiyete göre; söylenmediyse erkek (K-64).
+  static FigureKind of(Sex? s) => s == Sex.female ? woman : man;
+}
+
 /// Kamera koçluğunun bir harekette ne durumda olduğu. Yalnızca [validated]
 /// ürün iddiası taşıyabilir; [beta] açıkça "doğrulanmadı" diye gösterilir.
 enum CameraStatus { none, inDevelopment, beta, validated }

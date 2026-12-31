@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
 import '../../../constants/count_text.dart';
+import '../../../evenly/access/body_v2_access.dart' show FocusAccess;
 import '../../../evenly/account/account_gate_screen.dart';
 import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/onboarding/welcome_media.dart';
@@ -22,6 +23,7 @@ import '../domain/body_models.dart';
 import '../domain/body_regions.dart' show HomeSupport;
 import '../domain/journey.dart';
 import '../domain/journey_v2/engine.dart' show JourneyUser;
+import '../domain/journey_v2/focus.dart';
 import 'reminder_widgets.dart' show refreshJourneyReminder;
 import '../domain/journey_v2/screening.dart';
 import 'body_common.dart';
@@ -31,6 +33,7 @@ import '../../../core/analytics/analytics_service.dart';
 import 'journey_widgets.dart';
 import 'body_labels.dart';
 import 'dumbbell_sheet.dart';
+import 'focus/focus_step.dart';
 import 'home_weights_form.dart';
 import 'plan_ready_view.dart';
 import 'package:breathe_flow/evenly/widgets/word_text.dart';
@@ -56,11 +59,13 @@ class BodyOnboardingScreen extends StatefulWidget {
 
 class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   /// Adımların Analytics adları; yalnız ekranın adı, cevap değil.
-  /// Dambıl ya da halter seçilmediyse "Dambılın nasıl?" adımı yoktur. Vücut
-  /// bilgileri düzenlemede sorulmaz (Profil'de kendi sayfası var).
-  List<String> get _stepIds => ['welcome', 'goal', 'experience', 'schedule', 'equipment', if (_hasWeights) 'home_weights', if (!_editing) 'body', 'plan'];
+  /// Dambıl ya da halter seçilmediyse "Dambılın nasıl?" adımı yoktur; odak bölgesi yalnız kas
+  /// geliştirmek ya da kilo vermek isteyene sorulur (K-63). Vücut bilgileri düzenlemede
+  /// sorulmaz (Profil'de kendi sayfası var).
+  List<String> get _stepIds => ['welcome', 'goal', 'experience', 'schedule', 'equipment', if (_hasWeights) 'home_weights', if (_asksFocus) 'focus', if (!_editing) 'body', 'plan'];
   int get _steps => _stepIds.length;
   bool get _hasWeights => _eq.contains(Equipment.dumbbell) || _eq.contains(Equipment.barbell);
+  bool get _asksFocus => FocusAccess.on && asksFocus(_goals);
   late final _page = PageController(initialPage: _first);
   late int _i = _first;
 
@@ -84,8 +89,18 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   late HomeDumbbells _home;
   double? _bar;
   final Set<MovementPreference> _prefs = {};
+  List<FocusRegion> _focus = const [];
 
   late final BodyMetricsDraft _metrics;
+
+  /// Cinsiyet, dönen figür açıkken deneyim adımında sorulur (K-64); o zaman vücut adımında yeniden sorulmaz.
+  void _pickSex(Sex x) {
+    _metrics
+      ..sex = x
+      ..touched.add('sex');
+  }
+
+  bool get _bodyUntouched => _metrics.touched.every((f) => FocusAccess.on && f == 'sex');
 
   /// Sağlık sonucu: yalnız kullanıcı plan ekranında kendi isterse değişir.
   ScreeningResult _screening = ScreeningResult.clear;
@@ -126,6 +141,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
         ..clear()
         ..addAll(p.equipment);
       _prefs.addAll(p.preferences);
+      _focus = List.of(p.focus);
     }
   }
 
@@ -222,6 +238,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
       ..trainingDays = List.of(_weekdays)
       ..equipment = Set.of(_eq)
       ..preferences = Set.of(_prefs)
+      ..focus = _asksFocus ? List.of(_focus) : profile.focus
       ..barKg = _bar;
     if (_eq.contains(Equipment.dumbbell) && _home.adjustable != null) {
       profile
@@ -231,7 +248,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     // Herkes kişisel yolculuğuyla başlar; hazır programlar kütüphanede kalır.
     await (keeps ? progress.continueJourney(oldDays: daysBefore, newDays: _days) : progress.startJourney());
     if (_screeningKnown) await progress.setScreening(_screening.name);
-    if (!_editing) await _metrics.save(profile);
+    await _metrics.save(profile);
     if (!mounted) return;
     // Ana ekran "tanışma bitti" kaydıyla hemen kurulur ve ilk antrenman
     // isteğini o an okur: istek ve yolculuk ondan önce hazır olmalı.
@@ -286,7 +303,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             GlassTrack(value: _i / (_steps - 1)),
-                            if (_i >= 3) _PlanPreview(goals: _goals, days: _days, minutes: _minutes, equipment: _eq),
+                            if (_i >= 3 && _stepIds[_i] != 'focus') _PlanPreview(goals: _goals, days: _days, minutes: _minutes, equipment: _eq),
                           ],
                         ),
                       ),
@@ -302,6 +319,13 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
                   _timeStep(),
                   _gearStep(),
                   if (_hasWeights) _weightsStep(),
+                  if (_asksFocus)
+                    FocusStep(
+                      selected: _focus,
+                      onChanged: (v) => setState(() => _focus = v),
+                      user: (f) => _userWith(f),
+                      figure: FigureKind.of(_metrics.sex),
+                    ),
                   if (!_editing) _bodyStep(),
                   _ready == null
                       ? (last ? const Center(child: CircularProgressIndicator(color: EvenlyColors.move)) : const SizedBox.shrink())
@@ -331,12 +355,12 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   }
 
   Widget _forwardButton() => EvButton(
-    (_i == 0
-            ? 'ev.onb.makePlan'
-            : _stepIds[_i] == 'body' && _metrics.touched.isEmpty
-            ? 'ev.onb.bodySkip'
-            : 'ev.common.continue')
-        .tr(),
+    switch (_stepIds[_i]) {
+      'welcome' => 'ev.onb.makePlan'.tr(),
+      'focus' when _focus.isEmpty => 'ev.focus.balanced'.tr(),
+      'body' when _bodyUntouched => 'ev.onb.bodySkip'.tr(),
+      _ => 'ev.common.continue'.tr(),
+    },
     onPressed: _canNext ? () => _go(_i + 1) : null,
   );
 
@@ -521,6 +545,19 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
           for (final d in const [0, 1, 3]) EvChip('ev.onb.active$d'.tr(), selected: _active == d, onTap: () => setState(() => _active = d)),
         ],
       ),
+      // Dönen figür buna göre kadın ya da erkektir; söylenmeden de geçilir (K-64).
+      if (FocusAccess.on) ...[
+        const SizedBox(height: 28),
+        Text('ev.onb.sex'.tr(), style: GlassType.section),
+        const SizedBox(height: 4),
+        Text('ev.onb.sexWhy'.tr(), style: GlassType.soft),
+        const SizedBox(height: 12),
+        Wrap(
+          spacing: 8,
+          runSpacing: 8,
+          children: [for (final x in Sex.values) EvChip('ev.sex.${x.name}'.tr(), selected: _metrics.sex == x, onTap: () => setState(() => _pickSex(x)))],
+        ),
+      ],
     ],
   );
 
@@ -656,7 +693,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   Widget _bodyStep() => _frame(
     title: 'ev.onb.bodyTitle'.tr(),
     sub: 'ev.onb.bodySub'.tr(),
-    children: [BodyMetricsFields(draft: _metrics, losing: _goals.contains(Goal.loseWeight), onChanged: () => setState(() {}))],
+    children: [BodyMetricsFields(draft: _metrics, askSex: !FocusAccess.on, losing: _goals.contains(Goal.loseWeight), onChanged: () => setState(() {}))],
   );
 
   void _toggleDay(int d) => setState(() {
@@ -666,7 +703,9 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   });
 
   /// Motorun göreceği kullanıcı. Kilo ve hedef kilo yalnız gerçekten girildiyse vardır.
-  JourneyUser get _user {
+  JourneyUser get _user => _userWith(_asksFocus ? _focus : const []);
+
+  JourneyUser _userWith(List<FocusRegion> focus) {
     final p = context.read<BodyProfile>();
     return JourneyUser(
       goals: List.of(_goals),
@@ -679,6 +718,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
       weightKg: _metrics.touched.contains('weight') ? _metrics.weight?.toDouble() : p.weightKg,
       targetWeightKg: _metrics.touched.contains('target') ? _metrics.target?.toDouble() : p.targetWeightKg,
       noTowel: p.noSupports.contains(HomeSupport.towel),
+      focus: focus,
     );
   }
 }

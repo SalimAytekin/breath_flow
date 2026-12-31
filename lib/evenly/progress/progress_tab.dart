@@ -6,9 +6,9 @@ import '../../constants/count_text.dart';
 import '../../features/body/application/body_state.dart';
 import '../../features/body/data/body_content.dart';
 import '../../features/body/domain/body_models.dart' show Goal;
-import '../../features/body/domain/strength.dart' show weeklyMuscleSets;
 import '../../features/body/ui/body_common.dart' show openJourneySession, showWeightSheet;
 import '../../features/body/ui/checkpoint_screen.dart' show dueCheckpointWeek, openCheckpoint;
+import '../../features/body/ui/focus/region_figure.dart';
 import '../../features/body/ui/gains_widgets.dart';
 import '../../features/body/ui/programs_screen.dart';
 import '../access/evenly_access.dart';
@@ -16,10 +16,11 @@ import '../glass/evenly_glass.dart';
 import '../shell/evenly_shell.dart';
 import '../widgets/evenly_widgets.dart';
 import '../widgets/glass_header.dart';
+import '../widgets/word_text.dart';
 import 'history_screen.dart';
 import 'meadow_guide.dart';
 import 'move_progress.dart';
-import 'muscle_grid.dart';
+import 'muscle_map.dart';
 import 'photos/photos_screen.dart';
 import 'progress_growth.dart';
 import 'progress_meadow.dart';
@@ -28,8 +29,8 @@ import 'session_detail.dart';
 import 'weight_card.dart';
 
 /// İlerleme, sırasıyla dört soruya cevap verir: güçleniyor muyum (en çok gelişen
-/// hareket ve hareketler), düzenli miyim (çayır), bütün vücudum çalışıyor mu
-/// (kaslar), kilom nereye gidiyor. Yeni kullanıcı boş panolar yerine filizi, ilk
+/// hareket), bütün vücudum çalışıyor mu (dönen vücut, ardından hareketler), düzenli
+/// miyim (çayır), kilom nereye gidiyor. Yeni kullanıcı boş panolar yerine filizi, ilk
 /// adımı ve neleri takip edeceğini örnekleriyle görür ([ProgressPreview]). Takvim, filtreler, haftalık enerji ve tüm
 /// geçmiş [HistoryScreen]'de. (docs/design/EVENLY_GLASS.md)
 class ProgressTab extends StatelessWidget {
@@ -73,9 +74,16 @@ class ProgressTab extends StatelessWidget {
     List<Widget> body() {
       final hero = HeroGain.pick(book.moves, now);
       final rows = book.moves.where((m) => m != hero?.$1 && m.isCurrent(now)).take(moveCount).toList();
-      final streak = progress.weeksStreak(profile.daysPerWeek, now), muscles = weeklyMuscleSets(progress.exerciseLog, content.exercises, now);
+      final streak = progress.weeksStreak(profile.daysPerWeek, now), muscles = book.muscleSets(now);
       final milestones = milestonesOf(context), better = ProgressTests.better(progress.checkpoints);
       final total = '${progress.bodySessions} ${countText('ev.progress.sessions', progress.bodySessions)} · ${progress.bodyMinutes} ${'ev.progress.minutes'.tr()}';
+      // Dönen vücut en çok gelişen hareketin hemen altındadır; liste hâli eski yerinde kalır.
+      final map = [
+        if (muscles.sets.isNotEmpty) ...[
+          GlassSection('ev.progress.muscles'.tr(), subtitle: muscles.weeks == 0 ? 'ev.progress.musclesFirst'.tr() : RegionFigure.fits(context) ? countText('ev.progress.mapSub', muscles.weeks) : countText('ev.progress.musclesSub', muscles.weeks)),
+          MuscleMap(book: book, sets: muscles),
+        ],
+      ];
       return [
         // Kişi başlığın arkasındadır: önce o, sonra başlık çizilir.
         Column(
@@ -89,6 +97,7 @@ class ProgressTab extends StatelessWidget {
             header,
           ],
         ),
+        if (RegionFigure.fits(context)) ...map,
         if (rows.isNotEmpty || book.moves.length > 1) ...[
           GlassSection('ev.progress.moves'.tr()),
           page(
@@ -107,10 +116,7 @@ class ProgressTab extends StatelessWidget {
           page(Text(total, style: GlassType.soft), top: 6),
         const SizedBox(height: 6),
         MeadowExplorer(progress: progress, goal: profile.daysPerWeek, now: now),
-        if (muscles != null) ...[
-          GlassSection('ev.progress.muscles'.tr(), subtitle: countText('ev.progress.musclesSub', muscles.weeks)),
-          page(MuscleOverview(sets: muscles.sets)),
-        ],
+        if (!RegionFigure.fits(context)) ...map,
         if (weightRelevant(profile)) ...[
           GlassSection(
             'ev.energy.sheetTitle'.tr(),
@@ -160,7 +166,13 @@ class ProgressTab extends StatelessWidget {
                       if (progress.mindSessions > 0) ...[GlassSection('ev.progress.breathTitle'.tr()), page(ProgressTotals(progress: progress))],
                       ...recent(),
                       GlassSection('ev.progress.peekTitle'.tr(), subtitle: 'ev.progress.peekSub'.tr()),
-                      page(const ProgressPreview()),
+                      if (RegionFigure.fits(context)) ...[
+                        page(WordText('ev.progress.peekMuscles'.tr(), style: GlassType.cardTitle)),
+                        page(Text('ev.progress.mapFirst'.tr(), style: GlassType.soft), top: 4),
+                        MuscleMap(book: book, sets: (sets: const {}, weeks: 0)),
+                        const SizedBox(height: 24),
+                      ],
+                      page(ProgressPreview(muscles: !RegionFigure.fits(context))),
                     ],
               ),
             ),

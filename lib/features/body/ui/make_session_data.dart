@@ -238,7 +238,7 @@ String gearSummary(MakeRequest q) {
 }
 
 /// Hareketin istediği alet ve destek: "Çift dambıl", "Sandalye". Duvar her evdedir, yazılmaz.
-List<String> needsOf(Exercise e, MakeRequest q) {
+List<String> needsOf(Exercise e, MakeRequest q, String lang) {
   final support = SupportRules.supportOf(e);
   final leanOnChair = support == HomeSupport.lean && !q.supports.contains(HomeSupport.lean);
   return [
@@ -247,11 +247,15 @@ List<String> needsOf(Exercise e, MakeRequest q) {
         g == Equipment.dumbbell ? (e.dumbbells == 2 ? 'ev.load.kindPair' : 'ev.load.kindOne').tr() : g.label,
     if (support != null) leanOnChair ? Equipment.chair.label : support.label,
     if (SupportRules.needsSeat(e) && !e.equipment.contains(Equipment.chair)) Equipment.chair.label,
+    if (homeLoadMoves.contains(e.id)) e.requires.of(lang),
   ];
 }
 
 /// Seansın bütün ihtiyacı, tekrarsız.
-List<String> needsOfSession(BuiltSession s, MakeRequest q) => {for (final i in s.items) ...needsOf(i.exercise, q)}.toList();
+List<String> needsOfSession(BuiltSession s, MakeRequest q, String lang) => {for (final i in s.items) ...needsOf(i.exercise, q, lang)}.toList();
+
+/// Seansın evdeki eşyadan istedikleri (sırt çantası, su şişesi), tekrarsız.
+List<String> homeLoadsOf(BuiltSession s, String lang) => {for (final i in s.items) if (homeLoadMoves.contains(i.exercise.id)) i.exercise.requires.of(lang)}.toList();
 
 /// "Bugün", "Dün" ya da "26 Aralık".
 String dayLabel(BuildContext context, DateTime d) => switch (daysBetween(d, DateTime.now())) {

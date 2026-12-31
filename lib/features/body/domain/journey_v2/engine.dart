@@ -12,6 +12,7 @@ import '../coach_messages.dart';
 import '../journey.dart';
 import '../journey_session_builder.dart';
 import '../session_builder.dart';
+import 'focus.dart';
 import 'performance.dart';
 import 'readiness.dart';
 
@@ -36,6 +37,9 @@ class JourneyUser {
   /// Bkz. [BuildContextData.noTowel].
   final bool noTowel;
 
+  /// Kişinin özellikle geliştirmek istediği bölgeler (K-63); boşsa plan dengelidir.
+  final List<FocusRegion> focus;
+
   const JourneyUser({
     required this.goals,
     required this.experience,
@@ -48,6 +52,7 @@ class JourneyUser {
     this.weightKg,
     this.targetWeightKg,
     this.noTowel = false,
+    this.focus = const [],
   });
 
   Goal get primary => goals.isEmpty ? Goal.posture : goals.first;

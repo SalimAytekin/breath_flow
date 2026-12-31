@@ -80,7 +80,23 @@ bool helpsRegion(Exercise e, BodyRegion r) => r == BodyRegion.shoulders ? rearDe
 
 /// Direnci havludan gelen hareketler: vücut ağırlığı seçimine girmez, havluya izin ister.
 /// (Yüzüstü dirsek çekişte havlu yalnız alın desteğidir.)
-const towelMoves = {'seated_towel_row', 'towel_pull_apart'};
+const towelMoves = {'seated_towel_row', 'towel_pull_apart', 'towel_biceps_curl'};
+
+/// Ağırlığı evdeki eşyadan gelen hareketler (sırt çantası, su şişesi): alet sayılmaz ama
+/// "vücut ağırlığı" seçimine de girmez.
+const homeLoadMoves = {'backpack_curl', 'bottle_lateral_raise', 'backpack_press'};
+
+/// Aleti olmayan için yazılan hareketler (havlu, sırt çantası, şişe, sandalye) ve yerini tuttukları aletler.
+const _standInFor = <String, Set<Equipment>>{
+  'towel_biceps_curl': {Equipment.dumbbell, Equipment.barbell, Equipment.band},
+  'backpack_curl': {Equipment.dumbbell, Equipment.barbell, Equipment.band},
+  'bottle_lateral_raise': {Equipment.dumbbell},
+  'backpack_press': {Equipment.dumbbell},
+  'chair_pike_push_up': {Equipment.dumbbell},
+};
+
+/// Asıl aleti evinde olan kişiye bunlar kendiliğinden verilmez; isterse kendisi ekler.
+bool hasRealTool(Exercise e, Set<Equipment> gear) => _standInFor[e.id]?.any(gear.contains) ?? false;
 
 /// Aramada bölgesi: arka omuz Omuz'da, bel Sırt'ta ve gövdede de bulunur. Yalnız arama içindir;
 /// haftalık kas hesabına ve kurulan seansa girmez.
@@ -111,6 +127,7 @@ abstract final class SupportRules {
     'seated_towel_row': HomeSupport.towel,
     'prone_elbow_row': HomeSupport.towel,
     'short_arc_quad': HomeSupport.towel,
+    'towel_biceps_curl': HomeSupport.towel,
     'dumbbell_row': HomeSupport.lean,
     'band_row': HomeSupport.anchor,
     'pallof_press': HomeSupport.anchor,
@@ -122,9 +139,9 @@ abstract final class SupportRules {
   /// Evde bulunması beklenmeyen parça ister (bar pedi, büyük plaka): kendiliğinden seçilmez.
   static const _rare = {'barbell_glute_bridge'};
 
-  /// Her evde olan (duvar, kapı kasası, hafif bir nesne) ya da alet listesindeki sandalyenin
+  /// Her evde olan (duvar, kapı kasası, hafif bir nesne, sırt çantası, su şişesi) ya da alet listesindeki sandalyenin
   /// ayrıntısı: seçimi kısıtlamaz, hareketin yanında yazılır.
-  static const common = {'hip_circles', 'dumbbell_calf_raise', 'standing_bird_dog', 'doorway_chest_stretch', 'pick_up_hinge', 'thoracic_extension_chair'};
+  static const common = {'hip_circles', 'dumbbell_calf_raise', 'standing_bird_dog', 'doorway_chest_stretch', 'pick_up_hinge', 'thoracic_extension_chair', ...homeLoadMoves};
 
   static HomeSupport? supportOf(Exercise e) => _needs[e.id];
   static bool needsSeat(Exercise e) => _seat.contains(e.id);

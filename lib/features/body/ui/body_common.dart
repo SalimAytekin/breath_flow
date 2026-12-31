@@ -11,6 +11,7 @@ import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/ev_sheet.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../evenly/account/guest_mode.dart';
+import '../../../evenly/access/body_v2_access.dart' show FocusAccess;
 import '../../../evenly/access/evenly_access.dart';
 import '../../../evenly/access/free_tier.dart';
 import '../application/body_state.dart';
@@ -24,6 +25,7 @@ import '../domain/energy.dart';
 import '../domain/journey.dart';
 import '../domain/journey_session_builder.dart';
 import '../domain/journey_v2/engine.dart';
+import '../domain/journey_v2/focus.dart' show asksFocus;
 import '../domain/journey_v2/readiness.dart';
 import '../domain/journey_v2/v2_engine.dart';
 import '../domain/session_builder.dart';
@@ -110,6 +112,7 @@ JourneyUser journeyUserOf(BodyProfile p) => JourneyUser(
       weightKg: p.weightKg,
       targetWeightKg: p.targetWeightKg,
       noTowel: p.noSupports.contains(HomeSupport.towel),
+      focus: FocusAccess.on && asksFocus(p.goals) ? p.focus : const [],
     );
 
 final _v2Engines = Expando<(int, V2JourneyEngine)>();

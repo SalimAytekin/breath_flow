@@ -22,7 +22,9 @@ import 'weight_card.dart';
 /// ilk fotoğraf antrenman beklemez; kişi onları bugün başlatabilir, başlattığında
 /// örneğin yerine kendi kaydı gelir.
 class ProgressPreview extends StatelessWidget {
-  const ProgressPreview({super.key});
+  /// Kasların örneği; dönen vücut göründüğünde o anlatır.
+  final bool muscles;
+  const ProgressPreview({super.key, this.muscles = true});
 
   @override
   Widget build(BuildContext context) {
@@ -39,7 +41,7 @@ class ProgressPreview extends StatelessWidget {
           example: _Strength(move: move, loaded: loaded),
         ),
         const SizedBox(height: 12),
-        _Peek(
+        if (muscles) _Peek(
           title: 'ev.progress.peekMuscles'.tr(),
           note: 'ev.progress.peekMusclesNote'.tr(),
           example: const MuscleOverview(
@@ -49,7 +51,7 @@ class ProgressPreview extends StatelessWidget {
             groups: ['chest', 'back', 'quads', 'core'],
           ),
         ),
-        const SizedBox(height: 12),
+        if (muscles) const SizedBox(height: 12),
         if (profile.weightLog.isNotEmpty)
           const WeightCard()
         else if (ProgressTab.weightRelevant(profile))

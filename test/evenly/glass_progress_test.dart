@@ -3,7 +3,8 @@ import 'dart:io';
 import 'package:breathe_flow/evenly/access/evenly_access.dart';
 import 'package:breathe_flow/evenly/glass/evenly_glass.dart';
 import 'package:breathe_flow/evenly/progress/move_progress.dart';
-import 'package:breathe_flow/evenly/progress/muscle_map.dart';
+import 'package:breathe_flow/evenly/access/body_v2_access.dart' show FocusAccess;
+import 'package:breathe_flow/evenly/progress/anatomy_map.dart';
 import 'package:breathe_flow/evenly/progress/muscle_sheet.dart';
 import 'package:breathe_flow/evenly/progress/session_detail.dart';
 import 'package:breathe_flow/evenly/progress/weight_card.dart';
@@ -17,6 +18,7 @@ import 'package:breathe_flow/evenly/progress/progress_preview.dart';
 import 'package:breathe_flow/evenly/shell/evenly_shell.dart';
 import 'package:breathe_flow/evenly/widgets/ev_trend_chart.dart';
 import 'package:breathe_flow/evenly/widgets/evenly_widgets.dart' show evNumber;
+import 'package:breathe_flow/features/body/ui/focus/region_figure.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/application/session_resume.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart' show Goal;
@@ -282,14 +284,17 @@ void main() {
   testWidgets('yeni kullanıcı neleri takip edeceğini örnekle görür; kilo ve fotoğraf bugün başlar', (t) async {
     photoStore(const []);
     await _pump(t, ProgressCase.fresh, edit: (f) => f.profile.goals = [Goal.loseWeight]);
-    for (final s in ['Neleri takip edeceksin', 'Güçleniyor musun?', 'Her kasın çalışıyor mu?', 'Kilon nereye gidiyor?', 'Farkı görüyor musun?']) {
+    for (final s in ['Burada neler göreceksin?', 'Güçleniyor musun?', 'Hangi bölgelerini çalıştırdın?', 'Kilon nasıl değişiyor?', 'Farkı görüyor musun?']) {
       expect(find.text(s), findsOneWidget, reason: s);
     }
-    // Sayı ya da çizgi gösteren üç örnek işaretlidir; ekran okuyucu örnek sayıyı okumaz.
-    expect(find.text('Örnek'), findsNWidgets(3));
+    // Sayı ya da çizgi gösteren örnekler işaretlidir; ekran okuyucu örnek sayıyı okumaz. Kasların örneği
+    // yerine kişinin kendi vücudu durur (K-65), onda örnek sayı yoktur.
+    expect(find.byType(RegionFigure), findsOneWidget);
+    expect(find.text('Örnek'), findsNWidgets(2));
     final s = t.ensureSemantics();
     await t.pump();
-    expect(find.bySemanticsLabel(RegExp('Göğüs')), findsNothing);
+    expect(find.textContaining('12'), findsWidgets);
+    expect(find.bySemanticsLabel(RegExp('12')), findsNothing);
     s.dispose();
 
     await t.tap(find.text('İlk fotoğrafını çek'));
@@ -305,7 +310,7 @@ void main() {
   testWidgets('kilosunu yazan yeni kullanıcı örnek yerine kendi kaydını görür', (t) async {
     photoStore(const []);
     await _pump(t, ProgressCase.fresh, edit: (f) => f.profile.weightLog.add(WeightEntry(DateTime.now(), 92)));
-    expect(find.text('Kilon nereye gidiyor?'), findsNothing);
+    expect(find.text('Kilon nasıl değişiyor?'), findsNothing);
     expect(find.byType(WeightCard), findsOneWidget);
     expect(find.text('92'), findsOneWidget);
   });
@@ -322,12 +327,14 @@ void main() {
   });
 
   for (final c in [ProgressCase.fresh, ProgressCase.trained]) {
-    testWidgets('kasa dokununca adı, işi ve hareketleri açılır: ${c.name}', (t) async {
+    testWidgets('dönen vücut yokken kasa dokununca adı, işi ve hareketleri açılır: ${c.name}', (t) async {
+      FocusAccess.debugOverride = false;
+      addTearDown(() => FocusAccess.debugOverride = null);
       photoStore(const []);
       await _pump(t, c);
-      await t.ensureVisible(find.byType(MuscleMap));
+      await t.ensureVisible(find.byType(AnatomyMap));
       await t.pump();
-      final map = t.getRect(find.byType(MuscleMap));
+      final map = t.getRect(find.byType(AnatomyMap));
       // Öndeki figürün göğsü: figür 340 × 736, göğüs (205, 175) civarı.
       final k = map.height / 736;
       await t.tapAt(Offset(map.center.dx - 340 * k + 205 * k, map.top + 175 * k));
@@ -342,7 +349,7 @@ void main() {
 
   test('her kas grubunun çizimi, anatomik adı ve hareketi var', () {
     for (final g in volumeGroups) {
-      final (front, back) = MuscleMap.sidesOf(g);
+      final (front, back) = AnatomyMap.sidesOf(g);
       expect(front || back, isTrue, reason: g);
       expect(muscleLatin[g], isNotEmpty, reason: g);
       expect(uxContent.exerciseList.any((e) => setShare(e)[g] == 1), isTrue, reason: g);
@@ -359,7 +366,7 @@ void main() {
     final f = await _pump(t, ProgressCase.regular);
     expect(find.text('hafta üst üste'), findsOneWidget);
     expect(find.text('${f.progress.bodySessions} antrenman · ${f.progress.bodyMinutes} dakika hareket'), findsOneWidget);
-    expect(find.text('3 testte daha iyi'), findsOneWidget);
+    expect(find.text('3 testte geliştin'), findsOneWidget);
     expect(find.textContaining(RegExp(r'^\d+ / 12$')), findsOneWidget);
     // Setleri yazılmadığı için hareket ve kas bölümü boş durmaz, hiç görünmez.
     for (final s in ['Hareketlerin', 'Kasların']) {
@@ -426,7 +433,7 @@ void main() {
     expect(find.text('En çok geliştiğin hareket'), findsNothing);
     expect(find.descendant(of: find.byType(HeroGain), matching: find.text('En iyi setin')), findsOneWidget);
     expect(find.text('ilk kayıt'), findsWidgets);
-    expect(find.text('Kasların'), findsNothing, reason: 'bir haftadan kısa kayıttan haftalık ortalama çıkmaz');
+    expect(find.textContaining('ortalaması', skipOffstage: false), findsNothing, reason: 'bir haftadan kısa kayıttan haftalık ortalama çıkmaz; vücut o güne kadarki setleri gösterir');
   });
 
   testWidgets('hareket sayfası: ağırlık ve tekrar ayrı çizilir, setler ve en iyisi görünür', (t) async {

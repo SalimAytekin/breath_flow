@@ -272,6 +272,22 @@ class SessionLogs {
   List<ExerciseLog> of(DateTime session) => _of[session] ?? const [];
 }
 
+/// Kas gruplarının seti: haftalık ortalama ve kaç haftanın ortalaması; ilk hafta dolmadıysa
+/// [weeks] 0'dır ve sayılar o güne kadarki toplamdır.
+typedef MuscleSets = ({Map<String, double> sets, int weeks});
+
+/// İlerleme'deki vücudun ışığı ve bölge kartının sayısı ([weeklyMuscleSets], ilk haftada toplam).
+MuscleSets muscleSetsOf(Iterable<ExerciseLog> logs, Map<String, Exercise> library, DateTime now) {
+  if (weeklyMuscleSets(logs, library, now) case final w?) return w;
+  final sum = <String, double>{};
+  for (final l in logs) {
+    final e = library[l.exerciseId];
+    if (e == null || l.skipped || now.difference(l.at).inDays >= 7) continue;
+    setShare(e).forEach((g, w) => l.setsDone > 0 ? sum[g] = (sum[g] ?? 0) + w * l.setsDone : null);
+  }
+  return (sets: sum, weeks: 0);
+}
+
 /// Kas gruplarına düşen haftalık ortalama set, son [weeks] haftada (motorun kendi
 /// sayımı: [setShare]). İlk kayıttan bu yana bir hafta dolmadıysa null.
 ({Map<String, double> sets, int weeks})? weeklyMuscleSets(Iterable<ExerciseLog> logs, Map<String, Exercise> library, DateTime now, {int maxWeeks = 4}) {

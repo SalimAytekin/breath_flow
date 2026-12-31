@@ -1518,6 +1518,10 @@
       "firstUseFree": "İlk kullanım ücretsiz",
       "premium": "Premium"
     },
+    "figure": {
+      "front": "Önden gör",
+      "back": "Arkadan gör"
+    },
     "custom": {
       "section": "Seanslarım",
       "create": "Kendi seansını oluştur",
@@ -1603,21 +1607,21 @@
       },
       "modeSub": {
         "region": "Bir, iki ya da üç bölge seç",
-        "full": "Kas seçme, hepsini dengeli çalıştır",
-        "cardio": "Temponu belirle, istersen hiç zıplama",
+        "full": "Bölge seçmeden bütün vücudunu çalıştır",
+        "cardio": "Temponu seç, istersen hiç zıplama",
         "mobility": "Bir bölgeni ya da tüm vücudunu esnet"
       },
       "head": {
-        "region": "Hangi bölgeleri çalışmak istersin?",
+        "region": "Hangi bölgelerini çalıştırmak istersin?",
         "full": "Bugün ne kadar vaktin var?",
         "cardio": "Temponu seç",
         "mobility": "Nereyi esnetmek istersin?"
       },
       "sub": {
         "region": "En çok üç bölge seçebilirsin.",
-        "full": "Bacağını, göğsünü, omzunu ve sırtını birlikte çalıştırırsın. Süre kaldıkça kalça ve karın da eklenir.",
-        "cardio": "Kısa turlarla çalışır, dinlenir ve nabzını yükseltirsin.",
-        "mobility": "Yalnız esner ve eklemlerini hareket ettirirsin, ağırlık kullanmazsın."
+        "full": "Bacağını, göğsünü, omzunu ve sırtını birlikte çalıştırırsın. Süren yeterse kalçanı ve karnını da ekleriz.",
+        "cardio": "Kısa turlar yapar, aralarda dinlenirsin. Nabzın yükselir.",
+        "mobility": "Ağırlık kullanmadan esner, eklemlerini hareket ettirirsin."
       },
       "region": {
         "chest": "Göğüs",
@@ -1656,15 +1660,15 @@
         "calves": "Baldırı çıkar"
       },
       "none": {
-        "tool": "Şu anki seviyen ve ekipmanınla uygun hareket bulunamadı.",
-        "gear": "{} için bu ekipmanla uygun hareket yok.",
-        "level": "{} için bugünkü seviyene uygun hareket yok.",
-        "settings": "{} için tercihlerine ve ağrı bildirimlerine uyan hareket yok."
+        "tool": "Şu anki seviyene ve ekipmanına uygun hareket bulamadık.",
+        "gear": "{} için bu ekipmanla yapabileceğin bir hareket yok.",
+        "level": "{} için şu anki seviyene uygun bir hareket yok.",
+        "settings": "{} için tercihlerine ve bildirdiğin ağrılara uygun bir hareket yok."
       },
       "helps": "Şunlardan biri yeter: {}",
       "tileNone": "Uygun hareket yok",
-      "tilePart": "Doğrudan hareket yok",
-      "idle": "En uzun süredir çalışmadığın bölge · {}",
+      "tilePart": "Yalnız yardımcı hareket var",
+      "idle": "Uzun süredir çalışmadığın bölge",
       "sets": "{} · {} set",
       "sets1": "{} · {} set",
       "today": "Bugün",
@@ -1672,21 +1676,21 @@
       "max": "En çok üç bölge seçebilirsin. Yenisi için önce birini çıkar.",
       "moreTime": "Her bölgeye daha fazla zaman ayırmak için {} seçebilirsin.",
       "pickMinutes": "{} seç",
-      "tooShort": "Bu seçim {} içine sığmıyor.",
-      "sameMove": "Bu ekipmanla her bölgeye ayrı bir hareket düşmüyor.",
+      "tooShort": "Seçtiklerin {} içine sığmıyor.",
+      "sameMove": "Bu ekipmanla her bölge için ayrı bir hareket bulamadık.",
       "half": {
-        "legs": "Bu seçimle uygun bacak hareketi kalmıyor, bu yüzden tüm vücut seansı çıkmıyor.",
-        "upper": "Bu seçimle yalnız bacak hareketleri kalıyor, bu yüzden tüm vücut seansı çıkmıyor."
+        "legs": "Bu seçimlerle uygun bacak hareketi kalmadı, o yüzden tüm vücut seansı hazırlayamıyoruz.",
+        "upper": "Bu seçimlerle yalnız bacak hareketleri kaldı, o yüzden tüm vücut seansı hazırlayamıyoruz."
       },
-      "empty": "Bu seçimle uygun hareket kalmıyor.",
+      "empty": "Bu seçimlerle uygun hareket kalmadı.",
       "missing": {
-        "push": "Göğüs ve omuz için uygun hareket bulunamadı, bu seansta yok.",
-        "pull": "Sırt için uygun hareket bulunamadı, bu seansta yok."
+        "push": "Bu seansta göğüs ve omuz yok, uygun hareket bulamadık.",
+        "pull": "Bu seansta sırt yok, uygun hareket bulamadık."
       },
       "part": {
         "name": {
-          "triceps": "Triceps yardımcı",
-          "biceps": "Biceps yardımcı",
+          "triceps": "Triceps (yardımcı)",
+          "biceps": "Biceps (yardımcı)",
           "hamstrings": "Kalçadan eğilme pratiği",
           "shoulders": "Üst sırt ve arka omuz"
         },
@@ -1705,8 +1709,8 @@
           "pushUp": "Şınavla devam et"
         },
         "note": {
-          "triceps": "Triceps bu seansta yardımcı çalışır: {}. Doğrudan triceps seti yok.",
-          "biceps": "Biceps bu seansta çekişe yardımcı olarak çalışır: {}. Doğrudan biceps seti yok.",
+          "triceps": "Triceps bu seansta yalnız yardımcı olarak çalışır: {}.",
+          "biceps": "Biceps bu seansta yalnız yardımcı olarak çalışır: {}.",
           "hamstrings": "{}: kalçadan eğilme pratiği. Arka bacak kasını geliştirme çalışması sayılmaz.",
           "shoulders": "Üst sırt ve arka omuz çalışması: {}. Ön ve yan omuz bu seansta yok."
         },
@@ -1726,20 +1730,20 @@
         "custom": "Özel"
       },
       "useSub": {
-        "auto": "Elindeki aletler ve vücut ağırlığı birlikte kullanılır.",
-        "dumbbell": "Ana hareketlerin hepsi dambılla yapılır. Isınma ve soğuma serbesttir.",
-        "barbell": "Ana hareketlerin hepsi halterle yapılır. Isınma ve soğuma serbesttir.",
-        "band": "Ana hareketlerin hepsi bantla yapılır. Isınma ve soğuma serbesttir.",
-        "bodyweight": "Ağırlık, bant ya da havluyla direnç yok.",
-        "custom": "Yalnız işaretlediklerin kullanılır. Hepsinin kullanılması gerekmez."
+        "auto": "Elindeki aletleri ve vücut ağırlığını birlikte kullanırsın.",
+        "dumbbell": "Bütün ana hareketleri dambılla yaparsın. Isınma ve soğuma farklı olabilir.",
+        "barbell": "Bütün ana hareketleri halterle yaparsın. Isınma ve soğuma farklı olabilir.",
+        "band": "Bütün ana hareketleri bantla yaparsın. Isınma ve soğuma farklı olabilir.",
+        "bodyweight": "Direnç için ağırlık, bant ya da havlu kullanmazsın.",
+        "custom": "Yalnız işaretlediklerini kullanırız. Hepsi seansta olmayabilir."
       },
       "useAuto": "Otomatik seç",
-      "usable": "Bugün hangileri kullanılabilir?",
+      "usable": "Bugün hangilerini kullanabilirsin?",
       "seat": "Oturmak ya da tutunmak için",
-      "towelWork": "Havluyla direnç",
+      "towelWork": "Havluyla çalışma",
       "howMany": "Kaç dambıl kullanacaksın?",
       "have": "Evinde bunlar var mı?",
-      "haveSub": "Bazı hareketler bunlara ihtiyaç duyar. Cevabını hatırlarız.",
+      "haveSub": "Bazı hareketler için bunlar gerekiyor. Cevabını hatırlarız.",
       "apply": "Tamam",
       "support": {
         "towel": "Havlu",
@@ -1755,7 +1759,7 @@
       },
       "interval": "{} sn çalış, {} sn dinlen",
       "noJump": "Zıplamasız",
-      "noJumpSub": "Zıplayan hareketler çıkar. Hareket değiştirirken de önerilmez.",
+      "noJumpSub": "Zıplamalı hareketleri çıkarırız, hareket değiştirirken de önermeyiz.",
       "noJumpAlways": "Profilinde zıplama istemediğini seçtin.",
       "area": {
         "whole": "Tüm vücut",
@@ -1767,18 +1771,18 @@
       "needs": "Gerekenler: {}",
       "rest": "{} sn dinlenme",
       "note": {
-        "short": "Seçtiğin süre {}, ama uygun hareketler daha kısa bir seansa yetiyor. Aynı hareketleri tekrarlayarak uzatmadık.",
-        "enough": "Seçtiğin süre {}, ama bir seans için yeterli set zaten var. Bu yüzden daha kısa.",
-        "rearDelts": "Arka omuz odaklı: bu seçimle ön ve yan omuz için uygun hareket yok.",
-        "week": "Seçtiğin süre {}, ama bu bölgeyi son 7 günde yeterince çalıştın. Bu yüzden daha kısa.",
-        "sideDelts": "Yan omuz odaklı: bu seçimle ön omuz için uygun hareket yok.",
-        "carry": "Karın, ağırlık taşırken gövdeyi dik tutarak çalışır."
+        "short": "{} seçtin ama uygun hareketler daha kısa bir seansa yetti. Aynı hareketleri tekrarlatıp uzatmadık.",
+        "enough": "{} seçtin ama bu seans için yeterli sete daha kısa sürede ulaşıyorsun.",
+        "rearDelts": "Bu seans arka omzunu çalıştırır. Ön ve yan omuz için uygun hareket bulamadık.",
+        "week": "{} seçtin ama bu bölgeyi son 7 günde yeterince çalıştırdın. Seansı bu yüzden kısa tuttuk.",
+        "sideDelts": "Bu seans yan omzunu çalıştırır. Ön omuz için uygun hareket bulamadık.",
+        "carry": "Ağırlık taşırken gövdeni dik tutmak karnını çalıştırır."
       },
       "save": "Seanslarıma kaydet",
       "saved": "Seanslarıma kaydedildi",
       "blank": "Boş seans oluştur",
       "full": "En fazla {} seans kaydedebilirsin. Önce birini sil.",
-      "restOwn": "Her hareketin kendi dinlenmesi var. Birini seçersen ana hareketlerin hepsi aynı olur.",
+      "restOwn": "Her hareketin dinlenme süresi farklıdır. Buradan seçersen bütün ana hareketlerde aynı olur.",
       "programs": "Hedefine göre program seç",
       "own": "Devam eden programların",
       "favorites": "Favorilerim",
@@ -1791,7 +1795,7 @@
       },
       "single": {
         "line": "{} · {} set · yaklaşık {} dk",
-        "why": "Seçtiğin ekipmanla bir hareket uygun."
+        "why": "Seçtiğin ekipmanla yalnız bir hareket uygun."
       }
     },
     "ex": {
@@ -2022,6 +2026,7 @@
       "aboutTitle": "Seni tanıyalım",
       "aboutSub": "Harcadığın enerjiyi sana göre hesaplamak için.",
       "sex": "Cinsiyet",
+      "sexWhy": "Ekrandaki vücudu ve kalori hesabını buna göre ayarlarız. İstersen boş bırak.",
       "age": "Yaş",
       "ageUnit": "yaş",
       "height": "Boy",
@@ -2125,14 +2130,14 @@
       "baseline": "Başlangıç testini yap",
       "heroBest": "En çok geliştiğin hareket",
       "heroStart": "En iyi setin",
-      "heroBeat": "Bir sonraki sefer bunu geç.",
+      "heroBeat": "Bir dahaki sefere bunu geçmeyi dene.",
       "inWeeks": "{} haftada",
       "inWeeks1": "{} haftada",
       "withKg": "{} ile",
       "fromTo": "{}: {} ile başladın, şimdi {}",
       "moves": "Hareketlerin",
       "allMoves": "Bütün hareketlerin",
-      "movesNote": "Başladığın günkü en iyi setin, son üç antrenmandakiyle karşılaştırılır.",
+      "movesNote": "İlk günkü en iyi setini son üç antrenmanındakiyle karşılaştırıyoruz.",
       "movesNow": "Son üç haftada",
       "movesOld": "Daha önce",
       "filterAll": "Hepsi",
@@ -2143,55 +2148,70 @@
       "statSince": "ilk günden beri",
       "chartKg": "Ağırlık",
       "chartReps": "Tekrar",
-      "chartOne": "Gidişin ikinci antrenmandan sonra burada çizilir.",
-      "perDumbbell": "Kilolar tek dambıl içindir.",
+      "chartOne": "Grafiğin ikinci antrenmanından sonra burada görünür.",
+      "perDumbbell": "Yazan kilo, tek bir dambılın kilosu.",
       "ladder": "Kolaydan zora",
       "ladderHere": "Buradasın",
       "ladderEasier": "Daha kolay",
       "ladderHarder": "Daha zor",
       "ladderBest": "En iyi: {}",
       "sets": "Setlerin",
-      "setsNote": "Renkli olan, o güne kadarki en iyi setin.",
+      "setsNote": "Turuncu olan, o güne kadarki en iyi setin.",
       "showOlder": "Daha eskileri göster",
       "muscles": "Kasların",
-      "musclesSub": "Haftada kaç set çalıştılar. Son {} haftanın ortalaması.",
-      "musclesSub1": "Son {} haftada kaç set çalıştılar.",
+      "musclesSub": "Her kas için haftada ortalama kaç set yaptığın. Son {} haftaya göre.",
+      "musclesSub1": "Her kas için son {} haftada kaç set yaptığın.",
+      "musclesFirst": "İlk haftanda çalıştırdığın bölgeler.",
+      "mapHint": "Bir bölgeye dokun, yaptığın setleri gör.",
+      "mapSub": "Parlak bölgeler, son {} haftada en çok çalıştırdıkların.",
+      "mapSub1": "Parlak bölgeler, son {} haftada en çok çalıştırdıkların.",
+      "mapFirst": "İlk antrenmanından sonra çalıştırdığın bölgeler burada parlar. Dokununca setlerini görürsün.",
+      "setsSoFar": "ilk haftanda",
+      "setsPerWeek": "haftada",
+      "regionNone": "Bu bölgeyi henüz çalıştırmadın.",
+      "regionLast": "Son antrenman: {}",
+      "regionLastShort": "son antrenman",
+      "regionRecent": "Son setlerin",
+      "regionHelped": "bu bölge yardımcı oldu",
+      "regionAll": "Tüm geçmişi gör",
+      "regionPast": "Antrenman geçmişin",
+      "trainRegion": "Bu bölgeyi çalıştır",
       "weightRate": "{} kg / hafta",
       "weightToGo": "hedefe {} kg",
       "weightReached": "Hedefine ulaştın",
       "weightGoal": "Hedef {} kg",
-      "weightNote": "Tartı günden güne oynar. Çizgi asıl gidişi gösterir.",
-      "weightMore": "Haftada bir iki kez tartıl, gidişin burada çizilir.",
+      "weightNote": "Kilon günden güne biraz değişebilir. Çizgi genel gidişi gösterir.",
+      "weightMore": "Haftada bir iki kez tartıl, değişimini burada gör.",
       "records": "{} rekor",
       "records1": "{} rekor",
       "sessionRecords": "{} harekette en iyi setini yaptın.",
       "sessionRecords1": "{} harekette en iyi setini yaptın.",
       "testsDue": "Zamanı geldi",
-      "testsBetter": "{} testte daha iyi",
-      "testsBetter1": "{} testte daha iyi",
+      "testsBetter": "{} testte geliştin",
+      "testsBetter1": "{} testte geliştin",
       "muscle": {
         "chest": "Göğüs",
         "back": "Sırt",
         "shoulders": "Omuz",
-        "biceps": "Pazı",
-        "triceps": "Arka kol",
+        "biceps": "Biceps",
+        "triceps": "Triceps",
         "quads": "Ön bacak",
         "hamstrings": "Arka bacak",
         "glutes": "Kalça",
         "calves": "Baldır",
         "core": "Karın"
       },
-      "peekTitle": "Neleri takip edeceksin",
-      "peekSub": "Buradaki sayılar örnek. Seninkiler ilk antrenmanınla başlar.",
+      "peekTitle": "Burada neler göreceksin?",
+      "peekSub": "Aşağıdaki sayılar örnek. Kendi sayıların ilk antrenmanından sonra gelir.",
       "peekTag": "Örnek",
       "peekStrength": "Güçleniyor musun?",
-      "peekStrengthNote": "Her hareketin ilk günden bugüne gidişi.",
-      "peekMuscles": "Her kasın çalışıyor mu?",
-      "peekMusclesNote": "Her birinin haftada kaç set çalıştığı.",
-      "peekWeight": "Kilon nereye gidiyor?",
-      "peekWeightNote": "Bugünkü kilonu yaz, gidişini buradan izle.",
+      "peekStrengthNote": "Her harekette ilk günden bugüne ne kadar ilerlediğin.",
+      "peekMuscles": "Hangi bölgelerini çalıştırdın?",
+      "peekMusclesNote": "Her bölge için haftada kaç set yaptığın.",
+      "peekWeight": "Kilon nasıl değişiyor?",
+      "peekWeightNote": "Bugünkü kilonu yaz, değişimini buradan takip et.",
       "peekPhoto": "Farkı görüyor musun?",
-      "peekPhotoNote": "En değerli fotoğraf, başlamadan önce çektiğindir.",
+      "peekPhotoNote": "Bugün bir fotoğraf çek, ileride kendinle karşılaştır.",
       "peekFrom": "İlk gün",
       "peekTo": "8. hafta"
     },
@@ -3492,6 +3512,37 @@
       "least": "En hafifi {}",
       "bar": "Boş barın kaç kilo?",
       "barSub": "İlk seti boş barla yaparsın."
+    },
+    "focus": {
+      "title": "Özellikle odaklanmak istediğin bölgeyi seç",
+      "sub": "En fazla 3 bölge seçebilirsin.",
+      "picked": "{} / 3 bölge seçildi",
+      "full": "3 bölge seçtin. Başkasını seçmek için önce birini çıkar.",
+      "balanced": "Dengeli çalışmak istiyorum",
+      "turn": "Döndürmek için kaydır",
+      "sets": "{} set",
+      "note": "Antrenman süren değişmez, diğer kaslarını da çalıştırırsın.",
+      "noGain": "Elindeki ekipmanla bu bölgeye daha fazla set ekleyemiyoruz.",
+      "planTitle": "Odağın: {}",
+      "planBody": "Haftalık planında buraya daha çok set ayırdık.",
+      "region": {
+        "chest": "Göğüs",
+        "shoulders": "Omuz",
+        "arms": "Kol",
+        "abs": "Karın",
+        "back": "Sırt",
+        "legs": "Bacak",
+        "glutes": "Kalça"
+      },
+      "to": {
+        "chest": "Göğsün için haftada",
+        "shoulders": "Omzun için haftada",
+        "arms": "Kolun için haftada",
+        "abs": "Karnın için haftada",
+        "back": "Sırtın için haftada",
+        "legs": "Bacağın için haftada",
+        "glutes": "Kalçana özel, haftada"
+      }
     },
     "readyMix": {
       "title": "Hazır karışımlar",

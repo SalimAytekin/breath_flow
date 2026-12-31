@@ -37,6 +37,7 @@ import '../progress/history_screen.dart';
 import '../progress/move_progress.dart';
 import '../progress/photos/photo_capture_screen.dart';
 import '../progress/photos/photos_screen.dart';
+import '../progress/muscle_map.dart';
 import '../progress/progress_growth.dart';
 import '../progress/session_detail.dart';
 import '../progress/weight_card.dart';
@@ -85,6 +86,7 @@ class ScreenTracker extends NavigatorObserver {
     SafetyScreen: 'safety',
     SessionPlayerScreen: 'workout',
     SessionPreviewScreen: 'workout_preview',
+    RegionScreen: 'region_progress',
     SessionScreen: 'workout_detail',
     SessionSummaryScreen: 'workout_result',
     SleepCenterScreen: 'sleep_center',
