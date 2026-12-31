@@ -161,7 +161,7 @@
  },
  "assets/images/sounds/night_crickets.jpg": {
   "kind": "sound",
-  "prompt": "A summer meadow at night, tall grass in front, a few small warm fireflies, dark tree line, thin crescent moon in a deep blue-green sky."
+  "prompt": "A summer meadow at night, clearly readable moonlit exposure: tall grass blades in front with about twenty glowing warm yellow-green fireflies floating among and above them, soft dark tree line, thin crescent moon and a few stars in a deep blue-green sky."
  },
  "assets/images/sounds/light_rain.jpg": {
   "kind": "sound",
@@ -181,7 +181,7 @@
  },
  "assets/images/sounds/campfire.jpg": {
   "kind": "sound",
-  "prompt": "A small campfire with calm flames and glowing embers in a ring of stones, a dark forest behind, a few sparks rising."
+  "prompt": "Close view of a campfire filling the middle half of the picture: lively warm flames over crossed logs, glowing embers, a ring of stones, sparks rising into the dark green forest behind. The fire is the clear bright subject."
  },
  "assets/images/sounds/rainy_car_ride.jpg": {
   "kind": "sound",
@@ -189,11 +189,11 @@
  },
  "assets/images/sounds/bus_ride.jpg": {
   "kind": "sound",
-  "prompt": "Empty window seat of a city bus in the evening, rain drops running sideways on the large window, blurred warm street lights and trees passing outside."
+  "prompt": "Sitting inside a bus in the evening and looking out: the large side window fills almost the whole picture, rain drops running diagonally across the glass, warm street lights and trees outside stretched by speed blur. Only the dark window frame and a thin part of a green seat edge are visible at the bottom."
  },
  "assets/images/sounds/train.jpg": {
   "kind": "sound",
-  "prompt": "Empty seat by the window of a train at dusk, a small warm reading lamp, green hills passing outside with slight motion blur, a few rain drops on the glass."
+  "prompt": "Sitting inside a train at dusk and looking out: the wide window fills most of the picture, green hills and a few warm house lights passing with horizontal speed blur, a few rain drops on the glass. A small warm reading lamp at the edge and a narrow wooden window sill with a cup of tea at the bottom. No armchair."
  },
  "assets/images/sounds/cafe.jpg": {
   "kind": "sound",
@@ -213,7 +213,7 @@
  },
  "assets/images/sounds/meditation_bell.jpg": {
   "kind": "sound",
-  "prompt": "One small plain brass hand bell with a wooden handle standing on a dark wooden table, a folded cream cloth beside it, green leaves blurred behind, soft warm light."
+  "prompt": "One small brass bell hanging from a simple low wooden stand, a slim wooden striker lying in front of it on a dark wooden table, two smooth stones beside it, green leaves blurred behind, soft warm light. Zen and quiet, not a hand bell, not a school bell."
  },
  "assets/images/sounds/tibetan_bowls.jpg": {
   "kind": "sound",
