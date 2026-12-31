@@ -1,0 +1,226 @@
+{
+ "assets/evenly/programs/active_start.webp": {
+  "kind": "program",
+  "prompt": "Person: woman about 30, fit, dark blonde hair in a ponytail, deep teal fitted training top that covers the waist, black full-length leggings, trainers\nMovement: marching in place with energy at the start of a workout: standing tall, front knee lifted to hip height, opposite arm driving forward, elbows bent, supporting foot flat on the floor. Determined look ahead, light smile.\nPlace and light: living room with a deep sage-green wall, wooden floor, a rolled mat and one leafy plant; low warm morning sun making leaf shadows on the wall"
+ },
+ "assets/evenly/programs/quiet_cardio.webp": {
+  "kind": "program",
+  "prompt": "Person: man about 32, fit, short black hair, light beard, dark olive fitted t-shirt, black training shorts, barefoot\nMovement: shadow boxing without any jump: a normal compact boxing stance with one foot half a step in front of the other, feet only hip-width apart, both feet on the floor, knees soft, one arm extended in a straight punch at shoulder height, the other fist guarding the chin. Focused face.\nPlace and light: apartment living room in the evening, dark green wall, wooden floor with a rug, warm floor lamp behind him, a window with soft blurred city lights"
+ },
+ "assets/evenly/programs/strength_start.webp": {
+  "kind": "program",
+  "prompt": "Person: woman about 28, fit, black hair in a low bun, sage green fitted tank top that covers the waist, charcoal full-length leggings, trainers\nMovement: bodyweight squat seen from a front three-quarter angle: feet shoulder-width apart and flat, thighs almost parallel to the floor, knees in line with the toes, chest up, straight back, both arms extended forward at shoulder height. Focused face.\nPlace and light: old brick loft with warm brown brick wall, dark wooden floor, a wooden plyo box and a pair of dumbbells behind her; low sunlight from a side window outside the frame"
+ },
+ "assets/evenly/programs/dumbbell_strength.webp": {
+  "kind": "program",
+  "prompt": "Person: man about 34, fit and strong natural build, short dark brown hair, short beard, dark sage fitted t-shirt, black training shorts, trainers\nMovement: one-arm dumbbell row: one hand and the knee of the same side supported on a flat bench, back flat and parallel to the bench, neck in line with the spine, the other hand holding one hexagonal dumbbell pulled up beside the ribs with the elbow pointing to the ceiling. Focused face looking down and forward.\nPlace and light: home garage gym with a concrete wall, a rack with dumbbells and a few plants at the open door; warm late-afternoon light from the door, deep green shadows"
+ },
+ "assets/evenly/programs/upper_posture.webp": {
+  "kind": "program",
+  "prompt": "Person: woman about 33, fit, curly dark brown hair tied back, rust-brown fitted tank top that covers the waist, dark green full-length leggings\nMovement: band pull-apart seen from the front: standing tall, both arms straight out to the sides at shoulder height, ONE light resistance band held in both hands and stretched in a straight horizontal line across the chest, shoulders low away from the ears, chest open.\nPlace and light: bright but warm wooden terrace room with dark timber wall and many green plants, soft golden side light"
+ },
+ "assets/evenly/programs/back_scapula.webp": {
+  "kind": "program",
+  "prompt": "Person: man about 30, fit, short dark hair, charcoal sleeveless training top, black shorts\nMovement: seen from behind, upper body: Y-T-W exercise in the W position: both arms raised to the sides, upper arms slightly below shoulder height, elbows bent about 90 degrees, forearms pointing up, open hands, shoulder blades gently drawn down and together. Upper-back muscles naturally visible, not exaggerated.\nPlace and light: home studio with a dark walnut wood-panel wall and one large plant; warm low side light that shapes the back"
+ },
+ "assets/evenly/programs/hip_opener.webp": {
+  "kind": "program",
+  "prompt": "Person: woman about 32, fit and slim, brown hair in a ponytail, olive long-sleeve training top that covers the waist, dark charcoal full-length leggings, barefoot\nMovement: half-kneeling hip flexor stretch seen exactly from the side: rear knee on a soft mat directly under or slightly behind the hip, front foot flat with the front knee bent 90 degrees above the ankle, trunk upright, pelvis level, both hands resting on the front thigh. The person is medium size in the frame, with clear empty space above the head. Legs stay in one line front to back, NOT spread sideways. Calm face.\nPlace and light: cosy living room in the evening, dark green wall, wooden floor, woven rug, warm lamp behind a plant"
+ },
+ "assets/evenly/programs/conditioning_base.webp": {
+  "kind": "program",
+  "prompt": "Person: man about 38, fit, short dark hair with a little grey at the temples, dark green running t-shirt, black shorts to the knee, trainers\nMovement: step-up at a comfortable pace: one foot fully on a low wooden step, that knee bent about 90 degrees, the body rising tall, the opposite arm swinging forward. Relaxed breathing face, slight smile.\nPlace and light: wooden garden deck with steps, deep green hedge and trees behind, early morning golden sunlight"
+ },
+ "assets/evenly/programs/conditioning_two.webp": {
+  "kind": "program",
+  "prompt": "Person: woman about 29, fit and athletic, long dark braid, black fitted training top that covers the waist, forest green full-length leggings, trainers\nMovement: mountain climber seen from the side: hands on the floor directly under the shoulders, arms straight, body in one line from head to the straight rear heel, the other knee driven forward under the chest. Hips not raised. Powerful, focused face. Slight motion blur only on the moving foot.\nPlace and light: rooftop terrace with dark wooden floor and big green plants, late golden-hour light from behind, muted olive and amber sky, no red or purple"
+ },
+ "assets/evenly/programs/desk_break.webp": {
+  "kind": "program",
+  "prompt": "Person: woman about 31, fit, shoulder-length brown hair, sage green knit top with sleeves, dark trousers\nMovement: sitting upright on an office chair at a desk, turned slightly away from the laptop, both feet on the floor, rolling both shoulders back and down with relaxed arms, chest open, eyes softly closed, relieved expression.\nPlace and light: home office with a dark green wall, walnut desk with a closed laptop, a mug, a notebook and plants; warm late-afternoon window light"
+ },
+ "assets/evenly/programs/neck_shoulder_break.webp": {
+  "kind": "program",
+  "prompt": "Person: man about 33, fit, short curly brown hair, light stubble, cream knit t-shirt\nMovement: chest-up view, front: gentle neck side bend, ear moving towards the shoulder on the same side, head tilted about 30 degrees, no rotation, nose still pointing at the camera, BOTH shoulders level and low, hands not touching the head. Eyes closed, relaxed face.\nPlace and light: kitchen with deep green cabinets and wooden counter, plant and mug blurred behind; soft warm morning light from the side"
+ },
+ "assets/evenly/categories/cardio.webp": {
+  "kind": "category",
+  "ref": "erkek",
+  "prompt": "Movement: running on the spot with high knees, seen from the side: one knee at hip height, opposite arm forward, light on the front of the supporting foot\nPlace and light: park path with deep green trees, warm morning sun"
+ },
+ "assets/evenly/categories/strength.webp": {
+  "kind": "category",
+  "ref": "erkek",
+  "prompt": "Movement: goblet squat seen from a front three-quarter angle: ONE dumbbell held vertically with both hands close to the chest, thighs almost parallel to the floor, feet flat, back straight\nPlace and light: dark concrete and green home gym, warm side light"
+ },
+ "assets/evenly/categories/mobility.webp": {
+  "kind": "category",
+  "ref": "kadin",
+  "prompt": "Movement: standing trunk rotation seen from the front: feet hip-width apart and flat, hips facing the camera, chest turned to one side, arms crossed on the chest\nPlace and light: room with a sage-green wall and wooden floor, soft morning sun"
+ },
+ "assets/evenly/categories/flexibility.webp": {
+  "kind": "category",
+  "ref": "kadin",
+  "prompt": "Movement: standing side bend stretch seen from the front: feet hip-width apart, one arm reaching up and over the head in a long curve, the other hand on the hip, no forward lean\nPlace and light: sunlit room with large plants and a dark wood wall"
+ },
+ "assets/evenly/categories/balance.webp": {
+  "kind": "category",
+  "ref": "kadin",
+  "prompt": "Movement: standing on one leg seen from a front three-quarter angle: supporting leg straight, the other knee lifted to hip height, arms out to the sides at shoulder height, calm face\nPlace and light: quiet garden lawn with a dense dark green hedge, soft golden light"
+ },
+ "assets/evenly/categories/functional.webp": {
+  "kind": "category",
+  "ref": "kadin",
+  "prompt": "Movement: standing up from a sturdy wooden chair seen exactly from the side: hips just lifted from the seat, trunk leaning slightly forward, back straight, feet flat under the knees, arms reaching forward\nPlace and light: dining corner with a dark green wall and a wooden floor, warm window light"
+ },
+ "assets/evenly/goals/buildMuscle.webp": {
+  "kind": "goal",
+  "prompt": "Close view of a man's strong hand and forearm gripping one black hexagonal dumbbell that rests on a dark wooden floor. Deep forest-green wall behind, out of focus. Warm amber low sunlight from the left, long soft shadow. No face."
+ },
+ "assets/evenly/goals/posture.webp": {
+  "kind": "goal",
+  "prompt": "Side view of a fit woman about 30 sitting very tall on a simple wooden stool, ears above shoulders above hips, feet flat, hands on the thighs, sage green tank top that covers the waist and charcoal leggings, brown hair in a bun. She is small to medium in the upper two thirds of the frame. Deep forest-green wall, wooden floor, a soft band of warm sunlight along her back."
+ },
+ "assets/evenly/goals/balance.webp": {
+  "kind": "goal",
+  "prompt": "Close view of the bare lower legs and feet of a person standing on ONE foot on a flat mossy stone beside a calm forest stream, the other foot lifted slightly behind. Warm sun through green leaves, golden reflections on the water. No face."
+ },
+ "assets/evenly/cards/mind_card.webp": {
+  "kind": "wide",
+  "prompt": "Quiet evening for a breathing break: a wooden window seat with a ceramic mug with a little steam and one small candle on the RIGHT, a few rain drops on the window, a deep green garden in dusk light outside. The left half is calm and dark green. Warm amber candle glow. No person, no blue cast."
+ },
+ "assets/evenly/cards/onboarding_hero.webp": {
+  "kind": "tall",
+  "ref": "kadin",
+  "prompt": "The person stands in a home training space, just about to start: she holds a rolled sage exercise mat under one arm, the other hand on her hip, looks past the camera with a confident light smile. Whole body from head to shoes is visible, centred, in the UPPER TWO THIRDS of the picture, with clear space above the head. Deep sage-green wall with leaf shadows from warm morning sun, one plant. The wooden floor continues without any object, edge or blurred block down to the bottom of the picture and gets gradually darker, because text goes there."
+ },
+ "assets/evenly/cards/coach_teaser.webp": {
+  "kind": "wide",
+  "ref": "odadaki",
+  "prompt": "Same person, same green room and same light as in the reference photo. Foreground RIGHT: a black smartphone upright on a small tripod standing on a wooden stool, sharp, its back or its dark blank screen visible, nothing displayed on it. Behind it, on the left-centre and slightly out of focus, the woman does a bodyweight squat facing the phone, whole body visible, feet flat, back straight, arms forward. Warm sun and leaf shadows on the green wall."
+ },
+ "assets/images/exercises/kutu_nefesi.png": {
+  "kind": "breath",
+  "prompt": "Four smooth rounded river stones of equal size lying at the four corners of a perfect square on natural fine grey-beige zen-garden sand in low warm evening light, four straight raked grooves join them into the square, fine parallel raking around it. Deep soft shadows, a green leaf shadow falls over the sand. Seen from directly above."
+ },
+ "assets/images/exercises/basit_sayma_nefesi.png": {
+  "kind": "breath",
+  "prompt": "A single thin green stem with exactly four round dew drops hanging in a row at equal distances, each drop catching warm light. Macro."
+ },
+ "assets/images/exercises/farkindalik_nefesi.png": {
+  "kind": "breath",
+  "prompt": "One drop has just touched a perfectly still dark green pond; three clean concentric rings spread from the centre. Seen slightly from above, warm light on the rings."
+ },
+ "assets/images/exercises/uzunca_nefes_ver.png": {
+  "kind": "breath",
+  "prompt": "A dandelion seed head on the left, its seeds floating away to the right in one long, slow, gentle line. Back-lit by warm low sun."
+ },
+ "assets/images/exercises/diyafram_nefesi.png": {
+  "kind": "breath",
+  "prompt": "Close view of the trunk of a person in a soft sage green shirt lying relaxed on cream linen, one hand resting on the belly below the ribs and the other hand on the upper chest. No face. Warm side light."
+ },
+ "assets/images/exercises/esit_nefes.png": {
+  "kind": "breath",
+  "prompt": "One fern leaf arching over perfectly still water, with its mirror image below it: upper half and lower half are equal and symmetrical around the horizontal waterline in the middle."
+ },
+ "assets/images/exercises/yavaslatici_nefes.png": {
+  "kind": "breath",
+  "prompt": "A single small feather resting on perfectly calm dark green water at dusk, one faint ring around it, last warm light on the feather."
+ },
+ "assets/images/exercises/beden_farkindaligi.png": {
+  "kind": "breath",
+  "prompt": "Seen from directly above: a fit woman about 30 in a sage green top and charcoal leggings lying on her back on a dark green mat, legs straight and slightly apart, arms relaxed beside the body with palms up, eyes closed, whole body visible and centred. Warm wooden floor."
+ },
+ "assets/images/exercises/gevseme_nefesi.png": {
+  "kind": "breath",
+  "prompt": "A relaxed open hand, palm up, fingers softly curled, resting on cream linen; a loose sleeve in sage green; soft evening light."
+ },
+ "assets/images/exercises/canlandirici_diyafram.png": {
+  "kind": "breath",
+  "prompt": "Fresh mint leaves with clear water splashing over them, crisp drops frozen in the air, bright morning light against deep green."
+ },
+ "assets/images/exercises/sabah_nefesi.png": {
+  "kind": "breath",
+  "prompt": "The sun just rising behind a misty green meadow, dew on tall grass in front, soft golden rays."
+ },
+ "assets/images/exercises/gune_baslama_nefesi.png": {
+  "kind": "breath",
+  "prompt": "An open wooden window with a light cream curtain moving gently in the breeze, morning sun coming in, a green tree outside and a small plant on the sill."
+ },
+ "assets/images/sounds/forest.jpg": {
+  "kind": "sound",
+  "prompt": "Inside an old mossy forest, sunbeams falling between tall trunks, ferns on the ground, light mist."
+ },
+ "assets/images/sounds/ocean.jpg": {
+  "kind": "sound",
+  "prompt": "Gentle waves rolling onto an empty sandy beach just after sunset, wet sand reflecting the last warm light, deep teal-green water."
+ },
+ "assets/images/sounds/river.jpg": {
+  "kind": "sound",
+  "prompt": "A clear shallow stream running over rounded mossy stones through a green forest, small cascades, silky water, sun spots."
+ },
+ "assets/images/sounds/night_crickets.jpg": {
+  "kind": "sound",
+  "prompt": "A summer meadow at night, tall grass in front, a few small warm fireflies, dark tree line, thin crescent moon in a deep blue-green sky."
+ },
+ "assets/images/sounds/light_rain.jpg": {
+  "kind": "sound",
+  "prompt": "Light rain on a window: fine drops on the glass, sharp, with a soft blurred green garden and one warm lamp light behind."
+ },
+ "assets/images/sounds/heavy_rain.jpg": {
+  "kind": "sound",
+  "prompt": "Heavy rain at night on an old stone-paved lane, water splashing on the stones, one warm street lamp, dark green trees at the sides."
+ },
+ "assets/images/sounds/rain_on_tent.jpg": {
+  "kind": "sound",
+  "prompt": "A small canvas tent glowing warm from inside, pitched in a dark green forest in the rain, drops running down the canvas, wet leaves around."
+ },
+ "assets/images/sounds/thunder.jpg": {
+  "kind": "sound",
+  "prompt": "One clear lightning bolt over dark forest hills at night, heavy blue-green clouds lit from inside, soft rain in the distance."
+ },
+ "assets/images/sounds/campfire.jpg": {
+  "kind": "sound",
+  "prompt": "A small campfire with calm flames and glowing embers in a ring of stones, a dark forest behind, a few sparks rising."
+ },
+ "assets/images/sounds/rainy_car_ride.jpg": {
+  "kind": "sound",
+  "prompt": "View from the back seat of a car through the rain-covered front window at dusk: blurred warm street lights and dark green trees, dark simple dashboard, no driver visible."
+ },
+ "assets/images/sounds/bus_ride.jpg": {
+  "kind": "sound",
+  "prompt": "Empty window seat of a city bus in the evening, rain drops running sideways on the large window, blurred warm street lights and trees passing outside."
+ },
+ "assets/images/sounds/train.jpg": {
+  "kind": "sound",
+  "prompt": "Empty seat by the window of a train at dusk, a small warm reading lamp, green hills passing outside with slight motion blur, a few rain drops on the glass."
+ },
+ "assets/images/sounds/cafe.jpg": {
+  "kind": "sound",
+  "prompt": "A small quiet cafe with dark green walls: a steaming cup of coffee on a wooden table in front, warm pendant lamps and a few empty tables blurred behind."
+ },
+ "assets/images/sounds/library.jpg": {
+  "kind": "sound",
+  "prompt": "A quiet old library corner: tall dark wood shelves full of books with plain unreadable spines, a green armchair and a warm reading lamp."
+ },
+ "assets/images/sounds/white_noise.jpg": {
+  "kind": "sound",
+  "prompt": "A simple small table fan with softly blurred turning blades on a wooden bedside table in a dim dark green bedroom, a light cream curtain moving in its breeze, warm low light."
+ },
+ "assets/images/sounds/piano.jpg": {
+  "kind": "sound",
+  "prompt": "Close view along the keys of an old upright piano with a dark wood body, warm lamp light on the keys, a green plant blurred behind."
+ },
+ "assets/images/sounds/meditation_bell.jpg": {
+  "kind": "sound",
+  "prompt": "One small plain brass hand bell with a wooden handle standing on a dark wooden table, a folded cream cloth beside it, green leaves blurred behind, soft warm light."
+ },
+ "assets/images/sounds/tibetan_bowls.jpg": {
+  "kind": "sound",
+  "prompt": "Three brass singing bowls of different sizes on a dark woven cloth, a wooden mallet resting on the largest one, candle light, dark green background."
+ },
+ "assets/images/sounds/binaural_focus.jpg": {
+  "kind": "sound",
+  "prompt": "A pair of plain over-ear headphones lying on a tidy walnut desk beside an open blank notebook, a warm desk lamp, a dark green wall and one plant behind."
+ }
+}
