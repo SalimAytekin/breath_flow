@@ -24,7 +24,7 @@ from PIL import Image
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / 'tool/media/cikti/foto'
 JOBS = json.loads((ROOT / 'tool/media/foto_istekleri.json').read_text(encoding='utf-8'))
-PARALLEL = 4
+PARALLEL = 6
 STUDIO_GREY = (132, 128, 128)
 MODEL = 'gpt-6-luna'  # yalnız isteği iletir; az hak harcasın. Görseli her durumda görsel modeli üretir.
 

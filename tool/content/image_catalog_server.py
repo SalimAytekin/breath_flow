@@ -21,6 +21,7 @@ from urllib.parse import unquote, urlsplit
 ROOT = Path(__file__).resolve().parents[2]
 PAGE = ROOT / 'docs/design/gorsel_katalogu.html'
 NOTES = ROOT / 'docs/design/gorsel_notlari.json'
+DONE = ROOT / 'docs/design/gorsel_notlari_biten.json'  # incelenip uygulamaya alınanlar; sayfalarda çıkmaz
 NEW = ROOT / 'tool/media/cikti/foto'
 SCENES = ROOT / 'tool/media/cikti/sahne'
 PORT = 8765
@@ -31,6 +32,11 @@ lock = threading.Lock()
 
 def read():
     return json.loads(NOTES.read_text(encoding='utf-8')) if NOTES.exists() else {}
+
+
+def pending(ids):
+    done = json.loads(DONE.read_text(encoding='utf-8')) if DONE.exists() else {}
+    return [i for i in ids if f'yeni:{i}' not in done]
 
 
 def merge(changes):
@@ -54,7 +60,7 @@ def review():
     ex = json.loads((ROOT / 'assets/content/body/exercises.json').read_text(encoding='utf-8'))
     ex = {e['id']: e for e in (ex['exercises'] if isinstance(ex, dict) else ex)}
     items = []
-    for i in jobs:
+    for i in pending(jobs):
         new = sorted(NEW.glob(f'{i}_[0-9].png'))
         if new:
             old = [f'/assets/evenly/exercises/{i}{s}.webp' for s in ('', '_b', '_c', '_d') if (ROOT / f'assets/evenly/exercises/{i}{s}.webp').exists()]
@@ -67,7 +73,7 @@ def scenes():
     html = PAGE.read_text(encoding='utf-8')
     known = {i['s'][0]['f']: i for s in json.JSONDecoder().raw_decode(html[html.index('const DATA=') + 11:])[0] for i in s['items'] if i['s']}
     items, notes = [], read()
-    for path in json.loads((ROOT / 'tool/media/sahne_istekleri.json').read_text(encoding='utf-8')):
+    for path in pending(json.loads((ROOT / 'tool/media/sahne_istekleri.json').read_text(encoding='utf-8'))):
         new = SCENES / (path.replace('/', '__').rsplit('.', 1)[0] + '.png')
         if new.exists():
             k = known.get(path, {'t': path, 'y': []})
