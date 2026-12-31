@@ -9,7 +9,8 @@
  },
  "assets/evenly/programs/strength_start.webp": {
   "kind": "program",
-  "prompt": "Person: woman about 28, fit, black hair in a low bun, sage green fitted tank top that covers the waist, charcoal full-length leggings, trainers\nMovement: bodyweight squat seen from a front three-quarter angle: feet shoulder-width apart and flat, thighs almost parallel to the floor, knees in line with the toes, chest up, straight back, both arms extended forward at shoulder height. Focused face.\nPlace and light: old brick loft with warm brown brick wall, dark wooden floor, a wooden plyo box and a pair of dumbbells behind her; low sunlight from a side window outside the frame"
+  "real": true,
+  "prompt": "Person: woman about 29, fit, everyday athletic build, dark hair in a slightly messy low ponytail, muted sage t-shirt that covers the hips a little, charcoal leggings with small knee creases, worn grey trainers.\nMovement: bodyweight squat in the middle of a set, seen from a front three-quarter angle: feet shoulder-width and flat, thighs a little above parallel, knees over the toes, back straight, arms reaching forward with relaxed fingers. Mouth closed, calm determined look straight ahead.\nPlace and light: ordinary old loft room with a worn brick wall, scuffed wooden floor, daylight from a large window on the left outside the frame, a rolled mat leaning on the wall. No equipment."
  },
  "assets/evenly/programs/dumbbell_strength.webp": {
   "kind": "program",
@@ -223,5 +224,10 @@
  "assets/images/sounds/binaural_focus.jpg": {
   "kind": "sound",
   "prompt": "A pair of plain over-ear headphones lying on a tidy walnut desk beside an open blank notebook, a warm desk lamp, a dark green wall and one plant behind."
+ },
+ "assets/evenly/programs/upright_easy.webp": {
+  "kind": "program",
+  "real": true,
+  "prompt": "Person: woman about 30, an inspiring role model: strong, fit, confident, very upright posture, dark blonde hair in a neat ponytail, deep green sports top that covers the waist, charcoal leggings.\nMovement: wall angel, seen from the front, from the thighs up: back of the head, upper back and hips lightly touching the wall, both arms out to the sides, elbows bent about 90 degrees at shoulder height, forearms pointing up with the backs of the hands towards the wall, shoulders low, ribs down. Calm confident light smile, eyes to the camera.\nPlace and light: warm sand-coloured plaster wall, a green plant at the right edge, soft natural morning daylight from the left with a gentle leaf shadow."
  }
 }

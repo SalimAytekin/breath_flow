@@ -30,6 +30,12 @@ STYLE = ('Photorealistic editorial photograph of a real place, natural materials
 PEOPLE = ('Exactly one person, fictional, adult, visibly fit with a natural athletic build, focused and motivated; not posing for the camera unless stated. '
           'Sportswear is modest and well fitting. Correct anatomy: two arms, two legs, five fingers on each hand, natural joints. '
           'The movement must be correct enough for a physiotherapist to teach from the picture.')
+# Yapay durmasın istenen insanlı görseller için ('real': true).
+REAL = ('REALISM IS THE MOST IMPORTANT POINT. It must pass as an unretouched frame from a real documentary fitness shoot, full-frame camera, 50 mm, f/4: '
+        'visible skin pores and tiny blemishes, slightly flushed cheeks, a few loose hair strands, ordinary human proportions with a normal waist, small '
+        'asymmetries in the face, real creases and seams in the clothes, slightly worn shoes, scuffs on the floor, plain natural daylight with soft real '
+        'shadows, fine grain. Not glossy, no beauty retouching, no perfect model face, no hourglass figure, no dramatic orange glow, no HDR, no rim light. '
+        'Every object in the background must be simple and physically correct.')
 # tür: (genişlik, yükseklik, kadraj)
 KINDS = {
     'program': (1250, 550, 'Very wide panoramic image, aspect ratio 25:11. The person is on the RIGHT, centred at about 68% of the width, the whole head inside the frame with space above; '
@@ -87,7 +93,7 @@ def scene(exe, path):
     elif ref:
         who = 'The attached photo shows the fictional person, the clothes and the room to use.\n'
     human = f'{PEOPLE}\n' if ref or j['kind'] == 'program' else ''
-    src = ask(exe, f'Use the built-in image generation tool exactly once, then stop. No shell commands.\n{who}{j["prompt"]}\n{human}Format: {frame}\nStyle: {STYLE}', [REFS.get(ref, ROOT / ref)] if ref else [])
+    src = ask(exe, f'Use the built-in image generation tool exactly once, then stop. No shell commands.\n{who}{j["prompt"]}\n{human}Format: {frame}\nStyle: {STYLE}\n{REAL if j.get("real") else ""}', [REFS.get(ref, ROOT / ref)] if ref else [])
     im = Image.open(src).convert('RGB')
     ImageOps.fit(im, (w, h), Image.LANCZOS, centering=(0.5, 0.4)).save(dst)
     return f'{path}: {im.width}x{im.height}, {time.time() - t:.0f} sn'

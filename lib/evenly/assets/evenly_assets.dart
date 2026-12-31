@@ -78,8 +78,8 @@ abstract final class EvenlyAssets {
     'breath_break': 0.54, 'conditioning_base': 0.57, 'conditioning_two': 0.48, 'core_pelvis': 0.5,
     'desk_break': 0.57, 'dumbbell_strength': 0.6, 'evening_unwind': 0.36, 'flexible_mobile': 0.89,
     'hip_opener': 0.5, 'low_back_hips_break': 0.89, 'lower_body': 0.54, 'morning_opener': 0.64,
-    'neck_shoulder_break': 0.68, 'quiet_cardio': 0.6, 'steady_steps': 0.5, 'strength_start': 0.66,
-    'tempo_up': 0.54, 'upper_posture': 0.69, 'upright_easy': 0.57,
+    'neck_shoulder_break': 0.68, 'quiet_cardio': 0.6, 'steady_steps': 0.5, 'strength_start': 0.57,
+    'tempo_up': 0.54, 'upper_posture': 0.69, 'upright_easy': 0.63,
   };
   static AssetSlot goal(String goal) => AssetSlot('goal_$goal', '$root/goals/$goal.webp', aspect: 1);
   static AssetSlot category(String cat) => AssetSlot('category_$cat', '$root/categories/$cat.webp', aspect: 1, focal: Alignment.center);
