@@ -362,24 +362,24 @@ class AssetManager {
   }
 
   // --- Odaklanma ve Konsantrasyon ---
-  static String get kutuNefesi => image('exercises/kutu_nefesi.png');
-  static String get basitSaymaNefesi => image('exercises/basit_sayma_nefesi.png');
-  static String get farkindalikNefesi => image('exercises/farkindalik_nefesi.png');
+  static String get kutuNefesi => image('exercises/kutu_nefesi.webp');
+  static String get basitSaymaNefesi => image('exercises/basit_sayma_nefesi.webp');
+  static String get farkindalikNefesi => image('exercises/farkindalik_nefesi.webp');
 
   // --- Rahatlama ve Huzur ---
-  static String get uzuncaNefesVer => image('exercises/uzunca_nefes_ver.png');
-  static String get diyaframNefesi => image('exercises/diyafram_nefesi.png');
-  static String get esitNefes => image('exercises/esit_nefes.png');
+  static String get uzuncaNefesVer => image('exercises/uzunca_nefes_ver.webp');
+  static String get diyaframNefesi => image('exercises/diyafram_nefesi.webp');
+  static String get esitNefes => image('exercises/esit_nefes.webp');
 
   // --- Huzurlu Uyku ---
-  static String get yavaslaticiNefes => image('exercises/yavaslatici_nefes.png');
-  static String get bedenFarkindaligi => image('exercises/beden_farkindaligi.png');
-  static String get gevsemeNefesi => image('exercises/gevseme_nefesi.png');
+  static String get yavaslaticiNefes => image('exercises/yavaslatici_nefes.webp');
+  static String get bedenFarkindaligi => image('exercises/beden_farkindaligi.webp');
+  static String get gevsemeNefesi => image('exercises/gevseme_nefesi.webp');
 
   // --- Enerji ve Zindelik ---
-  static String get canlandiriciDiyafram => image('exercises/canlandirici_diyafram.png');
-  static String get sabahNefesi => image('exercises/sabah_nefesi.png');
-  static String get guneBaslangic => image('exercises/gune_baslama_nefesi.png');
+  static String get canlandiriciDiyafram => image('exercises/canlandirici_diyafram.webp');
+  static String get sabahNefesi => image('exercises/sabah_nefesi.webp');
+  static String get guneBaslangic => image('exercises/gune_baslama_nefesi.webp');
 
   // ================================
   // SLEEP TRACKING IMAGES

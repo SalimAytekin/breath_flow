@@ -71,7 +71,7 @@ def scenes():
         new = SCENES / (path.replace('/', '__').rsplit('.', 1)[0] + '.png')
         if new.exists():
             k = known.get(path, {'t': path, 'y': []})
-            items.append({'id': path, 't': k['t'], 'steps': [f'Yeri: {y}' for y in k['y']] + ([f'Notun: {notes[path]}'] if path in notes else []), 'old': [f'/{path}'], 'new': [f'/gorseller/{new.name}?{new.stat().st_mtime_ns}'], 'own': True})
+            items.append({'id': path, 't': k['t'], 'steps': [f'Yeri: {y}' for y in k['y']] + ([f'Notun: {notes[path]}'] if path in notes else []), 'old': [f'/{path}'] if (ROOT / path).exists() else [], 'new': [f'/gorseller/{new.name}?{new.stat().st_mtime_ns}'], 'own': True})
     return page(items, 'Yeni görseller', 'görsel', 'İşaretlediğin görsellerin eskisi ve yenisi yan yana. Beğendiysen “Uygun”, değilse “Düzelt” de ve nedenini yaz. Uygulamaya yalnız uygun dediklerin girecek.')
 
 

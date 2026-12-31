@@ -5,7 +5,7 @@
  },
  "assets/evenly/programs/quiet_cardio.webp": {
   "kind": "program",
-  "prompt": "Person: man about 32, fit, short black hair, light beard, dark olive fitted t-shirt, black training shorts, barefoot\nMovement: shadow boxing without any jump: a normal compact boxing stance with one foot half a step in front of the other, feet only hip-width apart, both feet on the floor, knees soft, one arm extended in a straight punch at shoulder height, the other fist guarding the chin. Focused face.\nPlace and light: apartment living room in the evening, dark green wall, wooden floor with a rug, warm floor lamp behind him, a window with soft blurred city lights"
+  "prompt": "Person: man about 32, fit, short black hair, light beard, dark olive fitted t-shirt, black training shorts, grey sport socks without shoes\nMovement: quiet step jack without any jump, seen from the front: he has just stepped ONE foot softly out to the side onto its toes, the supporting foot stays flat on the mat, knees soft, feet only a little wider than the hips, both arms swept up diagonally overhead in a wide V. Clearly standing on the floor, not in the air. Light, controlled, energetic; concentrated face with a small smile.\nPlace and light: apartment living room in the evening, thick soft exercise mat on a wooden floor, dark green wall, warm floor lamp, a window with soft blurred city lights"
  },
  "assets/evenly/programs/strength_start.webp": {
   "kind": "program",
@@ -79,7 +79,8 @@
  },
  "assets/evenly/goals/posture.webp": {
   "kind": "goal",
-  "prompt": "Side view of a fit woman about 30 sitting very tall on a simple wooden stool, ears above shoulders above hips, feet flat, hands on the thighs, sage green tank top that covers the waist and charcoal leggings, brown hair in a bun. She is small to medium in the upper two thirds of the frame. Deep forest-green wall, wooden floor, a soft band of warm sunlight along her back."
+  "ref": "assets/evenly/goals/posture.webp",
+  "prompt": "The same photo taken from further back: same woman, same side view, same very upright sitting posture on the same wooden stool, same room and light. The top of her head is at about 18% of the picture height and her feet at about 72%, so there is clear empty green wall above her head. Nothing cropped."
  },
  "assets/evenly/goals/balance.webp": {
   "kind": "goal",
@@ -95,9 +96,9 @@
   "prompt": "The person stands in a home training space, just about to start: she holds a rolled sage exercise mat under one arm, the other hand on her hip, looks past the camera with a confident light smile. Whole body from head to shoes is visible, centred, in the UPPER TWO THIRDS of the picture, with clear space above the head. Deep sage-green wall with leaf shadows from warm morning sun, one plant. The wooden floor continues without any object, edge or blurred block down to the bottom of the picture and gets gradually darker, because text goes there."
  },
  "assets/evenly/cards/coach_teaser.webp": {
-  "kind": "wide",
-  "ref": "odadaki",
-  "prompt": "Same person, same green room and same light as in the reference photo. Foreground RIGHT: a black smartphone upright on a small tripod standing on a wooden stool, sharp, its back or its dark blank screen visible, nothing displayed on it. Behind it, on the left-centre and slightly out of focus, the woman does a bodyweight squat facing the phone, whole body visible, feet flat, back straight, arms forward. Warm sun and leaf shadows on the green wall."
+  "kind": "intro",
+  "ref": "assets/evenly/cards/coach_teaser.webp",
+  "prompt": "Recompose the reference photo as an upright picture in which BOTH are completely visible: the same black smartphone on the same small tripod on the wooden stool stands in the foreground on the right third; the same woman does the same bodyweight squat behind it on the left and centre, slightly smaller and slightly out of focus, whole body from hair to shoes visible, arms forward, not hidden by the phone. Clear space above her head. Same green wall, warm sun and leaf shadows. The phone screen is not visible."
  },
  "assets/images/exercises/kutu_nefesi.png": {
   "kind": "breath",
@@ -169,7 +170,7 @@
  },
  "assets/images/sounds/heavy_rain.jpg": {
   "kind": "sound",
-  "prompt": "Heavy rain at night on an old stone-paved lane, water splashing on the stones, one warm street lamp, dark green trees at the sides."
+  "prompt": "A violent cloudburst at night: dense thick streaks of pouring rain fill the whole picture and are lit by one warm street lamp, water gushes from a roof edge like a curtain, a flooded stone street covered with big splashes, crowns and bubbles where the drops hit, streams running along the kerb, trees bending in the wind. Clearly a storm downpour, dramatic, not a light or misty rain."
  },
  "assets/images/sounds/rain_on_tent.jpg": {
   "kind": "sound",
@@ -197,7 +198,7 @@
  },
  "assets/images/sounds/cafe.jpg": {
   "kind": "sound",
-  "prompt": "A small quiet cafe with dark green walls: a steaming cup of coffee on a wooden table in front, warm pendant lamps and a few empty tables blurred behind."
+  "prompt": "Inside a real coffee shop in the evening: a steaming cup of coffee on a small round wooden table in the middle foreground, behind it a long wooden coffee bar with a big brass espresso machine, a coffee grinder, stacked cups and a glass display with pastries, a row of warm pendant lamps above the bar, bar stools and several small tables, dark green tiled wall. Clearly a public cafe, not a home. No people, no menu board, no writing."
  },
  "assets/images/sounds/library.jpg": {
   "kind": "sound",

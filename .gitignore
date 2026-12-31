@@ -71,7 +71,7 @@ tool/content/.frames_backup/
 
 # Üretilen görsel kataloğu (tool/content/build_image_catalog.py)
 /docs/design/gorsel_katalogu.html
-/docs/design/gorsel_notlari.json
+/docs/design/gorsel_notlari*.json
 
 # Üretilen ses ve videolar (tool/media/uret.py)
 /tool/media/cikti/

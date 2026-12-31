@@ -51,8 +51,14 @@ def mini(im):
     return base64.b64encode(b.getvalue()).decode()
 
 
+# 1 Ocak 2027'de yenilenenler artık notlu değildir.
+RENEWED = {p.rsplit('.', 1)[0] for p in load('tool/media/sahne_istekleri.json')} | {f'{EV}/brand/mark'}
+
+
 def item(title, files, where, note=None, hidden=(), group=None):
     files = [files] if isinstance(files, str) else files
+    if files and files[0].rsplit('.', 1)[0] in RENEWED:
+        note = None
     shots = []
     for f in files:
         p = ROOT / f
@@ -158,7 +164,7 @@ for f, t in [('kutu_nefesi', 'Kutu Nefesi'), ('basit_sayma_nefesi', 'Basit Sayma
              ('uzunca_nefes_ver', 'Uzunca Nefes Ver'), ('diyafram_nefesi', 'Diyafram Nefesi'), ('esit_nefes', 'Eşit Nefes'),
              ('yavaslatici_nefes', 'Yavaşlatıcı Nefes'), ('beden_farkindaligi', 'Beden Farkındalığı Nefesi'), ('gevseme_nefesi', 'Gevşeme Nefesi'),
              ('canlandirici_diyafram', 'Canlandırıcı Diyafram'), ('sabah_nefesi', 'Sabah Nefesi'), ('gune_baslama_nefesi', 'Güne Başlangıç Nefesi')]:
-    item(t, f'assets/images/exercises/{f}.png', ['Mind: nefes kartları', 'Mind: favoriler ve son yaptıkların'],
+    item(t, f'assets/images/exercises/{f}.webp', ['Mind: nefes kartları', 'Mind: favoriler ve son yaptıkların'],
          STAR + ' Kahverengi-turuncu dünyası uygulamanın yeşiliyle uyuşmuyor.')
 
 section('ses', 'Mind: sesler ve sahneler', 'Ses kartları, hazır karışımların kapağı ve oynatıcının tam ekran arka planı.')

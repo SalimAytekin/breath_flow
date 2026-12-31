@@ -196,7 +196,7 @@ class _AccountGateScreenState extends State<AccountGateScreen> {
               EvSceneHeader(
                 EvenlyAssets.onboardingHero.path,
                 height: EvSceneHeader.fit(context, share: 0.36, max: 330),
-                alignment: const Alignment(0, -0.8),
+                alignment: Alignment.topCenter,
                 textFrom: 0.68,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,

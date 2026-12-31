@@ -107,7 +107,7 @@
 |---|---|
 | Dosya | `assets/evenly/cards/coach_teaser.webp` |
 | Ekran / kart | Today/Body › AI Koç tanıtım kartı / AI Koç |
-| Çözünürlük / oran | 1600×900 / 16:9 (WebP, kalite 80, ≤250 KB) |
+| Çözünürlük / oran | 1080×1240 / 7:8 (WebP, kalite 80, ≤250 KB) |
 | Tür | Dekoratif |
 | Konu | Close-up of a phone on a stand showing a blurred camera view, an adult out of focus in the background |
 | Figür konumu | sağ |
@@ -242,7 +242,7 @@ Oran **1:1**, **1024×1024**. Figür ortada-sağda, alt %35 metin için sade.
 
 ## 4. Dekoratif — kategori kartları (7)
 
-Oran **3:2**, **1200×800**. Figür sağda, sol üst metin alanı.
+Oran **1:1**, **800×800**. Küçük kare olarak görünür; kişi ortada ve büyük. Güncel istemler: `tool/media/sahne_istekleri.json`.
 
 | Dosya | Kategori | Prompt |
 |---|---|---|

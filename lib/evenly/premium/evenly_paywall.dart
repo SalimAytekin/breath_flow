@@ -275,7 +275,7 @@ class _EvenlyPaywallState extends State<EvenlyPaywall> {
           EvSceneHeader(
             (goal == null ? EvenlyAssets.onboardingHero : EvenlyAssets.goal(goal.name)).path,
             height: EvSceneHeader.fit(context),
-            alignment: goal == null ? const Alignment(0, -0.8) : Alignment.center,
+            alignment: goal == null ? Alignment.topCenter : Alignment.center,
             textFrom: 0.6,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,

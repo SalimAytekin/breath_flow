@@ -57,16 +57,16 @@ abstract final class EvenlyAssets {
   static const cameraSetupFront = AssetSlot('camera_setup_front', '$root/cards/camera_setup_front.webp', aspect: 1122 / 1402, focal: Alignment.topCenter);
   static const cameraSetupSide = AssetSlot('camera_setup_side', '$root/cards/camera_setup_side.webp', aspect: 1122 / 1402, focal: Alignment.topCenter);
   static const cameraSetupFloor = AssetSlot('camera_setup_floor', '$root/cards/camera_setup_floor.webp', aspect: 1448 / 1086, focal: Alignment.topCenter);
-  static const coachTeaser = AssetSlot('coach_teaser', '$root/cards/coach_teaser.webp', aspect: 16 / 9);
+  static const coachTeaser = AssetSlot('coach_teaser', '$root/cards/coach_teaser.webp', aspect: 7 / 8, focal: Alignment.center);
   static const mindCard = AssetSlot('mind_card', '$root/cards/mind_card.webp', aspect: 16 / 9);
 
-  /// Mind nefes egzersizlerinin kendi (amber tonlu, kare) görselleri.
+  /// Mind nefes egzersizlerinin kendi (kare) görselleri.
   static AssetSlot breath(String path) => AssetSlot('breath:$path', path, aspect: 1, focal: Alignment.center);
   /// Mind ihtiyaç kartı için özel görsel (isteğe bağlı); yoksa ihtiyacın
   /// nefes egzersizinin görseli kullanılır.
   static AssetSlot need(String id) => AssetSlot('need_$id', '$root/cards/need_$id.webp', aspect: 1, focal: Alignment.center);
   static const progressCard = AssetSlot('progress_card', '$root/cards/progress_card.webp', aspect: 16 / 9);
-  static const onboardingHero = AssetSlot('onboarding_hero', '$root/cards/onboarding_hero.webp', aspect: 9 / 16, focal: Alignment(0, -0.85)); // kişi üst yarıda
+  static const onboardingHero = AssetSlot('onboarding_hero', '$root/cards/onboarding_hero.webp', aspect: 9 / 16, focal: Alignment.topCenter); // baş üst kenara yakın
 
   static AssetSlot program(String id) =>
       AssetSlot('program_$id', '$root/programs/$id.webp', aspect: 25 / 11, focal: Alignment(_programFocal[id] ?? 0.5, 0));
@@ -74,15 +74,15 @@ abstract final class EvenlyAssets {
   /// Program görsellerinde kişinin yatay yeri (BoxFit.cover hizası, -1 sol … 1 sağ).
   /// Kare kartta kişi ortada kalsın diye görsellere bakılarak ayarlandı (görsel seti v2, 2026-12).
   static const _programFocal = <String, double>{
-    'active_start': 0.36, 'back_scapula': 0.54, 'balance_daily': 0.43, 'barbell_basics': 0.39, 'bodyweight_strength': 0.79,
-    'breath_break': 0.54, 'conditioning_base': 0.43, 'conditioning_two': 0.64, 'core_pelvis': 0.5,
-    'desk_break': 0.79, 'dumbbell_strength': 1, 'evening_unwind': 0.36, 'flexible_mobile': 0.89,
-    'hip_opener': 0.36, 'low_back_hips_break': 0.89, 'lower_body': 0.54, 'morning_opener': 0.64,
-    'neck_shoulder_break': 0.43, 'quiet_cardio': 0.36, 'steady_steps': 0.5, 'strength_start': 0.43,
-    'tempo_up': 0.54, 'upper_posture': 0.61, 'upright_easy': 0.57,
+    'active_start': 0.59, 'back_scapula': 0.66, 'balance_daily': 0.43, 'barbell_basics': 0.39, 'bodyweight_strength': 0.79,
+    'breath_break': 0.54, 'conditioning_base': 0.57, 'conditioning_two': 0.48, 'core_pelvis': 0.5,
+    'desk_break': 0.57, 'dumbbell_strength': 0.6, 'evening_unwind': 0.36, 'flexible_mobile': 0.89,
+    'hip_opener': 0.5, 'low_back_hips_break': 0.89, 'lower_body': 0.54, 'morning_opener': 0.64,
+    'neck_shoulder_break': 0.68, 'quiet_cardio': 0.6, 'steady_steps': 0.5, 'strength_start': 0.66,
+    'tempo_up': 0.54, 'upper_posture': 0.69, 'upright_easy': 0.57,
   };
   static AssetSlot goal(String goal) => AssetSlot('goal_$goal', '$root/goals/$goal.webp', aspect: 1);
-  static AssetSlot category(String cat) => AssetSlot('category_$cat', '$root/categories/$cat.webp', aspect: 3 / 2);
+  static AssetSlot category(String cat) => AssetSlot('category_$cat', '$root/categories/$cat.webp', aspect: 1, focal: Alignment.center);
   static AssetSlot region(String area) => AssetSlot('region_$area', '$root/regions/$area.webp', aspect: 1, focal: Alignment.center);
 
   // ── koç karakteri (isteğe bağlı; docs/design/COACH_CHARACTER_PROMPTS.md) ──

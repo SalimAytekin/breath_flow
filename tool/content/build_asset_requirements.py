@@ -55,7 +55,7 @@ CARDS = [
     ("coach_hero", "cards/coach_hero.webp", "AI Koç sekmesi › hero", "AI Koç", "1080×1350", "4:5",
      "A phone propped on a low shelf facing an adult doing a squat about two meters away; subtle abstract cool-blue (#9DB8E0) dots tracing the joints, very understated",
      "üst orta", "telefonun arkasından, omuz üstü", "Alt %40 metin; alttan karartma. İskelet çizgileri gerçekçi değil, soyut ve ince"),
-    ("coach_teaser", "cards/coach_teaser.webp", "Today/Body › AI Koç tanıtım kartı", "AI Koç", "1600×900", "16:9",
+    ("coach_teaser", "cards/coach_teaser.webp", "Today/Body › AI Koç tanıtım kartı", "AI Koç", "1080×1240", "7:8",
      "Close-up of a phone on a stand showing a blurred camera view, an adult out of focus in the background", "sağ", "alçak açı", "Sol %50 sade"),
     ("mind_card", "cards/mind_card.webp", "Today › Mind kartı", "Mind", "1600×900", "16:9",
      "An adult sitting cross-legged with eyes closed in warm amber evening light, candle-free, minimal room", "sağ", "göz hizası", "Sol %50 sade; amber vurgulu"),
@@ -132,7 +132,7 @@ def main():
         L.append(f"| `assets/evenly/goals/{g}.webp` | {g} | Square image, {s}. Subject center-right, lower 35% calm. {STYLE} {NEG} |")
 
     L.append("\n## 4. Dekoratif — kategori kartları (7)\n")
-    L.append("Oran **3:2**, **1200×800**. Figür sağda, sol üst metin alanı.\n")
+    L.append("Oran **1:1**, **800×800**. Küçük kare olarak görünür; kişi ortada ve büyük. Güncel istemler: `tool/media/sahne_istekleri.json`.\n")
     L.append("| Dosya | Kategori | Prompt |\n|---|---|---|")
     for c, s in CAT_SUBJECT.items():
         L.append(f"| `assets/evenly/categories/{c}.webp` | {c} | 3:2 image of an adult doing {s}. Subject on the right, top-left calm. {STYLE} {NEG} |")

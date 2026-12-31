@@ -1,10 +1,11 @@
 """Hareket dışındaki görseller: program kapakları, hedefler, kategoriler, kartlar, nefes ve sesler.
 
   python tool/media/sahne.py uret [ad ...]   adı geçenler (adsız: hepsi). Ad, yolun bir parçasıdır: programs/hip_opener
+  python tool/media/sahne.py al [ad ...]     uygulamaya alır; nefes görselleri .png yerine .webp olur
 
 foto.py gibi ChatGPT aboneliğiyle çalışır, API anahtarı kullanmaz. Çıktı tool/media/cikti/sahne/
 altındadır (git'e girmez); http://localhost:8765/gorseller sayfasında incelenir, onaylananlar
-uygulamaya ayrıca alınır. Üretilmiş görsel yeniden istenmez: yenisi gerekiyorsa dosyası silinir.
+"al" ile uygulamaya girer. Üretilmiş görsel yeniden istenmez: yenisi gerekiyorsa dosyası silinir.
 """
 import json
 import subprocess
@@ -36,6 +37,7 @@ KINDS = {
     'category': (800, 800, 'Square image, shown very small in the app: the person is large and clear, whole body visible, centred, simple dark background with good contrast.'),
     'goal': (1024, 1024, 'Square image. The main subject is in the upper two thirds; the lower third is calm and simple.'),
     'wide': (1600, 900, 'Landscape image, aspect ratio 16:9.'),
+    'intro': (1080, 1240, 'Upright image, aspect ratio 7:8. The lower quarter fades into darker floor.'),
     'tall': (1080, 1920, 'Tall portrait image, aspect ratio 9:16.'),
     'breath': (512, 512, 'Square image, shown small in the app: one simple subject, centred, large, on a calm dark green background with plenty of quiet space. Calm and quiet mood.'),
     'sound': (1024, 1024, 'Square image, also used as a full-screen background cropped to a narrow vertical strip: the main subject is in the middle, the lower part is calm. Atmospheric, quiet, no people.'),
@@ -64,6 +66,16 @@ def out(path):
     return OUT / (path.replace('/', '__').rsplit('.', 1)[0] + '.png')
 
 
+def take(path):
+    dst, im = ROOT / path, Image.open(out(path)).convert('RGB')
+    if dst.suffix == '.jpg':
+        im.save(dst, 'JPEG', quality=84, optimize=True, progressive=True)
+    else:
+        im.save(dst.with_suffix('.webp'), 'WEBP', quality=82, method=6)
+        if dst.suffix == '.png':
+            dst.unlink(missing_ok=True)
+
+
 def scene(exe, path):
     dst, j, t = out(path), JOBS[path], time.time()
     if dst.exists():
@@ -75,7 +87,7 @@ def scene(exe, path):
     elif ref:
         who = 'The attached photo shows the fictional person, the clothes and the room to use.\n'
     human = f'{PEOPLE}\n' if ref or j['kind'] == 'program' else ''
-    src = ask(exe, f'Use the built-in image generation tool exactly once, then stop. No shell commands.\n{who}{j["prompt"]}\n{human}Format: {frame}\nStyle: {STYLE}', [REFS[ref]] if ref else [])
+    src = ask(exe, f'Use the built-in image generation tool exactly once, then stop. No shell commands.\n{who}{j["prompt"]}\n{human}Format: {frame}\nStyle: {STYLE}', [REFS.get(ref, ROOT / ref)] if ref else [])
     im = Image.open(src).convert('RGB')
     ImageOps.fit(im, (w, h), Image.LANCZOS, centering=(0.5, 0.4)).save(dst)
     return f'{path}: {im.width}x{im.height}, {time.time() - t:.0f} sn'
@@ -83,8 +95,10 @@ def scene(exe, path):
 
 if __name__ == '__main__':
     OUT.mkdir(parents=True, exist_ok=True)
+    picked = [p for p in JOBS if not sys.argv[2:] or any(a in p for a in sys.argv[2:])]
+    if sys.argv[1:2] == ['al']:
+        sys.exit(foto.each(take, picked))
     if sys.argv[1:2] != ['uret']:
         sys.exit(__doc__)
-    picked = [p for p in JOBS if not sys.argv[2:] or any(a in p for a in sys.argv[2:])]
     exe, foto.PARALLEL = foto.codex(), 6
     sys.exit(foto.each(lambda p: scene(exe, p), picked))
