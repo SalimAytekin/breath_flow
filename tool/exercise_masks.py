@@ -32,6 +32,9 @@ dumbbell_floor_press dumbbell_glute_bridge dumbbell_lying_triceps_extension floo
 hip_flexor_stretch leg_raise open_book pelvic_tilt plank prone_elbow_row seated_towel_row side_plank side_plank_straight
 single_leg_glute_bridge superman""".split()
 
+# Kısa saçlı erkek modelin hareketleri: saç temizliği gerekmez, siyah plakayı saç sanıp çubuğu siler.
+SHORT_HAIR = ("barbell", "dumbbell", "goblet", "hammer_curl", "concentration_curl", "farmer", "push_up", "close_grip_push_up", "decline_push_up", "pike_push_up", "shoulder_tap")
+
 
 def predict(session, img):
     h, w = img.shape[:2]
@@ -116,7 +119,9 @@ def finish(name, img, m):
         m = np.where(white, 0, m)
     small = cv2.resize(img, SIZE, interpolation=cv2.INTER_AREA)
     f = small.astype(np.float32) / 255
-    m = clear_hair(small, cv2.resize(m, SIZE, interpolation=cv2.INTER_AREA))
+    m = cv2.resize(m, SIZE, interpolation=cv2.INTER_AREA)
+    if not name.startswith(SHORT_HAIR):
+        m = clear_hair(small, m)
     if base(name) in MATS:
         m = add_mat(f, m)
     shade = shadow(f, m)
