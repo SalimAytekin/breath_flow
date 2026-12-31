@@ -150,7 +150,7 @@ def swap(exe, id_, j):
     prompt = (f'Use the built-in image generation tool exactly {count} times, one call per frame, in order, then stop. No shell commands. Never put two frames in one image.\n'
               f'Image 1 (ref0.png) is the model sheet: the person to show (a fictional person) and the studio. Do not copy its layout.\n{poses}\n'
               f'For every frame create a new photo in which the person from the model sheet does EXACTLY the pose of that pose photo: same camera side and angle, same joint angles, same equipment in the same place and size '
-              f'(dumbbells, bar, plates, chair, mat). Replace the person completely: face, hair, body and clothes come only from the model sheet. '
+              f'(dumbbells, bar, plates, chair, mat). Replace the person completely: face, hair, body, clothes and shoes come only from the model sheet (white trainers, never the shoes of the pose photo). '
               f'All frames look like one shoot: the person has the same body size, the floor line, equipment and light are identical, only the pose changes.\n'
               f'{PEOPLE[j["who"]]}\n{STUDIO}, {WHOLE}.\n{RULES}\nExercise: {j["name"]}. How it is done: {j["how"]}')
     return save(exe, id_, prompt, [OUT / f'model_{j["who"]}.png', *(ROOT / f'assets/evenly/exercises/{p}.webp' for p in j['pose'])], files, t)
@@ -183,7 +183,8 @@ def take(model, ids):
     sys.path.insert(0, str(ROOT / 'tool'))
     import exercise_frame_scale as scale
     import exercise_masks as masks
-    # Yeni kareler tek çekimdir, ölçek düzeltmesi istemez; ötekilerin düzeltmesi aynen kalır.
+    # Sıfırdan üretilen kareler tek çekimdir, ölçek düzeltmesi istemez. Kişisi değişenler eski karenin
+    # kadrajını taşır: oranları kalır, temas noktaları yeni maskeden ölçülür. Ötekiler aynen kalır.
     old = Path(scale.FRAMES).read_text(encoding='utf-8')
     table = {k: [tuple(int(x) / 1000 for x in t) for t in re.findall(r'\((\d+), (-?\d+), (-?\d+)\)', v)] for k, v in re.findall(r"'(\w+)': \[(.*?)\],\n", old)}
     names = []
@@ -197,9 +198,13 @@ def take(model, ids):
         for s, n in zip(('', '_b', '_c', '_d'), order):
             Image.open(OUT / f'{i}_{n}.png').convert('RGB').resize((1440, 1080), Image.LANCZOS).save(Path(scale.SRC, f'{i}{s}.webp'), 'WEBP', quality=82, method=6)
             names.append(i + s)
-        table.pop(i, None)
+        if 'pose' not in JOBS[i]:
+            table.pop(i, None)
     sys.argv = ['exercise_masks.py', model, *names]
     masks.main()
+    for i in ids:
+        if i in table:
+            table[i] = [(t[0], *scale.anchor(n)) for t, n in zip(table[i], scale.frames_of(i))]
     scale.write(table)
 
 
