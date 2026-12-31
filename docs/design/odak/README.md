@@ -1,6 +1,6 @@
 # Odak bölgesi
 
-Tanışmadaki "Özellikle odaklanmak istediğin bölgeyi seç" sorusu. Ekran uygulamada, mağaza sürümünde kapalı (`FocusAccess`, `EVENLY_FOCUS`); kurallar `docs/journey/V2_DECISIONS.md` K-63.
+Tanışmadaki "Özellikle odaklanmak istediğin bölgeyi seç" sorusu. Ekran uygulamada ve her derlemede açık (`FocusAccess`; kapatmak için `EVENLY_FOCUS=false`); kurallar `docs/journey/V2_DECISIONS.md` K-63.
 
 - `odak_ekranlar.jpg`: seçim yok · göğüs seçili · üç bölge seçili (arkadan) · yandan; üstte kadın, altta erkek figürüyle.
 - `odak_bolgesi.mp4`: erkek figürü; parmakla döndürme, dokununca yaklaşma, üç bölge seçme.

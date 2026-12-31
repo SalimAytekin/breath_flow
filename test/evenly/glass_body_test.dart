@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:breathe_flow/evenly/access/body_v2_access.dart';
 import 'package:breathe_flow/evenly/glass/evenly_glass.dart';
 import 'package:breathe_flow/evenly/shell/evenly_shell.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
@@ -41,6 +42,12 @@ Future<TodayFixture> _pump(
   return f;
 }
 
+/// Önceki Body düzeni: yalnız `EVENLY_BODY_V2=false` ile görünür (K-67). Yenisinin düzeni make_session_ui_test'te.
+void _oldBody() {
+  BodyV2Access.debugOverride = false;
+  addTearDown(() => BodyV2Access.debugOverride = null);
+}
+
 void main() {
   setUpAll(() async {
     await uxSetUpAll();
@@ -70,6 +77,7 @@ void main() {
   }
 
   testWidgets('bütün bölümler yerinde; Body içinde bulanıklık yok', (t) async {
+    _oldBody();
     await _pump(t, TodayCase.program, sessions: 1, favorites: true);
     for (final s in [
       'Seanslarım',
@@ -98,6 +106,7 @@ void main() {
   }
 
   testWidgets('koç daveti yalnız tanışmamış kullanıcıya', (t) async {
+    _oldBody();
     await _pump(t, TodayCase.onboarding);
     expect(find.byType(BodyMeetCard), findsOneWidget);
     await t.pumpWidget(const SizedBox());
@@ -106,6 +115,7 @@ void main() {
   });
 
   testWidgets('hedef seçimi programları süzer, titreşim yalnız değişince', (t) async {
+    _oldBody();
     final h = <String>[];
     t.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (m) async {
       if (m.method == 'HapticFeedback.vibrate') h.add('${m.arguments}');
@@ -131,6 +141,7 @@ void main() {
   });
 
   testWidgets('çok seans: ilk üçü görünür, "Tümü" kalanını açar', (t) async {
+    _oldBody();
     await _pump(t, TodayCase.planned, sessions: 6);
     Finder row(int i) => find.descendant(of: find.byType(CustomSessionRow), matching: find.text('Seans $i'));
     expect(row(2), findsOneWidget);
@@ -147,6 +158,7 @@ void main() {
   });
 
   testWidgets('kategori kütüphaneyi, düğme seans önizlemesini açar', (t) async {
+    _oldBody();
     await _pump(t, TodayCase.program);
     await t.tap(find.text('Önizle ve başla'));
     await t.pump();

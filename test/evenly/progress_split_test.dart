@@ -5,6 +5,7 @@ import 'package:breathe_flow/features/body/application/body_state.dart';
 import 'package:breathe_flow/features/body/application/gains.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
 import 'package:breathe_flow/features/body/ui/gains_widgets.dart' show badgeHighlights;
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -131,7 +132,7 @@ void main() {
     await tester.tap(find.text('Bir program seç'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 600));
-    expect(find.text('Bir antrenman programı seç'), findsWidgets);
+    expect(find.text('ev.make.programs'.tr()), findsWidgets);
   });
 
   testWidgets('yalnız Mind geçmişi: nefes verisi görünür, antrenman panosu yok', (tester) async {
