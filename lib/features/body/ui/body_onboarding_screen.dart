@@ -25,6 +25,7 @@ import '../domain/journey.dart';
 import '../domain/journey_v2/engine.dart' show JourneyUser;
 import '../domain/journey_v2/focus.dart';
 import 'reminder_widgets.dart' show refreshJourneyReminder;
+import 'training_days.dart';
 import '../domain/journey_v2/screening.dart';
 import 'body_common.dart';
 import 'body_info_screen.dart';
@@ -578,24 +579,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
       Text((_editing ? 'ev.onb.daysTitle' : 'ev.onb.daysCount').tr(), style: GlassType.section),
       const SizedBox(height: 12),
       if (_editing) ...[
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            for (var d = 1; d <= 7; d++)
-              Expanded(
-                child: Center(child: _DayToggle(label: weekdayShort(context, d), selected: _weekdays.contains(d), onTap: () => _toggleDay(d))),
-              ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Text(
-          _days < 2
-              ? 'ev.onb.daysMin'.tr()
-              : _days > 6
-              ? 'ev.onb.daysMax'.tr()
-              : countText('ev.onb.daysPicked', _days),
-          style: GlassType.strong(16).copyWith(color: _days < 2 || _days > 6 ? GlassColors.amber : GlassColors.mintText),
-        ),
+        TrainingDaysPicker(days: _weekdays, onToggle: _toggleDay),
       ] else ...[
         Wrap(
           spacing: 8,
@@ -783,51 +767,6 @@ class _GoalTile extends StatelessWidget {
               const SizedBox(height: 2),
               WordText(goal.hint, style: GlassType.soft),
             ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-/// Hafta günü düğmesi: yuvarlak, seçilince dolar ve hafifçe büyür.
-class _DayToggle extends StatelessWidget {
-  final String label;
-  final bool selected;
-  final VoidCallback onTap;
-  const _DayToggle({required this.label, required this.selected, required this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      selected: selected,
-      label: label,
-      child: GestureDetector(
-        onTap: () {
-          HapticFeedback.selectionClick();
-          onTap();
-        },
-        child: AnimatedScale(
-          scale: selected ? 1.03 : 1,
-          duration: const Duration(milliseconds: 180),
-          curve: Curves.easeOutBack,
-          child: AnimatedContainer(
-            duration: const Duration(milliseconds: 180),
-            constraints: const BoxConstraints(maxWidth: 42),
-            margin: const EdgeInsets.symmetric(horizontal: 1.5),
-            height: 42,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: selected ? GlassColors.mint : const Color(0x12EDF5EF),
-              border: Border.all(color: selected ? GlassColors.mint : const Color(0x1FEDF5EF)),
-            ),
-            child: Text(
-              label,
-              textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15), // sabit 42 dp daire
-              style: GlassType.strong(13).copyWith(color: selected ? GlassColors.onMint : EvenlyColors.text),
-            ),
           ),
         ),
       ),

@@ -1348,6 +1348,15 @@ class BodyProgress extends ChangeNotifier {
     return days;
   }
 
+  /// Haftanın her günü (Pzt=0) için: antrenman yalnız yarım mı kaldı (sonuna kadar yapılan yok).
+  List<bool> halfDays(DateTime anyDay) {
+    final half = weekDays(anyDay);
+    for (final r in inWeek(anyDay)) {
+      if (r.full) half[r.at.weekday - 1] = false;
+    }
+    return half;
+  }
+
   /// Tüm kayıtlar (antrenman + nefes). Ekranlar türe göre ayrı toplamları kullanır.
   int get totalSessions => history.length;
 

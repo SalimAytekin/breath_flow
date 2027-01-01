@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/calendar.dart';
@@ -30,6 +31,9 @@ class JourneyReminderPrefs {
   );
 
   /// Kullanıcıya hatırlatma soruldu mu (evet ya da hayır, ayar kaydedildi).
+  /// Ayar kaydedildikçe artar: soru bir yerde cevaplanınca öbür yerlerden de kalkar.
+  static final changes = ValueNotifier<int>(0);
+
   static Future<bool> asked() async => (await SharedPreferences.getInstance()).containsKey(key);
 
   static Future<JourneyReminderPrefs> load() async {
@@ -40,7 +44,10 @@ class JourneyReminderPrefs {
     return const JourneyReminderPrefs();
   }
 
-  Future<void> save() async => (await SharedPreferences.getInstance()).setString(key, jsonEncode(toJson()));
+  Future<void> save() async {
+    await (await SharedPreferences.getInstance()).setString(key, jsonEncode(toJson()));
+    changes.value++;
+  }
 }
 
 enum ReminderKind {

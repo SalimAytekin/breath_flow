@@ -11,6 +11,8 @@ import '../../features/body/ui/body_labels.dart';
 import '../../features/body/ui/checkpoint_screen.dart';
 import '../../features/body/ui/coach_message_widgets.dart';
 import '../../features/body/ui/journey_widgets.dart';
+import '../../features/body/ui/reminder_widgets.dart' show ReminderOffer;
+import '../../features/body/ui/training_days.dart';
 import '../access/body_v2_access.dart';
 import '../glass/evenly_glass.dart';
 import '../../features/body/domain/checkpoint.dart' show testsFor;
@@ -121,7 +123,15 @@ class _TodayTabState extends State<TodayTab> {
                   if (onboarding)
                     page(Text('ev.brand.tagline'.tr(), style: GlassType.body), top: 8)
                   else
-                    page(TodayWeek(progress: progress, planned: profile.weekdays, goal: profile.daysPerWeek), top: 16),
+                    page(
+                      TodayWeek(
+                        progress: progress,
+                        planned: profile.weekdays,
+                        goal: profile.daysPerWeek,
+                        onEdit: () => showTrainingDays(context),
+                      ),
+                      top: 16,
+                    ),
                   page(_mainCard(context, main, due: due, active: active, rec: rec, quick: quick, resume: resume), top: onboarding ? 18 : GlassSpace.block),
                   // Başlangıç testi isteğe bağlı: antrenmanın önüne geçmez, yapılana kadar burada durur.
                   if (due == 0 && !onboarding && resume == null)
@@ -129,6 +139,8 @@ class _TodayTabState extends State<TodayTab> {
                       GlassButton('ev.check.baselineShort'.tr(), kind: GlassButtonKind.quiet, icon: Icons.flag_rounded, onPressed: () => openCheckpoint(context, 0)),
                       top: 10,
                     ),
+                  // Hatırlatma ilk günden burada sorulur; cevaplanınca bir daha çıkmaz.
+                  if (!onboarding) page(const ReminderOffer(panel: true)),
                   if (progress.onJourney && !onboarding) page(_CoachLine(main: main)),
                   // Ek program yolculukla birlikteyse ikinci büyük kart değil, kısa satır.
                   if (progress.onJourney && active != null) page(TodayExtraProgram(program: active), top: GlassSpace.block),

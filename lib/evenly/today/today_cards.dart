@@ -16,13 +16,14 @@ import 'package:breathe_flow/evenly/widgets/word_text.dart';
 /// Bugün ekranının cam kartları. Hangi kartın gösterileceğine `today_state.dart`
 /// karar verir; burada yalnız görünüm vardır.
 
-/// Hafta: tek satır. Dolu ve onaylı = yapıldı, halka = bugün, ince halka =
-/// planlı gün, yalın = boş gün.
+/// Hafta: tek satır. Dolu ve onaylı = yapıldı, yarısı dolu = yarım kaldı, halka = bugün,
+/// ince halka = planlı gün, yalın = boş gün. Dokununca antrenman günleri değişir.
 class TodayWeek extends StatelessWidget {
   final BodyProgress progress;
   final List<int> planned;
   final int goal;
-  const TodayWeek({super.key, required this.progress, required this.planned, required this.goal});
+  final VoidCallback? onEdit;
+  const TodayWeek({super.key, required this.progress, required this.planned, required this.goal, this.onEdit});
 
   /// Günler kutunun tamamına yayılır; daire yer kadar büyür.
   static const _maxDot = 40.0, _gap = 4.0;
@@ -34,8 +35,9 @@ class TodayWeek extends StatelessWidget {
   Widget build(BuildContext context) {
     final now = DateTime.now();
     final start = BodyProgress.weekStart(now);
-    final days = progress.weekDays(now);
-    final count = progress.inWeek(now).length;
+    final days = progress.weekDays(now), half = progress.halfDays(now);
+    // Yarım kalan seans haftanın sayısına da tam gibi girmez.
+    final count = progress.inWeek(now).where((r) => r.full).length;
     final locale = context.locale.toString();
     final met = count >= goal && goal > 0;
     final label = 'ev.today.weekGoal'.tr(args: ['$count', '$goal']);
@@ -43,9 +45,13 @@ class TodayWeek extends StatelessWidget {
     final cut = label.startsWith(RegExp(r'\d')) ? 0 : label.indexOf(RegExp(r' \d'));
     return Semantics(
       container: true,
-      label: met ? '$label. ${'ev.today.goalMet'.tr()}' : label,
+      button: onEdit != null,
+      onTap: onEdit,
+      hint: onEdit == null ? null : 'ev.days.change'.tr(),
+      label: [label, if (met) 'ev.today.goalMet'.tr(), if (half[now.weekday - 1]) 'ev.today.partialTitle'.tr()].join('. '),
       excludeSemantics: true,
       child: GlassPanel(
+        onTap: onEdit,
         radius: 26,
         padding: const EdgeInsets.fromLTRB(12, 12, 12, 11),
         shadow: false,
@@ -62,7 +68,8 @@ class TodayWeek extends StatelessWidget {
                       _WeekDot(
                         size: dot,
                         label: _day(addDays(start, i), locale),
-                        done: days[i],
+                        done: days[i] && !half[i],
+                        half: half[i],
                         today: i == now.weekday - 1,
                         planned: planned.contains(i + 1),
                       ),
@@ -85,6 +92,15 @@ class TodayWeek extends StatelessWidget {
                         ),
                       ),
                       if (met) _GoalMet(),
+                      if (onEdit != null)
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.edit_calendar_rounded, size: 15, color: GlassColors.mintText),
+                            const SizedBox(width: 5),
+                            Flexible(child: Text('ev.days.change'.tr(), style: GlassType.strong(12).copyWith(color: GlassColors.mintText))),
+                          ],
+                        ),
                     ],
                   ),
                 ),
@@ -114,10 +130,10 @@ class _GoalMet extends StatelessWidget {
 class _WeekDot extends StatelessWidget {
   final double size;
   final String label;
-  final bool done;
+  final bool done, half;
   final bool today;
   final bool planned;
-  const _WeekDot({required this.size, required this.label, required this.done, required this.today, required this.planned});
+  const _WeekDot({required this.size, required this.label, required this.done, required this.half, required this.today, required this.planned});
 
   @override
   Widget build(BuildContext context) => GlassReveal(
@@ -135,6 +151,20 @@ class _WeekDot extends StatelessWidget {
           clipBehavior: Clip.none,
           alignment: Alignment.center,
           children: [
+            // Yarım kalan gün: dairenin alt yarısı dolu, onay işareti yok.
+            if (half)
+              const DecoratedBox(
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    stops: [0.5, 0.5],
+                    colors: [Color(0x00000000), Color(0x5C93D3A9)],
+                  ),
+                ),
+                child: SizedBox.expand(),
+              ),
             DecoratedBox(
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
@@ -166,9 +196,9 @@ class _WeekDot extends StatelessWidget {
                     label,
                     maxLines: 1,
                     textScaler: TextScaler.noScaling,
-                    style: (done || today ? GlassType.strong(12.5) : EvenlyText.small).copyWith(
+                    style: (done || half || today ? GlassType.strong(12.5) : EvenlyText.small).copyWith(
                       height: 1,
-                      color: Color.lerp(today ? EvenlyColors.text : GlassColors.textSoft, GlassColors.onMint, fill),
+                      color: Color.lerp(today || half ? EvenlyColors.text : GlassColors.textSoft, GlassColors.onMint, fill),
                     ),
                   ),
                 ),

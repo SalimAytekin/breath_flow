@@ -130,7 +130,7 @@ void main() {
 
   group('Bugün', () {
     testWidgets('ana görev, koç ve bağlantılar yerinde; sürekli animasyon yok', (t) async {
-      await _pump(t, TodayCase.planned);
+      await _pump(t, TodayCase.planned, size: const Size(412, 1400));
       await t.pumpAndSettle(); // biten animasyonlar: aksi hâlde zaman aşımı
       for (final s in ['Üst vücut', 'Göğüs, sırt ve kollar', 'Önizle ve başla', 'Yolculuk haritası', 'Premium', 'Kısa molalar']) {
         expect(find.text(s), findsOneWidget, reason: s);

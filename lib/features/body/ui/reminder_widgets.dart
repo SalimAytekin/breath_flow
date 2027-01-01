@@ -346,11 +346,13 @@ class _JourneyReminderTileState extends State<JourneyReminderTile> {
   }
 }
 
-/// İlk antrenmanın sonucunda, bir kez: her gün hatırlatma.
+/// Bugün'de ve ilk antrenmanın sonucunda, cevaplanana kadar: her gün hatırlatma.
 /// Bildirim izni yalnız "Hatırlat"a basınca istenir. Ayrı ekran ya da pencere
 /// değildir; cevaplanmadan da geçilebilir, bir sonraki sonuçta yeniden sorulur.
 class ReminderOffer extends StatefulWidget {
-  const ReminderOffer({super.key});
+  /// Bugün ekranında: kendi yüzeyinde durur, cevaptan biraz sonra kalkar.
+  final bool panel;
+  const ReminderOffer({super.key, this.panel = false});
 
   @override
   State<ReminderOffer> createState() => _ReminderOfferState();
@@ -365,11 +367,24 @@ class _ReminderOfferState extends State<ReminderOffer> {
   @override
   void initState() {
     super.initState();
-    if (context.read<BodyProfile>().onboardingDone) {
-      JourneyReminderPrefs.asked().then((asked) {
-        if (mounted && !asked) setState(() => _show = true);
-      });
-    }
+    JourneyReminderPrefs.changes.addListener(_check);
+    _check();
+  }
+
+  @override
+  void dispose() {
+    JourneyReminderPrefs.changes.removeListener(_check);
+    _hide?.cancel();
+    super.dispose();
+  }
+
+  Timer? _hide;
+
+  void _check() {
+    if (_busy || !context.read<BodyProfile>().onboardingDone) return;
+    JourneyReminderPrefs.asked().then((asked) {
+      if (mounted && !_busy && _show == asked) setState(() => _show = !asked);
+    });
   }
 
   Future<void> _yes() async {
@@ -377,7 +392,13 @@ class _ReminderOfferState extends State<ReminderOffer> {
     final next = JourneyReminderPrefs(on: true, hour: _at.hour, minute: _at.minute);
     final p = await applyJourneyReminder(context, next);
     AnalyticsService.instance.logEvent('reminder_set', {'on': p.on ? 1 : 0});
-    if (mounted) setState(() => _result = (p.on ? 'ev.reminder.set' : 'ev.reminder.failed').tr());
+    if (!mounted) return;
+    setState(() => _result = (p.on ? 'ev.reminder.set' : 'ev.reminder.failed').tr());
+    if (widget.panel) {
+      _hide = Timer(const Duration(seconds: 6), () {
+        if (mounted) setState(() => _show = false);
+      });
+    }
   }
 
   Future<void> _no() async {
@@ -393,9 +414,7 @@ class _ReminderOfferState extends State<ReminderOffer> {
   @override
   Widget build(BuildContext context) {
     if (!_show) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(top: 28),
-      child: Row(
+    final body = Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Padding(padding: EdgeInsets.only(top: 2), child: Icon(Icons.notifications_none_rounded, color: GlassColors.mint, size: 24)),
@@ -408,8 +427,8 @@ class _ReminderOfferState extends State<ReminderOffer> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         WordText('ev.reminder.ask'.tr(), style: GlassType.strong(16.5)),
-                        const SizedBox(height: 4),
-                        Text('ev.reminder.askWhy'.tr(), style: GlassType.body),
+                        // Bugün'de kısa durur; ne geleceği Profil'de ve sonuçta yazar.
+                        if (!widget.panel) ...[const SizedBox(height: 4), Text('ev.reminder.askWhy'.tr(), style: GlassType.body)],
                         GlassTouch(
                           borderRadius: BorderRadius.circular(12),
                           onTap: _busy ? null : _pick,
@@ -431,7 +450,10 @@ class _ReminderOfferState extends State<ReminderOffer> {
                     ),
           ),
         ],
-      ),
+      );
+    return Padding(
+      padding: EdgeInsets.only(top: widget.panel ? GlassSpace.block : 28),
+      child: widget.panel ? GlassPanel(radius: 26, padding: const EdgeInsets.fromLTRB(16, 15, 16, 13), shadow: false, child: body) : body,
     );
   }
 }
