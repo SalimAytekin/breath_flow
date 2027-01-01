@@ -75,9 +75,9 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
   final List<Goal> _goals = [];
   Experience? _exp;
   int? _active;
-  /// Seçilmediyse hedefe göre önerilen süre.
+  /// Seçilmediyse hedeflere göre önerilen süre.
   int? _picked;
-  int get _suggested => suggestedMinutes(_goals.firstOrNull, _active);
+  int get _suggested => suggestedMinutes(_goals, _active);
   int get _minutes => _picked ?? _suggested;
 
   /// Seçilen antrenman günleri (1 = Pazartesi), sıralı.

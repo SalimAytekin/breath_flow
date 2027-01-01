@@ -92,10 +92,23 @@ void main() {
   });
 
   test('hedefe göre önerilen süre', () {
-    expect(suggestedMinutes(Goal.buildMuscle, 1), 45);
-    expect(suggestedMinutes(Goal.buildMuscle, 0), 30);
-    expect(suggestedMinutes(Goal.loseWeight, 0), 30);
-    expect(suggestedMinutes(Goal.flexibility, 3), 20);
+    expect(suggestedMinutes(const [Goal.buildMuscle], 1), 45);
+    expect(suggestedMinutes(const [Goal.buildMuscle], 0), 30);
+    expect(suggestedMinutes(const [Goal.loseWeight], 0), 30);
+    expect(suggestedMinutes(const [Goal.flexibility], 3), 20);
+    expect(suggestedMinutes(const [], null), 20);
+  });
+
+  test('iki hedefte sıra önemli değildir: çok süre isteyen hedefin süresi gelir', () {
+    for (final a in Goal.values) {
+      for (final b in Goal.values) {
+        final both = suggestedMinutes([a, b], 1);
+        expect(both, suggestedMinutes([b, a], 1), reason: '$a $b');
+        expect(both, greaterThanOrEqualTo(suggestedMinutes([a], 1)), reason: '$a $b');
+      }
+    }
+    expect(suggestedMinutes(const [Goal.posture, Goal.buildMuscle], 1), 45);
+    expect(suggestedMinutes(const [Goal.posture, Goal.loseWeight], 1), 30);
   });
 
   testWidgets('tanışma: kas hedefinde 45 dakika hazır gelir, kişinin seçimi hedef değişse de kalır', (t) async {

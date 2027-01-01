@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'body_models.dart';
 import 'session_builder.dart';
 
@@ -25,12 +27,13 @@ SessionCounts sessionCounts(BuiltSession s) {
 }
 
 /// Tanışmada hazır seçili gelen süre (K-60). Haftalık kas setleri 45 dakikaya rahat sığar;
-/// hiç hareket etmeyenin ilk haftaları 30 dakikada dolar.
-int suggestedMinutes(Goal? goal, int? activeDays) => switch (goal) {
+/// hiç hareket etmeyenin ilk haftaları 30 dakikada dolar. İki hedef seçildiyse çok isteyeninki
+/// gelir: önce "Daha dik dur", sonra "Kas geliştir" diyene 20 dakika yetmez (K-68).
+int suggestedMinutes(Iterable<Goal> goals, int? activeDays) => goals.fold(20, (m, g) => math.max(m, switch (g) {
       Goal.buildMuscle => activeDays == 0 ? 30 : 45,
       Goal.loseWeight || Goal.conditioning => 30,
       _ => 20,
-    };
+    }));
 
 /// Seansın içerik ve doz imzası: aynı imzalı iki seçenek aynı seanstır.
 String sessionSignature(BuiltSession s) =>
