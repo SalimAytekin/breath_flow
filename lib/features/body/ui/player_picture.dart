@@ -327,16 +327,23 @@ Future<ui.Image> composePlayerFrame(ui.Image photo, ui.Image? mask, Color tint, 
   canvas.restore();
 
   if (mask != null) {
+    // Önce maske, sonra fotoğraf yalnız onun içine. Tersi (maskeyi renk süzgeciyle birlikte
+    // dstIn çizmek) iPhone'un çizim motorunda (Impeller) karışımı yok sayar ve kişi siyah çıkar.
     canvas.saveLayer(r, Paint());
-    canvas.drawImage(photo, Offset.zero, hq);
     canvas.drawImageRect(
       mask,
       half.deflate(0.5),
       r,
       Paint()
-        ..blendMode = BlendMode.dstIn
         // Maske gri tonlu dosyadır: parlaklığı saydamlığa çevrilir.
         ..colorFilter = const ColorFilter.matrix([0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0])
+        ..filterQuality = FilterQuality.medium,
+    );
+    canvas.drawImage(
+      photo,
+      Offset.zero,
+      Paint()
+        ..blendMode = BlendMode.srcIn
         ..filterQuality = FilterQuality.medium,
     );
     canvas.restore();

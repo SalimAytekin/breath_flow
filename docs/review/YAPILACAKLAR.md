@@ -160,6 +160,7 @@ Hiçbiri uygulanmadı.
 | O26 | İkisi | Profil → planı düzenle, hedefte "Kas geliştir" olsun, ekipmandan sonraki adımda figürü çevir, göğse ve arkadan sırta dokun, dördüncü bölgeyi dene, planı kaydet | Figür takılmadan döner, durunca net olur; dokunulan bölge aydınlanır; dördüncüde "önce birini kaldır" yazar; karttaki set sayısı artar; plan aynı haftadan sürer |
 | O27 | İkisi | Deneyim adımında "Kadın" seç, odak adımına geç, figürü çevir, göğüs ve arkadan kalça seç; geri dönüp "Erkek" seç, yeniden gel | Önce kadın, sonra erkek figürü açılır, bölge seçimi kalır; seçilen bölgede kıyafet de aydınlanır |
 | O28 | İkisi | Body → Bölge Bölge Çalış: vücudu çevir, önden ve arkadan bölge seç, seansı hazırla. Sonra İlerleme → Kasların: bir bölgeye dokun, "Tüm geçmişi gör"ü ve "Bu bölgeyi çalıştır"ı aç | Dönerken takılmaz, sayfa kaydırmasıyla karışmaz; dokunulan yer doğru bölgedir; kart açılınca sayfa ona kayar; kilolar yaptığınla aynıdır |
+| O29 | iPhone | Kamerasız bir seans başlat, "Havluyla izometrik yana açış", squat ve yerde yapılan bir harekete bak | Kişi kendi renklerinde görünür, siyah gölge gibi değildir; arka plan yeşil tondadır. iPhone'un çizim motoru burada denendi (`--enable-impeller`), gerçek telefonda denenmedi |
 | O17 | İkisi | Planı düzenle (gün ya da süre) | Hafta ve sonuçlar kalır; yalnız ana hedef değişirse baştan başlar |
 
 ## Tamamlananlar
