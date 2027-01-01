@@ -14,6 +14,7 @@ import '../../coach/ui/coach_debug_panel.dart';
 import '../../coach/ui/coach_stage.dart';
 import '../../coach/ui/live_coach_screen.dart';
 import '../application/session_player_controller.dart';
+import 'how_to.dart' show PlayerChip;
 import 'player_picture.dart';
 import 'player_picture_reps.dart';
 import 'session_player_view.dart';
@@ -42,6 +43,7 @@ class SessionCoachView extends StatelessWidget {
   final VoidCallback onCoachOff;
   final OpenLoad? onLoad;
   final VoidCallback? onSkipBlock;
+  final VoidCallback? onHowTo;
 
   const SessionCoachView({
     super.key,
@@ -57,6 +59,7 @@ class SessionCoachView extends StatelessWidget {
     required this.onCoachOff,
     this.onLoad,
     this.onSkipBlock,
+    this.onHowTo,
   });
 
   /// Dinlenmenin son saniyeleri: kişi kendini görüp yerini alır.
@@ -110,6 +113,16 @@ class SessionCoachView extends StatelessWidget {
                           child: ClipRect(child: CoachCameraLayer(c: coach, native: true, onCreated: onCameraCreated)),
                         ),
                         Positioned(left: 14, top: 14, child: CoachModelBadge(c: coach)),
+                        // Kameradan çıkış yazılıdır: küçük simgeyi ilk kez gelen kişi bulamadı.
+                        if (!covered)
+                          Positioned(
+                            right: 10,
+                            top: 8,
+                            child: MediaQuery.withClampedTextScaling(
+                              maxScaleFactor: 1.3,
+                              child: PlayerChip('ev.live.noCamera'.tr(), icon: Icons.videocam_off_rounded, onTap: onCoachOff),
+                            ),
+                          ),
                         if (pose > 0) Positioned(left: 14, bottom: 14, child: _PoseCard(player: player, width: pose)),
                         if (!covered && _watching)
                           Positioned(
@@ -156,7 +169,7 @@ class SessionCoachView extends StatelessWidget {
               height: panel,
               child: PlayerPanel(
                 onPause: onPause,
-                left: PlayerAction.sound(on: voiceOn, onTap: onVoice),
+                left: onHowTo != null ? PlayerAction('ev.player.howTo'.tr(), onHowTo!) : PlayerAction.sound(on: voiceOn, onTap: onVoice),
                 right: PlayerAction(
                   _isWork ? (player.isReps ? 'ev.player.doneSet'.tr() : 'ev.player.skip'.tr()) : 'ev.player.startNow'.tr(),
                   player.skip,
@@ -176,6 +189,7 @@ class SessionCoachView extends StatelessWidget {
               onCoach: onCoachOff,
               onLoad: onLoad,
               onSkipBlock: onSkipBlock,
+              onHowTo: onHowTo,
             ),
         ],
       ),
@@ -183,16 +197,24 @@ class SessionCoachView extends StatelessWidget {
   }
 
   Widget _bar() {
-    Widget icon(IconData i, String tip, VoidCallback onTap) =>
-        IconButton(tooltip: tip, onPressed: onTap, icon: Icon(i, size: 26, color: EvenlyColors.text));
+    Widget icon(IconData i, String tip, VoidCallback onTap, {bool dim = false}) =>
+        IconButton(tooltip: tip, onPressed: onTap, icon: Icon(i, size: 26, color: dim ? GlassColors.textSoft : EvenlyColors.text));
     return Row(
       children: [
         SizedBox(width: 96, child: Align(alignment: Alignment.centerLeft, child: icon(Icons.close_rounded, 'ev.player.pause'.tr(), onPause))),
         Expanded(
           child: PlayerStep(player, onSkipBlock: onSkipBlock),
         ),
-        icon(Icons.cameraswitch_rounded, 'ev.live.switchCamera'.tr(), onSwitchCamera),
-        icon(Icons.videocam_rounded, 'ev.player.coachToggle'.tr(), onCoachOff),
+        SizedBox(
+          width: 96,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              if (onHowTo != null) icon(voiceOn ? Icons.volume_up_rounded : Icons.volume_off_rounded, 'ev.player.voice'.tr(), onVoice, dim: !voiceOn),
+              icon(Icons.cameraswitch_rounded, 'ev.live.switchCamera'.tr(), onSwitchCamera),
+            ],
+          ),
+        ),
       ],
     );
   }

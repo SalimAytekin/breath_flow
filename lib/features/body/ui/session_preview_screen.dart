@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:easy_localization/easy_localization.dart';
@@ -78,8 +79,6 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
   /// Düzenleniyor: süre, bugünkü durum, hareket değiştirme ve ağırlık düğmeleri görünür.
   bool _editing = false;
 
-  /// Kamera koçu; kişi seçmediyse hakkı varsa açık.
-  bool? _camera;
   final _scroll = ScrollController();
 
   @override
@@ -209,7 +208,11 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
   Future<void> _start(BuiltSession s, JourneySession? js, {required bool camera}) async {
     final nav = Navigator.of(context);
     if (!await SessionPlayerScreen.beforeStart(context, s) || !mounted) return;
+    final profile = context.read<BodyProfile>();
+    // Hakkı biten kişinin kamera seçimi silinmez: hak yenilenince yine kamerayla açılır.
+    final chose = SessionPlayerScreen.coachAvailable(s) && context.read<CoachAccess>().canStart(isPremium(context));
     final coach = camera && await SessionPlayerScreen.wantsCoach(context, s);
+    if (chose) unawaited(profile.setCamera(coach));
     nav.pushReplacement(
       EvPageRoute(
         builder:
@@ -223,6 +226,13 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
       ),
       result: widget.request == null ? null : true,
     );
+  }
+
+  /// "Kamerayla başla": hak yoksa antrenman kamerasız başlatılmaz, ne zaman yenileneceği söylenir.
+  Future<void> _startWithCamera(BuiltSession s, JourneySession? js) async {
+    final access = context.read<CoachAccess>();
+    if (access.canStart(isPremium(context))) return _start(s, js, camera: true);
+    ScaffoldMessenger.maybeOf(context)?.showSnackBar(SnackBar(content: Text(coachNextFreeText(context, access.nextFreeAt))));
   }
 
   /// Havlu hareketin parçasıysa baştan yazılır; evde olduğu varsayılmaz. "Yok" cevabı saklanır ve geri alınabilir.
@@ -364,7 +374,8 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
     final open = !blocked;
     final kcalShown = premium || progress.kcalFreeForNext;
     final kcal = EnergyEstimate.display(EnergyEstimate.forItems(s.items, basis: context.watch<BodyProfile>().energyBasis));
-    final camera = withCoach && (_camera ?? context.watch<CoachAccess>().canStart(premium));
+    // Kamera kişinin son seçimidir; hiç seçmediyse antrenman kamerasız başlar.
+    final camera = withCoach && context.watch<CoachAccess>().canStart(premium) && SessionPlayerScreen.prefersCamera(profile, progress);
     // Ağırlıklı hareketlerin kiloları hazır gelir; hiçbirinin kilosu yoksa başlık bölümün adıdır.
     final moves = s.block(BlockKind.main);
     double? suggested(Exercise e) => js?.infoFor(e.id)?.loadKg ?? goals[e.id]?.loadKg;
@@ -404,7 +415,11 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
               onPressed: s.items.isEmpty ? null : () => showEvenlyPremium(context, source: source),
             )
           else
-            EvButton('ev.start.go'.tr(), icon: Icons.play_arrow_rounded, onPressed: s.items.isEmpty ? null : () => _start(s, js, camera: camera)),
+            EvButton(
+              (camera ? 'ev.start.goCamera' : 'ev.start.go').tr(),
+              icon: camera ? Icons.videocam_rounded : Icons.play_arrow_rounded,
+              onPressed: s.items.isEmpty ? null : () => _start(s, js, camera: camera),
+            ),
           const SizedBox(height: 2),
           // İkincil eylemler tek satırda. Başlamak için kayıt gerekmez.
           Wrap(
@@ -412,12 +427,9 @@ class _SessionPreviewScreenState extends State<SessionPreviewScreen> {
             spacing: 6,
             children: [
               if (!locked && withCoach)
-                EvTextButton(
-                  (camera ? 'ev.start.cameraOn' : 'ev.start.cameraOff').tr(),
-                  icon: camera ? Icons.videocam_rounded : Icons.videocam_off_rounded,
-                  color: camera ? GlassColors.mintText : EvenlyColors.textBody,
-                  onPressed: () => setState(() => _camera = !camera),
-                ),
+                camera
+                    ? EvTextButton('ev.player.noCamera'.tr(), icon: Icons.videocam_off_rounded, onPressed: s.items.isEmpty ? null : () => _start(s, js, camera: false))
+                    : EvTextButton('ev.start.withCamera'.tr(), icon: Icons.videocam_rounded, onPressed: s.items.isEmpty ? null : () => _startWithCamera(s, js)),
               // Kaydedilen seans kendi düzenleme ekranında değiştirilir.
               if (saved != null)
                 EvTextButton('ev.start.edit'.tr(), icon: Icons.tune_rounded, onPressed: () => openCustomSessionEditor(context, session: saved))

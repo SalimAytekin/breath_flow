@@ -15,7 +15,7 @@ import '../../../evenly/widgets/evenly_widgets.dart' show evReduceMotion;
 /// "Hareket zor geldi" ağırlıklı harekette aynı pencerede seçeneklerini açar.
 /// Ağrı: hareket durmuştur, hiçbir seçenek ona devam ettirmez. Ciddi belirtiler
 /// üstte ve hep görünür; acil yönlendirme yalnız o seçilince (SafetyStopView) gelir.
-enum PauseAction { resume, easier, lighter, pickLighter, fewer, swap, skipItem, pain, end }
+enum PauseAction { resume, howTo, easier, lighter, pickLighter, fewer, swap, skipItem, pain, end }
 
 /// "Hareket zor geldi" altındaki bir seçenek.
 typedef EaseOption = ({IconData icon, String label, PauseAction action});
@@ -185,6 +185,7 @@ class _PausePanelState extends State<_PausePanel> {
 
   Widget _options(BuildContext context) {
     final rows = [
+      (Icons.help_outline_rounded, 'ev.player.howTo'.tr(), () => _pick(PauseAction.howTo)),
       if (widget.ease.isNotEmpty)
         (Icons.south_rounded, 'ev.player.tooHard'.tr(), () => setState(() => _ease = true))
       else if (widget.canEase)

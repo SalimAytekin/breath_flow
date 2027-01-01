@@ -1902,7 +1902,12 @@
       "record": "New record: {}",
       "recordOnly": "New record",
       "justDone": "Just done: {} · Set {}",
-      "alternating": "alternating sides"
+      "alternating": "alternating sides",
+      "position": "Get into position",
+      "ready": "I'm ready",
+      "readyHint": "Starts 5 seconds after “I'm ready”.",
+      "howTo": "How to",
+      "howToClose": "Got it"
     },
     "voice": {
       "getReady": "Get ready. {}",
@@ -1936,7 +1941,8 @@
       "cameraOff": "The camera didn't open. Let's go on without it",
       "goAlternate": "Go. {} reps, alternating sides",
       "nextSetCare": "Rest. In the next set, focus on this: {}",
-      "tempoNow": "I can't see you well, so I'm counting at a steady pace"
+      "tempoNow": "I can't see you well, so I'm counting at a steady pace",
+      "position": "{}. Get into position. Tap I'm ready when you are set."
     },
     "summary": {
       "title": "Session complete",
@@ -3490,8 +3496,8 @@
       "go": "Start",
       "edit": "Edit",
       "editDone": "Done",
-      "cameraOn": "Camera coach on",
-      "cameraOff": "Camera coach off"
+      "goCamera": "Start with camera",
+      "withCamera": "Use the camera"
     },
     "home": {
       "title": "What are your dumbbells like?",
@@ -3565,6 +3571,30 @@
       "glutes": "They move your leg back and out to the side. They lift you when you stand up and keep your pelvis level on one leg.",
       "calves": "They lift your heel off the floor. They push you forward when you walk, run and jump.",
       "core": "It keeps your trunk steady and bends and turns it. It works when you lift and carry things."
+    },
+    "days": {
+      "title": "Which days do you want to train?",
+      "sub": "Miss a day and the workout isn't lost; it waits for your next one.",
+      "count": "Your workouts are spread over the new number of days. Nothing you did is deleted.",
+      "save": "Save days",
+      "change": "Change days"
+    },
+    "tour": {
+      "skip": "Skip",
+      "next": "Next",
+      "done": "Done",
+      "week": {
+        "t": "Your week is here",
+        "b": "The ringed days are your training days. If one doesn't suit you, tap here to change it."
+      },
+      "card": {
+        "t": "Your workout is here",
+        "b": "Tap it to see the exercises first. Start when you are ready."
+      },
+      "menu": {
+        "t": "The other screens are here",
+        "b": "Body: all workouts. Mind: breathing and sleep sounds. Progress: your records."
+      }
     }
   },
   "historyLockedDesc": "The free plan shows the last 3 days. Your full history opens with Premium.",

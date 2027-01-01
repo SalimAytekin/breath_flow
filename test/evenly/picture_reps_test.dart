@@ -35,6 +35,7 @@ Future<void> _start(WidgetTester t, String id) async {
     await t.pump();
   }
   expect(_pic(t).ready, isTrue);
+  await tapReady(t);
   await t.tap(find.text('ev.player.startNow'.tr()));
   await t.pump();
 }

@@ -10,7 +10,7 @@ import '../../../evenly/theme/evenly_theme.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../models/breathing_exercise.dart';
 import '../application/session_player_controller.dart';
-import '../domain/body_models.dart' show DosageType;
+import '../domain/body_models.dart' show DosageType, Exercise;
 import '../domain/session_builder.dart' show BlockKind;
 import '../domain/set_tracking.dart';
 import '../domain/start_load.dart';
@@ -48,6 +48,9 @@ class SessionPlayerView extends StatefulWidget {
   /// Isınmanın ya da soğumanın kalanını atlar.
   final VoidCallback? onSkipBlock;
 
+  /// "Nasıl yapılır?": sayaç durur, adımlar açılır.
+  final VoidCallback? onHowTo;
+
   /// Üstteki "Adım x / y": oynatıcıdaki sıradan asıl seanstaki yere. Yarım
   /// seansa devamda numaralar asıl seansınkidir (ör. 3/8, 1/6 değil).
   final (int, int) Function(int index)? stepOf;
@@ -63,6 +66,7 @@ class SessionPlayerView extends StatefulWidget {
     required this.onCoach,
     this.onLoad,
     this.onSkipBlock,
+    this.onHowTo,
     this.stepOf,
   });
 
@@ -112,7 +116,7 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
           child: PlayerAppear(
             key: ValueKey(scene),
             child: switch (scene) {
-              'rest' => _Rest(c: c, lang: widget.lang, total: _total, onLoad: widget.onLoad),
+              'rest' => _Rest(c: c, lang: widget.lang, total: _total, onLoad: widget.onLoad, onHowTo: widget.onHowTo),
               'breath' => _Breath(c: c, lang: widget.lang, steps: steps!),
               _ => _Move(c: c, lang: widget.lang, onLoad: widget.onLoad),
             },
@@ -123,7 +127,7 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
           left: 6,
           right: 6,
           height: SessionPlayerView.barHeight,
-          child: _topBar(context, voice: rest),
+          child: _topBar(context, voice: rest || widget.onHowTo != null),
         ),
         Positioned(
           left: 12,
@@ -132,12 +136,16 @@ class _SessionPlayerViewState extends State<SessionPlayerView> {
           height: panel,
           child: PlayerPanel(
             onPause: widget.onPause,
-            // Ses hareket sırasında panelde, dinlenmede (+15) üst çubuktadır.
+            // Solda dinlenmede +15, harekette "Nasıl yapılır?"; ses üst çubuktadır.
             left:
                 rest
                     ? PlayerAction('ev.player.plus15'.tr(), () => c.addRest(15))
+                    : widget.onHowTo != null
+                    ? PlayerAction('ev.player.howTo'.tr(), widget.onHowTo!)
                     : PlayerAction.sound(on: widget.voiceOn, onTap: widget.onVoice),
-            right: PlayerAction(
+            right: c.waitsReady
+                ? PlayerAction('ev.player.ready'.tr(), c.confirmReady, primary: true)
+                : PlayerAction(
               work ? (c.isReps ? 'ev.player.doneSet'.tr() : 'ev.player.skip'.tr()) : 'ev.player.startNow'.tr(),
               c.skip,
               primary: work && c.userEnds,
@@ -269,12 +277,19 @@ TextStyle _setStyle(double height) => GlassType.strong(height < 520 ? 17 : (heig
 /// Tekrarın nasıl sayıldığı (tempo ya da kamera).
 double _paceSize(double height) => height < 520 ? 15 : (height < 660 ? 17 : 18);
 
-/// Hareket ipucu: uzaktan okunur, sayaçtan sonra ikinci sırada. En çok iki satırdır;
-/// tek sözcük alta düşecekse ya da sığmayacaksa kesilmez, biraz küçülür.
+/// Hareketin başlangıç duruşu; yalnız uzun ekranda yazılır (kısada kısa ipucu kalır).
+String? _startOf(Exercise e, String lang, double h) {
+  final steps = e.steps.of(lang);
+  return steps.isEmpty || h < 680 ? null : steps.first;
+}
+
+/// Hareket ipucu: uzaktan okunur, sayaçtan sonra ikinci sırada. En çok iki satırdır
+/// (başlangıç duruşu üç); tek sözcük alta düşecekse ya da sığmayacaksa kesilmez, biraz küçülür.
 class _Cue extends StatelessWidget {
   final String text;
   final double height;
-  const _Cue(this.text, this.height);
+  final int lines;
+  const _Cue(this.text, this.height, {this.lines = 2});
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -299,11 +314,11 @@ class _Cue extends StatelessWidget {
       }
       if (!fits(size, 1)) {
         size = base;
-        while (size > 12 && !fits(size, 2)) {
+        while (size > 12 && !fits(size, lines)) {
           size -= 0.5;
         }
       }
-      return Text(text, style: style(size), textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis);
+      return Text(text, style: style(size), textAlign: TextAlign.center, maxLines: lines, overflow: TextOverflow.ellipsis);
     },
   );
 }
@@ -536,7 +551,7 @@ class _Move extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final it = c.item, ex = it.exercise;
-    final work = c.phase == PlayerPhase.work;
+    final work = c.phase == PlayerPhase.work && c.leadIn == 0, hold = c.waitsReady;
     final reps = work && c.isReps;
     return LayoutBuilder(
       builder: (context, box) {
@@ -583,9 +598,9 @@ class _Move extends StatelessWidget {
                               ? 'ev.start.warmUp'
                               : c.restIsSideSwitch && c.phase == PlayerPhase.rest
                               ? 'ev.player.switchSide'
-                              : 'ev.player.getReady')
+                              : 'ev.player.position')
                           .tr(),
-                      style: GlassType.strong(18).copyWith(color: GlassColors.amber, height: 1.25),
+                      style: GlassType.strong(hold ? 22 : 18).copyWith(color: GlassColors.amber, height: 1.25),
                       textAlign: TextAlign.center,
                     ),
                     SizedBox(height: gap * 0.4),
@@ -598,9 +613,12 @@ class _Move extends StatelessWidget {
                   SizedBox(height: gap),
                   if (reps)
                     PlayerNumber('${c.reps}', big, unit: '/ ${c.target}')
+                  else if (hold)
+                    // Kişi "Hazırım" demeden sayaç yoktur: sayı yerine ne olacağı yazar.
+                    FittedBox(fit: BoxFit.scaleDown, child: Text('ev.player.readyHint'.tr(), style: _info(_paceSize(h)).copyWith(height: 1.3), maxLines: 1))
                   else
                     PlayerNumber(
-                      playerClock(c.remaining),
+                      playerClock(c.leadIn > 0 ? c.leadIn : c.remaining),
                       big,
                       unit: c.remaining < 60 ? playerSecondsUnit() : null,
                       color: work ? EvenlyColors.text : GlassColors.amber,
@@ -627,7 +645,11 @@ class _Move extends StatelessWidget {
                   if (work || !c.showsLoad || (h >= 600 && MediaQuery.textScalerOf(context).scale(10) <= 12)) ...[
                     SizedBox(height: gap),
                     // Hareketi bilen kişiye bugünkü yenilik söylenir: yavaş iniş ya da bekleme.
-                    _Cue(styleCue(ex, it.dosage.style) ?? ex.cue.of(lang), h),
+                    // Beklerken başlangıç duruşu yazar: ilk adım hep odur.
+                    if ((hold ? _startOf(ex, lang, h) : null) case final start?)
+                      _Cue(start, h, lines: 3)
+                    else
+                      _Cue(styleCue(ex, it.dosage.style) ?? ex.cue.of(lang), h),
                   ],
                   // Uyarlama notu bir kez, hareket başlamadan görünür.
                   if (it.adaptedFrom != null && !work) ...[
@@ -694,12 +716,50 @@ class _RestLayout extends MultiChildLayoutDelegate {
   bool shouldRelayout(_RestLayout old) => old.exercise != exercise || old.ring != ring || old.fit != fit;
 }
 
+/// Dinlenmede sıradaki hareket: adı ve dozu. Yeni harekette satırın sonunda "Nasıl yapılır?"
+/// yazar, iki satırın tamamı dokunulur (ek yükseklik yok, görsel küçülmez).
+class _NextMove extends StatelessWidget {
+  final Widget name;
+  final String line;
+  final double size;
+  final VoidCallback? onHowTo;
+  const _NextMove({required this.name, required this.line, required this.size, this.onHowTo});
+
+  @override
+  Widget build(BuildContext context) {
+    final body = Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        name,
+        const SizedBox(height: 3),
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(line, style: _info(size), maxLines: 1),
+              if (onHowTo != null) ...[
+                const SizedBox(width: 12),
+                const Icon(Icons.help_outline_rounded, size: 20, color: GlassColors.mintText),
+                const SizedBox(width: 5),
+                Text('ev.player.howTo'.tr(), style: GlassType.strong(size).copyWith(color: GlassColors.mintText), maxLines: 1),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+    return onHowTo == null ? body : Semantics(button: true, child: GlassTouch(borderRadius: BorderRadius.circular(18), onTap: onHowTo!, child: body));
+  }
+}
+
 class _Rest extends StatelessWidget {
   final SessionPlayerController c;
   final String lang;
   final int total;
   final OpenLoad? onLoad;
-  const _Rest({required this.c, required this.lang, required this.total, this.onLoad});
+  final VoidCallback? onHowTo;
+  const _Rest({required this.c, required this.lang, required this.total, this.onLoad, this.onHowTo});
 
   @override
   Widget build(BuildContext context) {
@@ -824,26 +884,23 @@ class _Rest extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  _Name(name, small ? 20 : (name.length <= 24 ? 26 : 23)),
-                  const SizedBox(height: 3),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      [
-                        if (c.prep != null) 'ev.player.prepSet'.tr(),
-                        dosageLabel(c.dosage),
-                        if (c.prep != null) ...[
-                          if (c.load == null) 'ev.player.noWeight'.tr(),
-                        ] else if (it.sets > 1) 'ev.player.setOf'.tr(args: ['${c.setIndex + 1}', '${it.sets}']),
-                      ].join(' · '),
-                      style: _info(small ? 17 : 18),
-                      maxLines: 1,
-                    ),
+                  _NextMove(
+                    name: _Name(name, small ? 20 : (name.length <= 24 ? 26 : 23)),
+                    line: [
+                      if (c.prep != null) 'ev.player.prepSet'.tr(),
+                      dosageLabel(c.dosage),
+                      if (c.prep != null) ...[
+                        if (c.load == null) 'ev.player.noWeight'.tr(),
+                      ] else if (it.sets > 1) 'ev.player.setOf'.tr(args: ['${c.setIndex + 1}', '${it.sets}']),
+                    ].join(' · '),
+                    size: small ? 17 : 18,
+                    onHowTo: next ? onHowTo : null,
                   ),
                   _LastTime(lastText, h, at: last?.at),
                   if (c.showsLoad) ...[SizedBox(height: next ? 6 : 2), _Load(c: c, lang: lang, onLoad: onLoad, nextSet: !next)],
                   if (it.adaptedFrom != null)
                     Text('ev.plan.adaptedFrom'.tr(args: [it.adaptedFrom!.name.of(lang)]), style: _info(13), textAlign: TextAlign.center),
+                  // Sıradaki yeni hareketin nasıl yapıldığına dinlenirken bakılır.
                 ],
               ),
             ),
@@ -863,7 +920,7 @@ class _Breath extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final it = c.item, ex = it.exercise;
-    final work = c.phase == PlayerPhase.work;
+    final work = c.phase == PlayerPhase.work && c.leadIn == 0;
     final at = work ? breathStepAt(steps, c.workElapsed) : null;
     final name = ex.name.of(lang);
     final left = c.remaining < 60 ? 'ev.unit.sec'.tr(args: ['${c.remaining}']) : playerClock(c.remaining);
@@ -894,7 +951,7 @@ class _Breath extends StatelessWidget {
               ),
               Text(
                 switch (at?.step.type) {
-                  null => 'ev.player.getReady'.tr(),
+                  null => 'ev.player.position'.tr(),
                   BreathingStepType.inhale => 'ev.player.breatheIn'.tr(),
                   BreathingStepType.exhale => 'ev.player.breatheOut'.tr(),
                   final hold => MindCatalog.phaseLabel(hold, context.locale.toString()),
@@ -903,7 +960,10 @@ class _Breath extends StatelessWidget {
                 textAlign: TextAlign.center,
               ),
               SizedBox(height: h * 0.008),
-              PlayerNumber('${at == null ? c.remaining : at.step.duration - at.intoStep}', big, unit: playerSecondsUnit(), quietUnit: false),
+              if (c.waitsReady)
+                FittedBox(fit: BoxFit.scaleDown, child: Text('ev.player.readyHint'.tr(), style: _info(_paceSize(h)).copyWith(height: 1.3), maxLines: 1))
+              else
+                PlayerNumber('${at == null ? (c.leadIn > 0 ? c.leadIn : c.remaining) : at.step.duration - at.intoStep}', big, unit: playerSecondsUnit(), quietUnit: false),
               SizedBox(height: h * 0.02),
               Text(
                 at == null ? ex.cue.of(lang) : 'ev.player.timeLeft'.tr(args: [left]),

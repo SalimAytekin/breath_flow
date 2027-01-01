@@ -1889,7 +1889,12 @@
       "record": "Nuevo récord: {}",
       "recordOnly": "Nuevo récord",
       "justDone": "Ahora mismo: {} · Serie {}",
-      "alternating": "alternando lados"
+      "alternating": "alternando lados",
+      "position": "Ponte en posición",
+      "ready": "Ya estoy",
+      "readyHint": "Toca «Ya estoy»: empieza en 5 segundos.",
+      "howTo": "Ver cómo",
+      "howToClose": "Entendido"
     },
     "voice": {
       "getReady": "Prepárate. {}",
@@ -1923,7 +1928,8 @@
       "cameraOff": "La cámara no se abrió. Seguimos sin ella",
       "goAlternate": "Empieza. {} repeticiones alternando lados",
       "nextSetCare": "Descansa. En la próxima serie, fíjate en esto: {}",
-      "tempoNow": "No te veo bien, cuento a ritmo"
+      "tempoNow": "No te veo bien, cuento a ritmo",
+      "position": "{}. Ponte en posición. Toca Ya estoy cuando estés a punto."
     },
     "summary": {
       "title": "Sesión completada",
@@ -3477,8 +3483,8 @@
       "go": "Empezar",
       "edit": "Editar",
       "editDone": "Listo",
-      "cameraOn": "Coach de cámara activado",
-      "cameraOff": "Coach de cámara desactivado"
+      "goCamera": "Empezar con cámara",
+      "withCamera": "Hacerlo con cámara"
     },
     "home": {
       "title": "¿Cómo son tus mancuernas?",
@@ -3552,6 +3558,30 @@
       "glutes": "Llevan la pierna hacia atrás y hacia el lado. Te elevan al ponerte de pie y mantienen la pelvis nivelada sobre una pierna.",
       "calves": "Levantan el talón del suelo. Te impulsan al caminar, correr y saltar.",
       "core": "Mantiene el tronco firme, lo inclina y lo gira. Trabaja al levantar y cargar cosas."
+    },
+    "days": {
+      "title": "¿Qué días quieres entrenar?",
+      "sub": "Si te saltas un día, el entrenamiento no se pierde: te espera al siguiente.",
+      "count": "Tus entrenamientos se reparten según los nuevos días. No se borra nada de lo hecho.",
+      "save": "Guardar días",
+      "change": "Cambiar días"
+    },
+    "tour": {
+      "skip": "Saltar",
+      "next": "Siguiente",
+      "done": "Listo",
+      "week": {
+        "t": "Tu semana está aquí",
+        "b": "Los días con anillo son tus días de entrenamiento. Si uno no te va bien, toca aquí y cámbialo."
+      },
+      "card": {
+        "t": "Tu entrenamiento está aquí",
+        "b": "Tócalo para ver primero los ejercicios. Empiezas cuando quieras."
+      },
+      "menu": {
+        "t": "Las demás pantallas están aquí",
+        "b": "Body: todos los entrenamientos. Mind: respiración y sonidos para dormir. Progreso: tus registros."
+      }
     }
   },
   "authEmailAlreadyInUse": "Este correo ya está en uso.",

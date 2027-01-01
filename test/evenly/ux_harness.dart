@@ -75,3 +75,9 @@ Future<void> pumpUx(
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 400));
 }
+
+/// Kamerasız antrenman kişiyi bekler: "Hazırım"a dokunur, geri sayım başlar.
+Future<void> tapReady(WidgetTester t) async {
+  await t.tap(find.text('ev.player.ready'.tr()));
+  await t.pump();
+}

@@ -493,6 +493,7 @@ void main() {
       profile.dumbbells = [6, 8, 10];
       await open(t, SessionPlayerScreen(session: session([_it('dumbbell_biceps_curl', amount: 12)])));
       final c = player(t)..setLoad(10);
+      await tapReady(t);
       await tap(t, find.text('ev.player.startNow'.tr()).last);
       await tap(t, find.byKey(const ValueKey('player-pause')));
       expect(find.text('ev.pain.button'.tr()), findsOneWidget);
@@ -520,6 +521,7 @@ void main() {
       final c = player(t)
         ..setLoad(10)
         ..setCameraMode(true);
+      await tapReady(t);
       await tap(t, find.text('ev.player.startNow'.tr()).last);
       await tap(t, find.text('ev.player.doneSet'.tr()).last);
       expect(c.editable!.$3.verified, isFalse);
@@ -576,7 +578,8 @@ void main() {
           await open(t, SessionPlayerScreen(session: session([_it('dumbbell_lying_triceps_extension')])), size: size, locale: locale, text: text);
           final c = player(t)..setCameraMode(true);
           expect(t.takeException(), isNull, reason: '$where hazırlık');
-          await tap(t, find.text('ev.player.startNow'.tr()).last);
+          await tapReady(t);
+      await tap(t, find.text('ev.player.startNow'.tr()).last);
           await tap(t, find.text('ev.player.doneSet'.tr()).last);
           c.setLoad(17.5);
           await t.pump();

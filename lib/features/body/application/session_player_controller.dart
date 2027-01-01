@@ -37,7 +37,7 @@ class LoadStep {
 /// Seans oynatıcısının durum makinesi. Arayüzden bağımsızdır ve
 /// [tick] elle çağrılarak test edilebilir.
 ///
-/// Akış: hazırlan (3 sn) → çalışma → (taraf değişimi 5 sn) → set arası
+/// Akış: hazırlan (kişi "Hazırım" deyince, [holdReady]) → çalışma → (taraf değişimi 5 sn) → set arası
 /// dinlenme → … → hareketler arası dinlenme + geçiş → … → bitti.
 ///
 /// Tekrarlı hareketlerde sayaç kameraya değil TEMPOYA dayanır: her
@@ -47,6 +47,23 @@ class LoadStep {
 /// yazılır ([results]). Isınma, esneklik ve eklem hareketleri kendiliğinden akar.
 class SessionPlayerController extends ChangeNotifier {
   static const readySeconds = 3;
+
+  /// "Hazırım"dan sonra telefonu bırakıp yerini almaya zaman.
+  static const placeSeconds = 5;
+
+  /// Ayaktan (ya da oturuştan) yere, yerden ayağa geçerken en az bu kadar ara. Planın süresine
+  /// katılmaz: birkaç saniye yüzünden planda hareket eksilmesin.
+  static const postureSeconds = 15;
+
+  /// [a] bitince [b] başlayana kadar geçen ara.
+  static int gapBetween(BuiltItem a, BuiltItem b) {
+    final gap = a.restSeconds + SessionBuilder.transitionSeconds;
+    final floor = (a.exercise.position == Position.floor) != (b.exercise.position == Position.floor);
+    return floor && gap < postureSeconds ? postureSeconds : gap;
+  }
+
+  /// Duraklatmadan dönünce süren setten önceki kısa geri sayım.
+  static const leadInSeconds = 3;
 
   /// Seans ağırlıklı hareketle başlıyorsa ya da ağırlıklı harekete geçildiyse: ağırlığı alıp seçmeye zaman.
   static const loadReadySeconds = 15;
@@ -202,7 +219,7 @@ class SessionPlayerController extends ChangeNotifier {
   }
 
   /// Hazırlık bitti ya da atlandı: asıl ağırlığa geçilen ara.
-  bool get changesUp => _changesUp && phase == PlayerPhase.rest;
+  bool get changesUp => _changesUp && (phase == PlayerPhase.rest || waitsReady);
   bool _changesUp = false;
 
   void _endPrep(int rest) {
@@ -373,9 +390,45 @@ class SessionPlayerController extends ChangeNotifier {
 
   void _emit(PlayerEvent e) => onEvent?.call(e, this);
 
+  /// Başlarken kişi beklenir: "Hazırım" demeden süre ve hareket işlemez (oynatıcı ekranı
+  /// kamerasız başlarken açar; kamerada yerini alan kişi zaten görülür).
+  bool holdReady = false;
+  bool get waitsReady => holdReady && phase == PlayerPhase.ready;
+
+  /// "Hazırım": kısa geri sayım başlar.
+  void confirmReady() {
+    if (!waitsReady) return;
+    holdReady = false;
+    remaining = placeSeconds;
+    notifyListeners();
+  }
+
+  /// Kamera başlamayı beklerken kapatıldı: kişi telefonun başında, yerini almasını bekle.
+  void askReady() {
+    if (!waitingForCoach && phase != PlayerPhase.ready) return;
+    waitingForCoach = false;
+    phase = PlayerPhase.ready;
+    holdReady = true;
+    remaining = readySeconds;
+    notifyListeners();
+  }
+
+  /// Süren sete dönmeden önce kalan geri sayım; bu sırada süre ve tekrar işlemez.
+  int leadIn = 0;
+  void startLeadIn() {
+    if (phase != PlayerPhase.work) return;
+    leadIn = leadInSeconds;
+    notifyListeners();
+  }
+
   void tick() {
-    if (paused || phase == PlayerPhase.done) return;
+    if (paused || phase == PlayerPhase.done || waitsReady) return;
     totalSeconds++;
+    if (leadIn > 0 && phase == PlayerPhase.work) {
+      if (--leadIn > 0) _emit(PlayerEvent.countdown);
+      notifyListeners();
+      return;
+    }
     switch (phase) {
       case PlayerPhase.ready:
       case PlayerPhase.rest:
@@ -424,6 +477,8 @@ class SessionPlayerController extends ChangeNotifier {
   void _beginWork() {
     waitingForCoach = false;
     workTimePaused = false;
+    holdReady = false;
+    leadIn = 0;
     phase = PlayerPhase.work;
     lastSet = null;
     _step = null;
@@ -443,7 +498,9 @@ class SessionPlayerController extends ChangeNotifier {
   }
 
   void _rest(int seconds, {bool sideSwitch = false}) {
-    phase = PlayerPhase.rest;
+    // Daha "Hazırım" denmediyse (ısınma atlandı, hareket değişti) yeni harekette de beklenir.
+    phase = waitsReady ? PlayerPhase.ready : PlayerPhase.rest;
+    leadIn = 0;
     restIsSideSwitch = sideSwitch;
     remaining = seconds < 1 ? 1 : seconds;
     _emit(sideSwitch ? PlayerEvent.sideSwitch : PlayerEvent.restStarted);
@@ -510,7 +567,7 @@ class SessionPlayerController extends ChangeNotifier {
       _finish();
       return;
     }
-    final rest = item.restSeconds + SessionBuilder.transitionSeconds;
+    final rest = gapBetween(item, items[next]);
     itemIndex = next;
     setIndex = 0;
     side = 0;

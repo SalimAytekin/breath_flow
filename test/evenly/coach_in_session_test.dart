@@ -95,6 +95,7 @@ Future<void> _open(WidgetTester t, List<BuiltItem> items, {bool coach = true}) a
   await pumpUx(t, SessionPlayerScreen(session: s, coach: coach), access: EvenlyAccess(premium: true));
   await t.pump(const Duration(milliseconds: 50));
   await t.pump(const Duration(milliseconds: 50));
+  if (!coach) await tapReady(t);
 }
 
 Finder _count(int n) => find.text('$n');
@@ -184,7 +185,7 @@ void main() {
 
   testWidgets('kamera set ortasında açılırsa kalınan tekrardan sayar; kapanırsa tempo kaldığı yerden sürer', (t) async {
     await _open(t, [_it('dumbbell_biceps_curl', amount: 12), _it('squat')], coach: false);
-    for (var i = 0; i < 15 + 10; i++) {
+    for (var i = 0; i < 5 + 10; i++) {
       await t.pump(const Duration(seconds: 1));
     }
     expect(_count(3), findsWidgets, reason: 'tempo 3 saniyede bir');
@@ -194,10 +195,10 @@ void main() {
     await p.still(6);
     await p.reps(2);
     expect(_count(5), findsWidgets, reason: '3 tempo + 2 kamera');
-    await t.tap(find.byTooltip('ev.player.coachToggle'.tr()).first);
+    await t.tap(find.text('ev.live.noCamera'.tr()));
     await t.pump(const Duration(milliseconds: 600));
     await t.pump(const Duration(seconds: 1));
-    for (var i = 0; i < 3; i++) {
+    for (var i = 0; i < 3 + 3; i++) {
       await t.pump(const Duration(seconds: 1));
     }
     expect(_shown(t), inInclusiveRange(6, 7));

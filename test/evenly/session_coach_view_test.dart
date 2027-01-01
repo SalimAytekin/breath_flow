@@ -105,6 +105,7 @@ void main() {
                       onSwitchCamera: () {},
                       onPause: () {},
                       onVoice: () {},
+                      onHowTo: () {},
                       onCoachOff: () {},
                     ),
               ),

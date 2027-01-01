@@ -423,7 +423,9 @@ void main() {
     nav.push(route);
     await t.pump();
     await t.pump(const Duration(seconds: 1));
-    final c = t.widget<SessionPlayerView>(find.byType(SessionPlayerView)).player..start();
+    final c = t.widget<SessionPlayerView>(find.byType(SessionPlayerView)).player
+      ..confirmReady()
+      ..start();
     for (var i = 0; i < 400; i++) {
       c.tick();
     }

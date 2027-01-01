@@ -50,6 +50,7 @@ Future<Phone> _start(WidgetTester t, Widget screen) async {
   Navigator.of(_nav.currentContext!).push(MaterialPageRoute(builder: (_) => screen));
   await t.pump();
   await t.pump(const Duration(milliseconds: 500));
+  if (screen is SessionPlayerScreen) await tapReady(t);
   return phone;
 }
 
@@ -147,6 +148,8 @@ void main() {
     expect(find.byType(SessionPlayerScreen), findsNothing);
     Navigator.of(_nav.currentContext!).push(MaterialPageRoute(builder: (_) => SessionPlayerScreen(session: _session())));
     await t.pump();
+    await t.pump(const Duration(milliseconds: 500));
+    await tapReady(t);
     await t.pump(const Duration(seconds: 5));
     await t.runAsync(() => phone.login('yeni', isNew: true));
     await t.pump(const Duration(seconds: 5));

@@ -107,7 +107,8 @@ class _CustomSessionScreenState extends State<CustomSessionScreen> {
     final built = s.build(content.exercise);
     if (play && !await SessionPlayerScreen.beforeStart(context, built)) return; // seans kaydedildi
     if (!mounted) return;
-    final coach = play && await SessionPlayerScreen.wantsCoach(context, built);
+    final camera = play && SessionPlayerScreen.prefersCamera(context.read<BodyProfile>(), context.read<BodyProgress>());
+    final coach = camera && await SessionPlayerScreen.wantsCoach(context, built);
     nav.pop();
     if (play) nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: built, coach: coach, rules: s.rules)));
   }

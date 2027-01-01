@@ -48,6 +48,7 @@ import '../domain/session_maker.dart';
 import '../domain/set_tracking.dart';
 import '../domain/strength.dart';
 import 'body_labels.dart';
+import 'how_to.dart';
 import 'load_sheet.dart';
 import 'make_session_data.dart' show makerFor;
 import 'session_coach_view.dart';
@@ -124,7 +125,11 @@ class SessionPlayerScreen extends StatefulWidget {
     return context.mounted;
   }
 
-  /// Kamera koçu varsayılandır: uygunsa izni ister; izin yoksa seans kamerasız açılır.
+  /// Kişi son antrenmanında kamerayı mı seçti. Hiç seçmediyse antrenman kamerasız başlar (K-69);
+  /// seçim sorulmadan önce kamerayı kullanmış olan kameralı sürer.
+  static bool prefersCamera(BodyProfile profile, BodyProgress progress) => profile.camera ?? progress.history.any((r) => r.camera);
+
+  /// Kamerayı seçen kişide: uygunsa izni ister; izin yoksa seans kamerasız açılır.
   /// Ücretsiz kamera hakkı yoksa seans yine başlar, kamerasız (kamerasız
   /// egzersiz hak gerektirmez); sıradaki ücretsiz hak bildirilir.
   static Future<bool> wantsCoach(BuildContext context, BuiltSession s) async {
@@ -379,6 +384,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     _interruptions.start();
     if (!ResumeStore.instance.loaded) ResumeStore.instance.load();
     if (widget.coach && SessionPlayerScreen.coachAvailable(widget.session)) _enableCoach();
+    // Kamerada başlatan, kişinin yerini almasıdır; kamerasız kişi "Hazırım" der.
+    _c.holdReady = !_byCamera;
     if (widget.resume == null && _isWorkout) FirstWorkout.started(_progress, guest: _guest);
     _log('workout_start', {'items': widget.session.items.length, if (widget.resume != null) 'resumed': 1});
     WidgetsBinding.instance.addPostFrameCallback((_) async {
@@ -387,7 +394,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       if (!mounted) return;
       if (!_c.paused) {
         final place = _placeText();
-        _say(['ev.voice.getReady'.tr(args: [_c.item.exercise.name.of(_lang)]), if (_prepText() case final p?) p, if (place != null) place].join('. '), priority: 6);
+        _say([(_c.waitsReady ? 'ev.voice.position' : 'ev.voice.getReady').tr(args: [_c.item.exercise.name.of(_lang)]), if (_prepText() case final p?) p, if (place != null) place].join('. '), priority: 6);
       }
       _c.start();
     });
@@ -416,6 +423,11 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
   Future<void> _toggleCoach() async {
     if (_coach != null) {
       _dropCoach();
+      // Kamerayı kapatan telefonun başındadır: yerini alana kadar hareket başlamaz.
+      _c
+        ..askReady()
+        ..startLeadIn();
+      _profile.setCamera(false);
       _log('coach_toggle', {'on': 0});
       return;
     }
@@ -433,6 +445,8 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     if (!mounted) return;
     if (ok) {
       setState(() => _enableCoach(announce: true));
+      if (_byCamera) _c.holdReady = false;
+      _profile.setCamera(true);
       _log('coach_toggle', {'on': 1});
     }
     // İzin sorulurken uygulamadan çıkıldıysa (ayarlar, arama) kendiliğinden sürmez.
@@ -777,7 +791,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       case PlayerEvent.countdown:
         // Kamerayla başlarken geri sayım yok: başlatan, kişinin yerini alması.
         if (c.phase == PlayerPhase.ready && _byCamera) return;
-        _say('${c.remaining}');
+        _say('${c.leadIn > 0 ? c.leadIn : c.remaining}');
       case PlayerEvent.sideSwitch:
         HapticFeedback.lightImpact();
         _say('ev.voice.switchSide'.tr(), interrupt: !_justCounted);
@@ -1054,7 +1068,27 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     if (!mounted) return;
     if (v != null) last == null ? _c.setLoad(v.kg, dumbbells: v.dumbbells) : _c.editLastSet(kg: v.kg, dumbbells: v.dumbbells);
     if (_recalibrate || _interruptions.inBackground) return _openPause();
+    _goOn();
+  }
+
+  /// Antrenman sürer. Set yarıda durduysa kamerasız kişi önce yerini alır: 3, 2, 1.
+  void _goOn() {
+    if (!_byCamera) _c.startLeadIn();
     _setPaused(false);
+  }
+
+  /// "Nasıl yapılır?": açıkken sayaç durur. Hareket sürüyorsa kapanınca 3'ten sayılır.
+  Future<void> _openHowTo() async {
+    if (_c.phase == PlayerPhase.done || _pauseOpen) return;
+    _pauseOpen = true;
+    _setPaused(true);
+    _voice.stop();
+    _log('workout_action', {'action': 'howTo'});
+    await showHowTo(context, _c.item.exercise, _lang);
+    _pauseOpen = false;
+    if (!mounted) return;
+    if (_recalibrate || _interruptions.inBackground) return _openPause();
+    _goOn();
   }
 
   Future<LoadChoice?> _pickLoad({(BuiltItem, int, SetResult)? done}) async {
@@ -1105,7 +1139,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
     if (!chosen || !mounted || _c.phase == PlayerPhase.done) return;
     // Seçim işlenirken arka plana geçildiyse antrenman sürmez.
     if (_interruptions.inBackground) return _openPause();
-    _setPaused(false);
+    _goOn();
   }
 
   /// true: kullanıcı bir seçim yaptı, antrenman sürebilir. Sonuçsuz kapanan hiçbir pencere
@@ -1150,6 +1184,9 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
           if (!await _pain()) continue;
         case PauseAction.end:
           _c.finishNow();
+        case PauseAction.howTo:
+          await showHowTo(context, _c.item.exercise, _lang);
+          continue;
         case PauseAction.resume:
           break;
         case null:
@@ -1301,6 +1338,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
           onCoachOff: _toggleCoach,
           onLoad: _openLoad,
           onSkipBlock: _skipBlock,
+          onHowTo: _openHowTo,
         ),
       );
     }
@@ -1315,6 +1353,7 @@ class _SessionPlayerScreenState extends State<SessionPlayerScreen> {
       onCoach: _toggleCoach,
       onLoad: _openLoad,
       onSkipBlock: _skipBlock,
+      onHowTo: _openHowTo,
       stepOf: _resumeStep,
     );
   }

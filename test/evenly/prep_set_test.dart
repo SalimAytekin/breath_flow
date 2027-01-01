@@ -176,6 +176,7 @@ void main() {
     expect(find.textContaining('ev.player.prepSet'.tr()), findsNothing);
     expect(find.text('ev.player.skipPrep'.tr()), findsNothing);
     expect(find.text('ev.player.prepSwitch'.tr()), findsOneWidget);
+    await tapReady(t);
     for (var i = 0; i < 300 && find.byType(SessionSummaryScreen).evaluate().isEmpty; i++) {
       final done = find.text('ev.player.doneSet'.tr());
       if (done.evaluate().isNotEmpty) await t.tap(done, warnIfMissed: false);

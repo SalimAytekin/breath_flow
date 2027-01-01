@@ -57,7 +57,8 @@ Future<void> playCustomSession(BuildContext context, CustomSession s) async {
   if (!await SessionPlayerScreen.beforeStart(context, built) || !context.mounted) return;
   await HomeWeightsCard.beforeStart(context, built.items.map((i) => i.exercise));
   if (!context.mounted) return;
-  final coach = await SessionPlayerScreen.wantsCoach(context, built);
+  final camera = SessionPlayerScreen.prefersCamera(context.read<BodyProfile>(), context.read<BodyProgress>());
+  final coach = camera && await SessionPlayerScreen.wantsCoach(context, built);
   nav.push(EvPageRoute(builder: (_) => SessionPlayerScreen(session: built, coach: coach, rules: s.rules)));
 }
 

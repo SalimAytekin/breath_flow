@@ -19,6 +19,7 @@ import '../domain/body_models.dart';
 import 'body_common.dart';
 import 'body_labels.dart';
 import 'custom_session_widgets.dart';
+import 'how_to.dart';
 import 'load_sheet.dart';
 import 'journey_v2_widgets.dart' show SessionNote;
 import 'player_picture.dart';
@@ -37,8 +38,6 @@ class ExerciseDetailScreen extends StatelessWidget {
     final content = context.read<BodyContent>();
     final easier = e.easier == null ? null : content.exercise(e.easier!);
     final harder = e.harder == null ? null : content.exercise(e.harder!);
-    final steps = e.steps.of(lang);
-    final mistakes = e.mistakes.of(lang);
     final canCoach = CoachLauncher.isAvailable(e);
     final progress = context.watch<BodyProgress>();
     final fav = progress.isFavorite(e.id);
@@ -144,34 +143,17 @@ class ExerciseDetailScreen extends StatelessWidget {
                     ],
                     // Kamera satırı yalnız bu cihazda kamera koçu açılabiliyorsa (F6).
                     if (coachSupportOf(e) == CoachSupport.available) ...[const SizedBox(height: 6), _CameraLine(exercise: e)],
-                    _head('ev.ex.how'.tr()),
-                    for (final (i, step) in steps.indexed)
-                      Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
-                        child: Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            SizedBox(
-                              width: 30,
-                              child: Text('${i + 1}', style: GlassType.strong(20).copyWith(color: GlassColors.mintText, height: 1.15)),
-                            ),
-                            Expanded(child: Text(step, style: GlassType.body.copyWith(fontSize: 16))),
-                          ],
-                        ),
-                      ),
-                    if (mistakes.isNotEmpty) ...[
-                      _head('ev.ex.watch'.tr()),
-                      for (final m in mistakes) SessionNote(m, icon: Icons.close_rounded, color: EvenlyColors.danger),
-                    ],
+                    HowToHead('ev.ex.how'.tr()),
+                    ExerciseHowTo(exercise: e, lang: lang),
                     if (muscles.isNotEmpty || e.feel.of(lang).isNotEmpty) ...[
-                      _head('ev.ex.does'.tr()),
+                      HowToHead('ev.ex.does'.tr()),
                       if (muscles.isNotEmpty) WordText(_cap(context, muscles), style: GlassType.strong(16)),
                       if (helpers.isNotEmpty) Text('ev.ex.also'.tr(args: [helpers]), style: GlassType.soft.copyWith(fontSize: 14)),
                       if (e.feel.of(lang).isNotEmpty) ...[const SizedBox(height: 6), Text(e.feel.of(lang), style: GlassType.body)],
                     ],
-                    if (!e.physioNote.isEmpty) ...[_head('ev.ex.physio'.tr()), Text(e.physioNote.of(lang), style: GlassType.body)],
+                    if (!e.physioNote.isEmpty) ...[HowToHead('ev.ex.physio'.tr()), Text(e.physioNote.of(lang), style: GlassType.body)],
                     if (easier != null || harder != null) ...[
-                      _head('ev.ex.levels'.tr()),
+                      HowToHead('ev.ex.levels'.tr()),
                       if (easier != null) ExerciseTile(exercise: easier, note: 'ev.ex.easier'.tr()),
                       if (harder != null) ExerciseTile(exercise: harder, note: 'ev.ex.harder'.tr()),
                     ],
@@ -204,9 +186,6 @@ class ExerciseDetailScreen extends StatelessWidget {
   }
 
   static String _cap(BuildContext context, String s) => '${s.characters.first.upperIn(context)}${s.characters.skip(1)}';
-
-  static Widget _head(String text) =>
-      Padding(padding: const EdgeInsets.only(top: 24, bottom: 10), child: Semantics(header: true, child: Text(text, style: GlassType.section)));
 }
 
 /// Kamera koçunun bu harekette ne ölçtüğü; ayrıntı dokununca açılır.

@@ -1889,7 +1889,12 @@
       "record": "Neuer Rekord: {}",
       "recordOnly": "Neuer Rekord",
       "justDone": "Gerade: {} · Satz {}",
-      "alternating": "rechts und links im Wechsel"
+      "alternating": "rechts und links im Wechsel",
+      "position": "Geh in Position",
+      "ready": "Bereit",
+      "readyHint": "Startet 5 Sekunden nach „Bereit“.",
+      "howTo": "So geht's",
+      "howToClose": "Verstanden"
     },
     "voice": {
       "getReady": "Mach dich bereit. {}",
@@ -1923,7 +1928,8 @@
       "cameraOff": "Die Kamera ging nicht auf. Wir machen ohne weiter",
       "goAlternate": "Los. {} Wiederholungen im Wechsel",
       "nextSetCare": "Pause. Achte im nächsten Satz darauf: {}",
-      "tempoNow": "Ich sehe dich nicht gut und zähle im Takt"
+      "tempoNow": "Ich sehe dich nicht gut und zähle im Takt",
+      "position": "{}. Geh in Position. Tippe auf Bereit, wenn du so weit bist."
     },
     "summary": {
       "title": "Einheit geschafft",
@@ -3477,8 +3483,8 @@
       "go": "Los geht's",
       "edit": "Anpassen",
       "editDone": "Fertig",
-      "cameraOn": "Kamera-Coach an",
-      "cameraOff": "Kamera-Coach aus"
+      "goCamera": "Mit Kamera starten",
+      "withCamera": "Mit Kamera machen"
     },
     "home": {
       "title": "Wie sind deine Hanteln?",
@@ -3552,6 +3558,30 @@
       "glutes": "Sie führen das Bein nach hinten und zur Seite. Sie heben dich beim Aufstehen und halten das Becken auf einem Bein gerade.",
       "calves": "Sie heben die Ferse vom Boden. Sie schieben dich beim Gehen, Laufen und Springen nach vorn.",
       "core": "Er hält den Rumpf stabil, beugt und dreht ihn. Er arbeitet, wenn du etwas hebst und trägst."
+    },
+    "days": {
+      "title": "An welchen Tagen willst du trainieren?",
+      "sub": "Verpasst du einen Tag, geht das Training nicht verloren; es wartet am nächsten auf dich.",
+      "count": "Deine Trainings werden auf die neue Anzahl Tage verteilt. Nichts wird gelöscht.",
+      "save": "Tage speichern",
+      "change": "Tage ändern"
+    },
+    "tour": {
+      "skip": "Überspringen",
+      "next": "Weiter",
+      "done": "Fertig",
+      "week": {
+        "t": "Hier ist deine Woche",
+        "b": "Tage mit Ring sind deine Trainingstage. Passt einer nicht, tippe hier und ändere ihn."
+      },
+      "card": {
+        "t": "Hier ist dein Training",
+        "b": "Tippe darauf und sieh dir zuerst die Übungen an. Du startest, wenn du bereit bist."
+      },
+      "menu": {
+        "t": "Hier sind die anderen Bereiche",
+        "b": "Body: alle Trainings. Mind: Atmen und Schlafklänge. Fortschritt: deine Einträge."
+      }
     }
   },
   "authEmailAlreadyInUse": "Diese E-Mail-Adresse wird bereits verwendet.",

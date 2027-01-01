@@ -105,6 +105,7 @@ Future<void> _open(WidgetTester t, {bool coach = false, BuiltSession? session, b
   await pumpUx(t, SessionPlayerScreen(session: s, coach: coach, journey: js), access: EvenlyAccess(premium: true));
   await t.pump(const Duration(milliseconds: 50));
   await t.pump(const Duration(milliseconds: 50));
+  if (!coach) await tapReady(t);
 }
 
 Future<void> _wait(WidgetTester t, int s) async {
@@ -685,7 +686,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 600));
     expect(_spoken.where((s) => s.contains('ev.voice.goReps')), isEmpty);
     await _tap(t, 'ev.player.resume'.tr());
-    await _wait(t, 3);
+    await _wait(t, 5);
     await t.tap(find.text('ev.player.doneSet'.tr()));
     await _wait(t, 2); // set arası dinlenme
     final before = numbers(t);
@@ -729,6 +730,7 @@ void main() {
     }
     await t.pump(const Duration(milliseconds: 600));
     await _tap(t, 'ev.player.resume'.tr());
+    await _wait(t, 3); // sete dönmeden önce 3, 2, 1
     final a = numbers(t).map((s) => int.parse(s!)).reduce((x, y) => x > y ? x : y);
     await _wait(t, 5);
     final b = numbers(t).map((s) => int.parse(s!)).reduce((x, y) => x > y ? x : y);

@@ -42,7 +42,13 @@ void main() {
             c.tick();
             n++;
           }
-          expect(n - SessionPlayerController.readySeconds, closeTo(s.totalSeconds, 2), reason: '$id $i');
+          // Yere iniş ve kalkışta oynatıcı arayı uzatır; plan süresi bunu saymaz (K-70).
+          var floor = 0;
+          for (var k = 1; k < s.items.length; k++) {
+            floor += SessionPlayerController.gapBetween(s.items[k - 1], s.items[k]) - s.items[k - 1].restSeconds - SessionBuilder.transitionSeconds;
+          }
+          expect(floor, lessThanOrEqualTo(20), reason: '$id $i');
+          expect(n - SessionPlayerController.readySeconds, closeTo(s.totalSeconds + floor, 2), reason: '$id $i');
         }
       }
     });

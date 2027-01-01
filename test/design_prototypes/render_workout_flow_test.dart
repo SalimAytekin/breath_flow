@@ -180,6 +180,9 @@ Future<void> _tick(WidgetTester t, int seconds) async {
 }
 
 Future<void> _tap(WidgetTester t, String key, {List<String>? args}) async {
+  // Kamerasız antrenman kişiyi bekler: "Şimdi başla"dan önce "Hazırım" denir.
+  if (key == 'ev.player.startNow' && find.text('ev.player.ready'.tr()).evaluate().isNotEmpty) await tapReady(t);
+  if (key == 'ev.player.doneSet' && find.text(key.tr()).evaluate().isEmpty) await _tap(t, 'ev.player.startNow');
   await t.tap(find.text(key.tr(args: args)).last, warnIfMissed: false);
   await t.pump();
   await t.pump(const Duration(milliseconds: 500));
@@ -202,14 +205,12 @@ Future<void> _captureScreen(WidgetTester t, String name) async {
 
 /// Önizlemeden kamerasız başlar ve ana bölüme kadar ilerler (değiştirme yalnız orada).
 Future<void> _startJourney(WidgetTester t) async {
-  await _tap(t, 'ev.start.cameraOn');
   await _tap(t, 'ev.start.go');
   await _tick(t, 1);
   SessionPlayerController player() => t.widget<SessionPlayerView>(find.byType(SessionPlayerView)).player;
   for (var i = 0; i < 40 && !(player().phase == PlayerPhase.work && player().item.block == BlockKind.main); i++) {
     final key = player().phase != PlayerPhase.work ? 'startNow' : (player().isReps ? 'doneSet' : 'skip');
-    await t.tap(find.text('ev.player.$key'.tr()));
-    await t.pump(const Duration(milliseconds: 300));
+    await _tap(t, 'ev.player.$key');
   }
   await _tick(t, 5);
 }
@@ -330,7 +331,7 @@ void main() {
     t.platformDispatcher.textScaleFactorTestValue = text;
     addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
     await _open(t, SessionPlayerScreen(session: BuiltSession(title: _session().title, items: items)), size: size);
-    if (start && find.text('ev.player.startNow'.tr()).evaluate().isNotEmpty) await _tap(t, 'ev.player.startNow');
+    if (start && t.widget<SessionPlayerView>(find.byType(SessionPlayerView)).player.phase != PlayerPhase.work) await _tap(t, 'ev.player.startNow');
     await _tick(t, wait);
   }
 
@@ -359,6 +360,7 @@ void main() {
       ]);
       await _open(t, SessionPlayerScreen(session: BuiltSession(title: _session().title, items: [_it('push_up', sets: 2), _it('dumbbell_biceps_curl', sets: 1)])), f: f, premium: true);
       Future<void> set({bool rest = true, double? kg}) async {
+        if (find.text('ev.player.ready'.tr()).evaluate().isNotEmpty) await tapReady(t);
         final now = find.text('ev.player.startNow'.tr());
         if (now.evaluate().isNotEmpty) await t.tap(now.last);
         await _tick(t, 1);
@@ -536,6 +538,12 @@ void main() {
     await _open(t, player());
     await _tap(t, 'ev.player.doneSet');
     await _tick(t, 6);
+  });
+  shot('5_nasil_yapilir', wholeScreen: true, (t) async {
+    await _open(t, player());
+    await _tap(t, 'ev.player.startNow');
+    await _tick(t, 8);
+    await _tap(t, 'ev.player.howTo');
   });
   shot('5_rest_next', (t) async {
     await _open(t, player());
@@ -994,6 +1002,7 @@ void main() {
   }
 
   Future<void> begin(WidgetTester t) async {
+    if (find.text('ev.player.ready'.tr()).evaluate().isNotEmpty) await tapReady(t);
     if (find.text('ev.player.startNow'.tr()).evaluate().isNotEmpty) await _tap(t, 'ev.player.startNow');
   }
 

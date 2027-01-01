@@ -55,6 +55,7 @@ Future<void> _play(WidgetTester t) async {
   await pumpUx(t, SessionPlayerScreen(session: _session()), access: EvenlyAccess(premium: true));
   await t.pump(const Duration(milliseconds: 100));
   await _tap(t, find.text('ev.player.skipWarmup'.tr()));
+  await tapReady(t);
 }
 
 Future<void> _tap(WidgetTester t, Finder f) async {

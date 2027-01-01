@@ -99,6 +99,14 @@ class BodyProfile extends ChangeNotifier {
   bool breathVoice = false;
   /// Kişi ısınma ve soğumayı kapattı: seanslar ana hareketlerle başlar ve biter.
   bool skipEnds = false;
+
+  /// Son seçim: antrenman kamerayla mı yapılsın. Hiç seçilmediyse null (kamerasız başlar).
+  bool? camera;
+  Future<void> setCamera(bool v) async {
+    if (camera == v) return;
+    camera = v;
+    await save();
+  }
   bool loaded = false;
   /// Vücut bilgilerinin hesapta saklanmasına açık rıza (varsayılan hayır).
   bool metricsConsent = false;
@@ -237,6 +245,7 @@ class BodyProfile extends ChangeNotifier {
     voiceGuide = j['voice'] != false;
     breathVoice = j['breathVoice'] == true;
     skipEnds = j['skipEnds'] == true;
+    camera = j['camera'] is bool ? j['camera'] as bool : null;
     metricsConsent = j['metricsConsent'] == true;
     metricsConsentAt = j['metricsConsentAt'] is String ? DateTime.tryParse(j['metricsConsentAt'] as String) : null;
     updatedAt = j['updatedAt'] is String ? DateTime.tryParse(j['updatedAt'] as String) : null;
@@ -346,6 +355,7 @@ class BodyProfile extends ChangeNotifier {
         'voice': voiceGuide,
         if (breathVoice) 'breathVoice': true,
         if (skipEnds) 'skipEnds': true,
+        if (camera != null) 'camera': camera,
         if (metricsConsent) 'metricsConsent': true,
         if (metricsConsentAt != null) 'metricsConsentAt': metricsConsentAt!.toIso8601String(),
         if (updatedAt != null) 'updatedAt': updatedAt!.toIso8601String(),

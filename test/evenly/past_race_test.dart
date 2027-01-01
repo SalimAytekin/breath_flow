@@ -153,7 +153,7 @@ void main() {
       return BuiltItem(exercise: e, block: BlockKind.main, sets: sets, restSeconds: 60, dosage: Dosage(type: d.type, amount: amount, perSide: d.perSide, secondsPerRep: d.secondsPerRep));
     }
 
-    Future<void> open(WidgetTester t, List<BuiltItem> items, {Size size = const Size(412, 915), double text = 1, Locale locale = const Locale('tr', 'TR')}) async {
+    Future<void> open(WidgetTester t, List<BuiltItem> items, {Size size = const Size(412, 915), double text = 1, Locale locale = const Locale('tr', 'TR'), bool ready = true}) async {
       t.platformDispatcher.textScaleFactorTestValue = text;
       addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
       await pumpUx(
@@ -165,6 +165,7 @@ void main() {
         locale: locale,
       );
       await t.pump(const Duration(milliseconds: 50));
+      if (ready) await tapReady(t);
     }
 
     Future<void> tap(WidgetTester t, String text) async {

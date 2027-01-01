@@ -1907,7 +1907,12 @@
       "record": "Yeni rekor: {}",
       "recordOnly": "Yeni rekor",
       "justDone": "Az önce: {} · Set {}",
-      "alternating": "sırayla sağ ve sol"
+      "alternating": "sırayla sağ ve sol",
+      "position": "Pozisyonunu al",
+      "ready": "Hazırım",
+      "readyHint": "“Hazırım” de, 5 saniyede başlar.",
+      "howTo": "Nasıl yapılır?",
+      "howToClose": "Anladım"
     },
     "voice": {
       "getReady": "Hazırlan. {}",
@@ -1941,7 +1946,8 @@
       "cameraOff": "Kamera açılmadı. Kamerasız devam ediyoruz",
       "goAlternate": "Başla. Sırayla {} tekrar",
       "nextSetCare": "Dinlen. Sonraki sette şuna dikkat et: {}",
-      "tempoNow": "Seni net göremiyorum, tempoyla sayıyorum"
+      "tempoNow": "Seni net göremiyorum, tempoyla sayıyorum",
+      "position": "{}. Pozisyonunu al. Hazır olunca Hazırım düğmesine dokun."
     },
     "summary": {
       "title": "Seans tamamlandı",
@@ -3495,8 +3501,8 @@
       "go": "Başla",
       "edit": "Düzenle",
       "editDone": "Tamam",
-      "cameraOn": "Kamera koçu açık",
-      "cameraOff": "Kamera koçu kapalı"
+      "goCamera": "Kamerayla başla",
+      "withCamera": "Kamerayla yap"
     },
     "home": {
       "title": "Dambılın nasıl?",
@@ -3570,6 +3576,30 @@
       "glutes": "Bacağını geriye ve yana açar. Ayağa kalkarken seni kaldırır, tek ayak üstündeyken leğen kemiğini düz tutar.",
       "calves": "Topuğunu yerden kaldırır. Yürürken, koşarken ve zıplarken seni ileri iter.",
       "core": "Gövdeni sabit tutar, eğer ve döndürür. Bir şey kaldırırken ve taşırken çalışır."
+    },
+    "days": {
+      "title": "Hangi günler antrenman yapmak istersin?",
+      "sub": "Bir günü kaçırırsan antrenman kaybolmaz, sıradaki gün seni bekler.",
+      "count": "Antrenmanların yeni gün sayına göre dağıtılır. Yaptıkların silinmez.",
+      "save": "Günleri kaydet",
+      "change": "Günleri değiştir"
+    },
+    "tour": {
+      "skip": "Atla",
+      "next": "Devam",
+      "done": "Tamam",
+      "week": {
+        "t": "Haftan burada",
+        "b": "Halkalı günler antrenman günlerin. Bir gün sana uymuyorsa buraya dokunup değiştir."
+      },
+      "card": {
+        "t": "Antrenmanın burada",
+        "b": "Dokununca önce hareketleri görürsün. Hazır olunca başlarsın."
+      },
+      "menu": {
+        "t": "Diğer ekranlar burada",
+        "b": "Body: bütün antrenmanlar. Mind: nefes ve uyku sesleri. İlerleme: kayıtların."
+      }
     }
   },
   "privacyThirdPartyDescIos": "Firebase Auth/Firestore/Analytics/Crashlytics/Remote Config ve abonelikler için Apple App Store uygulama içi satın alma sistemi.",

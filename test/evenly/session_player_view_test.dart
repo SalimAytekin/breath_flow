@@ -176,6 +176,8 @@ void main() {
             text: text,
           );
           _check(t, '$at hazırlık', size);
+          await tapReady(t);
+          _check(t, '$at geri sayım', size);
           await _tap(t, 'ev.player.startNow'.tr());
           await _wait(t, 4);
           _check(t, '$at tekrar', size);
@@ -214,6 +216,7 @@ void main() {
     for (final e in uxContent.exerciseList) {
       await _open(t, [_it(e.id), _it('squat')], size: size, text: 1.3);
       _check(t, '${e.id} hazırlık', size);
+      await tapReady(t);
       await _tap(t, 'ev.player.startNow'.tr());
       _check(t, '${e.id} hareket', size);
       await t.pumpWidget(const SizedBox());
@@ -222,6 +225,7 @@ void main() {
 
   testWidgets('tekrar göstergesi: her tekrar bir parça, süreli harekette kesintisiz', (t) async {
     await _open(t, [_it('squat', sets: 1, amount: 12), _it('plank', sets: 1)]);
+    await tapReady(t);
     await _tap(t, 'ev.player.startNow'.tr());
     PlayerGauge gauge() => t.widget<PlayerGauge>(find.byType(PlayerGauge));
     expect(gauge().segments, 12);
@@ -264,6 +268,7 @@ void main() {
 
   testWidgets('dinlenme: halka süreyle boşalır, +15 ekler, bilgiler bir kez yazar', (t) async {
     await _open(t, [_it('squat', sets: 1), _it('glute_bridge')]);
+    await tapReady(t);
     await _tap(t, 'ev.player.startNow'.tr());
     await _tap(t, 'ev.player.doneSet'.tr());
     RestRing ring() => t.widget<RestRing>(find.byType(RestRing));
@@ -283,8 +288,9 @@ void main() {
 
   testWidgets('ekrana dokunmak duraklatmaz; duraklat ve çıkış duraklatır', (t) async {
     await _open(t, [_it('squat')]);
+    await tapReady(t);
     await _tap(t, 'ev.player.startNow'.tr());
-    for (final at in const [Offset(206, 250), Offset(206, 620), Offset(60, 860)]) {
+    for (final at in const [Offset(206, 250), Offset(206, 620), Offset(206, 760)]) {
       await t.tapAt(at);
       await t.pump(const Duration(milliseconds: 400));
       expect(_c(t).paused, isFalse, reason: '$at');
@@ -325,6 +331,7 @@ void main() {
 
   testWidgets('nefes: küre sayaçla birlikte ilerler, duraklatınca durur', (t) async {
     await _open(t, [_it('box_breathing', sets: 1), _it('squat')]);
+    await tapReady(t);
     await _tap(t, 'ev.player.startNow'.tr());
     final steps = MindCatalog.forBodyExercise('box_breathing')!.steps;
     WorkoutBreathOrbState orb() => t.state(find.byType(WorkoutBreathOrb));
@@ -348,6 +355,7 @@ void main() {
     t.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(disableAnimations: true);
     addTearDown(t.platformDispatcher.clearAccessibilityFeaturesTestValue);
     await _open(t, [_it('plank', sets: 1), _it('box_breathing', sets: 1)]);
+    await tapReady(t);
     await _tap(t, 'ev.player.startNow'.tr());
     await t.pump();
     expect(t.binding.transientCallbackCount, 0, reason: 'süreli hareket');
@@ -365,6 +373,7 @@ void main() {
     await _open(t, [_it('dumbbell_single_leg_rdl', sets: 1), _it('squat')]);
     final gauge = find.byType(PlayerGauge);
     expect(gauge, findsNothing, reason: 'hazırlık');
+    await tapReady(t);
     await _tap(t, 'ev.player.startNow'.tr());
     expect(gauge, findsOneWidget);
     await _tap(t, 'ev.player.doneSet'.tr());
@@ -375,15 +384,17 @@ void main() {
     await t.pumpWidget(const SizedBox());
   });
 
-  testWidgets('ses her durumda tek yerde: harekette panelde, dinlenmede üst çubukta', (t) async {
+  testWidgets('ses her durumda üst çubukta; solda harekette "Nasıl yapılır?", dinlenmede +15', (t) async {
     await _open(t, [_it('squat', sets: 1), _it('box_breathing', sets: 1), _it('plank')]);
     final icon = find.byWidgetPredicate((w) => w is Icon && (w.icon == Icons.volume_up_rounded || w.icon == Icons.volume_off_rounded));
     final pause = t.getRect(find.byKey(const ValueKey('player-pause')));
-    Future<void> toggles(String where, {required bool panel}) async {
+    Future<void> toggles(String where, {String left = 'ev.player.howTo'}) async {
       expect(icon, findsOneWidget, reason: where);
       expect(t.getRect(find.byKey(const ValueKey('player-pause'))), pause, reason: where);
       final at = t.getCenter(icon);
-      expect(panel ? at.dx < 206 && at.dy > 800 : at.dx > 300 && at.dy < 80, isTrue, reason: '$where $at');
+      expect(at.dx > 300 && at.dy < 80, isTrue, reason: '$where $at');
+      final action = t.getCenter(find.text(left.tr()));
+      expect(action.dx < 206 && action.dy > 800, isTrue, reason: '$where $action');
       final on = t.widget<SessionPlayerView>(find.byType(SessionPlayerView)).voiceOn;
       await t.tap(icon);
       await t.pump(const Duration(milliseconds: 300));
@@ -391,14 +402,15 @@ void main() {
       expect(_c(t).paused, isFalse);
     }
 
-    await toggles('hazırlık', panel: true);
+    await toggles('hazırlık');
+    await tapReady(t);
     await _tap(t, 'ev.player.startNow'.tr());
-    await toggles('hareket', panel: true);
+    await toggles('hareket');
     await _tap(t, 'ev.player.doneSet'.tr());
     expect(find.text('ev.player.sound'.tr()), findsNothing);
-    await toggles('dinlenme', panel: false);
+    await toggles('dinlenme', left: 'ev.player.plus15');
     await _tap(t, 'ev.player.startNow'.tr());
-    await toggles('nefes', panel: true);
+    await toggles('nefes');
     await t.pumpWidget(const SizedBox());
   });
 
