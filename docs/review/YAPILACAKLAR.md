@@ -1,6 +1,6 @@
 # Yapılacaklar
 
-Tek liste budur; öncelik sırasıyla. Son güncelleme: 29 Aralık 2026, dal `feat/journey`.
+Tek liste budur; öncelik sırasıyla. Son güncelleme: 1 Ocak 2027, dal `feat/journey`.
 
 ## Kalan işler
 
@@ -161,6 +161,10 @@ Hiçbiri uygulanmadı.
 | O27 | İkisi | Deneyim adımında "Kadın" seç, odak adımına geç, figürü çevir, göğüs ve arkadan kalça seç; geri dönüp "Erkek" seç, yeniden gel | Önce kadın, sonra erkek figürü açılır, bölge seçimi kalır; seçilen bölgede kıyafet de aydınlanır |
 | O28 | İkisi | Body → Bölge Bölge Çalış: vücudu çevir, önden ve arkadan bölge seç, seansı hazırla. Sonra İlerleme → Kasların: bir bölgeye dokun, "Tüm geçmişi gör"ü ve "Bu bölgeyi çalıştır"ı aç | Dönerken takılmaz, sayfa kaydırmasıyla karışmaz; dokunulan yer doğru bölgedir; kart açılınca sayfa ona kayar; kilolar yaptığınla aynıdır |
 | O29 | iPhone | Kamerasız bir seans başlat, "Havluyla izometrik yana açış", squat ve yerde yapılan bir harekete bak | Kişi kendi renklerinde görünür, siyah gölge gibi değildir; arka plan yeşil tondadır. iPhone'un çizim motoru burada denendi (`--enable-impeller`), gerçek telefonda denenmedi |
+| O30 | İkisi | Uygulamayı hiç bilmeyen birine yeniden denet: tanışmayı bitirsin, sonra ne yaptığını uzaktan izle, yardım etme | Bugün ekranında üç ipucu çıkar; kişi antrenmanı kendisi bulup başlatır. Kamera kendiliğinden açılmaz |
+| O31 | İkisi | Kamerasız antrenman başlat, "Hazırım"a hemen dokunma, bir dakika bekle. Sonra yerde yapılan bir harekete kadar ilerle | "Hazırım"a kadar hiçbir şey ilerlemez. Yere inmeye ara yeter; yetmiyorsa kaç saniye gerektiğini not et |
+| O32 | İkisi | Set sırasında "Nasıl yapılır?"ı aç, oku, kapat. Kameralı antrenmanda "Kamerasız devam et"e dokun | Süre durur, kapatınca 3, 2, 1 ile sürer; yapılan tekrarlar kaybolmaz |
+| O33 | İkisi | Bugün'de haftaya dokunup günleri değiştir. Hatırlatmayı 2–3 dakika sonrasına kur, uygulamayı kapat | Yeni günler haftada görünür. Bildirim saatinde gelir (o gün antrenman yaptıysan gelmez) |
 | O17 | İkisi | Planı düzenle (gün ya da süre) | Hafta ve sonuçlar kalır; yalnız ana hedef değişirse baştan başlar |
 
 ## Tamamlananlar

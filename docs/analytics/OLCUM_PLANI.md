@@ -15,6 +15,7 @@ Neyi ölçtüğümüz ve hangi soruya cevap verdiği. Kod: `lib/evenly/analytics
 | Misafirler hesap açıyor mu? | `account_prompt_shown` → `account_created` / `account_prompt_postponed` | Dönüşüm hunisi |
 | Mind kullanılıyor mu? | `exercise_started`, `exercise_completed` (`full`), `sound_played`, `mix_saved` | Serbest biçim |
 | Hangi ekranda çok/az kalıyorlar? | `screen_view` (bütün ekranlar) | Etkileşim › Sayfalar ve ekranlar; Yol keşfi |
+| İlk ekran ipuçları okunuyor mu, geçiliyor mu? | `today_tour` (`finished`: 1 sonuna kadar, 0 atladı) | Olaylar |
 | Alışkanlık araçları kullanılıyor mu? | `reminder_set`, `checkpoint_done`, `program_started`, `custom_session_saved` | Olaylar |
 
 ## Firebase konsolunda bir kez yapılacaklar
