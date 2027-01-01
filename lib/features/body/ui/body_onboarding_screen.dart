@@ -12,12 +12,12 @@ import '../../../evenly/account/account_gate_screen.dart';
 import '../../../evenly/assets/evenly_assets.dart';
 import '../../../evenly/onboarding/welcome_media.dart';
 import '../../../evenly/theme/evenly_theme.dart';
+import '../../../evenly/today/today_tour.dart';
 import '../../../evenly/glass/evenly_glass.dart';
 import '../../../evenly/widgets/evenly_widgets.dart';
 import '../../../providers/user_preferences_provider.dart';
 import '../application/body_state.dart';
 import '../data/body_content.dart';
-import '../application/first_session.dart';
 import '../domain/session_options.dart';
 import '../domain/body_models.dart';
 import '../domain/body_regions.dart' show HomeSupport;
@@ -251,12 +251,12 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
     if (_screeningKnown) await progress.setScreening(_screening.name);
     await _metrics.save(profile);
     if (!mounted) return;
-    // Ana ekran "tanışma bitti" kaydıyla hemen kurulur ve ilk antrenman
-    // isteğini o an okur: istek ve yolculuk ondan önce hazır olmalı.
+    // Ana ekran "tanışma bitti" kaydıyla hemen kurulur: yolculuk ondan önce hazır olmalı.
     if (widget.root) {
       // Kayıttan sonra bu ekran kapanmış olabilir: sağlayıcı önceden alınır.
       final prefs = context.read<UserPreferencesProvider>();
-      FirstSession.openOnHome = startNow;
+      // İlk açılışta Bugün ekranı üç kısa ipucuyla tanıtılır; antrenmanı kişi oradan başlatır.
+      await TodayTour.arm();
       profile.onboardingDone = true;
       await profile.save();
       await prefs.setIsFirstLaunch(false);
@@ -386,7 +386,7 @@ class _BodyOnboardingScreenState extends State<BodyOnboardingScreen> {
         // Güvenlik kontrolü engelliyorsa antrenman düğmesi hiç çıkmaz.
         if (widget.returnAfter)
           EvButton('ev.common.continue'.tr(), onPressed: ready ? () => _finish(startNow: false) : null)
-        else if (blocked)
+        else if (blocked || widget.root)
           EvButton('ev.plan.open'.tr(), onPressed: ready ? () => _finish(startNow: false) : null)
         else if (_editing)
           EvButton('ev.onb.saveEdit'.tr(), onPressed: ready ? () => _finish(startNow: false) : null)

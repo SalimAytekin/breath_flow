@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../glass/evenly_glass.dart';
 import '../theme/evenly_theme.dart';
+import '../today/today_tour.dart' show TourSpot, TourTarget;
 import '../widgets/evenly_widgets.dart' show evReduceMotion;
 
 /// Yüzen cam alt menü. Altından içerik geçtiği için uygulamadaki tek gerçek
@@ -103,7 +104,10 @@ class _EvenlyNavBarState extends State<EvenlyNavBar> with SingleTickerProviderSt
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 480),
-                child: GlassBar(radius: br, builder: (context, q) => Padding(padding: const EdgeInsets.all(5), child: _items(context, q))),
+                child: TourTarget(
+                  TourSpot.menu,
+                  child: GlassBar(radius: br, builder: (context, q) => Padding(padding: const EdgeInsets.all(5), child: _items(context, q))),
+                ),
               ),
             ),
           ),

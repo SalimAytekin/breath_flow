@@ -17,12 +17,11 @@ import '../features/body/application/body_state.dart';
 import '../features/body/application/first_workout.dart';
 import '../services/notification_service.dart';
 import '../services/payment_service.dart';
-import '../features/body/application/first_session.dart';
-import '../features/body/ui/body_common.dart' show openJourneySession;
 import '../evenly/premium/premium_celebration.dart';
 import '../evenly/widgets/ev_sheet.dart';
 import '../evenly/glass/evenly_glass.dart';
 import '../evenly/shell/evenly_shell.dart';
+import '../evenly/today/today_tour.dart';
 import '../evenly/intro/ev_intros.dart';
 
 class MainNavigationScreen extends StatefulWidget {
@@ -74,12 +73,8 @@ with TickerProviderStateMixin {
     // 🔔 Premium süresi doldu kontrolü (uygulama açılışında)
     _checkPremiumExpired();
 
-    // "İlk antrenmanıma başla": tanışmadan doğrudan ilk antrenmanın önizlemesine.
-    if (FirstSession.take()) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) openJourneySession(context);
-      });
-    }
+    // Tanışmadan yeni gelen kişiye ekranın kısa turu.
+    _maybeShowTour();
 
     // Kayıttan sonra ilk açılışta premium penceresi bir kez gösterilir.
     _maybeShowIntroPaywall().whenComplete(() => _maybeShowTabIntro(_selectedIndex));
@@ -200,12 +195,19 @@ with TickerProviderStateMixin {
     }
   }
 
+  Future<void> _maybeShowTour() async {
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    if (!mounted || _selectedIndex != EvenlyTabs.today || !(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    await TodayTour.maybeShow(context);
+  }
+
   /// Sekmeye ilk girişte kısa, atlanabilir tanıtım (bir kez).
   Future<void> _maybeShowTabIntro(int tab) async {
     await Future<void>.delayed(const Duration(milliseconds: 350));
     if (!mounted || _selectedIndex != tab) return;
     // Üstte başka bir ekran (ödeme, seans) varsa araya girme.
     if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
+    if (tab == EvenlyTabs.today) return TodayTour.maybeShow(context);
     await EvTabIntros.maybeShow(context, tab);
   }
 

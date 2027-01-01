@@ -23,6 +23,7 @@ import '../widgets/glass_header.dart';
 import 'quick_breaks.dart';
 import 'today_cards.dart';
 import 'today_state.dart';
+import 'today_tour.dart';
 import '../../features/body/application/session_resume.dart';
 import '../../features/body/ui/session_player_screen.dart' show SessionPlayerScreen;
 
@@ -124,15 +125,18 @@ class _TodayTabState extends State<TodayTab> {
                     page(Text('ev.brand.tagline'.tr(), style: GlassType.body), top: 8)
                   else
                     page(
-                      TodayWeek(
-                        progress: progress,
-                        planned: profile.weekdays,
-                        goal: profile.daysPerWeek,
-                        onEdit: () => showTrainingDays(context),
+                      TourTarget(
+                        TourSpot.week,
+                        child: TodayWeek(
+                          progress: progress,
+                          planned: profile.weekdays,
+                          goal: profile.daysPerWeek,
+                          onEdit: () => showTrainingDays(context),
+                        ),
                       ),
                       top: 16,
                     ),
-                  page(_mainCard(context, main, due: due, active: active, rec: rec, quick: quick, resume: resume), top: onboarding ? 18 : GlassSpace.block),
+                  page(TourTarget(TourSpot.card, child: _mainCard(context, main, due: due, active: active, rec: rec, quick: quick, resume: resume)), top: onboarding ? 18 : GlassSpace.block),
                   // Başlangıç testi isteğe bağlı: antrenmanın önüne geçmez, yapılana kadar burada durur.
                   if (due == 0 && !onboarding && resume == null)
                     page(

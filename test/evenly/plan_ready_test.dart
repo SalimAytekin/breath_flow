@@ -1,8 +1,8 @@
 // "Planın hazır": gösterilen her şey motorun kurduğu seanstan gelir ve
 // "Başla"dan sonra açılan seansla aynıdır; sağlık engelinde antrenman sunulmaz.
+import 'package:breathe_flow/evenly/today/today_tour.dart';
 import 'package:breathe_flow/evenly/widgets/evenly_widgets.dart';
 import 'package:breathe_flow/features/body/application/body_state.dart';
-import 'package:breathe_flow/features/body/application/first_session.dart';
 import 'package:breathe_flow/features/body/application/journey_reminder.dart';
 import 'package:breathe_flow/features/body/data/body_content.dart';
 import 'package:breathe_flow/features/body/domain/body_models.dart';
@@ -33,7 +33,6 @@ void main() {
   tearDownAll(() => CoachLauncher.debugPlatform = null);
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    FirstSession.openOnHome = false;
   });
 
   testWidgets('hareket içeriği gelmeden plan 0 hareketle gösterilmez, başlatma kapalı kalır', (t) async {
@@ -55,26 +54,26 @@ void main() {
     await closeOnb(t);
   });
 
-  testWidgets('ana ekran kurulduğu anda ilk antrenman isteği ve yolculuk hazırdır', (t) async {
+  testWidgets('ana ekran kurulduğu anda tur ve yolculuk hazırdır; antrenman kendiliğinden açılmaz', (t) async {
     final profile = BodyProfile(), progress = BodyProgress(persist: false), prefs = FakePrefs();
     await pumpOnboarding(t, profile: profile, progress: progress, prefs: prefs);
     await toPlan(t);
     // Ana ekran "tanışma bitti" bildirimiyle kurulur; o an ne gördüğü kaydedilir.
-    bool? flag, screened;
+    bool? tour, screened;
     profile.addListener(() {
-      if (profile.onboardingDone && flag == null) {
-        flag = FirstSession.openOnHome;
+      if (profile.onboardingDone && screened == null) {
+        SharedPreferences.getInstance().then((p) => tour = p.getBool(TodayTour.key));
         screened = progress.screening != null;
       }
     });
+    expect(mainButton(t).label, 'ev.plan.open'.tr(), reason: 'büyük düğme antrenmanı değil Bugün ekranını açar');
     await t.runAsync(() async {
       mainButton(t).onPressed!();
       await Future<void>.delayed(const Duration(milliseconds: 200));
     });
-    expect(flag, isTrue);
+    expect(tour, isTrue);
     expect(screened, isTrue);
     expect(prefs.first, isFalse);
-    FirstSession.openOnHome = false;
     await closeOnb(t);
   });
 
@@ -96,8 +95,6 @@ void main() {
     });
     expect(profile.onboardingDone, isTrue);
     expect(prefs.first, isFalse);
-    expect(FirstSession.take(), isTrue);
-    expect(FirstSession.take(), isFalse, reason: 'bir kez açılır');
     // Ölçü sorulmadı: hiçbir varsayım kaydedilmedi.
     expect([profile.weightKg, profile.heightCm, profile.birthYear, profile.sex, profile.targetWeightKg], everyElement(isNull));
     expect(profile.weightLog, isEmpty);
@@ -121,7 +118,6 @@ void main() {
       mainButton(t).onPressed!();
       await Future<void>.delayed(const Duration(milliseconds: 200));
     });
-    expect(FirstSession.openOnHome, isFalse);
     expect(progress.screening, ScreeningResult.needsClearance.name);
     await closeOnb(t);
   });

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:breathe_flow/evenly/today/today_tour.dart' show TourSpot;
 import 'package:breathe_flow/evenly/mind/sounds/ready_mixes.dart';
 import 'package:breathe_flow/evenly/mind/mind_catalog.dart';
 import 'package:breathe_flow/evenly/progress/photos/progress_photos.dart' show PhotoPose;
@@ -137,6 +138,7 @@ Set<String> _usedKeys() {
         .toList(),
     'ev.history.': HistoryKind.values.map((e) => e.name).toList(),
     'ev.source.': RepSource.values.map((e) => e.name).toList(),
+    'ev.tour.': [for (final s in TourSpot.values) ...['${s.name}.t', '${s.name}.b']],
     'ev.live.': [...CoachState.values.map((e) => e.name), 'setup1', 'setup2', 'setup3'],
     'ev.rom.': CoachSpecs.all.values.map((s) => s.romLabelKey).whereType<String>().toList(),
     'ev.fault.': {for (final s in CoachSpecs.all.values) ...s.faults.map((f) => f.id)}.toList(),
